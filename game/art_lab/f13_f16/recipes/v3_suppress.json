@@ -1,0 +1,432 @@
+{
+  "id": "V3",
+  "pack": "P18",
+  "shape": "cord",
+  "seal": {
+    "position": [
+      -2.6,
+      0.86,
+      0.14
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": 0.54,
+    "post": true,
+    "post_height": 1.56
+  },
+  "terminals": [
+    {
+      "key": "crown",
+      "position": [
+        1.85,
+        1.7,
+        -1.42
+      ],
+      "height": 2.12
+    },
+    {
+      "key": "lintel",
+      "position": [
+        2.9,
+        0.96,
+        0.12
+      ],
+      "height": 1.38
+    },
+    {
+      "key": "sill",
+      "position": [
+        1.5,
+        0.47,
+        1.12
+      ],
+      "height": 0.83
+    }
+  ],
+  "keeper": {
+    "position": [
+      -3.37,
+      0,
+      -0.56
+    ],
+    "yaw": 47
+  },
+  "light": [
+    -2.2,
+    2.8,
+    2.2
+  ],
+  "camera": {
+    "eye": [
+      0.2,
+      2.66,
+      6.8
+    ],
+    "focus": [
+      -0.03,
+      0.99,
+      -0.1
+    ],
+    "fov": 42
+  },
+  "duration": 10,
+  "events": [
+    {
+      "t": 0,
+      "op": "label",
+      "text": "三条支路 · 外术接入"
+    },
+    {
+      "t": 0,
+      "op": "gesture",
+      "phase": "enter",
+      "duration": 0.9
+    },
+    {
+      "t": 0,
+      "op": "mark",
+      "clip": "F16-01",
+      "duration": 1
+    },
+    {
+      "t": 0,
+      "op": "grant",
+      "kind": "H06-01",
+      "edge": "stem",
+      "qualified": true,
+      "supply": true
+    },
+    {
+      "t": 0,
+      "op": "grant",
+      "kind": "H06-01",
+      "edge": "upper",
+      "qualified": true,
+      "supply": true
+    },
+    {
+      "t": 0,
+      "op": "grant",
+      "kind": "H06-01",
+      "edge": "middle",
+      "qualified": true,
+      "supply": true
+    },
+    {
+      "t": 0,
+      "op": "grant",
+      "kind": "H06-01",
+      "edge": "lower",
+      "qualified": true,
+      "supply": true
+    },
+    {
+      "t": 0.12,
+      "op": "draw",
+      "edge": "stem",
+      "duration": 0.6
+    },
+    {
+      "t": 0.4,
+      "op": "reserve",
+      "fill_bind": 0.69
+    },
+    {
+      "t": 0.48,
+      "op": "draw",
+      "edge": "upper",
+      "duration": 0.6
+    },
+    {
+      "t": 0.84,
+      "op": "draw",
+      "edge": "middle",
+      "duration": 0.6
+    },
+    {
+      "t": 0.92,
+      "op": "gesture",
+      "phase": "loop",
+      "duration": 1
+    },
+    {
+      "t": 1.05,
+      "op": "mark",
+      "clip": "F16-02",
+      "duration": 1
+    },
+    {
+      "t": 1.2000000000000002,
+      "op": "draw",
+      "edge": "lower",
+      "duration": 0.6
+    },
+    {
+      "t": 1.75,
+      "op": "pulse",
+      "speed": 0.78,
+      "path": [
+        "upper"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 1.97,
+      "op": "pulse",
+      "speed": 0.78,
+      "path": [
+        "middle"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 2.19,
+      "op": "pulse",
+      "speed": 0.78,
+      "path": [
+        "lower"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 2.5,
+      "op": "camera",
+      "eye": [
+        0.72,
+        2.2,
+        5.45
+      ],
+      "focus": [
+        0.43,
+        0.96,
+        -0.08
+      ],
+      "duration": 0.8
+    },
+    {
+      "t": 3,
+      "op": "suppress",
+      "kind": "H06-02",
+      "edge": "middle",
+      "suppressed": true,
+      "supply": true
+    },
+    {
+      "t": 3,
+      "op": "label",
+      "text": "中支受抑，织纹停驻"
+    },
+    {
+      "t": 3.36,
+      "op": "pulse",
+      "speed": 0.91,
+      "path": [
+        "middle"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 3.4,
+      "op": "pulse",
+      "speed": 0.76,
+      "path": [
+        "upper"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 3.8,
+      "op": "pulse",
+      "speed": 0.67,
+      "path": [
+        "lower"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 4.1,
+      "op": "gesture",
+      "phase": "release",
+      "duration": 0.85
+    },
+    {
+      "t": 4.38,
+      "op": "cut",
+      "kind": "H06-03",
+      "edge": "lower",
+      "at": 0.45,
+      "duration": 0.91
+    },
+    {
+      "t": 4.38,
+      "op": "label",
+      "text": "下支断边交权，余端向两侧收退"
+    },
+    {
+      "t": 4.56,
+      "op": "cut",
+      "kind": "H06-03",
+      "edge": "lower",
+      "at": 0.45,
+      "duration": 0.91
+    },
+    {
+      "t": 5.2,
+      "op": "gesture",
+      "phase": "recovery",
+      "duration": 1.05
+    },
+    {
+      "t": 5.5,
+      "op": "displace",
+      "key": "sill",
+      "delta": [
+        0.32,
+        0,
+        0.2
+      ]
+    },
+    {
+      "t": 5.8,
+      "op": "suppress",
+      "kind": "H06-02",
+      "edge": "middle",
+      "suppressed": false,
+      "supply": false
+    },
+    {
+      "t": 5.8,
+      "op": "label",
+      "text": "中支解抑，等候供给"
+    },
+    {
+      "t": 5.91,
+      "op": "pulse",
+      "speed": 0.79,
+      "path": [
+        "middle"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 6.02,
+      "op": "pulse",
+      "speed": 0.75,
+      "path": [
+        "upper"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 6.78,
+      "op": "suppress",
+      "kind": "H06-02",
+      "edge": "middle",
+      "suppressed": false,
+      "supply": true
+    },
+    {
+      "t": 6.78,
+      "op": "suppress",
+      "kind": "H06-02",
+      "edge": "lower",
+      "suppressed": false,
+      "supply": true
+    },
+    {
+      "t": 6.78,
+      "op": "label",
+      "text": "供给恢复，中支续传，断支保持熄灭"
+    },
+    {
+      "t": 6.9,
+      "op": "pulse",
+      "speed": 0.81,
+      "path": [
+        "middle"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 7.23,
+      "op": "pulse",
+      "speed": 0.7,
+      "path": [
+        "lower"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 7.41,
+      "op": "pulse",
+      "speed": 0.76,
+      "path": [
+        "upper"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    },
+    {
+      "t": 7.52,
+      "op": "camera",
+      "eye": [
+        0.2,
+        2.51,
+        7
+      ],
+      "focus": [
+        -0.06,
+        0.94,
+        -0.05
+      ],
+      "duration": 1.4
+    },
+    {
+      "t": 8.19,
+      "op": "pulse",
+      "speed": 0.97,
+      "path": [
+        "middle"
+      ],
+      "payload": {
+        "property_id": "external_support",
+        "share": 0.12
+      }
+    }
+  ]
+}

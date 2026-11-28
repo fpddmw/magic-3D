@@ -1,0 +1,90 @@
+{
+  "asset_id": "F13",
+  "name": "线结 · 分支网络",
+  "evidence": "Godot 4.5.1 Forward+ 实机样本，人工审美待评",
+  "entry": "F13_branch_net.tscn",
+  "signals": [
+    "PathGraph",
+    "AnchorPose",
+    "H06-01",
+    "H06-02",
+    "H06-03"
+  ],
+  "scale_tiers": [
+    "T1",
+    "T2",
+    "T3"
+  ],
+  "presets": {
+    "filament": "三股细亮束",
+    "cord": "同拓扑放宽，展开编眼",
+    "incision": "压扁纬向，保持分支剪影"
+  },
+  "appearance_packs": {
+    "P02": "R 刻痕，G 侵蚀，B 局部浮雕；古金底色和束箍",
+    "P18": "R 丝线，G 织隙，B 纤维局部浮雕；线结丝束"
+  },
+  "clip_bindings": {
+    "F13-01": "draw_edge(stem, duration) · 从起点向结点贯通",
+    "F13-02": "draw_edge(upper|middle|lower, duration) · 主干到结后按下发顺序长出支缘",
+    "F13-03": "launch(ordered_edges, speed, payload) · 路线复制入束，沿有向边前进",
+    "F13-04": "pull(edge, strength, duration) · 混合 tension 形态键，绷直弧垂",
+    "F13-05": "receive(H06-03) · 锁定当前前沿、张紧值及端点，切口张开"
+  },
+  "h06": {
+    "grant": {
+      "kind": "H06-01",
+      "edge": "middle",
+      "qualified": true,
+      "supply": true
+    },
+    "suppress": {
+      "kind": "H06-02",
+      "edge": "middle",
+      "suppressed": true,
+      "supply": true
+    },
+    "sever": {
+      "kind": "H06-03",
+      "edge": "middle",
+      "at": 0.5,
+      "duration": 0.9
+    }
+  },
+  "anchors": {
+    "source": "起点",
+    "knot": "单一分叉结",
+    "crown": "高端",
+    "lintel": "中端",
+    "sill": "低端"
+  },
+  "channels": {
+    "TEXCOORD_0": "材质采样，v > 1.5 为金属束箍",
+    "TEXCOORD_1": "x 为每条边中心脊的归一化累计弧长，y 为管截面周向坐标"
+  },
+  "tested_ranges": {
+    "duration_s": [
+      0.46,
+      1.45
+    ],
+    "pulse_speed_edges_per_s": [
+      0.67,
+      1.04
+    ],
+    "sever_position_u": [
+      0.125,
+      0.57
+    ],
+    "max_in_flight": 4
+  },
+  "constraints": [
+    "固定一干三支，主干供给约束所有子支。复用可调整已烘焙锚点，路径保持有向。",
+    "授权、抑制与供给来自外部只读输入。切断是该实例内的终态，重复信号不产生第二次反馈。",
+    "断边清除在途纹理亮头。两侧只保留退向各自已达端点的暗余线。"
+  ],
+  "unsuitable_for": [
+    "任意循环图",
+    "具有实体牵引力的结算",
+    "逆向重放输运"
+  ]
+}

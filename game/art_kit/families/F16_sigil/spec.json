@@ -1,0 +1,55 @@
+{
+  "asset_id": "F16",
+  "name": "刻印 · 局部标记",
+  "evidence": "Godot 4.5.1 Forward+ 实机样本，人工审美待评",
+  "entry": "F16_sigil.tscn",
+  "signals": [
+    "AnchorPose",
+    "PhaseFraction",
+    "ReceiptEvent"
+  ],
+  "scale_tiers": [
+    "T1",
+    "T2"
+  ],
+  "appearance_packs": [
+    "P02"
+  ],
+  "clip_bindings": {
+    "F16-01": "逐笔刻写，沿当前已写前沿前进",
+    "F16-02": "保持当前轮廓，以 fill_bind 调制储备所占笔序区段及暗息",
+    "F16-03": "在既有刻痕上移动激活带，主机向对应 F13 边发出传递信号",
+    "F16-04": "从当前已写处按逆笔顺擦除，承接前段余光"
+  },
+  "interface": {
+    "enter": "enter(clip, seconds)",
+    "reserve": "reserve(fill_bind)",
+    "conform": "conform(wrap_relic)",
+    "sample": "advance(delta)"
+  },
+  "channels": {
+    "stroke_channels": "R 覆盖，G stroke_order ∈ [0,1]，B 刃口至平面的倒角权重",
+    "TEXCOORD_0": "对应 ImageGen Mask 的采样位置",
+    "TEXCOORD_1": "x 为七笔分配区间内的有向进度，y 横跨当前笔画"
+  },
+  "surface": "载体局部 +Z 为表面法线，局部 +Y 向上。地面绕 X 轴 −90°。wrap_relic=1 在原尺寸贴合半径 0.96 m 的圆柱器物。",
+  "tested_ranges": {
+    "stroke_s": [
+      1,
+      1.85
+    ],
+    "erase_s": [
+      1,
+      2.2
+    ],
+    "fill_bind": [
+      0,
+      0.87
+    ]
+  },
+  "unsuitable_for": [
+    "完整环形法阵",
+    "大面积曲率未知的表面",
+    "把激活视觉当作实际接触回执"
+  ]
+}

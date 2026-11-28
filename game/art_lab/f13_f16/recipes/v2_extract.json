@@ -1,0 +1,320 @@
+{
+  "id": "V2",
+  "pack": "P18",
+  "shape": "cord",
+  "seal": {
+    "position": [
+      -2.55,
+      0.86,
+      0.18
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": 0.54,
+    "post": true,
+    "post_height": 1.65
+  },
+  "terminals": [
+    {
+      "key": "crown",
+      "position": [
+        1.85,
+        1.7,
+        -1.42
+      ],
+      "height": 2.12
+    },
+    {
+      "key": "lintel",
+      "position": [
+        2.9,
+        0.96,
+        0.12
+      ],
+      "height": 1.38
+    }
+  ],
+  "keeper": {
+    "position": [
+      -3.48,
+      0,
+      -0.28
+    ],
+    "yaw": 45
+  },
+  "light": [
+    -2.2,
+    2.8,
+    2.2
+  ],
+  "camera": {
+    "eye": [
+      -2.65,
+      1.57,
+      2.25
+    ],
+    "focus": [
+      -3.02,
+      1.13,
+      -0.05
+    ],
+    "fov": 40
+  },
+  "duration": 9.25,
+  "events": [
+    {
+      "t": 0,
+      "op": "label",
+      "text": "性质抽离 · 从碑面取出古金刻痕"
+    },
+    {
+      "t": 0,
+      "op": "gesture",
+      "phase": "enter",
+      "duration": 1
+    },
+    {
+      "t": 0,
+      "op": "mark",
+      "clip": "F16-01",
+      "duration": 0.5
+    },
+    {
+      "t": 0.05,
+      "op": "reserve",
+      "fill_bind": 0.87
+    },
+    {
+      "t": 0.1,
+      "op": "grant",
+      "kind": "H06-01",
+      "edge": "stem",
+      "qualified": true,
+      "supply": true
+    },
+    {
+      "t": 0.1,
+      "op": "grant",
+      "kind": "H06-01",
+      "edge": "upper",
+      "qualified": true,
+      "supply": true
+    },
+    {
+      "t": 0.1,
+      "op": "grant",
+      "kind": "H06-01",
+      "edge": "middle",
+      "qualified": true,
+      "supply": true
+    },
+    {
+      "t": 0.46,
+      "op": "draw",
+      "edge": "stem",
+      "duration": 0.65
+    },
+    {
+      "t": 0.66,
+      "op": "camera",
+      "eye": [
+        0.08,
+        2.24,
+        6.98
+      ],
+      "focus": [
+        -0.08,
+        1.06,
+        -0.08
+      ],
+      "duration": 1.45
+    },
+    {
+      "t": 0.73,
+      "op": "draw",
+      "edge": "upper",
+      "duration": 0.65
+    },
+    {
+      "t": 1,
+      "op": "draw",
+      "edge": "middle",
+      "duration": 0.65
+    },
+    {
+      "t": 1.03,
+      "op": "gesture",
+      "phase": "loop",
+      "duration": 1
+    },
+    {
+      "t": 1.05,
+      "op": "mark",
+      "clip": "F16-04",
+      "duration": 2.2
+    },
+    {
+      "t": 1.1,
+      "op": "route",
+      "path": [
+        "stem",
+        "upper"
+      ]
+    },
+    {
+      "t": 1.7,
+      "op": "gesture",
+      "phase": "release",
+      "duration": 0.83
+    },
+    {
+      "t": 2,
+      "op": "pulse",
+      "speed": 0.77,
+      "payload": {
+        "property_id": "gilt_imprint",
+        "share": 0.16
+      }
+    },
+    {
+      "t": 2,
+      "op": "label",
+      "text": "第一束送往高碑"
+    },
+    {
+      "t": 2,
+      "op": "reserve",
+      "fill_bind": 0.71
+    },
+    {
+      "t": 2.1,
+      "op": "pull",
+      "edge": "upper",
+      "strength": 0.93,
+      "duration": 0.72
+    },
+    {
+      "t": 2.82,
+      "op": "route",
+      "path": [
+        "stem",
+        "middle"
+      ]
+    },
+    {
+      "t": 2.82,
+      "op": "label",
+      "text": "新束改投门楣，在途首束仍赴高碑"
+    },
+    {
+      "t": 3.12,
+      "op": "pulse",
+      "speed": 0.83,
+      "payload": {
+        "property_id": "gilt_imprint",
+        "share": 0.16
+      }
+    },
+    {
+      "t": 3.12,
+      "op": "reserve",
+      "fill_bind": 0.55
+    },
+    {
+      "t": 3.36,
+      "op": "gesture",
+      "phase": "recovery",
+      "duration": 1.1
+    },
+    {
+      "t": 4.7,
+      "op": "pulse",
+      "speed": 0.92,
+      "path": [
+        "stem",
+        "upper"
+      ],
+      "payload": {
+        "property_id": "gilt_imprint",
+        "share": 0.16
+      }
+    },
+    {
+      "t": 4.7,
+      "op": "reserve",
+      "fill_bind": 0.39
+    },
+    {
+      "t": 5.5,
+      "op": "pulse",
+      "speed": 0.91,
+      "payload": {
+        "property_id": "gilt_imprint",
+        "share": 0.16
+      }
+    },
+    {
+      "t": 5.5,
+      "op": "reserve",
+      "fill_bind": 0.23
+    },
+    {
+      "t": 5.8,
+      "op": "camera",
+      "eye": [
+        2.5,
+        2.52,
+        6.1
+      ],
+      "focus": [
+        0.42,
+        1.12,
+        0.02
+      ],
+      "duration": 1.42
+    },
+    {
+      "t": 6.14,
+      "op": "cut",
+      "kind": "H06-03",
+      "edge": "upper",
+      "at": 0.57,
+      "duration": 1.1
+    },
+    {
+      "t": 6.14,
+      "op": "label",
+      "text": "高支在途中断开，门楣继续接收"
+    },
+    {
+      "t": 6.6,
+      "op": "pulse",
+      "speed": 0.95,
+      "payload": {
+        "property_id": "gilt_imprint",
+        "share": 0.16
+      }
+    },
+    {
+      "t": 6.6,
+      "op": "reserve",
+      "fill_bind": 0.07
+    },
+    {
+      "t": 7.1,
+      "op": "pulse",
+      "speed": 0.9,
+      "path": [
+        "stem",
+        "upper"
+      ],
+      "payload": {
+        "property_id": "gilt_imprint",
+        "share": 0.16
+      }
+    }
+  ]
+}
