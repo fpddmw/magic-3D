@@ -2,7 +2,7 @@
   "contract": {
     "version": "0.3.0",
     "name": "A4 沉重蓄势径向爆震",
-    "scale": "medium",
+    "scale": "large",
     "Concepts": [
       {
         "id": "nature",
@@ -104,9 +104,9 @@
         "mobility": "slow_walk",
         "focus": "exclusive",
         "provider": "@caster",
-        "max_s": 2.7,
+        "max_s": 1.35,
         "reserve": {
-          "full_charge_s": 2.5,
+          "full_charge_s": 1.25,
           "min_release_ratio": 0.9
         }
       },
@@ -128,15 +128,36 @@
   },
   "binding": {
     "prepare": "charge",
-    "flight": "deliver"
+    "flight": "deliver",
+    "driver": "radial_front"
   },
   "art": {
     "palette": "P15",
-    "ground": "X07",
     "pose": "B02",
-    "curve_id": "C02",
+    "curve_id": "C_ground_surge",
     "hold_curve": "C05",
-    "hold_s": 0.2
+    "hold_s": 0.1,
+    "carrier_scene": "res://art_kit/families/F04_wave/F04_wave.tscn",
+    "birth_atom": {
+      "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+      "params": {
+        "radius_m": 0.56,
+        "density": 0.38,
+        "free_on_finish": true
+      },
+      "offset_m": 0.035
+    },
+    "front_atom": {
+      "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+      "params": {
+        "follow_front": true,
+        "density": 1.35
+      }
+    },
+    "support_mark": {
+      "scene": "res://art_kit/effects/X03_ground_fissure/X03_ground_fissure.tscn",
+      "offset_m": 0.006
+    }
   },
   "family": "F04"
 }

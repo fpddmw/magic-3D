@@ -32,16 +32,26 @@ func run(h) -> void:
 		await h.get_tree().physics_frame
 	for body in stones:
 		origins.append(body.position)
+	var mounts = preload("res://art_lab/ab_atoms/observations.gd").new()
+	mounts.watch(h.get_tree())
 	var spell = h.cast_entry(entry)
+	var front_error := 0.
+	var front_steps := 0
 	var heights := 0.
 	var drift := 0.
-	for frame in 355:
+	for frame in 248:
 		await h.get_tree().physics_frame
+		if is_instance_valid(spell.wave) and spell.wave.front_atom and spell.wave.tail < 0.:
+			for emitter in spell.wave.front_atom.get_children():
+				var observed: float = emitter.process_material.get_shader_parameter("front_m")
+				front_error = maxf(front_error, absf(observed - spell.radius))
+			front_steps += 1
 		for i in stones.size():
 			heights = maxf(heights, stones[i].position.y - origins[i].y)
 			drift = maxf(drift, origins[i].distance_to(stones[i].position))
 	var ok: bool = (
 		spell.received.size() == stones.size()
+		and front_steps > 0 and front_error < .00001
 		and heights > .25
 		and spell.remaining_impulse >= -.001
 	)
@@ -49,7 +59,7 @@ func run(h) -> void:
 		"A4 RESULT ",
 		JSON.stringify(
 			{
-				"ok": ok,
+				"ok": ok, "curve":spell.rise.resource_path, "front_steps":front_steps, "max_front_error_m":front_error,
 				"bodies": stones.size(),
 				"contacts": spell.received.size(),
 				"max_rise_m": heights,
@@ -58,5 +68,6 @@ func run(h) -> void:
 			}
 		)
 	)
+	mounts.close()
 	h.shutdown_audio()
 	h.get_tree().quit(0 if ok else 1)

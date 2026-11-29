@@ -1,5 +1,5 @@
 extends "res://runtime/cast.gd"
-const WAVE = preload("res://art_kit/families/F04_wave/F04_wave.tscn")
+const MOUNT = preload("res://art_kit/effects/mount.gd")
 var trial: Dictionary
 var trace := false
 var wave
@@ -29,10 +29,12 @@ func setup(host, recipe: Dictionary, receipt: Dictionary, id: int) -> bool:
 	if floor_hit.is_empty():
 		return false
 	center = floor_hit.position + floor_hit.normal * .035
-	wave = WAVE.instantiate()
+	wave = load(trial.art.carrier_scene).instantiate()
 	host.add_child(wave)
 	wave.global_position = center
-	wave.configure(trial.art.palette, trial.art.ground == "X07")
+	wave.configure(trial.art.palette)
+	MOUNT.at_contact(floor_hit.collider, trial.art.support_mark, floor_hit.position, floor_hit.normal)
+	MOUNT.at_contact(host, trial.art.birth_atom, floor_hit.position, floor_hit.normal)
 	query.shape = shape
 	query.transform.origin = center
 	query.exclude = [host.player.get_rid()]
@@ -60,11 +62,14 @@ func paid_step(pid: String, dt: float) -> void:
 		var f := rise.sample_baked(clampf(t / charge, 0., 1.))
 		var h := apex.sample_baked(clampf((t - charge) / trial.art.hold_s, 0., 1.))
 		arena.player.pose_weapon(f, 1.)
-		wave.realized(lerpf(.92, .32, f), .23 * (1. - h), 0.)
+		wave.realized(lerpf(.92, .32, f) * lerpf(1., .25, h), .23 * (1. - h), 0.)
 		return
 	var limit: float = subs.field.spatial.geometry.extent_m
 	radius = minf(limit, radius + dt * trial.front.speed_m_s)
-	wave.realized(maxf(.32, radius), smoothstep(.1, 1.7, radius), smoothstep(.35, 1.5, radius))
+	if not wave.front_atom:
+		wave.mount_front(trial.art.front_atom)
+	var opening := rise.sample_baked(clampf(radius / 1.7, 0., 1.))
+	wave.realized(radius, opening, opening)
 	shape.radius = maxf(.01, radius)
 	var space: PhysicsDirectSpaceState3D = arena.get_world_3d().direct_space_state
 	for item in space.intersect_shape(query, 64):

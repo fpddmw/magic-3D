@@ -37,7 +37,7 @@ def board(cells, columns, path, width=415):
 
 
 def plates(family):
-    src = ROOT / ".local/ab/view" / family
+    src = ROOT / ".local/ab-atoms/view" / family
     out = PROOF / family
     labels = [
         "Clay / front",
@@ -106,7 +106,7 @@ def film_board(folder, name, takes):
 
 
 def host_plates():
-    src = ROOT / ".local/ab/view/H01"
+    src = ROOT / ".local/ab-atoms/view/H01"
     manifest = json.loads((ROOT / "game/art_kit/hosts/H01/hosts.json").read_text())
     board(
         [
@@ -145,19 +145,19 @@ if __name__ == "__main__":
             "keyframes.jpg",
             {
                 "v1": [
-                    (0.90, "Draw"),
-                    (1.12, "Flight"),
-                    (1.40, "Pier"),
-                    (4.73, "Empty / erosion"),
+                    (1.55, "Edge draw"),
+                    (1.77, "Flight"),
+                    (2.04, "Pier / X06"),
+                    (5.03, "Empty / erosion"),
                 ],
                 "v2": [
-                    (1.95, "Load"),
-                    (3.10, "Apex"),
-                    (3.54, "Cleave"),
-                    (4.92, "Erosion"),
+                    (1.46, "Load"),
+                    (1.97, "Apex"),
+                    (2.37, "Cleave"),
+                    (3.59, "Erosion"),
                 ],
                 "v3": [
-                    (1.40, "Gather"),
+                    (1.47, "Gather"),
                     (2.40, "Refraction"),
                     (3.98, "Advance"),
                     (4.68, "Recoil"),
@@ -170,10 +170,10 @@ if __name__ == "__main__":
             "a4_keyframes.jpg",
             {
                 "a4": [
-                    (1.72, "Compression"),
-                    (3.41, "Apex"),
-                    (3.98, "Paid front / rubble"),
-                    (4.58, "X07 / thrown hosts"),
+                    (1.49, "Compression"),
+                    (2.09, "Apex"),
+                    (2.62, "Paid front / rubble"),
+                    (3.15, "X07 / thrown hosts"),
                 ]
             },
         )

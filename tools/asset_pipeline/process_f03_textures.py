@@ -50,7 +50,7 @@ def main():
     sparks = luminance("accent_sparks", (1024, 1024), 7)
     axis = np.arange(1024) % 512
     margin = smooth((np.minimum(axis, 511-axis)-32)/32)
-    save(OUT / "accent_sparks.png", sparks**.75 * margin * margin[:, None])
+    save(ROOT / "game/art_kit/effects/X06_contact_spark/accent_sparks.png", sparks**.75 * margin * margin[:, None])
 
 
 if __name__ == "__main__":

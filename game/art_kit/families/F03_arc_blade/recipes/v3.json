@@ -140,7 +140,7 @@
         "mobility": "slow_walk",
         "focus": "exclusive",
         "provider": "@caster",
-        "max_s": 0.78
+        "max_s": 1.05
       },
       {
         "id": "sustain",
@@ -163,12 +163,13 @@
   },
   "binding": {
     "prepare": "prepare",
-    "flight": "work"
+    "flight": "work",
+    "driver": "arc_front"
   },
   "art": {
     "form": "wide_crescent",
     "palette": "P04",
-    "curve_id": "C03",
+    "curve_id": "C_condense_lock",
     "hold_s": 0,
     "tail_s": 1.02,
     "flow_speed": 0.46,
@@ -180,6 +181,20 @@
     "air_pitch": 0.57,
     "formation": "gather_in_place",
     "density": 1.0,
-    "pose": "B08"
+    "pose": "B08",
+    "carrier_scene": "res://art_kit/families/F03_arc_blade/F03_arc_blade.tscn",
+    "contact_atom": {
+      "scene": "res://art_kit/effects/X06_contact_spark/X06_contact_spark.tscn",
+      "offset_m": 0.012
+    },
+    "birth_atom": {
+      "scene": "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+      "params": {
+        "autoplay": false,
+        "preset": "condense_lock",
+        "distortion": 0.36
+      }
+    },
+    "contact_shake_m": 0.018
   }
 }

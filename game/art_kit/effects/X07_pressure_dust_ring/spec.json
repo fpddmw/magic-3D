@@ -1,0 +1,22 @@
+{
+  "asset_id": "X07_pressure_dust_ring",
+  "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+  "artistic_intent": "从支撑面冲起低矮尘圈及弹道碎屑。",
+  "supported_carriers": [
+    "F01",
+    "F04",
+    "H01"
+  ],
+  "world_feedback_hooks": [
+    "ReceiptEvent.contact_point",
+    "funded pressure front"
+  ],
+  "parameters": {
+    "radius_m": "地面波半径，米",
+    "density": "发射数量倍率",
+    "hot": "可选热尘",
+    "chip_height_m": "压力前沿与地面之间的高度差",
+    "follow_front": "默认 false 保留单次冲击。连续波前打开此项，每物理步调用 realized(实得半径, 尘量)，退出保持最后半径。"
+  },
+  "review": "独立实机看台；人工审美待评。"
+}

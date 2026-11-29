@@ -1,0 +1,68 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://art_kit/effects/X01_X02_inflow_birth/birth.gd" id="1"]
+[ext_resource type="Shader" path="res://art_kit/effects/X01_X02_inflow_birth/gather.gdshader" id="2"]
+[ext_resource type="Shader" path="res://art_kit/effects/X01_X02_inflow_birth/motes.gdshader" id="3"]
+[ext_resource type="Shader" path="res://art_kit/effects/X01_X02_inflow_birth/wave.gdshader" id="4"]
+[ext_resource type="PackedScene" path="res://art_kit/environment/D01.tscn" id="5"]
+[ext_resource type="AudioStream" path="res://art_kit/effects/X01_X02_inflow_birth/sub.wav" id="6"]
+
+[sub_resource type="ShaderMaterial" id="Gather"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="Ash"]
+shader = ExtResource("3")
+
+[sub_resource type="QuadMesh" id="Grain"]
+material = SubResource("Ash")
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.006,0.005,0.008,1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="Pin"]
+material = SubResource("Dark")
+radius = 0.08
+height = 0.16
+
+[sub_resource type="ShaderMaterial" id="Bend"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+render_priority = 2
+
+[sub_resource type="QuadMesh" id="Disc"]
+
+[node name="InflowBirth" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Needle" type="MeshInstance3D" parent="."]
+mesh = SubResource("Pin")
+cast_shadow = 0
+
+[node name="Silt" type="GPUParticles3D" parent="."]
+local_coords = true
+amount = 1472
+lifetime = 4.0
+explosiveness = 1.0
+fixed_fps = 60
+use_fixed_seed = true
+seed = 202
+cast_shadow = 0
+visibility_aabb = AABB(-4,-4,-4,8,8,8)
+process_material = SubResource("Gather")
+draw_pass_1 = SubResource("Grain")
+
+[node name="Wave" type="MeshInstance3D" parent="."]
+mesh = SubResource("Disc")
+custom_aabb = AABB(-4,-4,-4,8,8,8)
+material_override = SubResource("Bend")
+visible = false
+cast_shadow = 0
+
+[node name="D01" parent="." instance=ExtResource("5")]
+
+[node name="Sub" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("6")
+unit_size = 9.0
+volume_db = -3.0

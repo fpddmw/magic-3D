@@ -4,6 +4,7 @@ const Architecture = preload("res://runtime/architecture.gd")
 const Law = preload("res://world_law/hall_world.gd")
 const Director = preload("res://art_kit/director.gd")
 const ArcCast = preload("res://runtime/arc_cast.gd")
+const FRONT_DRIVERS = {"arc_front": ArcCast, "radial_front": preload("res://runtime/wave_cast.gd")}
 const Actor = preload("res://runtime/player.gd")
 const Cast = preload("res://runtime/cast.gd")
 var registry: Dictionary
@@ -33,7 +34,7 @@ var status := ""
 var charge_bar: ProgressBar
 var latest_cast
 var rain: GPUParticles3D
-var last_pressure := 0.
+var camera_response := preload("res://art_kit/environment/D04.gd").new()
 
 
 func data(path: String):
@@ -81,6 +82,9 @@ func _ready() -> void:
 		ruin_stage = preload("res://art_lab/scenes/stage.gd").new()
 		add_child(ruin_stage)
 		hall = ruin_stage.hall
+		var ambience = preload("res://art_kit/environment/room_tone.tscn").instantiate()
+		add_child(ambience)
+		ambience.add_to_group("hall_audio")
 	else:
 		hall = Architecture.new()
 		add_child(hall)
@@ -340,21 +344,12 @@ func place_camera() -> void:
 	camera.position = player.position + arm
 	camera.look_at(camera.position + aim())
 	var load_weight := 0.
-	var pressure := 0.
 	for c in casts:
-		if c is ArcCast:
-			load_weight = maxf(load_weight,c.effect.camera_weight)
-			pressure = maxf(pressure,c.effect.pressure)
-	if pressure > 0. or last_pressure > 0.:
-		for lamp: OmniLight3D in hall.sconces:
-			var weight := 1.-smoothstep(1.,8.,lamp.global_position.distance_to(player.global_position))
-			lamp.light_energy = 2.3*(1.-clampf(pressure*weight,0.,.85))
-	last_pressure = pressure
+		load_weight = maxf(load_weight, c.camera_load())
 	camera.fov = lerpf(camera.fov,61.-load_weight*6.5,.15)
+	camera_response.sample(camera, director.clock_s, get_physics_process_delta_time())
 	if director.last_impact > 0 and director.clock_s - director.last_impact < .13:
-		camera.h_offset = .03 * sin((director.clock_s - director.last_impact) * 80)
-	else:
-		camera.h_offset = 0.
+		camera.h_offset += .03 * sin((director.clock_s - director.last_impact) * 80)
 
 
 func cast_entry(entry: Dictionary):
@@ -366,7 +361,7 @@ func cast_entry(entry: Dictionary):
 				return null
 	var c
 	if entry.has("trial"):
-		c = preload("res://runtime/wave_cast.gd").new() if entry.trial.get("family","F03")=="F04" else ArcCast.new()
+		c = FRONT_DRIVERS[entry.trial.binding.driver].new()
 		c.trial = entry.trial
 		c.trace = not f03_review.is_empty() or not experiment.is_empty()
 	else:

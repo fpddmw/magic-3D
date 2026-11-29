@@ -263,6 +263,10 @@ func step(dt: float) -> void:
 			event(pid, "timeout")
 
 
+func camera_load() -> float:
+	return 0.
+
+
 func paid_step(_pid: String, _dt: float) -> void:
 	pass
 

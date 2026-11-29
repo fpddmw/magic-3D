@@ -1,7 +1,7 @@
 extends "res://runtime/cast.gd"
 ## Only the F03 pilot uses this finite travelling front. Payment and exits use Cast.
 const FRONT = preload("res://world_law/arc_front.gd")
-const EFFECT = preload("res://art_kit/families/F03_arc_blade/F03_arc_blade.tscn")
+
 var trial: Dictionary
 var front = FRONT.new()
 var effect
@@ -21,13 +21,14 @@ func setup(host, recipe: Dictionary, receipt: Dictionary, id: int) -> bool:
 	if host.mana < receipt.upfront_mana:
 		return false
 	front.configure(host,trial.front,recipe.Subjects[0].spatial.geometry.extent_m)
-	effect = EFFECT.instantiate()
+	effect = load(trial.art.carrier_scene).instantiate()
 	host.add_child(effect)
 	effect.configure(trial.art,front.half_width,front.arc_mix)
 	host.player.intent=trial.art.get("pose","B07")
 	host.player.pose_weapon(0.,trial.art.weight)
 	front.attach(host.player.blade_socket())
 	effect.global_transform = front.pose
+	effect.enter_birth()
 	process_ended.connect(on_process_ended)
 	var ok := super.setup(host,recipe,receipt,id)
 	record("prepare",{"form":trial.art.form,"width_m":trial.front.width_m,"curve":trial.art.curve_id,
@@ -54,6 +55,9 @@ func action(pid: String, op: Dictionary, dt: float) -> bool:
 			return true
 	return super.action(pid,op,dt)
 
+func camera_load() -> float:
+	return effect.camera_weight
+
 func paid_step(pid: String, dt: float) -> void:
 	if pid == trial.binding.prepare:
 		var t := float(active[pid].time)
@@ -65,7 +69,10 @@ func paid_step(pid: String, dt: float) -> void:
 		effect.global_transform = front.pose
 		if trial.art.get("formation","edge_draw") == "edge_draw":
 			effect.global_position += front.pose.basis.x*front.half_width*(1.-f)
-		effect.prepare(f,hold)
+		var edge_s: float = trial.art.get("edge_open_s", duration)
+		effect.prepare(clampf((t - duration + edge_s) / edge_s, 0., 1.), hold)
+		if effect.birth:
+			effect.birth.sample(f * effect.birth.DURATION)
 		if trial.art.hold_s > 0 and not at_apex and t+.00001 >= duration:
 			at_apex = true
 			record("apex",{"hold_s":trial.art.hold_s})
@@ -89,9 +96,11 @@ func paid_step(pid: String, dt: float) -> void:
 		record("contact",{"collider":body.name,"point":str(result.point),"normal":str(result.normal),
 			"body_origin":str(body.global_position),"distance_m":front.distance,"u":result.u,"impulse":applied})
 		impulse = 0.
-		effect.contact(result.point,result.normal,result.u)
-		record("contact_feedback",{"flash_origin":str(effect.get_node("Contact/Flash").global_position),
-			"stone_audio":effect.get_node("Contact/Stone").playing})
+		var feedback = effect.contact(result.point,result.normal,result.u)
+		arena.camera_response.kick(trial.art.get("contact_shake_m", 0.))
+		if feedback:
+			record("contact_feedback",{"flash_origin":str(feedback.global_position),
+				"scene":feedback.scene_file_path})
 		finish(pid,{},"contact")
 	elif front.distance >= front.limit-.00001:
 		finish(pid,{},"completed")

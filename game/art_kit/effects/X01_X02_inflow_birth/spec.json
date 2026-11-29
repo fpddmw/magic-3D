@@ -1,0 +1,23 @@
+{
+  "asset_id": "X01_X02_inflow_birth",
+  "scene": "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+  "artistic_intent": "向心抽光、骤凝或徐开，以透明折光波交权。",
+  "supported_carriers": [
+    "F01",
+    "H07"
+  ],
+  "world_feedback_hooks": [
+    "AnchorPose",
+    "enter_prepare"
+  ],
+  "parameters": {
+    "preset": [
+      "implosion_snap",
+      "condense_lock",
+      "gentle_open"
+    ],
+    "duration_s": 1.05,
+    "ground_kick": "可选公共冲击 PackedScene，在向下探测命中静态支撑面时实例化。"
+  },
+  "review": "独立实机看台；人工审美待评。"
+}

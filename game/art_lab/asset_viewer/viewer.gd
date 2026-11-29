@@ -246,13 +246,15 @@ func sample_signature() -> Array:
 	var mesh: MeshInstance3D = model.blade if family == "F03" else model.lip
 	var result: Array = [model.transform, mesh.global_transform]
 	for i in mesh.get_blend_shape_count():
-		result.append(snappedf(mesh.get_blend_shape_value(i), .00001))
+		result.append(mesh.get_blend_shape_value(i))
 	for key in ["reveal", "retreat", "erosion"]:
-		result.append(snappedf(model.skin.get_shader_parameter(key), .00001))
+		result.append(model.skin.get_shader_parameter(key))
 	return result
 
 
 func plates(dir: String) -> void:
+	var witness = preload("res://art_lab/ab_atoms/observations.gd")
+	var cuts := []
 	DirAccess.make_dir_recursive_absolute(dir)
 	state = 3 if family == "F03" else 1
 	for i in 6:
@@ -273,13 +275,17 @@ func plates(dir: String) -> void:
 			sample(p)
 			await snapshot(dir, "s%d_%d_before" % [i, j])
 			var before := sample_signature()
+			var first: Image = witness.still(get_viewport())
 			interrupt_at(p)
 			model.sample_tail(0.)
-			if before != sample_signature():
-				push_error("Discontinuous cut " + str([family, i, p]))
+			var same_rgb: bool = first.get_data() == witness.still(get_viewport()).get_data()
+			cuts.append({"stage":states[i], "fraction":p, "state_equal":before == sample_signature(), "rgb8_equal":same_rgb})
+			if before != sample_signature() or not same_rgb:
+				push_error("Discontinuous cut " + str([family, i, p, before, sample_signature(), same_rgb]))
 				get_tree().quit(1)
 				return
 			model.sample_tail(.33)
 			await snapshot(dir, "s%d_%d_after" % [i, j])
+	print("AB CUTS ", JSON.stringify(cuts))
 	print("VIEWER ", family, " independent states=", states.size(), " cut points=.25/.55/.85")
 	get_tree().quit()

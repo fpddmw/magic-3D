@@ -32,6 +32,7 @@ var max_rise := 0.
 var max_accel := 0.
 var settled := 0
 var result_written := false
+var mounts = preload("res://art_lab/ab_atoms/observations.gd").new()
 
 
 func _ready() -> void:
@@ -46,6 +47,8 @@ func _ready() -> void:
 			capture_dir = arg.trim_prefix("--plates=")
 		if arg == "--record":
 			record = true
+	if record or not capture_dir.is_empty():
+		mounts.watch(get_tree())
 	if neutral:
 		build_studio()
 	else:
@@ -142,10 +145,10 @@ func camera_pose() -> void:
 func populate() -> void:
 	for i in count:
 		var choices: Array = [0, 7, 2, 5, 8, 1, 4, 3, 6] if fixture == "stone" else [9, 10]
-		var b = HOST.new()
+		var b = load(cfg.Expression.carrier_scene).instantiate()
 		b.name = "Host_%02d" % i
 		add_child(b)
-		b.build(catalog[choices[i % choices.size()]])
+		b.build(catalog[choices[i % choices.size()]], capture_dir.is_empty())
 		var angle := TAU * i * .618034 + .21
 		var r := 1.48 + sqrt((i + .25) / count) * (3.9 if count > 12 else 2.25)
 		b.position = anchor + Vector3(cos(angle) * r, .67, sin(angle) * r)
@@ -241,6 +244,7 @@ func _physics_process(dt: float) -> void:
 
 func conclude() -> void:
 	result_written = true
+	mounts.close()
 	var ids_ok := true
 	var releases := 0
 	var fallen := 0

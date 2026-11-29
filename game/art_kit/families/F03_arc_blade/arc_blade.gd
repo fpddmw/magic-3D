@@ -7,7 +7,7 @@ const FLOW = preload(HERE + "textures/energy_flow.png")
 const MASK = preload(HERE + "textures/erosion_mask.png")
 const AIR = preload("res://assets/audio/observatory/release.wav")
 const CHARGE = preload("res://assets/audio/observatory/foundation.wav")
-const CONTACT = preload("res://assets/audio/observatory/stone_contact.wav")
+const MOUNT = preload("res://art_kit/effects/mount.gd")
 @export_enum("narrow_edge","wide_crescent") var form := "narrow_edge"
 @export_enum("P01","P04","P15") var palette := "P01"
 @export_range(.2,7.,.05,"suffix:m") var width_m := 3.8
@@ -24,13 +24,15 @@ var opening: Curve
 var hold: Curve
 var art_clock := 0.
 var exit_clock := -1.
-var flash_clock := -1.
+var wake: GPUParticles3D
+var birth: Node3D
+var dimmer: OmniLight3D
 var ending := ""
 var erosion_at_exit := -.035
 var retract_at_exit := 0.
+var retreat_at_exit := 0.
 var shape_indices := {}
 var camera_weight := 0.
-var pressure := 0.
 var travel := false
 var reveal := 0.
 
@@ -72,6 +74,7 @@ func configure(profile: Dictionary, radius: float, arc_mix: float) -> void:
 	skin.set_shader_parameter("central_gather",cfg.get("formation","edge_draw")=="gather_in_place")
 	blade.set_blend_shape_value(shape_indices.arc_open, arc_mix)
 	skin.set_shader_parameter("erosion",-.035)
+	skin.set_shader_parameter("retreat",0.)
 	prepare(0., 0.)
 	if cfg.weight > .65:
 		voice(CHARGE, -6., .88)
@@ -90,42 +93,54 @@ func prepare(fraction: float, apex: float) -> void:
 	blade.set_blend_shape_value(shape_indices.unfold_root_to_tip, 1.-reveal)
 	blade.set_blend_shape_value(shape_indices.sweep_bend, reveal*.52)
 	camera_weight = smoothstep(.65,.95,cfg.weight)*reveal
-	pressure = cfg.env_weight * (reveal + .18*hold.sample_baked(apex))
+	if dimmer:
+		dimmer.light_energy = cfg.env_weight * (reveal + .18*hold.sample_baked(apex))
 
 func launch() -> void:
 	travel = true
 	reveal = 1.
 	camera_weight = 0.
-	pressure = 0.
+	if dimmer:
+		dimmer.light_energy = 0.
 	blade.set_blend_shape_value(shape_indices.sweep_bend, 0.)
 	blade.set_blend_shape_value(shape_indices.unfold_root_to_tip, 0.)
 	skin.set_shader_parameter("reveal", 1.035)
-	$Wake.emitting = cfg.palette == "P01"
+	if cfg.has("wake_atom"):
+		wake = MOUNT.attach(self, cfg.wake_atom)
 	voice(AIR, cfg.air_db, cfg.air_pitch)
 
-func contact(point: Vector3, normal: Vector3, along: float) -> void:
-	$Contact.global_position = point + normal*.012
-	$Contact.global_basis = Basis(Quaternion(Vector3.UP, normal.normalized()))
-	$Contact.restart()
-	$Contact.emitting = true
-	flash_clock = 0.
-	skin.set_shader_parameter("contact_u",along)
-	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
-		return
-	$Contact/Stone.stream = CONTACT
-	$Contact/Stone.volume_db = -2.
-	$Contact/Stone.play()
+func enter_birth() -> void:
+	if cfg.has("pressure_atom"):
+		dimmer = MOUNT.attach(self, cfg.pressure_atom)
+	if cfg.has("birth_atom"):
+		birth = MOUNT.attach(self, cfg.birth_atom)
+		birth.sample(0.)
+
+func contact(point: Vector3, normal: Vector3, along: float) -> Node3D:
+	skin.set_shader_parameter("contact_u", along)
+	if cfg.has("contact_atom"):
+		return MOUNT.at_contact(get_parent(), cfg.contact_atom, point, normal)
+	return null
 
 func finish(reason: String) -> void:
 	if exit_clock >= 0.:
 		return
 	ending = reason
 	erosion_at_exit = skin.get_shader_parameter("erosion")
+	retreat_at_exit = skin.get_shader_parameter("retreat")
 	retract_at_exit = blade.get_blend_shape_value(shape_indices.edge_retract)
 	exit_clock = 0.
 	camera_weight = 0.
-	pressure = 0.
-	$Wake.emitting = false
+	if wake:
+		wake.emitting = false
+	if dimmer:
+		dimmer.create_tween().tween_property(dimmer, "light_energy", 0., .16)
+	if birth and birth.visible:
+		var release := birth.create_tween().set_parallel()
+		release.tween_property(birth, "scale", Vector3.ONE * .001, .18)
+		release.tween_method(func(db: float): birth.S14.set_duck(birth.get_instance_id(), db), birth.duck_db, 0., .18)
+		release.tween_property(birth.get_node("D01"), "light_energy", 0., .18)
+		release.chain().tween_callback(birth.queue_free)
 	if not travel:
 		$Voice.stop()
 
@@ -136,9 +151,7 @@ func _process(dt: float) -> void:
 		return
 	art_clock += dt
 	skin.set_shader_parameter("art_clock", art_clock)
-	if flash_clock >= 0.:
-		flash_clock += dt
-		$Contact/Flash.light_energy = 4.5 * exp(-flash_clock*27.)
+
 	if exit_clock < 0.:
 		return
 	exit_clock += dt
@@ -146,13 +159,13 @@ func _process(dt: float) -> void:
 	sample_tail(t)
 	if t >= 1.:
 		blade.visible = false
-		if not $Contact/Stone.playing and not $Voice.playing and not $Contact.emitting:
+		if not $Voice.playing:
 			queue_free()
 
 func sample_tail(t: float) -> void:
 	if ending == "released":
 		var retract := lerpf(retract_at_exit,1.,smoothstep(0.,1.,t))
-		skin.set_shader_parameter("retreat", retract)
+		skin.set_shader_parameter("retreat", lerpf(retreat_at_exit, 1., smoothstep(0.,1.,t)))
 		blade.set_blend_shape_value(shape_indices.edge_retract, retract)
 	else:
 		var erosion := lerpf(erosion_at_exit, 1.05, pow(t,.80 if ending=="interrupted" else 1.15))

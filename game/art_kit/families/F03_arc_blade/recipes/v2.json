@@ -2,7 +2,7 @@
   "contract": {
     "version": "0.3.0",
     "name": "沉重蓄势大弧斩",
-    "scale": "medium",
+    "scale": "large",
     "Concepts": [
       {
         "id": "nature",
@@ -105,9 +105,9 @@
         "mobility": "slow_walk",
         "focus": "exclusive",
         "provider": "@caster",
-        "max_s": 2.4000000000000004,
+        "max_s": 1.25,
         "reserve": {
-          "full_charge_s": 2.2,
+          "full_charge_s": 1.1,
           "min_release_ratio": 0.9
         }
       },
@@ -132,13 +132,14 @@
   },
   "binding": {
     "prepare": "charge",
-    "flight": "deliver"
+    "flight": "deliver",
+    "driver": "arc_front"
   },
   "art": {
     "form": "wide_crescent",
     "palette": "P01",
     "curve_id": "C02",
-    "hold_s": 0.2,
+    "hold_s": 0.15,
     "tail_s": 1.03,
     "flow_speed": 0.65,
     "edge_gain": 1.32,
@@ -150,6 +151,18 @@
     "formation": "edge_draw",
     "density": 1.0,
     "pose": "B02",
-    "launch_pose": "B07"
+    "launch_pose": "B07",
+    "carrier_scene": "res://art_kit/families/F03_arc_blade/F03_arc_blade.tscn",
+    "contact_atom": {
+      "scene": "res://art_kit/effects/X06_contact_spark/X06_contact_spark.tscn",
+      "offset_m": 0.012
+    },
+    "wake_atom": {
+      "scene": "res://art_kit/effects/X05_motion_wake/X05_motion_wake.tscn"
+    },
+    "pressure_atom": {
+      "scene": "res://art_kit/environment/D01.tscn"
+    },
+    "contact_shake_m": 0.018
   }
 }

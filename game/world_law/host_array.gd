@@ -103,9 +103,10 @@ func step(dt: float) -> void:
 		return
 	var jobs: Array = []
 	var total := 0.
+	var spacing := minf(cfg.Contracts.gather_spacing_s, cfg.Contracts.gather_window_s / maxi(1, booked - 1))
 	for i in booked:
 		var b = member(i)
-		if not is_instance_valid(b) or elapsed < (i * cfg.Contracts.gather_spacing_s):
+		if not is_instance_valid(b) or elapsed < (i * spacing):
 			continue
 		if b.controller and b.controller.get_ref() != self:
 			slots[i] = null

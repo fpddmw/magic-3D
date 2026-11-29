@@ -12,7 +12,8 @@
     "gather_spacing_s": 0.085,
     "max_control_s": 12,
     "dispatch_speed_m_s": 8.6,
-    "dispatch_interval_s": 0.34
+    "dispatch_interval_s": 0.34,
+    "gather_window_s": 1.25
   },
   "Processes": {
     "layouts": [
@@ -38,7 +39,47 @@
   },
   "Expression": {
     "pose": "B05",
-    "lift_dust": "X03",
-    "stone_audio": "S09"
+    "stone_audio": "S09",
+    "support_mark": {
+      "scene": "res://art_kit/effects/X03_ground_fissure/X03_ground_fissure.tscn",
+      "offset_m": 0.006
+    },
+    "lift_atom": {
+      "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+      "params": {
+        "radius_m": 0.68,
+        "density": 0.24,
+        "free_on_finish": true
+      },
+      "offset_m": 0.035
+    },
+    "contact_atom": {
+      "scene": "res://art_kit/effects/X06_contact_spark/X06_contact_spark.tscn",
+      "params": {
+        "density": 0.3,
+        "flash_energy": 0.48,
+        "sound_db": -80.0
+      },
+      "offset_m": 0.016
+    },
+    "ground_atom": {
+      "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+      "params": {
+        "radius_m": 1.08,
+        "density": 0.4,
+        "free_on_finish": true
+      },
+      "offset_m": 0.035
+    },
+    "shed_atom": {
+      "scene": "res://art_kit/effects/X05_motion_wake/X05_motion_wake.tscn",
+      "params": {
+        "one_shot": true,
+        "explosiveness": 0.86,
+        "amount": 6,
+        "lifetime": 0.28
+      }
+    },
+    "carrier_scene": "res://art_kit/hosts/H01/H01.tscn"
   }
 }

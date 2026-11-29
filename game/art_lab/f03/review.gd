@@ -34,6 +34,8 @@ func run(h, take: String) -> void:
 	witness.look_at(h.player.position+Vector3(.2,1.42,-2.65))
 	witness.current=true
 	await ticks(h,48)
+	var mounts = preload("res://art_lab/ab_atoms/observations.gd").new()
+	mounts.watch(h.get_tree())
 	var cast = h.cast_entry(entry)
 	if not cast:
 		push_error("Could not start reviewed cast")
@@ -42,7 +44,7 @@ func run(h, take: String) -> void:
 	if variant == 3:
 		await ticks(h,202)
 		cast.input_event("release")
-	await ticks(h,326 if variant==2 else 126)
+	await ticks(h, 207 if variant == 2 else (97 if variant == 1 else 78))
 	if variant == 1:
 		expect(cast.receipts.size()==1 and cast.receipts[0].body.name=="CrackedPier","single pier receipt")
 		if cast.receipts.size()==1:
@@ -53,7 +55,7 @@ func run(h, take: String) -> void:
 			h.yaw = lerpf(0.,.32,(i+1)/24.)
 			await ticks(h,1)
 		var empty = h.cast_entry(entry)
-		await ticks(h,143)
+		await ticks(h,150)
 		expect(empty.receipts.is_empty() and empty.exit_reason=="completed","empty flight completes without impact")
 	elif variant == 2:
 		expect(cast.receipts.is_empty() and cast.exit_reason=="completed","heavy full range erosion")
@@ -62,6 +64,7 @@ func run(h, take: String) -> void:
 		expect(h.world.optical.is_empty(),"released optical handle closed")
 	expect(h.casts.is_empty(),"cast ledger closed")
 	print("F03 RESULT ",JSON.stringify({"take":take,"failures":failures}))
+	mounts.close()
 	h.shutdown_audio()
 	await ticks(h,3)
 	h.get_tree().quit(0 if failures.is_empty() else 1)

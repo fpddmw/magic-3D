@@ -1,0 +1,8 @@
+{
+  "scene": "res://art_kit/effects/X06_contact_spark/X06_contact_spark.tscn",
+  "asset_id": "X06",
+  "supported_carriers": ["F03", "H01"],
+  "world_feedback_hooks": ["ReceiptEvent.contact_point", "ReceiptEvent.normal"],
+  "parameters": ["density", "flash_energy", "sound_db"],
+  "lifecycle": "One shot at committed world contact, +Y along surface normal. The spark and audio tail outlive the carrier."
+}

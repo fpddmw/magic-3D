@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://art_kit/effects/X03_ground_fissure/mark.gd" id="1"]
+[ext_resource type="Shader" path="res://art_kit/effects/X03_ground_fissure/ground_fissure.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Mark"]
+shader = ExtResource("2")
+
+[sub_resource type="PlaneMesh" id="Surface"]
+size = Vector2(1, 1)
+material = SubResource("Mark")
+
+[node name="GroundFissure" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("Surface")
+script = ExtResource("1")
