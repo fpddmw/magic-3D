@@ -9,6 +9,7 @@
 Shader bodies compile with glslangValidator or macOS offscreen OpenGL, without a game import.
 Run: uv run --no-project --script tools/asset_pipeline/verify_b2_media.py
 """
+import hashlib
 import contextlib
 import ctypes as ct
 import ctypes.util
@@ -69,6 +70,18 @@ def images(name):
         "thermal": {"convection", "ember_crust", "scorch", "rime", "steam", "flame"},
     }
     assert required[name] <= {p.stem for p in folder.glob("*.png")}, (name, "missing texture")
+    release = json.loads((GAME.parent / "docs/art_assets/evidence/lookdev/ld_gate1_audit.json").read_text())
+    updated = folder if name == "water" else MEDIA / "thermal/lookdev"
+    prefix = updated.relative_to(GAME).as_posix() + "/"
+    inventory = {GAME / key: entry for key, entry in release["assets"]["runtime_textures"].items()
+                 if key.startswith(prefix)}
+    assert inventory and set(inventory) == set(updated.glob("*.png")), updated
+    for path, entry in inventory.items():
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"], path
+        with Image.open(path) as image:
+            assert list(image.size) == entry["pixels"]
+    if name == "water":
+        return
     for path in sorted(folder.glob("*.png")):
         with Image.open(path) as img, Image.open(SOURCE / path.name) as master:
             img.load()
@@ -293,17 +306,18 @@ def compile_shader(path, compile_glsl):
     src = re.sub(r'//[^\n]*', '', shader_source(path))
     assert src.count("shader_type spatial;") == 1
     src = src.replace("shader_type spatial;", "")
+    src = re.sub(r"\bpatch\b", "surface_patch", src)  # GLSL tessellation reserves this Godot identifier.
     modes = re.search(r'render_mode ([\w, ]+);', src)
     assert modes and set(modes[1].replace(" ", "").split(",")) <= {
         "cull_back", "specular_disabled", "blend_mix", "unshaded", "depth_draw_never",
-        "specular_schlick_ggx", "fog_disabled"}
+        "specular_schlick_ggx", "fog_disabled", "diffuse_burley", "depth_test_disabled", "blend_mul", "cull_disabled"}
     src = src.replace(modes[0], "")
-    hint = r'(?:repeat_enable|repeat_disable|filter_linear_mipmap|filter_linear|filter_nearest|source_color|hint_normal|hint_screen_texture|hint_depth_texture|hint_range\([\d., ]+\)|instance_index\(\d+\))'
+    hint = r'(?:repeat_enable|repeat_disable|filter_linear_mipmap_anisotropic|filter_linear_mipmap|filter_linear|filter_nearest|source_color|hint_normal|hint_screen_texture|hint_depth_texture|hint_range\([\d., ]+\)|instance_index\(\d+\))'
     src = re.sub(r'(uniform \w+ \w+)\s*:\s*' + hint + r'(?:\s*,\s*' + hint + r')*', r'\1', src)
     src = src.replace("instance uniform", "uniform")
     # Separate entry points at matching braces. Unbalanced braces must fail validation.
     stages = {}
-    for m in re.finditer(r'void (vertex|fragment)\s*\(\s*\)\s*\{', src):
+    for m in re.finditer(r'void (vertex|fragment|light)\s*\(\s*\)\s*\{', src):
         level = 1
         for i in range(m.end(), len(src)):
             level += (src[i] == "{") - (src[i] == "}")
@@ -314,11 +328,27 @@ def compile_shader(path, compile_glsl):
     assert "fragment" in stages
     for fn in stages.values():
         src = src.replace(fn, "")
+    # Godot emits only reachable functions into each stage; fragment-only derivatives
+    # in shared includes must not be emitted into a vertex translation unit.
+    helpers = {}
+    for m in re.finditer(r'(?m)^(?:float|vec[234]|mat[234]|bool|void) (\w+)\([^;{}]*?\)\s*\{', src):
+        level = 1
+        for i in range(m.end(), len(src)):
+            level += (src[i] == "{") - (src[i] == "}")
+            if level == 0:
+                helpers[m[1]] = src[m.start():i+1]
+                break
     builtins = """#version 410 core
 const float TAU = 6.283185307;
-uniform mat4 MODEL_MATRIX, MODELVIEW_MATRIX, PROJECTION_MATRIX, INV_PROJECTION_MATRIX;
+const float PI = 3.14159265;
+uniform mat4 MODEL_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, INV_PROJECTION_MATRIX;
+mat4 MODELVIEW_MATRIX;
+mat3 MODELVIEW_NORMAL_MATRIX;
+uniform vec4 INSTANCE_CUSTOM, COLOR;
+uniform vec3 VIEW, CAMERA_POSITION_WORLD, LIGHT, LIGHT_COLOR;
+uniform float ATTENUATION;
 uniform vec2 SCREEN_UV, UV, UV2, VIEWPORT_SIZE;
-uniform vec3 NORMAL, TANGENT, BINORMAL, VIEW;
+vec3 NORMAL, TANGENT, BINORMAL;
 uniform float TIME;
 vec3 VERTEX;
 """
@@ -326,8 +356,18 @@ vec3 VERTEX;
         vertex = stage == "vertex"
         source = builtins
         if not vertex:
-            source += "vec3 ALBEDO, EMISSION, NORMAL_MAP; float ROUGHNESS, SPECULAR, ALPHA, NORMAL_MAP_DEPTH;\n"
-        source += src.replace("varying ", "out " if vertex else "in ")
+            source += "vec3 ALBEDO, EMISSION, NORMAL_MAP; float ROUGHNESS, SPECULAR, ALPHA, NORMAL_MAP_DEPTH, AO, CLEARCOAT, CLEARCOAT_ROUGHNESS; vec3 DIFFUSE_LIGHT;\n"
+        reachable = fn
+        used = set()
+        while True:
+            extra = [k for k in helpers if k not in used and re.search(r"\b"+k+r"\s*\(",reachable)]
+            if not extra: break
+            used.update(extra)
+            reachable += "".join(helpers[k] for k in extra)
+        stage_source = src
+        for k, body in helpers.items():
+            if k not in used: stage_source = stage_source.replace(body,"")
+        source += stage_source.replace("varying ", "out " if vertex else "in ")
         source += fn.replace("void " + stage, "void main", 1)
         try:
             compile_glsl(source, "vert" if vertex else "frag")
@@ -344,13 +384,16 @@ def main():
         cues = [resource(uri) for uri in d["audio"].values()]
         assert set(cues) == set((MEDIA / name / "audio").glob("*.wav"))
         assert len({round(check_wave(wav)) for wav in cues}) == len(cues), cues
-        print(f"{name}: exact profile and behavior schemas, paired masters, binding and PCM checks passed")
+        print(f"{name}: schemas, published Gate 1 textures, material bindings and PCM checks passed")
     paths = [path for folder in (PILLAR, VEIL, MEDIA / "water", MEDIA / "thermal")
              for path in sorted(folder.iterdir()) if path.suffix in (".tscn", ".tres")]
     for path in paths:
         dependencies.update(text_resource(path))
-    for name in SLOTS:
-        assert set((MEDIA / name / "textures").glob("*.png")) <= dependencies, name
+    thermal_art = set((MEDIA / "thermal/lookdev").glob("*.png"))
+    assert thermal_art <= dependencies
+    assert set((MEDIA / "water/textures").glob("*.png")) <= dependencies
+    for name in ("scorch.png", "rime.png"):
+        assert MEDIA / "thermal/textures" / name in dependencies
     shaders = sorted((MEDIA / "water").glob("*.gdshader")) + sorted((MEDIA / "thermal").glob("*.gdshader")) + [VEIL / "veil.gdshader"]
     with shader_compiler() as compiler:
         for path in shaders:

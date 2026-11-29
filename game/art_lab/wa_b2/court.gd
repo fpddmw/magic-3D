@@ -1,5 +1,6 @@
 extends Node3D
 ## Reproducible inputs to production providers. Art only consumes their outputs.
+const Masonry = preload("res://art_lab/wa_b1/hall_stonework.gd")
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
 const Thermal = preload("res://world_law/capabilities/thermal_exchange.gd")
@@ -36,11 +37,8 @@ var static_peak := 0
 
 func _ready() -> void:
 	add_child(stage)
-	stage.hall.mats.floor.set_shader_parameter("tone", Color("#40474c"))
-	stage.environment.ambient_light_energy = .95
-	stage.environment.tonemap_exposure = 1.08
-	stage.moon.light_energy = 1.28
-	stage.environment.fog_density = .008
+	audit.stage = {"probes":stage.hall.find_children("*","ReflectionProbe",true,false).size(),
+		"sconces":stage.hall.sconces.size(),"moon_energy":stage.moon.light_energy}
 	var floor_body: StaticBody3D = stage.hall.find_children("*", "StaticBody3D", true, false)[0]
 	floor_body.set_meta("world_id", "pavement")
 	book.create_world("pavement", "architecture", floor_body)
@@ -70,6 +68,7 @@ func build() -> void: pass
 func advance() -> void: pass
 func react(_r: ChannelReceipt) -> void: pass
 func examine() -> void: pass
+func aim() -> Vector3: return player.facing
 func mobility() -> float: return 1.
 
 func view(eye: Vector3, focus: Vector3, fov := 38.) -> void:
@@ -90,6 +89,12 @@ func spawn_player(pos: Vector3) -> Player:
 	player.arena = self
 	player.set_meta("world_id", "walker")
 	add_child(player)
+	player.wear_astronomer()
+	for item in player.grip.get_children():
+		if item is MeshInstance3D: item.hide()
+	player.add_child(preload("walker_pose.gd").new())
+	audit.walker_art = player.artist.artist.scene_file_path
+	check("production_walker_art", audit.walker_art == "res://assets/models/astronomer.glb" and not player.figure.visible)
 	book.create_world("walker", "world", player)
 	return player
 
@@ -128,21 +133,19 @@ func mesh_on(parent: Node3D, mesh: Mesh, surface: Material) -> MeshInstance3D:
 	parent.add_child(skin)
 	return skin
 
-func box_on(body: PhysicsBody3D, size: Vector3, mat: Material) -> void:
+func box_collider(body: PhysicsBody3D, size: Vector3) -> void:
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = size
 	col.shape = shape
 	body.add_child(col)
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh_on(body, mesh, mat)
 
-func slab(id: String, pos: Vector3, size: Vector3) -> StaticBody3D:
+func slab(id: String, pos: Vector3, size: Vector3, art: PackedScene = Masonry.PLINTH) -> StaticBody3D:
 	var b := StaticBody3D.new()
 	b.set_meta("world_id", id)
 	b.position = pos
-	box_on(b, size, stage.hall.mats.trim)
+	box_collider(b, size)
+	if art: Masonry.fit(b, art, size)
 	add_child(b)
 	book.create_world(id, "architecture", b)
 	return b
@@ -169,6 +172,7 @@ func specimen(id: String, model: String, pos: Vector3, size: Vector3, kg: float,
 	b.add_child(col)
 	var skin := MeshInstance3D.new()
 	skin.mesh = source.mesh
+	if medium == "rock": skin.material_override = preload("res://art_kit/media/rock/rock_surface.tres")
 	skin.transform = fit
 	b.add_child(skin)
 	scene.free()
@@ -245,14 +249,21 @@ func _physics_process(_dt: float) -> void:
 			frame_ms.sort()
 			audit.performance = {"frames": frame_ms.size(), "mean_fps": 1000. * frame_ms.size() / wall_ms,
 				"p50_ms": frame_ms[frame_ms.size() >> 1], "p95_ms": frame_ms[floori(.95 * frame_ms.size())],
-				"max_ms": frame_ms[-1], "render_bytes_peak": vram_peak, "static_bytes_peak": static_peak,
+				"max_ms": frame_ms[-1], "over_33ms": Array(frame_ms).filter(func(ms): return ms > 1000./30.).size(),
+				"over_100ms": Array(frame_ms).filter(func(ms): return ms > 100.).size(), "render_bytes_peak": vram_peak, "static_bytes_peak": static_peak,
 				"adapter": RenderingServer.get_video_adapter_name(), "vsync_mode": DisplayServer.window_get_vsync_mode(),
 				"window_px": [get_window().size.x, get_window().size.y],
 				"viewport_px": [get_viewport().get_texture().get_width(), get_viewport().get_texture().get_height()]}
 		print("WA_B2 ", JSON.stringify({"take": take, "ticks": tick, "checks": checks, "audit": audit}))
 		Input.action_release("move_right")
 		Input.action_release("move_left")
-		get_tree().quit(1 if false in checks.values() else 0)
+		set_physics_process(false)
+		var tree := get_tree()
+		if DisplayServer.get_name() == "headless":
+			for child in get_children(): child.queue_free()
+			await tree.process_frame
+			await tree.process_frame
+		tree.quit(1 if false in checks.values() else 0)
 
 func _process(_dt: float) -> void:
 	if timing and tick >= 30:

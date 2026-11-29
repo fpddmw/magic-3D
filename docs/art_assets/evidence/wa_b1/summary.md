@@ -1,6 +1,8 @@
-# WA-B1-Gate 共享冰体与分段前沿
+# Look-Dev 门禁 2 · WA-B1 共享冰体与分段前沿
 
 Godot 4.5.1、Jolt 60 Hz、Metal Forward+。三种冰体在真实接触后共拆出 **21 个刚体**，21 个均保留原始材料份额、接触地面，随后被 J01 再次提起。F03 压力弧与 F04 环潮在遮挡区留下缺口，开放侧各交付一次冲量。光学弧穿过柱体，柱后视线与实际渲染背景都发生变化。[机读审计](wa_b1_audit.json)
+
+本轮从已通过特写评审的 `cc9b3ba` 接入大殿。十三个配置均读到两枚反射探针、14 盏建筑壁盆与能量 1.30 的冷月光。碰撞石柱的石座和柱帽使用倒角石作，受击岩石与冰的外表面、断面采用 Gate 1 材质。冰块坠落、碰柱、拆份与提拉沿用同一组世界 ID，近景跟拍其中一块原碎冰。大殿图板留待人工评审。
 
 ## S1 · 同质异形
 
@@ -16,7 +18,7 @@ Godot 4.5.1、Jolt 60 Hz、Metal Forward+。三种冰体在真实接触后共拆
 
 ## S2 · 同形异质
 
-F03 三例共用弧刃场景。配方选择刚体、分段前沿或有限光学薄层。冰配方沿用 v0.3 对水的借材约束，封存报价只分配已付冲量。实机验收把原有冰刃放在发射位；主殿提供可瞄准借用的冰坯。准备与交付时分别核对材料和完整模板。[三种介质图板](s2_f03_three_essences.jpg)
+F03 三例共用弧刃场景。配方选择刚体、分段前沿或有限光学薄层。冰配方沿用 v0.3 对水的借材约束，封存报价只分配已付冲量。实机验收把原有冰刃放在发射位。主殿提供可瞄准借用的冰坯。准备与交付时分别核对材料和完整模板。[三种介质图板](s2_f03_three_essences.jpg)
 
 | 实录 | 观测 |
 |---|---|
@@ -28,7 +30,7 @@ F03 三例共用弧刃场景。配方选择刚体、分段前沿或有限光学�
 
 **F03 压力。** 4 m 弧宽分为 12 段，按 0 起编号。左翼 0–4 号段在柱面依次阻塞，触点生成 5 个世界坐标湍流。5–11 号段继续推进，7 号段对后靶交付一次 3.500 N·s，遮挡侧靶体水平位移为 0。已付预算 162.515310 N·s，局部耗散 67.714712，交付 3.500000，余额 91.300597。配置射程 7.6 m，本例的 1.8 s 过程时限先到，前沿实际行程 7.2 m。每个物理步从代理读回的状态与载体 ShaderMaterial 的分段值一致。[F03 压力实录](s2_f03_pressure.mp4)
 
-**F03 光学。** 薄层中心线穿过不透明石柱，走完 7.6 m 后按行程退出。整个过程只有光学回执，机械接触、因柱终止、冲量和火花均为零。柱后两点之间的视线透射率从 1 降到 0.25，过程退出后薄层注销。对照镜头只把画面折射偏移设为零，第 10 物理步的两张无损帧一致，第 142 步有 2,598 个像素的最大通道差超过 8 个 RGB8 色阶。采样位于柱后有限薄层，石柱本身保持遮光。此模型使用有限圆形截面的视线查询及屏幕空间折射。[F03 光学实录](s2_f03_optical.mp4)
+**F03 光学。** 薄层中心线穿过不透明石柱，走完 7.6 m 后按行程退出。整个过程只有光学回执，机械接触、因柱终止、冲量和火花均为零。柱后两点之间的视线透射率从 1 降到 0.25，过程退出后薄层注销。对照镜头只把画面折射偏移设为零，第 10 物理步的两张无损帧一致，第 142 步全帧有 5,277 个像素的最大通道差超过 8 个 RGB8 色阶，其中 5,268 个落在包含柱后弧刃的固定裁框内。石柱本身保持遮光。此模型使用有限圆形截面的视线查询及屏幕空间折射。[F03 光学实录](s2_f03_optical.mp4)
 
 **F04 压力。** 12 个角段中，跨越环形接缝的 11、0、1 号段在柱面停止，其他 9 段继续外扩。10 号段在第 133 步把柱后侧方的真实碎石推出；遮挡侧水平位移 0.008 m，开放侧 6.815 m。实付 203.600 N·s，柱面耗散 50.900，碎石收到 8.775，余额 143.925。前沿材质与随行尘粒共用角段状态。[环潮图板](s2_f04_pressure_gap.jpg) · [F04 实录](s2_f04_pressure.mp4)
 
@@ -40,65 +42,22 @@ F03 三例共用弧刃场景。配方选择刚体、分段前沿或有限光学�
 
 冰的刚度档为 1，石柱、地面、飞石为 2。冰体分割阈值采用 **3.4 m/s 等效载荷**。两材料档位系数的几何平均乘以速度项，速度项为法向接近速度的 80%，加上单位质量估算冲量的 20%，后者上限为法向速度的两倍。三种模板使用同一个判据。Jolt 给出的法向冲量估计在自然块落地时为 919.539 N·s，冰刃直撞时为 214.033 N·s，冰墙与飞石的所选接触点为 0；该点仍有 15.632 m/s 的法向接近速度。已结算碰撞只读取事实，拆份和演出均不向碰撞对重施冲量。
 
-这些数据校验了本次质量、角度和速度下的游戏阈值。模板使用预切结构，超阈值会拆开全部预设接缝。材料包中的微裂候选阈值、岩石脆裂阈值及精确材料强度仍待独立标定。S1 的冰墙预置于试场；实时成墙、冻结所需热汇和产品级角色承载属于后续批次。
+这些数据校验了本次质量、角度和速度下的游戏阈值。模板使用预切结构，超阈值会拆开全部预设接缝。材料包中的微裂候选阈值、岩石脆裂阈值及精确材料强度仍待独立标定。S1 的冰墙预置于试场。由真实水量支付热汇、冻结并让角色过桥的独立对照见 [WA-B2 的 S3/J08 实录](../wa_b2/s3_water_vs_ice.mp4)。
 
-## 性能与回归
+## Apple M6 实时观测
 
-Apple M6，Metal 3.2 Forward+，1920 × 1080，Jolt 60 Hz。下表来自三个独立窗口运行，关闭 VSync、解除帧率限制，未使用 Movie Maker。统计从第 30 个物理步之后开始，保留长帧。显存列为 Godot RenderingServer 在统一内存设备上报告的峰值，单位为 MiB。
+Godot 4.5.1，Metal 3.2 Forward+，Jolt 60 Hz。三个镜头各在独立窗口运行，关闭 VSync、解除帧率限制，实际渲染面为 1920 × 1080。第 30 个物理步后记录相邻渲染帧的墙钟间隔，包含长帧。FPS 按采样帧数除以总时长计算。旧版取 `70e52e0` 的同名镜头。显存列是 RenderingServer 在统一内存设备上的渲染资源读数。[基线审计](https://github.com/fpddmw/magic-3D/blob/70e52e0/docs/art_assets/evidence/wa_b1/wa_b1_audit.json)
 
-| 场景 | 渲染采样帧 | 平均 FPS | 中位帧时 | P95 | 最长帧 | 渲染资源峰值 |
-|---|---:|---:|---:|---:|---:|---:|
-| F08 冰墙与碎片 | 364 | 48.99 | 15.769 ms | 22.428 ms | 1,517.790 ms | 254.02 |
-| F03 压力 | 282 | 49.29 | 14.230 ms | 18.701 ms | 1,531.897 ms | 247.48 |
-| F04 环潮 | 283 | 57.10 | 11.604 ms | 14.096 ms | 1,511.399 ms | 247.36 |
+| 镜头 | 旧版 → 本次 FPS | 采样帧 | 中位 ms | P95 ms | 最长 ms | >33.33 / >100 ms 帧数 | 渲染峰值 MiB（增量） |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| F08 冰墙 | 48.99 → **12.90** | 95 | 74.343 | 131.962 | 1,439.508 | 60 / 12 | 764.55（+510.53） |
+| F03 压力弧 | 49.29 → **13.95** | 77 | 33.011 | 134.163 | 1,331.918 | 37 / 12 | 739.39（+491.91） |
+| F04 环潮 | 57.10 → **14.33** | 71 | 27.159 | 133.337 | 1,334.870 | 28 / 11 | 739.39（+492.03） |
 
-本次三场的平均帧率均低于 60 FPS，约 1.5 s 长帧的原因尚未定位。中端独显、持续自由战斗和完整 2.5 GB 战斗显存门禁尚待测量。归档录像使用固定 30 fps，机读审计单列 Movie Maker 的 CPU 渲染时间和实录帧数。[性能原始计数与媒体校验](wa_b1_audit.json)
+三个镜头比旧版少 35.34–42.78 FPS，均未达到 1080p 60 FPS。旧版 P95 为 14.096–22.428 ms，本次为 131.962–134.163 ms。两版均出现超过 1 s 的长帧。布景、材质和反射同时更新，不能从这组总帧时拆出单项开销。持续战斗与中端独显尚待实测。
 
-| 回归 | 实测结果 |
-|---|---|
-| Batch 0 / Batch 1 | 65/65、35/35 |
-| v0.3 主殿 / Python | 30/30、32/32 |
-| WA-B1 集成 | 13 个配置，84 项断言。无窗口运行和对应 Metal 实录分别验收 |
-| 离线资源 | 引擎加载 69 个 GLB、原生场景、纹理、音频、材质与着色器。冰、岩介质绑定通过。H01/F03/F08 分别验证 5/7/9 个闭合体与 9/6/15 条接缝 |
-| 视频 | 五段 H.264/AAC 成片逐帧解码。各片帧数、音频峰值及 SHA-256 已记录 |
+## 回归与复验
 
-Metal 报告采样器 LOD bias 提示。默认无窗口渲染线程在部分碎冰镜头退出时报告一个 DummyShader RID 泄漏。WA-B1 无窗口资产门禁显式使用独立渲染线程，重跑 13 组通过。Godot 将此线程模式标记为实验性。Metal 录像、实际帧时及主殿回归使用原渲染线程设置。早期光学对照发现负光吸收重复压暗折射，已将飞行透射与前摇暗核分开。碎冰跟拍限制在中殿内，避免柱饰遮挡回收动作。
+WA-B1 的 13 个配置在无窗口回放和对应 Metal 实录中分别通过 84/84 项。引擎资源加载通过 136 项，H01、F03、F08 的 5、7、9 个闭合体与 9、6、15 条接缝通过几何复验。八石对照为 8 块升起、3 块派发、5 块释放。五段 1920 × 1080、30 FPS 的 H.264/AAC 影片均已解码，帧数、音频峰值和 SHA-256 已入档。固定帧率录像与上表的自由运行各自采集。[机读审计](wa_b1_audit.json)
 
-## 复验
-
-从仓库根目录运行，GODOT 指向 Godot 4.5.1，FFMPEG 指向含 libx264 的 FFmpeg。图板脚本使用 Pillow、NumPy 与中文字体。macOS 以外可配置 WA_B1_FONT 与 WA_B1_TITLE_FONT。
-
-```sh
-mkdir -p .local/wa-b1/published
-"$GODOT" --headless --editor --path game --import > .local/wa-b1/final-import.log 2>&1
-for t in batch0 batch1; do
-  "$GODOT" --headless --path game --fixed-fps 60 --quit-after 1000 \
-    --script "res://world_law/tests/$t.gd" > ".local/wa-b1/$t.log" 2>&1 || exit 1
-done
-uv run --no-project --python 3.12 --with jsonschema==4.26.0 python -m tools.magic_dsl_v0_3.engine_check \
-  "$GODOT" --output .local/wa-b1/hall.json
-git rev-parse 1a303ae4f1411018cf9be864f5b1a4870889b74c > .local/wa-b1/archive.rev
-git archive 1a303ae4f1411018cf9be864f5b1a4870889b74c -- tests tools/magic_dsl_v0_3 \
-  game/data/magic_v0_3 docs/v0.3.1/column_field_observations.json | tar -xf - -C .local/wa-b1/published
-(cd .local/wa-b1/published && uv run --no-project --python 3.12 --with jsonschema==4.26.0 \
-  python -m unittest discover -s tests -v > ../python.log 2>&1)
-python3 tools/asset_pipeline/wa_b1_gate.py --godot "$GODOT"
-python3 tools/asset_pipeline/wa_b1_gate.py --godot "$GODOT" --capture --ffmpeg "$FFMPEG"
-```
-
-封存图板与审计时，先写入资源校验、八石对照与独立帧时，再运行打包脚本。
-
-```sh
-uv run --no-project --python 3.11 --with jsonschema --with numpy --with pillow \
-  python tools/asset_pipeline/verify_b1_media.py > .local/wa-b1/media.log
-uv run --no-project --python 3.11 --with bpy==4.5.3 --with manifold3d --with scipy \
-  python tools/asset_pipeline/build_b1_chunks.py --verify-only > .local/wa-b1/geometry.log
-"$GODOT" --headless --path game --fixed-fps 60 --quit-after 7800 \
-  res://art_lab/experiments/CrownHall.tscn -- --record --fixture=stone --members=8 > .local/wa-b1/host8.log 2>&1
-for t in panel pressure ring; do
-  "$GODOT" --path game --rendering-driver metal --resolution 1920x1080 --disable-vsync --max-fps 0 \
-    res://art_lab/wa_b1/bench.tscn -- "--take=$t" --timing > ".local/wa-b1/$t.timing.log" 2>&1 || exit 1
-done
-export FFMPEG
-uv run --no-project --python 3.12 --with numpy --with pillow python tools/asset_pipeline/wa_b1_evidence.py
-```
+两座大殿共用导入、封存 Python 和底座回归。完整命令包含 WA-B1 的无窗口、录像、三次实时采样和图板生成。[双殿复验命令与八套结果](../wa_b2/summary.md#复验)

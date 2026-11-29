@@ -1,5 +1,6 @@
 extends Node3D
 ## Fixed-input fixtures use the hall's production cast, world and host controllers.
+const Masonry = preload("hall_stonework.gd")
 const Template = preload("res://runtime/solid_template.gd")
 const Solid = preload("res://world_law/proxies/rigid_proxy.gd")
 const ArrayControl = preload("res://world_law/host_array.gd")
@@ -66,6 +67,7 @@ var lowest_transmission := 1.
 var shadow_travel := 0.
 var rear_travel := 0.
 var observed_bins := {}
+var detail_piece: RigidBody3D
 var followed_center := Vector3.ZERO
 var follow_distance := 5.
 var severity := {}
@@ -97,11 +99,11 @@ func _ready() -> void:
 		return
 	seed(1729)
 	add_child(stage)
-	stage.hall.mats.floor.set_shader_parameter("tone", Color("#444952"))
-	stage.environment.ambient_light_energy = .9
-	stage.environment.tonemap_exposure = 1.12
-	stage.moon.light_energy = 1.3
-	stage.environment.fog_density = .007
+	if measure_pacing:
+		get_window().borderless = true
+		get_window().size = Vector2i(1920,1080)
+	audit.stage = {"probes": stage.hall.find_children("*","ReflectionProbe",true,false).size(),
+		"sconces":stage.hall.sconces.size(),"moon_energy":stage.moon.light_energy}
 	add_child(world)
 	add_child(player)
 	add_child(director)
@@ -143,18 +145,18 @@ func pillar(p: Vector3, radius: float, height: float) -> StaticBody3D:
 	var col := CollisionShape3D.new()
 	col.shape = shape
 	body.add_child(col)
-	for band in [[radius, height, 0.], [radius * 1.13, .13, height * .5 - .068],
-			[radius * 1.09, .15, -height * .5 + .076]]:
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = band[0]
-		mesh.bottom_radius = band[0]
-		mesh.height = band[1]
-		mesh.radial_segments = 16
-		var skin := MeshInstance3D.new()
-		skin.mesh = mesh
-		skin.material_override = stage.hall.mats.trim
-		skin.position.y = band[2]
-		body.add_child(skin)
+	var shaft := CylinderMesh.new()
+	shaft.top_radius = radius * .92
+	shaft.bottom_radius = radius
+	shaft.height = height * .72
+	shaft.radial_segments = 32
+	var skin := MeshInstance3D.new()
+	skin.mesh = shaft
+	skin.material_override = stage.hall.mats.trim
+	body.add_child(skin)
+	var crown := Vector3(radius*2.08,height*.15,radius*2.08)
+	for sign_y in [-1,1]:
+		Masonry.fit(body, Masonry.PLINTH, crown, Vector3.UP * sign_y * (height-crown.y)*.5)
 	world.add_child(body)
 	return body
 
@@ -162,6 +164,7 @@ func stone(id: String, p: Vector3, kg: float, scale_m: float) -> RigidBody3D:
 	var body := RigidBody3D.new()
 	var model = preload("res://art_kit/hosts/H01/models/granite_erratic.glb").instantiate()
 	var source: MeshInstance3D = model.find_children("*","MeshInstance3D",true,false)[0]
+	source.material_override = preload("res://art_kit/media/rock/rock_surface.tres")
 	var collider := CollisionShape3D.new()
 	var hull := source.mesh.create_convex_shape()
 	var points := hull.points
@@ -183,22 +186,14 @@ func stone(id: String, p: Vector3, kg: float, scale_m: float) -> RigidBody3D:
 
 func watch_solid(form: String, p: Vector3, size: float, basis := Basis.IDENTITY) -> void:
 	stock = Template.spawn(world, "stock", "found", form, "ice", Transform3D(basis, p), size)
-	light_ice(stock)
 	record = stock.record
 	split_queue = stock.receipts
 	audit.template = form
 	audit.issued_mg = world.ledger.lot_origin("stock/lot").issued_mg
 	audit.cut_count = record.geometry.sections
 	stock.fragment_spawned.connect(func(piece, _section):
-		light_ice(piece)
 		pieces.append(piece)
 		start_points[piece.record.world_id] = piece.position)
-
-func light_ice(body: RigidBody3D) -> void:
-	for node in body.get_children():
-		if node is MeshInstance3D:
-			node.layers |= 2 # Include the stage's existing raking art light.
-
 
 func recipe(file: String) -> void:
 	var folder := WAVE_DIR if file == "a4.json" else ARC_DIR
@@ -243,6 +238,8 @@ func setup_fixture() -> void:
 				view(Vector3(3.65, 3.65, 4.5), Vector3(0, 1.7, 1.15), 42.)
 			watch_solid("F03_arc_chunks", at, .71, Basis.looking_at(direction, Vector3.UP))
 			stock.freeze = true
+			if take == "direct":
+				view(Vector3(2.62,2.85,4.60), Vector3(-.05,1.25,.65), 36.)
 			world.slots.target = stock
 		"pressure", "optical", "optical_control", "vent_cut", "windup_pressure", "windup_optical":
 			recipe("v3.json" if "optical" in take else "v2.json")
@@ -411,6 +408,9 @@ func _physics_process(dt: float) -> void:
 	if DisplayServer.get_name() != "headless":
 		max_vram = maxi(max_vram, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))
 		max_draws = maxi(max_draws, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	if take == "block" and pieces.is_empty() and is_instance_valid(stock):
+		var center := stock.global_position
+		view(center + Vector3(1.55, .78, 2.25), center, 35.)
 	if not pieces.is_empty() and last_contact_tick > 0:
 		frame_debris(dt)
 	if not sample_dir.is_empty() and "optical" in take and tick in [10, 142]:
@@ -451,6 +451,15 @@ func frame_debris(dt: float) -> void:
 	followed_center = followed_center.lerp(center, 1. - exp(-6. * dt))
 	var framing := clampf(sqrt(variance) * 2.5 + 1.1, 2.6, 6.)
 	follow_distance = lerpf(follow_distance, framing, 1. - exp(-3. * dt))
+	# After the wide floor inventory, follow a surviving original shard into the lift.
+	if take in ["block","direct"] and tick >= stop - 150:
+		if not is_instance_valid(detail_piece):
+			for piece in pieces:
+				if not detail_piece or piece.mass > detail_piece.mass: detail_piece = piece
+		var detail := smoothstep(0.,38.,float(tick - (stop-150)))
+		followed_center = followed_center.lerp(detail_piece.global_position, detail)
+		follow_distance = lerpf(follow_distance, 2.0 if take == "block" else 1.50, detail)
+		axis = axis.lerp(Vector3(.2,.75,.63).normalized(),detail).normalized()
 	var eye := followed_center + axis * follow_distance
 	eye.x = clampf(eye.x, -4.5, 4.5)
 	camera.position = camera.position.lerp(eye, 1. - exp(-7. * dt))
@@ -532,7 +541,9 @@ func finish() -> void:
 		for ms in frame_times: elapsed_ms += ms
 		audit.pacing = {"n": n, "mean_fps": n * 1000. / elapsed_ms,
 			"median_ms": frame_times[n / 2], "p95_ms": frame_times[floori(.95 * (n - 1))],
-			"max_ms": frame_times[-1], "viewport": str(get_viewport().get_texture().get_size())}
+			"max_ms": frame_times[-1], "over_33ms": Array(frame_times).filter(func(ms): return ms > 1000./30.).size(),
+			"over_100ms": Array(frame_times).filter(func(ms): return ms > 100.).size(),
+			"vsync_mode":DisplayServer.window_get_vsync_mode(), "viewport": str(get_viewport().get_texture().get_size())}
 	print("WA_B1 ", JSON.stringify(json_value(audit)))
 	var tree := get_tree()
 	var code := 1 if checks.values().has(false) else 0

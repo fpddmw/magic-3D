@@ -11,6 +11,7 @@ import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
 
+from ld_hall_rebake import rebake
 from wa_b2_gate import WORK, TAKES, ROOT
 
 OUT = ROOT / "docs/art_assets/evidence/wa_b2"
@@ -77,7 +78,10 @@ def plate(name, title, key, cells):
         x, y = 50 + (i % 2) * 922, 118 + (i // 2) * 470
         shot = frameshot(take, tick)
         assert shot.size == (1920, 1080)
-        board.paste(shot.crop((0, 142, 1920, 997)).resize((898, 400), Image.Resampling.LANCZOS), (x, y))
+        crop = (0, 142, 1920, 997)
+        if name == "b2_j04_j08_j09_j10_matrix" and take == "rescue":
+            crop = (830, 603, 1728, 1003)
+        board.paste(shot.crop(crop).resize((898, 400), Image.Resampling.LANCZOS), (x, y))
         draw.text((x, y + 410), label, font=heading, fill="#fff4db")
         offset = math.ceil(draw.textlength(label, font=heading)) + 22
         draw.text((x + offset, y + 414), description, font=detail, fill="#b8cacc")
@@ -158,6 +162,7 @@ def main():
     audit = {"gate": "WA-B2-Gate", "engine": "Godot 4.5.1 / Jolt 60 Hz", "takes": results,
              "regressions": reg, "clean_import": read("clean-import.json"), "native_resources": native, "offline_media": media.splitlines(),
              "files": checksums, "sampling": "Physics ticks at 60 Hz. Timing uses wall-clock render intervals after tick 30; includes stalls."}
+    audit["lookdev"] = rebake("b2", {k:v["movie"] for k,v in results.items()}, {k:v["realtime"] for k,v in results.items()})
     (OUT / "wa_b2_audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
     print("Four films decoded, four plates rendered, all suite and custody checks verified.")
 

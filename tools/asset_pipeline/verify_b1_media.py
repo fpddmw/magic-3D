@@ -100,7 +100,7 @@ def check_image(path):
         image.load()
         p = np.asarray(image) / 255.0
         if path.stem == "powder":
-            assert image.size == (128, 128) and image.mode == "RGBA"
+            assert image.size == (1024, 1024) and image.mode == "RGBA"
             assert (
                 p[:, :, 3].max() > 0.35
                 and not p[[0, -1], :, 3].any()

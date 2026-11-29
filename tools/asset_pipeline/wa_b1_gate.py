@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / ".local/wa-b1"
+WORK = Path(os.environ.get("WA_B1_WORK", ROOT / ".local/wa-b1")).resolve()
 TAKES = ("block", "panel", "direct", "graze", "release", "pressure", "optical", "ring",
          "windup_ice", "windup_pressure", "windup_optical", "vent_cut", "optical_control")
 
@@ -19,9 +19,7 @@ def run_take(godot, take, capture, ffmpeg, driver):
     log_path = WORK / (take + suffix + ".log")
     with TemporaryDirectory(dir=WORK) as temp:
         movie = Path(temp) / "capture.avi"
-        # Give the 4.5.1 dummy renderer a render-command queue. Its default
-        # shutdown can leave one shader RID after simultaneous particle tails.
-        options = ["--headless", "--render-thread", "separate", "--fixed-fps", "60"]
+        options = ["--headless", "--fixed-fps", "60"]
         if capture:
             options = ["--rendering-driver", driver, "--resolution", "1920x1080",
                        "--fixed-fps", "30", "--write-movie", str(movie)]

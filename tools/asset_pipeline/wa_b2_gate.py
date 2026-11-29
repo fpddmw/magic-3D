@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / ".local/wa-b2"
+WORK = Path(os.environ.get("WA_B2_WORK", ROOT / ".local/wa-b2")).resolve()
 TAKES = ("walk", "ice", "fire", "core", "rescue", "stone")
 
 
@@ -17,7 +17,7 @@ def run(take, mode, godot, ffmpeg, driver):
     stem = WORK / f"{take}.{mode}"
     with TemporaryDirectory(dir=WORK) as raw:
         avi = Path(raw) / "take.avi"
-        opts = ["--headless", "--render-thread", "separate", "--fixed-fps", "60"]
+        opts = ["--headless", "--fixed-fps", "60"]
         if mode != "headless":
             opts = ["--rendering-driver", driver, "--resolution", "1920x1080"]
             if mode == "movie":

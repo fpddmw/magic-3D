@@ -20,6 +20,9 @@ var film_decals := {}
 var touch := {}
 var pulses := {}
 var traces := {}
+var wood_effects := {}
+var char_fraction := {}
+var peak_warm_lamps := 0
 var source_pos: Vector3
 var drop_speed := 0.
 
@@ -31,7 +34,13 @@ func build() -> void:
 		var model := "granite_erratic" if i == 0 else "scarf_beam"
 		var medium := "rock" if i == 0 else "wood"
 		slab(id + "/plinth", POSITIONS[i] - Vector3.UP * .45, Vector3(1.94, .34, 1.45))
-		specimen(id, model, POSITIONS[i], Vector3(1.8, .56, .78), 40., medium, true)
+		var host := specimen(id, model, POSITIONS[i], Vector3(1.8, .56, .78), 40., medium, true)
+		if medium == "wood":
+			var embers := fx("thermal/ember_ignite.tscn", POSITIONS[i] + Vector3.UP*.28)
+			embers.set_wood_state(0.,0.,0.)
+			embers.bind_wood(host.find_children("*","MeshInstance3D",true,false)[0])
+			wood_effects[id] = embers
+			char_fraction[id] = 0.
 		Thermal.configure(book.world(id), 293., 30., 520. if medium == "wood" else 0.)
 		targets.append(id)
 	thermal_account("heat", 230 * PULSE)
@@ -60,24 +69,24 @@ func build() -> void:
 	else:
 		caption.text = "J04   /   One fire core, three materials"
 		source_pos = Vector3(0, 1.9, -.72)
-		fire = preload("res://art_kit/families/F01_core/F01_core.tscn").instantiate()
+		fire = preload("res://art_kit/media/thermal/thermal_core.tscn").instantiate()
 		add_child(fire)
 		fire.position = source_pos
 		fire.scale = Vector3.ONE * .55
 		fire.set_pack("P12")
-		fire.set_core_surface(preload("res://art_kit/media/thermal/ember_core.tres"))
 		note("Stone   /   dry timber   /   freshly wetted timber")
-	var light := OmniLight3D.new()
-	light.light_color = Color("#ffb465")
-	light.light_energy = 2.6
-	light.omni_range = 5.2
-	fire.add_child(light)
 
 func outlet(at: Vector3, amount: int) -> void:
 	var start := Vector3(at.x, ewer.position.y, at.z)
 	check("downhill_outlet", ewer.add_outlet("gutter", amount, ewer.to_local(start), runoff.to_local(at), "pavement"))
 
 func advance() -> void:
+	peak_warm_lamps = maxi(peak_warm_lamps,get_tree().get_nodes_in_group(&"thermal_main_lights").size())
+	for id in wood_effects:
+		var target := book.world(id)
+		var burning: bool = target.components.thermal.burning
+		if burning: char_fraction[id] = minf(1., float(char_fraction[id]) + .008)
+		wood_effects[id].set_wood_state(float(Flow.wet_mass_mg(target))/WET_WOOD_MG, char_fraction[id], float(burning))
 	if tick == 36:
 		note("Water contact  ·  the surface film receives its own lot")
 		outlet(Vector3(2.45, -.12, 1.15), WET_WOOD_MG)
@@ -122,7 +131,8 @@ func react(r: ChannelReceipt) -> void:
 	if r.changes.get("wet_delta_mg", 0) > 0:
 		touch[id] = r.locality.position
 		wet_max[id] = Flow.wet_mass_mg(book.world(id))
-		film_decals[id] = fx("water/wet_film.tscn", r.locality.position)
+		if not wood_effects.has(id):
+			film_decals[id] = fx("water/wet_film.tscn", r.locality.position)
 		fx("water/water_pour_splash.tscn", r.locality.position)
 		sound("water/audio/pour.wav", r.locality.position)
 	if r.channel != "thermal": return
@@ -131,19 +141,17 @@ func react(r: ChannelReceipt) -> void:
 	if r.changes.get("steam_mg", 0) > 0:
 		steam[id] = steam.get(id, 0) + r.changes.steam_mg
 		check("steam_at_film_contact", touch.has(id) and touch[id].distance_to(r.locality.position) < .002)
-		if not film_decals[id].visible: check("film_present_during_evaporation", false)
+		if film_decals.has(id) and not film_decals[id].visible: check("film_present_during_evaporation", false)
 		if tick - int(last_plume.get(id, -18)) >= 18:
 			last_plume[id] = tick
 			fx("thermal/steam_evaporate.tscn", r.locality.position)
 			sound("thermal/audio/steam.wav", r.locality.position, -11.)
-		if Flow.wet_mass_mg(target) == 0: film_decals[id].hide()
+		if film_decals.has(id) and Flow.wet_mass_mg(target) == 0: film_decals[id].hide()
 	if r.changes.get("sensible_micro_J", 0) > 0 and not traces.has(id):
 		traces[id] = tick
-		fx("thermal/scorch.tscn", pos)
+		if not wood_effects.has(id): fx("thermal/scorch.tscn", pos)
 	if r.changes.get("ignited", false):
 		ignitions[id] = tick
-		var flame := fx("thermal/ember_ignite.tscn", pos)
-		flame.scale = Vector3.ONE * 1.55
 		sound("thermal/audio/fire.wav", pos)
 		if id == "dry_beam":
 			note("Dry beam ignites  ·  wet beam spends heat on evaporation")
@@ -151,6 +159,9 @@ func react(r: ChannelReceipt) -> void:
 			note("Film exhausted  ·  the wet beam now ignites")
 
 func examine() -> void:
+	check("wood_finish_follows_ignition", wood_effects.values().all(func(e): return e.flame_strength > 0. and e.moisture == 0. and e.charring > .8 and e.beam.material_override == e.skin))
+	check("bounded_warm_lights", peak_warm_lamps > 0 and peak_warm_lamps <= 4)
+	audit.peak_magic_lights = peak_warm_lamps
 	check("three_equal_exposures", pulses.basalt == pulses.dry_beam and pulses.dry_beam == pulses.wet_beam)
 	check("stone_heat_only", traces.has("basalt") and not book.world("basalt").components.thermal.burning)
 	check("wet_delays_then_ignites", ignitions.get("wet_beam", 0) > ignitions.get("dry_beam", 10000)

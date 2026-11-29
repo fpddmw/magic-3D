@@ -8,7 +8,6 @@ const MASS := 16_506_000_000 # 6 × 1.5 × 2 m³ of ice at 917 kg/m³.
 const SURFACE := BED + MASS / (998_000_000. * SIZE.x * SIZE.z)
 var pool: Pool
 var water: MeshInstance3D
-var water_volume: MeshInstance3D
 var ice: Node3D
 var walk_grant: Grant
 var support: Support
@@ -22,29 +21,27 @@ var cut_fall_tick := -1
 var wet_entry_tick := -1
 var reached_bank := false
 
+const EYE := Vector3(3.05,5.35,9.75)
+const FOCUS := Vector3(0,1.85,0)
+
 func build() -> void:
-	view(Vector3(4.2, 5.95, 10.6), Vector3(0, 1.9, 0), 36.)
+	view(EYE, FOCUS, 36.)
 	pool = cell("cistern", Vector3.UP * BED, MASS, Vector2(SIZE.x, SIZE.z))
 	issue("cistern", "spring", "water", MASS)
 	water = water_skin(pool, Vector2(SIZE.x, SIZE.z), SURFACE - BED)
-	slab("bed", Vector3(0, BED * .5, 0), Vector3(SIZE.x, BED, SIZE.z + .25))
-	# A cutaway side exposes the swimmer and the water column below the ripples.
-	var water_side := QuadMesh.new()
-	water_side.size = Vector2(SIZE.x, SURFACE - BED)
-	var tint := StandardMaterial3D.new()
-	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tint.albedo_color = Color(.085, .35, .39, .52)
-	tint.roughness = .28
-	tint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	water_volume = mesh_on(pool, water_side, tint)
-	water_volume.position = Vector3(0, (SURFACE - BED) * .5, SIZE.z * .5)
-
-	for side in [-1, 1]:
-		slab("bank/%d" % side, Vector3(side * 4., (BED + SIZE.y) * .5, 0), Vector3(2., BED + SIZE.y, 2.6))
-		var lip := slab("lip/%d" % side, Vector3(side * 2.88, (SURFACE + BED + SIZE.y) * .5 - .095, 0), Vector3(.70, .18, 2.))
-		lip.rotation.z = side * atan2(BED + SIZE.y - SURFACE, .52)
-	# A narrow rear retaining wall leaves the near face visible to the camera.
-	slab("coping", Vector3(0, SURFACE * .5, -1.14), Vector3(6., SURFACE, .24))
+	slab("bed", Vector3(0, BED * .5, 0), Vector3(SIZE.x, BED, SIZE.z + .25), null)
+	# Fit the imported vessel's floor to the measured bed and its inner walls to the water footprint.
+	var vessel: Node3D = Masonry.CISTERN.instantiate()
+	var sy := (SURFACE + .06 - BED) / (.70 - .155)
+	vessel.scale = Vector3(SIZE.z / 1.54, sy, SIZE.x / 3.25)
+	vessel.rotation.y = PI/2.
+	vessel.position.y = BED - .155 * sy
+	add_child(vessel)
+	for side in [-1,1]:
+		slab("bank/%d" % side, Vector3(side*4., (BED+SIZE.y)*.5, 0), Vector3(2.,BED+SIZE.y,2.6), Masonry.PIER)
+		var lip := slab("lip/%d" % side, Vector3(side*2.88,(SURFACE+BED+SIZE.y)*.5-.095,0),Vector3(.70,.18,2.), Masonry.WALL)
+		lip.rotation.z = side * atan2(BED + SIZE.y - SURFACE,.52)
+	slab("coping", Vector3(0,SURFACE*.5,-1.14),Vector3(6.,SURFACE,.24), null)
 	spawn_player(Vector3(-3.95, BED + SIZE.y + .04, 0))
 	walk_grant = grant("surface/walker", "cistern", "mechanical_support", 160., "caster", "walker")
 	support = patch("cistern", Vector3.UP * SURFACE, Vector3(6., .12, 2.), 160., walk_grant)
@@ -80,6 +77,9 @@ func advance() -> void:
 		samples.append({"t": tick, "x": player.position.x, "foot_y": player.position.y, "vy": player.velocity.y,
 			"floor": player.is_on_floor(), "support_ratio": support.load_ratio})
 	if take == "walk":
+		if tick >= 220:
+			var close := smoothstep(220.,264.,tick)
+			view(EYE.lerp(Vector3(1.7,5.05,5.25),close), FOCUS.lerp(Vector3(.05,1.65,0),close), 36.)
 		if tick >= 22 and tick < 145: Input.action_press("move_right")
 		if tick == 22:
 			sound("water/audio/wave.wav", pool.position)
@@ -104,15 +104,14 @@ func advance() -> void:
 	else:
 		if not shards.is_empty():
 			var close := smoothstep(0., 47., float(tick - int(audit.failure.tick)))
-			view(Vector3(4.2, 5.95, 10.6).lerp(Vector3(2.0, 3.15, 6.1), close),
-				Vector3(0, 1.9, 0).lerp(Vector3(.2, 1.65, .05), close), 36.)
+			view(EYE.lerp(Vector3(2.0, 3.15, 6.1), close),
+				FOCUS.lerp(Vector3(.2, 1.65, .05), close), 36.)
 		if tick >= 30 and tick < 90 and tick % 5 == 0:
 			@warning_ignore("integer_division")
 			check("paid_freeze", Phase.freeze(pool, "spring", MASS / 12, "sink", "freeze/%d" % tick) == "committed")
 			var fraction := float(pool.record.components.water_cell.ice_lots.spring) / MASS
 			ice.set_phase_fraction(fraction)
 			water.visible = fraction < 1.
-			water_volume.visible = water.visible
 		if tick == 95:
 			check("ice_survives_sever", walk_grant.sever_relation("withdrawn") and pool.record.grants.is_empty()
 				and pool.record.components.water_cell.ice_lots.get("spring") == MASS and pool.record.engine_binding == pool)

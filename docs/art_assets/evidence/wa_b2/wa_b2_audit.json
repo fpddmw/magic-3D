@@ -314,7 +314,13 @@
               "vy": 0.0,
               "x": -0.0149851646274328
             }
-          ]
+          ],
+          "stage": {
+            "moon_energy": 1.29999995231628,
+            "probes": 2,
+            "sconces": 14
+          },
+          "walker_art": "res://assets/models/astronomer.glb"
         },
         "checks": {
           "cell/cistern": true,
@@ -324,6 +330,7 @@
           "liquid_preserved": true,
           "loaded_at_cut": true,
           "mass/spring": true,
+          "production_walker_art": true,
           "reached_far_bank": true,
           "sever_private_grant": true,
           "support/cistern": true,
@@ -342,6 +349,7 @@
         "liquid_preserved": true,
         "loaded_at_cut": true,
         "mass/spring": true,
+        "production_walker_art": true,
         "reached_far_bank": true,
         "sever_private_grant": true,
         "support/cistern": true,
@@ -349,13 +357,15 @@
       },
       "realtime": {
         "adapter": "Apple M6 (Apple9)",
-        "frames": 354,
-        "max_ms": 44.678,
-        "mean_fps": 66.6230542868736,
-        "p50_ms": 15.252,
-        "p95_ms": 35.069,
-        "render_bytes_peak": 315162624,
-        "static_bytes_peak": 104596601,
+        "frames": 86,
+        "max_ms": 1373.762,
+        "mean_fps": 13.0818216223649,
+        "over_100ms": 11,
+        "over_33ms": 55,
+        "p50_ms": 69.341,
+        "p95_ms": 133.44,
+        "render_bytes_peak": 865484800,
+        "static_bytes_peak": 119996338,
         "viewport_px": [
           1920,
           1080
@@ -739,7 +749,13 @@
               "x": 4.08714532852173
             }
           ],
-          "seams": 9
+          "seams": 9,
+          "stage": {
+            "moon_energy": 1.29999995231628,
+            "probes": 2,
+            "sconces": 14
+          },
+          "walker_art": "res://assets/models/astronomer.glb"
         },
         "checks": {
           "atomic_refusal": true,
@@ -755,6 +771,7 @@
           "mass/spring": true,
           "no_ice_left_in_parent": true,
           "paid_freeze": true,
+          "production_walker_art": true,
           "reached_far_bank": true,
           "support/cistern": true,
           "template_fracture": true,
@@ -780,6 +797,7 @@
         "mass/spring": true,
         "no_ice_left_in_parent": true,
         "paid_freeze": true,
+        "production_walker_art": true,
         "reached_far_bank": true,
         "support/cistern": true,
         "template_fracture": true,
@@ -788,13 +806,15 @@
       },
       "realtime": {
         "adapter": "Apple M6 (Apple9)",
-        "frames": 351,
-        "max_ms": 48.38,
-        "mean_fps": 62.0434788680088,
-        "p50_ms": 16.31,
-        "p95_ms": 24.933,
-        "render_bytes_peak": 323534848,
-        "static_bytes_peak": 105421567,
+        "frames": 95,
+        "max_ms": 1313.196,
+        "mean_fps": 13.875783981795,
+        "over_100ms": 13,
+        "over_33ms": 57,
+        "p50_ms": 62.698,
+        "p95_ms": 133.5,
+        "render_bytes_peak": 869728256,
+        "static_bytes_peak": 120581130,
         "viewport_px": [
           1920,
           1080
@@ -902,6 +922,7 @@
               "issued_mg": 40000000
             }
           },
+          "peak_magic_lights": 3,
           "pulse_uJ": 900000000,
           "pulses": {
             "basalt": 45,
@@ -1910,6 +1931,11 @@
               }
             }
           ],
+          "stage": {
+            "moon_energy": 1.29999995231628,
+            "probes": 2,
+            "sconces": 14
+          },
           "vaporized_mg": {
             "veil": 8000,
             "wet_beam": 12000
@@ -1921,6 +1947,7 @@
           }
         },
         "checks": {
+          "bounded_warm_lights": true,
           "cell/ewer": true,
           "cell/gutter": true,
           "downhill_outlet": true,
@@ -1949,7 +1976,8 @@
           "valid_receipts": true,
           "wet_delays_then_ignites": true,
           "wet_ground_remains": true,
-          "wet_veil_steamed": true
+          "wet_veil_steamed": true,
+          "wood_finish_follows_ignition": true
         },
         "take": "fire",
         "ticks": 445,
@@ -1957,6 +1985,7 @@
         "device": "Metal 3.2 - Forward+ - Using Device #0: Apple - Apple M6 (Apple9)"
       },
       "headless_checks": {
+        "bounded_warm_lights": true,
         "cell/ewer": true,
         "cell/gutter": true,
         "downhill_outlet": true,
@@ -1985,17 +2014,20 @@
         "valid_receipts": true,
         "wet_delays_then_ignites": true,
         "wet_ground_remains": true,
-        "wet_veil_steamed": true
+        "wet_veil_steamed": true,
+        "wood_finish_follows_ignition": true
       },
       "realtime": {
         "adapter": "Apple M6 (Apple9)",
-        "frames": 315,
-        "max_ms": 559.564,
-        "mean_fps": 43.0726349568207,
-        "p50_ms": 18.82,
-        "p95_ms": 49.776,
-        "render_bytes_peak": 352337920,
-        "static_bytes_peak": 107301624,
+        "frames": 89,
+        "max_ms": 1376.458,
+        "mean_fps": 10.6526253095844,
+        "over_100ms": 38,
+        "over_33ms": 59,
+        "p50_ms": 94.712,
+        "p95_ms": 172.085,
+        "render_bytes_peak": 1003978752,
+        "static_bytes_peak": 123133805,
         "viewport_px": [
           1920,
           1080
@@ -2083,6 +2115,7 @@
               "issued_mg": 40000000
             }
           },
+          "peak_magic_lights": 3,
           "pulse_uJ": 900000000,
           "pulses": {
             "basalt": 45,
@@ -2905,6 +2938,11 @@
               }
             }
           ],
+          "stage": {
+            "moon_energy": 1.29999995231628,
+            "probes": 2,
+            "sconces": 14
+          },
           "vaporized_mg": {
             "wet_beam": 12000
           },
@@ -2914,6 +2952,7 @@
           }
         },
         "checks": {
+          "bounded_warm_lights": true,
           "cell/ewer": true,
           "cell/gutter": true,
           "downhill_outlet": true,
@@ -2933,7 +2972,8 @@
           "three_equal_exposures": true,
           "valid_receipts": true,
           "wet_delays_then_ignites": true,
-          "wet_ground_remains": true
+          "wet_ground_remains": true,
+          "wood_finish_follows_ignition": true
         },
         "take": "core",
         "ticks": 445,
@@ -2941,6 +2981,7 @@
         "device": "Metal 3.2 - Forward+ - Using Device #0: Apple - Apple M6 (Apple9)"
       },
       "headless_checks": {
+        "bounded_warm_lights": true,
         "cell/ewer": true,
         "cell/gutter": true,
         "downhill_outlet": true,
@@ -2960,17 +3001,20 @@
         "three_equal_exposures": true,
         "valid_receipts": true,
         "wet_delays_then_ignites": true,
-        "wet_ground_remains": true
+        "wet_ground_remains": true,
+        "wood_finish_follows_ignition": true
       },
       "realtime": {
         "adapter": "Apple M6 (Apple9)",
-        "frames": 353,
-        "max_ms": 65.815,
-        "mean_fps": 51.5730812476185,
-        "p50_ms": 18.626,
-        "p95_ms": 32.234,
-        "render_bytes_peak": 351502336,
-        "static_bytes_peak": 107389036,
+        "frames": 76,
+        "max_ms": 1018.608,
+        "mean_fps": 9.5796512074205,
+        "over_100ms": 34,
+        "over_33ms": 66,
+        "p50_ms": 99.168,
+        "p95_ms": 160.614,
+        "render_bytes_peak": 1003143168,
+        "static_bytes_peak": 122695234,
         "viewport_px": [
           1920,
           1080
@@ -3051,6 +3095,7 @@
           "min_y": 2.60180902481079,
           "peak_load_ratio": 0.762222222222222,
           "poured_mg": 750000000,
+          "runoff_ticks": 94,
           "samples": [
             {
               "load_ratio": 0.0,
@@ -3472,7 +3517,13 @@
             }
           ],
           "settled_speed": 0.0460199452936649,
-          "splash_pairs": 13
+          "splash_pairs": 13,
+          "stage": {
+            "moon_energy": 1.29999995231628,
+            "probes": 2,
+            "sconces": 14
+          },
+          "walker_art": "res://assets/models/astronomer.glb"
         },
         "checks": {
           "bounded_guide": true,
@@ -3492,6 +3543,7 @@
           "mass/erratic/lot": true,
           "outlet": true,
           "pour_conserved": true,
+          "production_walker_art": true,
           "remaining_conductive_liquid": true,
           "sleeping_before_sever": true,
           "support/light": true,
@@ -3524,6 +3576,7 @@
         "mass/erratic/lot": true,
         "outlet": true,
         "pour_conserved": true,
+        "production_walker_art": true,
         "remaining_conductive_liquid": true,
         "sleeping_before_sever": true,
         "support/light": true,
@@ -3535,13 +3588,15 @@
       },
       "realtime": {
         "adapter": "Apple M6 (Apple9)",
-        "frames": 357,
-        "max_ms": 48.342,
-        "mean_fps": 60.8940578145583,
-        "p50_ms": 16.472,
-        "p95_ms": 23.289,
-        "render_bytes_peak": 320356352,
-        "static_bytes_peak": 106073047,
+        "frames": 103,
+        "max_ms": 737.833,
+        "mean_fps": 15.8274944476996,
+        "over_100ms": 14,
+        "over_33ms": 66,
+        "p50_ms": 53.471,
+        "p95_ms": 142.794,
+        "render_bytes_peak": 871022592,
+        "static_bytes_peak": 123962172,
         "viewport_px": [
           1920,
           1080
@@ -3937,7 +3992,13 @@
               "walker_x": 3.93624997138977,
               "walker_y": 1.91087377071381
             }
-          ]
+          ],
+          "stage": {
+            "moon_energy": 1.29999995231628,
+            "probes": 2,
+            "sconces": 14
+          },
+          "walker_art": "res://assets/models/astronomer.glb"
         },
         "checks": {
           "all_native_floor_contacts": true,
@@ -3952,6 +4013,7 @@
           "mass/test_weight/lot": true,
           "only_incident_joints_released": true,
           "only_local_seam_failed": true,
+          "production_walker_art": true,
           "registered_keyed_joints": true,
           "support/bay/0": true,
           "support/bay/1": true,
@@ -3976,6 +4038,7 @@
         "mass/test_weight/lot": true,
         "only_incident_joints_released": true,
         "only_local_seam_failed": true,
+        "production_walker_art": true,
         "registered_keyed_joints": true,
         "support/bay/0": true,
         "support/bay/1": true,
@@ -3984,13 +4047,15 @@
       },
       "realtime": {
         "adapter": "Apple M6 (Apple9)",
-        "frames": 370,
-        "max_ms": 47.596,
-        "mean_fps": 76.7040318956095,
-        "p50_ms": 12.864,
-        "p95_ms": 22.527,
-        "render_bytes_peak": 310575104,
-        "static_bytes_peak": 102069132,
+        "frames": 79,
+        "max_ms": 1341.86,
+        "mean_fps": 13.1462461642915,
+        "over_100ms": 9,
+        "over_33ms": 44,
+        "p50_ms": 57.627,
+        "p95_ms": 140.034,
+        "render_bytes_peak": 850968576,
+        "static_bytes_peak": 118448370,
         "viewport_px": [
           1920,
           1080
@@ -4292,7 +4357,7 @@
     },
     "wa_b2": {
       "takes": 6,
-      "passed_per_run": 120,
+      "passed_per_run": 128,
       "modes": [
         "headless",
         "Metal Movie Maker",
@@ -4321,6 +4386,9 @@
     ],
     "art_kit/families/F08_open_veil/textures/veil_flow.png.import": [
       "veil_flow.png-9ddcde63fc4c6fdfbbc5b4408440b94d.ctex"
+    ],
+    "art_kit/families/F08_open_veil/thermal_wicks.glb.import": [
+      "thermal_wicks.glb-e11f66d73c383faeb1039fe382bb226d.scn"
     ],
     "art_kit/families/F11_ice_pillar/F11_ice_pillar.glb.import": [
       "F11_ice_pillar.glb-161678e9be570e012ff2f86fb688ac5d.scn"
@@ -4364,6 +4432,33 @@
     "art_kit/media/thermal/audio/steam.wav.import": [
       "steam.wav-9203694ffb1b592aad62496b84090b2c.sample"
     ],
+    "art_kit/media/thermal/lookdev/basalt_relief.png.import": [
+      "basalt_relief.png-1760e036ca56e29932a740e987f7e465.ctex"
+    ],
+    "art_kit/media/thermal/lookdev/char_color.png.import": [
+      "char_color.png-fdcc5d2597e725bfca07bb87b0afd432.ctex"
+    ],
+    "art_kit/media/thermal/lookdev/char_relief.png.import": [
+      "char_relief.png-d2b8eea52dc6e18366d7aec4be1dc77a.ctex"
+    ],
+    "art_kit/media/thermal/lookdev/contact_char.png.import": [
+      "contact_char.png-6733700b60fdaa8fdaa459d21a5fe768.ctex"
+    ],
+    "art_kit/media/thermal/lookdev/contact_embers.png.import": [
+      "contact_embers.png-22880dc57b62ee4e4fada5f85efb5dd5.ctex"
+    ],
+    "art_kit/media/thermal/lookdev/fire_4x4.png.import": [
+      "fire_4x4.png-6462dc1fb4629d4d156fce3fdc13c612.ctex"
+    ],
+    "art_kit/media/thermal/lookdev/oak_color.png.import": [
+      "oak_color.png-3297b71d904e054ef5b8b8f0686a8105.ctex"
+    ],
+    "art_kit/media/thermal/lookdev/oak_relief.png.import": [
+      "oak_relief.png-a76b0829a5843c6646259a249e50b491.ctex"
+    ],
+    "art_kit/media/thermal/lookdev/steam_4x4.png.import": [
+      "steam_4x4.png-329d1236f43270041907b9cc33366ab3.ctex"
+    ],
     "art_kit/media/thermal/textures/convection.png.import": [
       "convection.png-d40d411cd373a6c9528c02b5549e2343.ctex"
     ],
@@ -4398,12 +4493,15 @@
       "res://art_kit/families/F08_open_veil/F08_open_veil.tscn": "PackedScene",
       "res://art_kit/families/F08_open_veil/textures/veil_erosion.png": "CompressedTexture2D",
       "res://art_kit/families/F08_open_veil/textures/veil_flow.png": "CompressedTexture2D",
+      "res://art_kit/families/F08_open_veil/thermal_wicks.glb": "PackedScene",
       "res://art_kit/families/F08_open_veil/veil.gdshader": "Shader",
       "res://art_kit/families/F11_ice_pillar/F11_ice_pillar.glb": "PackedScene",
       "res://art_kit/families/F11_ice_pillar/F11_ice_pillar.tscn": "PackedScene",
       "res://art_kit/media/thermal/audio/fire.wav": "AudioStreamWAV",
       "res://art_kit/media/thermal/audio/scorch.wav": "AudioStreamWAV",
       "res://art_kit/media/thermal/audio/steam.wav": "AudioStreamWAV",
+      "res://art_kit/media/thermal/burning_wood.gdshader": "Shader",
+      "res://art_kit/media/thermal/burning_wood.tres": "ShaderMaterial",
       "res://art_kit/media/thermal/coal_mesh.tres": "PrismMesh",
       "res://art_kit/media/thermal/ember_core.gdshader": "Shader",
       "res://art_kit/media/thermal/ember_core.tres": "ShaderMaterial",
@@ -4411,29 +4509,46 @@
       "res://art_kit/media/thermal/fire_veil.gdshader": "Shader",
       "res://art_kit/media/thermal/fire_veil.tres": "ShaderMaterial",
       "res://art_kit/media/thermal/flame_mesh.tres": "QuadMesh",
+      "res://art_kit/media/thermal/flame_particle.gdshader": "Shader",
       "res://art_kit/media/thermal/freeze_front.gdshader": "Shader",
       "res://art_kit/media/thermal/freeze_front.tres": "ShaderMaterial",
       "res://art_kit/media/thermal/heat_haze.gdshader": "Shader",
       "res://art_kit/media/thermal/heat_haze.tres": "ShaderMaterial",
+      "res://art_kit/media/thermal/lookdev/basalt_relief.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/char_color.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/char_relief.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/contact_char.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/contact_embers.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/fire_4x4.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/oak_color.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/oak_relief.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/steam_4x4.png": "CompressedTexture2D",
       "res://art_kit/media/thermal/scorch.tres": "StandardMaterial3D",
       "res://art_kit/media/thermal/scorch.tscn": "PackedScene",
       "res://art_kit/media/thermal/steam_evaporate.tscn": "PackedScene",
       "res://art_kit/media/thermal/steam_mesh.tres": "QuadMesh",
+      "res://art_kit/media/thermal/steam_particle.gdshader": "Shader",
       "res://art_kit/media/thermal/textures/convection.png": "CompressedTexture2D",
       "res://art_kit/media/thermal/textures/ember_crust.png": "CompressedTexture2D",
       "res://art_kit/media/thermal/textures/flame.png": "CompressedTexture2D",
       "res://art_kit/media/thermal/textures/rime.png": "CompressedTexture2D",
       "res://art_kit/media/thermal/textures/scorch.png": "CompressedTexture2D",
       "res://art_kit/media/thermal/textures/steam.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/thermal_core.tscn": "PackedScene",
+      "res://art_kit/media/thermal/thermal_light.tscn": "PackedScene",
       "res://art_kit/media/water/audio/drop.wav": "AudioStreamWAV",
       "res://art_kit/media/water/audio/pour.wav": "AudioStreamWAV",
       "res://art_kit/media/water/audio/wave.wav": "AudioStreamWAV",
-      "res://art_kit/media/water/drop_mesh.tres": "SphereMesh",
+      "res://art_kit/media/water/bank_wetness.gdshader": "Shader",
+      "res://art_kit/media/water/bank_wetness.tres": "ShaderMaterial",
+      "res://art_kit/media/water/drop_mesh.tres": "QuadMesh",
       "res://art_kit/media/water/foam_attach.tscn": "PackedScene",
       "res://art_kit/media/water/foam_mesh.tres": "QuadMesh",
       "res://art_kit/media/water/melt_drip.tscn": "PackedScene",
       "res://art_kit/media/water/ripple.tscn": "PackedScene",
       "res://art_kit/media/water/ripple_mesh.tres": "PlaneMesh",
+      "res://art_kit/media/water/runoff.tres": "ShaderMaterial",
+      "res://art_kit/media/water/runoff_ribbon.tres": "QuadMesh",
       "res://art_kit/media/water/textures/current.png": "CompressedTexture2D",
       "res://art_kit/media/water/textures/foam.png": "CompressedTexture2D",
       "res://art_kit/media/water/textures/ripple.png": "CompressedTexture2D",
@@ -4445,16 +4560,17 @@
       "res://art_kit/media/water/water_surface.gdshader": "Shader",
       "res://art_kit/media/water/water_surface.tres": "ShaderMaterial",
       "res://art_kit/media/water/water_veil.tres": "ShaderMaterial",
-      "res://art_kit/media/water/wet_film.tres": "StandardMaterial3D",
+      "res://art_kit/media/water/wet_film.gdshader": "Shader",
+      "res://art_kit/media/water/wet_film.tres": "ShaderMaterial",
       "res://art_kit/media/water/wet_film.tscn": "PackedScene"
     }
   },
   "offline_media": [
-    "Uninstalled 1 package in 296ms",
+    "Uninstalled 1 package in 599ms",
     "Installed 1 package in 45ms",
-    "water: exact profile and behavior schemas, paired masters, binding and PCM checks passed",
-    "thermal: exact profile and behavior schemas, paired masters, binding and PCM checks passed",
-    "24 Godot text resources, 6 shaders, 3 GDScripts parsed offline",
+    "water: schemas, published Gate 1 textures, material bindings and PCM checks passed",
+    "thermal: schemas, published Gate 1 textures, material bindings and PCM checks passed",
+    "30 Godot text resources, 11 shaders, 3 GDScripts parsed offline",
     "Column: 224 triangles, closed/rest 4.0319999 m³, 5 shards, relative difference 9e-08",
     "FrozenPanel: 16868 triangles, closed/rest 0.5114647 m³, 9 shards, relative difference 1e-06"
   ],
@@ -4467,8 +4583,8 @@
       ],
       "fps": 30,
       "duration_s": 12.2,
-      "audio_peak_dBFS": -11.5,
-      "sha256": "b2ea79c9f037890c93cb7d35d146bc3acd0abbd1f96ec108bcf0fa49c5a5d39b",
+      "audio_peak_dBFS": -9.4,
+      "sha256": "1fba775f15892161ad08fc4450149f82ed215df0e8f9472df5eba8b658e7da1e",
       "takes": [
         "walk",
         "ice"
@@ -4483,7 +4599,7 @@
       "fps": 30,
       "duration_s": 7.433333333333334,
       "audio_peak_dBFS": -1.7,
-      "sha256": "4fb5eb3b7bbffcff4d069809af7ba440123c734ec1dcc818e43117ae62a2f504",
+      "sha256": "45ef052885576415986330b911841fe57fc26b4505bf4c911e8c6a79efcf6632",
       "takes": [
         "fire"
       ]
@@ -4496,8 +4612,8 @@
       ],
       "fps": 30,
       "duration_s": 11.8,
-      "audio_peak_dBFS": -7.0,
-      "sha256": "b60d2260a9db219dec35dd30a595118d089869f02bfa7709d52d418eeefbe6cf",
+      "audio_peak_dBFS": -5.7,
+      "sha256": "ba0f6d5eeb67e000e4a5da561062710045794140518f96453829fc030896a25d",
       "takes": [
         "rescue",
         "stone"
@@ -4512,13 +4628,13 @@
       "fps": 30,
       "duration_s": 7.433333333333334,
       "audio_peak_dBFS": -4.8,
-      "sha256": "6316ec437d791281fecd23053158d6f2f9567007cb10a42f1c9e73ba829e1826",
+      "sha256": "ec007fb36bd7ea1f9b2ace7d195b8e30d31d1289267ed7f38081c3c1cfcbabb8",
       "takes": [
         "core"
       ]
     },
     "s3_water_walk_vs_ice_bridge.jpg": {
-      "sha256": "8b9e3828c3cadcde4834cb171c50086b588215a220dcad07e0eea84d1495303a",
+      "sha256": "55dd8715a1c8798218c6020706a9d7d4dc0b530ea46c14fe4d4073b627414e77",
       "source_ticks": [
         [
           "walk",
@@ -4539,7 +4655,7 @@
       ]
     },
     "s4_fire_veil_water_wood.jpg": {
-      "sha256": "32bbed2c33cc298fe885c689f6f44b4d5828b299141318b8686efbc2ae7ff774",
+      "sha256": "ce931d8294403684e045cdcc4edbc345122298b9d50e1d76e1400a59ef00f0c8",
       "source_ticks": [
         [
           "fire",
@@ -4560,7 +4676,7 @@
       ]
     },
     "s5_sever_catch_and_pour.jpg": {
-      "sha256": "358a2a05f8ce913c09fc4fc234fa13144e804c71f4d4c34b71b2c237ee462cde",
+      "sha256": "b586f941b347150c606dcfecf11cdb38af14c2be8ee68f4a793fbded5fe04da8",
       "source_ticks": [
         [
           "rescue",
@@ -4581,7 +4697,7 @@
       ]
     },
     "b2_j04_j08_j09_j10_matrix.jpg": {
-      "sha256": "1f9fb9f327aaa81dae4ccb3118fbe25ec555d4d1eda7848f98de96671fb89905",
+      "sha256": "f69404d6596df2b9d89016dea7bcd430f0b6f68217e9a4029e0a18c21239ec6a",
       "source_ticks": [
         [
           "core",
@@ -4602,5 +4718,73 @@
       ]
     }
   },
-  "sampling": "Physics ticks at 60 Hz. Timing uses wall-clock render intervals after tick 30; includes stalls."
+  "sampling": "Physics ticks at 60 Hz. Timing uses wall-clock render intervals after tick 30; includes stalls.",
+  "lookdev": {
+    "gate": "WA-LD-Gate2-HallRebake",
+    "source_baseline": "cc9b3ba608ef817fea6664fa5132151504293c21",
+    "world_law_changed_paths": [],
+    "gate1_visual_review": "accepted by user",
+    "hall_visual_review": "pending",
+    "prior_assertions_preserved": true,
+    "performance_reference_commit": "cc9b3ba608ef817fea6664fa5132151504293c21",
+    "target_mean_fps": 60,
+    "takes_below_60_fps": [
+      "walk",
+      "ice",
+      "fire",
+      "core",
+      "rescue",
+      "stone"
+    ],
+    "like_for_like": {
+      "walk": {
+        "prior_mean_fps": 66.6230542868736,
+        "current_mean_fps": 13.0818216223649,
+        "delta_fps": -53.5412326645087,
+        "delta_p95_ms": 98.371,
+        "delta_max_ms": 1329.0839999999998,
+        "delta_peak_render_bytes": 550322176
+      },
+      "ice": {
+        "prior_mean_fps": 62.0434788680088,
+        "current_mean_fps": 13.875783981795,
+        "delta_fps": -48.167694886213795,
+        "delta_p95_ms": 108.56700000000001,
+        "delta_max_ms": 1264.8159999999998,
+        "delta_peak_render_bytes": 546193408
+      },
+      "fire": {
+        "prior_mean_fps": 43.0726349568207,
+        "current_mean_fps": 10.6526253095844,
+        "delta_fps": -32.4200096472363,
+        "delta_p95_ms": 122.309,
+        "delta_max_ms": 816.8940000000001,
+        "delta_peak_render_bytes": 651640832
+      },
+      "core": {
+        "prior_mean_fps": 51.5730812476185,
+        "current_mean_fps": 9.5796512074205,
+        "delta_fps": -41.99343004019799,
+        "delta_p95_ms": 128.38,
+        "delta_max_ms": 952.7929999999999,
+        "delta_peak_render_bytes": 651640832
+      },
+      "rescue": {
+        "prior_mean_fps": 60.8940578145583,
+        "current_mean_fps": 15.8274944476996,
+        "delta_fps": -45.0665633668587,
+        "delta_p95_ms": 119.50500000000001,
+        "delta_max_ms": 689.491,
+        "delta_peak_render_bytes": 550666240
+      },
+      "stone": {
+        "prior_mean_fps": 76.7040318956095,
+        "current_mean_fps": 13.1462461642915,
+        "delta_fps": -63.557785731318006,
+        "delta_p95_ms": 117.50699999999999,
+        "delta_max_ms": 1294.264,
+        "delta_peak_render_bytes": 540393472
+      }
+    }
+  }
 }
