@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/props/plinth.glb" id="art"]
+
+[sub_resource type="ConvexPolygonShape3D" id="shape0"]
+margin = 0.002
+points = PackedVector3Array(-0.86, 0, 1.05, 0.86, 0, 1.05, 1.05, 0, 0.86, 1.05, 0, -0.86, 0.86, 0, -1.05, -0.86, 0, -1.05, -1.05, 0, -0.86, -1.05, 0, 0.86, -0.86, 0.192, 1.05, 0.86, 0.192, 1.05, 1.05, 0.192, 0.86, 1.05, 0.192, -0.86, 0.86, 0.192, -1.05, -0.86, 0.192, -1.05, -1.05, 0.192, -0.86, -1.05, 0.192, 0.86)
+
+[sub_resource type="ConvexPolygonShape3D" id="shape1"]
+margin = 0.002
+points = PackedVector3Array(-0.725, 0.192, 0.92, 0.725, 0.192, 0.92, 0.92, 0.192, 0.725, 0.92, 0.192, -0.725, 0.725, 0.192, -0.92, -0.725, 0.192, -0.92, -0.92, 0.192, -0.725, -0.92, 0.192, 0.725, -0.725, 0.64, 0.92, 0.725, 0.64, 0.92, 0.92, 0.64, 0.725, 0.92, 0.64, -0.725, 0.725, 0.64, -0.92, -0.725, 0.64, -0.92, -0.92, 0.64, -0.725, -0.92, 0.64, 0.725)
+
+[sub_resource type="ConvexPolygonShape3D" id="shape2"]
+margin = 0.002
+points = PackedVector3Array(-0.66, 0.64, 0.88, 0.66, 0.64, 0.88, 0.88, 0.64, 0.66, 0.88, 0.64, -0.66, 0.66, 0.64, -0.88, -0.66, 0.64, -0.88, -0.88, 0.64, -0.66, -0.88, 0.64, 0.66, -0.66, 0.795, 0.88, 0.66, 0.795, 0.88, 0.88, 0.795, 0.66, 0.88, 0.795, -0.66, 0.66, 0.795, -0.88, -0.66, 0.795, -0.88, -0.88, 0.795, -0.66, -0.88, 0.795, 0.66)
+
+[node name="plinth" type="Node3D"]
+
+[node name="Visual" parent="." instance=ExtResource("art")]
+
+[node name="MasonryBody" type="StaticBody3D" parent="."]
+
+[node name="Stone0" type="CollisionShape3D" parent="MasonryBody"]
+position = Vector3(0, 0, 0)
+shape = SubResource("shape0")
+
+[node name="Stone1" type="CollisionShape3D" parent="MasonryBody"]
+position = Vector3(0, 0, 0)
+shape = SubResource("shape1")
+
+[node name="Stone2" type="CollisionShape3D" parent="MasonryBody"]
+position = Vector3(0, 0, 0)
+shape = SubResource("shape2")

@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="QuadMesh" path="res://art_kit/media/thermal/steam_mesh.tres" id="mist"]
 
+[ext_resource type="Script" path="res://art_kit/media/thermal/steam_evaporate.gd" id="lifecycle"]
+
 [sub_resource type="Gradient" id="vapor"]
 offsets = PackedFloat32Array(0, 0.13, 0.46, 1)
-colors = PackedColorArray(0.93, 0.95, 0.95, 0.10, 0.96, 0.97, 0.97, 0.78, 0.89, 0.90, 0.91, 0.44, 0.81, 0.84, 0.85, 0)
+colors = PackedColorArray(0.93, 0.95, 0.95, 0.10, 0.96, 0.97, 0.97, 0.65, 0.89, 0.90, 0.91, 0.44, 0.81, 0.84, 0.85, 0)
 
 [sub_resource type="GradientTexture1D" id="dilute"]
 gradient = SubResource("vapor")
@@ -17,46 +19,45 @@ spread = 69.0
 initial_velocity_min = 1.2
 initial_velocity_max = 2.3
 gravity = Vector3(0, 0.64, 0)
-angle_min = -155.0
-angle_max = 166.0
+anim_offset_max = 1.0
 scale_min = 0.39
 scale_max = 0.83
 color_ramp = SubResource("dilute")
 
 [sub_resource type="ParticleProcessMaterial" id="plume"]
 direction = Vector3(0, 1, 0)
-spread = 31.0
+spread = 24.0
 initial_velocity_min = 0.49
 initial_velocity_max = 1.1
 gravity = Vector3(0.13, 0.71, 0.07)
-angle_min = -170.0
-angle_max = 170.0
-angular_velocity_min = -48.0
-angular_velocity_max = 43.0
+anim_offset_max = 1.0
 scale_min = 0.99
-scale_max = 1.95
+scale_max = 1.58
 color_ramp = SubResource("dilute")
 
 [node name="SteamEvaporate" type="GPUParticles3D"]
-emitting = true
+script = ExtResource("lifecycle")
 one_shot = true
+emitting = true
 local_coords = false
-amount = 19
+amount = 10
 lifetime = 1.32
 explosiveness = 0.79
 visibility_aabb = AABB(-3, -1, -3, 6, 6, 6)
+draw_order = 3
 cast_shadow = 0
 process_material = SubResource("plume")
 draw_pass_1 = ExtResource("mist")
 
 [node name="FlashBoil" type="GPUParticles3D" parent="."]
-emitting = true
 one_shot = true
+emitting = true
 local_coords = false
-amount = 24
+amount = 9
 lifetime = 0.58
 explosiveness = 0.94
 visibility_aabb = AABB(-2, -1, -2, 4, 4, 4)
+draw_order = 3
 cast_shadow = 0
 process_material = SubResource("flash")
 draw_pass_1 = ExtResource("mist")

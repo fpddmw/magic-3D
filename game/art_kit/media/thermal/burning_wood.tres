@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/media/thermal/burning_wood.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://art_kit/media/thermal/lookdev/oak_color.png" id="oak"]
+[ext_resource type="Texture2D" path="res://art_kit/media/thermal/lookdev/char_color.png" id="char"]
+[ext_resource type="Texture2D" path="res://art_kit/media/thermal/lookdev/oak_relief.png" id="fiber"]
+[ext_resource type="Texture2D" path="res://art_kit/media/thermal/lookdev/char_relief.png" id="crust"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/oak = ExtResource("oak")
+shader_parameter/coal = ExtResource("char")
+shader_parameter/oak_relief = ExtResource("fiber")
+shader_parameter/char_relief = ExtResource("crust")

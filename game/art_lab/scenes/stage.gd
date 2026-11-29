@@ -6,8 +6,7 @@ var hall: Node3D
 var ledge: Node3D
 var environment := Environment.new()
 var open := false
-var sun := DirectionalLight3D.new()
-var rim := DirectionalLight3D.new()
+var moon := DirectionalLight3D.new()
 
 
 func _ready() -> void:
@@ -20,47 +19,36 @@ func _ready() -> void:
 	sky_material.panorama = preload("res://assets/textures/observatory/dark_sky.jpg")
 	sky.sky_material = sky_material
 	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#afc0cf")
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.glow_enabled = true
-	environment.glow_intensity = .32
+	environment.glow_hdr_threshold = 1.15
+	environment.glow_intensity = .28
+	environment.glow_bloom = 0.0
 	environment.ssao_enabled = true
-	environment.ssao_radius = .85
-	environment.ssao_intensity = 2.0
-	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.065
-	environment.adjustment_saturation = .88
-	environment.glow_bloom = .08
+	environment.ssao_radius = .35
+	environment.ssao_intensity = 2.4
+	environment.ssao_power = 1.8
+	environment.ssil_enabled = true
+	environment.ssil_radius = 1.35
+	environment.ssil_intensity = .65
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("#28333e")
 	environment.fog_light_energy = .55
 	environment.fog_sun_scatter = .03
 	environment.fog_sky_affect = .12
-	add_child(sun)
-	sun.rotation_degrees = Vector3(-37, -51, -12)
-	sun.light_color = Color("#ecdfcb")
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 50
-	add_child(rim)
-	var key := DirectionalLight3D.new()
-	key.light_cull_mask = 2
-	key.rotation_degrees = Vector3(-31, 39, 0)
-	key.light_color = Color("#d3e4f4")
-	key.light_energy = 1.24
-	add_child(key)
-	rim.rotation_degrees = Vector3(-19, 145, 5)
-	rim.light_color = Color("#abcdf5")
-	rim.light_energy = .67
+	moon.name = "ClerestoryMoon"
+	moon.rotation_degrees = Vector3(-46, -64, 0)
+	moon.light_color = Color("#c2d9ff")
+	moon.light_angular_distance = .35
+	moon.set_layer_mask_value(Hall.PROBE_LAYER, true)
+	moon.shadow_enabled = true
+	moon.shadow_opacity = .92
+	moon.directional_shadow_max_distance = 50
+	add_child(moon)
 	hall = Hall.new()
 	add_child(hall)
-	for pane in hall.get_children():
-		if pane is MeshInstance3D and pane.mesh is CylinderMesh and pane.position.z < -20.:
-			var old: StandardMaterial3D = pane.material_override
-			if old:
-				old.emission_energy_multiplier = .39
-				old.emission = Color("#586f85")
 	ledge = make_terrace()
 	add_child(ledge)
 	set_space(false)
@@ -117,8 +105,7 @@ func set_space(exterior: bool) -> void:
 		for body in stage.find_children("*", "StaticBody3D", true, false):
 			body.collision_layer = 1 if stage.visible else 0
 	environment.background_energy_multiplier = .66 if exterior else .26
-	environment.ambient_light_energy = .40 if exterior else .21
-	environment.fog_density = .008 if exterior else .015
-	sun.light_energy = 1.12 if exterior else .34
-	rim.light_energy = .40 if exterior else .20
-	environment.tonemap_exposure = .85 if exterior else .84
+	environment.ambient_light_energy = .40 if exterior else .09
+	environment.fog_density = .008 if exterior else .006
+	moon.light_energy = 1.12 if exterior else 1.30
+	environment.tonemap_exposure = .85 if exterior else 1.0

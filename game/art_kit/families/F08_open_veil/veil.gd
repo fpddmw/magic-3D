@@ -14,6 +14,8 @@ const TARGET = {
 	"F08-05": Vector4(0, 0, 1, 0), "F08-06": Vector4(0, 0, 0, 1)
 }
 const SHAPES = ["unfold_from_line", "rise_from_ground", "fracture_open", "retract_to_root"]
+const FIRE_SHADER := preload("res://art_kit/media/thermal/fire_veil.gdshader")
+const THERMAL_LIGHT := preload("res://art_kit/media/thermal/thermal_light.tscn")
 @export var base_material: ShaderMaterial
 @onready var player: AnimationPlayer = $AnimationPlayer
 var silk_material: ShaderMaterial
@@ -25,6 +27,9 @@ var flow_offset := 0.0
 var support_load := 0.0
 var pour_fraction := 0.0
 var cloth: MeshInstance3D
+var wick_carrier: Node3D
+var burning_cut: MeshInstance3D
+var fire_light: OmniLight3D
 var cuts: Array[MeshInstance3D] = []
 var active_clip := ""
 var duration := 1.0
@@ -66,7 +71,7 @@ func configure(pack: String, form: String) -> void:
 
 ## Pass behavior.materials.veil from the external medium. Null restores the optical pack.
 func set_medium_visual(surface: ShaderMaterial, speed := 1.0) -> void:
-	flow_speed = speed
+	flow_speed = absf(speed) if surface and surface.shader == FIRE_SHADER else speed
 	if surface == medium_template:
 		return
 	medium_template = surface
@@ -133,6 +138,11 @@ func advance(delta: float) -> void:
 	flow_offset += delta * flow_speed
 	material.set_shader_parameter("flow_offset", flow_offset)
 	material.set_shader_parameter("art_clock", art_clock)
+	if burning_cut:
+		for parameter in [&"surface_region", &"surface_travel"]:
+			var offset: Variant = cloth.get_instance_shader_parameter(parameter)
+			if offset != burning_cut.get_instance_shader_parameter(parameter):
+				burning_cut.set_instance_shader_parameter(parameter, offset)
 	elapsed += delta
 	if not active_clip.is_empty():
 		sample_phase(elapsed / duration)
@@ -145,6 +155,12 @@ func _process(delta: float) -> void:
 func _apply_pose() -> void:
 	for i in SHAPES.size():
 		cloth.set_blend_shape_value(cloth.find_blend_shape_by_name(SHAPES[i]), pose[i])
+		if burning_cut:
+			burning_cut.set_blend_shape_value(burning_cut.find_blend_shape_by_name(SHAPES[i]), pose[i])
+	if burning_cut:
+		var opening := 1.0 - maxf(pose.x, maxf(pose.y, pose.w))
+		material.set_shader_parameter("wick_opening", opening)
+		fire_light.set_output(3.1 * opening * (1.0 - erosion))
 	material.set_shader_parameter("erosion_threshold", erosion)
 	material.set_shader_parameter("closure", pose.w)
 	material.set_shader_parameter("weave_tension", grip)
@@ -152,12 +168,41 @@ func _apply_pose() -> void:
 
 func _apply_support() -> void:
 	cloth.set_blend_shape_value(cloth.find_blend_shape_by_name("load_bulge"), support_load)
+	if burning_cut:
+		burning_cut.set_blend_shape_value(burning_cut.find_blend_shape_by_name("load_bulge"), support_load)
 	material.set_shader_parameter("support_load", support_load)
 
 
 func _sync_surface() -> void:
+	_sync_fire()
 	material.set_shader_parameter("art_clock", art_clock)
 	material.set_shader_parameter("flow_offset", flow_offset)
 	material.set_shader_parameter("pour_fraction", pour_fraction)
 	_apply_support()
 	_apply_pose()
+
+
+func _sync_fire() -> void:
+	burning_cut = null
+	var thermal := material.shader == FIRE_SHADER
+	if thermal and not wick_carrier:
+		var scene: PackedScene = load("res://art_kit/families/F08_open_veil/thermal_wicks.glb")
+		wick_carrier = scene.instantiate()
+		add_child(wick_carrier)
+		fire_light = THERMAL_LIGHT.instantiate()
+		wick_carrier.add_child(fire_light)
+	if not wick_carrier:
+		return
+	wick_carrier.visible = thermal
+	if not thermal:
+		fire_light.set_output(0.0)
+		return
+	for mesh: MeshInstance3D in wick_carrier.find_children("*", "MeshInstance3D", true, false):
+		mesh.visible = mesh.name == cloth.name
+		if mesh.visible:
+			burning_cut = mesh
+			mesh.extra_cull_margin = 2.4
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mesh.material_override = material
+			mesh.set_instance_shader_parameter("raised_wick", 1.0)
+	fire_light.position = cloth.get_aabb().get_center()

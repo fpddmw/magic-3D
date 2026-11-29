@@ -1,0 +1,2726 @@
+{
+  "gate": "WA-LD-Gate1-Studio",
+  "baseline": "6138755278bbf780a724c4f0f7e1a577c285f905",
+  "technical_result": "passed",
+  "visual_review": "pending",
+  "checks": {
+    "main_textures_at_least_1024": true,
+    "all_primary_sources_verified": true,
+    "rock_AO_from_map": true,
+    "reflection_probe_sampled": true,
+    "thermal_lamps_within_four": true,
+    "regressions_passed": true
+  },
+  "engine": "Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org",
+  "world_law_changed_paths": [],
+  "clean_import": {
+    "source_sidecars": {
+      "art_kit/props/cistern.glb.import": [
+        "cistern.glb-c230b7491e696a9c68f80dba62c16ad7.scn"
+      ],
+      "art_kit/props/cistern_wall.glb.import": [
+        "cistern_wall.glb-496a8fe93e82951789328a5dea7050da.scn"
+      ],
+      "art_kit/props/j09_bridge_panel.glb.import": [
+        "j09_bridge_panel.glb-5a75e955e4ba36cb5a4e7670e038078b.scn"
+      ],
+      "art_kit/props/j09_bridge_pier.glb.import": [
+        "j09_bridge_pier.glb-0ce6071960c9057fc993411ec4372dc4.scn"
+      ],
+      "art_kit/props/plinth.glb.import": [
+        "plinth.glb-c7bd3512955d434fa41b017e2bf900bd.scn"
+      ],
+      "art_kit/props/textures/rock_face_03_arm_2k.jpg.import": [
+        "rock_face_03_arm_2k.jpg-45a6d116e82b2d19bbb75080111929f2.ctex"
+      ],
+      "art_kit/props/textures/rock_face_03_diff_2k.jpg.import": [
+        "rock_face_03_diff_2k.jpg-b805b7b1f8a77d40e33c149fff6109b9.ctex"
+      ],
+      "art_kit/props/textures/rock_face_03_nor_gl_2k.jpg.import": [
+        "rock_face_03_nor_gl_2k.jpg-63691a238510be7b00db5fa80c4ddaa8.ctex"
+      ],
+      "art_kit/media/ice/audio/ice_impact.wav.import": [
+        "ice_impact.wav-895e0b75461fe0417712a4b2a4e7e0e5.sample"
+      ],
+      "art_kit/media/ice/audio/ice_scrape.wav.import": [
+        "ice_scrape.wav-73173996480ea1b0d4f28e4d7ef60eec.sample"
+      ],
+      "art_kit/media/ice/audio/ice_shatter.wav.import": [
+        "ice_shatter.wav-1006d8f1feb6364515c2aae57fbf6c69.sample"
+      ],
+      "art_kit/media/ice/textures/cleavage_normal.png.import": [
+        "cleavage_normal.png-7a34cc174f8b52a9bc25a636e75a1783.ctex"
+      ],
+      "art_kit/media/ice/textures/ice_body.png.import": [
+        "ice_body.png-3bf913298f44647ae0c399d7c07e18ae.ctex"
+      ],
+      "art_kit/media/ice/textures/ice_normal.png.import": [
+        "ice_normal.png-526a48ff390e1c904d9f5e226c7f8e62.ctex"
+      ],
+      "art_kit/media/ice/textures/ice_optics.png.import": [
+        "ice_optics.png-4d0f03575b25411317e16eb35462bf58.ctex"
+      ],
+      "art_kit/media/ice/textures/powder.png.import": [
+        "powder.png-2c1824e857e413c430d82854ea7731bd.ctex"
+      ],
+      "art_kit/media/rock/audio/rock_fracture.wav.import": [
+        "rock_fracture.wav-5627fe4a5347f7bcb6c3f1d9908fdab7.sample"
+      ],
+      "art_kit/media/rock/audio/rock_impact.wav.import": [
+        "rock_impact.wav-5b9b35b132327adac43b500a0d5b5fb8.sample"
+      ],
+      "art_kit/media/rock/audio/rock_scrape.wav.import": [
+        "rock_scrape.wav-248863869c642ebe1bc7f3d9f9a5ce92.sample"
+      ],
+      "art_kit/media/rock/textures/fresh_split.png.import": [
+        "fresh_split.png-1140840493b26f38708cf75ab1ea9947.ctex"
+      ],
+      "art_kit/media/rock/textures/fresh_split_normal.png.import": [
+        "fresh_split_normal.png-377e96e4b388f4c8dc884e7f6f3d38f0.ctex"
+      ],
+      "art_kit/media/rock/textures/fresh_split_orm.png.import": [
+        "fresh_split_orm.png-67404770673fac54f6e1b8a0eab73a9e.ctex"
+      ],
+      "art_kit/media/rock/textures/granite_body.png.import": [
+        "granite_body.png-a5453a699d98cb56a56fe70a7d28e3a3.ctex"
+      ],
+      "art_kit/media/rock/textures/granite_normal.png.import": [
+        "granite_normal.png-8379abe0b100013abe79eab71eb3f0d7.ctex"
+      ],
+      "art_kit/media/rock/textures/powder.png.import": [
+        "powder.png-5975b11b0b494f9bc1bf98637d1ebc42.ctex"
+      ],
+      "art_kit/media/rock/textures/rock_roughness.png.import": [
+        "rock_roughness.png-8ae9a5d76220590c35019c6d9e38f0bd.ctex"
+      ],
+      "art_kit/media/water/audio/drop.wav.import": [
+        "drop.wav-b1021bd0bc0cc4e7a197c30c4b1b0f7a.sample"
+      ],
+      "art_kit/media/water/audio/pour.wav.import": [
+        "pour.wav-92521265f9cf14c6bedf7d861fc648fc.sample"
+      ],
+      "art_kit/media/water/audio/wave.wav.import": [
+        "wave.wav-d4638869bd780aabf3508d5d00808ced.sample"
+      ],
+      "art_kit/media/water/textures/current.png.import": [
+        "current.png-ff73b0b8508f4c685d19ecb28c613491.ctex"
+      ],
+      "art_kit/media/water/textures/foam.png.import": [
+        "foam.png-cb1a353367eee5b1fb249d9635a9b323.ctex"
+      ],
+      "art_kit/media/water/textures/ripple.png.import": [
+        "ripple.png-61112e2cc28481d59495ac987f4240c6.ctex"
+      ],
+      "art_kit/media/water/textures/shore.png.import": [
+        "shore.png-fd71405818753893d5f2e1ccae92bddd.ctex"
+      ],
+      "art_kit/media/water/textures/wave_normal.png.import": [
+        "wave_normal.png-2984e81150b5b0e03a63feed2ce735e0.ctex"
+      ],
+      "art_kit/media/water/textures/wet_albedo.png.import": [
+        "wet_albedo.png-1108ea94e89f45ebbca8a984eeb3ef2d.ctex"
+      ],
+      "art_kit/media/water/textures/wet_orm.png.import": [
+        "wet_orm.png-e4255e3bac71fd17e4ef712477e1abf9.ctex"
+      ],
+      "art_kit/media/thermal/audio/fire.wav.import": [
+        "fire.wav-fd8ac4c17c1b3682ac6309a2e27a244f.sample"
+      ],
+      "art_kit/media/thermal/audio/scorch.wav.import": [
+        "scorch.wav-8b22415e329e51289c7d3fbaed72b6f2.sample"
+      ],
+      "art_kit/media/thermal/audio/steam.wav.import": [
+        "steam.wav-9203694ffb1b592aad62496b84090b2c.sample"
+      ],
+      "art_kit/media/thermal/lookdev/basalt_relief.png.import": [
+        "basalt_relief.png-1760e036ca56e29932a740e987f7e465.ctex"
+      ],
+      "art_kit/media/thermal/lookdev/char_color.png.import": [
+        "char_color.png-fdcc5d2597e725bfca07bb87b0afd432.ctex"
+      ],
+      "art_kit/media/thermal/lookdev/char_relief.png.import": [
+        "char_relief.png-d2b8eea52dc6e18366d7aec4be1dc77a.ctex"
+      ],
+      "art_kit/media/thermal/lookdev/contact_char.png.import": [
+        "contact_char.png-6733700b60fdaa8fdaa459d21a5fe768.ctex"
+      ],
+      "art_kit/media/thermal/lookdev/contact_embers.png.import": [
+        "contact_embers.png-22880dc57b62ee4e4fada5f85efb5dd5.ctex"
+      ],
+      "art_kit/media/thermal/lookdev/fire_4x4.png.import": [
+        "fire_4x4.png-6462dc1fb4629d4d156fce3fdc13c612.ctex"
+      ],
+      "art_kit/media/thermal/lookdev/oak_color.png.import": [
+        "oak_color.png-3297b71d904e054ef5b8b8f0686a8105.ctex"
+      ],
+      "art_kit/media/thermal/lookdev/oak_relief.png.import": [
+        "oak_relief.png-a76b0829a5843c6646259a249e50b491.ctex"
+      ],
+      "art_kit/media/thermal/lookdev/steam_4x4.png.import": [
+        "steam_4x4.png-329d1236f43270041907b9cc33366ab3.ctex"
+      ],
+      "art_kit/media/thermal/textures/convection.png.import": [
+        "convection.png-d40d411cd373a6c9528c02b5549e2343.ctex"
+      ],
+      "art_kit/media/thermal/textures/ember_crust.png.import": [
+        "ember_crust.png-8cd6f21670e2a1fef663e3a7d9ebba57.ctex"
+      ],
+      "art_kit/media/thermal/textures/flame.png.import": [
+        "flame.png-3c734aba234783d06d53ece2843c3055.ctex"
+      ],
+      "art_kit/media/thermal/textures/rime.png.import": [
+        "rime.png-3a86b6f3a030da7180a1333fbd14deac.ctex"
+      ],
+      "art_kit/media/thermal/textures/scorch.png.import": [
+        "scorch.png-c2f773cb0fd9c98a38fb534ad4d45b6a.ctex"
+      ],
+      "art_kit/media/thermal/textures/steam.png.import": [
+        "steam.png-8e8009431c0eaa2dbbfd3da26b6cfdab.ctex"
+      ],
+      "art_kit/families/F08_open_veil/F08_open_veil.glb.import": [
+        "F08_open_veil.glb-ffbb80b277d68f4eede457b491f92360.scn"
+      ],
+      "art_kit/families/F08_open_veil/textures/veil_erosion.png.import": [
+        "veil_erosion.png-10b12f71311598579c05d426694148ce.ctex"
+      ],
+      "art_kit/families/F08_open_veil/textures/veil_flow.png.import": [
+        "veil_flow.png-9ddcde63fc4c6fdfbbc5b4408440b94d.ctex"
+      ],
+      "art_kit/families/F08_open_veil/thermal_wicks.glb.import": [
+        "thermal_wicks.glb-e11f66d73c383faeb1039fe382bb226d.scn"
+      ]
+    },
+    "rebuilt_products": 58,
+    "native_resources": {
+      "res://art_kit/families/F08_open_veil/F08_open_veil.glb": "PackedScene",
+      "res://art_kit/families/F08_open_veil/F08_open_veil.tscn": "PackedScene",
+      "res://art_kit/families/F08_open_veil/soft_contact.gdshaderinc": "ShaderInclude",
+      "res://art_kit/families/F08_open_veil/textures/veil_erosion.png": "CompressedTexture2D",
+      "res://art_kit/families/F08_open_veil/textures/veil_flow.png": "CompressedTexture2D",
+      "res://art_kit/families/F08_open_veil/thermal_wicks.glb": "PackedScene",
+      "res://art_kit/families/F08_open_veil/veil.gd": "GDScript",
+      "res://art_kit/families/F08_open_veil/veil.gdshader": "Shader",
+      "res://art_kit/families/F08_open_veil/veil_response.gdshaderinc": "ShaderInclude",
+      "res://art_kit/media/ice/crystal_grain.tres": "PrismMesh",
+      "res://art_kit/media/ice/frost_attach.tscn": "PackedScene",
+      "res://art_kit/media/ice/frost_trail.gd": "GDScript",
+      "res://art_kit/media/ice/frost_trail.tscn": "PackedScene",
+      "res://art_kit/media/ice/ice_fracture.gdshader": "Shader",
+      "res://art_kit/media/ice/ice_fracture.tres": "ShaderMaterial",
+      "res://art_kit/media/ice/ice_optics.gdshaderinc": "ShaderInclude",
+      "res://art_kit/media/ice/ice_shatter_burst.tscn": "PackedScene",
+      "res://art_kit/media/ice/ice_surface.gdshader": "Shader",
+      "res://art_kit/media/ice/ice_surface.tres": "ShaderMaterial",
+      "res://art_kit/media/ice/powder_card.tres": "QuadMesh",
+      "res://art_kit/media/ice/textures/cleavage_normal.png": "CompressedTexture2D",
+      "res://art_kit/media/ice/textures/ice_body.png": "CompressedTexture2D",
+      "res://art_kit/media/ice/textures/ice_normal.png": "CompressedTexture2D",
+      "res://art_kit/media/ice/textures/ice_optics.png": "CompressedTexture2D",
+      "res://art_kit/media/ice/textures/powder.png": "CompressedTexture2D",
+      "res://art_kit/media/rock/aggregate_chip.tres": "PrismMesh",
+      "res://art_kit/media/rock/powder_card.tres": "QuadMesh",
+      "res://art_kit/media/rock/rock_chip_burst.tscn": "PackedScene",
+      "res://art_kit/media/rock/rock_fracture.tres": "ShaderMaterial",
+      "res://art_kit/media/rock/rock_stone.gdshader": "Shader",
+      "res://art_kit/media/rock/rock_surface.tres": "ShaderMaterial",
+      "res://art_kit/media/rock/stone_uv.gdshaderinc": "ShaderInclude",
+      "res://art_kit/media/rock/textures/fresh_split.png": "CompressedTexture2D",
+      "res://art_kit/media/rock/textures/fresh_split_normal.png": "CompressedTexture2D",
+      "res://art_kit/media/rock/textures/fresh_split_orm.png": "CompressedTexture2D",
+      "res://art_kit/media/rock/textures/granite_body.png": "CompressedTexture2D",
+      "res://art_kit/media/rock/textures/granite_normal.png": "CompressedTexture2D",
+      "res://art_kit/media/rock/textures/powder.png": "CompressedTexture2D",
+      "res://art_kit/media/rock/textures/rock_roughness.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/blackbody.gdshaderinc": "ShaderInclude",
+      "res://art_kit/media/thermal/burning_wood.gdshader": "Shader",
+      "res://art_kit/media/thermal/burning_wood.tres": "ShaderMaterial",
+      "res://art_kit/media/thermal/coal_mesh.tres": "PrismMesh",
+      "res://art_kit/media/thermal/ember_core.gdshader": "Shader",
+      "res://art_kit/media/thermal/ember_core.tres": "ShaderMaterial",
+      "res://art_kit/media/thermal/ember_ignite.gd": "GDScript",
+      "res://art_kit/media/thermal/ember_ignite.tscn": "PackedScene",
+      "res://art_kit/media/thermal/fire_veil.gdshader": "Shader",
+      "res://art_kit/media/thermal/fire_veil.tres": "ShaderMaterial",
+      "res://art_kit/media/thermal/flame_mesh.tres": "QuadMesh",
+      "res://art_kit/media/thermal/flame_particle.gdshader": "Shader",
+      "res://art_kit/media/thermal/flipbook.gdshaderinc": "ShaderInclude",
+      "res://art_kit/media/thermal/freeze_front.gdshader": "Shader",
+      "res://art_kit/media/thermal/freeze_front.tres": "ShaderMaterial",
+      "res://art_kit/media/thermal/heat_haze.gdshader": "Shader",
+      "res://art_kit/media/thermal/heat_haze.tres": "ShaderMaterial",
+      "res://art_kit/media/thermal/lookdev/basalt_relief.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/char_color.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/char_relief.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/contact_char.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/contact_embers.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/fire_4x4.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/oak_color.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/oak_relief.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/lookdev/steam_4x4.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/particle_billboard.gdshaderinc": "ShaderInclude",
+      "res://art_kit/media/thermal/scorch.tres": "StandardMaterial3D",
+      "res://art_kit/media/thermal/scorch.tscn": "PackedScene",
+      "res://art_kit/media/thermal/steam_evaporate.gd": "GDScript",
+      "res://art_kit/media/thermal/steam_evaporate.tscn": "PackedScene",
+      "res://art_kit/media/thermal/steam_mesh.tres": "QuadMesh",
+      "res://art_kit/media/thermal/steam_particle.gdshader": "Shader",
+      "res://art_kit/media/thermal/textures/convection.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/textures/ember_crust.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/textures/flame.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/textures/rime.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/textures/scorch.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/textures/steam.png": "CompressedTexture2D",
+      "res://art_kit/media/thermal/thermal_core.gd": "GDScript",
+      "res://art_kit/media/thermal/thermal_core.tscn": "PackedScene",
+      "res://art_kit/media/thermal/thermal_light.gd": "GDScript",
+      "res://art_kit/media/thermal/thermal_light.tscn": "PackedScene",
+      "res://art_kit/media/water/bank_wetness.gdshader": "Shader",
+      "res://art_kit/media/water/bank_wetness.tres": "ShaderMaterial",
+      "res://art_kit/media/water/drop_mesh.tres": "QuadMesh",
+      "res://art_kit/media/water/foam_attach.tscn": "PackedScene",
+      "res://art_kit/media/water/foam_mesh.tres": "QuadMesh",
+      "res://art_kit/media/water/melt_drip.tscn": "PackedScene",
+      "res://art_kit/media/water/ripple.tscn": "PackedScene",
+      "res://art_kit/media/water/ripple_mesh.tres": "PlaneMesh",
+      "res://art_kit/media/water/runoff.tres": "ShaderMaterial",
+      "res://art_kit/media/water/runoff_ribbon.tres": "QuadMesh",
+      "res://art_kit/media/water/textures/current.png": "CompressedTexture2D",
+      "res://art_kit/media/water/textures/foam.png": "CompressedTexture2D",
+      "res://art_kit/media/water/textures/ripple.png": "CompressedTexture2D",
+      "res://art_kit/media/water/textures/shore.png": "CompressedTexture2D",
+      "res://art_kit/media/water/textures/wave_normal.png": "CompressedTexture2D",
+      "res://art_kit/media/water/textures/wet_albedo.png": "CompressedTexture2D",
+      "res://art_kit/media/water/textures/wet_orm.png": "CompressedTexture2D",
+      "res://art_kit/media/water/water_pour_splash.tscn": "PackedScene",
+      "res://art_kit/media/water/water_surface.gdshader": "Shader",
+      "res://art_kit/media/water/water_surface.tres": "ShaderMaterial",
+      "res://art_kit/media/water/water_veil.tres": "ShaderMaterial",
+      "res://art_kit/media/water/wet_film.gdshader": "Shader",
+      "res://art_kit/media/water/wet_film.tres": "ShaderMaterial",
+      "res://art_kit/media/water/wet_film.tscn": "PackedScene",
+      "res://art_kit/props/brazier_flame.gdshader": "Shader",
+      "res://art_kit/props/cistern.glb": "PackedScene",
+      "res://art_kit/props/cistern.tscn": "PackedScene",
+      "res://art_kit/props/cistern_wall.glb": "PackedScene",
+      "res://art_kit/props/cistern_wall.tscn": "PackedScene",
+      "res://art_kit/props/j09_bridge_panel.glb": "PackedScene",
+      "res://art_kit/props/j09_bridge_panel.tscn": "PackedScene",
+      "res://art_kit/props/j09_bridge_pier.glb": "PackedScene",
+      "res://art_kit/props/j09_bridge_pier.tscn": "PackedScene",
+      "res://art_kit/props/plinth.glb": "PackedScene",
+      "res://art_kit/props/plinth.tscn": "PackedScene",
+      "res://art_kit/props/textures/rock_face_03_arm_2k.jpg": "CompressedTexture2D",
+      "res://art_kit/props/textures/rock_face_03_diff_2k.jpg": "CompressedTexture2D",
+      "res://art_kit/props/textures/rock_face_03_nor_gl_2k.jpg": "CompressedTexture2D"
+    },
+    "editor_errors": 0,
+    "load_errors": 0
+  },
+  "assets": {
+    "masters": {
+      "assets/vfx_source/lookdev_ice_rock_water/ice_fissures.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "c68549045a934c29f4a29798c8de07d4b0c2e1cf22bc3cb4546cd3587f709190",
+        "source": "Built-in ImageGen"
+      },
+      "assets/vfx_source/lookdev_ice_rock_water/ice_bubbles.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "0495a247338ac56ab873d3076e9d88e1d32cd7c0e98dba7e00760ea0e9a6bd43",
+        "source": "Built-in ImageGen"
+      },
+      "assets/vfx_source/lookdev_ice_rock_water/ice_hoarfrost.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "bdbe464b3e70aaf766f6cf202d5504daf09ed95664b9a1bbfdae5c41887add75",
+        "source": "Built-in ImageGen"
+      },
+      "assets/vfx_source/lookdev_ice_rock_water/rock_basalt.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "47eb1939d36233bf26e64b0ea4af4ef267423462bc30e8dc8c6e8e7439a19c1d",
+        "source": "Built-in ImageGen"
+      },
+      "assets/vfx_source/lookdev_ice_rock_water/rock_split.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "335ead529f7112734304a21da74557c62b1b4d055ea60c36b21ef712e91d6e67",
+        "source": "Built-in ImageGen"
+      },
+      "assets/vfx_source/lookdev_ice_rock_water/water_ripples.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "14c6eae1f808c07260c6c8fd171a3771d7339d4850913fdd2a4ecaedee6ace59",
+        "source": "Built-in ImageGen"
+      },
+      "assets/vfx_source/lookdev_ice_rock_water/water_foam.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "00e465269e69fe8a965722319e19fc68dce2ba1c48f96436e754e82ad77ad6ab",
+        "source": "Built-in ImageGen"
+      },
+      "assets/vfx_source/lookdev_ice_rock_water/water_impact.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "5baf9925e248fa83b29d3b6314bfc057926717c081d7fc3f844d6b70753181ea",
+        "source": "Built-in ImageGen"
+      },
+      "assets/vfx_source/lookdev_ice_rock_water/water_footprint.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "34d8048eb437b5dacb4a5a4d272656916ec4e7bd3e1a194fae55aff58da8832c",
+        "source": "Built-in ImageGen"
+      },
+      "assets/vfx_source/lookdev_thermal_wood/fire_master.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "683e4361cdcca3e83e304fcb6a43a70b3b53ec981f4dcc2ecdc179ead889e737",
+        "source": "OpenAI ImageGen (built-in)"
+      },
+      "assets/vfx_source/lookdev_thermal_wood/steam_master.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "070d9d09bc9aa01e2ef1f1dfd195d1a479ef656b5898dd4ddf043406ed848244",
+        "source": "OpenAI ImageGen (built-in)"
+      },
+      "assets/vfx_source/lookdev_thermal_wood/oak_master.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "018bcfe78e79213708c29e7fa27bd483b840f13ff6780249321aba424f478863",
+        "source": "OpenAI ImageGen (built-in)"
+      },
+      "assets/vfx_source/lookdev_thermal_wood/char_master.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "35267a0712204ef174fc4235d132de92c285fbb48d5c55bcb76be585f9ad62df",
+        "source": "OpenAI ImageGen (built-in)"
+      },
+      "assets/vfx_source/lookdev_thermal_wood/basalt_master.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "f1f8891a58b877722cd41b9e18ac1c6fa4576381ac8644578b4222c492a2f189",
+        "source": "OpenAI ImageGen (built-in)"
+      }
+    },
+    "runtime_textures": {
+      "art_kit/props/textures/rock_face_03_arm_2k.jpg": {
+        "role": "main",
+        "pixels": [
+          2048,
+          2048
+        ],
+        "sha256": "1921303981d12bccf72dd29d8a8daf823f1d9bb60400b447c64757203c1e2dad",
+        "bindings_in_lanes": []
+      },
+      "art_kit/props/textures/rock_face_03_diff_2k.jpg": {
+        "role": "main",
+        "pixels": [
+          2048,
+          2048
+        ],
+        "sha256": "644ee79df7ffbf5f6afc330b64dd3f33794bab8820915fe61ffe0c88ecfd7ece",
+        "bindings_in_lanes": []
+      },
+      "art_kit/props/textures/rock_face_03_nor_gl_2k.jpg": {
+        "role": "main",
+        "pixels": [
+          2048,
+          2048
+        ],
+        "sha256": "a498cef4ba6191f6959b6d03fb835263c77271948264a289af24497ab7111dec",
+        "bindings_in_lanes": []
+      },
+      "art_kit/media/ice/textures/cleavage_normal.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "571e92f81da4bbe0c93a6e0f0656a30270d79c440ac1910c1f2545f388a5132d",
+        "bindings_in_lanes": [
+          "art_kit/media/ice/ice_fracture.tres"
+        ]
+      },
+      "art_kit/media/ice/textures/ice_body.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "3b363fe98640f9b2d9da380d49f0adb697ca8135b382d80e70dae926f4804020",
+        "bindings_in_lanes": [
+          "art_kit/media/ice/ice_fracture.tres",
+          "art_kit/media/ice/ice_surface.tres"
+        ]
+      },
+      "art_kit/media/ice/textures/ice_normal.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "f5a165ddc6e6ffaa5baf0fbebd7aa027a5fcfd63fe88077db9758919c8a2264d",
+        "bindings_in_lanes": [
+          "art_kit/media/ice/ice_surface.tres"
+        ]
+      },
+      "art_kit/media/ice/textures/ice_optics.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "31abe1fa88b107d958e7c11e41695942192df6cb4dcf4d361cc20d5d88e4f017",
+        "bindings_in_lanes": [
+          "art_kit/media/ice/ice_fracture.tres",
+          "art_kit/media/ice/ice_surface.tres"
+        ]
+      },
+      "art_kit/media/ice/textures/powder.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "c33db3b56df1c913b920ae88a377fc87f09fa9c092062446b09b7c919f9904c8",
+        "bindings_in_lanes": [
+          "art_kit/media/ice/powder_card.tres"
+        ]
+      },
+      "art_kit/media/rock/textures/fresh_split.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "9bcfdf142a35f53e80223c5eac68bee6f44c7adba0160f1d6c4c2acac0235e93",
+        "bindings_in_lanes": [
+          "art_kit/media/rock/rock_fracture.tres"
+        ]
+      },
+      "art_kit/media/rock/textures/fresh_split_normal.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "9ea2a17e7d0f56cbb01b9fc40bb98dbdd63f3833de82612a68a02898c72c0e7a",
+        "bindings_in_lanes": [
+          "art_kit/media/rock/rock_fracture.tres"
+        ]
+      },
+      "art_kit/media/rock/textures/fresh_split_orm.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "dc94d93e5fb53cfbed1cfd4b19738002439aa32e856e4f8127b240d1858061b6",
+        "bindings_in_lanes": [
+          "art_kit/media/rock/rock_fracture.tres"
+        ]
+      },
+      "art_kit/media/rock/textures/granite_body.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "1862d40386d6e6196f58e59a786022df5f397a147455e9f5f57dd23724967d23",
+        "bindings_in_lanes": [
+          "art_kit/media/rock/rock_surface.tres",
+          "art_kit/media/water/wet_film.tres"
+        ]
+      },
+      "art_kit/media/rock/textures/granite_normal.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "7fc381ab81362bc4a02db61c712ff66340ede6b9b9460e7593714eb9005c9efc",
+        "bindings_in_lanes": [
+          "art_kit/media/rock/rock_surface.tres",
+          "art_kit/media/water/wet_film.tres"
+        ]
+      },
+      "art_kit/media/rock/textures/powder.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "11b4ceef32e7310b86c106662d68d9e5c49efad92cdc35f1b8e1768e397d0102",
+        "bindings_in_lanes": [
+          "art_kit/media/rock/powder_card.tres"
+        ]
+      },
+      "art_kit/media/rock/textures/rock_roughness.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "9f8b1c530777e312d1139380913635fbf433ca512f36e8fab3a12ca9ae50202f",
+        "bindings_in_lanes": [
+          "art_kit/media/rock/rock_surface.tres",
+          "art_kit/media/water/wet_film.tres"
+        ]
+      },
+      "art_kit/media/water/textures/current.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "377e056a09b880a1d20069bab189bfd1216704e65070c22cb8538fd6d45d7b9c",
+        "bindings_in_lanes": [
+          "art_kit/media/water/runoff.tres",
+          "art_kit/media/water/water_surface.tres",
+          "art_kit/media/water/water_veil.tres"
+        ]
+      },
+      "art_kit/media/water/textures/foam.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "5be591c37d436950c971d312b86021e48b3e93eb58d646fb675b1f506bd8484b",
+        "bindings_in_lanes": [
+          "art_kit/media/water/foam_mesh.tres"
+        ]
+      },
+      "art_kit/media/water/textures/ripple.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "6787a53682817cc834da36ef6aca0ab2f1e18be461d5575f3854077906ec321f",
+        "bindings_in_lanes": [
+          "art_kit/media/water/ripple_mesh.tres"
+        ]
+      },
+      "art_kit/media/water/textures/shore.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "ba797e11f7c526f12a6f91a4dffc2177ce969779934e6c6097a38375e4b0aadf",
+        "bindings_in_lanes": [
+          "art_kit/media/water/bank_wetness.tres",
+          "art_kit/media/water/runoff.tres",
+          "art_kit/media/water/water_surface.tres",
+          "art_kit/media/water/water_veil.tres"
+        ]
+      },
+      "art_kit/media/water/textures/wave_normal.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "e7feaec50f22ea6b2a0ab290dfb8c698583463cf10e9fb0f095be49bfc5e010e",
+        "bindings_in_lanes": [
+          "art_kit/media/water/runoff.tres",
+          "art_kit/media/water/water_surface.tres",
+          "art_kit/media/water/water_veil.tres"
+        ]
+      },
+      "art_kit/media/water/textures/wet_albedo.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "e7ea1730611a5db4f8317e4ea6d0921523e75fc25aad1c922dced478d5b86ab0",
+        "bindings_in_lanes": [
+          "art_kit/media/water/runoff.tres",
+          "art_kit/media/water/water_surface.tres",
+          "art_kit/media/water/water_veil.tres",
+          "art_kit/media/water/wet_film.tres",
+          "art_kit/media/water/wet_film.tscn"
+        ]
+      },
+      "art_kit/media/water/textures/wet_orm.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "144ff024d6a06ceb7c0ed482ae328761cdb250693dbd91af70da17c7d582411c",
+        "bindings_in_lanes": [
+          "art_kit/media/water/wet_film.tres",
+          "art_kit/media/water/wet_film.tscn"
+        ]
+      },
+      "art_kit/media/thermal/lookdev/basalt_relief.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "70c70be1db360c636d2216d0c5127b24d14e3faf9c73c26e42ab1b048af7c1ac",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/ember_core.tres",
+          "art_kit/media/thermal/fire_veil.tres"
+        ]
+      },
+      "art_kit/media/thermal/lookdev/char_color.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "d1272a603d645c51e45ecd0f1e390c164e8cf22df3ea922c78539aedb7e171ea",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/burning_wood.tres"
+        ]
+      },
+      "art_kit/media/thermal/lookdev/char_relief.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "d2e4e8beec72bf3f84c402af6bf1d373494d2b6043245ac60803ab93374d6770",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/burning_wood.tres"
+        ]
+      },
+      "art_kit/media/thermal/lookdev/contact_char.png": {
+        "role": "contact-only decal",
+        "pixels": [
+          512,
+          512
+        ],
+        "sha256": "9cc0c72df828ede34ef9f151db0db3cfb9a0434de3a3eb06e7d02044d38f3fac",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/ember_ignite.tscn"
+        ]
+      },
+      "art_kit/media/thermal/lookdev/contact_embers.png": {
+        "role": "contact-only decal",
+        "pixels": [
+          512,
+          512
+        ],
+        "sha256": "55382a1feb4c06ecdea47fb5aff60d545bb15cba4104a9760ab81c19cf269166",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/ember_ignite.tscn"
+        ]
+      },
+      "art_kit/media/thermal/lookdev/fire_4x4.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "0443b2f809d47ef78d4205dd7569d2b6712c4f60d4f7f0d22570fc76c451d1f3",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/fire_veil.tres",
+          "art_kit/media/thermal/flame_mesh.tres"
+        ]
+      },
+      "art_kit/media/thermal/lookdev/oak_color.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "b5a3fdac988868e8660c87941b499787b400038eae2b30443fa3f7c8ff82e09e",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/burning_wood.tres"
+        ]
+      },
+      "art_kit/media/thermal/lookdev/oak_relief.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "6c0a178cc012c4e50c22730c87006bfc41caabe0a504b33d800ea64a4fb7aec5",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/burning_wood.tres"
+        ]
+      },
+      "art_kit/media/thermal/lookdev/steam_4x4.png": {
+        "role": "main",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "7dbd6b327025ed936db64ead4e5ef5d444775d7e949f8d07b4cf24d897536d3a",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/heat_haze.tres",
+          "art_kit/media/thermal/steam_mesh.tres"
+        ]
+      },
+      "art_kit/media/thermal/textures/convection.png": {
+        "role": "batch2 legacy / auxiliary",
+        "pixels": [
+          512,
+          512
+        ],
+        "sha256": "a0d9cccb6dd7a74306670b49087983ac922cd9ca8b90eddeb977b7a73b94d758",
+        "bindings_in_lanes": []
+      },
+      "art_kit/media/thermal/textures/ember_crust.png": {
+        "role": "batch2 legacy / auxiliary",
+        "pixels": [
+          512,
+          512
+        ],
+        "sha256": "84680878202fc72e57629d4f7b895433b1d61681d768d9a0dbbdcf606fb3e508",
+        "bindings_in_lanes": []
+      },
+      "art_kit/media/thermal/textures/flame.png": {
+        "role": "batch2 legacy / auxiliary",
+        "pixels": [
+          256,
+          256
+        ],
+        "sha256": "5b008bbe40d65eb06f868e77e46a7300666d3a8cb69c3cad67033acaacdf90e3",
+        "bindings_in_lanes": []
+      },
+      "art_kit/media/thermal/textures/rime.png": {
+        "role": "batch2 legacy / auxiliary",
+        "pixels": [
+          512,
+          512
+        ],
+        "sha256": "eebe6be3b5170e119d91728b3e16e822312b9bdb16b595e6a91e333e17b4279d",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/freeze_front.tres"
+        ]
+      },
+      "art_kit/media/thermal/textures/scorch.png": {
+        "role": "batch2 legacy / auxiliary",
+        "pixels": [
+          512,
+          512
+        ],
+        "sha256": "96b48982474b4fe5be1dbcb7493c8e95781255f6dca6def9ea85f6dc669478cf",
+        "bindings_in_lanes": [
+          "art_kit/media/thermal/scorch.tres",
+          "art_kit/media/thermal/scorch.tscn"
+        ]
+      },
+      "art_kit/media/thermal/textures/steam.png": {
+        "role": "batch2 legacy / auxiliary",
+        "pixels": [
+          256,
+          256
+        ],
+        "sha256": "b4e635249994d04ba63563011003cab598a1f0d55d34a2eca10a43a34a474ee6",
+        "bindings_in_lanes": []
+      },
+      "art_kit/families/F08_open_veil/textures/veil_erosion.png": {
+        "role": "F08 carrier control",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "fdadab667eb6387a719c30b790dbfb2d1209de4fe0900be86a117b3d7b24f752",
+        "bindings_in_lanes": [
+          "art_kit/families/F08_open_veil/F08_open_veil.tscn"
+        ]
+      },
+      "art_kit/families/F08_open_veil/textures/veil_flow.png": {
+        "role": "F08 carrier control",
+        "pixels": [
+          1024,
+          1024
+        ],
+        "sha256": "b02a76a48104d519f7dd794674dba2e211fc58b62056ac73e86cc11152470eb6",
+        "bindings_in_lanes": [
+          "art_kit/families/F08_open_veil/F08_open_veil.tscn"
+        ]
+      }
+    },
+    "main_textures": 29,
+    "rebuild_from_shipped_masters": {
+      "ice_rock_water": 19,
+      "thermal_including_contact_decals": 9
+    },
+    "main_minimum_px": 1024,
+    "main_texture_numpy_noise_fallback": false,
+    "verified_CC0_photographic_maps": 3,
+    "props_geometry_checks": [
+      "cistern: 44 closed stones, 14874 triangles, 3.952 m³, 2 UV sets, vertex AO 0.33–1.00, 5 collision shapes",
+      "cistern_wall: 4 closed stones, 1312 triangles, 0.353 m³, 2 UV sets, vertex AO 0.34–1.00, 1 collision shapes",
+      "plinth: 5 closed stones, 9728 triangles, 2.779 m³, 2 UV sets, vertex AO 0.34–1.00, 3 collision shapes",
+      "j09_bridge_panel: 12 closed stones, 3310 triangles, 2.052 m³, 2 UV sets, vertex AO 0.34–1.00, 4 collision shapes",
+      "j09_bridge_pier: 8 closed stones, 2126 triangles, 2.619 m³, 2 UV sets, vertex AO 0.34–1.00, 6 collision shapes"
+    ],
+    "rock_AO": {
+      "binding": "orm.r",
+      "constant_one": false,
+      "range_u8": {
+        "rock_roughness": [
+          72,
+          255
+        ],
+        "fresh_split_orm": [
+          75,
+          255
+        ]
+      }
+    }
+  },
+  "regressions": {
+    "batch0": {
+      "passed": 65,
+      "checks": [
+        "all_suites_completed",
+        "distinct_id_same_tick",
+        "drain_cannot_replay",
+        "effect_profile",
+        "effect_rejects_density_alone",
+        "effect_rejects_mass",
+        "enqueue_once",
+        "finite_nonmaterial_effect",
+        "form_owned_stations",
+        "freeze_on_commit",
+        "frozen_body_no_delivery",
+        "identities",
+        "issue_lots",
+        "legacy_committed_envelope",
+        "legacy_contact_finishes",
+        "legacy_contact_replay",
+        "load_json_presentation",
+        "load_scene_F01_core",
+        "load_scene_F08_open_veil",
+        "load_scene_F13_branch_net",
+        "load_scene_F16_sigil",
+        "load_scene_H07_anchor",
+        "load_scene_X13_load_cracks",
+        "load_scene_X_infall_stream",
+        "load_scene_X_path_pulse",
+        "medium_nature_separate",
+        "merge_by_original_lot",
+        "missing_endpoint_atomic",
+        "missing_proxy_before_charge",
+        "named_relation",
+        "new_tick_same_id",
+        "no_legacy_settlement_for_proxy",
+        "peaceful_lift_integrity",
+        "peaceful_lift_velocity",
+        "proxy_contact_continues",
+        "reject_empty_envelope",
+        "reject_missing_fields",
+        "reject_presentation_writes",
+        "reject_second_issuance",
+        "reject_self_quote",
+        "reject_stale_tick",
+        "reject_unknown_unit_and_duplicate_account",
+        "reject_untyped_charge",
+        "release_and_spend_electric",
+        "release_and_spend_info",
+        "release_and_spend_kinetic",
+        "release_and_spend_mana",
+        "release_and_spend_material_kg",
+        "release_and_spend_support_capacity",
+        "release_and_spend_thermal_J",
+        "shares_snapshot",
+        "split_atomic_rejections",
+        "split_exact_mg",
+        "strike_breaks_before_impulse",
+        "structure_only_no_second_force",
+        "tick_rollover_keeps_order",
+        "typed_account_electric",
+        "typed_account_info",
+        "typed_account_kinetic",
+        "typed_account_mana",
+        "typed_account_material_kg",
+        "typed_account_support_capacity",
+        "typed_account_thermal_J",
+        "typed_capability_ports",
+        "whole_lot_no_reissue"
+      ]
+    },
+    "batch1": {
+      "passed": 35,
+      "checks": [
+        "all_suites_completed",
+        "arc_interrupt_preserves_launched_solid",
+        "arc_solid_continues_after_interrupt",
+        "earlier_cast_exit_preserves_new_grant",
+        "f03_registered_providers",
+        "fast_sweep_same_world_id_once",
+        "fast_sweep_thin_wall_all_blocked",
+        "finite_signed_budget",
+        "four_local_blocks_eight_live",
+        "fragments_can_be_controlled",
+        "initial_overlap_high_resistance",
+        "jolt_runtime",
+        "live_control_grant",
+        "live_fragments_exact_mg",
+        "no_second_impulse",
+        "no_tunnel_or_replay_after_stop",
+        "one_budget_per_process",
+        "one_deferred_partition",
+        "optical_only_zero_impulses",
+        "parent_ownership_retired",
+        "range_cleanup",
+        "read_only_locality",
+        "rear_hit_once_shadow_clear",
+        "release_only_severs_control",
+        "released_body_follows_gravity",
+        "released_hits_ground_and_persists",
+        "released_optical_cannot_reopen",
+        "ring_sector_gap",
+        "ring_shadow_and_opposite_hit",
+        "sheet_travels_through_pillar",
+        "stone_occludes_light",
+        "stopped_pose_pinned",
+        "subthreshold_deflected",
+        "subthreshold_lot_intact",
+        "transmission_multiplies_sheet_and_stone"
+      ]
+    },
+    "batch2_support": {
+      "passed": 70,
+      "checks": [
+        "all_suites_completed",
+        "caster_falls_into_water",
+        "character_falls_on_mixed_overload",
+        "character_within_capacity",
+        "dry_visual_state",
+        "enemy_cut/bounded_lift",
+        "enemy_cut/caught_in_air",
+        "enemy_cut/engaged_in_flight",
+        "enemy_cut/free_fall",
+        "enemy_cut/lift/granted",
+        "enemy_cut/release_keeps_rock",
+        "enemy_cut/sheet/patch",
+        "enemy_cut/sleeping_load_counted",
+        "enemy_cut/support/granted",
+        "enemy_cut/wake_and_remove",
+        "exhausted_grant_keeps_ice",
+        "explicit_sever_keeps_native_floor",
+        "external_cast_targets_ledger_grant",
+        "field_debits_effect_per_tick",
+        "field_delivers_to_character",
+        "finite_region_delivery",
+        "ice_bridge/patch",
+        "ice_retains_sleeping_load",
+        "ice_still_bears_weight",
+        "independent_field",
+        "jolt_4_5_1",
+        "leaving_region_stops_acceleration",
+        "mana_debited",
+        "metered_supply",
+        "moving_water/patch",
+        "natural_ice_supports_without_upkeep",
+        "one_aggregate_collapse",
+        "one_field_delivery_per_body",
+        "one_sever_receipt",
+        "one_surface_per_paid_capacity",
+        "overload/bounded_lift",
+        "overload/caught_in_air",
+        "overload/engaged_in_flight",
+        "overload/free_fall",
+        "overload/lift/granted",
+        "overload/release_keeps_rock",
+        "overload/sheet/patch",
+        "overload/sleeping_load_counted",
+        "overload/support/granted",
+        "overload/wake_and_remove",
+        "pool/patch",
+        "private_native_floor",
+        "raft/granted",
+        "raw_ledger_sever_disables_patch",
+        "read_only_footprint",
+        "region_ledger_closes_once",
+        "removing_sleeping_contact_clears_pressure",
+        "resumed_patch_accepts_contacts",
+        "rider_carried_by_native_platform",
+        "second_field_attached",
+        "second_ice_grant/granted",
+        "sever_identifies_interferer",
+        "sever_immediately_unloads",
+        "shallow_pool/patch",
+        "shared_rigid_and_character_weight",
+        "shared_walk/granted",
+        "stored_supply_outlives_caster",
+        "support_only_transmits_light",
+        "suppress_only_external",
+        "suppressed_patch_drops_both",
+        "two_distinct_funding_sources",
+        "ungranted_surface_has_no_pressure",
+        "walk/granted",
+        "walk_and_local_weight",
+        "walk_off_clears_pressure"
+      ]
+    },
+    "batch2_thermal": {
+      "passed": 39,
+      "checks": [
+        "all_suites_completed",
+        "binds_existing_water_record",
+        "character_stands_on_severed_bridge",
+        "contact_films_have_real_shares",
+        "downhill_receipts_match_ledger",
+        "energy_closes_to_microjoule",
+        "film_exhausted_before_ignition",
+        "finite_ambient_sink_cools_stone",
+        "fracture_preserves_ice_lots",
+        "full_freeze_is_ice",
+        "jolt",
+        "last_microjoule_evaporates_last_mg",
+        "local_block_and_pool_capacity",
+        "melt_partial_and_replay",
+        "melt_removes_collision_and_returns_lot",
+        "missing_heat_cannot_melt",
+        "missing_or_insufficient_sink",
+        "missing_water_or_non_water_refused",
+        "no_free_heat_or_wrong_unit",
+        "one_mg_drips_rest_stays",
+        "only_registered_destinations",
+        "overload_breaks_seam",
+        "partial_freeze_in_place",
+        "rejection_is_atomic",
+        "replayed_heat_cannot_evaporate_twice",
+        "same_fire_stone_dry_wet",
+        "sever_drains_exact_mg",
+        "sever_leaves_natural_ice",
+        "signed_phase_enthalpy",
+        "sparse_thermal_participation",
+        "steam_and_latent_receipts",
+        "steam_keeps_original_lots",
+        "stone_trace_expires",
+        "sub_mg_heat_is_carried",
+        "support_holds_distribution",
+        "suppressed_support_releases_water",
+        "unblocked_edge_resumes",
+        "wet_beam_by_contact",
+        "wet_wood_eventually_ignites"
+      ]
+    },
+    "hall_v03": {
+      "passed": 30,
+      "checks": [
+        "all_suites_completed",
+        "charge_follows_connected_edges",
+        "control_outward_CrackedPier",
+        "control_outward_LooseStone",
+        "control_outward_Sentinel",
+        "control_outward_WorkedStone4",
+        "guard_spends_stamina_preserves_poise",
+        "host_pays_and_disconnects",
+        "host_supplies_live_light",
+        "interrupt_prevents_delivery",
+        "local_signal_returns_to_bound_receiver",
+        "optical_ray_crosses_finite_sheet",
+        "other_cast_owns_body_at_delivery_-1",
+        "other_cast_owns_body_at_delivery_1",
+        "paid_charge_releases_same_tick",
+        "phase_front_resumes_on_reconnect",
+        "phase_front_stops_at_cut",
+        "poise_stagger",
+        "roll_spends_stamina",
+        "support_breaks_on_overload",
+        "support_carries_contact",
+        "thermal_edge_conserves_heat",
+        "transfer_environment_overload",
+        "transfer_inward_CrackedPier",
+        "transfer_inward_LooseStone",
+        "transfer_inward_Sentinel",
+        "transfer_inward_WorkedStone2",
+        "unsupported_load_falls",
+        "world_body_continues",
+        "world_handoff_preserves_body_state_and_edge"
+      ]
+    },
+    "python_v03": {
+      "passed": 32,
+      "source_commit": "1a303ae4f1411018cf9be864f5b1a4870889b74c",
+      "checks": [
+        "test_binding_is_the_only_edit_and_changes_the_recipient",
+        "test_altar_checks_the_requested_lift",
+        "test_both_spatial_profiles_and_cylinder_caps",
+        "test_field_samples_and_free_motion",
+        "test_one_step_budget_mass_and_axis",
+        "test_semantic_rejections_and_version_fence",
+        "test_single_edit_and_three_ledgers",
+        "test_supply_interrupt_and_no_air",
+        "test_accepted_recipe_and_rerun_are_isolated",
+        "test_altar_single_pass_reanchor_and_record",
+        "test_alternative_deliveries_cannot_spend_one_reserve_twice",
+        "test_bad_candidates_repair_bound_and_capabilities",
+        "test_cli",
+        "test_derived_body_keeps_real_material_after_release",
+        "test_forged_fields_scopes_and_limits",
+        "test_gravity_heat_electric_and_handoff",
+        "test_interrupt_timeout_and_reference_capture",
+        "test_missing_medium_and_exhausted_caster",
+        "test_phase_graph_parallel_join_and_ownership",
+        "test_portable_schema_and_all_recipes",
+        "test_repricing_never_changes_authored_threshold_or_full_impulse",
+        "test_same_runes_same_visual_three_observations",
+        "test_water_front_live_edges_and_irreversible_state",
+        "test_wind_partial_and_finite_shared_delivery",
+        "test_art_and_ledgers",
+        "test_axes_and_material_handoff",
+        "test_channel_witnesses",
+        "test_interfaces_and_anchors",
+        "test_real_adapter_single_pass_and_bounded_repair",
+        "test_real_warning_window_and_direction_conflict",
+        "test_reverse_phase",
+        "test_sealed_catalog_and_model_records"
+      ]
+    }
+  },
+  "shutter": {
+    "device": "Apple M6 (Apple9)",
+    "frames": {
+      "basin": {
+        "eye_m": [
+          1.0,
+          2.24000000953674,
+          2.48000001907349
+        ],
+        "focus_distance_m": 3.98763084411621,
+        "fov_deg": 44.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "water_0": [
+            714.379943847656,
+            491.983581542969
+          ],
+          "water_1": [
+            915.673034667969,
+            422.714233398438
+          ],
+          "water_2": [
+            1267.2216796875,
+            557.356079101562
+          ],
+          "water_3": [
+            1065.62963867188,
+            669.035766601562
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.5,
+          0.479999989271164,
+          -0.0800000056624413
+        ],
+        "sha256_png": "355d7f3b239dff8d70ac01829dfc5af55353c22152f606cabac0a0c0dd29ff89"
+      },
+      "basin_no_band": {
+        "eye_m": [
+          1.0,
+          2.24000000953674,
+          2.48000001907349
+        ],
+        "focus_distance_m": 3.98763084411621,
+        "fov_deg": 44.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "water_0": [
+            714.379943847656,
+            491.983581542969
+          ],
+          "water_1": [
+            915.673034667969,
+            422.714233398438
+          ],
+          "water_2": [
+            1267.2216796875,
+            557.356079101562
+          ],
+          "water_3": [
+            1065.62963867188,
+            669.035766601562
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.5,
+          0.479999989271164,
+          -0.0800000056624413
+        ],
+        "sha256_png": "39f8de486656bcb27a0a3fc275baeeefb8fe3045e51fb4abe3b6dfb6243cbd3d"
+      },
+      "basin_no_caustic": {
+        "eye_m": [
+          1.0,
+          2.24000000953674,
+          2.48000001907349
+        ],
+        "focus_distance_m": 3.98763084411621,
+        "fov_deg": 44.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "water_0": [
+            714.379943847656,
+            491.983581542969
+          ],
+          "water_1": [
+            915.673034667969,
+            422.714233398438
+          ],
+          "water_2": [
+            1267.2216796875,
+            557.356079101562
+          ],
+          "water_3": [
+            1065.62963867188,
+            669.035766601562
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.5,
+          0.479999989271164,
+          -0.0800000056624413
+        ],
+        "sha256_png": "80ebea0bb0d2de03381d3a4af6ac732964b4717939552380c45efaf4b1c36bd4"
+      },
+      "basin_repeat": {
+        "eye_m": [
+          1.0,
+          2.24000000953674,
+          2.48000001907349
+        ],
+        "focus_distance_m": 3.98763084411621,
+        "fov_deg": 44.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "water_0": [
+            714.379943847656,
+            491.983581542969
+          ],
+          "water_1": [
+            915.673034667969,
+            422.714233398438
+          ],
+          "water_2": [
+            1267.2216796875,
+            557.356079101562
+          ],
+          "water_3": [
+            1065.62963867188,
+            669.035766601562
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.5,
+          0.479999989271164,
+          -0.0800000056624413
+        ],
+        "sha256_png": "c2bc331f34c3fbf98762a31b35e47ec21297990803258d8fdd57d3ac14ab0a9d"
+      },
+      "blade": {
+        "eye_m": [
+          3.83999991416931,
+          2.70000004768372,
+          2.3199999332428
+        ],
+        "focus_distance_m": 2.6115894317627,
+        "fov_deg": 30.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {},
+        "specimen": {
+          "carrier": "F03/wide_crescent"
+        },
+        "target_m": [
+          3.5,
+          1.08000004291534,
+          0.300000011920929
+        ],
+        "sha256_png": "0b1f27da34590c55dc3fc27bfd2807590f558d189280ffdb4f239e2efe82b42d"
+      },
+      "dry": {
+        "eye_m": [
+          2.32000017166138,
+          1.48000001907349,
+          2.02999997138977
+        ],
+        "focus_distance_m": 2.49185156822205,
+        "fov_deg": 42.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "stone_surface": [
+            937.41015625,
+            498.507568359375
+          ]
+        },
+        "specimen": {},
+        "target_m": [
+          3.5,
+          0.435000002384186,
+          0.100000001490116
+        ],
+        "sha256_png": "66bd8a062b545342350fa8ac70b714e5fae7042d7625ff50d0df6d38e1809a27"
+      },
+      "fracture": {
+        "eye_m": [
+          4.1100001335144,
+          1.96000003814697,
+          2.61999988555908
+        ],
+        "focus_distance_m": 2.69089198112488,
+        "fov_deg": 31.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {},
+        "specimen": {
+          "cut_slots": [
+            "exterior",
+            "fracture"
+          ]
+        },
+        "target_m": [
+          3.5,
+          1.24000000953674,
+          0.100000001490116
+        ],
+        "sha256_png": "33da7e6480d1756a413ddc60a805b274be107e333a13a47517aab0b917bd7c94"
+      },
+      "horizontal": {
+        "eye_m": [
+          5.73000001907349,
+          1.72000002861023,
+          3.86999988555908
+        ],
+        "focus_distance_m": 4.43709373474121,
+        "fov_deg": 32.5,
+        "lighting": {
+          "active_magic": 1,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "stone": [
+            857.08154296875,
+            798.98291015625
+          ]
+        },
+        "specimen": {
+          "carrier_tilt_deg": 90.0000025044782,
+          "wicks": 36
+        },
+        "target_m": [
+          3.5,
+          1.37000000476837,
+          0.0500000007450581
+        ],
+        "sha256_png": "188a7f4e414009bf3519fc81340a5188a0931b1e94a2237ce46fec60a49ebd6d"
+      },
+      "horizontal_off": {
+        "eye_m": [
+          5.73000001907349,
+          1.72000002861023,
+          3.86999988555908
+        ],
+        "focus_distance_m": 4.43709373474121,
+        "fov_deg": 32.5,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "stone": [
+            857.08154296875,
+            798.98291015625
+          ]
+        },
+        "specimen": {
+          "carrier_tilt_deg": 90.0000025044782,
+          "wicks": 36
+        },
+        "target_m": [
+          3.5,
+          1.37000000476837,
+          0.0500000007450581
+        ],
+        "sha256_png": "fa27512ae9a6d0c36520eaa73c93b1edb43a989b70fa273f899322a664e3a7f8"
+      },
+      "horizontal_repeat": {
+        "eye_m": [
+          5.73000001907349,
+          1.72000002861023,
+          3.86999988555908
+        ],
+        "focus_distance_m": 4.43709373474121,
+        "fov_deg": 32.5,
+        "lighting": {
+          "active_magic": 1,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "stone": [
+            857.08154296875,
+            798.98291015625
+          ]
+        },
+        "specimen": {
+          "carrier_tilt_deg": 90.0000025044782,
+          "wicks": 36
+        },
+        "target_m": [
+          3.5,
+          1.37000000476837,
+          0.0500000007450581
+        ],
+        "sha256_png": "78c0b1dfa7060c03ae36823fe7550b439d792b1894f838c5c0f77905b2051622"
+      },
+      "inclined": {
+        "eye_m": [
+          5.73000001907349,
+          1.72000002861023,
+          3.86999988555908
+        ],
+        "focus_distance_m": 4.43709373474121,
+        "fov_deg": 39.0,
+        "lighting": {
+          "active_magic": 1,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "stone": [
+            875.288269042969,
+            753.167663574219
+          ]
+        },
+        "specimen": {
+          "carrier_tilt_deg": 35.5233835713186,
+          "wicks": 36
+        },
+        "target_m": [
+          3.5,
+          1.37000000476837,
+          0.0500000007450581
+        ],
+        "sha256_png": "b52ccfcf4e0c1dceeeb155353d5e99a096fd54ba12debdb8bccbb413afc66482"
+      },
+      "masonry": {
+        "eye_m": [
+          0.650000095367432,
+          2.1800000667572,
+          4.58999967575073
+        ],
+        "focus_distance_m": 5.52816390991211,
+        "fov_deg": 41.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {},
+        "specimen": {
+          "actor": "res://assets/models/astronomer.glb"
+        },
+        "target_m": [
+          3.53999996185303,
+          1.07000005245209,
+          0.00999999791383743
+        ],
+        "sha256_png": "8ad90dcb108759992ce8465f13a7082d1613441b78ef890db8fc381b6d42b7a8"
+      },
+      "plinth": {
+        "eye_m": [
+          2.13000011444092,
+          1.00999999046326,
+          1.5900000333786
+        ],
+        "focus_distance_m": 1.85876286029816,
+        "fov_deg": 33.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {},
+        "specimen": {},
+        "target_m": [
+          3.34999990463257,
+          0.46000000834465,
+          0.300000011920929
+        ],
+        "sha256_png": "3b24bb482aac7a5a51e71c73586f82ba311843162be160894599551127320182"
+      },
+      "puddle": {
+        "eye_m": [
+          -0.789999961853027,
+          1.0,
+          -0.0899999961256981
+        ],
+        "focus_distance_m": 2.48386788368225,
+        "fov_deg": 36.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {},
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          1.45000004768372,
+          0.0399999991059303,
+          0.389999985694885
+        ],
+        "sha256_png": "c3fa9ef3abe007799d8058163f4b4d956781187b85dc8b19249c33d77b701885"
+      },
+      "reflection": {
+        "eye_m": [
+          2.78999996185303,
+          0.850000023841858,
+          -1.1599999666214
+        ],
+        "focus_distance_m": 1.75934636592865,
+        "fov_deg": 34.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "water_0": [
+            980.926147460938,
+            668.501037597656
+          ],
+          "water_1": [
+            417.726501464844,
+            603.952575683594
+          ],
+          "water_2": [
+            898.674499511719,
+            481.860473632812
+          ],
+          "water_3": [
+            1302.76904296875,
+            508.361358642578
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.54999995231628,
+          0.560000002384186,
+          0.400000005960464
+        ],
+        "sha256_png": "90fbae8a1106e09f2e1d80f17e12604d87f184e8935e61cacc07c108309184d9"
+      },
+      "reflection_off": {
+        "eye_m": [
+          2.78999996185303,
+          0.850000023841858,
+          -1.1599999666214
+        ],
+        "focus_distance_m": 1.75934636592865,
+        "fov_deg": 34.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "water_0": [
+            980.926147460938,
+            668.501037597656
+          ],
+          "water_1": [
+            417.726501464844,
+            603.952575683594
+          ],
+          "water_2": [
+            898.674499511719,
+            481.860473632812
+          ],
+          "water_3": [
+            1302.76904296875,
+            508.361358642578
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.54999995231628,
+          0.560000002384186,
+          0.400000005960464
+        ],
+        "sha256_png": "8ebcaa1320ece070da5d81a3ea07ff783956289834d993c5bed4aedc7019214d"
+      },
+      "reflection_repeat": {
+        "eye_m": [
+          2.78999996185303,
+          0.850000023841858,
+          -1.1599999666214
+        ],
+        "focus_distance_m": 1.75934636592865,
+        "fov_deg": 34.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "water_0": [
+            980.926147460938,
+            668.501037597656
+          ],
+          "water_1": [
+            417.726501464844,
+            603.952575683594
+          ],
+          "water_2": [
+            898.674499511719,
+            481.860473632812
+          ],
+          "water_3": [
+            1302.76904296875,
+            508.361358642578
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.54999995231628,
+          0.560000002384186,
+          0.400000005960464
+        ],
+        "sha256_png": "68b58df252b095a55a8cf42bda62b8e2053a96d61f08d5f0035a26c9538a4100"
+      },
+      "ribbon": {
+        "eye_m": [
+          1.51999998092651,
+          1.64999997615814,
+          1.58000004291534
+        ],
+        "focus_distance_m": 2.89027690887451,
+        "fov_deg": 43.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "fall_mid": [
+            917.128967285156,
+            493.756927490234
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.75999999046326,
+          1.3400000333786,
+          -0.219999998807907
+        ],
+        "sha256_png": "6e48a68d6ef763136d3dca66f44b9a10b87a27a60eea16674eea6402518c88c8"
+      },
+      "ribbon_off": {
+        "eye_m": [
+          1.51999998092651,
+          1.64999997615814,
+          1.58000004291534
+        ],
+        "focus_distance_m": 2.89027690887451,
+        "fov_deg": 43.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "fall_mid": [
+            917.128967285156,
+            493.756927490234
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.75999999046326,
+          1.3400000333786,
+          -0.219999998807907
+        ],
+        "sha256_png": "af9d4626f41614c2b65150080b9fe3954431171b6ebf4ee38358676e32736d75"
+      },
+      "ribbon_repeat": {
+        "eye_m": [
+          1.51999998092651,
+          1.64999997615814,
+          1.58000004291534
+        ],
+        "focus_distance_m": 2.89027690887451,
+        "fov_deg": 43.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "fall_mid": [
+            917.128967285156,
+            493.756927490234
+          ]
+        },
+        "specimen": {
+          "bed_m": 0.155000001192093,
+          "waterline_m": 0.560000002384186
+        },
+        "target_m": [
+          3.75999999046326,
+          1.3400000333786,
+          -0.219999998807907
+        ],
+        "sha256_png": "0dd08eca9fc00bcdbe623a2359c224cb2bfd644c6f9c62408d8491a60af09403"
+      },
+      "slab": {
+        "eye_m": [
+          4.55999994277954,
+          1.62000000476837,
+          1.95000004768372
+        ],
+        "focus_distance_m": 2.19000005722046,
+        "fov_deg": 31.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "thick_face": [
+            959.999877929688,
+            544.325927734375
+          ]
+        },
+        "specimen": {
+          "coupon_sizes_m": [
+            [
+              1.42,
+              0.64,
+              0.32
+            ],
+            [
+              0.98,
+              0.075,
+              0.44
+            ]
+          ]
+        },
+        "target_m": [
+          3.5,
+          1.12000000476837,
+          0.100000001490116
+        ],
+        "sha256_png": "95d6467354e66f64cf0e3a0a6d99b5b64b0be358005188425e63c13d06ade054"
+      },
+      "slab_repeat": {
+        "eye_m": [
+          4.55999994277954,
+          1.62000000476837,
+          1.95000004768372
+        ],
+        "focus_distance_m": 2.19000005722046,
+        "fov_deg": 31.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "thick_face": [
+            959.999877929688,
+            544.325927734375
+          ]
+        },
+        "specimen": {
+          "coupon_sizes_m": [
+            [
+              1.42,
+              0.64,
+              0.32
+            ],
+            [
+              0.98,
+              0.075,
+              0.44
+            ]
+          ]
+        },
+        "target_m": [
+          3.5,
+          1.12000000476837,
+          0.100000001490116
+        ],
+        "sha256_png": "9cb7a38cbaec5a2a0a47726b946e1e958811898e6c7d4511af06380b379736d5"
+      },
+      "slab_thin_control": {
+        "eye_m": [
+          4.55999994277954,
+          1.62000000476837,
+          1.95000004768372
+        ],
+        "focus_distance_m": 2.19000005722046,
+        "fov_deg": 31.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "thick_face": [
+            959.999877929688,
+            544.325927734375
+          ]
+        },
+        "specimen": {
+          "coupon_sizes_m": [
+            [
+              1.42,
+              0.64,
+              0.32
+            ],
+            [
+              0.98,
+              0.075,
+              0.44
+            ]
+          ]
+        },
+        "target_m": [
+          3.5,
+          1.12000000476837,
+          0.100000001490116
+        ],
+        "sha256_png": "fbadfec30a985191e1edd72411d2317b05f5e089fe8ecfee250b3148b61308c7"
+      },
+      "sphere": {
+        "eye_m": [
+          4.92000007629395,
+          1.77999997138977,
+          2.0
+        ],
+        "focus_distance_m": 2.43493318557739,
+        "fov_deg": 30.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "ice_center": [
+            960.0,
+            499.498504638672
+          ]
+        },
+        "specimen": {
+          "diameter_m": 0.96
+        },
+        "target_m": [
+          3.5,
+          1.23000001907349,
+          0.100000001490116
+        ],
+        "sha256_png": "823784998d63fd2beaf16ee6ee866045eaaf7f34b3efabcb5ee14c21e027887a"
+      },
+      "sphere_flat_ray": {
+        "eye_m": [
+          4.92000007629395,
+          1.77999997138977,
+          2.0
+        ],
+        "focus_distance_m": 2.43493318557739,
+        "fov_deg": 30.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "ice_center": [
+            960.0,
+            499.498504638672
+          ]
+        },
+        "specimen": {
+          "diameter_m": 0.96
+        },
+        "target_m": [
+          3.5,
+          1.23000001907349,
+          0.100000001490116
+        ],
+        "sha256_png": "bb903b33afcfa200814a32e5727914ab5c8b86254559c23599765f86660c86f0"
+      },
+      "sphere_off": {
+        "eye_m": [
+          4.92000007629395,
+          1.77999997138977,
+          2.0
+        ],
+        "focus_distance_m": 2.43493318557739,
+        "fov_deg": 30.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "ice_center": [
+            960.0,
+            499.498504638672
+          ]
+        },
+        "specimen": {
+          "diameter_m": 0.96
+        },
+        "target_m": [
+          3.5,
+          1.23000001907349,
+          0.100000001490116
+        ],
+        "sha256_png": "deaead21a8a42ff91a7bfa51e23f504f42c66a2b0306759fb93ada1dab6d50fa"
+      },
+      "sphere_repeat": {
+        "eye_m": [
+          4.92000007629395,
+          1.77999997138977,
+          2.0
+        ],
+        "focus_distance_m": 2.43493318557739,
+        "fov_deg": 30.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "ice_center": [
+            960.0,
+            499.498504638672
+          ]
+        },
+        "specimen": {
+          "diameter_m": 0.96
+        },
+        "target_m": [
+          3.5,
+          1.23000001907349,
+          0.100000001490116
+        ],
+        "sha256_png": "c32de897444170457746fa1fa40e9e86bd4993abe380de47f24d61fb87f9e737"
+      },
+      "steam": {
+        "eye_m": [
+          5.01000022888184,
+          1.89999997615814,
+          2.26999998092651
+        ],
+        "focus_distance_m": 2.55364465713501,
+        "fov_deg": 30.0,
+        "lighting": {
+          "active_magic": 1,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "steam_base": [
+            1036.16320800781,
+            669.401306152344
+          ]
+        },
+        "specimen": {},
+        "target_m": [
+          3.70000004768372,
+          1.5900000333786,
+          0.100000001490116
+        ],
+        "sha256_png": "bfd96289d87e1c07eac6ad38049715b5537ddfca9c7fd2ccdc4ac97e5c1754d8"
+      },
+      "steam_off": {
+        "eye_m": [
+          5.01000022888184,
+          1.89999997615814,
+          2.26999998092651
+        ],
+        "focus_distance_m": 2.55364465713501,
+        "fov_deg": 30.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "steam_base": [
+            1036.16320800781,
+            669.401306152344
+          ]
+        },
+        "specimen": {},
+        "target_m": [
+          3.70000004768372,
+          1.5900000333786,
+          0.100000001490116
+        ],
+        "sha256_png": "3c7540aba288ed76f30d536d2dcd45c6e70796f256e31ff849bf5557ad286e9e"
+      },
+      "steam_repeat": {
+        "eye_m": [
+          5.01000022888184,
+          1.89999997615814,
+          2.26999998092651
+        ],
+        "focus_distance_m": 2.55364465713501,
+        "fov_deg": 30.0,
+        "lighting": {
+          "active_magic": 1,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "steam_base": [
+            1036.16320800781,
+            669.401306152344
+          ]
+        },
+        "specimen": {},
+        "target_m": [
+          3.70000004768372,
+          1.5900000333786,
+          0.100000001490116
+        ],
+        "sha256_png": "11cfd25e500f64b72634648f4390ef0e5686c5281c52d09667aa8585778ff57f"
+      },
+      "timber": {
+        "eye_m": [
+          5.71000003814697,
+          2.21000003814697,
+          2.30999994277954
+        ],
+        "focus_distance_m": 3.55783653259277,
+        "fov_deg": 36.0,
+        "lighting": {
+          "active_magic": 1,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {},
+        "specimen": {},
+        "target_m": [
+          3.5,
+          0.509999990463257,
+          0.100000001490116
+        ],
+        "sha256_png": "4f020f154c25a875b500cf76a1589caf39ff729020126e8f4ecbf44ec3e2e172"
+      },
+      "wet": {
+        "eye_m": [
+          2.32000017166138,
+          1.48000001907349,
+          2.02999997138977
+        ],
+        "focus_distance_m": 2.49185156822205,
+        "fov_deg": 42.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "stone_surface": [
+            937.41015625,
+            498.507568359375
+          ]
+        },
+        "specimen": {},
+        "target_m": [
+          3.5,
+          0.435000002384186,
+          0.100000001490116
+        ],
+        "sha256_png": "cd44c39e1ea8e5bca265c5dbfe4b6873573f0855082b8fff219bb851ab34649e"
+      },
+      "wet_dry_control": {
+        "eye_m": [
+          2.32000017166138,
+          1.48000001907349,
+          2.02999997138977
+        ],
+        "focus_distance_m": 2.49185156822205,
+        "fov_deg": 42.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "stone_surface": [
+            937.41015625,
+            498.507568359375
+          ]
+        },
+        "specimen": {},
+        "target_m": [
+          3.5,
+          0.435000002384186,
+          0.100000001490116
+        ],
+        "sha256_png": "bbe6d10e8ff293c85526ca5f798ab64c98479cb6885c5a4416244833717d7527"
+      },
+      "wet_repeat": {
+        "eye_m": [
+          2.32000017166138,
+          1.48000001907349,
+          2.02999997138977
+        ],
+        "focus_distance_m": 2.49185156822205,
+        "fov_deg": 42.0,
+        "lighting": {
+          "active_magic": 0,
+          "architecture": 14
+        },
+        "pixels": [
+          1920,
+          1080
+        ],
+        "sites_px": {
+          "stone_surface": [
+            937.41015625,
+            498.507568359375
+          ]
+        },
+        "specimen": {},
+        "target_m": [
+          3.5,
+          0.435000002384186,
+          0.100000001490116
+        ],
+        "sha256_png": "345b48d69559f4b2bc05cae0ea5881a2c09b48899c093a2184f7ca0e2d6353be"
+      }
+    },
+    "peak_magic_lights": 1,
+    "probes": [
+      {
+        "box_projection": true,
+        "capture_mask": 65536,
+        "intensity": 1.0,
+        "name": "NaveReflection"
+      },
+      {
+        "box_projection": true,
+        "capture_mask": 65536,
+        "intensity": 1.0,
+        "name": "AltarReflection"
+      }
+    ],
+    "renderer": "forward_plus"
+  },
+  "same_pose_controls": {
+    "ice_probe": {
+      "on": "sphere",
+      "control": "sphere_off",
+      "site": "ice_center",
+      "region_px": [
+        760,
+        319,
+        1159,
+        678
+      ],
+      "sample_pixels": 144000,
+      "on_mean_rgb": [
+        21.692,
+        51.211,
+        75.839
+      ],
+      "control_mean_rgb": [
+        19.743,
+        46.587,
+        68.982
+      ],
+      "mean_abs_delta_8bit": 4.50061,
+      "repeat_mean_abs_delta_8bit": 8e-05,
+      "fraction_max_channel_delta_gt3": 0.90702
+    },
+    "ice_tangent_parallax": {
+      "on": "sphere",
+      "control": "sphere_flat_ray",
+      "site": "ice_center",
+      "region_px": [
+        760,
+        319,
+        1159,
+        678
+      ],
+      "sample_pixels": 144000,
+      "on_mean_rgb": [
+        21.692,
+        51.211,
+        75.839
+      ],
+      "control_mean_rgb": [
+        21.606,
+        51.116,
+        75.737
+      ],
+      "mean_abs_delta_8bit": 2.05066,
+      "repeat_mean_abs_delta_8bit": 8e-05,
+      "fraction_max_channel_delta_gt3": 0.22708
+    },
+    "ice_thickness": {
+      "on": "slab",
+      "control": "slab_thin_control",
+      "site": "thick_face",
+      "region_px": [
+        860,
+        452,
+        1059,
+        635
+      ],
+      "sample_pixels": 36800,
+      "on_mean_rgb": [
+        33.976,
+        74.424,
+        112.439
+      ],
+      "control_mean_rgb": [
+        53.644,
+        72.72,
+        97.349
+      ],
+      "mean_abs_delta_8bit": 15.54807,
+      "repeat_mean_abs_delta_8bit": 1e-05,
+      "fraction_max_channel_delta_gt3": 0.98992
+    },
+    "water_probe": {
+      "on": "reflection",
+      "control": "reflection_off",
+      "site": "water_interior",
+      "region_px": [
+        [
+          980.926147460938,
+          668.501037597656
+        ],
+        [
+          417.726501464844,
+          603.952575683594
+        ],
+        [
+          898.674499511719,
+          481.860473632812
+        ],
+        [
+          1302.76904296875,
+          508.361358642578
+        ]
+      ],
+      "sample_pixels": 86829,
+      "on_mean_rgb": [
+        22.494,
+        23.618,
+        22.188
+      ],
+      "control_mean_rgb": [
+        5.717,
+        13.801,
+        14.547
+      ],
+      "mean_abs_delta_8bit": 11.41275,
+      "repeat_mean_abs_delta_8bit": 0.0,
+      "fraction_max_channel_delta_gt3": 0.96088
+    },
+    "wet_bank": {
+      "on": "basin",
+      "control": "basin_no_band",
+      "site": "viewport",
+      "region_px": [
+        0,
+        0,
+        1919,
+        1079
+      ],
+      "sample_pixels": 2073600,
+      "on_mean_rgb": [
+        53.756,
+        51.223,
+        55.036
+      ],
+      "control_mean_rgb": [
+        54.197,
+        51.631,
+        55.436
+      ],
+      "mean_abs_delta_8bit": 0.4182,
+      "repeat_mean_abs_delta_8bit": 0.00011,
+      "fraction_max_channel_delta_gt3": 0.02214
+    },
+    "caustic_floor": {
+      "on": "basin",
+      "control": "basin_no_caustic",
+      "site": "water_interior",
+      "region_px": [
+        [
+          714.379943847656,
+          491.983581542969
+        ],
+        [
+          915.673034667969,
+          422.714233398438
+        ],
+        [
+          1267.2216796875,
+          557.356079101562
+        ],
+        [
+          1065.62963867188,
+          669.035766601562
+        ]
+      ],
+      "sample_pixels": 63592,
+      "on_mean_rgb": [
+        69.455,
+        78.714,
+        79.013
+      ],
+      "control_mean_rgb": [
+        69.136,
+        78.352,
+        78.625
+      ],
+      "mean_abs_delta_8bit": 0.39342,
+      "repeat_mean_abs_delta_8bit": 0.00024,
+      "fraction_max_channel_delta_gt3": 0.01128
+    },
+    "refracting_ribbon": {
+      "on": "ribbon",
+      "control": "ribbon_off",
+      "site": "fall_mid",
+      "region_px": [
+        817,
+        394,
+        1016,
+        593
+      ],
+      "sample_pixels": 40000,
+      "on_mean_rgb": [
+        75.386,
+        73.802,
+        78.86
+      ],
+      "control_mean_rgb": [
+        72.84,
+        69.675,
+        72.736
+      ],
+      "mean_abs_delta_8bit": 8.91979,
+      "repeat_mean_abs_delta_8bit": 0.38621,
+      "fraction_max_channel_delta_gt3": 0.77317
+    },
+    "warm_stone": {
+      "on": "horizontal",
+      "control": "horizontal_off",
+      "site": "stone",
+      "region_px": [
+        817,
+        765,
+        896,
+        832
+      ],
+      "sample_pixels": 5440,
+      "on_mean_rgb": [
+        254.872,
+        237.478,
+        189.972
+      ],
+      "control_mean_rgb": [
+        115.041,
+        115.07,
+        117.334
+      ],
+      "mean_abs_delta_8bit": 111.62592,
+      "repeat_mean_abs_delta_8bit": 0.0,
+      "fraction_max_channel_delta_gt3": 1.0
+    },
+    "warm_steam": {
+      "on": "steam",
+      "control": "steam_off",
+      "site": "steam_base",
+      "region_px": [
+        996,
+        635,
+        1075,
+        702
+      ],
+      "sample_pixels": 5440,
+      "on_mean_rgb": [
+        70.886,
+        48.242,
+        53.939
+      ],
+      "control_mean_rgb": [
+        39.831,
+        40.216,
+        51.645
+      ],
+      "mean_abs_delta_8bit": 13.81029,
+      "repeat_mean_abs_delta_8bit": 0.22138,
+      "fraction_max_channel_delta_gt3": 1.0
+    },
+    "wet_stone": {
+      "on": "wet",
+      "control": "wet_dry_control",
+      "site": "stone_surface",
+      "region_px": [
+        737,
+        319,
+        1136,
+        678
+      ],
+      "sample_pixels": 144000,
+      "on_mean_rgb": [
+        57.636,
+        49.787,
+        51.891
+      ],
+      "control_mean_rgb": [
+        65.231,
+        63.076,
+        71.523
+      ],
+      "mean_abs_delta_8bit": 24.15986,
+      "repeat_mean_abs_delta_8bit": 0.0,
+      "fraction_max_channel_delta_gt3": 0.63397
+    },
+    "wet_stone_glint": {
+      "on": "wet",
+      "control": "wet_dry_control",
+      "site": "torch_glint",
+      "region_px": [
+        810,
+        509,
+        899,
+        604
+      ],
+      "sample_pixels": 8640,
+      "on_mean_rgb": [
+        150.184,
+        113.305,
+        85.348
+      ],
+      "control_mean_rgb": [
+        61.592,
+        61.347,
+        69.69
+      ],
+      "mean_abs_delta_8bit": 72.08842,
+      "repeat_mean_abs_delta_8bit": 0.0,
+      "fraction_max_channel_delta_gt3": 1.0
+    }
+  },
+  "thermal_checks": [
+    "thermal flow rises with reversed carrier speed",
+    "all five F08 morphs",
+    "load reaches wick roots",
+    "switching to silk releases thermal visuals and lamp",
+    "P12 reuses the F01 lamp",
+    "implosion releases slot",
+    "wet and burning envelopes independent",
+    "steam and flash finish",
+    "intermediate moisture, char and flame readouts",
+    "sparks rise on a rotated host",
+    "contact-only spawn projects char and embers",
+    "repeat binding transfers the timber finish",
+    "last binding restores authored surface",
+    "seven candidate lamps limited to four",
+    "released budget reallocated"
+  ],
+  "boards": {
+    "ld_01_ice_closeup.jpg": "fb1263a2508abd747ee999ec70db978a62864fcc75feb9115681bda9075aac4e",
+    "ld_02_water_closeup.jpg": "b971d7b647572f383f64c9c0aead7642a4546c326fb0f6f4f8a8ef3311c2cbf8",
+    "ld_03_fire_steam_wood.jpg": "cb2887f7816ed145ea2d2439f371719671954bc597e909c8dcae8fe0fb5aa362",
+    "ld_04_rock_dry_wet_hall.jpg": "61e13fab2b5a3260e4abd4a06a5c94bba7be84fcc218e909fdf8128a14384cfc"
+  }
+}

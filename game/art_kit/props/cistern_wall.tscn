@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/props/cistern_wall.glb" id="art"]
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(0.45, 0.7, 1.24)
+
+[node name="cistern_wall" type="Node3D"]
+
+[node name="Visual" parent="." instance=ExtResource("art")]
+
+[node name="MasonryBody" type="StaticBody3D" parent="."]
+
+[node name="Stone0" type="CollisionShape3D" parent="MasonryBody"]
+position = Vector3(0, 0.35, 0)
+shape = SubResource("shape0")

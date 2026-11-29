@@ -1,13 +1,10 @@
-[gd_resource type="SphereMesh" load_steps=2 format=3]
+[gd_resource type="QuadMesh" load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="water"]
-albedo_color = Color(0.29, 0.47, 0.49, 1)
-metallic = 0.18
-roughness = 0.09
+[ext_resource type="ShaderMaterial" path="res://art_kit/media/water/runoff.tres" id="liquid"]
 
 [resource]
-material = SubResource("water")
-radius = 0.022
-height = 0.089
-radial_segments = 6
-rings = 2
+material = ExtResource("liquid")
+size = Vector2(0.042, 1.0)
+subdivide_width = 12
+subdivide_depth = 14
+custom_aabb = AABB(-0.5, -1.8, -0.5, 1, 1.9, 0.65)

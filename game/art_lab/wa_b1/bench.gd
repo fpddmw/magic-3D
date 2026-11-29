@@ -100,8 +100,7 @@ func _ready() -> void:
 	stage.hall.mats.floor.set_shader_parameter("tone", Color("#444952"))
 	stage.environment.ambient_light_energy = .9
 	stage.environment.tonemap_exposure = 1.12
-	stage.sun.light_energy = 1.3
-	stage.rim.light_energy = .76
+	stage.moon.light_energy = 1.3
 	stage.environment.fog_density = .007
 	add_child(world)
 	add_child(player)

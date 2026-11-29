@@ -63,6 +63,7 @@
   },
   "world_feedback_hooks": [
     "可选宿主表面位移输入，默认位移为零",
+    "thermal/fire_veil 从 thermal_wicks.glb 的同形变挂点沿世界 +Y 生长。水平铺设时保留炭火承托面。切换介质及收幕会释放暖光灯额。",
     "set_medium_visual(surface, flow_speed) 从介质 behavior.materials.veil 读取独立实例材质。传 null 恢复织物外观。flow_speed 以基准流速的倍数累计流相。",
     "set_support_state(support_active, load_ratio) 将独立承托读数用于幕面鼓起、冠缘下垂及边缘显色。撤去承托时即时清零。",
     "set_pour_fraction(0..1) 从已倾泻水量占本次释放总量的比例驱动幕面退水；倾泻事件由世界持有者在出口挂 particles.burst。"

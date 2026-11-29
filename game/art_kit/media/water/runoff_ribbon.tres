@@ -1,0 +1,10 @@
+[gd_resource type="QuadMesh" load_steps=2 format=3]
+
+[ext_resource type="ShaderMaterial" path="res://art_kit/media/water/runoff.tres" id="liquid"]
+
+[resource]
+material = ExtResource("liquid")
+size = Vector2(0.6, 1.0)
+subdivide_width = 12
+subdivide_depth = 14
+custom_aabb = AABB(-0.5, -1.8, -0.5, 1, 1.9, 0.65)

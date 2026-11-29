@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://art_kit/media/thermal/thermal_light.gd" id="logic"]
+
+[node name="ThermalLight" type="OmniLight3D"]
+visible = false
+light_color = Color(1, 0.478431, 0.164706, 1)
+light_energy = 0.0
+omni_range = 4.2
+omni_attenuation = 1.5
+shadow_enabled = false
+script = ExtResource("logic")

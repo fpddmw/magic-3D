@@ -1,19 +1,28 @@
 extends Node3D
 
 const STONE = preload("res://art_kit/stone.gdshader")
+const PLINTH = preload("res://art_kit/props/plinth.glb")
+const PROBE_LAYER := 17
 var batches := {}
 var meshes := {}
 var mats := {}
 var sconces: Array[OmniLight3D] = []
 var rng := RandomNumberGenerator.new()
+var fire_time := 0.0
+var cinder_drift := ParticleProcessMaterial.new()
+var cinder := QuadMesh.new()
 
 
 func stone(key: String, color: Color, masonry: float) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = STONE
 	mat.set_shader_parameter("tone", color)
-	mat.set_shader_parameter("rock", preload("res://art_kit/slate.jpg"))
+	mat.set_shader_parameter("rock", preload("res://art_kit/props/textures/rock_face_03_diff_2k.jpg"))
+	mat.set_shader_parameter("strata_normal", preload("res://art_kit/props/textures/rock_face_03_nor_gl_2k.jpg"))
+	mat.set_shader_parameter("stone_arm", preload("res://art_kit/props/textures/rock_face_03_arm_2k.jpg"))
+	mat.set_shader_parameter("slate", preload("res://art_kit/slate.jpg"))
 	mat.set_shader_parameter("masonry", masonry)
+	mat.set_shader_parameter("wetness", 0.96 if key == "floor" else 0.14)
 	mats[key] = mat
 
 
@@ -96,7 +105,7 @@ func glazing(p: Vector3, radius: float) -> void:
 	glow.albedo_color = Color("#516a75")
 	glow.emission_enabled = true
 	glow.emission = Color("#526e80")
-	glow.emission_energy_multiplier = 1.4
+	glow.emission_energy_multiplier = .48
 	var disk = CylinderMesh.new()
 	disk.top_radius = radius
 	disk.bottom_radius = radius
@@ -109,6 +118,126 @@ func glazing(p: Vector3, radius: float) -> void:
 	add_child(glass)
 
 
+# Revolved sections in metres. Each ring is (radius, height) above the basket seat.
+func ring_surface(surface: SurfaceTool, profile: Array, center: Vector3, sides: int) -> void:
+	for row in range(profile.size() - 1):
+		for j in sides:
+			for corner in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1),
+					Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var section: Vector2 = profile[row + corner.y]
+				var u := float(j + corner.x) / sides
+				var direction := Vector3(cos(TAU * u), 0, sin(TAU * u))
+				surface.set_uv(Vector2(u, float(row + corner.y) / (profile.size() - 1)))
+				surface.add_vertex(center + direction * section.x + Vector3.UP * section.y)
+
+
+func make_brazier_meshes() -> void:
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color("#393537")
+	iron.metallic = .72
+	iron.roughness = .46
+	mats["iron"] = iron
+	var bowl := SurfaceTool.new()
+	bowl.begin(Mesh.PRIMITIVE_TRIANGLES)
+	ring_surface(bowl, [Vector2(.052, -.12), Vector2(.11, -.105), Vector2(.225, .006),
+			Vector2(.247, .025), Vector2(.245, .054), Vector2(.215, .055),
+			Vector2(.145, -.012), Vector2(.001, -.010)], Vector3.ZERO, 16)
+	bowl.generate_normals()
+	meshes["basket"] = bowl.commit()
+	var fire := ShaderMaterial.new()
+	fire.shader = preload("res://art_kit/props/brazier_flame.gdshader")
+	mats["fire"] = fire
+	var flame := SurfaceTool.new()
+	flame.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for tongue in [Vector3(.018, .50, .016), Vector3(-.093, .31, -.02), Vector3(.07, .36, -.075)]:
+		var h: float = tongue.y
+		ring_surface(flame, [Vector2(h * .17, 0), Vector2(h * .25, h * .23),
+				Vector2(h * .17, h * .52), Vector2(h * .075, h * .77), Vector2(.002, h)],
+				Vector3(tongue.x, 0, tongue.z), 9)
+	flame.generate_normals()
+	meshes["flame"] = flame.commit()
+	var ember := StandardMaterial3D.new()
+	ember.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ember.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	ember.albedo_color = Color(2.3, .42, .05)
+	cinder.size = Vector2(.012, .024)
+	cinder.material = ember
+	cinder_drift.direction = Vector3(.13, 1, 0)
+	cinder_drift.spread = 19.0
+	cinder_drift.initial_velocity_min = .38
+	cinder_drift.initial_velocity_max = .76
+	cinder_drift.gravity = Vector3(.04, .10, 0)
+	var fade := Curve.new()
+	fade.add_point(Vector2(0, .5))
+	fade.add_point(Vector2(.24, 1))
+	fade.add_point(Vector2(1, 0))
+	var size_over_life := CurveTexture.new()
+	size_over_life.curve = fade
+	cinder_drift.scale_curve = size_over_life
+
+
+func brazier(foot: Vector3, side: int) -> void:
+	var inward := Vector3(-side, 0, 0)
+	var seat := foot + inward * 1.22 + Vector3.UP * 2.60
+	var plate := foot + inward * .78 + Vector3.UP * 2.34
+	block(plate, Vector3(.12, .50, .24), "iron")
+	segment(plate - Vector3.UP * .16, seat - Vector3.UP * .12, .072, .072, "iron")
+	segment(plate + Vector3.UP * .12, seat - Vector3.UP * .11, .055, .085, "iron")
+	instance("basket", "iron", Transform3D(Basis.IDENTITY, seat))
+	instance("flame", "fire", Transform3D(Basis.IDENTITY, seat))
+	for i in 4:
+		var spoke := Vector3(cos(i * PI / 2), 0, sin(i * PI / 2))
+		segment(seat + spoke * .17, seat + spoke * .255 + Vector3.UP * .13, .022, .026, "iron")
+	var light := OmniLight3D.new()
+	light.position = seat + Vector3.UP * .19
+	light.light_color = Color("#ff9a4f")
+	light.set_layer_mask_value(PROBE_LAYER, true)
+	light.light_energy = 3.6
+	light.omni_range = 5.6
+	light.omni_attenuation = 1.55
+	light.shadow_enabled = is_equal_approx(foot.z, -19) or is_equal_approx(foot.z, 1)
+	light.light_size = .10
+	add_child(light)
+	sconces.append(light)
+	var sparks := GPUParticles3D.new()
+	sparks.position = seat + Vector3.UP * .24
+	sparks.amount = 4
+	sparks.lifetime = 1.15
+	sparks.randomness = .65
+	sparks.visibility_aabb = AABB(Vector3(-.5, -.1, -.5), Vector3(1, 1.45, 1))
+	sparks.visibility_range_end = 19.0
+	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sparks.process_material = cinder_drift
+	sparks.draw_pass_1 = cinder
+	add_child(sparks)
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	fire_time = fmod(fire_time + delta, TAU * 1000.0)
+	for i in sconces.size():
+		var phase := float(i) * 2.39
+		sconces[i].light_energy = 3.6 + .24 * sin(fire_time * 3.2 + phase) + .13 * sin(fire_time * 6.7 - phase)
+
+
+func add_hall_probe(label: String, z: float, length: float) -> void:
+	var probe := ReflectionProbe.new()
+	probe.name = label
+	probe.position = Vector3(0, 6.2, z)
+	probe.size = Vector3(21.6, 15.6, length)
+	probe.origin_offset = Vector3(0, -3.8, 0)
+	probe.box_projection = true
+	# The vault has open ribs; those directions should return the real night sky.
+	probe.interior = false
+	probe.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT
+	probe.enable_shadows = true
+	probe.blend_distance = 1.8
+	probe.cull_mask = 1 << (PROBE_LAYER - 1)
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	add_child(probe)
+
+
 func _ready() -> void:
 	rng.seed = 11617
 	stone("stone", Color("#58606a"), 1.)
@@ -117,6 +246,11 @@ func _ready() -> void:
 	stone("floor", Color("#73777c"), 1.)
 	stone("bronze", Color("#85765a"), .08)
 	meshes.box = BoxMesh.new()
+	var plinth := PLINTH.instantiate()
+	var carving: MeshInstance3D = plinth.find_child("PlinthStonework", true, false)
+	meshes["plinth"] = carving.mesh
+	plinth.free()
+	make_brazier_meshes()
 	var drum = CylinderMesh.new()
 	drum.radial_segments = 10
 	drum.rings = 1
@@ -132,12 +266,7 @@ func _ready() -> void:
 		collision_box(Vector3(x, 6, -4), Vector3(.8, 12, 40))
 		for z in range(-19, 15, 5):
 			var foot = Vector3(side * 6.6, 0, z)
-			for tier in range(3):
-				block(
-					foot + Vector3.UP * (.14 + tier * .26),
-					Vector3(2.1 - tier * .25, .28, 2.1 - tier * .25),
-					"trim"
-				)
+			instance("plinth", "carved", Transform3D(Basis.IDENTITY, foot))
 			column(foot + Vector3.UP * 4.4, .73, 7.4, "stone")
 			collision_box(foot + Vector3.UP * 4, Vector3(1.45, 8, 1.45))
 			for j in range(8):
@@ -152,26 +281,7 @@ func _ready() -> void:
 				arch(foot + Vector3.UP * 8, Vector3(-foot.x, 8, z), 6.1, .56, .65, "stone")
 				arch(foot + Vector3.UP * 7.75, Vector3(-foot.x, 7.75, z), 6.1, .14, .72, "trim")
 			block(Vector3(x - side * .52, 3.4, z), Vector3(.6, 6.8, 1.1), "trim")
-			var l = OmniLight3D.new()
-			l.position = foot + Vector3(-side * .9, 2.8, 0)
-			l.light_color = Color("#e7ac71")
-			l.light_energy = 2.3
-			l.omni_range = 6.4
-			add_child(l)
-			sconces.append(l)
-			column(l.position - Vector3.UP * .22, .27, .38, "bronze")
-			var coal = SphereMesh.new()
-			coal.radius = .13
-			coal.height = .39
-			var flame = MeshInstance3D.new()
-			flame.mesh = coal
-			var fire = StandardMaterial3D.new()
-			fire.emission_enabled = true
-			fire.emission = Color("#ffbd73")
-			fire.emission_energy_multiplier = 3.
-			flame.material_override = fire
-			flame.position = l.position
-			add_child(flame)
+			brazier(foot, side)
 	for side in [-1, 1]:
 		block(Vector3(side * 7.6, 7.3, -22.5), Vector3(7.4, 14.6, 1), "stone")
 		block(Vector3(side * 5.3, .042, -4), Vector3(.10, .045, 37), "bronze")
@@ -224,5 +334,14 @@ func _ready() -> void:
 			multi.set_instance_transform(i, batches[key][i])
 		var node = MultiMeshInstance3D.new()
 		node.multimesh = multi
-		node.material_override = mats[pieces[1]]
+		node.material_override = mats.get(pieces[1])
+		if pieces[0] == "flame":
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
+	# Capture only the static building and opaque flame mantles. Actors and spells
+	# can sample both boxes without leaving a frozen image of themselves in either.
+	for surface in find_children("*", "GeometryInstance3D", true, false):
+		if not surface is GPUParticles3D:
+			surface.set_layer_mask_value(PROBE_LAYER, true)
+	add_hall_probe("NaveReflection", 2.2, 27.2)
+	add_hall_probe("AltarReflection", -15.8, 18.0)

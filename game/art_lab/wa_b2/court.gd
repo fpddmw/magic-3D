@@ -39,7 +39,7 @@ func _ready() -> void:
 	stage.hall.mats.floor.set_shader_parameter("tone", Color("#40474c"))
 	stage.environment.ambient_light_energy = .95
 	stage.environment.tonemap_exposure = 1.08
-	stage.sun.light_energy = 1.28
+	stage.moon.light_energy = 1.28
 	stage.environment.fog_density = .008
 	var floor_body: StaticBody3D = stage.hall.find_children("*", "StaticBody3D", true, false)[0]
 	floor_body.set_meta("world_id", "pavement")

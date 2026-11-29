@@ -1,12 +1,8 @@
 [gd_resource type="PrismMesh" load_steps=2 format=3]
 
-[sub_resource type="StandardMaterial3D" id="rime"]
-albedo_color = Color(0.55, 0.68, 0.72, 1)
-roughness = 0.31
-metallic_specular = 0.34
-vertex_color_use_as_albedo = true
+[ext_resource type="ShaderMaterial" path="res://art_kit/media/ice/ice_fracture.tres" id="cut"]
 
 [resource]
-material = SubResource("rime")
-size = Vector3(0.021, 0.063, 0.014)
-left_to_right = 0.18
+material = ExtResource("cut")
+size = Vector3(0.023, 0.071, 0.009)
+left_to_right = 0.12
