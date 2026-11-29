@@ -43,8 +43,9 @@ def carriers():
     assert set(report['F13_branch_net'])=={'stem','upper','middle','lower'}
     return report
 
-def interruption():
-    data=read(EVIDENCE/'interrupt.trace.json')
+def interruption(data=None):
+    if data is None:
+        data=read(EVIDENCE/'interrupt.trace.json')
     for row in data:
         if 'fraction' not in row: continue
         for key in ['written','activation','burin_at','burin_gain','relay_gain','fill_bind']:
@@ -77,8 +78,11 @@ def interruption():
         assert len(pre['net']['packets'])==2
         boundary=cut['net']['edges']['middle']['cut']
         assert min(p['u'] for p in pre['net']['packets'])<boundary<max(p['u'] for p in pre['net']['packets'])
-        assert near(edge['front'],percent/100)
-        assert near(pre['sigil']['written'],percent/100)
+        assert near(edge['birth_time'],percent/100)
+        assert near(pre['sigil']['written'],edge['front'])
+        assert abs(edge['front'] - percent/100) > .025
+        for state in (cut['net']['edges']['middle'],cut['sigil']):
+            assert near(state['left'], state['right'])
         for step in (cut,mid,end):
             m=step['net']['edges']['middle']
             assert not m['powered'] and m['feedback']==1 and not step['net']['packets'] and max(m['heads'])<0
@@ -162,8 +166,8 @@ def pixels(shots):
             tracks[key]={'x_intervals':spans.tolist(),'peak_rgb8':int(net.max())}
             if key=='end': assert np.max(abs(im-im[0,0]))<=2
         pre,cut,mid,end=[tracks[k]['x_intervals'] for k in ['before','cut','retreat','end']]
-        assert len(pre)==1 and len(cut)==len(mid)==2 and len(end)==0
-        assert mid[0][1]<cut[0][1]<cut[1][0]<mid[1][0]
+        assert len(pre)==1 and pre==cut and len(mid)==2 and len(end)==0
+        assert cut[0][0]<=mid[0][1]<mid[1][0]<=cut[0][1]
         assert tracks['cut']['peak_rgb8']<175 and tracks['retreat']['peak_rgb8']<175
         measurements[str(percent)]=tracks
     return measurements
@@ -173,6 +177,33 @@ def verify():
     hall()
     report=read(EVIDENCE/'validation.json')
     assert report['carriers']==carriers()
+    atom_dir=EVIDENCE.parent/'F13_F16_atoms'
+    gate=read(atom_dir/'gate1.json')
+    audit=read(EVIDENCE/'f13_f16_composition_audit.json')
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    assert gate['passed'] and audit['passed']
+    assert gate['bench_trace_sha256']==digest(EVIDENCE/'interrupt.trace.json')
+    assert audit['gate1_sha256']==digest(atom_dir/'gate1.json')
+    for name, expected in gate['images'].items():
+        assert digest(atom_dir/name)==expected, name
+    assert len(gate['mounts'])==3
+    for mount in gate['mounts']:
+        assert mount['outside_stroke_pixels']==mount['lost_overlay_max_rgb8_delta']==0
+    assert set(audit['recipes'])==set(NAMES)
+    for name in NAMES:
+        result=audit['recipes'][name]
+        recipe=ROOT/'game/art_lab/f13_f16/recipes'/(name+'.json')
+        assert result['recipe_sha256']==digest(recipe)
+        assert result['trace_sha256']==digest(EVIDENCE/(name+'.trace.json'))
+        assert result['composition']==read(recipe)['composition']
+        assert result['unauthorized_heads']==0
+        assert set(result['interruptions'])=={'25','55','85'}
+        for probe in result['interruptions'].values():
+            assert set(probe)=={'stem','stroke'}
+            for case in probe.values():
+                assert case['handoff_jump_u']==0 and case['largest_reverse_step_u']<1e-6
+                assert case['max_head_after_loss']<0 and case['end'][2]==0
     for name,expected in report['sha256'].items():
         assert hashlib.sha256((EVIDENCE/name).read_bytes()).hexdigest()==expected, name
 

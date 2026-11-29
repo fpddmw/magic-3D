@@ -6,7 +6,9 @@
   "signals": [
     "AnchorPose",
     "PhaseFraction",
-    "ReceiptEvent"
+    "ReceiptEvent",
+    "H08-01",
+    "H08-02"
   ],
   "scale_tiers": [
     "T1",
@@ -18,14 +20,15 @@
   "clip_bindings": {
     "F16-01": "逐笔刻写，沿当前已写前沿前进",
     "F16-02": "保持当前轮廓，以 fill_bind 调制储备所占笔序区段及暗息",
-    "F16-03": "在既有刻痕上移动激活带，主机向对应 F13 边发出传递信号",
-    "F16-04": "从当前已写处按逆笔顺擦除，承接前段余光"
+    "F16-03": "将激活笔序样本交给挂件 X_path_pulse，亮带裁在已刻且覆盖的纹面内。",
+    "F16-04": "自然收笔以当前笔端为起点；H08-02 在最后合法位姿锁定已写范围，在所给笔序断点双端退墨。"
   },
   "interface": {
     "enter": "enter(clip, seconds)",
     "reserve": "reserve(fill_bind)",
     "conform": "conform(wrap_relic)",
-    "sample": "advance(delta)"
+    "sample": "advance(delta)",
+    "observe": "observe(H08-01, sampled_global_transform)；observe(H08-02, ignored_transform, tail_s, cut_u)"
   },
   "channels": {
     "stroke_channels": "R 覆盖，G stroke_order ∈ [0,1]，B 刃口至平面的倒角权重",
@@ -36,10 +39,10 @@
   "tested_ranges": {
     "stroke_s": [
       1,
-      1.85
+      1.12
     ],
     "erase_s": [
-      1,
+      0.72,
       2.2
     ],
     "fill_bind": [
@@ -51,5 +54,10 @@
     "完整环形法阵",
     "大面积曲率未知的表面",
     "把激活视觉当作实际接触回执"
-  ]
+  ],
+  "stage_curves": {
+    "birth": "res://art_kit/curves/C_gentle_open.tres",
+    "exit": "res://art_kit/curves/C_path_retract.tres"
+  },
+  "effect_socket": "X_path_pulse 子节点通过 path_sample(id) 读取本实例的载体、合法前沿与笔序或拓扑。"
 }

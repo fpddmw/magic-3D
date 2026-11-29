@@ -1,5 +1,13 @@
 {
   "id": "V3",
+  "composition": {
+    "net": "res://art_kit/families/F13_branch_net/F13_branch_net.tscn",
+    "mark": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+    "pulse": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+    "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+    "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+  },
+  "birth_grammar": "edge_tear",
   "pack": "P18",
   "shape": "cord",
   "seal": {
@@ -15,7 +23,8 @@
     ],
     "scale": 0.54,
     "post": true,
-    "post_height": 1.56
+    "post_height": 1.56,
+    "observation": "H08-01"
   },
   "terminals": [
     {
@@ -25,7 +34,8 @@
         1.7,
         -1.42
       ],
-      "height": 2.12
+      "height": 2.12,
+      "observation": "H08-01"
     },
     {
       "key": "lintel",
@@ -34,7 +44,8 @@
         0.96,
         0.12
       ],
-      "height": 1.38
+      "height": 1.38,
+      "observation": "H08-01"
     },
     {
       "key": "sill",
@@ -43,7 +54,8 @@
         0.47,
         1.12
       ],
-      "height": 0.83
+      "height": 0.83,
+      "observation": "H08-01"
     }
   ],
   "keeper": {
@@ -159,7 +171,7 @@
       "duration": 1
     },
     {
-      "t": 1.2000000000000002,
+      "t": 1.2,
       "op": "draw",
       "edge": "lower",
       "duration": 0.6

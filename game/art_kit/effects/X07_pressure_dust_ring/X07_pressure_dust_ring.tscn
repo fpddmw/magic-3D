@@ -1,0 +1,31 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://art_kit/effects/X07_pressure_dust_ring/impact.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/effects/dust/grains.tscn" id="2"]
+[ext_resource type="Shader" path="res://art_kit/effects/X07_pressure_dust_ring/ejecta.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="Dust"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+shader_parameter/wave = true
+
+[sub_resource type="ShaderMaterial" id="Chips"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+
+[node name="PressureRing" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Dust" parent="." instance=ExtResource("2")]
+process_material = SubResource("Dust")
+one_shot = true
+explosiveness = 1.0
+lifetime = 1.05
+amount = 168
+
+[node name="Chips" parent="." instance=ExtResource("2")]
+process_material = SubResource("Chips")
+one_shot = true
+explosiveness = 1.0
+lifetime = 0.83
+amount = 88

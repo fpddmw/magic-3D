@@ -27,9 +27,9 @@
   "clip_bindings": {
     "F13-01": "draw_edge(stem, duration) · 从起点向结点贯通",
     "F13-02": "draw_edge(upper|middle|lower, duration) · 主干到结后按下发顺序长出支缘",
-    "F13-03": "launch(ordered_edges, speed, payload) · 路线复制入束，沿有向边前进",
+    "F13-03": "向挂载的 X_path_pulse.launch(ordered_edges, speed, payload) 提交有向路由，载体只提供已授权的边与已达前沿。",
     "F13-04": "pull(edge, strength, duration) · 混合 tension 形态键，绷直弧垂",
-    "F13-05": "receive(H06-03) · 锁定当前前沿、张紧值及端点，切口张开"
+    "F13-05": "H06-03 将断点裁到已达区间，当帧缺口为零。两段余线由 exit_curve 退向起端与已达末端。"
   },
   "h06": {
     "grant": {
@@ -72,7 +72,7 @@
       1.04
     ],
     "sever_position_u": [
-      0.125,
+      0.039,
       0.57
     ],
     "max_in_flight": 4
@@ -86,5 +86,10 @@
     "任意循环图",
     "具有实体牵引力的结算",
     "逆向重放输运"
-  ]
+  ],
+  "stage_curves": {
+    "birth": "res://art_kit/curves/C_gentle_open.tres",
+    "exit": "res://art_kit/curves/C_path_retract.tres"
+  },
+  "effect_socket": "X_path_pulse 子节点通过 path_sample(id) 读取本实例的载体、合法前沿与笔序或拓扑。"
 }

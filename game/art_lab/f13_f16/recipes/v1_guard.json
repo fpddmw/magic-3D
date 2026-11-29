@@ -1,5 +1,13 @@
 {
   "id": "V1",
+  "composition": {
+    "net": "res://art_kit/families/F13_branch_net/F13_branch_net.tscn",
+    "mark": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+    "pulse": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+    "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+    "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+  },
+  "birth_grammar": "edge_tear",
   "pack": "P02",
   "shape": "incision",
   "seal": {
@@ -13,7 +21,8 @@
       0,
       0
     ],
-    "scale": 1.35
+    "scale": 1.35,
+    "observation": "H08-01"
   },
   "terminals": [
     {
@@ -23,7 +32,8 @@
         0.96,
         0.12
       ],
-      "height": 1.38
+      "height": 1.38,
+      "observation": "H08-01"
     }
   ],
   "keeper": {
@@ -52,7 +62,7 @@
     ],
     "fov": 42
   },
-  "duration": 9,
+  "duration": 6.3,
   "stone": {
     "origin": [
       -4.4,
@@ -178,12 +188,17 @@
       "t": 0.12,
       "op": "mark",
       "clip": "F16-01",
-      "duration": 1.85
+      "duration": 1.12
     },
     {
       "t": 0.4,
       "op": "reserve",
       "fill_bind": 0.29
+    },
+    {
+      "t": 1.18,
+      "op": "reserve",
+      "fill_bind": 0.72
     },
     {
       "t": 1.25,
@@ -192,23 +207,18 @@
       "duration": 1
     },
     {
-      "t": 1.5,
-      "op": "reserve",
-      "fill_bind": 0.72
-    },
-    {
-      "t": 2.02,
+      "t": 1.26,
       "op": "mark",
       "clip": "F16-02",
       "duration": 2.5
     },
     {
-      "t": 2.02,
+      "t": 1.26,
       "op": "label",
       "text": "寄托待发 · 储备 72%"
     },
     {
-      "t": 2.9,
+      "t": 1.38,
       "op": "camera",
       "eye": [
         -0.55,
@@ -220,14 +230,14 @@
         0.69,
         0.1
       ],
-      "duration": 1.45
+      "duration": 0.95
     },
     {
-      "t": 3.92,
+      "t": 1.6,
       "op": "stone"
     },
     {
-      "t": 6.5,
+      "t": 4.4,
       "op": "camera",
       "eye": [
         1.82,
@@ -239,7 +249,7 @@
         0.66,
         0.24
       ],
-      "duration": 1.4
+      "duration": 1.25
     }
   ]
 }

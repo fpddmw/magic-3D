@@ -1,0 +1,832 @@
+{
+  "gate": 2,
+  "passed": true,
+  "gate1_sha256": "74ef7000a806df40d956c5461130d480304174863f8e9941bcd225438da4d4e1",
+  "physics": "Godot 4.5.1 / Jolt, 60 Hz",
+  "normal_trace_hz": 20,
+  "interrupt_observation": "Each score replayed in its hall at 60 Hz. At the first physics tick crossing each time fraction, revoke H08 on the source seal and H06 on the stem at half their respective realized extent. Observe every remaining tick. V1 uses the physical body_entered trigger.",
+  "sample_columns": [
+    "left_u",
+    "right_u",
+    "visible_length_u",
+    "max_rendered_head_u"
+  ],
+  "recipes": {
+    "v1_guard": {
+      "recipe_sha256": "232748fcf350e8613190d6bee994b015bd26ddefb5e1c47222e55aa278a8a241",
+      "trace_sha256": "1e598f876b5ff006fed54819c05d05048b9a9c4d37d06c204e446d7386951695",
+      "composition": {
+        "net": "res://art_kit/families/F13_branch_net/F13_branch_net.tscn",
+        "mark": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+        "pulse": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+        "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+        "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+      },
+      "live_bindings": [
+        {
+          "carrier": "res://art_kit/families/F13_branch_net/F13_branch_net.tscn",
+          "node": "BranchNet",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "@Node3D@109/Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "@Node3D@111/@Marker3D@112/Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        }
+      ],
+      "birth_end_s": 1.24,
+      "rendered_heads_checked": 39,
+      "unpowered_edge_samples": 252,
+      "unauthorized_heads": 0,
+      "interruptions": {
+        "25": {
+          "stroke": {
+            "t_s": 0.4166666666666667,
+            "phase_at_physics_tick": 0.25297619047619047,
+            "sampled_cut_u": 0.03979630395770073,
+            "ticks_checked": 354,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.03979630395770073,
+              0.03979630395770073,
+              0.07959260791540146,
+              0.07959260791540146
+            ],
+            "handoff": [
+              0.03979630395770073,
+              0.03979630395770073,
+              0.07959260791540146,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.01424128096550703,
+              0.06535132974386215,
+              0.028482559137046337,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.07959260791540146,
+              0.0,
+              -2.0
+            ]
+          },
+          "stem": {
+            "t_s": 2.6333333333333333,
+            "phase_at_physics_tick": 0.25362318840579706,
+            "sampled_cut_u": 0.0399816669523716,
+            "ticks_checked": 221,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.0399816669523716,
+              0.0399816669523716,
+              0.0799633339047432,
+              0.0
+            ],
+            "handoff": [
+              0.0399816669523716,
+              0.0399816669523716,
+              0.0799633339047432,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.014307614090958154,
+              0.06565571981378504,
+              0.028615228181916308,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.0799633339047432,
+              0.0,
+              -2.0
+            ]
+          }
+        },
+        "55": {
+          "stroke": {
+            "t_s": 0.75,
+            "phase_at_physics_tick": 0.5505952380952382,
+            "sampled_cut_u": 0.3082304000854492,
+            "ticks_checked": 334,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.3082304000854492,
+              0.3082304000854492,
+              0.6164608001708984,
+              0.6164608001708984
+            ],
+            "handoff": [
+              0.3082304000854492,
+              0.3082304000854492,
+              0.6164608001708984,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.11030159145593643,
+              0.5061591863632202,
+              0.22060320526361465,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.6164608001708984,
+              0.0,
+              -2.0
+            ]
+          },
+          "stem": {
+            "t_s": 2.783333333333333,
+            "phase_at_physics_tick": 0.5797101449275361,
+            "sampled_cut_u": 0.3342898488044739,
+            "ticks_checked": 212,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.3342898488044739,
+              0.3342898488044739,
+              0.6685796976089478,
+              0.08666666597127914
+            ],
+            "handoff": [
+              0.3342898488044739,
+              0.3342898488044739,
+              0.6685796976089478,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.11962708200528027,
+              0.5489526156036675,
+              0.23925416401056054,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.6685796976089478,
+              0.0,
+              -2.0
+            ]
+          }
+        },
+        "85": {
+          "stroke": {
+            "t_s": 1.1,
+            "phase_at_physics_tick": 0.8630952380952392,
+            "sampled_cut_u": 0.4521840810775757,
+            "ticks_checked": 313,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.4521840810775757,
+              0.4521840810775757,
+              0.9043681621551514,
+              0.9043681621551514
+            ],
+            "handoff": [
+              0.4521840810775757,
+              0.4521840810775757,
+              0.9043681621551514,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.1618160456418991,
+              0.7425521016120911,
+              0.3236321061849594,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.9043681621551514,
+              0.0,
+              -2.0
+            ]
+          },
+          "stem": {
+            "t_s": 2.9166666666666665,
+            "phase_at_physics_tick": 0.8695652173913038,
+            "sampled_cut_u": 0.4556998312473297,
+            "ticks_checked": 204,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.4556998312473297,
+              0.4556998312473297,
+              0.9113996624946594,
+              0.2253333330154419
+            ],
+            "handoff": [
+              0.4556998312473297,
+              0.4556998312473297,
+              0.9113996624946594,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.1630741743351649,
+              0.7483254881594945,
+              0.3261483486703298,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.9113996624946594,
+              0.0,
+              -2.0
+            ]
+          }
+        }
+      },
+      "events": {
+        "body_entered": 1,
+        "launch": 1,
+        "cancel": 0,
+        "arrival": 1,
+        "denied": 0,
+        "separation": 0
+      }
+    },
+    "v2_extract": {
+      "recipe_sha256": "515cd21a6fd6b9e727394346d942bb7c5077da8c4153cbb59fc619ec9ed80065",
+      "trace_sha256": "57dc84825b7c2433e9195842f0e453abc1bd9fdd0d49343b6384d4f4e885d577",
+      "composition": {
+        "net": "res://art_kit/families/F13_branch_net/F13_branch_net.tscn",
+        "mark": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+        "pulse": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+        "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+        "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+      },
+      "live_bindings": [
+        {
+          "carrier": "res://art_kit/families/F13_branch_net/F13_branch_net.tscn",
+          "node": "BranchNet",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "@Node3D@109/Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "@Node3D@112/@Marker3D@113/Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "@Node3D@114/@Marker3D@115/Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        }
+      ],
+      "birth_end_s": 1.0,
+      "rendered_heads_checked": 215,
+      "unpowered_edge_samples": 253,
+      "unauthorized_heads": 0,
+      "interruptions": {
+        "25": {
+          "stroke": {
+            "t_s": 0.26666666666666666,
+            "phase_at_physics_tick": 0.26666666666666666,
+            "sampled_cut_u": 0.04441409558057785,
+            "ticks_checked": 540,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.04441409558057785,
+              0.04441409558057785,
+              0.0888281911611557,
+              0.0888281911611557
+            ],
+            "handoff": [
+              0.04441409558057785,
+              0.04441409558057785,
+              0.0888281911611557,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.015893777832388878,
+              0.07293441146612167,
+              0.031787557527422905,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.0888281911611557,
+              0.0,
+              -2.0
+            ]
+          },
+          "stem": {
+            "t_s": 0.6333333333333333,
+            "phase_at_physics_tick": 0.2564102564102564,
+            "sampled_cut_u": 0.04081805795431137,
+            "ticks_checked": 518,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.04081805795431137,
+              0.04081805795431137,
+              0.08163611590862274,
+              0.0
+            ],
+            "handoff": [
+              0.04081805795431137,
+              0.04081805795431137,
+              0.08163611590862274,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.014606920262938416,
+              0.06702919564568433,
+              0.029213840525876833,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.08163611590862274,
+              0.0,
+              -2.0
+            ]
+          }
+        },
+        "55": {
+          "stroke": {
+            "t_s": 0.55,
+            "phase_at_physics_tick": 0.55,
+            "sampled_cut_u": 0.30766361951828003,
+            "ticks_checked": 523,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.30766361951828003,
+              0.30766361951828003,
+              0.6153272390365601,
+              0.6153272390365601
+            ],
+            "handoff": [
+              0.30766361951828003,
+              0.30766361951828003,
+              0.6153272390365601,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.11009877175092697,
+              0.5052284598350525,
+              0.22019755095243454,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.6153272390365601,
+              0.0,
+              -2.0
+            ]
+          },
+          "stem": {
+            "t_s": 0.8333333333333334,
+            "phase_at_physics_tick": 0.5641025641025643,
+            "sampled_cut_u": 0.3207457959651947,
+            "ticks_checked": 506,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.3207457959651947,
+              0.3207457959651947,
+              0.6414915919303894,
+              0.0
+            ],
+            "handoff": [
+              0.3207457959651947,
+              0.3207457959651947,
+              0.6414915919303894,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.11478028355931258,
+              0.5267113083710768,
+              0.22956056711862516,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.6414915919303894,
+              0.0,
+              -2.0
+            ]
+          }
+        },
+        "85": {
+          "stroke": {
+            "t_s": 0.85,
+            "phase_at_physics_tick": 0.850000000000001,
+            "sampled_cut_u": 0.4450000524520874,
+            "ticks_checked": 505,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.4450000524520874,
+              0.4450000524520874,
+              0.8900001049041748,
+              0.8900001049041748
+            ],
+            "handoff": [
+              0.4450000524520874,
+              0.4450000524520874,
+              0.8900001049041748,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.15924520790576935,
+              0.7307549118995667,
+              0.3184904009103775,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.8900001049041748,
+              0.0,
+              -2.0
+            ]
+          },
+          "stem": {
+            "t_s": 1.0333333333333332,
+            "phase_at_physics_tick": 0.8717948717948723,
+            "sampled_cut_u": 0.4569028317928314,
+            "ticks_checked": 494,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.4569028317928314,
+              0.4569028317928314,
+              0.9138056635856628,
+              0.0
+            ],
+            "handoff": [
+              0.4569028317928314,
+              0.4569028317928314,
+              0.9138056635856628,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.16350467333303698,
+              0.7503009902526259,
+              0.32700934666607395,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.9138056635856628,
+              0.0,
+              -2.0
+            ]
+          }
+        }
+      },
+      "events": {
+        "body_entered": 0,
+        "launch": 5,
+        "cancel": 1,
+        "arrival": 4,
+        "denied": 1,
+        "separation": 1
+      }
+    },
+    "v3_suppress": {
+      "recipe_sha256": "1218b0228a207f0a48bef9cc3cf9762d0fc864be88e05e26b7e39f8436f4606d",
+      "trace_sha256": "742aa30dae6d761a9d052a83d2c9df60d60c5b3dfde6c77a00ffe752e9c90aa6",
+      "composition": {
+        "net": "res://art_kit/families/F13_branch_net/F13_branch_net.tscn",
+        "mark": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+        "pulse": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+        "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+        "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+      },
+      "live_bindings": [
+        {
+          "carrier": "res://art_kit/families/F13_branch_net/F13_branch_net.tscn",
+          "node": "BranchNet",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "@Node3D@109/Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "@Node3D@112/@Marker3D@113/Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "@Node3D@114/@Marker3D@115/Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        },
+        {
+          "carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+          "node": "@Node3D@116/@Marker3D@117/Sigil",
+          "effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+          "birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+          "exit_curve": "res://art_kit/curves/C_path_retract.tres"
+        }
+      ],
+      "birth_end_s": 1,
+      "rendered_heads_checked": 209,
+      "unpowered_edge_samples": 188,
+      "unauthorized_heads": 0,
+      "interruptions": {
+        "25": {
+          "stroke": {
+            "t_s": 0.26666666666666666,
+            "phase_at_physics_tick": 0.26666666666666666,
+            "sampled_cut_u": 0.04441409558057785,
+            "ticks_checked": 585,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.04441409558057785,
+              0.04441409558057785,
+              0.0888281911611557,
+              0.0888281911611557
+            ],
+            "handoff": [
+              0.04441409558057785,
+              0.04441409558057785,
+              0.0888281911611557,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.015893777832388878,
+              0.07293441146612167,
+              0.031787557527422905,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.0888281911611557,
+              0.0,
+              -2.0
+            ]
+          },
+          "stem": {
+            "t_s": 0.2833333333333333,
+            "phase_at_physics_tick": 0.25000000000000006,
+            "sampled_cut_u": 0.03898681700229645,
+            "ticks_checked": 584,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.03898681700229645,
+              0.03898681700229645,
+              0.0779736340045929,
+              0.0
+            ],
+            "handoff": [
+              0.03898681700229645,
+              0.03898681700229645,
+              0.0779736340045929,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.013951602692507947,
+              0.06402203131208495,
+              0.027903205385015895,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.0779736340045929,
+              0.0,
+              -2.0
+            ]
+          }
+        },
+        "55": {
+          "stem": {
+            "t_s": 0.4666666666666667,
+            "phase_at_physics_tick": 0.5555555555555557,
+            "sampled_cut_u": 0.312905490398407,
+            "ticks_checked": 573,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.312905490398407,
+              0.312905490398407,
+              0.625810980796814,
+              0.0
+            ],
+            "handoff": [
+              0.312905490398407,
+              0.312905490398407,
+              0.625810980796814,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.11197459597909187,
+              0.5138363848177221,
+              0.22394919195818375,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.625810980796814,
+              0.0,
+              -2.0
+            ]
+          },
+          "stroke": {
+            "t_s": 0.55,
+            "phase_at_physics_tick": 0.55,
+            "sampled_cut_u": 0.30766361951828003,
+            "ticks_checked": 568,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.30766361951828003,
+              0.30766361951828003,
+              0.6153272390365601,
+              0.6153272390365601
+            ],
+            "handoff": [
+              0.30766361951828003,
+              0.30766361951828003,
+              0.6153272390365601,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.11009877175092697,
+              0.5052284598350525,
+              0.22019755095243454,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.6153272390365601,
+              0.0,
+              -2.0
+            ]
+          }
+        },
+        "85": {
+          "stem": {
+            "t_s": 0.65,
+            "phase_at_physics_tick": 0.8611111111111114,
+            "sampled_cut_u": 0.4510999619960785,
+            "ticks_checked": 562,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.4510999619960785,
+              0.4510999619960785,
+              0.902199923992157,
+              0.0
+            ],
+            "handoff": [
+              0.4510999619960785,
+              0.4510999619960785,
+              0.902199923992157,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.1614280910391841,
+              0.7407718329529729,
+              0.3228561820783682,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.902199923992157,
+              0.0,
+              -2.0
+            ]
+          },
+          "stroke": {
+            "t_s": 0.85,
+            "phase_at_physics_tick": 0.850000000000001,
+            "sampled_cut_u": 0.4450000524520874,
+            "ticks_checked": 550,
+            "handoff_jump_u": 0.0,
+            "largest_reverse_step_u": 0.0,
+            "relaunch_admitted": false,
+            "max_head_after_loss": -2.0,
+            "before": [
+              0.4450000524520874,
+              0.4450000524520874,
+              0.8900001049041748,
+              0.8900001049041748
+            ],
+            "handoff": [
+              0.4450000524520874,
+              0.4450000524520874,
+              0.8900001049041748,
+              -2.0
+            ],
+            "after_24_ticks": [
+              0.15924520790576935,
+              0.7307549118995667,
+              0.3184904009103775,
+              -2.0
+            ],
+            "end": [
+              0.0,
+              0.8900001049041748,
+              0.0,
+              -2.0
+            ]
+          }
+        }
+      },
+      "events": {
+        "body_entered": 0,
+        "launch": 9,
+        "cancel": 2,
+        "arrival": 7,
+        "denied": 3,
+        "separation": 1
+      }
+    }
+  }
+}

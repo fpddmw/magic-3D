@@ -1,0 +1,82 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://art_kit/slate.jpg" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.48, 0.52, 0.54, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.85
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Ground"]
+albedo_color = Color(0.17, 0.19, 0.20, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Floor"]
+material = SubResource("Ground")
+size = Vector3(12, 0.16, 9)
+
+[sub_resource type="BoxMesh" id="Slab"]
+material = SubResource("Stone")
+size = Vector3(3.45, 0.28, 2.65)
+
+[sub_resource type="BoxMesh" id="Block"]
+material = SubResource("Stone")
+size = Vector3(1.65, 1.65, 1.3)
+
+[sub_resource type="BoxMesh" id="Pier"]
+material = SubResource("Stone")
+size = Vector3(1.56, 4.0, 1)
+
+[sub_resource type="BoxMesh" id="Foot"]
+material = SubResource("Stone")
+size = Vector3(2.12, 0.25, 1.5)
+
+[node name="SurfaceHosts" type="Node3D"]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.08, 0)
+mesh = SubResource("Floor")
+
+[node name="slab" type="Node3D" parent="."]
+
+[node name="Monolith" type="MeshInstance3D" parent="slab"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Slab")
+
+[node name="Sample" type="Marker3D" parent="slab"]
+position = Vector3(0, 0.283, 0)
+rotation = Vector3(-1.5707963, 0, 0)
+scale = Vector3(1.38, 1.38, 1.38)
+
+[node name="Eye" type="Marker3D" parent="slab"]
+position = Vector3(0.78, 4.75, 3.35)
+
+[node name="block" type="Node3D" parent="."]
+rotation = Vector3(-0.14, 0.28, 0.12)
+
+[node name="FloatingStone" type="MeshInstance3D" parent="block"]
+position = Vector3(0, 1.7, 0)
+mesh = SubResource("Block")
+
+[node name="Sample" type="Marker3D" parent="block"]
+position = Vector3(0, 1.7, 0.653)
+
+[node name="Eye" type="Marker3D" parent="block"]
+position = Vector3(2.6, 3, 5.8)
+
+[node name="wall" type="Node3D" parent="."]
+
+[node name="Pier" type="MeshInstance3D" parent="wall"]
+position = Vector3(0, 2, 0)
+mesh = SubResource("Pier")
+
+[node name="Foot" type="MeshInstance3D" parent="wall"]
+position = Vector3(0, 0.125, 0)
+mesh = SubResource("Foot")
+
+[node name="Sample" type="Marker3D" parent="wall"]
+position = Vector3(0, 1.45, 0.503)
+
+[node name="Eye" type="Marker3D" parent="wall"]
+position = Vector3(2.8, 2.85, 5.9)

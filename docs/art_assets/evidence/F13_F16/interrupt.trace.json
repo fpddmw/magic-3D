@@ -3,6 +3,7 @@
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -14,8 +15,9 @@
 						-2.0
 					],
 					"left": 0.0,
-					"phase": 0.0962,
+					"phase": 0.1144,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -27,23 +29,25 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.21,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.175,
+					"front": 0.0695792660117149,
 					"heads": [
-						0.140249997377396,
-						-2.0,
+						0.0695792660117149,
+						0.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.175,
-					"phase": 0.0962,
+					"left": 0.0695792660117149,
+					"phase": 0.1144,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
-					"tension": 0.165,
+					"tension": 0.2,
 					"tip_offset": [
 						0.0,
 						0.0,
@@ -51,6 +55,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -62,8 +67,9 @@
 						-2.0
 					],
 					"left": 0.5,
-					"phase": 0.0962,
+					"phase": 0.1144,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -75,6 +81,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -86,8 +93,9 @@
 						-2.0
 					],
 					"left": 0.0,
-					"phase": 0.0962,
+					"phase": 0.1144,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -111,7 +119,7 @@
 					],
 					"speed": 0.85,
 					"to": "lintel",
-					"u": 0.14025
+					"u": 0.0695792660117149
 				},
 				{
 					"id": 2,
@@ -135,6 +143,7 @@
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -148,6 +157,7 @@
 					"left": 0.0,
 					"phase": 0.1352,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -159,19 +169,21 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.25,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
-						0.203999996185303,
-						0.0637499988079071,
+						0.0779736340045929,
+						0.034000001847744,
 						-2.0,
 						-2.0
 					],
-					"left": 0.25,
+					"left": 0.0779736340045929,
 					"phase": 0.1352,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -183,6 +195,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -196,6 +209,7 @@
 					"left": 0.5,
 					"phase": 0.1352,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -207,6 +221,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -220,6 +235,7 @@
 					"left": 0.0,
 					"phase": 0.1352,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -243,7 +259,7 @@
 					],
 					"speed": 0.85,
 					"to": "lintel",
-					"u": 0.204
+					"u": 0.0779736340045929
 				},
 				{
 					"id": 2,
@@ -256,7 +272,7 @@
 					],
 					"speed": 0.85,
 					"to": "lintel",
-					"u": 0.06375
+					"u": 0.034
 				}
 			]
 		},
@@ -264,18 +280,23 @@
 		"sample": "before",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.25,
+			"burin_at": 0.0779736340045929,
 			"burin_gain": 1.0,
 			"clip": "F16-01",
 			"fill_bind": 0.0,
+			"front": 0.0779736340045929,
+			"left": 0.0,
 			"relay_gain": 0.0,
-			"written": 0.25
+			"right": 0.0,
+			"sampled": true,
+			"written": 0.0779736340045929
 		}
 	},
 	{
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -289,6 +310,7 @@
 					"left": 0.0,
 					"phase": 0.1352,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -300,20 +322,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.125,
+					"birth_time": 0.25,
+					"cut": 0.0389868170022964,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.109,
+					"left": 0.0389868170022964,
 					"phase": 0.1352,
 					"powered": false,
-					"right": 0.141,
+					"retreat": 0.0,
+					"right": 0.0389868170022964,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.24,
@@ -324,6 +348,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -337,6 +362,7 @@
 					"left": 0.5,
 					"phase": 0.1352,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -348,6 +374,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -361,6 +388,7 @@
 					"left": 0.0,
 					"phase": 0.1352,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -378,18 +406,23 @@
 		"sample": "cut",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.25,
+			"burin_at": 0.0779736340045929,
 			"burin_gain": 1.0,
 			"clip": "F16-04",
 			"fill_bind": 0.0,
+			"front": 0.0779736340045929,
+			"left": 0.0389868170022964,
 			"relay_gain": 0.0,
-			"written": 0.25
+			"right": 0.0389868170022964,
+			"sampled": true,
+			"written": 0.0779736340045929
 		}
 	},
 	{
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -403,6 +436,7 @@
 					"left": 0.0,
 					"phase": 0.3536,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -414,20 +448,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.125,
+					"birth_time": 0.25,
+					"cut": 0.0389868170022964,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.0565,
+					"left": 0.0198568384793445,
 					"phase": 0.1352,
 					"powered": false,
-					"right": 0.1935,
+					"retreat": 0.490678131580353,
+					"right": 0.0581167955252484,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.24,
@@ -438,6 +474,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -451,6 +488,7 @@
 					"left": 0.5,
 					"phase": 0.3536,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -462,6 +500,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -475,6 +514,7 @@
 					"left": 0.0,
 					"phase": 0.3536,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -492,18 +532,23 @@
 		"sample": "retreat",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.25,
+			"burin_at": 0.0779736340045929,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.0,
+			"front": 0.0779736340045929,
+			"left": 0.0198568384793445,
 			"relay_gain": 0.0,
-			"written": 0.154744
+			"right": 0.0581167955252484,
+			"sampled": true,
+			"written": 0.039713676958689
 		}
 	},
 	{
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -517,6 +562,7 @@
 					"left": 0.0,
 					"phase": 0.6604,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -528,10 +574,11 @@
 					]
 				},
 				"middle": {
-					"cut": 0.125,
+					"birth_time": 0.25,
+					"cut": 0.0389868170022964,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
 						-2.0,
 						-2.0,
@@ -541,7 +588,8 @@
 					"left": 0.0,
 					"phase": 0.1352,
 					"powered": false,
-					"right": 0.25,
+					"retreat": 1.0,
+					"right": 0.0779736340045929,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.24,
@@ -552,6 +600,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -565,6 +614,7 @@
 					"left": 0.5,
 					"phase": 0.6604,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -576,6 +626,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -589,6 +640,7 @@
 					"left": 0.0,
 					"phase": 0.6604,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -606,11 +658,15 @@
 		"sample": "end",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.25,
+			"burin_at": 0.0779736340045929,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.0,
+			"front": 0.0779736340045929,
+			"left": 0.0,
 			"relay_gain": 0.0,
+			"right": 0.0779736340045929,
+			"sampled": true,
 			"written": 0.0
 		}
 	},
@@ -618,6 +674,7 @@
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -629,8 +686,9 @@
 						-2.0
 					],
 					"left": 0.0,
-					"phase": 0.2522,
+					"phase": 0.2704,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -642,23 +700,25 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.51,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.475,
+					"front": 0.534332513809204,
 					"heads": [
-						0.395249992609024,
-						-2.0,
+						0.425000011920929,
+						0.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.475,
-					"phase": 0.2522,
+					"left": 0.5,
+					"phase": 0.2704,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
-					"tension": 0.465,
+					"tension": 0.5,
 					"tip_offset": [
 						0.0,
 						0.0,
@@ -666,6 +726,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -677,8 +738,9 @@
 						-2.0
 					],
 					"left": 0.5,
-					"phase": 0.2522,
+					"phase": 0.2704,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -690,6 +752,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -701,8 +764,9 @@
 						-2.0
 					],
 					"left": 0.0,
-					"phase": 0.2522,
+					"phase": 0.2704,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -726,7 +790,7 @@
 					],
 					"speed": 0.85,
 					"to": "lintel",
-					"u": 0.39525
+					"u": 0.425
 				},
 				{
 					"id": 2,
@@ -750,6 +814,7 @@
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -763,6 +828,7 @@
 					"left": 0.0,
 					"phase": 0.2912,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -774,19 +840,21 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.55,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						0.458999991416931,
-						0.0637499988079071,
+						0.034000001847744,
 						-2.0,
 						-2.0
 					],
 					"left": 0.5,
 					"phase": 0.2912,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -798,6 +866,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -811,6 +880,7 @@
 					"left": 0.5,
 					"phase": 0.2912,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -822,6 +892,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -835,6 +906,7 @@
 					"left": 0.0,
 					"phase": 0.2912,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -871,7 +943,7 @@
 					],
 					"speed": 0.85,
 					"to": "lintel",
-					"u": 0.06375
+					"u": 0.034
 				}
 			]
 		},
@@ -879,18 +951,23 @@
 		"sample": "before",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.55,
+			"burin_at": 0.61532723903656,
 			"burin_gain": 1.0,
 			"clip": "F16-01",
 			"fill_bind": 0.0,
+			"front": 0.61532723903656,
+			"left": 0.0,
 			"relay_gain": 0.0,
-			"written": 0.55
+			"right": 0.0,
+			"sampled": true,
+			"written": 0.61532723903656
 		}
 	},
 	{
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -904,6 +981,7 @@
 					"left": 0.0,
 					"phase": 0.2912,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -915,20 +993,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.275,
+					"birth_time": 0.55,
+					"cut": 0.30766361951828,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.259,
+					"left": 0.30766361951828,
 					"phase": 0.2912,
 					"powered": false,
-					"right": 0.291,
+					"retreat": 0.0,
+					"right": 0.30766361951828,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.54,
@@ -939,6 +1019,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -952,6 +1033,7 @@
 					"left": 0.5,
 					"phase": 0.2912,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -963,6 +1045,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -976,6 +1059,7 @@
 					"left": 0.0,
 					"phase": 0.2912,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -993,18 +1077,23 @@
 		"sample": "cut",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.55,
+			"burin_at": 0.61532723903656,
 			"burin_gain": 1.0,
 			"clip": "F16-04",
 			"fill_bind": 0.0,
+			"front": 0.61532723903656,
+			"left": 0.30766361951828,
 			"relay_gain": 0.0,
-			"written": 0.55
+			"right": 0.30766361951828,
+			"sampled": true,
+			"written": 0.61532723903656
 		}
 	},
 	{
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1018,6 +1107,7 @@
 					"left": 0.0,
 					"phase": 0.5096,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1029,20 +1119,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.275,
+					"birth_time": 0.55,
+					"cut": 0.30766361951828,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.1435,
+					"left": 0.156699809537802,
 					"phase": 0.2912,
 					"powered": false,
-					"right": 0.4065,
+					"retreat": 0.490678131580353,
+					"right": 0.458627429498758,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.54,
@@ -1053,6 +1145,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1066,6 +1159,7 @@
 					"left": 0.5,
 					"phase": 0.5096,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1077,6 +1171,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1090,6 +1185,7 @@
 					"left": 0.0,
 					"phase": 0.5096,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1107,18 +1203,23 @@
 		"sample": "retreat",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.55,
+			"burin_at": 0.61532723903656,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.0,
+			"front": 0.61532723903656,
+			"left": 0.156699809537802,
 			"relay_gain": 0.0,
-			"written": 0.3404368
+			"right": 0.458627429498758,
+			"sampled": true,
+			"written": 0.313399619075604
 		}
 	},
 	{
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1132,6 +1233,7 @@
 					"left": 0.0,
 					"phase": 0.8164,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1143,10 +1245,11 @@
 					]
 				},
 				"middle": {
-					"cut": 0.275,
+					"birth_time": 0.55,
+					"cut": 0.30766361951828,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						-2.0,
 						-2.0,
@@ -1156,7 +1259,8 @@
 					"left": 0.0,
 					"phase": 0.2912,
 					"powered": false,
-					"right": 0.55,
+					"retreat": 1.0,
+					"right": 0.61532723903656,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.54,
@@ -1167,6 +1271,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1180,6 +1285,7 @@
 					"left": 0.5,
 					"phase": 0.8164,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1191,6 +1297,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1204,6 +1311,7 @@
 					"left": 0.0,
 					"phase": 0.8164,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1221,11 +1329,15 @@
 		"sample": "end",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.55,
+			"burin_at": 0.61532723903656,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.0,
+			"front": 0.61532723903656,
+			"left": 0.0,
 			"relay_gain": 0.0,
+			"right": 0.61532723903656,
+			"sampled": true,
 			"written": 0.0
 		}
 	},
@@ -1233,6 +1345,7 @@
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1244,8 +1357,9 @@
 						-2.0
 					],
 					"left": 0.0,
-					"phase": 0.4082,
+					"phase": 0.4264,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1257,23 +1371,25 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.81,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.775,
+					"front": 0.847043097019196,
 					"heads": [
-						0.650250017642975,
-						-2.0,
+						0.680000007152557,
+						0.0,
 						-2.0,
 						-2.0
 					],
 					"left": 0.5,
-					"phase": 0.4082,
+					"phase": 0.4264,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
-					"tension": 0.765,
+					"tension": 0.8,
 					"tip_offset": [
 						0.0,
 						0.0,
@@ -1281,6 +1397,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1292,8 +1409,9 @@
 						-2.0
 					],
 					"left": 0.5,
-					"phase": 0.4082,
+					"phase": 0.4264,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1305,6 +1423,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1316,8 +1435,9 @@
 						-2.0
 					],
 					"left": 0.0,
-					"phase": 0.4082,
+					"phase": 0.4264,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1341,7 +1461,7 @@
 					],
 					"speed": 0.85,
 					"to": "lintel",
-					"u": 0.65025
+					"u": 0.68
 				},
 				{
 					"id": 2,
@@ -1365,6 +1485,7 @@
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1378,6 +1499,7 @@
 					"left": 0.0,
 					"phase": 0.4472,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1389,19 +1511,21 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.85,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						0.71399998664856,
-						0.0637499988079071,
+						0.034000001847744,
 						-2.0,
 						-2.0
 					],
 					"left": 0.5,
 					"phase": 0.4472,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1413,6 +1537,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1426,6 +1551,7 @@
 					"left": 0.5,
 					"phase": 0.4472,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1437,6 +1563,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1450,6 +1577,7 @@
 					"left": 0.0,
 					"phase": 0.4472,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1486,7 +1614,7 @@
 					],
 					"speed": 0.85,
 					"to": "lintel",
-					"u": 0.06375
+					"u": 0.034
 				}
 			]
 		},
@@ -1494,18 +1622,23 @@
 		"sample": "before",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.85,
+			"burin_at": 0.890000104904175,
 			"burin_gain": 1.0,
 			"clip": "F16-01",
 			"fill_bind": 0.0,
+			"front": 0.890000104904175,
+			"left": 0.0,
 			"relay_gain": 0.0,
-			"written": 0.85
+			"right": 0.0,
+			"sampled": true,
+			"written": 0.890000104904175
 		}
 	},
 	{
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1519,6 +1652,7 @@
 					"left": 0.0,
 					"phase": 0.4472,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1530,20 +1664,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.425,
+					"birth_time": 0.85,
+					"cut": 0.445000052452087,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.409,
+					"left": 0.445000052452087,
 					"phase": 0.4472,
 					"powered": false,
-					"right": 0.441,
+					"retreat": 0.0,
+					"right": 0.445000052452087,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.84,
@@ -1554,6 +1690,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1567,6 +1704,7 @@
 					"left": 0.5,
 					"phase": 0.4472,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1578,6 +1716,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1591,6 +1730,7 @@
 					"left": 0.0,
 					"phase": 0.4472,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1608,18 +1748,23 @@
 		"sample": "cut",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.85,
+			"burin_at": 0.890000104904175,
 			"burin_gain": 1.0,
 			"clip": "F16-04",
 			"fill_bind": 0.0,
+			"front": 0.890000104904175,
+			"left": 0.445000052452087,
 			"relay_gain": 0.0,
-			"written": 0.85
+			"right": 0.445000052452087,
+			"sampled": true,
+			"written": 0.890000104904175
 		}
 	},
 	{
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1633,6 +1778,7 @@
 					"left": 0.0,
 					"phase": 0.6656,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1644,20 +1790,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.425,
+					"birth_time": 0.85,
+					"cut": 0.445000052452087,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.2305,
+					"left": 0.226648258161738,
 					"phase": 0.4472,
 					"powered": false,
-					"right": 0.6195,
+					"retreat": 0.490678131580353,
+					"right": 0.663351846742437,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.84,
@@ -1668,6 +1816,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1681,6 +1830,7 @@
 					"left": 0.5,
 					"phase": 0.6656,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1692,6 +1842,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1705,6 +1856,7 @@
 					"left": 0.0,
 					"phase": 0.6656,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1722,18 +1874,23 @@
 		"sample": "retreat",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.85,
+			"burin_at": 0.890000104904175,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.0,
+			"front": 0.890000104904175,
+			"left": 0.226648258161738,
 			"relay_gain": 0.0,
-			"written": 0.5261296
+			"right": 0.663351846742437,
+			"sampled": true,
+			"written": 0.453296516323476
 		}
 	},
 	{
 		"net": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1747,6 +1904,7 @@
 					"left": 0.0,
 					"phase": 0.9724,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1758,10 +1916,11 @@
 					]
 				},
 				"middle": {
-					"cut": 0.425,
+					"birth_time": 0.85,
+					"cut": 0.445000052452087,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						-2.0,
 						-2.0,
@@ -1771,7 +1930,8 @@
 					"left": 0.0,
 					"phase": 0.4472,
 					"powered": false,
-					"right": 0.85,
+					"retreat": 1.0,
+					"right": 0.890000104904175,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.84,
@@ -1782,6 +1942,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1795,6 +1956,7 @@
 					"left": 0.5,
 					"phase": 0.9724,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1806,6 +1968,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -1819,6 +1982,7 @@
 					"left": 0.0,
 					"phase": 0.9724,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -1836,43 +2000,59 @@
 		"sample": "end",
 		"sigil": {
 			"activation": -1.0,
-			"burin_at": 0.85,
+			"burin_at": 0.890000104904175,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.0,
+			"front": 0.890000104904175,
+			"left": 0.0,
 			"relay_gain": 0.0,
+			"right": 0.890000104904175,
+			"sampled": true,
 			"written": 0.0
 		}
 	},
 	{
 		"after": {
 			"activation": -1.0,
-			"burin_at": 0.25,
+			"burin_at": 0.0779736340045929,
 			"burin_gain": 0.12261962890625,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 0.0779736340045929,
+			"left": 0.0748642819223937,
 			"relay_gain": 0.0,
-			"written": 0.2392578125
+			"right": 0.0779736340045929,
+			"sampled": true,
+			"written": 0.0748642819223937
 		},
 		"before": {
 			"activation": -1.0,
-			"burin_at": 0.25,
+			"burin_at": 0.0779736340045929,
 			"burin_gain": 1.0,
 			"clip": "F16-01",
 			"fill_bind": 0.55,
+			"front": 0.0779736340045929,
+			"left": 0.0,
 			"relay_gain": 0.0,
-			"written": 0.25
+			"right": 0.0,
+			"sampled": true,
+			"written": 0.0779736340045929
 		},
 		"clip": "F16-01",
 		"fraction": 0.25,
 		"handoff": {
 			"activation": -1.0,
-			"burin_at": 0.25,
+			"burin_at": 0.0779736340045929,
 			"burin_gain": 1.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 0.0779736340045929,
+			"left": 0.0779736340045929,
 			"relay_gain": 0.0,
-			"written": 0.25
+			"right": 0.0779736340045929,
+			"sampled": true,
+			"written": 0.0779736340045929
 		}
 	},
 	{
@@ -1882,8 +2062,12 @@
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.960123032331467,
 			"relay_gain": 0.0,
-			"written": 0.95703125
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.960123032331467
 		},
 		"before": {
 			"activation": -1.0,
@@ -1891,7 +2075,11 @@
 			"burin_gain": 0.0,
 			"clip": "F16-02",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.0,
 			"relay_gain": 0.0,
+			"right": 0.0,
+			"sampled": true,
 			"written": 1.0
 		},
 		"clip": "F16-02",
@@ -1902,324 +2090,449 @@
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 1.0,
 			"relay_gain": 0.0,
+			"right": 1.0,
+			"sampled": true,
 			"written": 1.0
 		}
 	},
 	{
 		"after": {
-			"activation": 0.29,
+			"activation": 0.0904494154453278,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.960123032331467,
 			"relay_gain": 0.12261962890625,
-			"written": 0.95703125
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.960123032331467
 		},
 		"before": {
-			"activation": 0.29,
+			"activation": 0.0904494154453278,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-03",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.0,
 			"relay_gain": 1.0,
+			"right": 0.0,
+			"sampled": true,
 			"written": 1.0
 		},
 		"clip": "F16-03",
 		"fraction": 0.25,
 		"handoff": {
-			"activation": 0.29,
+			"activation": 0.0904494154453278,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 1.0,
 			"relay_gain": 1.0,
+			"right": 1.0,
+			"sampled": true,
 			"written": 1.0
 		}
 	},
 	{
 		"after": {
-			"activation": 0.29,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.601810425519943,
 			"relay_gain": 0.0,
-			"written": 0.8074951171875
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.601810425519943
 		},
 		"before": {
-			"activation": 0.29,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.83544696867466,
 			"relay_gain": 0.0,
-			"written": 0.84375
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.83544696867466
 		},
 		"clip": "F16-04",
 		"fraction": 0.25,
 		"handoff": {
-			"activation": 0.29,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.83544696867466,
 			"relay_gain": 0.0,
-			"written": 0.84375
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.83544696867466
 		}
 	},
 	{
 		"after": {
-			"activation": 0.29,
-			"burin_at": 0.55,
+			"activation": -1.0,
+			"burin_at": 0.61532723903656,
 			"burin_gain": 0.12261962890625,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 0.61532723903656,
+			"left": 0.590789854619931,
 			"relay_gain": 0.0,
-			"written": 0.5263671875
+			"right": 0.61532723903656,
+			"sampled": true,
+			"written": 0.590789854619931
 		},
 		"before": {
-			"activation": 0.29,
-			"burin_at": 0.55,
+			"activation": -1.0,
+			"burin_at": 0.61532723903656,
 			"burin_gain": 1.0,
 			"clip": "F16-01",
 			"fill_bind": 0.55,
+			"front": 0.61532723903656,
+			"left": 0.0,
 			"relay_gain": 0.0,
-			"written": 0.55
+			"right": 0.0,
+			"sampled": true,
+			"written": 0.61532723903656
 		},
 		"clip": "F16-01",
 		"fraction": 0.55,
 		"handoff": {
-			"activation": 0.29,
-			"burin_at": 0.55,
+			"activation": -1.0,
+			"burin_at": 0.61532723903656,
 			"burin_gain": 1.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 0.61532723903656,
+			"left": 0.61532723903656,
 			"relay_gain": 0.0,
-			"written": 0.55
+			"right": 0.61532723903656,
+			"sampled": true,
+			"written": 0.61532723903656
 		}
 	},
 	{
 		"after": {
-			"activation": 0.29,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.960123032331467,
 			"relay_gain": 0.0,
-			"written": 0.95703125
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.960123032331467
 		},
 		"before": {
-			"activation": 0.29,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-02",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.0,
 			"relay_gain": 0.0,
+			"right": 0.0,
+			"sampled": true,
 			"written": 1.0
 		},
 		"clip": "F16-02",
 		"fraction": 0.55,
 		"handoff": {
-			"activation": 0.29,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 1.0,
 			"relay_gain": 0.0,
+			"right": 1.0,
+			"sampled": true,
 			"written": 1.0
 		}
 	},
 	{
 		"after": {
-			"activation": 0.638,
+			"activation": 0.71377959728241,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.960123032331467,
 			"relay_gain": 0.12261962890625,
-			"written": 0.95703125
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.960123032331467
 		},
 		"before": {
-			"activation": 0.638,
+			"activation": 0.71377959728241,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-03",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.0,
 			"relay_gain": 1.0,
+			"right": 0.0,
+			"sampled": true,
 			"written": 1.0
 		},
 		"clip": "F16-03",
 		"fraction": 0.55,
 		"handoff": {
-			"activation": 0.638,
+			"activation": 0.71377959728241,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 1.0,
 			"relay_gain": 1.0,
+			"right": 1.0,
+			"sampled": true,
 			"written": 1.0
 		}
 	},
 	{
 		"after": {
-			"activation": 0.638,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.14901876449585,
 			"relay_gain": 0.0,
-			"written": 0.4069775390625
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.14901876449585
 		},
 		"before": {
-			"activation": 0.638,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.282488167285919,
 			"relay_gain": 0.0,
-			"written": 0.42525
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.282488167285919
 		},
 		"clip": "F16-04",
 		"fraction": 0.55,
 		"handoff": {
-			"activation": 0.638,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.282488167285919,
 			"relay_gain": 0.0,
-			"written": 0.42525
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.282488167285919
 		}
 	},
 	{
 		"after": {
-			"activation": 0.638,
-			"burin_at": 0.85,
+			"activation": -1.0,
+			"burin_at": 0.890000104904175,
 			"burin_gain": 0.12261962890625,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 0.890000104904175,
+			"left": 0.85450959949592,
 			"relay_gain": 0.0,
-			"written": 0.8134765625
+			"right": 0.890000104904175,
+			"sampled": true,
+			"written": 0.85450959949592
 		},
 		"before": {
-			"activation": 0.638,
-			"burin_at": 0.85,
+			"activation": -1.0,
+			"burin_at": 0.890000104904175,
 			"burin_gain": 1.0,
 			"clip": "F16-01",
 			"fill_bind": 0.55,
+			"front": 0.890000104904175,
+			"left": 0.0,
 			"relay_gain": 0.0,
-			"written": 0.85
+			"right": 0.0,
+			"sampled": true,
+			"written": 0.890000104904175
 		},
 		"clip": "F16-01",
 		"fraction": 0.85,
 		"handoff": {
-			"activation": 0.638,
-			"burin_at": 0.85,
+			"activation": -1.0,
+			"burin_at": 0.890000104904175,
 			"burin_gain": 1.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 0.890000104904175,
+			"left": 0.890000104904175,
 			"relay_gain": 0.0,
-			"written": 0.85
+			"right": 0.890000104904175,
+			"sampled": true,
+			"written": 0.890000104904175
 		}
 	},
 	{
 		"after": {
-			"activation": 0.638,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.960123032331467,
 			"relay_gain": 0.0,
-			"written": 0.95703125
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.960123032331467
 		},
 		"before": {
-			"activation": 0.638,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-02",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.0,
 			"relay_gain": 0.0,
+			"right": 0.0,
+			"sampled": true,
 			"written": 1.0
 		},
 		"clip": "F16-02",
 		"fraction": 0.85,
 		"handoff": {
-			"activation": 0.638,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 1.0,
 			"relay_gain": 0.0,
+			"right": 1.0,
+			"sampled": true,
 			"written": 1.0
 		}
 	},
 	{
 		"after": {
-			"activation": 0.986,
+			"activation": 1.03240012168884,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.960123032331467,
 			"relay_gain": 0.12261962890625,
-			"written": 0.95703125
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.960123032331467
 		},
 		"before": {
-			"activation": 0.986,
+			"activation": 1.03240012168884,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-03",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.0,
 			"relay_gain": 1.0,
+			"right": 0.0,
+			"sampled": true,
 			"written": 1.0
 		},
 		"clip": "F16-03",
 		"fraction": 0.85,
 		"handoff": {
-			"activation": 0.986,
+			"activation": 1.03240012168884,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 1.0,
 			"relay_gain": 1.0,
+			"right": 1.0,
+			"sampled": true,
 			"written": 1.0
 		}
 	},
 	{
 		"after": {
-			"activation": 0.986,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.000908195972442627,
 			"relay_gain": 0.0,
-			"written": 0.0581396484375001
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.000908195972442627
 		},
 		"before": {
-			"activation": 0.986,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.0322983860969543,
 			"relay_gain": 0.0,
-			"written": 0.0607500000000001
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.0322983860969543
 		},
 		"clip": "F16-04",
 		"fraction": 0.85,
 		"handoff": {
-			"activation": 0.986,
+			"activation": -1.0,
 			"burin_at": 1.0,
 			"burin_gain": 0.0,
 			"clip": "F16-04",
 			"fill_bind": 0.55,
+			"front": 1.0,
+			"left": 0.0322983860969543,
 			"relay_gain": 0.0,
-			"written": 0.0607500000000001
+			"right": 1.0,
+			"sampled": true,
+			"written": 0.0322983860969543
 		}
 	},
 	{
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2233,6 +2546,7 @@
 					"left": 0.0,
 					"phase": 0.13,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2244,6 +2558,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2257,6 +2572,7 @@
 					"left": 0.0,
 					"phase": 0.13,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2268,20 +2584,22 @@
 					]
 				},
 				"stem": {
-					"cut": 0.125,
+					"birth_time": 0.25,
+					"cut": 0.0389868170022964,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.094,
+					"left": 0.0375497921069327,
 					"phase": 0.13,
 					"powered": false,
-					"right": 0.156,
+					"retreat": 0.0368592515587807,
+					"right": 0.0404238418976602,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -2292,6 +2610,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2305,6 +2624,7 @@
 					"left": 0.0,
 					"phase": 0.13,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2321,6 +2641,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2334,6 +2655,7 @@
 					"left": 0.0,
 					"phase": 0.13,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2345,6 +2667,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2358,6 +2681,7 @@
 					"left": 0.0,
 					"phase": 0.13,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2369,19 +2693,21 @@
 					]
 				},
 				"stem": {
+					"birth_time": 0.25,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.25,
+					"left": 0.0779736340045929,
 					"phase": 0.13,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2393,6 +2719,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2406,6 +2733,7 @@
 					"left": 0.0,
 					"phase": 0.13,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2424,6 +2752,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2437,6 +2766,7 @@
 					"left": 0.0,
 					"phase": 0.13,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2448,6 +2778,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2461,6 +2792,7 @@
 					"left": 0.0,
 					"phase": 0.13,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2472,20 +2804,22 @@
 					]
 				},
 				"stem": {
-					"cut": 0.125,
+					"birth_time": 0.25,
+					"cut": 0.0389868170022964,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.109,
+					"left": 0.0389868170022964,
 					"phase": 0.13,
 					"powered": false,
-					"right": 0.141,
+					"retreat": 0.0,
+					"right": 0.0389868170022964,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -2496,6 +2830,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2509,6 +2844,7 @@
 					"left": 0.0,
 					"phase": 0.13,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2528,6 +2864,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2541,6 +2878,7 @@
 					"left": 0.0,
 					"phase": 0.2028,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2552,20 +2890,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.125,
+					"birth_time": 0.25,
+					"cut": 0.0389868170022964,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.094,
+					"left": 0.0375497921069327,
 					"phase": 0.1404,
 					"powered": false,
-					"right": 0.156,
+					"retreat": 0.0368592515587807,
+					"right": 0.0404238418976602,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -2576,6 +2916,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2589,6 +2930,7 @@
 					"left": 0.5,
 					"phase": 0.2028,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2600,6 +2942,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2613,6 +2956,7 @@
 					"left": 0.0,
 					"phase": 0.2028,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2629,6 +2973,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2642,6 +2987,7 @@
 					"left": 0.0,
 					"phase": 0.1404,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2653,19 +2999,21 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.25,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.25,
+					"left": 0.0779736340045929,
 					"phase": 0.1404,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2677,6 +3025,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2690,6 +3039,7 @@
 					"left": 0.5,
 					"phase": 0.1404,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2701,6 +3051,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2714,6 +3065,7 @@
 					"left": 0.0,
 					"phase": 0.1404,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2732,6 +3084,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2745,6 +3098,7 @@
 					"left": 0.0,
 					"phase": 0.1404,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2756,20 +3110,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.125,
+					"birth_time": 0.25,
+					"cut": 0.0389868170022964,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.25,
+					"front": 0.0779736340045929,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.109,
+					"left": 0.0389868170022964,
 					"phase": 0.1404,
 					"powered": false,
-					"right": 0.141,
+					"retreat": 0.0,
+					"right": 0.0389868170022964,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -2780,6 +3136,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2793,6 +3150,7 @@
 					"left": 0.5,
 					"phase": 0.1404,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2804,6 +3162,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2817,6 +3176,7 @@
 					"left": 0.0,
 					"phase": 0.1404,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2836,6 +3196,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2849,6 +3210,7 @@
 					"left": 0.0,
 					"phase": 0.2132,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2860,6 +3222,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -2870,10 +3233,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.424,
+					"left": 0.48157037422061,
 					"phase": 0.1508,
 					"powered": false,
-					"right": 0.576,
+					"retreat": 0.0368592515587807,
+					"right": 0.51842962577939,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -2884,6 +3248,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2897,6 +3262,7 @@
 					"left": 0.5,
 					"phase": 0.2132,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2908,6 +3274,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2921,6 +3288,7 @@
 					"left": 0.0,
 					"phase": 0.2132,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2937,6 +3305,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2950,6 +3319,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2961,6 +3331,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2974,6 +3345,7 @@
 					"left": 0.5,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -2985,6 +3357,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -2998,6 +3371,7 @@
 					"left": 0.5,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3009,6 +3383,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3022,6 +3397,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3054,6 +3430,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3067,6 +3444,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3078,6 +3456,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -3088,10 +3467,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.484,
+					"left": 0.5,
 					"phase": 0.1508,
 					"powered": false,
-					"right": 0.516,
+					"retreat": 0.0,
+					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -3102,6 +3482,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3115,6 +3496,7 @@
 					"left": 0.5,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3126,6 +3508,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3139,6 +3522,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3158,6 +3542,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3171,6 +3556,7 @@
 					"left": 0.0,
 					"phase": 0.2132,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3182,6 +3568,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -3192,10 +3579,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.424,
+					"left": 0.48157037422061,
 					"phase": 0.1508,
 					"powered": false,
-					"right": 0.576,
+					"retreat": 0.0368592515587807,
+					"right": 0.51842962577939,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.25,
@@ -3206,6 +3594,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3219,6 +3608,7 @@
 					"left": 0.5,
 					"phase": 0.2132,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3230,6 +3620,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3243,6 +3634,7 @@
 					"left": 0.0,
 					"phase": 0.2132,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3259,6 +3651,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3272,6 +3665,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3283,6 +3677,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3296,6 +3691,7 @@
 					"left": 0.5,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3307,6 +3703,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3320,6 +3717,7 @@
 					"left": 0.5,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3331,6 +3729,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3344,6 +3743,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3362,6 +3762,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3375,6 +3776,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3386,6 +3788,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -3396,10 +3799,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.484,
+					"left": 0.5,
 					"phase": 0.1508,
 					"powered": false,
-					"right": 0.516,
+					"retreat": 0.0,
+					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.25,
@@ -3410,6 +3814,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3423,6 +3828,7 @@
 					"left": 0.5,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3434,6 +3840,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3447,6 +3854,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3466,6 +3874,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3479,6 +3888,7 @@
 					"left": 0.0,
 					"phase": 0.2132,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3490,6 +3900,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -3500,10 +3911,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.299,
+					"left": 0.306050002574921,
 					"phase": 0.0208,
 					"powered": false,
-					"right": 0.701,
+					"retreat": 0.387899994850159,
+					"right": 0.693949997425079,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -3514,6 +3926,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3527,6 +3940,7 @@
 					"left": 0.5,
 					"phase": 0.2132,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3538,6 +3952,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3551,6 +3966,7 @@
 					"left": 0.0,
 					"phase": 0.2132,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3567,6 +3983,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3580,6 +3997,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3591,6 +4009,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -3601,10 +4020,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.359,
+					"left": 0.41772348433733,
 					"phase": 0.0208,
 					"powered": false,
-					"right": 0.641,
+					"retreat": 0.16455303132534,
+					"right": 0.58227651566267,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -3615,6 +4035,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3628,6 +4049,7 @@
 					"left": 0.5,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3639,6 +4061,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3652,6 +4075,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3670,6 +4094,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3683,6 +4108,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3694,6 +4120,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -3704,10 +4131,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.359,
+					"left": 0.41772348433733,
 					"phase": 0.0208,
 					"powered": false,
-					"right": 0.641,
+					"retreat": 0.16455303132534,
+					"right": 0.58227651566267,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -3718,6 +4146,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3731,6 +4160,7 @@
 					"left": 0.5,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3742,6 +4172,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3755,6 +4186,7 @@
 					"left": 0.0,
 					"phase": 0.1508,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3774,6 +4206,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3787,6 +4220,7 @@
 					"left": 0.5,
 					"phase": 0.182,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3798,6 +4232,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3811,6 +4246,7 @@
 					"left": 0.5,
 					"phase": 0.182,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3822,6 +4258,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.46,
 					"dead": true,
 					"feedback": 1,
@@ -3832,10 +4269,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.44528,
+					"left": 0.46,
 					"phase": 0.182,
 					"powered": false,
-					"right": 0.47728,
+					"retreat": 0.0,
+					"right": 0.46,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -3846,6 +4284,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3859,6 +4298,7 @@
 					"left": 0.5,
 					"phase": 0.182,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3878,6 +4318,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3891,6 +4332,7 @@
 					"left": 0.0,
 					"phase": 0.286,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3902,6 +4344,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3915,6 +4358,7 @@
 					"left": 0.0,
 					"phase": 0.286,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3926,20 +4370,22 @@
 					]
 				},
 				"stem": {
-					"cut": 0.275,
+					"birth_time": 0.55,
+					"cut": 0.30766361951828,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.226,
+					"left": 0.296323368770971,
 					"phase": 0.286,
 					"powered": false,
-					"right": 0.324,
+					"retreat": 0.0368592515587807,
+					"right": 0.319003870265589,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -3950,6 +4396,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3963,6 +4410,7 @@
 					"left": 0.0,
 					"phase": 0.286,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -3979,6 +4427,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -3992,6 +4441,7 @@
 					"left": 0.0,
 					"phase": 0.286,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4003,6 +4453,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4016,6 +4467,7 @@
 					"left": 0.0,
 					"phase": 0.286,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4027,10 +4479,11 @@
 					]
 				},
 				"stem": {
+					"birth_time": 0.55,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						-2.0,
 						-2.0,
@@ -4040,6 +4493,7 @@
 					"left": 0.5,
 					"phase": 0.286,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4051,6 +4505,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4064,6 +4519,7 @@
 					"left": 0.0,
 					"phase": 0.286,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4082,6 +4538,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4095,6 +4552,7 @@
 					"left": 0.0,
 					"phase": 0.286,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4106,6 +4564,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4119,6 +4578,7 @@
 					"left": 0.0,
 					"phase": 0.286,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4130,20 +4590,22 @@
 					]
 				},
 				"stem": {
-					"cut": 0.275,
+					"birth_time": 0.55,
+					"cut": 0.30766361951828,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.259,
+					"left": 0.30766361951828,
 					"phase": 0.286,
 					"powered": false,
-					"right": 0.291,
+					"retreat": 0.0,
+					"right": 0.30766361951828,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -4154,6 +4616,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4167,6 +4630,7 @@
 					"left": 0.0,
 					"phase": 0.286,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4186,6 +4650,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4199,6 +4664,7 @@
 					"left": 0.0,
 					"phase": 0.3588,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4210,20 +4676,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.275,
+					"birth_time": 0.55,
+					"cut": 0.30766361951828,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.226,
+					"left": 0.296323368770971,
 					"phase": 0.2964,
 					"powered": false,
-					"right": 0.324,
+					"retreat": 0.0368592515587807,
+					"right": 0.319003870265589,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -4234,6 +4702,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4247,6 +4716,7 @@
 					"left": 0.5,
 					"phase": 0.3588,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4258,6 +4728,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4271,6 +4742,7 @@
 					"left": 0.0,
 					"phase": 0.3588,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4287,6 +4759,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4300,6 +4773,7 @@
 					"left": 0.0,
 					"phase": 0.2964,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4311,10 +4785,11 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.55,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						-2.0,
 						-2.0,
@@ -4324,6 +4799,7 @@
 					"left": 0.5,
 					"phase": 0.2964,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4335,6 +4811,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4348,6 +4825,7 @@
 					"left": 0.5,
 					"phase": 0.2964,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4359,6 +4837,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4372,6 +4851,7 @@
 					"left": 0.0,
 					"phase": 0.2964,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4390,6 +4870,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4403,6 +4884,7 @@
 					"left": 0.0,
 					"phase": 0.2964,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4414,20 +4896,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.275,
+					"birth_time": 0.55,
+					"cut": 0.30766361951828,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.55,
+					"front": 0.61532723903656,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.259,
+					"left": 0.30766361951828,
 					"phase": 0.2964,
 					"powered": false,
-					"right": 0.291,
+					"retreat": 0.0,
+					"right": 0.30766361951828,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -4438,6 +4922,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4451,6 +4936,7 @@
 					"left": 0.5,
 					"phase": 0.2964,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4462,6 +4948,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4475,6 +4962,7 @@
 					"left": 0.0,
 					"phase": 0.2964,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4494,6 +4982,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4507,6 +4996,7 @@
 					"left": 0.0,
 					"phase": 0.3692,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4518,6 +5008,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -4528,10 +5019,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.424,
+					"left": 0.48157037422061,
 					"phase": 0.3068,
 					"powered": false,
-					"right": 0.576,
+					"retreat": 0.0368592515587807,
+					"right": 0.51842962577939,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -4542,6 +5034,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4555,6 +5048,7 @@
 					"left": 0.5,
 					"phase": 0.3692,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4566,6 +5060,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4579,6 +5074,7 @@
 					"left": 0.0,
 					"phase": 0.3692,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4595,6 +5091,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4608,6 +5105,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4619,6 +5117,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4632,6 +5131,7 @@
 					"left": 0.5,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4643,6 +5143,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4656,6 +5157,7 @@
 					"left": 0.5,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4667,6 +5169,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4680,6 +5183,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4712,6 +5216,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4725,6 +5230,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4736,6 +5242,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -4746,10 +5253,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.484,
+					"left": 0.5,
 					"phase": 0.3068,
 					"powered": false,
-					"right": 0.516,
+					"retreat": 0.0,
+					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -4760,6 +5268,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4773,6 +5282,7 @@
 					"left": 0.5,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4784,6 +5294,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4797,6 +5308,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4816,6 +5328,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4829,6 +5342,7 @@
 					"left": 0.0,
 					"phase": 0.3692,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4840,6 +5354,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -4850,10 +5365,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.424,
+					"left": 0.48157037422061,
 					"phase": 0.3068,
 					"powered": false,
-					"right": 0.576,
+					"retreat": 0.0368592515587807,
+					"right": 0.51842962577939,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.55,
@@ -4864,6 +5380,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4877,6 +5394,7 @@
 					"left": 0.5,
 					"phase": 0.3692,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4888,6 +5406,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4901,6 +5420,7 @@
 					"left": 0.0,
 					"phase": 0.3692,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4917,6 +5437,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4930,6 +5451,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4941,6 +5463,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4954,6 +5477,7 @@
 					"left": 0.5,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4965,6 +5489,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -4978,6 +5503,7 @@
 					"left": 0.5,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -4989,6 +5515,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5002,6 +5529,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5020,6 +5548,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5033,6 +5562,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5044,6 +5574,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -5054,10 +5585,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.484,
+					"left": 0.5,
 					"phase": 0.3068,
 					"powered": false,
-					"right": 0.516,
+					"retreat": 0.0,
+					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.55,
@@ -5068,6 +5600,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5081,6 +5614,7 @@
 					"left": 0.5,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5092,6 +5626,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5105,6 +5640,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5124,6 +5660,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5137,6 +5674,7 @@
 					"left": 0.0,
 					"phase": 0.3692,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5148,6 +5686,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -5158,10 +5697,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.149,
+					"left": 0.0767812132835388,
 					"phase": 0.0208,
 					"powered": false,
-					"right": 0.851,
+					"retreat": 0.846437573432922,
+					"right": 0.923218786716461,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -5172,6 +5712,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5185,6 +5726,7 @@
 					"left": 0.5,
 					"phase": 0.3692,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5196,6 +5738,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5209,6 +5752,7 @@
 					"left": 0.0,
 					"phase": 0.3692,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5225,6 +5769,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5238,6 +5783,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5249,6 +5795,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -5259,10 +5806,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.209,
+					"left": 0.14124408364296,
 					"phase": 0.0208,
 					"powered": false,
-					"right": 0.791,
+					"retreat": 0.717511832714081,
+					"right": 0.85875591635704,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -5273,6 +5821,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5286,6 +5835,7 @@
 					"left": 0.5,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5297,6 +5847,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5310,6 +5861,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5328,6 +5880,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5341,6 +5894,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5352,6 +5906,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -5362,10 +5917,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.209,
+					"left": 0.14124408364296,
 					"phase": 0.0208,
 					"powered": false,
-					"right": 0.791,
+					"retreat": 0.717511832714081,
+					"right": 0.85875591635704,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -5376,6 +5932,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5389,6 +5946,7 @@
 					"left": 0.5,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5400,6 +5958,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5413,6 +5972,7 @@
 					"left": 0.0,
 					"phase": 0.3068,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5432,6 +5992,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5445,6 +6006,7 @@
 					"left": 0.5,
 					"phase": 0.338,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5456,6 +6018,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5469,6 +6032,7 @@
 					"left": 0.5,
 					"phase": 0.338,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5480,6 +6044,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.46,
 					"dead": true,
 					"feedback": 1,
@@ -5490,10 +6055,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.44528,
+					"left": 0.46,
 					"phase": 0.338,
 					"powered": false,
-					"right": 0.47728,
+					"retreat": 0.0,
+					"right": 0.46,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -5504,6 +6070,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5517,6 +6084,7 @@
 					"left": 0.5,
 					"phase": 0.338,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5536,6 +6104,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5549,6 +6118,7 @@
 					"left": 0.0,
 					"phase": 0.442,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5560,6 +6130,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5573,6 +6144,7 @@
 					"left": 0.0,
 					"phase": 0.442,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5584,20 +6156,22 @@
 					]
 				},
 				"stem": {
-					"cut": 0.425,
+					"birth_time": 0.85,
+					"cut": 0.445000052452087,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.358,
+					"left": 0.428597683575085,
 					"phase": 0.442,
 					"powered": false,
-					"right": 0.492,
+					"retreat": 0.0368592515587807,
+					"right": 0.461402421329089,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -5608,6 +6182,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5621,6 +6196,7 @@
 					"left": 0.0,
 					"phase": 0.442,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5637,6 +6213,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5650,6 +6227,7 @@
 					"left": 0.0,
 					"phase": 0.442,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5661,6 +6239,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5674,6 +6253,7 @@
 					"left": 0.0,
 					"phase": 0.442,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5685,10 +6265,11 @@
 					]
 				},
 				"stem": {
+					"birth_time": 0.85,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						-2.0,
 						-2.0,
@@ -5698,6 +6279,7 @@
 					"left": 0.5,
 					"phase": 0.442,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5709,6 +6291,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5722,6 +6305,7 @@
 					"left": 0.0,
 					"phase": 0.442,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5740,6 +6324,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5753,6 +6338,7 @@
 					"left": 0.0,
 					"phase": 0.442,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5764,6 +6350,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5777,6 +6364,7 @@
 					"left": 0.0,
 					"phase": 0.442,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5788,20 +6376,22 @@
 					]
 				},
 				"stem": {
-					"cut": 0.425,
+					"birth_time": 0.85,
+					"cut": 0.445000052452087,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.409,
+					"left": 0.445000052452087,
 					"phase": 0.442,
 					"powered": false,
-					"right": 0.441,
+					"retreat": 0.0,
+					"right": 0.445000052452087,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -5812,6 +6402,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5825,6 +6416,7 @@
 					"left": 0.0,
 					"phase": 0.442,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5844,6 +6436,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5857,6 +6450,7 @@
 					"left": 0.0,
 					"phase": 0.5148,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5868,20 +6462,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.425,
+					"birth_time": 0.85,
+					"cut": 0.445000052452087,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.358,
+					"left": 0.428597683575085,
 					"phase": 0.4524,
 					"powered": false,
-					"right": 0.492,
+					"retreat": 0.0368592515587807,
+					"right": 0.461402421329089,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -5892,6 +6488,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5905,6 +6502,7 @@
 					"left": 0.5,
 					"phase": 0.5148,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5916,6 +6514,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5929,6 +6528,7 @@
 					"left": 0.0,
 					"phase": 0.5148,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5945,6 +6545,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -5958,6 +6559,7 @@
 					"left": 0.0,
 					"phase": 0.4524,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5969,10 +6571,11 @@
 					]
 				},
 				"middle": {
+					"birth_time": 0.85,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						-2.0,
 						-2.0,
@@ -5982,6 +6585,7 @@
 					"left": 0.5,
 					"phase": 0.4524,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -5993,6 +6597,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6006,6 +6611,7 @@
 					"left": 0.5,
 					"phase": 0.4524,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6017,6 +6623,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6030,6 +6637,7 @@
 					"left": 0.0,
 					"phase": 0.4524,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6048,6 +6656,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6061,6 +6670,7 @@
 					"left": 0.0,
 					"phase": 0.4524,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6072,20 +6682,22 @@
 					]
 				},
 				"middle": {
-					"cut": 0.425,
+					"birth_time": 0.85,
+					"cut": 0.445000052452087,
 					"dead": true,
 					"feedback": 1,
-					"front": 0.85,
+					"front": 0.890000104904175,
 					"heads": [
 						-2.0,
 						-2.0,
 						-2.0,
 						-2.0
 					],
-					"left": 0.409,
+					"left": 0.445000052452087,
 					"phase": 0.4524,
 					"powered": false,
-					"right": 0.441,
+					"retreat": 0.0,
+					"right": 0.445000052452087,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -6096,6 +6708,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6109,6 +6722,7 @@
 					"left": 0.5,
 					"phase": 0.4524,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6120,6 +6734,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6133,6 +6748,7 @@
 					"left": 0.0,
 					"phase": 0.4524,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6152,6 +6768,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6165,6 +6782,7 @@
 					"left": 0.0,
 					"phase": 0.5252,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6176,6 +6794,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -6186,10 +6805,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.424,
+					"left": 0.48157037422061,
 					"phase": 0.4628,
 					"powered": false,
-					"right": 0.576,
+					"retreat": 0.0368592515587807,
+					"right": 0.51842962577939,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -6200,6 +6820,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6213,6 +6834,7 @@
 					"left": 0.5,
 					"phase": 0.5252,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6224,6 +6846,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6237,6 +6860,7 @@
 					"left": 0.0,
 					"phase": 0.5252,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6253,6 +6877,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6266,6 +6891,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6277,6 +6903,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6290,6 +6917,7 @@
 					"left": 0.5,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6301,6 +6929,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6314,6 +6943,7 @@
 					"left": 0.5,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6325,6 +6955,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6338,6 +6969,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6370,6 +7002,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6383,6 +7016,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6394,6 +7028,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -6404,10 +7039,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.484,
+					"left": 0.5,
 					"phase": 0.4628,
 					"powered": false,
-					"right": 0.516,
+					"retreat": 0.0,
+					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -6418,6 +7054,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6431,6 +7068,7 @@
 					"left": 0.5,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6442,6 +7080,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6455,6 +7094,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6474,6 +7114,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6487,6 +7128,7 @@
 					"left": 0.0,
 					"phase": 0.5252,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6498,6 +7140,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -6508,10 +7151,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.424,
+					"left": 0.48157037422061,
 					"phase": 0.4628,
 					"powered": false,
-					"right": 0.576,
+					"retreat": 0.0368592515587807,
+					"right": 0.51842962577939,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.85,
@@ -6522,6 +7166,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6535,6 +7180,7 @@
 					"left": 0.5,
 					"phase": 0.5252,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6546,6 +7192,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6559,6 +7206,7 @@
 					"left": 0.0,
 					"phase": 0.5252,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6575,6 +7223,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6588,6 +7237,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6599,6 +7249,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6612,6 +7263,7 @@
 					"left": 0.5,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6623,6 +7275,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6636,6 +7289,7 @@
 					"left": 0.5,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6647,6 +7301,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6660,6 +7315,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6678,6 +7334,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6691,6 +7348,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6702,6 +7360,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -6712,10 +7371,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.484,
+					"left": 0.5,
 					"phase": 0.4628,
 					"powered": false,
-					"right": 0.516,
+					"retreat": 0.0,
+					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.85,
@@ -6726,6 +7386,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6739,6 +7400,7 @@
 					"left": 0.5,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6750,6 +7412,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6763,6 +7426,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6782,6 +7446,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6795,6 +7460,7 @@
 					"left": 0.0,
 					"phase": 0.5252,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6806,6 +7472,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -6816,10 +7483,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.0,
+					"left": 0.000653564929962158,
 					"phase": 0.0208,
 					"powered": false,
-					"right": 1.0,
+					"retreat": 0.998692870140076,
+					"right": 0.999346435070038,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -6830,6 +7498,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6843,6 +7512,7 @@
 					"left": 0.5,
 					"phase": 0.5252,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6854,6 +7524,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6867,6 +7538,7 @@
 					"left": 0.0,
 					"phase": 0.5252,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6883,6 +7555,7 @@
 		"before": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6896,6 +7569,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6907,6 +7581,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -6917,10 +7592,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.059,
+					"left": 0.0161491930484772,
 					"phase": 0.0208,
 					"powered": false,
-					"right": 0.941,
+					"retreat": 0.967701613903046,
+					"right": 0.983850806951523,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -6931,6 +7607,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6944,6 +7621,7 @@
 					"left": 0.5,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6955,6 +7633,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6968,6 +7647,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -6986,6 +7666,7 @@
 		"handoff": {
 			"edges": {
 				"lower": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -6999,6 +7680,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -7010,6 +7692,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": true,
 					"feedback": 1,
@@ -7020,10 +7703,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.059,
+					"left": 0.0161491930484772,
 					"phase": 0.0208,
 					"powered": false,
-					"right": 0.941,
+					"retreat": 0.967701613903046,
+					"right": 0.983850806951523,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -7034,6 +7718,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -7047,6 +7732,7 @@
 					"left": 0.5,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -7058,6 +7744,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 0.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -7071,6 +7758,7 @@
 					"left": 0.0,
 					"phase": 0.4628,
 					"powered": true,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -7090,6 +7778,7 @@
 		"after": {
 			"edges": {
 				"lower": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -7103,6 +7792,7 @@
 					"left": 0.5,
 					"phase": 0.494,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -7114,6 +7804,7 @@
 					]
 				},
 				"middle": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -7127,6 +7818,7 @@
 					"left": 0.5,
 					"phase": 0.494,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -7138,6 +7830,7 @@
 					]
 				},
 				"stem": {
+					"birth_time": 1.0,
 					"cut": 0.46,
 					"dead": true,
 					"feedback": 1,
@@ -7148,10 +7841,11 @@
 						-2.0,
 						-2.0
 					],
-					"left": 0.44528,
+					"left": 0.46,
 					"phase": 0.494,
 					"powered": false,
-					"right": 0.47728,
+					"retreat": 0.0,
+					"right": 0.46,
 					"supply": true,
 					"suppressed": false,
 					"tension": 0.0,
@@ -7162,6 +7856,7 @@
 					]
 				},
 				"upper": {
+					"birth_time": 1.0,
 					"cut": 0.5,
 					"dead": false,
 					"feedback": 0,
@@ -7175,6 +7870,7 @@
 					"left": 0.5,
 					"phase": 0.494,
 					"powered": false,
+					"retreat": 0.0,
 					"right": 0.5,
 					"supply": true,
 					"suppressed": false,
@@ -7189,5 +7885,288 @@
 			"packets": []
 		},
 		"lost_trunk": 0.85
+	},
+	{
+		"discontinuous_admitted": false,
+		"on_future_edge_loss": {
+			"edges": {
+				"lower": {
+					"birth_time": 1.0,
+					"cut": 0.5,
+					"dead": false,
+					"feedback": 0,
+					"front": 1.0,
+					"heads": [
+						-2.0,
+						-2.0,
+						-2.0,
+						-2.0
+					],
+					"left": 0.5,
+					"phase": 0.208,
+					"powered": true,
+					"retreat": 0.0,
+					"right": 0.5,
+					"supply": true,
+					"suppressed": false,
+					"tension": 0.0,
+					"tip_offset": [
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"middle": {
+					"birth_time": 1.0,
+					"cut": 0.5,
+					"dead": false,
+					"feedback": 0,
+					"front": 1.0,
+					"heads": [
+						-2.0,
+						-2.0,
+						-2.0,
+						-2.0
+					],
+					"left": 0.5,
+					"phase": 0.208,
+					"powered": false,
+					"retreat": 0.0,
+					"right": 0.5,
+					"supply": true,
+					"suppressed": true,
+					"tension": 0.0,
+					"tip_offset": [
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"stem": {
+					"birth_time": 1.0,
+					"cut": 0.5,
+					"dead": false,
+					"feedback": 0,
+					"front": 1.0,
+					"heads": [
+						-2.0,
+						-2.0,
+						-2.0,
+						-2.0
+					],
+					"left": 0.5,
+					"phase": 0.208,
+					"powered": true,
+					"retreat": 0.0,
+					"right": 0.5,
+					"supply": true,
+					"suppressed": false,
+					"tension": 0.0,
+					"tip_offset": [
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"upper": {
+					"birth_time": 1.0,
+					"cut": 0.5,
+					"dead": false,
+					"feedback": 0,
+					"front": 1.0,
+					"heads": [
+						-2.0,
+						-2.0,
+						-2.0,
+						-2.0
+					],
+					"left": 0.5,
+					"phase": 0.208,
+					"powered": true,
+					"retreat": 0.0,
+					"right": 0.5,
+					"supply": true,
+					"suppressed": false,
+					"tension": 0.0,
+					"tip_offset": [
+						0.0,
+						0.0,
+						0.0
+					]
+				}
+			},
+			"packets": []
+		},
+		"route_controls": true,
+		"stale_grant_admitted": false,
+		"unknown_admitted": false
+	},
+	{
+		"cut_beyond_front": {
+			"birth_time": 0.25,
+			"cut": 0.0779736340045929,
+			"dead": true,
+			"feedback": 1,
+			"front": 0.0779736340045929,
+			"heads": [
+				-2.0,
+				-2.0,
+				-2.0,
+				-2.0
+			],
+			"left": 0.0779736340045929,
+			"phase": 0.13,
+			"powered": false,
+			"retreat": 0.0,
+			"right": 0.0779736340045929,
+			"supply": true,
+			"suppressed": false,
+			"tension": 0.0,
+			"tip_offset": [
+				0.0,
+				0.0,
+				0.0
+			]
+		}
+	},
+	{
+		"bare_fronts": [
+			0.61532723903656,
+			0.61532723903656
+		],
+		"effect_count": 0,
+		"isolated": {
+			"birth_curve": "res://art_kit/curves/C_gentle_open.tres",
+			"exit_curve": "res://art_kit/curves/C_path_retract.tres",
+			"mark": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+			"net": "res://art_kit/families/F13_branch_net/F13_branch_net.tscn"
+		},
+		"overlay_count": 0
+	},
+	{
+		"carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+		"denied_after_loss": true,
+		"denied_without_sample": true,
+		"drift_before_loss_m": 0.0,
+		"drift_m": 0.0,
+		"effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+		"heads": [
+			0.550000011920929,
+			-2.0,
+			-2.0,
+			-2.0
+		],
+		"host": "slab",
+		"in_flight_after_loss": 0,
+		"launched": true,
+		"lost_heads": [
+			-2.0,
+			-2.0,
+			-2.0,
+			-2.0
+		],
+		"normal": [
+			0.0,
+			1.0,
+			0.0000000754979012640433
+		],
+		"sample_node": "/root/Recorder/@SubViewport@2/bench/SurfaceHosts/slab/Sample",
+		"unsampled": {
+			"activation": -1.0,
+			"burin_at": -1.0,
+			"burin_gain": 0.0,
+			"clip": "idle",
+			"fill_bind": 0.0,
+			"front": 0.0,
+			"left": 0.0,
+			"relay_gain": 0.0,
+			"right": 0.0,
+			"sampled": false,
+			"written": 0.0
+		}
+	},
+	{
+		"carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+		"denied_after_loss": true,
+		"denied_without_sample": true,
+		"drift_before_loss_m": 0.0,
+		"drift_m": 0.0,
+		"effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+		"heads": [
+			0.550000011920929,
+			-2.0,
+			-2.0,
+			-2.0
+		],
+		"host": "block",
+		"in_flight_after_loss": 0,
+		"launched": true,
+		"lost_heads": [
+			-2.0,
+			-2.0,
+			-2.0,
+			-2.0
+		],
+		"normal": [
+			0.27365180850029,
+			0.139543116092682,
+			0.951652526855469
+		],
+		"sample_node": "/root/Recorder/@SubViewport@2/bench/SurfaceHosts/block/Sample",
+		"unsampled": {
+			"activation": -1.0,
+			"burin_at": -1.0,
+			"burin_gain": 0.0,
+			"clip": "idle",
+			"fill_bind": 0.0,
+			"front": 0.0,
+			"left": 0.0,
+			"relay_gain": 0.0,
+			"right": 0.0,
+			"sampled": false,
+			"written": 0.0
+		}
+	},
+	{
+		"carrier": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+		"denied_after_loss": true,
+		"denied_without_sample": true,
+		"drift_before_loss_m": 0.0,
+		"drift_m": 0.0,
+		"effect": "res://art_kit/effects/X_path_pulse/X_path_pulse.tscn",
+		"heads": [
+			0.550000011920929,
+			-2.0,
+			-2.0,
+			-2.0
+		],
+		"host": "wall",
+		"in_flight_after_loss": 0,
+		"launched": true,
+		"lost_heads": [
+			-2.0,
+			-2.0,
+			-2.0,
+			-2.0
+		],
+		"normal": [
+			0.0,
+			0.0,
+			1.0
+		],
+		"sample_node": "/root/Recorder/@SubViewport@2/bench/SurfaceHosts/wall/Sample",
+		"unsampled": {
+			"activation": -1.0,
+			"burin_at": -1.0,
+			"burin_gain": 0.0,
+			"clip": "idle",
+			"fill_bind": 0.0,
+			"front": 0.0,
+			"left": 0.0,
+			"relay_gain": 0.0,
+			"right": 0.0,
+			"sampled": false,
+			"written": 0.0
+		}
 	}
 ]

@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://art_lab/f13_f16/interrupt_probe.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_lab/f13_f16/hall.tscn" id="2"]
+
+[node name="Probe" type="Node"]
+script = ExtResource("1")
+process_physics_priority = 10
+
+[node name="Hall" parent="." instance=ExtResource("2")]

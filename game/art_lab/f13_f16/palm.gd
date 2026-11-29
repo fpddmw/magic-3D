@@ -1,6 +1,6 @@
 extends Node3D
 
-const MARK = preload("res://art_kit/families/F16_sigil/F16_sigil.tscn")
+var composition
 var actor := preload("res://assets/models/astronomer.glb").instantiate()
 var rig: Skeleton3D
 var token
@@ -31,10 +31,9 @@ func _ready() -> void:
 			if bounds.size.y>1.95 && bounds.size.x<.09: staff=true
 			if staff: body.set_surface_override_material(s,hide_staff)
 	rig=actor.find_children("*","Skeleton3D",true,false)[0]
-	token=MARK.instantiate()
-	add_child(token)
+	token = composition.mount("mark", self)
 	token.scale=Vector3.ONE*.135
-	token.enter("F16-01",.7)
+	token.observe("H08-01", token.global_transform)
 
 func gesture(key: String, seconds: float) -> void:
 	from_grip=grip
@@ -77,7 +76,8 @@ func advance(delta: float) -> void:
 		rig.set_bone_pose_rotation(hand,Quaternion(Vector3.FORWARD,side*grip*.40))
 		wrists.append(rig.to_global(rig.get_bone_global_pose(hand).origin))
 	palm_gap=wrists[0].distance_to(wrists[1])
-	token.global_position=(wrists[0]+wrists[1])*.5
-	token.rotation=Vector3(-.30,-.42,0)
+	var palm_basis := global_basis * Basis.from_euler(Vector3(-.30,-.42,0)).scaled(Vector3.ONE*.135)
+	var pose := Transform3D(palm_basis, (wrists[0]+wrists[1])*.5)
 	token.visible=phase!="rest" && grip>.06
+	token.observe("H08-01", pose)
 	token.advance(delta)

@@ -1,12 +1,11 @@
 extends Node3D
 
-const NET = preload("res://art_kit/families/F13_branch_net/F13_branch_net.tscn")
-const MARK = preload("res://art_kit/families/F16_sigil/F16_sigil.tscn")
 const POST = preload("res://art_lab/f13_f16/gatepost.glb")
 const Palm = preload("res://art_lab/f13_f16/palm.gd")
 const Masonry = preload("res://art_lab/field_study/masonry.gd")
 const SOUNDS := {"burin":preload("res://art_lab/f13_f16/burin.wav"),"thread":preload("res://art_lab/f13_f16/thread.wav"),
 	"part":preload("res://art_lab/f13_f16/part.wav"),"receipt":preload("res://art_lab/f13_f16/receipt.wav"),"vault":preload("res://art_lab/f13_f16/vault.wav")}
+var composition
 var score: Dictionary
 var trace_path := ""
 var events: Array = []
@@ -47,6 +46,7 @@ func _ready() -> void:
 		if arg.begins_with("--recipe="): recipe=arg.trim_prefix("--recipe=")
 		if arg.begins_with("--trace="): trace_path=arg.trim_prefix("--trace=")
 	score=JSON.parse_string(FileAccess.get_file_as_string(recipe))
+	composition = preload("composition.gd").new(score.composition)
 	queue=score.events.duplicate(true)
 	var stage := preload("res://art_lab/scenes/stage.gd").new()
 	add_child(stage)
@@ -59,18 +59,19 @@ func _ready() -> void:
 	camera_to=camera.position
 	focus_from=focus
 	focus_to=focus
+	keeper.composition = composition
 	add_child(keeper)
 	keeper.position=vec(score.keeper.position)
 	keeper.rotation.y=deg_to_rad(score.keeper.yaw)
-	net=NET.instantiate()
-	add_child(net)
+	net = composition.mount("net", self)
 	net.appearance(score.pack,score.shape)
 	net.observed.connect(net_event)
-	seal=MARK.instantiate()
-	add_child(seal)
+	net.get_node("PathPulse").observed.connect(net_event)
+	seal = composition.mount("mark", self)
 	seal.position=vec(score.seal.position)
 	seal.rotation_degrees=vec(score.seal.rotation)
 	seal.scale=Vector3.ONE*float(score.seal.scale)
+	seal.observe(score.seal.observation, seal.global_transform)
 	seal.conform(score.seal.get("wrap",0.0))
 	net.track_anchor("source",seal.global_position+Vector3.UP*.012)
 	if score.seal.get("post",false):
@@ -79,12 +80,14 @@ func _ready() -> void:
 		var key := String(term.key)
 		var pos := vec(term.position)
 		var holder=make_post(pos,term.height)
-		posts[key]=holder
+		var socket := Marker3D.new()
+		holder.add_child(socket)
+		socket.global_position = pos
+		socket.scale = Vector3.ONE * minf(.34,term.height*.22)
+		posts[key] = socket
 		net.track_anchor(key,pos)
-		var inset=MARK.instantiate()
-		holder.add_child(inset)
-		inset.global_position=pos
-		inset.scale=Vector3.ONE*minf(.34,term.height*.22)
+		var inset = composition.mount("mark", socket)
+		inset.observe(term.observation, socket.global_transform)
 		inset.enter("F16-01",.01)
 		inset.advance(.02)
 		inset.enter("F16-02",1)
@@ -223,7 +226,7 @@ func command(c: Dictionary) -> void:
 		"pull": net.pull(c.edge,c.strength,c.duration)
 		"route": base_route=c.path.duplicate()
 		"pulse":
-			if !net.launch(c.get("path",base_route),c.speed,c.get("payload",{})):
+			if !net.get_node("PathPulse").launch(c.get("path",base_route),c.speed,c.get("payload",{})):
 				events.append({"event":"denied","t":t,"route":c.get("path",base_route)})
 		"stone":
 			stone.freeze=false
@@ -231,7 +234,8 @@ func command(c: Dictionary) -> void:
 		"displace":
 			var key := String(c.key)
 			var prior: Vector3=terminal_marks[key].global_position
-			posts[key].position+=vec(c.delta)
+			posts[key].get_parent().position+=vec(c.delta)
+			terminal_marks[key].observe("H08-01", posts[key].global_transform)
 			net.track_anchor(key,terminal_marks[key].global_position)
 			events.append({"event":"anchor_pose","t":t,"node":key,"before":coords(prior),"after":coords(terminal_marks[key].global_position)})
 	events.append({"t":t,"event":"input","data":c.duplicate(true)})
@@ -250,7 +254,7 @@ func _physics_process(delta: float) -> void:
 	focus=focus_from.lerp(focus_to,u)
 	camera.look_at(focus)
 	if tick%3==0:
-		var sample: Dictionary=net.snapshot()
+		var sample: Dictionary=composition.net_snapshot(net)
 		sample.merge({"t":t,"sigil":seal.snapshot(),"B12":keeper.phase,"palm_gap_m":keeper.palm_gap})
 		var received := {}
 		for key in terminal_marks: received[key]=terminal_marks[key].fill_bind
@@ -262,10 +266,19 @@ func _physics_process(delta: float) -> void:
 	if t>=float(score.duration):
 		if !trace_path.is_empty():
 			var log_file := FileAccess.open(trace_path,FileAccess.WRITE)
-			log_file.store_string(JSON.stringify({"recipe":score.id,"physics":ProjectSettings.get_setting("physics/3d/physics_engine"),
+			log_file.store_string(JSON.stringify({"recipe":score.id,"bindings":live_bindings(),"physics":ProjectSettings.get_setting("physics/3d/physics_engine"),
 				"step_s":delta,"events":events,"samples":samples},"",false,5))
 			log_file.close()
 		initialized=false
 		for voice in find_children("*","AudioStreamPlayer3D",false,false):
 			voice.stop()
 		get_tree().quit()
+
+
+func live_bindings() -> Array:
+	var result := []
+	for carrier in [net, seal, keeper.token] + terminal_marks.values():
+		result.append({"carrier": carrier.scene_file_path, "node": str(get_path_to(carrier)),
+			"effect": carrier.get_node("PathPulse").scene_file_path,
+			"birth_curve": carrier.birth_curve.resource_path, "exit_curve": carrier.exit_curve.resource_path})
+	return result
