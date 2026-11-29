@@ -164,9 +164,12 @@
   "binding": {
     "prepare": "prepare",
     "flight": "work",
-    "driver": "arc_front"
+    "driver": "arc_front",
+    "execution_mode": "optical_front"
   },
   "art": {
+    "medium_behavior": "res://art_kit/media/optical/behavior.json",
+    "shading": "negative_light",
     "form": "wide_crescent",
     "palette": "P04",
     "curve_id": "C_condense_lock",
@@ -182,19 +185,6 @@
     "formation": "gather_in_place",
     "density": 1.0,
     "pose": "B08",
-    "carrier_scene": "res://art_kit/families/F03_arc_blade/F03_arc_blade.tscn",
-    "contact_atom": {
-      "scene": "res://art_kit/effects/X06_contact_spark/X06_contact_spark.tscn",
-      "offset_m": 0.012
-    },
-    "birth_atom": {
-      "scene": "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
-      "params": {
-        "autoplay": false,
-        "preset": "condense_lock",
-        "distortion": 0.36
-      }
-    },
-    "contact_shake_m": 0.018
+    "carrier_scene": "res://art_kit/families/F03_arc_blade/F03_arc_blade.tscn"
   }
 }

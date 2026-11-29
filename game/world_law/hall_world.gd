@@ -2,6 +2,7 @@ extends Node3D
 
 var media := ["ambient_air"]
 var slots: Dictionary = {}
+var ledger := preload("res://world_law/world_ledger.gd").new()
 var edges: Array = []
 var units: Dictionary
 var director
@@ -9,6 +10,13 @@ var max_bodies := 64
 signal material_contact(body: RigidBody3D)
 var target_limit := 16
 var damage_events := 0
+
+
+func controller_id(body: PhysicsBody3D) -> String:
+	var id := ChannelReceipt.body_id(body)
+	if not ledger.world(id):
+		ledger.create_world(id, "world", body)
+	return id
 
 
 func make_body(
@@ -102,7 +110,7 @@ func candidates(sp: Dictionary, origin: Vector3, aim: Vector3, channel: String) 
 				continue
 			w = 1. if sp.distribution == "uniform" else maxf(0., 1. - d / g.extent_m)
 		if (
-			channel in ["pressure", "optical"]
+			channel == "pressure"
 			or (channel == "thermal" and b.get_meta("thermal_path", "radiation") == "radiation")
 		):
 			if d > .01:
@@ -111,13 +119,14 @@ func candidates(sp: Dictionary, origin: Vector3, aim: Vector3, channel: String) 
 					ray.exclude = [slots.caster.get_rid()]
 				var hit = get_world_3d().direct_space_state.intersect_ray(ray)
 				if not hit.is_empty() and hit.collider != b:
-					if channel != "optical":
-						continue
-					w *= float(hit.collider.get_meta("transmission", 0.))
+					continue
 		if channel == "thermal" and b.get_meta("thermal_path", "radiation") == "insulated":
 			continue
 		if channel == "optical":
-			w *= transmission(origin, b.global_position)
+			var exclude: Array[RID] = [b.get_rid()]
+			if slots.has("caster"):
+				exclude.append(slots.caster.get_rid())
+			w *= sight_transmission(origin, b.global_position, exclude)
 		if w > 0.:
 			out[b] = w
 	if out.size() <= target_limit:
@@ -238,10 +247,13 @@ func remove_support(surface: StaticBody3D) -> void:
 var optical: Dictionary = {}
 
 
-func transmission(from: Vector3, to: Vector3) -> float:
+func transmission(from: Vector3, to: Vector3, source_layer := "") -> float:
 	var ray = to - from
 	var value = 1.
-	for layer in optical.values():
+	for id in optical:
+		if id == source_layer:
+			continue
+		var layer: Dictionary = optical[id]
 		var crossing = ray.dot(layer.normal)
 		if absf(crossing) < .00001:
 			continue
@@ -249,6 +261,36 @@ func transmission(from: Vector3, to: Vector3) -> float:
 		if t >= 0. and t <= 1. and (from + ray * t).distance_to(layer.center) <= layer.radius:
 			value *= layer.transmission
 	return value
+
+
+## Material occluders and registered optical sheets both contribute along this sight line.
+func sight_transmission(from: Vector3, to: Vector3, exclude: Array[RID] = [], source_layer := "") -> float:
+	var value := transmission(from, to, source_layer)
+	if from.is_equal_approx(to):
+		return value
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = exclude
+	query.hit_from_inside = true
+	var space := get_world_3d().direct_space_state
+	while value > 0.:
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			break
+		value *= clampf(hit.collider.get_meta("transmission", 0.), 0., 1.)
+		var visited := query.exclude
+		visited.append(hit.rid)
+		query.exclude = visited
+	return value
+
+
+func optical_illumination(point: Vector3, exclude: Array[RID] = []) -> float:
+	var level := 0.
+	for id in optical:
+		var layer: Dictionary = optical[id]
+		var falloff: float = 1. - point.distance_to(layer.center) / layer.radius
+		if falloff > 0. and layer.get("light_level", 0.) > 0.:
+			level += layer.light_level * falloff * sight_transmission(layer.center, point, exclude, id)
+	return level
 
 
 func _physics_process(dt: float) -> void:

@@ -5,7 +5,7 @@ extends RefCounted
 static func attach(
 	parent: Node3D, config: Dictionary, local_pose := Transform3D.IDENTITY
 ) -> Node3D:
-	var scene: PackedScene = load(config.scene)
+	var scene: PackedScene = config.scene if config.scene is PackedScene else load(config.scene)
 	var atom: Node3D = scene.instantiate()
 	for key in config.get("params", {}):
 		var value = config.params[key]

@@ -1,0 +1,173 @@
+{
+  "id": "H01_block_chunks",
+  "source": {
+    "primitive": "unit_box",
+    "size_m": [
+      1,
+      1,
+      1
+    ]
+  },
+  "frame": "Godot Y-up, metres, carrier-local",
+  "geometry_origin": "mesh node and collision origin at chunk center_of_mass",
+  "mesh": "res://art_kit/chunks/H01_block_chunks/H01_block_chunks.glb",
+  "material_slots": [
+    "exterior",
+    "fracture"
+  ],
+  "volume_m3": 1.0,
+  "chunks": [
+    {
+      "id": "chunk_00",
+      "mesh_node": "chunk_00",
+      "mass_ratio": 0.18377825713788162,
+      "volume_m3": 0.18377825713788162,
+      "center_of_mass": [
+        -0.2722324433332092,
+        -0.24425917455632823,
+        -0.17124351094940682
+      ],
+      "collision_shape": "res://art_kit/chunks/H01_block_chunks/collision/chunk_00.tres"
+    },
+    {
+      "id": "chunk_01",
+      "mesh_node": "chunk_01",
+      "mass_ratio": 0.24236068305359368,
+      "volume_m3": 0.24236068305359368,
+      "center_of_mass": [
+        0.20363349997020544,
+        -0.2856617410171962,
+        0.07699371860186055
+      ],
+      "collision_shape": "res://art_kit/chunks/H01_block_chunks/collision/chunk_01.tres"
+    },
+    {
+      "id": "chunk_02",
+      "mesh_node": "chunk_02",
+      "mass_ratio": 0.19751612974835822,
+      "volume_m3": 0.19751612974835822,
+      "center_of_mass": [
+        -0.24669787595377285,
+        0.15036385544044245,
+        0.2638367278114318
+      ],
+      "collision_shape": "res://art_kit/chunks/H01_block_chunks/collision/chunk_02.tres"
+    },
+    {
+      "id": "chunk_03",
+      "mesh_node": "chunk_03",
+      "mass_ratio": 0.16376777253386324,
+      "volume_m3": 0.16376777253386324,
+      "center_of_mass": [
+        0.29915901688811,
+        0.23352393250837028,
+        0.14938233789882174
+      ],
+      "collision_shape": "res://art_kit/chunks/H01_block_chunks/collision/chunk_03.tres"
+    },
+    {
+      "id": "chunk_04",
+      "mesh_node": "chunk_04",
+      "mass_ratio": 0.21257715752630324,
+      "volume_m3": 0.21257715752630324,
+      "center_of_mass": [
+        0.0019374314621929192,
+        0.21723744715379484,
+        -0.2999637359024116
+      ],
+      "collision_shape": "res://art_kit/chunks/H01_block_chunks/collision/chunk_04.tres"
+    }
+  ],
+  "edges": [
+    {
+      "a": "chunk_00",
+      "b": "chunk_01",
+      "area_m2": 0.3286891559237325,
+      "center": [
+        -0.05292961529238825,
+        -0.32781575979698774,
+        -0.06302243009654697
+      ]
+    },
+    {
+      "a": "chunk_00",
+      "b": "chunk_02",
+      "area_m2": 0.254404318087033,
+      "center": [
+        -0.34739401123238967,
+        -0.1304172354433063,
+        0.14799398405377778
+      ]
+    },
+    {
+      "a": "chunk_00",
+      "b": "chunk_04",
+      "area_m2": 0.3128739294879909,
+      "center": [
+        -0.19044911199669892,
+        0.0009700289046613033,
+        -0.2944822059191214
+      ]
+    },
+    {
+      "a": "chunk_01",
+      "b": "chunk_02",
+      "area_m2": 0.20312963515284008,
+      "center": [
+        -0.09760662489263594,
+        -0.17345590816369738,
+        0.3219383226351199
+      ]
+    },
+    {
+      "a": "chunk_01",
+      "b": "chunk_03",
+      "area_m2": 0.30433528368381807,
+      "center": [
+        0.2981713044241643,
+        -0.036866021082394736,
+        0.1455371869046789
+      ]
+    },
+    {
+      "a": "chunk_01",
+      "b": "chunk_04",
+      "area_m2": 0.18887056848873826,
+      "center": [
+        0.2351305297721032,
+        -0.11413770776265257,
+        -0.28254038562014056
+      ]
+    },
+    {
+      "a": "chunk_02",
+      "b": "chunk_03",
+      "area_m2": 0.23619091562513322,
+      "center": [
+        0.053688585045981396,
+        0.2505310235179664,
+        0.27503540021472117
+      ]
+    },
+    {
+      "a": "chunk_02",
+      "b": "chunk_04",
+      "area_m2": 0.2112961036018906,
+      "center": [
+        -0.22651172903632566,
+        0.290073780314619,
+        -0.04241037012010427
+      ]
+    },
+    {
+      "a": "chunk_03",
+      "b": "chunk_04",
+      "area_m2": 0.3236672913882041,
+      "center": [
+        0.2525578562020614,
+        0.24955071157657113,
+        -0.1614239039699714
+      ]
+    }
+  ]
+}

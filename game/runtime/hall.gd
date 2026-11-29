@@ -165,6 +165,9 @@ func _ready() -> void:
 	)
 	lamp.freeze = true
 	world.slots.merge({"target": stone, "observed_site": lamp, "lamp": lamp, "self": player})
+	if not testing and not historic_study:
+		preload("res://runtime/solid_template.gd").spawn(world, "hall/ice_blank", "found",
+			"F03_arc_chunks", "ice", Transform3D(Basis.IDENTITY, Vector3(-1.2, .12, 3.4)), .71)
 	var last = null
 	for i in range(4):
 		var b = world.make_body(
@@ -368,7 +371,12 @@ func cast_entry(entry: Dictionary):
 		c = Cast.new()
 	serial += 1
 	if not c.setup(self, entry.recipe, entry.quote, serial):
-		status = "缺少执行代理（capability_gap）" if c is ArcCast and c.exit_reason == "capability_gap" else "供给不足"
+		status = "供给不足"
+		if c is ArcCast:
+			if c.exit_reason == "capability_gap":
+				status = "缺少执行代理（capability_gap）"
+			elif c.exit_reason == "missing_material":
+				status = "需要瞄准可借用的完整材料"
 		return null
 	casts.append(c)
 	latest_cast = c
@@ -493,12 +501,13 @@ func _physics_process(dt: float) -> void:
 	if (not testing or "--hall-bench" in OS.get_cmdline_user_args()) and is_instance_valid(enemy):
 		var delta: Vector3 = player.position - enemy.position
 		delta.y = 0.
+		var sight_exclude: Array[RID] = [enemy.get_rid(), player.get_rid()]
 		enemy_clock += dt
 		if float(enemy.get_meta("poise")) <= 0:
 			if enemy_clock > 2.2:
 				enemy.set_meta("poise", 18.)
 				enemy_clock = 0.
-		elif delta.length() < 8. * world.transmission(enemy.position, player.position + Vector3.UP):
+		elif delta.length() < 8. * world.sight_transmission(enemy.global_position, player.global_position + Vector3.UP, sight_exclude):
 			if delta.length() > 1.65:
 				enemy.apply_central_force(delta.normalized() * 6.)
 			elif enemy_clock > 2.:

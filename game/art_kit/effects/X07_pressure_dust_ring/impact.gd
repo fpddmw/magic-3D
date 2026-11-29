@@ -31,6 +31,10 @@ func fire() -> void:
 	$Chips.restart()
 
 
+func segment_materials() -> Array[ShaderMaterial]:
+	return [$Dust.process_material, $Chips.process_material]
+
+
 func realized(radius: float, strength: float) -> void:
 	for emitter: GPUParticles3D in [$Dust, $Chips]:
 		emitter.process_material.set_shader_parameter("front_m", radius)

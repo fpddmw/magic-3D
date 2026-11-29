@@ -443,5 +443,193 @@
       "reserve_capacity": 0,
       "total_impulse_budget": 0
     }
+  },
+  {
+    "file": "v4.json",
+    "admitted_contract": {
+      "version": "0.3.0",
+      "name": "\u501f\u51b0\u5f27\u5203",
+      "scale": "large",
+      "Concepts": [
+        {
+          "id": "nature",
+          "nature": "air"
+        },
+        {
+          "id": "ice_water",
+          "nature": "water"
+        },
+        {
+          "id": "site",
+          "nature": "site"
+        }
+      ],
+      "Subjects": [
+        {
+          "id": "field",
+          "concept": "nature",
+          "kind": "Field",
+          "source": {
+            "kind": "Manifest"
+          },
+          "spatial": {
+            "carrier": "Region",
+            "geometry": {
+              "shape": "cone",
+              "extent_m": 8.8,
+              "half_angle_deg": 25
+            },
+            "reference": {
+              "anchor": "caster",
+              "bind": "enter"
+            },
+            "distribution": "linear_falloff"
+          },
+          "medium": "ambient_air"
+        },
+        {
+          "id": "blade",
+          "concept": "ice_water",
+          "kind": "Material",
+          "source": {
+            "kind": "Borrow",
+            "ref": "stock"
+          },
+          "initial_phase": "solid",
+          "spatial": {
+            "carrier": "Body",
+            "geometry": {
+              "shape": "mass",
+              "extent_m": 1,
+              "bodies": 1
+            },
+            "reference": {
+              "anchor": "source",
+              "bind": "enter"
+            },
+            "distribution": "uniform"
+          }
+        },
+        {
+          "id": "stock",
+          "concept": "site",
+          "kind": "WorldRef",
+          "source": {
+            "kind": "Reference",
+            "slot": "target"
+          }
+        }
+      ],
+      "Relations": [],
+      "Processes": {
+        "entry": [
+          "charge"
+        ],
+        "nodes": [
+          {
+            "id": "charge",
+            "contract": "gather",
+            "join": "any",
+            "enter": [],
+            "active": [
+              {
+                "op": "Transfer",
+                "ability": "charge",
+                "target": "@reserve"
+              }
+            ],
+            "exit": [],
+            "on": [
+              {
+                "event": "timeout",
+                "when": "reserve_ready",
+                "to": [
+                  "deliver"
+                ]
+              },
+              {
+                "event": "interrupt",
+                "when": "always",
+                "to": []
+              }
+            ]
+          },
+          {
+            "id": "deliver",
+            "contract": "burst",
+            "join": "any",
+            "enter": [
+              {
+                "op": "Establish",
+                "ability": "form",
+                "target": "blade"
+              },
+              {
+                "op": "Establish",
+                "ability": "form",
+                "target": "field"
+              },
+              {
+                "op": "Drive",
+                "ability": "impulse",
+                "target": "field",
+                "axis": "aim",
+                "allocation": "distance_weighted",
+                "budget": "paid_reserve"
+              }
+            ],
+            "active": [],
+            "exit": [
+              {
+                "op": "Withdraw",
+                "ability": "handoff_world",
+                "target": "blade"
+              },
+              {
+                "op": "Withdraw",
+                "ability": "end",
+                "target": "field"
+              }
+            ],
+            "on": []
+          }
+        ]
+      },
+      "Contracts": [
+        {
+          "id": "gather",
+          "controller": "caster",
+          "mobility": "slow_walk",
+          "focus": "exclusive",
+          "provider": "@caster",
+          "max_s": 1.25,
+          "reserve": {
+            "full_charge_s": 1.1,
+            "min_release_ratio": 0.9
+          }
+        },
+        {
+          "id": "burst",
+          "controller": "autonomous",
+          "mobility": "free",
+          "focus": "none",
+          "provider": "@caster",
+          "max_s": 1.8
+        }
+      ],
+      "Expression": []
+    },
+    "quote": {
+      "tariff_version": "tariff-0.3.0",
+      "upfront_mana": 65.695888,
+      "mana_per_s": 40.428239,
+      "rates": {
+        "charge": 40.42823816402087,
+        "deliver": 0
+      },
+      "max_paid_mana": 116.231185,
+      "reserve_capacity": 44.47106198042296,
+      "total_impulse_budget": 222.3553099021148
+    }
   }
 ]

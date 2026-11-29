@@ -1,0 +1,23 @@
+{
+  "id": "media_pressure",
+  "solid": false,
+  "front_response": "local_block",
+  "reads": ["segment_alive", "segment_disturb", "contact_point", "contact_normal"],
+  "art": {
+    "palette": "P15",
+    "crystal_growth": 0.0,
+    "vortex_compression": 0.95,
+    "lens_pinch": 0.0,
+    "distortion": 0.026
+  },
+  "contact_atom": {
+    "scene": "res://art_kit/media/pressure/pressure_dissipate.tscn",
+    "offset_m": 0.012
+  },
+  "front_atom": {
+    "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+    "params": {"follow_front": true}
+  },
+  "ripples": "res://art_kit/media/pressure/refraction_ripples.png",
+  "release_audio": "res://art_kit/media/pressure/pressure_release.wav"
+}

@@ -1,7 +1,7 @@
 {
   "asset_id": "F03",
   "name": "开口弧刃",
-  "status": "G1 概念与 G2 灰模由负责人确认；新版大殿与独立验货台实机观测已留档，待集中审美验收",
+  "status": "G1 概念与 G2 灰模由负责人确认。新版大殿与独立验货台实机观测已留档，待集中审美验收。Batch 1 的分段溃散、介质前摇同镜实录与独立人工辨识状态见 docs/art_assets/evidence/wa_b1/summary.md。",
   "scene": "F03_arc_blade.tscn",
   "forms": [
     "narrow_edge",
@@ -43,6 +43,11 @@
     "art": [
       "form",
       "formation",
+      "medium_behavior",
+      "shading",
+      "crystal_growth",
+      "vortex_compression",
+      "lens_pinch",
       "palette",
       "curve_id",
       "hold_s",
@@ -67,7 +72,11 @@
     "flow_speed",
     "edge_gain",
     "density",
-    "distortion"
+    "distortion",
+    "crystal_growth",
+    "vortex_compression",
+    "lens_pinch",
+    "preview_charge"
   ],
   "span_deg": [
     45,
@@ -77,15 +86,17 @@
   "recipes": [
     "recipes/v1.json",
     "recipes/v2.json",
-    "recipes/v3.json"
+    "recipes/v3.json",
+    "recipes/v4.json"
   ],
   "placement": "独立 Node3D，可放到任意 3D 场景；-Z 为前向，宽度按米。",
   "world_inputs": [
     "刃根及刃尖世界变换",
     "物理步已实现的前沿位姿",
     "接触点、法向和弧长位置",
+    "apply_segment_states(alive, disturb) 每帧读取 8–16 个等分段。UV2.x 从局部 -X 刃尖到 +X 刃尖；alive 为 0 时全隐，disturb 为 0–1 的局部褶皱与撕薄强度。",
     "过程退出原因"
   ],
-  "audio_source": "仓库 observatory 合成音层",
+  "audio_source": "蓄势与掠行取自 observatory 音层。压力接触使用 media/pressure/pressure_release.wav。",
   "pricing": "art 和 front 可直接改；改变五面 contract 后以 python -m tools.asset_pipeline.seal_f03 重新生成确定性报价。"
 }

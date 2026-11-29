@@ -1,0 +1,45 @@
+{
+  "id": "media_rock",
+  "reference_condition": "Dry, weathered H01 ash granite at 20 C and 1 atm",
+  "mechanical": {
+    "hardness_tier": "hard",
+    "stiffness_grade": 2,
+    "fracture_mode": "brittle",
+    "brittle_reference": {
+      "status": "candidate_for_gate_calibration",
+      "observable": "brittle_response.load_score",
+      "unit": "m/s equivalent",
+      "chip_onset": 3.2,
+      "partition_onset": 7.0,
+      "reference_geometry": "Unsupported intact 1 kg block, normal impact on stone"
+    }
+  },
+  "optical": {
+    "reference_thickness_m": 0.10,
+    "default_visible_transmission": 0.0,
+    "dry_surface_roughness": 0.81
+  },
+  "thermal": {
+    "reference_pressure_pa": 101325,
+    "reference_temperature_k": 293.15,
+    "specific_heat_j_kg_k": 790,
+    "surface_water_boiling_point_k": 373.15,
+    "phase_change_model": "unregistered",
+    "thermal_shock_reference": {
+      "status": "candidate_for_gate_calibration",
+      "surface_core_delta_k": 180
+    }
+  },
+  "materials": {
+    "exterior": "res://art_kit/media/rock/rock_surface.tres",
+    "fracture": "res://art_kit/media/rock/rock_fracture.tres"
+  },
+  "particles": {
+    "burst": "res://art_kit/media/rock/rock_chip_burst.tscn"
+  },
+  "audio": {
+    "impact": "res://art_kit/media/rock/audio/rock_impact.wav",
+    "scrape": "res://art_kit/media/rock/audio/rock_scrape.wav",
+    "fracture": "res://art_kit/media/rock/audio/rock_fracture.wav"
+  }
+}

@@ -13,7 +13,14 @@ class FirstContact extends "res://world_law/arc_front.gd":
 # Providers install script types here; recipe bytes can only select a registered ID.
 # Each type exposes configure/attach, pose, heading, bank, distance, limit,
 # half_width, arc_mix and advance_flight(cast, paid_dt).
-static var execution_proxies := {"first_contact": FirstContact}
+const RigidFlight = preload("res://runtime/rigid_flight.gd")
+const Optical = preload("res://world_law/proxies/optical_proxy.gd")
+static var execution_proxies := {
+	"first_contact": FirstContact,
+	"rigid_solid": RigidFlight,
+	"segmented_front": preload("res://world_law/proxies/segmented_front.gd"),
+	"optical_front": Optical,
+}
 
 var trial: Dictionary
 var front
@@ -39,6 +46,16 @@ func setup(host, recipe: Dictionary, receipt: Dictionary, id: int) -> bool:
 		exit_reason = "capability_gap"
 		return false
 	front = execution_proxies[mode].new()
+	if front is RigidFlight:
+		var handle: String = trial.binding.get("solid_handle", "")
+		var subject = recipe.Subjects.filter(func(s): return s.id == handle)
+		if subject.size() != 1 or subject[0].source.kind != "Borrow":
+			return false
+		var refs = recipe.Subjects.filter(func(s): return s.id == subject[0].source.ref)
+		var stock = host.world.slots.get(refs[0].source.slot) if refs.size() == 1 else null
+		if not front.accepts(stock, trial.binding):
+			exit_reason = "missing_material"
+			return false
 	front.configure(host,trial.front,recipe.Subjects[0].spatial.geometry.extent_m)
 	effect = load(trial.art.carrier_scene).instantiate()
 	host.add_child(effect)
@@ -47,11 +64,14 @@ func setup(host, recipe: Dictionary, receipt: Dictionary, id: int) -> bool:
 	host.player.pose_weapon(0.,trial.art.weight)
 	front.attach(host.player.blade_socket())
 	effect.global_transform = front.pose
+	if front is Optical:
+		effect.apply_optical_transmission(front.transmission)
 	effect.enter_birth()
 	process_ended.connect(on_process_ended)
 	var ok := super.setup(host,recipe,receipt,id)
-	record("prepare",{"form":trial.art.form,"width_m":trial.front.width_m,"curve":trial.art.curve_id,
-		"mana_after_entry":host.mana,"root":str(host.player.blade_root.global_position)})
+	if trace:
+		record("prepare",{"form":trial.art.form,"width_m":trial.front.width_m,"curve":trial.art.curve_id,
+			"mana_after_entry":host.mana,"root":str(host.player.blade_root.global_position)})
 	return ok
 
 func start(pid: String) -> void:
@@ -60,12 +80,30 @@ func start(pid: String) -> void:
 		launch()
 
 
+func input_event(kind: String) -> void:
+	if in_flight and front is RigidFlight and kind in ["release", "interrupt"]:
+		# An autonomous flight can outlive the caster's grant.
+		front.release()
+	super.input_event(kind)
+
+
 func action(pid: String, op: Dictionary, dt: float) -> bool:
 	if pid == trial.binding.flight:
+		if front is RigidFlight and op.ability == "form" and op.target == trial.binding.solid_handle:
+			if not front.accepts(source(subs[op.target]), trial.binding):
+				return false
 		if op.ability == "impulse":
-			impulse = ratio()*quote.total_impulse_budget
+			impulse = 0. if front is Optical else ratio()*quote.total_impulse_budget
 			reserve = 0.
 			return true
+		if front is Optical:
+			if op.ability == "illuminate":
+				front.light_level = arena.world.units.light_level * scale_factor
+				return true
+			if op.ability != "form":
+				return op.ability == "attenuate"
+			if subs.get(op.target, {}).get("kind") == "Material":
+				return false
 		if op.ability == "attenuate":
 			# The optical ledger follows the committed front; close() removes its handle.
 			arena.world.optical["%d/%s" % [serial,op.target]] = {
@@ -100,8 +138,10 @@ func paid_step(pid: String, dt: float) -> void:
 		return
 	var reason: String = front.advance_flight(self, dt)
 	effect.global_transform = front.pose
+	if front.has_method("segment_states") and effect.has_method("set_segment_states"):
+		effect.set_segment_states(front.segment_states())
 	for op in nodes[pid].active:
-		if op.ability == "attenuate":
+		if op.ability == "attenuate" and not front is Optical:
 			arena.world.optical["%d/%s" % [serial,op.target]].center = front.pose.origin
 	if trace and (Engine.get_physics_frames() % 6 == 0 or not reason.is_empty()):
 		record("front", {"distance_m": front.distance, "position": str(front.pose.origin)})
@@ -146,17 +186,24 @@ func launch() -> void:
 	front.attach(arena.player.blade_socket())
 	effect.global_transform = front.pose
 	effect.launch()
-	record("launch",{"root":str(arena.player.blade_root.global_position),
-		"tip":str(arena.player.blade_tip.global_position),"axis":str(front.heading),
-		"plane_normal":str(effect.global_basis.y),"roll_deg":rad_to_deg(front.bank),
-		"heading_dot_normal":front.heading.dot(effect.global_basis.y),
-		"budget":impulse,"distance_limit":front.limit})
+	if front.has_method("launch_flight"):
+		front.launch_flight(self)
+		if front is RigidFlight:
+			effect.blade.hide() # The textured convex solid now supplies the visible blade.
+	if trace:
+		record("launch",{"root":str(arena.player.blade_root.global_position),
+			"tip":str(arena.player.blade_tip.global_position),"axis":str(front.heading),
+			"plane_normal":str(effect.global_basis.y),"roll_deg":rad_to_deg(front.bank),
+			"heading_dot_normal":front.heading.dot(effect.global_basis.y),
+			"budget":impulse,"distance_limit":front.limit})
 	arena.player.release_weapon(trial.art.get("launch_pose",arena.player.intent))
 
 func on_process_ended(pid: String, reason: String, continuing: bool) -> void:
 	if continuing:
 		return
 	exit_reason = reason
+	if front.has_method("release"):
+		front.release()
 	if not in_flight:
 		arena.player.release_weapon()
 	effect.finish(reason)

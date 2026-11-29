@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/media/rock/rock_stone.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://art_kit/media/rock/textures/fresh_split.png" id="pigment"]
+[ext_resource type="Texture2D" path="res://art_kit/media/rock/textures/fresh_split_normal.png" id="relief"]
+[ext_resource type="Texture2D" path="res://art_kit/media/rock/textures/rock_roughness.png" id="properties"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/pigment = ExtResource("pigment")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/properties = ExtResource("properties")
+shader_parameter/fresh_split = true
+shader_parameter/relief_strength = 0.79

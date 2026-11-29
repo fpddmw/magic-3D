@@ -215,7 +215,7 @@ func test_flight() -> void:
 	hall.yaw = 0.
 	for i in 48: await physics_frame
 	var entry: Dictionary = hall.catalog.filter(func(e): return e.path.ends_with("/v1.json"))[0].duplicate(true)
-	entry.trial.binding.execution_mode = "segmented_front"
+	entry.trial.binding.execution_mode = "unregistered_test_provider"
 	var before: float = hall.mana
 	check("missing_proxy_before_charge", hall.cast_entry(entry) == null and hall.mana == before
 		and hall.casts.is_empty() and "capability_gap" in hall.status)

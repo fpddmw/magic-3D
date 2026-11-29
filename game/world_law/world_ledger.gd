@@ -209,3 +209,18 @@ func relation(id: String) -> RelationRecord:
 
 func account(id: String) -> AccountRecord:
 	return _accounts.get(id)
+
+
+## Grants backed by a relation use its ID as their handle. A sever never touches motion or lots.
+func remove_relation(id: String) -> bool:
+	var link := relation(id)
+	if link == null:
+		return false
+	for endpoint in link.endpoints.values():
+		if _worlds.has(endpoint):
+			_worlds[endpoint].relations.erase(id)
+			_worlds[endpoint].grants.erase(id)
+		else:
+			_effects[endpoint].relations.erase(id)
+	_relations.erase(id)
+	return true

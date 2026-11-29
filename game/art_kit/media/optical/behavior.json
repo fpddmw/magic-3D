@@ -1,0 +1,22 @@
+{
+  "id": "media_optical",
+  "solid": false,
+  "mechanical_collision": false,
+  "reads": ["transmission"],
+  "responses": ["refraction", "optical_attenuation"],
+  "art": {
+    "palette": "P04",
+    "crystal_growth": 0.0,
+    "vortex_compression": 0.0,
+    "lens_pinch": 1.0,
+    "optical_absorption": 0.45,
+    "cold_edge": 0.68,
+    "distortion": 0.027,
+    "launch_voice": false
+  },
+  "shading": {
+    "cold_light": {"cold_edge": 2.1, "optical_absorption": 0.06, "distortion": 0.009},
+    "negative_light": {"cold_edge": 0.21, "optical_absorption": 0.88, "distortion": 0.022},
+    "clear_refraction": {"cold_edge": 0.0, "optical_absorption": 0.0, "distortion": 0.044}
+  }
+}

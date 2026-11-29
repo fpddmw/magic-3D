@@ -1,5 +1,7 @@
 extends RefCounted
 
+const MaterialSolid = preload("res://world_law/proxies/rigid_proxy.gd")
+
 signal process_ended(pid: String, reason: String, continuing: bool)
 
 var arena
@@ -15,6 +17,7 @@ var active: Dictionary = {}
 var started: Dictionary = {}
 var holds: Dictionary = {}
 var bodies: Dictionary = {}
+var solid_grants := {}
 var surfaces: Dictionary = {}
 var lights: Dictionary = {}
 var broken: Dictionary = {}
@@ -143,8 +146,11 @@ func close(handle: String) -> void:
 	if surfaces.has(handle):
 		arena.world.remove_support(surfaces[handle])
 		surfaces.erase(handle)
-	if bodies.has(handle) and str(bodies[handle].get_meta("control", "world")) == str(serial):
+	if is_instance_valid(bodies.get(handle)) and str(bodies[handle].get_meta("control", "world")) == str(serial):
+		if solid_grants.has(handle):
+			bodies[handle].release_control(solid_grants[handle])
 		bodies[handle].set_meta("control", "world")
+	solid_grants.erase(handle)
 	# Temporary optical and sensing properties belong to this cast and handle.
 	for b in arena.get_tree().get_nodes_in_group("world_body"):
 		var key = "layer_%d_%s" % [serial, handle]
@@ -311,6 +317,10 @@ func action(pid: String, op: Dictionary, dt: float) -> bool:
 					return false
 				if s.source.kind == "Derived":
 					close(s.source.ref)
+				if b is MaterialSolid:
+					if not b.take_control(law.controller_id(arena.player)):
+						return false
+					solid_grants[t] = b.control_grant
 				bodies[t] = b
 				b.set_meta("control", serial)
 		holds[t] = pid
@@ -337,7 +347,13 @@ func action(pid: String, op: Dictionary, dt: float) -> bool:
 			art(pid, "impact", p)
 		return true
 	if a in ["project", "grow", "fracture", "solidify", "melt"]:
-		var b = bodies[t]
+		var b = bodies.get(t)
+		if not is_instance_valid(b):
+			return false
+		# The v0.3 box modifiers index a single mesh/shape pair and cannot
+		# settle lot-backed phase, growth or structural changes.
+		if b is MaterialSolid and a != "project":
+			return false
 		if a == "project":
 			law.deliver(
 				b,

@@ -1,9 +1,8 @@
-extends Node3D
+extends "res://art_kit/effects/front_carrier.gd"
 const ARC = "res://art_kit/families/F03_arc_blade/"
 const FLOW = preload(ARC + "textures/energy_flow.png")
 const MASK = preload(ARC + "textures/erosion_mask.png")
-var skin := ShaderMaterial.new()
-const MOUNT = preload("res://art_kit/effects/mount.gd")
+const RIPPLES = preload("res://art_kit/media/pressure/refraction_ripples.png")
 var front_atom: Node3D
 var measured_radius := 0.
 var art_clock := 0.
@@ -18,10 +17,13 @@ var dust_at_cut := 0.
 
 
 func _ready() -> void:
+	front_surface = lip
 	skin.shader = preload(ARC + "arc_blade.gdshader")
+	bind_segment_material(skin)
 	for pair in [
 		["flow_map", FLOW],
 		["erosion_map", MASK],
+		["pressure_ripples", RIPPLES],
 		["closed_front", true],
 		["retreat", 0.],
 		["erosion", threshold],
@@ -43,7 +45,12 @@ func configure(pack: String) -> void:
 
 
 func mount_front(config: Dictionary) -> void:
+	if config.has("contact_atom"):
+		contact_atom = config.contact_atom
 	front_atom = MOUNT.attach(self, config)
+	if front_atom.has_method("segment_materials"):
+		for material: ShaderMaterial in front_atom.segment_materials():
+			bind_segment_material(material)
 
 
 func realized(radius: float, opening: float, dust_weight: float) -> void:

@@ -133,9 +133,11 @@
   "binding": {
     "prepare": "charge",
     "flight": "deliver",
-    "driver": "arc_front"
+    "driver": "arc_front",
+    "execution_mode": "segmented_front"
   },
   "art": {
+    "medium_behavior": "res://art_kit/media/pressure/behavior.json",
     "form": "wide_crescent",
     "palette": "P01",
     "curve_id": "C02",
@@ -154,11 +156,8 @@
     "launch_pose": "B07",
     "carrier_scene": "res://art_kit/families/F03_arc_blade/F03_arc_blade.tscn",
     "contact_atom": {
-      "scene": "res://art_kit/effects/X06_contact_spark/X06_contact_spark.tscn",
+      "scene": "res://art_kit/media/pressure/pressure_dissipate.tscn",
       "offset_m": 0.012
-    },
-    "wake_atom": {
-      "scene": "res://art_kit/effects/X05_motion_wake/X05_motion_wake.tscn"
     },
     "pressure_atom": {
       "scene": "res://art_kit/environment/D01.tscn"

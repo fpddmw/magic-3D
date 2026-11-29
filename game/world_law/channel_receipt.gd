@@ -57,3 +57,23 @@ class TickQueue:
 		var committed := _pending
 		_pending = []
 		return committed
+
+
+static func committed(id: String, provider: String, receiver: String, ability: String,
+		medium_channel: String, where: Dictionary, observed: Dictionary, changed: Dictionary) -> ChannelReceipt:
+	var receipt := ChannelReceipt.new()
+	receipt.receipt_id = id
+	receipt.commit_tick = Engine.get_physics_frames()
+	receipt.source = provider
+	receipt.receivers.append(receiver)
+	receipt.capability = ability
+	receipt.channel = medium_channel
+	receipt.locality = where
+	receipt.facts = observed
+	receipt.changes = changed
+	return receipt
+
+
+static func body_id(body: CollisionObject3D) -> String:
+	var id := str(body.get_meta("world_id", ""))
+	return id if not id.is_empty() else "collider/%d" % body.get_instance_id()

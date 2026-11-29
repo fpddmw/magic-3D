@@ -1,4 +1,7 @@
 extends RefCounted
+const Solid = preload("res://world_law/proxies/rigid_proxy.gd")
+var controller_id := ""
+var solid_grants := {}
 const LAYOUT = preload("res://art_kit/families/F10_array/layout.gd")
 var cfg: Dictionary
 var slots: Array = []
@@ -17,10 +20,12 @@ const IMPULSE_PER_MANA = 900.
 
 
 func begin(
-	candidates: Array, anchor: Vector3, recipe: Dictionary, capacity: int, account: Dictionary
+	candidates: Array, anchor: Vector3, recipe: Dictionary, capacity: int, account: Dictionary, caster_id := ""
 ) -> void:
 	if active:
 		interrupt()
+	controller_id = caster_id
+	solid_grants.clear()
 	order.clear()
 	changes.clear()
 	slots.clear()
@@ -38,7 +43,7 @@ func begin(
 		func(b):
 			return (
 				is_instance_valid(b)
-				and not b.controller
+				and available(b)
 				and b.global_position.distance_to(origin) <= cfg.Subjects.range_m
 			)
 	)
@@ -59,6 +64,40 @@ func begin(
 				"mass": eligible[i].mass
 			}
 		)
+
+
+func available(b) -> bool:
+	if b is Solid:
+		return not controller_id.is_empty() and not b.control_grant and b.record.engine_binding == b
+	return not b.controller
+
+
+func owns(b) -> bool:
+	if b is Solid:
+		return b.control_grant != null and b.control_grant == solid_grants.get(b.record.world_id)
+	return b.controller and b.controller.get_ref() == self
+
+
+func pickup(b) -> bool:
+	if b is Solid:
+		if not b.take_control(controller_id):
+			return false
+		solid_grants[b.record.world_id] = b.control_grant
+	else:
+		b.take_control(self, cfg.get("Expression", {}))
+	return true
+
+
+func handoff(b, state: String) -> void:
+	if b is Solid:
+		b.release_control(solid_grants[b.record.world_id])
+		solid_grants.erase(b.record.world_id)
+	else:
+		b.handoff(state)
+
+
+func member_id(b) -> String:
+	return b.record.world_id if b is Solid else b.kind.id
 
 
 func member(i: int):
@@ -108,14 +147,11 @@ func step(dt: float) -> void:
 		var b = member(i)
 		if not is_instance_valid(b) or elapsed < (i * spacing):
 			continue
-		if b.controller and b.controller.get_ref() != self:
-			slots[i] = null
-			continue
-		if not b.controller:
-			b.take_control(self, cfg.get("Expression", {}))
-			changes.append({"event": "pickup", "slot": i, "t": elapsed, "id": b.kind.id})
-		if b.control_state != "held":
-			continue
+		if not owns(b):
+			if not available(b) or not pickup(b):
+				slots[i] = null
+				continue
+			changes.append({"event": "pickup", "slot": i, "t": elapsed, "id": member_id(b)})
 		var delta: Vector3 = goal(i) - b.global_position
 		var requested: Vector3 = (delta * 13. - b.linear_velocity * 6.1 + Vector3.UP * 9.8) * b.mass
 		var force := requested.limit_length(cfg.Contracts.force_cap_N)
@@ -128,7 +164,8 @@ func step(dt: float) -> void:
 		var force: Vector3 = job[1] * scale
 		b.apply_central_force(force)
 		b.apply_torque((Vector3.UP * .39 - b.angular_velocity) * b.mass * .13)
-		b.load_surface(force.length() / cfg.Contracts.force_cap_N)
+		if not b is Solid:
+			b.load_surface(force.length() / cfg.Contracts.force_cap_N)
 		peak_acceleration = maxf(peak_acceleration, force.y / b.mass)
 	force_spent += total * scale * dt
 	ledger.mana = maxf(0., ledger.mana - total * scale * dt / IMPULSE_PER_MANA)
@@ -139,7 +176,7 @@ func dispatch(target: Vector3) -> bool:
 		return false
 	for i in booked:
 		var b = member(i)
-		if not is_instance_valid(b) or not b.controller or b.controller.get_ref() != self:
+		if not is_instance_valid(b) or not owns(b):
 			continue
 		var speed: float = cfg.Contracts.dispatch_speed_m_s
 		var impulse: Vector3 = (
@@ -149,11 +186,11 @@ func dispatch(target: Vector3) -> bool:
 		if ledger.mana < cost:
 			return false
 		ledger.mana -= cost
-		b.handoff("dispatched")
+		handoff(b, "dispatched")
 		b.apply_central_impulse(impulse)
 		slots[i] = null
 		last_dispatch = elapsed
-		changes.append({"event": "dispatch", "slot": i, "t": elapsed, "id": b.kind.id})
+		changes.append({"event": "dispatch", "slot": i, "t": elapsed, "id": member_id(b)})
 		return true
 	return false
 
@@ -162,7 +199,7 @@ func interrupt() -> void:
 	active = false
 	for i in booked:
 		var b = member(i)
-		if is_instance_valid(b) and b.controller and b.controller.get_ref() == self:
-			b.handoff("released")
-			changes.append({"event": "release", "slot": i, "t": elapsed, "id": b.kind.id})
+		if is_instance_valid(b) and owns(b):
+			handoff(b, "released")
+			changes.append({"event": "release", "slot": i, "t": elapsed, "id": member_id(b)})
 		slots[i] = null

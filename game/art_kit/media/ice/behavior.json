@@ -1,0 +1,45 @@
+{
+  "id": "media_ice",
+  "reference_condition": "Compact freshwater ice, dry skin at -10 C and 1 atm",
+  "mechanical": {
+    "hardness_tier": "soft",
+    "stiffness_grade": 1,
+    "fracture_mode": "brittle",
+    "brittle_reference": {
+      "status": "candidate_for_gate_calibration",
+      "observable": "brittle_response.load_score",
+      "unit": "m/s equivalent",
+      "chip_onset": 1.6,
+      "partition_onset": 3.4,
+      "reference_geometry": "Unsupported intact 1 kg block, normal impact on stone"
+    }
+  },
+  "optical": {
+    "index_of_refraction": 1.31,
+    "reference_thickness_m": 0.10,
+    "default_visible_transmission": 0.72,
+    "frosted_visible_transmission": 0.26
+  },
+  "thermal": {
+    "reference_pressure_pa": 101325,
+    "reference_temperature_k": 263.15,
+    "surface_wet_onset_k": 273.15,
+    "melting_point_k": 273.15,
+    "latent_heat_fusion_j_kg": 334000,
+    "specific_heat_j_kg_k": 2050
+  },
+  "materials": {
+    "exterior": "res://art_kit/media/ice/ice_surface.tres",
+    "fracture": "res://art_kit/media/ice/ice_fracture.tres"
+  },
+  "particles": {
+    "attach": "res://art_kit/media/ice/frost_attach.tscn",
+    "trail": "res://art_kit/media/ice/frost_trail.tscn",
+    "burst": "res://art_kit/media/ice/ice_shatter_burst.tscn"
+  },
+  "audio": {
+    "impact": "res://art_kit/media/ice/audio/ice_impact.wav",
+    "scrape": "res://art_kit/media/ice/audio/ice_scrape.wav",
+    "fracture": "res://art_kit/media/ice/audio/ice_shatter.wav"
+  }
+}

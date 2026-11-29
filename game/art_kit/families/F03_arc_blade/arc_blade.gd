@@ -1,13 +1,13 @@
 @tool
-extends Node3D
+extends "res://art_kit/effects/front_carrier.gd"
 
 const HERE = "res://art_kit/families/F03_arc_blade/"
 const SHADER = preload(HERE + "arc_blade.gdshader")
 const FLOW = preload(HERE + "textures/energy_flow.png")
 const MASK = preload(HERE + "textures/erosion_mask.png")
+const RIPPLES = preload("res://art_kit/media/pressure/refraction_ripples.png")
 const AIR = preload("res://assets/audio/observatory/release.wav")
 const CHARGE = preload("res://assets/audio/observatory/foundation.wav")
-const MOUNT = preload("res://art_kit/effects/mount.gd")
 @export_enum("narrow_edge","wide_crescent") var form := "narrow_edge"
 @export_enum("P01","P04","P15") var palette := "P01"
 @export_range(.2,7.,.05,"suffix:m") var width_m := 3.8
@@ -16,9 +16,13 @@ const MOUNT = preload("res://art_kit/effects/mount.gd")
 @export_range(0.,3.,.01) var edge_gain := 1.3
 @export_range(0.,2.,.01) var density := 1.
 @export_range(0.,.08,.001) var distortion := .031
+@export_group("Windup morphology")
+@export_range(0.,1.,.01) var crystal_growth := 0.
+@export_range(0.,1.,.01) var vortex_compression := 0.
+@export_range(0.,1.,.01) var lens_pinch := 0.
+@export_range(0.,1.,.01) var preview_charge := 1.
 var inspector_state: Array = []
 var cfg: Dictionary
-var skin := ShaderMaterial.new()
 var blade: MeshInstance3D
 var opening: Curve
 var hold: Curve
@@ -43,17 +47,44 @@ func _ready() -> void:
 
 
 func apply_inspector_values() -> void:
-	inspector_state = [form,palette,width_m,span_deg,flow_speed,edge_gain,density,distortion]
-	configure({"curve_id":"C01","form":form,"palette":palette,"distortion":distortion,
-		"edge_gain":edge_gain,"flow_speed":flow_speed,"density":density,"weight":0.,"env_weight":0.,"air_db":-4.,
-		"air_pitch":1.,"tail_s":.75},width_m*.5,inverse_lerp(45.,160.,span_deg))
-	prepare(1.,0.)
+	inspector_state = inspector_values()
+	configure({}, width_m*.5, inverse_lerp(45.,160.,span_deg))
+	prepare(preview_charge,0.)
+
+
+func inspector_values() -> Array:
+	return [form,palette,width_m,span_deg,flow_speed,edge_gain,density,distortion,
+		crystal_growth,vortex_compression,lens_pinch,preview_charge]
+
+
+# The medium supplies presentation defaults. A recipe can override any art
+# parameter, including the windup geometry, independently of the palette.
+func resolve_art(profile: Dictionary) -> Dictionary:
+	var art := {"curve_id":"C01", "form":form, "palette":palette, "distortion":distortion,
+		"edge_gain":edge_gain, "flow_speed":flow_speed, "density":density, "weight":0.,
+		"env_weight":0., "air_db":-4., "air_pitch":1., "tail_s":.75}
+	if profile.has("medium_behavior"):
+		var file := FileAccess.open(profile.medium_behavior, FileAccess.READ)
+		var behavior = JSON.parse_string(file.get_as_text()) if file else null
+		if behavior is Dictionary:
+			art.merge(behavior.get("art", {}), true)
+			if behavior.has("contact_atom"):
+				art.contact_atom = behavior.contact_atom
+			var variants: Dictionary = behavior.get("shading", {})
+			art.merge(variants.get(profile.get("shading", ""), {}), true)
+		else:
+			push_error("Cannot read front presentation: %s" % profile.medium_behavior)
+	art.merge(profile, true)
+	return art
 
 func configure(profile: Dictionary, radius: float, arc_mix: float) -> void:
-	cfg = profile
+	cfg = resolve_art(profile)
+	contact_atom = cfg.get("contact_atom", {})
 	opening = load("res://art_kit/curves/" + cfg.curve_id + ".tres")
 	hold = load("res://art_kit/curves/C05.tres")
 	blade = $Carrier.get_node(cfg.form)
+	front_surface = blade
+	blade.extra_cull_margin = .55
 	for node in $Carrier.get_children():
 		node.visible = node == blade
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -62,15 +93,22 @@ func configure(profile: Dictionary, radius: float, arc_mix: float) -> void:
 	for i in blade.get_blend_shape_count():
 		shape_indices[blade.mesh.get_blend_shape_name(i)] = i
 	skin.shader = SHADER
+	bind_segment_material(skin)
 	blade.material_override = skin
 	skin.set_shader_parameter("gray_preview",cfg.palette=="Gray")
 	skin.set_shader_parameter("flow_map", FLOW)
 	skin.set_shader_parameter("erosion_map", MASK)
+	skin.set_shader_parameter("pressure_ripples", RIPPLES)
 	skin.set_shader_parameter("optical_pack", 0 if cfg.palette=="P01" else (2 if cfg.palette=="P15" else 1))
 	skin.set_shader_parameter("distortion",cfg.distortion)
 	skin.set_shader_parameter("edge_gain", cfg.edge_gain)
 	skin.set_shader_parameter("flow_speed", cfg.flow_speed)
 	skin.set_shader_parameter("mist_density",cfg.get("density",1.))
+	skin.set_shader_parameter("windup_shape", Vector3(cfg.get("crystal_growth", crystal_growth),
+		cfg.get("vortex_compression", vortex_compression), cfg.get("lens_pinch", lens_pinch)))
+	skin.set_shader_parameter("optical_absorption", cfg.get("optical_absorption", 0.))
+	apply_optical_transmission(cfg.get("transmission", 1.))
+	skin.set_shader_parameter("cold_edge", cfg.get("cold_edge", .38))
 	skin.set_shader_parameter("central_gather",cfg.get("formation","edge_draw")=="gather_in_place")
 	blade.set_blend_shape_value(shape_indices.arc_open, arc_mix)
 	skin.set_shader_parameter("erosion",-.035)
@@ -78,6 +116,10 @@ func configure(profile: Dictionary, radius: float, arc_mix: float) -> void:
 	prepare(0., 0.)
 	if cfg.weight > .65:
 		voice(CHARGE, -6., .88)
+
+
+func apply_optical_transmission(transmission: float) -> void:
+	skin.set_shader_parameter("optical_transmission", clampf(transmission, 0., 1.))
 
 func voice(clip: AudioStream, db: float, pitch: float) -> void:
 	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
@@ -88,7 +130,9 @@ func voice(clip: AudioStream, db: float, pitch: float) -> void:
 	$Voice.play()
 
 func prepare(fraction: float, apex: float) -> void:
-	reveal = opening.sample_baked(clampf(fraction,0.,1.))
+	var charge := clampf(fraction, 0., 1.)
+	reveal = opening.sample_baked(charge)
+	skin.set_shader_parameter("windup_envelope", smoothstep(0., .88, charge))
 	skin.set_shader_parameter("reveal", reveal*1.035)
 	blade.set_blend_shape_value(shape_indices.unfold_root_to_tip, 1.-reveal)
 	blade.set_blend_shape_value(shape_indices.sweep_bend, reveal*.52)
@@ -105,9 +149,11 @@ func launch() -> void:
 	blade.set_blend_shape_value(shape_indices.sweep_bend, 0.)
 	blade.set_blend_shape_value(shape_indices.unfold_root_to_tip, 0.)
 	skin.set_shader_parameter("reveal", 1.035)
+	skin.set_shader_parameter("windup_envelope", 0.)
 	if cfg.has("wake_atom"):
 		wake = MOUNT.attach(self, cfg.wake_atom)
-	voice(AIR, cfg.air_db, cfg.air_pitch)
+	if cfg.get("launch_voice", true):
+		voice(AIR, cfg.air_db, cfg.air_pitch)
 
 func enter_birth() -> void:
 	if cfg.has("pressure_atom"):
@@ -115,12 +161,6 @@ func enter_birth() -> void:
 	if cfg.has("birth_atom"):
 		birth = MOUNT.attach(self, cfg.birth_atom)
 		birth.sample(0.)
-
-func contact(point: Vector3, normal: Vector3, along: float) -> Node3D:
-	skin.set_shader_parameter("contact_u", along)
-	if cfg.has("contact_atom"):
-		return MOUNT.at_contact(get_parent(), cfg.contact_atom, point, normal)
-	return null
 
 func finish(reason: String) -> void:
 	if exit_clock >= 0.:
@@ -133,6 +173,9 @@ func finish(reason: String) -> void:
 	camera_weight = 0.
 	if wake:
 		wake.emitting = false
+		wake.reparent(get_parent(), true)
+		wake.create_tween().tween_callback(wake.queue_free).set_delay(wake.lifetime + .05)
+		wake = null
 	if dimmer:
 		dimmer.create_tween().tween_property(dimmer, "light_energy", 0., .16)
 	if birth and birth.visible:
@@ -145,7 +188,7 @@ func finish(reason: String) -> void:
 		$Voice.stop()
 
 func _process(dt: float) -> void:
-	if Engine.is_editor_hint() and inspector_state != [form,palette,width_m,span_deg,flow_speed,edge_gain,density,distortion]:
+	if Engine.is_editor_hint() and inspector_state != inspector_values():
 		apply_inspector_values()
 	if not blade:
 		return

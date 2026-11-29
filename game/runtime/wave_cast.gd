@@ -8,8 +8,8 @@ var radius := 0.
 var remaining_impulse := 0.
 var paid_impulse := 0.
 var received: Dictionary = {}
-var shape := SphereShape3D.new()
-var query := PhysicsShapeQueryParameters3D.new()
+var front := preload("res://world_law/proxies/segmented_front.gd").new()
+var channel_receipts := ChannelReceipt.TickQueue.new()
 var rise: Curve
 var apex: Curve
 
@@ -35,9 +35,11 @@ func setup(host, recipe: Dictionary, receipt: Dictionary, id: int) -> bool:
 	wave.configure(trial.art.palette)
 	MOUNT.at_contact(floor_hit.collider, trial.art.support_mark, floor_hit.position, floor_hit.normal)
 	MOUNT.at_contact(host, trial.art.birth_atom, floor_hit.position, floor_hit.normal)
-	query.shape = shape
-	query.transform.origin = center
-	query.exclude = [host.player.get_rid()]
+	var law: Dictionary = trial.front.duplicate()
+	law.layout = "ring"
+	front.configure(host, law, recipe.Subjects[0].spatial.geometry.extent_m)
+	front.attach(Transform3D(Basis(Quaternion(Vector3.UP, floor_hit.normal)), center))
+	front.delivered.connect(_on_delivery)
 	process_ended.connect(on_exit)
 	host.player.intent = trial.art.pose
 	host.director.play_at("low_rise", center, .85)
@@ -48,6 +50,7 @@ func action(pid: String, op: Dictionary, dt: float) -> bool:
 	if op.ability == "impulse":
 		paid_impulse = ratio() * quote.total_impulse_budget
 		remaining_impulse = paid_impulse
+		front.begin("cast/%d/%s" % [serial, pid], paid_impulse, channel_receipts)
 		if trace:
 			print("A4 COMMIT age=", elapsed, " paid_Ns=", paid_impulse)
 		reserve = 0.
@@ -64,39 +67,23 @@ func paid_step(pid: String, dt: float) -> void:
 		arena.player.pose_weapon(f, 1.)
 		wave.realized(lerpf(.92, .32, f) * lerpf(1., .25, h), .23 * (1. - h), 0.)
 		return
-	var limit: float = subs.field.spatial.geometry.extent_m
-	radius = minf(limit, radius + dt * trial.front.speed_m_s)
+	var reason := front.advance_sections(dt)
+	radius = front.distance
+	remaining_impulse = front.remaining_capacity
 	if not wave.front_atom:
 		wave.mount_front(trial.art.front_atom)
 	var opening := rise.sample_baked(clampf(radius / 1.7, 0., 1.))
 	wave.realized(radius, opening, opening)
-	shape.radius = maxf(.01, radius)
-	var space: PhysicsDirectSpaceState3D = arena.get_world_3d().direct_space_state
-	for item in space.intersect_shape(query, 64):
-		var body = item.collider
-		if not body is RigidBody3D or body.freeze or received.has(body):
-			continue
-		var hit: Dictionary = arena.world.surface_contact(center, body)
-		if hit.is_empty():
-			continue
-		var direction: Vector3 = (
-			(center.direction_to(body.global_position) + Vector3.UP * trial.front.loft).normalized()
-		)
-		var j := minf(remaining_impulse, body.mass * trial.front.kick_m_s)
-		if j <= 0.:
-			continue
-		arena.world.deliver(body, direction * j, hit.position, true)
-		remaining_impulse -= j
-		received[body] = radius
-		if trace:
-			print(
-				"A4 HIT ",
-				JSON.stringify(
-					{"body": body.name, "r": radius, "point": str(hit.position), "j_Ns": j}
-				)
-			)
-	if radius >= limit:
-		finish(pid, {}, "completed")
+	if wave.has_method("set_segment_states"):
+		wave.set_segment_states(front.segment_states())
+	if not reason.is_empty():
+		finish(pid, {}, reason)
+
+
+func _on_delivery(body: RigidBody3D, at: float, impulse_Ns: Vector3) -> void:
+	received[body] = at
+	if trace:
+		print("A4 HIT ", JSON.stringify({"body": body.name, "r": at, "j_Ns": impulse_Ns.length()}))
 
 
 func on_exit(_pid: String, reason: String, continuing: bool) -> void:
@@ -105,6 +92,7 @@ func on_exit(_pid: String, reason: String, continuing: bool) -> void:
 		arena.player.release_weapon()
 		arena.director.play_at("air_release", center, 1.)
 	else:
+		front.release()
 		arena.player.release_weapon()
 		wave.finish(reason)
 		if trace:

@@ -1,5 +1,6 @@
 shader_type particles;
 render_mode disable_velocity;
+#include "res://art_kit/effects/front_segments.gdshaderinc"
 uniform float reach_m = 2.;
 uniform bool hot = false;
 uniform bool wave = false;
@@ -22,6 +23,8 @@ void start() {
     TRANSFORM[3].xyz = EMISSION_TRANSFORM[3].xyz + dir*(wave ? .12 : .05);
     CUSTOM = vec4(TRANSFORM[3].xyz,0.);
     COLOR = vec4(b,wave ? .98 : .10+.69*rand(id+4u), hot ? .75 : .25,0.);
+    // Following particles reconstruct xz from their velocity, leaving this slot free.
+    if (follow_front) { CUSTOM.x = angle / TAU; }
 }
 void process(){
     CUSTOM.w += DELTA;
@@ -39,7 +42,9 @@ void process(){
         p.xz = axis * max(0., front_m * (.94+.055*COLOR.r) - .26*t);
         p.y = max(0.,p.y);
         TRANSFORM[3].xyz = p;
-        COLOR.a = strength * smoothstep(0.,.05,t)*(1.-smoothstep(.26,LIFETIME,t));
+        vec2 segment = front_segment(fract(CUSTOM.x));
+        COLOR.a = strength * segment.x * (1.0 - .55 * segment.y)
+                * smoothstep(0.,.05,t)*(1.-smoothstep(.26,LIFETIME,t));
     }
     if (p.y < -.1) { ACTIVE = false; }
 }
