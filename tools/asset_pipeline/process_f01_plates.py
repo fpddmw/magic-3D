@@ -114,7 +114,7 @@ def movie_frame(ffmpeg,path,t):
 
 def hall_frames(dst,ffmpeg):
     rows=[
-        ("V1   坍缩沉星",[(.53,"贴地起尘"),(1.27,"拽离石板"),(2.42,"偏转入核"),(5.10,"收紧公转"),(5.45,"断引下压"),(5.86,"触地扬尘"),(7.82,"石块留存")]),
+        ("V1   坍缩沉星",[(1.10,"成核"),(3.84,"静置与入流"),(5.76,"碎石起浮"),(7.52,"维持牵引"),(8.57,"银带收紧"),(9.44,"视界闭合中"),(10.52,"石块触地")]),
         ("V2   玄岩蓄压",[(.13,"石阵"),(1.28,"致密岩壳"),(2.58,"微抽热尘"),(3.33,"紧缩蓄压"),(3.60,"开壳与尘浪"),(3.86,"震飞翻滚"),(7.76,"抛散落定")]),
         ("V3   静冕",[(.36,"火盆柱影"),(1.54,"视界成形"),(3.02,"冕边显现"),(3.80,"柱棱折光"),(5.43,"光晕持续"),(6.30,"主动闭合"),(7.64,"光照恢复")])]
     b=sheet(2510,1064,"天体与奇点  /  大殿三对照","GODOT 4.5.1   ·   FORWARD+   ·   JOLT 60 Hz   /   图像取自交付 MP4，同一大殿、角色骨架与八个刚体。")
@@ -207,19 +207,20 @@ def validate_recordings(dst,ffprobe):
         def state(t):
             return next(r["bodies_x_v"] for r in d["samples"] if math.isclose(r["t"],t))
         if key=="v1":
-            assert next(e["t"] for e in d["events"] if "field" in e) <= .25 and math.isclose(d["measured_peak_m_s2"],85.,abs_tol=.001)
-            slides=[math.hypot(p[0]-b["spawn_m"][0],p[2]-b["spawn_m"][2]) for (p,_),b in zip(state(.8),bodies)]
-            assert min(slides)>.05 and max(slides)<.75
-            assert min(p[1] for p,_ in state(1.3))>1.
-            speeds=[math.hypot(*v) for r in d["samples"] if 3<=r["t"]<=5.2 for _,v in r["bodies_x_v"]]
-            assert min(speeds)>.35
-            def mean_radius(t):
-                anchor=next(r["anchor_m"] for r in d["samples"] if math.isclose(r["t"],t))
-                return sum(math.hypot(p[0]-anchor[0],p[2]-anchor[2]) for p,_ in state(t))/len(bodies)
-            assert mean_radius(5.1)<mean_radius(2.1)-.45
-            assert all(5.56<=b["floor_contact_s"]<6.1 and b["pre_contact_down_m_s"]>3. and b["final_speed_m_s"]<.05 for b in bodies)
-            info[key].update(slide_m_at_0_8_s=[min(slides),max(slides)],suspended_speed_m_s=[min(speeds),max(speeds)],
-                             mean_radius_m_at_2_1_and_5_1_s=[mean_radius(2.1),mean_radius(5.1)])
+            formed = next(e["t"] for e in d["events"] if e.get("phase")==2)
+            tightening = next(e["t"] for e in d["events"] if e.get("phase")==3)
+            first_force = next(e["t"] for e in d["events"] if e.get("field")=="confinement")
+            closing = next(e["t"] for e in d["events"] if e.get("phase")==5)
+            release = next(e["t"] for e in d["events"] if e.get("field")=="preserve_world")
+            assert formed < first_force < tightening < closing < release
+            rest = [sample for sample in d["samples"] if formed <= sample["t"] < first_force]
+            before = rest[0]["bodies_x_v"]
+            drift = max(math.dist(a[0],b[0]) for sample in rest for a,b in zip(before,sample["bodies_x_v"]))
+            assert first_force-formed >= 2. and drift < .015
+            assert all(b["apex_m"]-b["spawn_m"][1]>.65 and b["floor_contact_s"]>release
+                       and b["final_speed_m_s"]<.05 for b in bodies)
+            info[key].update(formed_s=formed, first_field_s=first_force, tighten_start_s=tightening, close_start_s=closing,
+                             field_release_s=release, max_rock_drift_before_force_m=drift)
         elif key=="v2":
             assert all(b["measured_peak_m_s2"]>0 and math.dist(b["spawn_m"],b["final_m"])>1. for b in bodies)
             assert min(math.hypot(*v) for p,v in state(3.6))>6.
