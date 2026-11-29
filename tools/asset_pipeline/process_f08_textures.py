@@ -43,7 +43,7 @@ def bake():
     # Preserve peripheral forks at light load and a bright core at the high threshold.
     strength = unit(a, 4, np.percentile(a[a > 10], 98))**.65
     mask = channel(strength * np.clip((1-radius) * 5, 0, 1))
-    mask.save(TEX / "load_crack_mask.png")
+    mask.save(ROOT / "game/art_kit/effects/X13_load_cracks/load_crack_mask.png")
     board = Image.new("RGB", (1056, 398), "#20242a")
     draw = ImageDraw.Draw(board)
     draw.text((12, 12), "F08   /   LOAD FRACTURE     |     MASK THRESHOLDS", fill="#e8dbc2", font_size=18)

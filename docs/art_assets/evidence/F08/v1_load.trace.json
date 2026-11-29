@@ -1,10 +1,19 @@
 {
-	"contact_ticks": 154,
+	"anchor_xyz": [
+		0.0,
+		0.0,
+		0.0
+	],
+	"carrier": "res://art_kit/families/F08_open_veil/F08_open_veil.tscn",
+	"choreography": "res://art_kit/choreography/B03_dual_open.tres",
+	"contact_ticks": 109,
 	"device": "Apple M6 (Apple9)",
 	"engine": "4.5.1-stable (official)",
+	"ground_xyz": [],
 	"handoffs": [
 		{
 			"clip": "F08-01",
+			"curve": "res://art_kit/curves/C_edge_tear.tres",
 			"entry": [
 				1.0,
 				0.0,
@@ -12,10 +21,11 @@
 				0.0
 			],
 			"jump": 0.0,
-			"t": 0.0
+			"t": 0.2
 		},
 		{
 			"clip": "F08-04",
+			"curve": "",
 			"entry": [
 				0.0,
 				0.0,
@@ -23,7 +33,63 @@
 				0.0
 			],
 			"jump": 0.0,
-			"t": 1.95
+			"t": 1.33333333333333
+		}
+	],
+	"mounts": [
+		{
+			"contact_xyz": [
+				0.955051064491272,
+				1.15342104434967,
+				0.00636070966720581
+			],
+			"host": "/root/F08Hall/F08_open_veil/Carrier/ArcVeil",
+			"mount": "carrier_surface",
+			"receipt_load_ratio": 0.7,
+			"scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+			"tick": 114,
+			"trigger": "ReceiptEvent.load_ratio > 0",
+			"world_xyz": [
+				0.0,
+				0.0,
+				0.0
+			]
+		},
+		{
+			"contact_xyz": [
+				1.1088672876358,
+				0.375742882490158,
+				0.132253140211105
+			],
+			"host": "/root/F08Hall/F08_open_veil/Carrier/ArcVeil",
+			"mount": "carrier_surface",
+			"receipt_load_ratio": 0.7,
+			"scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+			"tick": 213,
+			"trigger": "ReceiptEvent.load_ratio > 0",
+			"world_xyz": [
+				0.0,
+				0.0,
+				0.0
+			]
+		},
+		{
+			"contact_xyz": [
+				1.05494475364685,
+				0.401742100715637,
+				0.0983265340328217
+			],
+			"host": "/root/F08Hall/F08_open_veil/Carrier/ArcVeil",
+			"mount": "carrier_surface",
+			"receipt_load_ratio": 0.7,
+			"scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+			"tick": 232,
+			"trigger": "ReceiptEvent.load_ratio > 0",
+			"world_xyz": [
+				0.0,
+				0.0,
+				0.0
+			]
 		}
 	],
 	"peak_load": 0.7,
@@ -38,9 +104,11 @@
 			"flex": 0.0,
 			"gesture": "gather",
 			"hand_span_m": 0.779999971389771,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.99589741230011,
+				1.0,
 				0.0,
 				0.0,
 				0.0
@@ -53,10 +121,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "gather",
-			"hand_span_m": 0.768866837024689,
+			"hand_span_m": 0.776674270629883,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.983589768409729,
+				1.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 1
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.766969263553619,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				1.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 2
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.751105129718781,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				1.0,
 				0.0,
 				0.0,
 				0.0
@@ -69,10 +175,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "gather",
-			"hand_span_m": 0.736587166786194,
+			"hand_span_m": 0.729226648807526,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.971282064914703,
+				1.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 4
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.70160436630249,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				1.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 5
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.668791532516479,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				1.0,
 				0.0,
 				0.0,
 				0.0
@@ -85,10 +229,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "gather",
-			"hand_span_m": 0.684531152248383,
+			"hand_span_m": 0.631708204746246,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.958974361419678,
+				1.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 7
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.591643750667572,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				1.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 8
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.550174474716187,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				1.0,
 				0.0,
 				0.0,
 				0.0
@@ -101,10 +283,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "gather",
-			"hand_span_m": 0.616570472717285,
+			"hand_span_m": 0.509015202522278,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.946666657924652,
+				1.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 10
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.469833761453629,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				1.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 11
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.43406954407692,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.999835252761841,
 				0.0,
 				0.0,
 				0.0
@@ -117,10 +337,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "gather",
-			"hand_span_m": 0.540585815906525,
+			"hand_span_m": 0.402790665626526,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.934358954429626,
+				0.99936306476593,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 13
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.376620709896088,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.998609244823456,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 14
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.355743080377579,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.997599542140961,
 				0.0,
 				0.0,
 				0.0
@@ -133,10 +391,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "gather",
-			"hand_span_m": 0.466945230960846,
+			"hand_span_m": 0.339980810880661,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.922051310539246,
+				0.996359467506409,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 16
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.328936129808426,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.994912981987,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 17
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "gather",
+			"hand_span_m": 0.322165876626968,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.993288815021515,
 				0.0,
 				0.0,
 				0.0
@@ -149,10 +445,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "gather",
-			"hand_span_m": 0.405020505189896,
+			"hand_span_m": 0.319381207227707,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.90974360704422,
+				0.991512835025787,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 19
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.319767683744431,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.989610731601715,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 20
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.321643978357315,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.987608075141907,
 				0.0,
 				0.0,
 				0.0
@@ -164,11 +498,49 @@
 			"collision_layer": 0,
 			"dust": false,
 			"flex": 0.0,
-			"gesture": "gather",
-			"hand_span_m": 0.360095888376236,
+			"gesture": "open",
+			"hand_span_m": 0.32492396235466,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.897435903549194,
+				0.985530734062195,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 22
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.329584568738937,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.983404695987701,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 23
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.335612297058105,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.979683756828308,
 				0.0,
 				0.0,
 				0.0
@@ -180,11 +552,49 @@
 			"collision_layer": 0,
 			"dust": false,
 			"flex": 0.0,
-			"gesture": "gather",
-			"hand_span_m": 0.332655340433121,
+			"gesture": "open",
+			"hand_span_m": 0.343001246452332,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.885128200054169,
+				0.972450733184814,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 25
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.351751774549484,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.962009906768799,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 26
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.361867696046829,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.948731601238251,
 				0.0,
 				0.0,
 				0.0
@@ -196,11 +606,49 @@
 			"collision_layer": 0,
 			"dust": false,
 			"flex": 0.0,
-			"gesture": "gather",
-			"hand_span_m": 0.320391893386841,
+			"gesture": "open",
+			"hand_span_m": 0.373354852199554,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.856666684150696,
+				0.933015048503876,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 28
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.386219143867493,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.915231347084045,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 29
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.400464802980423,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.895751774311066,
 				0.0,
 				0.0,
 				0.0
@@ -213,10 +661,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.320277661085129,
+			"hand_span_m": 0.416092365980148,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.816666662693024,
+				0.863556802272797,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 31
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.433097213506699,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.792828798294067,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 32
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.451468408107758,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.720245122909546,
 				0.0,
 				0.0,
 				0.0
@@ -229,10 +715,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.326135963201523,
+			"hand_span_m": 0.471186429262161,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.776666641235352,
+				0.647012710571289,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 34
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.492222756147385,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.574337661266327,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 35
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.514538526535034,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.503455102443695,
 				0.0,
 				0.0,
 				0.0
@@ -245,10 +769,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.337134510278702,
+			"hand_span_m": 0.538083791732788,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.736666679382324,
+				0.439773678779602,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 37
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.562796950340271,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.381016969680786,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 38
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.588604390621185,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.327263295650482,
 				0.0,
 				0.0,
 				0.0
@@ -261,10 +823,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.353214979171753,
+			"hand_span_m": 0.615420460700989,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.696666657924652,
+				0.279626488685608,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 40
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.643148064613342,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.239314317703247,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 41
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.67167866230011,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.20526134967804,
 				0.0,
 				0.0,
 				0.0
@@ -277,10 +877,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.374393820762634,
+			"hand_span_m": 0.700893640518188,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.65666663646698,
+				0.173159897327423,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 43
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.730664789676666,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.142751514911652,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 44
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.760856032371521,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.124223589897156,
 				0.0,
 				0.0,
 				0.0
@@ -293,10 +931,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.400710493326187,
+			"hand_span_m": 0.791325211524963,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.616666674613953,
+				0.114438056945801,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 46
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.821925342082977,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.105229556560516,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 47
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.852506577968597,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0965856313705444,
 				0.0,
 				0.0,
 				0.0
@@ -309,10 +985,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.432178258895874,
+			"hand_span_m": 0.882918417453766,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.576666653156281,
+				0.088494598865509,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 49
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.913011968135834,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0809453129768372,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 50
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.942640960216522,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.073932945728302,
 				0.0,
 				0.0,
 				0.0
@@ -325,10 +1039,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.468738883733749,
+			"hand_span_m": 0.971665322780609,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.536666631698608,
+				0.0674383640289307,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 52
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 0.999951303005219,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0614500641822815,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 53
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.02737486362457,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0559564828872681,
 				0.0,
 				0.0,
 				0.0
@@ -341,10 +1093,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.510224044322968,
+			"hand_span_m": 1.05382287502289,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.496666669845581,
+				0.0509471893310547,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 55
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.07919347286224,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0464146733283997,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 56
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.10339736938477,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0423417687416077,
 				0.0,
 				0.0,
 				0.0
@@ -357,10 +1147,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.556324660778046,
+			"hand_span_m": 1.12636053562164,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.459230780601501,
+				0.038716733455658,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 58
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.14802217483521,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.035511314868927,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 59
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.16833567619324,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0324670672416687,
 				0.0,
 				0.0,
 				0.0
@@ -373,10 +1201,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.606572449207306,
+			"hand_span_m": 1.18726944923401,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.422307670116425,
+				0.0294965505599976,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 61
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.20480525493622,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0266092419624329,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 62
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.22093725204468,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0238152146339417,
 				0.0,
 				0.0,
 				0.0
@@ -389,10 +1255,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.660334229469299,
+			"hand_span_m": 1.23567247390747,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.385384619235992,
+				0.0211244225502014,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 64
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.24902653694153,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0185477137565613,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 65
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.26102542877197,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0160955786705017,
 				0.0,
 				0.0,
 				0.0
@@ -405,10 +1309,48 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.716819584369659,
+			"hand_span_m": 1.27170050144196,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.348461508750916,
+				0.0137770771980286,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 67
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.28108870983124,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0116021633148193,
+				0.0,
+				0.0,
+				0.0
+			],
+			"tick": 68
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.28922748565674,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.00958102941513062,
 				0.0,
 				0.0,
 				0.0
@@ -421,15 +1363,17 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.775104999542236,
+			"hand_span_m": 1.29615581035614,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.311538457870483,
+				0.0077250599861145,
 				0.0,
 				0.0,
 				0.0
 			],
-			"tick": 72
+			"tick": 70
 		},
 		{
 			"clip": "F08-01",
@@ -437,395 +1381,31 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 0.834168553352356,
+			"hand_span_m": 1.30190885066986,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.274615347385406,
+				0.00604408979415894,
 				0.0,
 				0.0,
 				0.0
 			],
-			"tick": 75
+			"tick": 71
 		},
 		{
 			"clip": "F08-01",
 			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 0.892937302589417,
-			"load_ratio": 0.0,
-			"pose": [
-				0.237692296504974,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 78
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 0.950338959693909,
-			"load_ratio": 0.0,
-			"pose": [
-				0.200769245624542,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 81
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.00535702705383,
-			"load_ratio": 0.0,
-			"pose": [
-				0.163846135139465,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 84
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.05708169937134,
-			"load_ratio": 0.0,
-			"pose": [
-				0.12888890504837,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 87
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.10475301742554,
-			"load_ratio": 0.0,
-			"pose": [
-				0.115555584430695,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 90
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.14779198169708,
-			"load_ratio": 0.0,
-			"pose": [
-				0.102222204208374,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 93
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.1858161687851,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0888888835906982,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 96
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.21863901615143,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0755555629730225,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 99
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.24625205993652,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0622222423553467,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 102
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.26879191398621,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0488888621330261,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 105
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.28649127483368,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0355555415153503,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 108
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.29962277412415,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0222222208976746,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 111
-		},
-		{
-			"clip": "F08-01",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.30843079090118,
-			"load_ratio": 0.0,
-			"pose": [
-				0.00888890027999878,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 114
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 0,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31305944919586,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 117
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 120
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 123
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 126
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 129
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 132
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 135
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 138
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 141
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"dust": false,
-			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
-			"load_ratio": 0.0,
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"tick": 144
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
 			"contact_ticks": 0,
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"hand_span_m": 1.30651640892029,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
-				0.0,
+				0.00454723834991455,
 				0.0,
 				0.0,
 				0.0
@@ -835,7 +1415,7 @@
 				1.95000004768372,
 				3.15000009536743
 			],
-			"tick": 147,
+			"tick": 72,
 			"velocity": [
 				0.0,
 				0.0,
@@ -843,16 +1423,76 @@
 			]
 		},
 		{
-			"clip": "F08-04",
-			"collision_layer": 4,
+			"clip": "F08-01",
+			"collision_layer": 0,
 			"contact_ticks": 0,
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"hand_span_m": 1.30999934673309,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
+				0.00324451923370361,
 				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.94926500320435,
+				3.09113073348999
+			],
+			"tick": 73,
+			"velocity": [
+				0.0,
+				-0.0441000051796436,
+				-3.53216671943665
+			]
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31236863136292,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.00214588642120361,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.94779527187347,
+				3.03172540664673
+			],
+			"tick": 74,
+			"velocity": [
+				0.0,
+				-0.0881853103637695,
+				-3.56432271003723
+			]
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31362009048462,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.00126361846923828,
 				0.0,
 				0.0,
 				0.0
@@ -862,7 +1502,7 @@
 				1.94559097290039,
 				2.97178435325623
 			],
-			"tick": 150,
+			"tick": 75,
 			"velocity": [
 				0.0,
 				-0.132255926728249,
@@ -870,16 +1510,76 @@
 			]
 		},
 		{
-			"clip": "F08-04",
-			"collision_layer": 4,
+			"clip": "F08-01",
+			"collision_layer": 0,
 			"contact_ticks": 0,
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
+				0.000606834888458252,
 				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.94265246391296,
+				2.91130757331848
+			],
+			"tick": 76,
+			"velocity": [
+				0.0,
+				-0.176311850547791,
+				-3.62860250473022
+			]
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.000184535980224609,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.93897986412048,
+				2.85029554367065
+			],
+			"tick": 77,
+			"velocity": [
+				0.0,
+				-0.220353081822395,
+				-3.66072630882263
+			]
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.00000679492950439453,
 				0.0,
 				0.0,
 				0.0
@@ -889,11 +1589,40 @@
 				1.93457353115082,
 				2.78874826431274
 			],
-			"tick": 153,
+			"tick": 78,
 			"velocity": [
 				0.0,
 				-0.264379650354385,
 				-3.69283938407898
+			]
+		},
+		{
+			"clip": "F08-01",
+			"collision_layer": 0,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.92943370342255,
+				2.72666597366333
+			],
+			"tick": 79,
+			"velocity": [
+				0.0,
+				-0.308391541242599,
+				-3.72494173049927
 			]
 		},
 		{
@@ -904,7 +1633,38 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.92356050014496,
+				2.66404867172241
+			],
+			"tick": 80,
+			"velocity": [
+				0.0,
+				-0.352388769388199,
+				-3.75703358650208
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -916,7 +1676,7 @@
 				1.91695427894592,
 				2.60089683532715
 			],
-			"tick": 156,
+			"tick": 81,
 			"velocity": [
 				0.0,
 				-0.396371334791183,
@@ -931,7 +1691,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.90961527824402,
+				2.53721046447754
+			],
+			"tick": 82,
+			"velocity": [
+				0.0,
+				-0.440339237451553,
+				-3.82118511199951
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.90154373645782,
+				2.47298979759216
+			],
+			"tick": 83,
+			"velocity": [
+				0.0,
+				-0.484292477369308,
+				-3.85324478149414
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -943,7 +1763,7 @@
 				1.89273989200592,
 				2.40823483467102
 			],
-			"tick": 159,
+			"tick": 84,
 			"velocity": [
 				0.0,
 				-0.528231084346771,
@@ -958,7 +1778,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.88320398330688,
+				2.34294605255127
+			],
+			"tick": 85,
+			"velocity": [
+				0.0,
+				-0.572154998779297,
+				-3.91733193397522
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.8729362487793,
+				2.27712345123291
+			],
+			"tick": 86,
+			"velocity": [
+				0.0,
+				-0.616064310073853,
+				-3.94935965538025
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -970,7 +1850,7 @@
 				1.86193692684174,
 				2.21076726913452
 			],
-			"tick": 162,
+			"tick": 87,
 			"velocity": [
 				0.0,
 				-0.659958958625793,
@@ -985,7 +1865,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.85020625591278,
+				2.1438775062561
+			],
+			"tick": 88,
+			"velocity": [
+				0.0,
+				-0.703839004039764,
+				-4.01338291168213
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.83774447441101,
+				2.07645463943481
+			],
+			"tick": 89,
+			"velocity": [
+				0.0,
+				-0.747704386711121,
+				-4.04537868499756
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -997,7 +1937,7 @@
 				1.82455193996429,
 				2.00849866867065
 			],
-			"tick": 165,
+			"tick": 90,
 			"velocity": [
 				0.0,
 				-0.791555166244507,
@@ -1012,7 +1952,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.81062877178192,
+				1.94000971317291
+			],
+			"tick": 91,
+			"velocity": [
+				0.0,
+				-0.835391342639923,
+				-4.10933780670166
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.79597520828247,
+				1.87098801136017
+			],
+			"tick": 92,
+			"velocity": [
+				0.0,
+				-0.879212856292725,
+				-4.14130163192749
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -1024,7 +2024,7 @@
 				1.78059148788452,
 				1.801433801651
 			],
-			"tick": 168,
+			"tick": 93,
 			"velocity": [
 				0.0,
 				-0.923019766807556,
@@ -1039,7 +2039,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.76447796821594,
+				1.7313472032547
+			],
+			"tick": 94,
+			"velocity": [
+				0.0,
+				-0.966812074184418,
+				-4.20519685745239
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.74763476848602,
+				1.66072833538055
+			],
+			"tick": 95,
+			"velocity": [
+				0.0,
+				-1.01058983802795,
+				-4.23712873458862
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -1051,7 +2111,7 @@
 				1.73006224632263,
 				1.58957755565643
 			],
-			"tick": 171,
+			"tick": 96,
 			"velocity": [
 				0.0,
 				-1.05435299873352,
@@ -1066,7 +2126,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.71176052093506,
+				1.51789486408234
+			],
+			"tick": 97,
+			"velocity": [
+				0.0,
+				-1.09810161590576,
+				-4.30096006393433
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.69272994995117,
+				1.44568049907684
+			],
+			"tick": 98,
+			"velocity": [
+				0.0,
+				-1.14183568954468,
+				-4.33285999298096
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -1078,7 +2198,7 @@
 				1.67297065258026,
 				1.37293469905853
 			],
-			"tick": 174,
+			"tick": 99,
 			"velocity": [
 				0.0,
 				-1.18555510044098,
@@ -1093,7 +2213,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.6524829864502,
+				1.29965758323669
+			],
+			"tick": 100,
+			"velocity": [
+				0.0,
+				-1.22925996780396,
+				-4.39662742614746
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.63126718997955,
+				1.22584927082062
+			],
+			"tick": 101,
+			"velocity": [
+				0.0,
+				-1.27295029163361,
+				-4.42849540710449
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -1105,7 +2285,7 @@
 				1.60932338237762,
 				1.15151000022888
 			],
-			"tick": 177,
+			"tick": 102,
 			"velocity": [
 				0.0,
 				-1.31662607192993,
@@ -1120,7 +2300,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.58665192127228,
+				1.07664000988007
+			],
+			"tick": 103,
+			"velocity": [
+				0.0,
+				-1.36028730869293,
+				-4.4921989440918
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.56325304508209,
+				1.00123941898346
+			],
+			"tick": 104,
+			"velocity": [
+				0.0,
+				-1.40393400192261,
+				-4.52403497695923
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -1132,7 +2372,7 @@
 				1.53912699222565,
 				0.925308465957642
 			],
-			"tick": 180,
+			"tick": 105,
 			"velocity": [
 				0.0,
 				-1.44756615161896,
@@ -1147,7 +2387,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.51427388191223,
+				0.848847210407257
+			],
+			"tick": 106,
+			"velocity": [
+				0.0,
+				-1.49118375778198,
+				-4.58767509460449
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.48869407176971,
+				0.771855890750885
+			],
+			"tick": 107,
+			"velocity": [
+				0.0,
+				-1.53478682041168,
+				-4.61947917938232
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -1159,7 +2459,7 @@
 				1.46238780021667,
 				0.69433468580246
 			],
-			"tick": 183,
+			"tick": 108,
 			"velocity": [
 				0.0,
 				-1.57837533950806,
@@ -1174,7 +2474,67 @@
 			"flex": 0.0,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.43535530567169,
+				0.616283774375916
+			],
+			"tick": 109,
+			"velocity": [
+				0.0,
+				-1.62194931507111,
+				-4.68305587768555
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.40759682655334,
+				0.537703275680542
+			],
+			"tick": 110,
+			"velocity": [
+				0.0,
+				-1.66550874710083,
+				-4.71482849121094
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -1186,11 +2546,69 @@
 				1.37911260128021,
 				0.458593398332596
 			],
-			"tick": 186,
+			"tick": 111,
 			"velocity": [
 				0.0,
 				-1.70905363559723,
 				-4.74659013748169
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.34990286827087,
+				0.378954380750656
+			],
+			"tick": 112,
+			"velocity": [
+				0.0,
+				-1.7525839805603,
+				-4.77834129333496
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 0,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.769999980926514,
+				1.31996786594391,
+				0.298786342144012
+			],
+			"tick": 113,
+			"velocity": [
+				0.0,
+				-1.79609990119934,
+				-4.81008195877075
 			]
 		},
 		{
@@ -1203,7 +2621,7 @@
 				0.00636070966720581
 			],
 			"dust": false,
-			"flex": 0.570580164133379,
+			"flex": 0.7,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1211,7 +2629,11 @@
 				1.55376410484314,
 				1.86653709411621
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.601678848266602,
 				0.532657146453857,
@@ -1228,11 +2650,103 @@
 				1.32689774036407,
 				0.314288645982742
 			],
-			"tick": 189,
+			"tick": 114,
 			"velocity": [
 				-0.00480844639241695,
 				0.0131109217181802,
 				0.00362911284901202
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 2,
+			"contact_xyz": [
+				0.936490178108215,
+				1.14833879470825,
+				-0.00785455107688904
+			],
+			"dust": false,
+			"flex": 0.677254965197695,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.070040836930275,
+				0.0878146439790726,
+				0.0608327127993107
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.59863805770874,
+				0.545419871807098,
+				0.586642682552338
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.778627932071686,
+				1.32751071453094,
+				0.315520346164703
+			],
+			"tick": 115,
+			"velocity": [
+				-0.00285259587690234,
+				0.000691130524501204,
+				0.000854995334520936
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 3,
+			"contact_xyz": [
+				0.561937808990479,
+				1.43870103359222,
+				-0.0195467174053192
+			],
+			"dust": false,
+			"flex": 0.645289419829649,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.0591295249760151,
+				-0.419109374284744,
+				0.906008303165436
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.778694033622742,
+				1.32749426364899,
+				0.31563800573349
+			],
+			"tick": 116,
+			"velocity": [
+				0.00187168270349503,
+				-0.0030251198913902,
+				0.00289917876943946
 			]
 		},
 		{
@@ -1245,7 +2759,7 @@
 				-0.0195467174053192
 			],
 			"dust": false,
-			"flex": 0.479315924570158,
+			"flex": 0.60672375382629,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1253,7 +2767,11 @@
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.059234693646431,
 				-0.419101923704147,
@@ -1270,11 +2788,103 @@
 				1.32739675045013,
 				0.315778911113739
 			],
-			"tick": 192,
+			"tick": 117,
 			"velocity": [
 				0.00395702803507447,
 				-0.00674926908686757,
 				0.00647555524483323
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 5,
+			"contact_xyz": [
+				0.561937808990479,
+				1.43870103359222,
+				-0.0195467174053192
+			],
+			"dust": false,
+			"flex": 0.564181148101348,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.0593954771757126,
+				-0.419425547122955,
+				0.905844628810883
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.778886497020721,
+				1.32723546028137,
+				0.315962433815002
+			],
+			"tick": 118,
+			"velocity": [
+				0.00590304331853986,
+				-0.0101805664598942,
+				0.00976290740072727
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 6,
+			"contact_xyz": [
+				0.561937808990479,
+				1.43870103359222,
+				-0.0195467174053192
+			],
+			"dust": false,
+			"flex": 0.520162228017886,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.05962173640728,
+				-0.419992953538895,
+				0.905566811561584
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.779019176959991,
+				1.32700979709625,
+				0.316196918487549
+			],
+			"tick": 119,
+			"velocity": [
+				0.00753132440149784,
+				-0.0137563031166792,
+				0.0132976304739714
 			]
 		},
 		{
@@ -1287,7 +2897,7 @@
 				-0.0195467174053192
 			],
 			"dust": false,
-			"flex": 0.373918620665262,
+			"flex": 0.476940470372301,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1295,7 +2905,11 @@
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.0598412901163101,
 				-0.42078685760498,
@@ -1312,11 +2926,103 @@
 				1.32672023773193,
 				0.316484957933426
 			],
-			"tick": 195,
+			"tick": 120,
 			"velocity": [
 				0.00926597509533167,
 				-0.0173822343349457,
 				0.0168288107961416
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 8,
+			"contact_xyz": [
+				0.937970697879791,
+				1.14874410629272,
+				-0.00672063231468201
+			],
+			"dust": false,
+			"flex": 0.436480879445387,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.598781049251556,
+				0.544836699962616,
+				0.587038576602936
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.779352784156799,
+				1.32637667655945,
+				0.316845566034317
+			],
+			"tick": 121,
+			"velocity": [
+				0.0103800892829895,
+				-0.020401930436492,
+				0.0215951297432184
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 9,
+			"contact_xyz": [
+				0.937970697879791,
+				1.14874410629272,
+				-0.00672063231468201
+			],
+			"dust": false,
+			"flex": 0.400383039440213,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.598393082618713,
+				0.544193804264069,
+				0.588029623031616
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.779554307460785,
+				1.32599067687988,
+				0.317252933979034
+			],
+			"tick": 122,
+			"velocity": [
+				0.0120012015104294,
+				-0.0228807721287012,
+				0.0243731774389744
 			]
 		},
 		{
@@ -1329,7 +3035,7 @@
 				-0.00666683912277222
 			],
 			"dust": false,
-			"flex": 0.298574439149642,
+			"flex": 0.36984835716587,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1337,7 +3043,11 @@
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.59914630651474,
 				0.543338596820831,
@@ -1354,11 +3064,103 @@
 				1.325528383255,
 				0.317691892385483
 			],
-			"tick": 198,
+			"tick": 123,
 			"velocity": [
 				0.0149484453722835,
 				-0.0274345446377993,
 				0.0262849722057581
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 11,
+			"contact_xyz": [
+				0.938040733337402,
+				1.14876329898834,
+				-0.00666683912277222
+			],
+			"dust": false,
+			"flex": 0.345670178122992,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.598583042621613,
+				0.542483270168304,
+				0.58941513299942
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.780101299285889,
+				1.32500505447388,
+				0.318186402320862
+			],
+			"tick": 124,
+			"velocity": [
+				0.0176113415509462,
+				-0.0310462955385447,
+				0.0296149104833603
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 12,
+			"contact_xyz": [
+				0.938073635101318,
+				1.14877247810364,
+				-0.00664189457893372
+			],
+			"dust": false,
+			"flex": 0.328244525724221,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.599648773670197,
+				0.541272342205048,
+				0.589445233345032
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.78043669462204,
+				1.32441365718842,
+				0.318737179040909
+			],
+			"tick": 125,
+			"velocity": [
+				0.0199639964848757,
+				-0.0350912511348724,
+				0.0329806506633759
 			]
 		},
 		{
@@ -1371,7 +3173,7 @@
 				-0.00664189457893372
 			],
 			"dust": false,
-			"flex": 0.272951096953386,
+			"flex": 0.317598498254183,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1379,7 +3181,11 @@
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.598889946937561,
 				0.54020494222641,
@@ -1396,11 +3202,103 @@
 				1.32375061511993,
 				0.319351941347122
 			],
-			"tick": 201,
+			"tick": 126,
 			"velocity": [
 				0.0217950846999884,
 				-0.0393431857228279,
 				0.0368146151304245
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 14,
+			"contact_xyz": [
+				0.688482880592346,
+				1.04805958271027,
+				0.0851995050907135
+			],
+			"dust": false,
+			"flex": 0.313432869449309,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.419552654027939,
+				0.390373647212982,
+				0.819502234458923
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.781207382678986,
+				1.32302606105804,
+				0.320035964250565
+			],
+			"tick": 127,
+			"velocity": [
+				0.0240759253501892,
+				-0.0430166274309158,
+				0.040974460542202
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 15,
+			"contact_xyz": [
+				0.688470542430878,
+				1.04804491996765,
+				0.0852127969264984
+			],
+			"dust": false,
+			"flex": 0.315175172613493,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.421094000339508,
+				0.38895457983017,
+				0.819386422634125
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.78164267539978,
+				1.32223498821259,
+				0.320773035287857
+			],
+			"tick": 128,
+			"velocity": [
+				0.0259083826094866,
+				-0.0469440035521984,
+				0.0441396087408066
 			]
 		},
 		{
@@ -1413,7 +3311,7 @@
 				0.0258181691169739
 			],
 			"dust": false,
-			"flex": 0.292429924968378,
+			"flex": 0.32203949115393,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1421,7 +3319,11 @@
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.601023733615875,
 				0.53550112247467,
@@ -1438,11 +3340,103 @@
 				1.32136332988739,
 				0.32157900929451
 			],
-			"tick": 204,
+			"tick": 129,
 			"velocity": [
 				0.0271806251257658,
 				-0.0517691448330879,
 				0.0482790358364582
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 17,
+			"contact_xyz": [
+				0.684275448322296,
+				1.04987359046936,
+				0.0863460600376129
+			],
+			"dust": false,
+			"flex": 0.333089308183313,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.424269378185272,
+				0.386019617319107,
+				0.819136261940002
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.782322466373444,
+				1.32047641277313,
+				0.322507709264755
+			],
+			"tick": 130,
+			"velocity": [
+				0.0132593521848321,
+				-0.0526548810303211,
+				0.0555607751011848
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 18,
+			"contact_xyz": [
+				0.68847644329071,
+				1.04805195331573,
+				0.0852063447237015
+			],
+			"dust": false,
+			"flex": 0.347300055982372,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.425500512123108,
+				0.38487845659256,
+				0.819034695625305
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.782523393630981,
+				1.31952285766602,
+				0.323492527008057
+			],
+			"tick": 131,
+			"velocity": [
+				0.0119378864765167,
+				-0.0566550195217133,
+				0.0589204877614975
 			]
 		},
 		{
@@ -1455,7 +3449,7 @@
 				-0.044080913066864
 			],
 			"dust": false,
-			"flex": 0.337207159324274,
+			"flex": 0.363618420074479,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1463,7 +3457,11 @@
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.144107818603516,
 				-0.231087163090706,
@@ -1480,11 +3478,103 @@
 				1.31852221488953,
 				0.324524611234665
 			],
-			"tick": 207,
+			"tick": 132,
 			"velocity": [
 				0.0131180807948112,
 				-0.05942452698946,
 				0.0617402754724026
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 20,
+			"contact_xyz": [
+				0.737277269363403,
+				1.39363372325897,
+				-0.0440187752246857
+			],
+			"dust": false,
+			"flex": 0.38101595773553,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.145707949995995,
+				-0.232417315244675,
+				0.961639940738678
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.782954037189484,
+				1.31744813919067,
+				0.325602114200592
+			],
+			"tick": 133,
+			"velocity": [
+				0.0124677829444408,
+				-0.0638303458690643,
+				0.0644660070538521
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 21,
+			"contact_xyz": [
+				0.688475430011749,
+				1.04805088043213,
+				0.0852074772119522
+			],
+			"dust": false,
+			"flex": 0.398535152037119,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.429287791252136,
+				0.38135290145874,
+				0.818707525730133
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.783199429512024,
+				1.31633055210114,
+				0.326734632253647
+			],
+			"tick": 134,
+			"velocity": [
+				0.0145833175629377,
+				-0.0663748383522034,
+				0.0677522644400597
 			]
 		},
 		{
@@ -1497,7 +3587,7 @@
 				0.0243059396743774
 			],
 			"dust": false,
-			"flex": 0.384210830676442,
+			"flex": 0.415326606563238,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1505,7 +3595,11 @@
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.604323029518127,
 				0.520985066890717,
@@ -1522,11 +3616,103 @@
 				1.31514358520508,
 				0.327916145324707
 			],
-			"tick": 210,
+			"tick": 135,
 			"velocity": [
 				0.0147655364125967,
 				-0.0705103501677513,
 				0.0706897675991058
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 23,
+			"contact_xyz": [
+				0.981001615524292,
+				1.16052663326263,
+				0.0262357294559479
+			],
+			"dust": false,
+			"flex": 0.430676662207938,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.604968369007111,
+				0.518025636672974,
+				0.604700446128845
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.783720731735229,
+				1.3138986825943,
+				0.329153895378113
+			],
+			"tick": 136,
+			"velocity": [
+				0.0162132363766432,
+				-0.0739398151636124,
+				0.0740545392036438
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 24,
+			"contact_xyz": [
+				0.981118083000183,
+				1.16055870056152,
+				0.0263246893882751
+			],
+			"dust": false,
+			"flex": 0.444025259414776,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.60563200712204,
+				0.514934480190277,
+				0.606673240661621
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.784003853797913,
+				1.31258296966553,
+				0.33044508099556
+			],
+			"tick": 137,
+			"velocity": [
+				0.0168268550187349,
+				-0.0781643316149712,
+				0.0772541016340256
 			]
 		},
 		{
@@ -1539,7 +3725,7 @@
 				0.0742000043392181
 			],
 			"dust": false,
-			"flex": 0.416587442933316,
+			"flex": 0.454974355112888,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1547,7 +3733,11 @@
 				0.205098062753677,
 				0.216133564710617
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.696472465991974,
 				0.496194392442703,
@@ -1564,11 +3754,103 @@
 				1.31119787693024,
 				0.331792235374451
 			],
-			"tick": 213,
+			"tick": 138,
 			"velocity": [
 				0.0180963985621929,
 				-0.0822792500257492,
 				0.0806057900190353
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 26,
+			"contact_xyz": [
+				0.979301452636719,
+				1.10610032081604,
+				0.0741999745368958
+			],
+			"dust": false,
+			"flex": 0.463287616952041,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.118198454380035,
+				0.204436779022217,
+				0.217119216918945
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.697409272193909,
+				0.493091106414795,
+				0.520078361034393
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.784623563289642,
+				1.30973792076111,
+				0.333197027444839
+			],
+			"tick": 139,
+			"velocity": [
+				0.0187422782182693,
+				-0.0867349356412888,
+				0.0840579196810722
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 27,
+			"contact_xyz": [
+				0.979301452636719,
+				1.10610032081604,
+				0.0742000043392181
+			],
+			"dust": false,
+			"flex": 0.468882447171973,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.117070056498051,
+				0.202380865812302,
+				0.217282950878143
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.69838285446167,
+				0.489823937416077,
+				0.521856188774109
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.784962594509125,
+				1.30820000171661,
+				0.334658473730087
+			],
+			"tick": 140,
+			"velocity": [
+				0.020153408870101,
+				-0.0913602262735367,
+				0.0874517560005188
 			]
 		},
 		{
@@ -1581,7 +3863,7 @@
 				0.0826075971126556
 			],
 			"dust": false,
-			"flex": 0.428006717947337,
+			"flex": 0.471815628793339,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1589,7 +3871,11 @@
 				0.269756257534027,
 				0.248696237802505
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.43950217962265,
 				0.366561144590378,
@@ -1606,11 +3892,103 @@
 				1.30657958984375,
 				0.336180150508881
 			],
-			"tick": 216,
+			"tick": 141,
 			"velocity": [
 				0.020888164639473,
 				-0.0962716788053513,
 				0.0910609215497971
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 29,
+			"contact_xyz": [
+				0.959517776966095,
+				1.10094809532166,
+				0.0567770600318909
+			],
+			"dust": false,
+			"flex": 0.472264036967811,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.64384126663208,
+				0.49276539683342,
+				0.585363686084747
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.785592973232269,
+				1.3048722743988,
+				0.337807416915894
+			],
+			"tick": 142,
+			"velocity": [
+				0.0166210699826479,
+				-0.101402811706066,
+				0.0973102226853371
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 30,
+			"contact_xyz": [
+				0.981271207332611,
+				1.15986824035645,
+				0.0270395576953888
+			],
+			"dust": false,
+			"flex": 0.470501921849301,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.644731521606445,
+				0.489092439413071,
+				0.587460458278656
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.78596293926239,
+				1.30306434631348,
+				0.339458078145981
+			],
+			"tick": 143,
+			"velocity": [
+				0.0220054760575294,
+				-0.107465296983719,
+				0.0987913906574249
 			]
 		},
 		{
@@ -1623,7 +4001,7 @@
 				0.0270198285579681
 			],
 			"dust": false,
-			"flex": 0.42177995399562,
+			"flex": 0.466876253525304,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1631,7 +4009,11 @@
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.645698964595795,
 				0.485034108161926,
@@ -1648,11 +4030,103 @@
 				1.30119061470032,
 				0.341151505708694
 			],
-			"tick": 219,
+			"tick": 144,
 			"velocity": [
 				0.0244628954678774,
 				-0.111327484250069,
 				0.101355917751789
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 32,
+			"contact_xyz": [
+				0.732132971286774,
+				1.40915751457214,
+				-0.0397971868515015
+			],
+			"dust": false,
+			"flex": 0.461781534571486,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.126377820968628,
+				-0.384407162666321,
+				0.91447240114212
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.786690890789032,
+				1.29922318458557,
+				0.342997014522552
+			],
+			"tick": 145,
+			"velocity": [
+				0.0188176222145557,
+				-0.116964347660542,
+				0.110452845692635
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 33,
+			"contact_xyz": [
+				0.952776491641998,
+				1.07215011119843,
+				0.0672280788421631
+			],
+			"dust": false,
+			"flex": 0.455635343940799,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.103459604084492,
+				0.2157973498106,
+				0.231749132275581
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.647732198238373,
+				0.476254612207413,
+				0.594663381576538
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.786957740783691,
+				1.29714858531952,
+				0.344889223575592
+			],
+			"tick": 146,
+			"velocity": [
+				0.0158836599439383,
+				-0.123289026319981,
+				0.113191410899162
 			]
 		},
 		{
@@ -1665,7 +4139,7 @@
 				0.0827747881412506
 			],
 			"dust": false,
-			"flex": 0.406698832290074,
+			"flex": 0.448855690697598,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1673,7 +4147,11 @@
 				0.260283946990967,
 				0.247548997402191
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.447406768798828,
 				0.34127151966095,
@@ -1690,11 +4168,103 @@
 				1.29492115974426,
 				0.346789509057999
 			],
-			"tick": 222,
+			"tick": 147,
 			"velocity": [
 				0.0245804507285357,
 				-0.132385298609734,
 				0.113697953522205
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 35,
+			"contact_xyz": [
+				0.695831954479218,
+				1.04462540149689,
+				0.0828427970409393
+			],
+			"dust": false,
+			"flex": 0.441841041541097,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0643446296453476,
+				0.27170866727829,
+				0.257320165634155
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.448862820863724,
+				0.336465984582901,
+				0.827836215496063
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.787860989570618,
+				1.29263782501221,
+				0.34872230887413
+			],
+			"tick": 148,
+			"velocity": [
+				0.0291735287755728,
+				-0.135690376162529,
+				0.115704260766506
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 36,
+			"contact_xyz": [
+				0.695846557617188,
+				1.0446275472641,
+				0.0828339755535126
+			],
+			"dust": false,
+			"flex": 0.434953655850342,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0646996051073074,
+				0.253399848937988,
+				0.255708247423172
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.450588971376419,
+				0.330703943967819,
+				0.829219222068787
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.788200318813324,
+				1.29022002220154,
+				0.350793987512589
+			],
+			"tick": 149,
+			"velocity": [
+				0.0202038828283548,
+				-0.143680974841118,
+				0.123944468796253
 			]
 		},
 		{
@@ -1707,7 +4277,7 @@
 				0.0828502774238586
 			],
 			"dust": false,
-			"flex": 0.392127391843043,
+			"flex": 0.428506628957539,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1715,7 +4285,11 @@
 				0.254580676555634,
 				0.253125578165054
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.452047914266586,
 				0.325776964426041,
@@ -1732,11 +4306,103 @@
 				1.28766822814941,
 				0.3529232442379
 			],
-			"tick": 225,
+			"tick": 150,
 			"velocity": [
 				0.0301998667418957,
 				-0.151656791567802,
 				0.127421349287033
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 38,
+			"contact_xyz": [
+				0.695717215538025,
+				1.04460763931274,
+				0.0829121172428131
+			],
+			"dust": false,
+			"flex": 0.422754819958195,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0583836510777473,
+				0.250803351402283,
+				0.243497923016548
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.453664898872375,
+				0.320256382226944,
+				0.831639289855957
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.789108633995056,
+				1.28500890731812,
+				0.355127930641174
+			],
+			"tick": 151,
+			"velocity": [
+				0.0239336472004652,
+				-0.15802164375782,
+				0.131911993026733
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 39,
+			"contact_xyz": [
+				0.695773482322693,
+				1.04461646080017,
+				0.0828781425952911
+			],
+			"dust": false,
+			"flex": 0.417889634262924,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0642097219824791,
+				0.241633504629135,
+				0.2536381483078
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.455249041318893,
+				0.314784497022629,
+				0.83286190032959
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.789466142654419,
+				1.28221225738525,
+				0.357424288988113
+			],
+			"tick": 152,
+			"velocity": [
+				0.0212868489325047,
+				-0.166245087981224,
+				0.13742008805275
 			]
 		},
 		{
@@ -1749,7 +4415,7 @@
 				0.0671582818031311
 			],
 			"dust": false,
-			"flex": 0.384381852072439,
+			"flex": 0.414037450932922,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1757,7 +4423,11 @@
 				0.197916626930237,
 				0.229300931096077
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.655189573764801,
 				0.440602272748947,
@@ -1774,11 +4444,103 @@
 				1.27927923202515,
 				0.359818816184998
 			],
-			"tick": 228,
+			"tick": 153,
 			"velocity": [
 				0.0237160511314869,
 				-0.174462825059891,
 				0.143376663327217
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 41,
+			"contact_xyz": [
+				0.952533900737762,
+				1.07183957099915,
+				0.0671641528606415
+			],
+			"dust": false,
+			"flex": 0.41126133611876,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.0953656584024429,
+				0.191119194030762,
+				0.223948150873184
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.656391263008118,
+				0.434233039617538,
+				0.616921544075012
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.790260553359985,
+				1.2761949300766,
+				0.362248122692108
+			],
+			"tick": 154,
+			"velocity": [
+				0.0235541872680187,
+				-0.183361321687698,
+				0.145401939749718
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 42,
+			"contact_xyz": [
+				0.952541410923004,
+				1.0718492269516,
+				0.0671661496162415
+			],
+			"dust": false,
+			"flex": 0.409565569987526,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.0962453037500381,
+				0.191486567258835,
+				0.229408979415894
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.657572746276855,
+				0.42775747179985,
+				0.620178699493408
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.790707945823669,
+				1.27295815944672,
+				0.364779144525528
+			],
+			"tick": 155,
+			"velocity": [
+				0.0266071315854788,
+				-0.192546635866165,
+				0.151578158140182
 			]
 		},
 		{
@@ -1791,7 +4553,7 @@
 				0.0671727657318115
 			],
 			"dust": false,
-			"flex": 0.385337709228017,
+			"flex": 0.408902436667588,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1799,7 +4561,11 @@
 				0.185411602258682,
 				0.223394945263863
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.658793807029724,
 				0.42082878947258,
@@ -1816,11 +4582,103 @@
 				1.26979398727417,
 				0.367529392242432
 			],
-			"tick": 231,
+			"tick": 156,
 			"velocity": [
 				0.000350100686773658,
 				-0.188209041953087,
 				0.164653062820435
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 44,
+			"contact_xyz": [
+				0.952729403972626,
+				1.0720899105072,
+				0.0672155916690826
+			],
+			"dust": false,
+			"flex": 0.409180684381231,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.0284576918929815,
+				0.0662399679422379,
+				0.0984505116939545
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.660150289535522,
+				0.412813067436218,
+				0.627524375915527
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.790498316287994,
+				1.26639461517334,
+				0.370246648788452
+			],
+			"tick": 157,
+			"velocity": [
+				-0.0130847478285432,
+				-0.202393621206284,
+				0.162661328911781
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 45,
+			"contact_xyz": [
+				0.952880382537842,
+				1.07228314876556,
+				0.0672553181648254
+			],
+			"dust": false,
+			"flex": 0.41027505386888,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.0261410363018513,
+				0.0649092420935631,
+				0.0987157225608826
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.661558628082275,
+				0.404090106487274,
+				0.631705164909363
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.790258467197418,
+				1.26282513141632,
+				0.373017817735672
+			],
+			"tick": 158,
+			"velocity": [
+				-0.0144372126087546,
+				-0.212549671530724,
+				0.165900081396103
 			]
 		},
 		{
@@ -1833,7 +4691,7 @@
 				0.0672981739044189
 			],
 			"dust": false,
-			"flex": 0.393096602115451,
+			"flex": 0.412036293905621,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1841,7 +4699,11 @@
 				0.058245562016964,
 				0.0914966911077499
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.662963211536407,
 				0.394942194223404,
@@ -1858,11 +4720,103 @@
 				1.25905132293701,
 				0.375811070203781
 			],
-			"tick": 234,
+			"tick": 159,
 			"velocity": [
 				-0.0189056023955345,
 				-0.224753335118294,
 				0.167215898633003
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 47,
+			"contact_xyz": [
+				0.953240513801575,
+				1.07274401187897,
+				0.067349910736084
+			],
+			"dust": false,
+			"flex": 0.414301128643943,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.0193132795393467,
+				0.0558477863669395,
+				0.0884443745017052
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.662158310413361,
+				0.385354489088058,
+				0.64268833398819
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.789334237575531,
+				1.25513553619385,
+				0.37886717915535
+			],
+			"tick": 160,
+			"velocity": [
+				-0.0365123711526394,
+				-0.233415737748146,
+				0.182962089776993
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 48,
+			"contact_xyz": [
+				0.718673884868622,
+				1.03390467166901,
+				0.0724456012248993
+			],
+			"dust": false,
+			"flex": 0.416901707494527,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0513413101434708,
+				0.254041314125061,
+				0.207817912101746
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.467346906661987,
+				0.27069479227066,
+				0.841612279415131
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.788845658302307,
+				1.25108993053436,
+				0.381865173578262
+			],
+			"tick": 161,
+			"velocity": [
+				-0.0292490739375353,
+				-0.24091063439846,
+				0.179426550865173
 			]
 		},
 		{
@@ -1875,7 +4829,7 @@
 				0.0765573084354401
 			],
 			"dust": false,
-			"flex": 0.400094794163578,
+			"flex": 0.41967414875037,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1883,7 +4837,11 @@
 				0.0308985523879528,
 				0.12837852537632
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.693925201892853,
 				0.365908443927765,
@@ -1900,11 +4858,103 @@
 				1.24687552452087,
 				0.384875357151031
 			],
-			"tick": 237,
+			"tick": 162,
 			"velocity": [
 				-0.0200460311025381,
 				-0.250810354948044,
 				0.180160105228424
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 50,
+			"contact_xyz": [
+				0.692115545272827,
+				1.04405176639557,
+				0.0850909352302551
+			],
+			"dust": false,
+			"flex": 0.422465877605506,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0593081340193748,
+				0.205011904239655,
+				0.246033206582069
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.469115555286407,
+				0.263869404792786,
+				0.842795133590698
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.787910461425781,
+				1.24240636825562,
+				0.388103574514389
+			],
+			"tick": 163,
+			"velocity": [
+				-0.0359091088175774,
+				-0.266247183084488,
+				0.193227916955948
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 51,
+			"contact_xyz": [
+				0.763921916484833,
+				1.01688528060913,
+				0.0502618551254272
+			],
+			"dust": false,
+			"flex": 0.425141552290158,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0150950169190764,
+				0.171532243490219,
+				0.219869256019592
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.462790161371231,
+				0.222796946763992,
+				0.858013272285461
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.787342965602875,
+				1.23761856555939,
+				0.391305655241013
+			],
+			"tick": 164,
+			"velocity": [
+				-0.0339324548840523,
+				-0.285277396440506,
+				0.191675961017609
 			]
 		},
 		{
@@ -1917,7 +4967,7 @@
 				0.0502373874187469
 			],
 			"dust": false,
-			"flex": 0.405436425554831,
+			"flex": 0.427587463872591,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1925,7 +4975,11 @@
 				0.200051814317703,
 				0.255355626344681
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.463879257440567,
 				0.221684530377388,
@@ -1942,11 +4996,103 @@
 				1.23266541957855,
 				0.394607365131378
 			],
-			"tick": 240,
+			"tick": 165,
 			"velocity": [
 				-0.0438370853662491,
 				-0.295145690441132,
 				0.197645619511604
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 53,
+			"contact_xyz": [
+				0.763885796070099,
+				1.0171480178833,
+				0.0502170324325562
+			],
+			"dust": false,
+			"flex": 0.429714381635712,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0177326966077089,
+				0.17554634809494,
+				0.233339115977287
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.464755773544312,
+				0.220787152647972,
+				0.857470214366913
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.78569895029068,
+				1.22745513916016,
+				0.397912889719009
+			],
+			"tick": 166,
+			"velocity": [
+				-0.0544555857777596,
+				-0.310567378997803,
+				0.197862520813942
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 54,
+			"contact_xyz": [
+				0.763874411582947,
+				1.01726734638214,
+				0.0501938462257385
+			],
+			"dust": false,
+			"flex": 0.431458893358797,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0156066296622157,
+				0.18584206700325,
+				0.248249888420105
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.465284526348114,
+				0.220245331525803,
+				0.857322692871094
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.784891486167908,
+				1.22193610668182,
+				0.401208341121674
+			],
+			"tick": 167,
+			"velocity": [
+				-0.0482349283993244,
+				-0.328967660665512,
+				0.19725513458252
 			]
 		},
 		{
@@ -1959,7 +5105,7 @@
 				0.0501364469528198
 			],
 			"dust": false,
-			"flex": 0.407635846504983,
+			"flex": 0.432783355694925,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -1967,7 +5113,11 @@
 				0.198546841740608,
 				0.267336249351501
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.465717762708664,
 				0.219800800085068,
@@ -1984,11 +5134,103 @@
 				1.21616220474243,
 				0.404591590166092
 			],
-			"tick": 243,
+			"tick": 168,
 			"velocity": [
 				-0.0476946905255318,
 				-0.344113528728485,
 				0.202558279037476
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 56,
+			"contact_xyz": [
+				0.763949871063232,
+				1.01742768287659,
+				0.050112396478653
+			],
+			"dust": false,
+			"flex": 0.433674622369708,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0132507896050811,
+				0.178926855325699,
+				0.247481197118759
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.466284722089767,
+				0.219219222664833,
+				0.85704231262207
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.783324182033539,
+				1.21008563041687,
+				0.408013790845871
+			],
+			"tick": 169,
+			"velocity": [
+				-0.0459807403385639,
+				-0.362146854400635,
+				0.204925119876862
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 57,
+			"contact_xyz": [
+				0.763940632343292,
+				1.0175449848175,
+				0.050088495016098
+			],
+			"dust": false,
+			"flex": 0.434141756218182,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0125663680955768,
+				0.172860682010651,
+				0.244122922420502
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.466849714517593,
+				0.218638762831688,
+				0.856882989406586
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.782414436340332,
+				1.20377159118652,
+				0.411499172449112
+			],
+			"tick": 170,
+			"velocity": [
+				-0.0544004403054714,
+				-0.376343309879303,
+				0.208745226264
 			]
 		},
 		{
@@ -2001,7 +5243,7 @@
 				0.0500653386116028
 			],
 			"dust": false,
-			"flex": 0.406339719244541,
+			"flex": 0.434212954994196,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -2009,7 +5251,11 @@
 				0.148053035140038,
 				0.221730157732964
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.467218190431595,
 				0.218259945511818,
@@ -2026,11 +5272,103 @@
 				1.19713020324707,
 				0.41496267914772
 			],
-			"tick": 246,
+			"tick": 171,
 			"velocity": [
 				-0.0636807978153229,
 				-0.395981192588806,
 				0.207449227571487
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 59,
+			"contact_xyz": [
+				0.763857483863831,
+				1.01788902282715,
+				0.0500496923923492
+			],
+			"dust": false,
+			"flex": 0.433931931000427,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.00804299302399158,
+				0.149612084031105,
+				0.228245615959167
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.467215746641159,
+				0.218263402581215,
+				0.856779158115387
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.780316472053528,
+				1.19012629985809,
+				0.418419182300568
+			],
+			"tick": 172,
+			"velocity": [
+				-0.0617780163884163,
+				-0.417593419551849,
+				0.207065239548683
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 60,
+			"contact_xyz": [
+				0.763832032680511,
+				1.01800191402435,
+				0.0500358939170837
+			],
+			"dust": false,
+			"flex": 0.43335398205756,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.00584290828555822,
+				0.147834554314613,
+				0.230074569582939
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.467132717370987,
+				0.218348056077957,
+				0.856802880764008
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.779315531253815,
+				1.18277263641357,
+				0.421885430812836
+			],
+			"tick": 173,
+			"velocity": [
+				-0.0598525479435921,
+				-0.438414186239243,
+				0.207690820097923
 			]
 		},
 		{
@@ -2043,7 +5381,7 @@
 				0.0500145852565765
 			],
 			"dust": false,
-			"flex": 0.402591328583627,
+			"flex": 0.432541977783005,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -2051,7 +5389,11 @@
 				0.134053766727448,
 				0.219065546989441
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.466964602470398,
 				0.218520820140839,
@@ -2068,11 +5410,103 @@
 				1.1751024723053,
 				0.425371021032333
 			],
-			"tick": 249,
+			"tick": 174,
 			"velocity": [
 				-0.0621356517076492,
 				-0.457272112369537,
 				0.208892375230789
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 62,
+			"contact_xyz": [
+				0.763741731643677,
+				1.01841676235199,
+				0.0499835014343262
+			],
+			"dust": false,
+			"flex": 0.431562462539277,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.00090943044051528,
+				0.106960743665695,
+				0.193324223160744
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.466598242521286,
+				0.21889790892601,
+				0.856953799724579
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.777311503887177,
+				1.16715550422668,
+				0.428828984498978
+			],
+			"tick": 175,
+			"velocity": [
+				-0.0576097331941128,
+				-0.473440647125244,
+				0.207233235239983
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 63,
+			"contact_xyz": [
+				0.763715147972107,
+				1.01913142204285,
+				0.049821674823761
+			],
+			"dust": false,
+			"flex": 0.430482046895633,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.00636838562786579,
+				0.0494087412953377,
+				0.178910434246063
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.466045618057251,
+				0.219464749097824,
+				0.857109487056732
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.776426911354065,
+				1.1588339805603,
+				0.432264417409897
+			],
+			"tick": 176,
+			"velocity": [
+				-0.0526925809681416,
+				-0.495598614215851,
+				0.205885648727417
 			]
 		},
 		{
@@ -2085,7 +5519,7 @@
 				0.049602746963501
 			],
 			"dust": false,
-			"flex": 0.397998924693333,
+			"flex": 0.429364225252011,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -2093,7 +5527,11 @@
 				-0.0202823132276535,
 				0.105361834168434
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.465145498514175,
 				0.220387250185013,
@@ -2110,11 +5548,103 @@
 				1.15042364597321,
 				0.435984313488007
 			],
-			"tick": 252,
+			"tick": 177,
 			"velocity": [
 				-0.0405457466840744,
 				-0.500503540039062,
 				0.223090142011642
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 65,
+			"contact_xyz": [
+				0.763608872890472,
+				1.02139103412628,
+				0.0493223369121552
+			],
+			"dust": false,
+			"flex": 0.428266720587967,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.464549005031586,
+				0.220999822020531,
+				0.857527494430542
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.775126218795776,
+				1.14149606227875,
+				0.439501315355301
+			],
+			"tick": 178,
+			"velocity": [
+				-0.0368403755128384,
+				-0.531424105167389,
+				0.211047694087029
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 66,
+			"contact_xyz": [
+				0.763461709022522,
+				1.02265298366547,
+				0.0490923523902893
+			],
+			"dust": false,
+			"flex": 0.427239420165988,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.463941842317581,
+				0.221620947122574,
+				0.857695817947388
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.774632155895233,
+				1.13220763206482,
+				0.442959427833557
+			],
+			"tick": 179,
+			"velocity": [
+				-0.0293447095900774,
+				-0.552807092666626,
+				0.207664713263512
 			]
 		},
 		{
@@ -2127,7 +5657,7 @@
 				0.0488320589065552
 			],
 			"dust": false,
-			"flex": 0.393963843158787,
+			"flex": 0.426322930261164,
 			"gesture": "open",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
@@ -2135,7 +5665,11 @@
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.463384509086609,
 				0.222189754247665,
@@ -2152,11 +5686,103 @@
 				1.1223771572113,
 				0.446163833141327
 			],
-			"tick": 255,
+			"tick": 180,
 			"velocity": [
 				-0.0268387794494629,
 				-0.585219383239746,
 				0.192596316337585
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 68,
+			"contact_xyz": [
+				0.763091862201691,
+				1.02541708946228,
+				0.0486146807670593
+			],
+			"dust": false,
+			"flex": 0.42554774514807,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.462746888399124,
+				0.222840905189514,
+				0.858025133609772
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.773713052272797,
+				1.11208271980286,
+				0.449205309152603
+			],
+			"tick": 181,
+			"velocity": [
+				-0.0277362577617168,
+				-0.612898886203766,
+				0.18297167122364
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 69,
+			"contact_xyz": [
+				0.941054105758667,
+				1.00534248352051,
+				0.0857210755348206
+			],
+			"dust": false,
+			"flex": 0.424933996869111,
+			"gesture": "open",
+			"hand_span_m": 1.31382715702057,
+			"impulse": [
+				-0.0653198659420013,
+				0.116461478173733,
+				0.161819964647293
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.707900941371918,
+				0.208490252494812,
+				0.67483925819397
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.77318263053894,
+				1.10131549835205,
+				0.452047675848007
+			],
+			"tick": 182,
+			"velocity": [
+				-0.0315136685967445,
+				-0.641112327575684,
+				0.171182557940483
 			]
 		},
 		{
@@ -2169,15 +5795,19 @@
 				0.0857213735580444
 			],
 			"dust": false,
-			"flex": 0.391232568225228,
-			"gesture": "open",
+			"flex": 0.424491728612623,
+			"gesture": "release",
 			"hand_span_m": 1.31382715702057,
 			"impulse": [
 				-0.0598179809749126,
 				0.107876777648926,
 				0.148320659995079
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.707902431488037,
 				0.208490923047066,
@@ -2194,11 +5824,103 @@
 				1.09005606174469,
 				0.454657822847366
 			],
-			"tick": 258,
+			"tick": 183,
 			"velocity": [
 				-0.0344696715474129,
 				-0.670489549636841,
 				0.157421603798866
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 71,
+			"contact_xyz": [
+				0.941056907176971,
+				1.00534605979919,
+				0.085722953081131
+			],
+			"dust": false,
+			"flex": 0.424221616376922,
+			"gesture": "release",
+			"hand_span_m": 1.31386017799377,
+			"impulse": [
+				-0.0553157404065132,
+				0.102272838354111,
+				0.135540872812271
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.707900643348694,
+				0.208489537239075,
+				0.674839854240417
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.771721422672272,
+				1.07859742641449,
+				0.457420587539673
+			],
+			"tick": 184,
+			"velocity": [
+				-0.0524902045726776,
+				-0.682267308235168,
+				0.166747063398361
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 72,
+			"contact_xyz": [
+				0.941594421863556,
+				1.00603485107422,
+				0.0860740542411804
+			],
+			"dust": false,
+			"flex": 0.424116051193753,
+			"gesture": "release",
+			"hand_span_m": 1.31395268440247,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.707900524139404,
+				0.20849047601223,
+				0.674839675426483
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.770732223987579,
+				1.06661605834961,
+				0.459854394197464
+			],
+			"tick": 185,
+			"velocity": [
+				-0.0589669272303581,
+				-0.71357262134552,
+				0.147208452224731
 			]
 		},
 		{
@@ -2211,15 +5933,19 @@
 				0.0864239931106567
 			],
 			"dust": false,
-			"flex": 0.389833127537071,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"flex": 0.42416048743823,
+			"gesture": "release",
+			"hand_span_m": 1.31408596038818,
 			"impulse": [
 				0.0,
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.707901060581207,
 				0.208489283919334,
@@ -2236,11 +5962,103 @@
 				1.05410182476044,
 				0.461923509836197
 			],
-			"tick": 261,
+			"tick": 186,
 			"velocity": [
 				-0.0644593611359596,
 				-0.745496571063995,
 				0.125537559390068
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 74,
+			"contact_xyz": [
+				0.942664861679077,
+				1.0074063539505,
+				0.0867731869220734
+			],
+			"dust": false,
+			"flex": 0.424334961311048,
+			"gesture": "release",
+			"hand_span_m": 1.31423401832581,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.707900404930115,
+				0.208489924669266,
+				0.674840033054352
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.768497824668884,
+				1.04104626178741,
+				0.463588684797287
+			],
+			"tick": 187,
+			"velocity": [
+				-0.0688699036836624,
+				-0.777931153774261,
+				0.101532988250256
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 75,
+			"contact_xyz": [
+				0.975651502609253,
+				1.01044082641602,
+				0.122977614402771
+			],
+			"dust": false,
+			"flex": 0.424615686879915,
+			"gesture": "release",
+			"hand_span_m": 1.31436169147491,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.727495431900024,
+				0.240164160728455,
+				0.642706394195557
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.767509996891022,
+				1.02758848667145,
+				0.465704679489136
+			],
+			"tick": 188,
+			"velocity": [
+				-0.0589665845036507,
+				-0.801870763301849,
+				0.128909289836884
 			]
 		},
 		{
@@ -2253,15 +6071,19 @@
 				0.123278766870499
 			],
 			"dust": false,
-			"flex": 0.389295665268567,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"flex": 0.424976644389262,
+			"gesture": "release",
+			"hand_span_m": 1.31442844867706,
 			"impulse": [
 				0.0,
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.727494478225708,
 				0.24016335606575,
@@ -2278,11 +6100,103 @@
 				1.01387536525726,
 				0.467740923166275
 			],
-			"tick": 264,
+			"tick": 189,
 			"velocity": [
 				-0.0492408685386181,
 				-0.816707849502563,
 				0.12454292178154
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 77,
+			"contact_xyz": [
+				0.975608944892883,
+				1.00914692878723,
+				0.123412787914276
+			],
+			"dust": false,
+			"flex": 0.425391086063102,
+			"gesture": "release",
+			"hand_span_m": 1.31438851356506,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.727494537830353,
+				0.240163639187813,
+				0.642707645893097
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.766052424907684,
+				0.999695956707001,
+				0.469948649406433
+			],
+			"tick": 190,
+			"velocity": [
+				-0.0375598855316639,
+				-0.84457266330719,
+				0.135212227702141
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 78,
+			"contact_xyz": [
+				0.975590109825134,
+				1.00857532024384,
+				0.123605161905289
+			],
+			"dust": false,
+			"flex": 0.425832897454158,
+			"gesture": "release",
+			"hand_span_m": 1.31419205665588,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.727495133876801,
+				0.240163758397102,
+				0.642706871032715
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.765440106391907,
+				0.984843730926514,
+				0.471635222434998
+			],
+			"tick": 191,
+			"velocity": [
+				-0.0364278554916382,
+				-0.884999871253967,
+				0.10421697050333
 			]
 		},
 		{
@@ -2295,15 +6209,19 @@
 				0.123940110206604
 			],
 			"dust": false,
-			"flex": 0.388984924418996,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"flex": 0.426277766646676,
+			"gesture": "release",
+			"hand_span_m": 1.3137868642807,
 			"impulse": [
 				0.0,
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.727748513221741,
 				0.236492335796356,
@@ -2320,11 +6238,103 @@
 				0.969263792037964,
 				0.472761571407318
 			],
-			"tick": 267,
+			"tick": 192,
 			"velocity": [
 				-0.0364157147705555,
 				-0.928804874420166,
 				0.0708488970994949
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 80,
+			"contact_xyz": [
+				0.801674008369446,
+				0.971337795257568,
+				0.0363007783889771
+			],
+			"dust": false,
+			"flex": 0.426704128451727,
+			"gesture": "release",
+			"hand_span_m": 1.31311821937561,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.239170476794243,
+				0.0538073591887951,
+				0.969485521316528
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.764216184616089,
+				0.95295649766922,
+				0.473327994346619
+			],
+			"tick": 193,
+			"velocity": [
+				-0.0364035777747631,
+				-0.972595274448395,
+				0.0374919511377811
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 81,
+			"contact_xyz": [
+				0.801636219024658,
+				0.972643792629242,
+				0.036237508058548
+			],
+			"dust": false,
+			"flex": 0.427093865366649,
+			"gesture": "release",
+			"hand_span_m": 1.31213057041168,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.233504414558411,
+				0.0586660839617252,
+				0.970584332942963
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.763604640960693,
+				0.935922265052795,
+				0.473334759473801
+			],
+			"tick": 194,
+			"velocity": [
+				-0.036391444504261,
+				-1.0163711309433,
+				0.00414612144231796
 			]
 		},
 		{
@@ -2337,15 +6347,19 @@
 				0.137479871511459
 			],
 			"dust": false,
-			"flex": 0.38838659200347,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"flex": 0.427432760831034,
+			"gesture": "release",
+			"hand_span_m": 1.31076955795288,
 			"impulse": [
 				0.0,
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.423972755670547,
 				-0.0246856529265642,
@@ -2362,11 +6376,103 @@
 				0.918161451816559,
 				0.472782254219055
 			],
-			"tick": 270,
+			"tick": 195,
 			"velocity": [
 				-0.0363793149590492,
 				-1.06013238430023,
 				-0.0291885957121849
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 83,
+			"contact_xyz": [
+				0.801358044147491,
+				0.972936868667603,
+				0.0362900197505951
+			],
+			"dust": false,
+			"flex": 0.427710712648115,
+			"gesture": "release",
+			"hand_span_m": 1.30898106098175,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.239169955253601,
+				0.0538089908659458,
+				0.969485521316528
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.762382507324219,
+				0.899674534797668,
+				0.471670687198639
+			],
+			"tick": 196,
+			"velocity": [
+				-0.0363671891391277,
+				-1.10387909412384,
+				-0.0625122040510178
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 84,
+			"contact_xyz": [
+				0.801205277442932,
+				0.971791982650757,
+				0.0363911688327789
+			],
+			"dust": false,
+			"flex": 0.427921724934175,
+			"gesture": "release",
+			"hand_span_m": 1.30671274662018,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.239170774817467,
+				0.0538090728223324,
+				0.969485402107239
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.761771857738495,
+				0.880461752414703,
+				0.470000475645065
+			],
+			"tick": 197,
+			"velocity": [
+				-0.0363550670444965,
+				-1.14761126041412,
+				-0.0958247035741806
 			]
 		},
 		{
@@ -2379,15 +6485,19 @@
 				0.0365471541881561
 			],
 			"dust": false,
-			"flex": 0.387257234261527,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"flex": 0.428063705328765,
+			"gesture": "release",
+			"hand_span_m": 1.3039163351059,
 			"impulse": [
 				0.0,
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.239171400666237,
 				0.0538070164620876,
@@ -2404,11 +6514,103 @@
 				0.860523581504822,
 				0.467771857976913
 			],
-			"tick": 273,
+			"tick": 198,
 			"velocity": [
 				-0.0363429486751556,
 				-1.19132876396179,
 				-0.129126101732254
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 86,
+			"contact_xyz": [
+				0.800833225250244,
+				0.966817736625671,
+				0.036759078502655
+			],
+			"dust": false,
+			"flex": 0.428138100298864,
+			"gesture": "release",
+			"hand_span_m": 1.30054652690887,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.239170804619789,
+				0.0538076162338257,
+				0.969485461711884
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.760551571846008,
+				0.839860320091248,
+				0.464985251426697
+			],
+			"tick": 199,
+			"velocity": [
+				-0.036330834031105,
+				-1.23503172397614,
+				-0.162416398525238
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 87,
+			"contact_xyz": [
+				0.800616562366486,
+				0.962934076786041,
+				0.0370280742645264
+			],
+			"dust": false,
+			"flex": 0.428149405179883,
+			"gesture": "release",
+			"hand_span_m": 1.29656183719635,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.239169716835022,
+				0.0538080893456936,
+				0.969485700130463
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.759941935539246,
+				0.818472385406494,
+				0.461640924215317
+			],
+			"tick": 200,
+			"velocity": [
+				-0.0363187231123447,
+				-1.27872014045715,
+				-0.195695593953133
 			]
 		},
 		{
@@ -2421,15 +6623,19 @@
 				0.123799949884415
 			],
 			"dust": false,
-			"flex": 0.385626584532928,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"flex": 0.428104587206704,
+			"gesture": "release",
+			"hand_span_m": 1.29192698001862,
 			"impulse": [
 				0.0,
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.413549095392227,
 				-0.245717704296112,
@@ -2446,11 +6652,103 @@
 				0.79636013507843,
 				0.457739233970642
 			],
-			"tick": 276,
+			"tick": 201,
 			"velocity": [
 				-0.0363066159188747,
 				-1.32239401340485,
 				-0.228963702917099
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 89,
+			"contact_xyz": [
+				0.973899900913239,
+				0.942000269889832,
+				0.127899706363678
+			],
+			"dust": false,
+			"flex": 0.428012459383491,
+			"gesture": "release",
+			"hand_span_m": 1.28661131858826,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.741100966930389,
+				-0.0351091139018536,
+				0.670475006103516
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.758723556995392,
+				0.77352386713028,
+				0.453280568122864
+			],
+			"tick": 202,
+			"velocity": [
+				-0.0362945161759853,
+				-1.36605334281921,
+				-0.262220740318298
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 90,
+			"contact_xyz": [
+				0.63289999961853,
+				0.934200644493103,
+				0.123799860477448
+			],
+			"dust": false,
+			"flex": 0.427883040880986,
+			"gesture": "release",
+			"hand_span_m": 1.28059160709381,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				0.410079538822174,
+				-0.316536992788315,
+				0.855359077453613
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.75811493396759,
+				0.749963939189911,
+				0.448265224695206
+			],
+			"tick": 203,
+			"velocity": [
+				-0.0362824201583862,
+				-1.40969812870026,
+				-0.295466661453247
 			]
 		},
 		{
@@ -2463,15 +6761,19 @@
 				0.102103590965271
 			],
 			"dust": false,
-			"flex": 0.38369882693173,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"flex": 0.427726936046073,
+			"gesture": "release",
+			"hand_span_m": 1.27384972572327,
 			"impulse": [
 				0.0,
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				0.407224386930466,
 				-0.331320017576218,
@@ -2488,7 +6790,7 @@
 				0.725680649280548,
 				0.442693531513214
 			],
-			"tick": 279,
+			"tick": 204,
 			"velocity": [
 				-0.0362703278660774,
 				-1.45332825183868,
@@ -2501,9 +6803,11 @@
 			"contact_ticks": 91,
 			"dust": false,
 			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"gesture": "release",
+			"hand_span_m": 1.26637613773346,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -2515,7 +6819,7 @@
 				0.700674414634705,
 				0.436565905809402
 			],
-			"tick": 280,
+			"tick": 205,
 			"velocity": [
 				-0.0362582392990589,
 				-1.49694383144379,
@@ -2528,9 +6832,40 @@
 			"contact_ticks": 91,
 			"dust": false,
 			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"gesture": "release",
+			"hand_span_m": 1.25816810131073,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.756291091442108,
+				0.674945414066315,
+				0.429882645606995
+			],
+			"tick": 206,
+			"velocity": [
+				-0.0362461544573307,
+				-1.54054498672485,
+				-0.395137995481491
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 91,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 1.2492299079895,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -2542,7 +6877,7 @@
 				0.648494064807892,
 				0.422644078731537
 			],
-			"tick": 282,
+			"tick": 207,
 			"velocity": [
 				-0.0362340733408928,
 				-1.5841315984726,
@@ -2555,9 +6890,69 @@
 			"contact_ticks": 91,
 			"dust": false,
 			"flex": 0.0,
-			"gesture": "open",
-			"hand_span_m": 1.31382715702057,
+			"gesture": "release",
+			"hand_span_m": 1.23957431316376,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.755077064037323,
+				0.62132066488266,
+				0.414850652217865
+			],
+			"tick": 208,
+			"velocity": [
+				-0.0362219959497452,
+				-1.62770366668701,
+				-0.461530178785324
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 91,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 1.22922217845917,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.754470586776733,
+				0.593425452709198,
+				0.40650263428688
+			],
+			"tick": 209,
+			"velocity": [
+				-0.0362099222838879,
+				-1.6712611913681,
+				-0.494709670543671
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 91,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 1.21820068359375,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -2569,11 +6964,69 @@
 				0.56480872631073,
 				0.397600442171097
 			],
-			"tick": 285,
+			"tick": 210,
 			"velocity": [
 				-0.0361978523433208,
 				-1.71480417251587,
 				-0.527878105640411
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 91,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 1.20654594898224,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.753258764743805,
+				0.535470843315125,
+				0.38814440369606
+			],
+			"tick": 211,
+			"velocity": [
+				-0.0361857861280441,
+				-1.75833261013031,
+				-0.561035513877869
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 91,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 1.19430124759674,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.752653479576111,
+				0.505411982536316,
+				0.378134876489639
+			],
+			"tick": 212,
+			"velocity": [
+				-0.0361737236380577,
+				-1.80184662342072,
+				-0.594181895256042
 			]
 		},
 		{
@@ -2586,15 +7039,19 @@
 				0.132253140211105
 			],
 			"dust": false,
-			"flex": 0.600585131965343,
+			"flex": 0.7,
 			"gesture": "release",
-			"hand_span_m": 1.31382715702057,
+			"hand_span_m": 1.18151664733887,
 			"impulse": [
 				-3.24779367446899,
 				3.39520311355591,
 				3.36565113067627
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.47032243013382,
 				0.0874549075961113,
@@ -2611,11 +7068,103 @@
 				0.477612167596817,
 				0.369969397783279
 			],
-			"tick": 288,
+			"tick": 213,
 			"velocity": [
 				-0.086453340947628,
 				-1.6677907705307,
 				-0.483549207448959
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 93,
+			"contact_xyz": [
+				1.1002448797226,
+				0.364580780267715,
+				0.130134105682373
+			],
+			"dust": false,
+			"flex": 0.677254965197695,
+			"gesture": "release",
+			"hand_span_m": 1.16824913024902,
+			"impulse": [
+				-2.72275757789612,
+				2.13959980010986,
+				1.87078773975372
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.481046497821808,
+				0.0861026719212532,
+				0.872456669807434
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.742630958557129,
+				0.454492658376694,
+				0.368109077215195
+			],
+			"tick": 214,
+			"velocity": [
+				-0.520423829555511,
+				-1.3887414932251,
+				-0.10496062040329
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 94,
+			"contact_xyz": [
+				1.10015904903412,
+				0.364469617605209,
+				0.1301129758358
+			],
+			"dust": false,
+			"flex": 0.645289419829649,
+			"gesture": "release",
+			"hand_span_m": 1.15456247329712,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.500884890556335,
+				0.0835405513644218,
+				0.861472725868225
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.734026074409485,
+				0.430653780698776,
+				0.365697205066681
+			],
+			"tick": 215,
+			"velocity": [
+				-0.520250380039215,
+				-1.43237864971161,
+				-0.13825897872448
 			]
 		},
 		{
@@ -2628,15 +7177,19 @@
 				0.129941299557686
 			],
 			"dust": false,
-			"flex": 0.498312403108344,
+			"flex": 0.60672375382629,
 			"gesture": "release",
-			"hand_span_m": 1.31400966644287,
+			"hand_span_m": 1.14052617549896,
 			"impulse": [
 				0.0,
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.520093977451324,
 				0.0809874311089516,
@@ -2653,11 +7206,103 @@
 				0.406095594167709,
 				0.362734436988831
 			],
-			"tick": 291,
+			"tick": 216,
 			"velocity": [
 				-0.520076990127563,
 				-1.47600126266479,
 				-0.171546220779419
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 96,
+			"contact_xyz": [
+				1.09808874130249,
+				0.361789554357529,
+				0.129604175686836
+			],
+			"dust": false,
+			"flex": 0.564181148101348,
+			"gesture": "release",
+			"hand_span_m": 1.12621510028839,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.538617253303528,
+				0.0784521549940109,
+				0.838890135288239
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.717877328395844,
+				0.391419529914856,
+				0.362667411565781
+			],
+			"tick": 217,
+			"velocity": [
+				-0.456765711307526,
+				-0.883922934532166,
+				-0.00676655489951372
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 97,
+			"contact_xyz": [
+				1.0934089422226,
+				0.355731219053268,
+				0.128454118967056
+			],
+			"dust": false,
+			"flex": 0.520162228017886,
+			"gesture": "release",
+			"hand_span_m": 1.1117091178894,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.555179834365845,
+				0.0761218816041946,
+				0.828239560127258
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.7127885222435,
+				0.392092436552048,
+				0.362195581197739
+			],
+			"tick": 218,
+			"velocity": [
+				-0.307343125343323,
+				0.0386930480599403,
+				-0.0282381288707256
 			]
 		},
 		{
@@ -2670,15 +7315,19 @@
 				0.129462912678719
 			],
 			"dust": false,
-			"flex": 0.384324176878172,
+			"flex": 0.476940470372301,
 			"gesture": "release",
-			"hand_span_m": 1.31435191631317,
+			"hand_span_m": 1.09709215164185,
 			"impulse": [
 				0.0,
 				0.0,
 				0.0
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.555556893348694,
 				0.0760661438107491,
@@ -2695,7 +7344,7 @@
 				0.394088059663773,
 				0.36204668879509
 			],
-			"tick": 294,
+			"tick": 219,
 			"velocity": [
 				-0.265383452177048,
 				0.118196852505207,
@@ -2705,12 +7354,106 @@
 		{
 			"clip": "F08-04",
 			"collision_layer": 4,
+			"contact_ticks": 99,
+			"contact_xyz": [
+				1.10240817070007,
+				0.367381155490875,
+				0.130665689706802
+			],
+			"dust": false,
+			"flex": 0.436480879445387,
+			"gesture": "release",
+			"hand_span_m": 1.08245253562927,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.555386483669281,
+				0.0760911107063293,
+				0.82810389995575
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.704218745231628,
+				0.396028757095337,
+				0.361681371927261
+			],
+			"tick": 220,
+			"velocity": [
+				-0.252342015504837,
+				0.114934355020523,
+				-0.0217743031680584
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 100,
+			"contact_xyz": [
+				1.08712553977966,
+				0.348535060882568,
+				0.126508831977844
+			],
+			"dust": false,
+			"flex": 0.400383039440213,
+			"gesture": "release",
+			"hand_span_m": 1.06788110733032,
+			"impulse": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.554932653903961,
+				0.0761566907167435,
+				0.828401982784271
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.700253188610077,
+				0.397918701171875,
+				0.361100018024445
+			],
+			"tick": 221,
+			"velocity": [
+				-0.239589244127274,
+				0.111923336982727,
+				-0.0347453355789185
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
 			"contact_ticks": 100,
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "release",
-			"hand_span_m": 1.314337849617,
+			"hand_span_m": 1.05347180366516,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -2722,7 +7465,7 @@
 				0.399765491485596,
 				0.360303968191147
 			],
-			"tick": 297,
+			"tick": 222,
 			"velocity": [
 				-0.22704091668129,
 				0.109370604157448,
@@ -2736,8 +7479,68 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "release",
-			"hand_span_m": 1.31326186656952,
+			"hand_span_m": 1.03931939601898,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.692941844463348,
+				0.401575446128845,
+				0.359293699264526
+			],
+			"tick": 223,
+			"velocity": [
+				-0.214722082018852,
+				0.107197046279907,
+				-0.0604952834546566
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 100,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 1.02552127838135,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.689588665962219,
+				0.40335476398468,
+				0.358069211244583
+			],
+			"tick": 224,
+			"velocity": [
+				-0.202626898884773,
+				0.105394102632999,
+				-0.07335414737463
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 100,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 1.01217484474182,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -2749,7 +7552,7 @@
 				0.405108273029327,
 				0.356629818677902
 			],
-			"tick": 300,
+			"tick": 225,
 			"velocity": [
 				-0.190768182277679,
 				0.103884920477867,
@@ -2763,8 +7566,68 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "release",
-			"hand_span_m": 1.31032633781433,
+			"hand_span_m": 0.999377906322479,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.683468103408813,
+				0.406840711832047,
+				0.354974389076233
+			],
+			"tick": 226,
+			"velocity": [
+				-0.179139032959938,
+				0.102659307420254,
+				-0.0992269665002823
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 100,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 0.987227618694305,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.680693089962006,
+				0.408556044101715,
+				0.353101193904877
+			],
+			"tick": 227,
+			"velocity": [
+				-0.167740419507027,
+				0.10167384147644,
+				-0.112300507724285
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 100,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 0.975820362567902,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -2776,7 +7639,7 @@
 				0.410257518291473,
 				0.351007908582687
 			],
-			"tick": 303,
+			"tick": 228,
 			"velocity": [
 				-0.156574264168739,
 				0.100881189107895,
@@ -2790,8 +7653,68 @@
 			"dust": false,
 			"flex": 0.0,
 			"gesture": "release",
-			"hand_span_m": 1.3047342300415,
+			"hand_span_m": 0.96525114774704,
+			"load_cracks": 0.0,
 			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.675694525241852,
+				0.41194748878479,
+				0.348691642284393
+			],
+			"tick": 229,
+			"velocity": [
+				-0.145642414689064,
+				0.100232884287834,
+				-0.138900622725487
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 100,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 0.955613076686859,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.673463463783264,
+				0.413628697395325,
+				0.346149265766144
+			],
+			"tick": 230,
+			"velocity": [
+				-0.134927928447723,
+				0.0997480303049088,
+				-0.152478829026222
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 100,
+			"dust": false,
+			"flex": 0.0,
+			"gesture": "release",
+			"hand_span_m": 0.946997225284576,
+			"load_cracks": 0.0,
+			"load_ratio": 0.0,
+			"mounted_scenes": [],
 			"pose": [
 				0.0,
 				0.0,
@@ -2803,7 +7726,7 @@
 				0.415302157402039,
 				0.343376696109772
 			],
-			"tick": 306,
+			"tick": 231,
 			"velocity": [
 				-0.124444894492626,
 				0.0993245244026184,
@@ -2820,15 +7743,19 @@
 				0.0983265340328217
 			],
 			"dust": false,
-			"flex": 0.614158805837311,
+			"flex": 0.7,
 			"gesture": "release",
-			"hand_span_m": 1.30215227603912,
+			"hand_span_m": 0.939491391181946,
 			"impulse": [
 				-0.00170947052538395,
 				-0.106208965182304,
 				0.441448986530304
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.588780283927917,
 				0.117775283753872,
@@ -2845,11 +7772,57 @@
 				0.416968405246735,
 				0.340369522571564
 			],
-			"tick": 307,
+			"tick": 232,
 			"velocity": [
 				-0.114188760519028,
 				0.0989339351654053,
 				-0.180387049913406
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 102,
+			"contact_xyz": [
+				1.07263469696045,
+				0.389252364635468,
+				0.111832439899445
+			],
+			"dust": false,
+			"flex": 0.677254965197695,
+			"gesture": "release",
+			"hand_span_m": 0.933180272579193,
+			"impulse": [
+				0.0436584651470184,
+				-0.0886188894510269,
+				0.209025472402573
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.588779926300049,
+				0.11793027818203,
+				0.79964405298233
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.667798519134521,
+				0.418628603219986,
+				0.337123066186905
+			],
+			"tick": 233,
+			"velocity": [
+				-0.104138918220997,
+				0.0986125394701958,
+				-0.19475594162941
 			]
 		},
 		{
@@ -2862,15 +7835,19 @@
 				0.0877771526575089
 			],
 			"dust": false,
-			"flex": 0.55265621975671,
+			"flex": 0.645289419829649,
 			"gesture": "release",
-			"hand_span_m": 1.29576861858368,
+			"hand_span_m": 0.928144991397858,
 			"impulse": [
 				0.0554659217596054,
 				-0.139485135674477,
 				0.613903343677521
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.588777124881744,
 				0.118609622120857,
@@ -2887,11 +7864,103 @@
 				0.420281201601028,
 				0.333631604909897
 			],
-			"tick": 309,
+			"tick": 234,
 			"velocity": [
 				-0.0943217203021049,
 				0.0982005074620247,
 				-0.209468007087708
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 104,
+			"contact_xyz": [
+				1.06335067749023,
+				0.402577906847,
+				0.10439233481884
+			],
+			"dust": false,
+			"flex": 0.60672375382629,
+			"gesture": "release",
+			"hand_span_m": 0.924462378025055,
+			"impulse": [
+				0.0458305366337299,
+				-0.154520139098167,
+				0.397997200489044
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.58877021074295,
+				0.119815230369568,
+				0.799371063709259
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.664842307567596,
+				0.421925991773605,
+				0.329889506101608
+			],
+			"tick": 235,
+			"velocity": [
+				-0.0847076401114464,
+				0.0977753698825836,
+				-0.224521815776825
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 105,
+			"contact_xyz": [
+				1.05903148651123,
+				0.402148425579071,
+				0.101275458931923
+			],
+			"dust": false,
+			"flex": 0.564181148101348,
+			"gesture": "release",
+			"hand_span_m": 0.922204494476318,
+			"impulse": [
+				0.0210947375744581,
+				-0.173903688788414,
+				0.534126222133636
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.588758945465088,
+				0.121548742055893,
+				0.79911744594574
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.663599491119385,
+				0.423559904098511,
+				0.325890004634857
+			],
+			"tick": 236,
+			"velocity": [
+				-0.0753251537680626,
+				0.0971649289131165,
+				-0.239980459213257
 			]
 		},
 		{
@@ -2904,15 +7973,19 @@
 				0.0980826765298843
 			],
 			"dust": false,
-			"flex": 0.437336299027442,
+			"flex": 0.520162228017886,
 			"gesture": "release",
-			"hand_span_m": 1.28286337852478,
+			"hand_span_m": 0.921437978744507,
 			"impulse": [
 				-0.0720456540584564,
 				-0.133651614189148,
 				0.631498157978058
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.588742077350616,
 				0.123813517391682,
@@ -2929,11 +8002,103 @@
 				0.425181001424789,
 				0.321626424789429
 			],
-			"tick": 312,
+			"tick": 237,
 			"velocity": [
 				-0.0661469623446465,
 				0.0964409336447716,
 				-0.255843609571457
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 107,
+			"contact_xyz": [
+				1.05380177497864,
+				0.365141451358795,
+				0.0993971079587936
+			],
+			"dust": false,
+			"flex": 0.476940470372301,
+			"gesture": "release",
+			"hand_span_m": 0.921437978744507,
+			"impulse": [
+				-0.0730003044009209,
+				-0.150734201073647,
+				0.452665209770203
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.588716924190521,
+				0.126612767577171,
+				0.798361897468567
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.661392211914062,
+				0.426513999700546,
+				0.318188518285751
+			],
+			"tick": 238,
+			"velocity": [
+				-0.0672320872545242,
+				0.0795418247580528,
+				-0.207822665572166
+			]
+		},
+		{
+			"clip": "F08-04",
+			"collision_layer": 4,
+			"contact_ticks": 108,
+			"contact_xyz": [
+				1.04870545864105,
+				0.401121765375137,
+				0.0938238203525543
+			],
+			"dust": false,
+			"flex": 0.436480879445387,
+			"gesture": "release",
+			"hand_span_m": 0.921437978744507,
+			"impulse": [
+				-0.189745143055916,
+				0.040568970143795,
+				0.286989003419876
+			],
+			"load_cracks": 0.7,
+			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
+			"normal": [
+				-0.588643014431,
+				0.132933273911476,
+				0.79738837480545
+			],
+			"pose": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"stone_xyz": [
+				0.659804165363312,
+				0.42781263589859,
+				0.315285354852676
+			],
+			"tick": 239,
+			"velocity": [
+				-0.0954010561108589,
+				0.0775061100721359,
+				-0.176416233181953
 			]
 		},
 		{
@@ -2946,15 +8111,19 @@
 				0.0938240587711334
 			],
 			"dust": false,
-			"flex": 0.34138407859423,
+			"flex": 0.400383039440213,
 			"gesture": "release",
-			"hand_span_m": 1.26566028594971,
+			"hand_span_m": 0.921437978744507,
 			"impulse": [
 				-0.0193281956017017,
 				0.0230256523936987,
 				-0.0183380525559187
 			],
+			"load_cracks": 0.7,
 			"load_ratio": 0.7,
+			"mounted_scenes": [
+				"res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn"
+			],
 			"normal": [
 				-0.588530898094177,
 				0.140115797519684,
@@ -2971,641 +8140,11 @@
 				0.429120659828186,
 				0.312248647212982
 			],
-			"tick": 315,
+			"tick": 240,
 			"velocity": [
 				-0.0975818112492561,
 				0.0780328810214996,
 				-0.184503600001335
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 112,
-			"contact_xyz": [
-				1.04797911643982,
-				0.417167186737061,
-				0.0895606577396393
-			],
-			"dust": false,
-			"flex": 0.295085187507913,
-			"gesture": "release",
-			"hand_span_m": 1.24405097961426,
-			"impulse": [
-				-0.0130997262895107,
-				0.00195574713870883,
-				-0.00975139625370502
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				-0.572635769844055,
-				0.166670218110085,
-				0.802688837051392
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.653092443943024,
-				0.433100253343582,
-				0.302315562963486
-			],
-			"tick": 318,
-			"velocity": [
-				-0.103113017976284,
-				0.07883071154356,
-				-0.20908696949482
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 115,
-			"contact_xyz": [
-				1.04828226566315,
-				0.417557120323181,
-				0.0896960198879242
-			],
-			"dust": false,
-			"flex": 0.301168070826826,
-			"gesture": "release",
-			"hand_span_m": 1.21820068359375,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				-0.572636485099792,
-				0.166670247912407,
-				0.802688360214233
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.648034453392029,
-				0.435162395238876,
-				0.296136856079102
-			],
-			"tick": 321,
-			"velocity": [
-				-0.0746452584862709,
-				-0.000447363127022982,
-				0.0105162486433983
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 118,
-			"contact_xyz": [
-				1.04927408695221,
-				0.441250532865524,
-				0.0854838937520981
-			],
-			"dust": false,
-			"flex": 0.342261591735201,
-			"gesture": "release",
-			"hand_span_m": 1.18855369091034,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				-0.578455030918121,
-				0.166245326399803,
-				0.798593997955322
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.645179212093353,
-				0.435548067092896,
-				0.297010749578476
-			],
-			"tick": 324,
-			"velocity": [
-				-0.0500065609812737,
-				0.00839894078671932,
-				0.0156566798686981
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 121,
-			"contact_xyz": [
-				1.05301821231842,
-				0.441690891981125,
-				0.0880634039640427
-			],
-			"dust": false,
-			"flex": 0.393456243057284,
-			"gesture": "release",
-			"hand_span_m": 1.15582239627838,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				-0.585912466049194,
-				0.163796156644821,
-				0.79364812374115
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.643363177776337,
-				0.43585267663002,
-				0.297587126493454
-			],
-			"tick": 327,
-			"velocity": [
-				-0.0294756628572941,
-				0.00482387188822031,
-				0.00881623197346926
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 124,
-			"contact_xyz": [
-				0.616118371486664,
-				0.774007558822632,
-				0.0302844941616058
-			],
-			"dust": false,
-			"flex": 0.433780611587015,
-			"gesture": "release",
-			"hand_span_m": 1.12095832824707,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.274969279766083,
-				-0.598499655723572,
-				0.752456068992615
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.642564415931702,
-				0.435984969139099,
-				0.297834575176239
-			],
-			"tick": 330,
-			"velocity": [
-				-0.00922284740954638,
-				0.00145736243575811,
-				0.00267848046496511
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 127,
-			"contact_xyz": [
-				0.616118371486664,
-				0.774007558822632,
-				0.0302844941616058
-			],
-			"dust": false,
-			"flex": 0.45270411057789,
-			"gesture": "release",
-			"hand_span_m": 1.08511185646057,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.2745660841465,
-				-0.59841251373291,
-				0.752672553062439
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.642774283885956,
-				0.435950130224228,
-				0.297769814729691
-			],
-			"tick": 333,
-			"velocity": [
-				0.0108996601775289,
-				-0.00177658873144537,
-				-0.00321309454739094
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 130,
-			"contact_xyz": [
-				0.616118371486664,
-				0.774007558822632,
-				0.0302844941616058
-			],
-			"dust": false,
-			"flex": 0.450801526765288,
-			"gesture": "release",
-			"hand_span_m": 1.04958236217499,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.277372390031815,
-				-0.599011898040771,
-				0.751165390014648
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.643991768360138,
-				0.435747265815735,
-				0.297389358282089
-			],
-			"tick": 336,
-			"velocity": [
-				0.031057097017765,
-				-0.00509487651288509,
-				-0.0093308025971055
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 133,
-			"contact_xyz": [
-				0.616121053695679,
-				0.774006366729736,
-				0.0302827060222626
-			],
-			"dust": false,
-			"flex": 0.436128642276282,
-			"gesture": "release",
-			"hand_span_m": 1.01576435565948,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.274969309568405,
-				-0.598498642444611,
-				0.752456784248352
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.646222949028015,
-				0.435371726751328,
-				0.296671211719513
-			],
-			"tick": 339,
-			"velocity": [
-				0.0513858571648598,
-				-0.00853489711880684,
-				-0.0160126015543938
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 136,
-			"contact_xyz": [
-				0.616124749183655,
-				0.77400666475296,
-				0.0302814841270447
-			],
-			"dust": false,
-			"flex": 0.418960153389064,
-			"gesture": "release",
-			"hand_span_m": 0.985095381736755,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.274968922138214,
-				-0.598499655723572,
-				0.752456188201904
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.649455845355988,
-				0.434823125600815,
-				0.295578151941299
-			],
-			"tick": 342,
-			"velocity": [
-				0.0705686882138252,
-				-0.0116718057543039,
-				-0.0234435740858316
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 139,
-			"contact_xyz": [
-				0.616217136383057,
-				0.773978114128113,
-				0.0302250683307648
-			],
-			"dust": false,
-			"flex": 0.407328996356613,
-			"gesture": "release",
-			"hand_span_m": 0.959004402160645,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.27594843506813,
-				-0.600016713142395,
-				0.750887751579285
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.649864673614502,
-				0.434536904096603,
-				0.296334773302078
-			],
-			"tick": 345,
-			"velocity": [
-				0.00405311910435557,
-				-0.00281080836430192,
-				0.00756170321255922
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 142,
-			"contact_xyz": [
-				0.616217136383057,
-				0.773978114128113,
-				0.0302250683307648
-			],
-			"dust": false,
-			"flex": 0.404761651968161,
-			"gesture": "release",
-			"hand_span_m": 0.938867032527924,
-			"impulse": [
-				0.00259612244553864,
-				0.00218172371387482,
-				0.0160713437944651
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.275936514139175,
-				-0.599997997283936,
-				0.750907123088837
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.649654030799866,
-				0.434684574604034,
-				0.295945912599564
-			],
-			"tick": 348,
-			"velocity": [
-				-0.00834344793111086,
-				0.00579688092693686,
-				-0.0156013239175081
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 145,
-			"contact_xyz": [
-				0.616217136383057,
-				0.773978114128113,
-				0.0302250683307648
-			],
-			"dust": false,
-			"flex": 0.41036728474011,
-			"gesture": "release",
-			"hand_span_m": 0.925963938236237,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.274873286485672,
-				-0.598475277423859,
-				0.752510547637939
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.649458169937134,
-				0.434824258089066,
-				0.29557666182518
-			],
-			"tick": 351,
-			"velocity": [
-				0.00194046692922711,
-				-0.000306515023112297,
-				-0.000604917528107762
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 148,
-			"contact_xyz": [
-				0.616217136383057,
-				0.773978114128113,
-				0.0302250683307648
-			],
-			"dust": false,
-			"flex": 0.41967414875037,
-			"gesture": "release",
-			"hand_span_m": 0.921437978744507,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.274972170591354,
-				-0.598492383956909,
-				0.752460777759552
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.649458348751068,
-				0.434824258089066,
-				0.295576602220535
-			],
-			"tick": 354,
-			"velocity": [
-				-0.0000000000549819668960172,
-				-0.000000000253404408567803,
-				0.000000000448161563415539
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 151,
-			"contact_xyz": [
-				0.616217136383057,
-				0.773978114128113,
-				0.0302250683307648
-			],
-			"dust": false,
-			"flex": 0.427587463872591,
-			"gesture": "release",
-			"hand_span_m": 0.921437978744507,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.274972170591354,
-				-0.598492383956909,
-				0.752460777759552
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.649458348751068,
-				0.434824258089066,
-				0.295576602220535
-			],
-			"tick": 357,
-			"velocity": [
-				-0.00000000071529465683895,
-				0.000000000469021876892128,
-				-0.00000000081652606898075
-			]
-		},
-		{
-			"clip": "F08-04",
-			"collision_layer": 4,
-			"contact_ticks": 154,
-			"contact_xyz": [
-				0.616217136383057,
-				0.773978114128113,
-				0.0302250683307648
-			],
-			"dust": false,
-			"flex": 0.432783355694925,
-			"gesture": "release",
-			"hand_span_m": 0.921437978744507,
-			"impulse": [
-				0.0,
-				0.0,
-				0.0
-			],
-			"load_ratio": 0.7,
-			"normal": [
-				0.274972170591354,
-				-0.598492383956909,
-				0.752460777759552
-			],
-			"pose": [
-				0.0,
-				0.0,
-				0.0,
-				0.0
-			],
-			"stone_xyz": [
-				0.649458348751068,
-				0.434824258089066,
-				0.295576602220535
-			],
-			"tick": 360,
-			"velocity": [
-				-0.000000000378843761916769,
-				0.000000000383562265282578,
-				-0.000000000358716722992369
 			]
 		}
 	]

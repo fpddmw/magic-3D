@@ -1,0 +1,589 @@
+{
+  "device": "Apple M6 (Apple9)",
+  "engine": "4.5.1-stable (official)",
+  "physics": "Jolt Physics",
+  "renderer": "forward_plus",
+  "samples": [
+    {
+      "hosts": [
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 0,
+          "flex": 0.0,
+          "host": "NeutralSurface",
+          "load_cracks": 0.0,
+          "load_ratio": 0.0,
+          "overlay_bound": false,
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/NeutralSurface",
+          "surface_mesh": "res://art_lab/f08/atomic_bench.tscn::Coupon",
+          "travel_m": 0.0
+        },
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 0,
+          "flex": 0.0,
+          "host": "F08",
+          "load_cracks": 0.0,
+          "load_ratio": 0.0,
+          "overlay_bound": false,
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/Pair/F08/Carrier/ArcVeil",
+          "surface_mesh": "res://art_kit/families/F08_open_veil/F08_open_veil.glb::ArrayMesh_yeikt",
+          "travel_m": 0.0
+        },
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 0,
+          "flex": 0.0,
+          "host": "H02",
+          "load_cracks": 0.0,
+          "load_ratio": 0.0,
+          "overlay_bound": false,
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/Pair/H02/Slab/ChippedKeystone",
+          "surface_mesh": "res://art_lab/f08/keystone.glb::ArrayMesh_6qx1j",
+          "travel_m": 0.0
+        }
+      ],
+      "phase": "before"
+    },
+    {
+      "hosts": [
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 2,
+          "flex": 0.7,
+          "host": "NeutralSurface",
+          "load_cracks": 0.7,
+          "load_ratio": 0.7,
+          "overlay_bound": true,
+          "point": [
+            10.1259126663208,
+            1.22968864440918,
+            0.0900000035762787
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/NeutralSurface",
+          "surface_mesh": "res://art_lab/f08/atomic_bench.tscn::Coupon",
+          "travel_m": 0.252
+        },
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 2,
+          "flex": 0.7,
+          "host": "F08",
+          "load_cracks": 0.7,
+          "load_ratio": 0.7,
+          "overlay_bound": true,
+          "point": [
+            -3.05269885063171,
+            1.03460025787354,
+            0.157800018787384
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/Pair/F08/Carrier/ArcVeil",
+          "surface_mesh": "res://art_kit/families/F08_open_veil/F08_open_veil.glb::ArrayMesh_yeikt",
+          "travel_m": 0.252
+        },
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 7,
+          "flex": 0.520162228017886,
+          "host": "H02",
+          "load_cracks": 0.7,
+          "load_ratio": 0.7,
+          "overlay_bound": true,
+          "point": [
+            2.82591342926025,
+            1.25968825817108,
+            0.321122050285339
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/Pair/H02/Slab/ChippedKeystone",
+          "surface_mesh": "res://art_lab/f08/keystone.glb::ArrayMesh_6qx1j",
+          "travel_m": 0.0
+        }
+      ],
+      "phase": "simultaneous_contact"
+    },
+    {
+      "hosts": [
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 13,
+          "flex": 0.328244525724221,
+          "host": "NeutralSurface",
+          "load_cracks": 0.7,
+          "load_ratio": 0.7,
+          "overlay_bound": true,
+          "point": [
+            10.1259126663208,
+            1.2296884059906,
+            0.0899999737739563
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/NeutralSurface",
+          "surface_mesh": "res://art_lab/f08/atomic_bench.tscn::Coupon",
+          "travel_m": 0.11816802926072
+        },
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 13,
+          "flex": 0.328244525724221,
+          "host": "F08",
+          "load_cracks": 0.7,
+          "load_ratio": 0.7,
+          "overlay_bound": true,
+          "point": [
+            -3.09345936775208,
+            1.03911876678467,
+            0.161125332117081
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/Pair/F08/Carrier/ArcVeil",
+          "surface_mesh": "res://art_kit/families/F08_open_veil/F08_open_veil.glb::ArrayMesh_yeikt",
+          "travel_m": 0.11816802926072
+        },
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 18,
+          "flex": 0.333089308183313,
+          "host": "H02",
+          "load_cracks": 0.7,
+          "load_ratio": 0.7,
+          "overlay_bound": true,
+          "point": [
+            2.82591342926025,
+            1.25968825817108,
+            0.321122050285339
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/Pair/H02/Slab/ChippedKeystone",
+          "surface_mesh": "res://art_lab/f08/keystone.glb::ArrayMesh_6qx1j",
+          "travel_m": 0.0
+        }
+      ],
+      "phase": "rebound"
+    },
+    {
+      "hosts": [
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 14,
+          "flex": 0.0,
+          "host": "NeutralSurface",
+          "load_cracks": 0.0,
+          "load_ratio": 0.0,
+          "overlay_bound": false,
+          "point": [
+            10.1259126663208,
+            1.2296884059906,
+            0.0899999737739563
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/NeutralSurface",
+          "surface_mesh": "res://art_lab/f08/atomic_bench.tscn::Coupon",
+          "travel_m": 0.0
+        },
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 14,
+          "flex": 0.0,
+          "host": "F08",
+          "load_cracks": 0.0,
+          "load_ratio": 0.0,
+          "overlay_bound": false,
+          "point": [
+            -3.09345936775208,
+            1.03911876678467,
+            0.161125332117081
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/Pair/F08/Carrier/ArcVeil",
+          "surface_mesh": "res://art_kit/families/F08_open_veil/F08_open_veil.glb::ArrayMesh_yeikt",
+          "travel_m": 0.0
+        },
+        {
+          "collider": "StaticBody3D",
+          "contact_ticks": 19,
+          "flex": 0.0,
+          "host": "H02",
+          "load_cracks": 0.0,
+          "load_ratio": 0.0,
+          "overlay_bound": false,
+          "point": [
+            2.82591342926025,
+            1.25968825817108,
+            0.321122050285339
+          ],
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "shape": "ConcavePolygonShape3D",
+          "surface": "/root/AtomicBench/Pair/H02/Slab/ChippedKeystone",
+          "surface_mesh": "res://art_lab/f08/keystone.glb::ArrayMesh_6qx1j",
+          "travel_m": 0.0
+        }
+      ],
+      "phase": "separation"
+    }
+  ],
+  "passed": true,
+  "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+  "reuse_scene": "res://art_lab/f08/reuse_pair.tscn",
+  "hosts": [
+    "F08",
+    "H02"
+  ],
+  "pair_pixels_changed_over_8": {
+    "F08": 37306,
+    "H02": 3155
+  },
+  "solo_pixels_changed_over_8": {
+    "before_to_contact": 109205,
+    "contact_to_rebound": 115506,
+    "before_to_release": 0
+  },
+  "source_sha256": {
+    "game/art_kit/effects/X13_load_cracks/X13_load_cracks.tscn": "29557834a086f3ee1a0e41ee4b9fd019c2f1645a4c5e7921883f0458fc89f96b",
+    "game/art_kit/effects/X13_load_cracks/load_crack_mask.png": "2d1b64d9e6c5f776f7b5e3f5b3a999227448f4b0f42258bcfb355a95bbe92e32",
+    "game/art_kit/effects/X13_load_cracks/load_crack_mask.png.import": "f923464f5aafc882aeb891c1445e75697397bcaf8df7d24569e18e7e52eddbf7",
+    "game/art_kit/effects/X13_load_cracks/load_cracks.gd": "d81a1ee90180b81f0a01e79b9a250e8531d318a3b6f09b63ca6b4c0f11f9527a",
+    "game/art_kit/effects/X13_load_cracks/load_cracks.gd.uid": "94f607db1d7b48c8efaefa52d2b844cb95be0491c7c7072f6a36b5cd6ad627bc",
+    "game/art_kit/effects/X13_load_cracks/load_cracks.gdshader": "097087de7220d6443a351f43785620c63016ad520ab9507deabbf58850908b71",
+    "game/art_kit/effects/X13_load_cracks/load_cracks.gdshader.uid": "714b530b52915ae822040c71098148832c0c9c782ddaceea6d4146ef5a522cb5",
+    "game/art_kit/effects/X13_load_cracks/spec.json": "b0a379e7deae6c28f76c7e8360a56c36ab40415b6e6b3066ccdd9594a142e4ba",
+    "game/art_kit/families/F08_open_veil/F08_open_veil.glb": "f55df5c83c9b112a7e9557c31dbf39b2400db07f08dcf8501369da644f62d638",
+    "game/art_kit/families/F08_open_veil/F08_open_veil.glb.import": "bc1a52fdc236ac0c0b1438ff36b5b6579c1a657016a377f45d08aad8a45c0b08",
+    "game/art_kit/families/F08_open_veil/F08_open_veil.tscn": "62e3e30ba4d41dd5003984060ac1c281d71a793686c2a02d44bcc85b49d5fc4d",
+    "game/art_kit/families/F08_open_veil/spec.json": "5dbd521c2ba005c9b8bfb3fe009df716dd19c2008a3579d329bd8ca6d7ea4db1",
+    "game/art_kit/families/F08_open_veil/textures/veil_erosion.png": "fdadab667eb6387a719c30b790dbfb2d1209de4fe0900be86a117b3d7b24f752",
+    "game/art_kit/families/F08_open_veil/textures/veil_erosion.png.import": "758c7b3f271e75aeb745e2e1b6a0a9bc97d28ed9a09d741a3d3f56e8243fc464",
+    "game/art_kit/families/F08_open_veil/textures/veil_flow.png": "b02a76a48104d519f7dd794674dba2e211fc58b62056ac73e86cc11152470eb6",
+    "game/art_kit/families/F08_open_veil/textures/veil_flow.png.import": "d888e351ea9e9389287341a2b6fbb198a7fc6ac8780328be58706ff15b20614e",
+    "game/art_kit/families/F08_open_veil/veil.gd": "f0855537089d2de1602e655e30f3b4519c0d797af6817215f8ee8be57f3e424a",
+    "game/art_kit/families/F08_open_veil/veil.gd.uid": "7e86cc15642282ead3b161ef0aac72f4dff7f379844af9103315142585fb76eb",
+    "game/art_kit/families/F08_open_veil/veil.gdshader": "788f9238372ca0419be480719dbe77799f6cc0e68092a09ff0af3c725b0e8423",
+    "game/art_kit/families/F08_open_veil/veil.gdshader.uid": "d1f7173aeefec384080373b0c19c70b75572cc96192880fd40ff46c27bff989d",
+    "game/art_kit/deformation/surface_offset.gdshaderinc": "a4459f775140e0e26808fd81a1eac7ddcd6dd95e228461052954f3c561f8f4eb",
+    "game/art_kit/curves/C_edge_tear.tres": "ce1a4d1171a8980547c358a7aadc87a989bf09cf3ef703466c9911aa5d5ed761",
+    "game/art_kit/curves/C_ground_surge.tres": "fc1b5822e6b40c04437e16818f29dda2f832271bc67c65e8e251920e4a06a717",
+    "game/art_lab/f08/reuse_pair.tscn": "714cbcc53aceeb1188597026b2fbb71394856d9c165088769147e70bafe4b59c",
+    "game/art_lab/f08/keystone.glb": "cb130a6331207f288ebbc0027a0ef1671108f416cc8bffc9a789ba13f74f76f2"
+  },
+  "stage_samples": {
+    "F08-01": [
+      {
+        "curve": 0.0,
+        "grip": 1.0,
+        "pose": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.0
+      },
+      {
+        "curve": 0.0350026674568653,
+        "grip": 1.0,
+        "pose": [
+          0.983198702335358,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.18
+      },
+      {
+        "curve": 0.679969012737274,
+        "grip": 1.0,
+        "pose": [
+          0.230844616889954,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.45
+      },
+      {
+        "curve": 0.929999768733978,
+        "grip": 1.0,
+        "pose": [
+          0.0364001393318176,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.71
+      },
+      {
+        "curve": 1.0,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 1.0
+      }
+    ],
+    "F08-02": [
+      {
+        "curve": 0.0,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.0
+      },
+      {
+        "curve": 0.0151805253699422,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.996053040027618,
+          0.0,
+          0.0
+        ],
+        "t": 0.18
+      },
+      {
+        "curve": 0.400796204805374,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.744996786117554,
+          0.0,
+          0.0
+        ],
+        "t": 0.45
+      },
+      {
+        "curve": 0.935206353664398,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0466514229774475,
+          0.0,
+          0.0
+        ],
+        "t": 0.71
+      },
+      {
+        "curve": 1.0,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 1.0
+      }
+    ],
+    "F08-04": [
+      {
+        "curve": 0.0,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.0
+      },
+      {
+        "curve": 0.18,
+        "grip": 0.867030394716263,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.18
+      },
+      {
+        "curve": 0.45,
+        "grip": 0.92200000166893,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.45
+      },
+      {
+        "curve": 0.71,
+        "grip": 0.891200001835823,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.71
+      },
+      {
+        "curve": 1.0,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 1.0
+      }
+    ],
+    "F08-05": [
+      {
+        "curve": 0.0,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.0
+      },
+      {
+        "curve": 0.18,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0576000027358532,
+          0.0
+        ],
+        "t": 0.18
+      },
+      {
+        "curve": 0.45,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.376000016927719,
+          0.0
+        ],
+        "t": 0.45
+      },
+      {
+        "curve": 0.71,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.794399976730347,
+          0.0
+        ],
+        "t": 0.71
+      },
+      {
+        "curve": 1.0,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "t": 1.0
+      }
+    ],
+    "F08-06": [
+      {
+        "curve": 0.0,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t": 0.0
+      },
+      {
+        "curve": 0.18,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.115200005471706
+        ],
+        "t": 0.18
+      },
+      {
+        "curve": 0.45,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.504000008106232
+        ],
+        "t": 0.45
+      },
+      {
+        "curve": 0.71,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.858799993991852
+        ],
+        "t": 0.71
+      },
+      {
+        "curve": 1.0,
+        "grip": 1.0,
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "t": 1.0
+      }
+    ]
+  },
+  "interrupt_cases": 30,
+  "max_entry_jump": 0.0,
+  "bench_trace": "../F08/bench.trace.json"
+}

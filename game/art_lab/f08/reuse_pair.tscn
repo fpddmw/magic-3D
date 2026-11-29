@@ -1,0 +1,34 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/families/F08_open_veil/F08_open_veil.tscn" id="veil"]
+[ext_resource type="PackedScene" path="res://art_lab/f08/keystone.glb" id="stone"]
+[ext_resource type="PackedScene" path="res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn" id="x13"]
+[ext_resource type="Shader" path="res://art_lab/f08/limestone.gdshader" id="limestone"]
+[ext_resource type="Texture2D" path="res://art_kit/slate.jpg" id="grain"]
+
+[sub_resource type="ShaderMaterial" id="StoneSurface"]
+shader = ExtResource("limestone")
+shader_parameter/grain = ExtResource("grain")
+
+[node name="ReusePair" type="Node3D"]
+
+[node name="F08" parent="." instance=ExtResource("veil")]
+position = Vector3(-3.4, 0, 0)
+
+[node name="X13" parent="F08" instance=ExtResource("x13")]
+surface_path = NodePath("../Carrier/ArcVeil")
+travel_m = 0.36
+
+[node name="H02" type="Node3D" parent="."]
+position = Vector3(2.7, 1.25, 0)
+
+[node name="Slab" parent="H02" instance=ExtResource("stone")]
+scale = Vector3(5.6, 4.8, 1.1)
+
+[node name="ChippedKeystone" parent="H02/Slab" index="0"]
+material_override = SubResource("StoneSurface")
+
+[node name="X13" parent="H02" instance=ExtResource("x13")]
+surface_path = NodePath("../Slab/ChippedKeystone")
+
+[editable path="H02/Slab"]

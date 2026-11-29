@@ -1,17 +1,15 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://art_kit/families/F08_open_veil/veil.gd" id="logic"]
 [ext_resource type="PackedScene" path="res://art_kit/families/F08_open_veil/F08_open_veil.glb" id="mesh"]
 [ext_resource type="Shader" path="res://art_kit/families/F08_open_veil/veil.gdshader" id="shader"]
 [ext_resource type="Texture2D" path="res://art_kit/families/F08_open_veil/textures/veil_flow.png" id="silk"]
 [ext_resource type="Texture2D" path="res://art_kit/families/F08_open_veil/textures/veil_erosion.png" id="fray"]
-[ext_resource type="Texture2D" path="res://art_kit/families/F08_open_veil/textures/load_crack_mask.png" id="crack"]
 
 [sub_resource type="ShaderMaterial" id="Silk"]
 shader = ExtResource("shader")
 shader_parameter/silk = ExtResource("silk")
 shader_parameter/fray = ExtResource("fray")
-shader_parameter/crack = ExtResource("crack")
 
 [sub_resource type="Animation" id="A01"]
 resource_name = "F08-01"

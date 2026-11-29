@@ -1,69 +1,57 @@
-# F08 开放幕面 · 独立资产验货记录
+# F08 开放帷幕 · 原子与组合验收
 
-在 Godot 4.5.1、Metal Forward+、Apple M6（Apple9）与 Jolt 3D 上录制。三份 JSON 使用同一个大殿入口、同一个 F08 场景和同一条运镜。承重配方记录到 154 个幕面接触物理帧。遮蔽配方记录到 0 个。五段族内动画的 30 组中断试验均保持了切入瞬间的形态。人工审美评议待签收。
+Godot 4.5.1、Metal Forward+、Apple M6（Apple9）、Jolt 3D 实机观测。承重幕有 109 个接触物理帧，这 109 帧都在受击面上显示了 X13。遮光幕使用相同的投石参数，全程 0 次幕面接触、0 帧裂纹。两道技术门禁通过，人工审美评议待签收。[组合审计](f08_composition_audit.json)
 
-## 先看实机
+## Gate 1 · 先验单件与复用
 
-| 配方、影片 | 同条件观测 | 求解器与动画日志 |
+| 看台 | 实机观测 |
+|---|---|
+| [X13 单件与五个 F08 阶段](../F08_atoms/f08_atom_keyframes.jpg) | 前五行只播放膜面自身。F08-01 从左侧缝线展开，F08-02 从根线上涌，两者分别采样公共 Curve。末行为单个 X13 在中性试片上的接触前、受压、回弹和脱离。脱离帧与初始帧在 8 级灰度差阈值下相差 0 像素。 |
+| [同帧双宿主对照](../F08_atoms/f08_x13_reuse.jpg) | 同一个 X13 PackedScene 同时挂在 F08 弧幕和 H02 石板上。石板使用既有 Blender 石楔网格、石灰岩材质和从该网格生成的静态碰撞体。两枚限位探针各自得到 0.70 负载。膜面局部压陷，石板保持刚性，两处在探针脱离后都清除覆盖。画面隐去探针以露出受击面。 |
+| [灰模](f08_gray_review.png) · [表现包](f08_viewer_modes.png) · [裂纹阈值](load_crack_thresholds.png) | 弧幕和平展幕各有 8,584 个顶点、两套 UV 与五个形态键。灰模和三种表现包使用同一尺度。阈值图记录离线加工后的 X13 单通道 Mask。 |
+| [打断对照](f08_interrupt_check.png) · [逐例记录](bench.trace.json) | 五个阶段分别从 25%、55%、85% 转入裂解或收帷，共 30 组。切入瞬间的最大跳变为 0。F08-04 行使用真实 Jolt 快照，测量交接后卸载 X13。 |
+
+跨宿主装配由场景资源声明。两处引用同一份 X13，通过 `surface_path` 选择宿主网格；负载覆盖材质各自实例化。看台将接触点、法向和负载交给同一入口。膜面从共享表面位移参数读取形变，X13 持有裂纹采样、局部弹性响应和卸载逻辑。[双宿主场景](../../../../game/art_lab/f08/reuse_pair.tscn) · [Gate 1 机读记录](../F08_atoms/gate1.json)
+
+## Gate 2 · 大殿配方
+
+| 配方与影片 | 形成与实际挂载 | 世界回执与退出 |
 |---|---|---|
-| [V1 承重光幕](v1_load.mp4) | 石块于 2.45 s 从 z = +3.15 m 飞入。3.15 s 首次接幕，冲量向量约为 (−1.30, 1.55, 1.87) N·s。石块被挡住，沿幕面下滑，质心 z 最小值为 +0.296 m。接触期间负载为 0.70，X13 随接触点迁移。间歇脱离时回到 0。 | [V1 记录](v1_load.trace.json) |
-| [V2 遮蔽暗幕](v2_occlude.mp4) | 使用同一块石头、同一初速、推力和重力。石块从幕前穿到幕后，末帧 z = −10.890 m。幕面接触帧、负载峰值和回弹权重均为 0。 | [V2 记录](v2_occlude.trace.json) |
-| [V3 地面升幕与收帷](v3_ground.mp4) | 平展构形沿接地根线升起，0.48–3.15 s 开启低位压尘。3.55 s 主动撤除时，升幕形态键仍保留 0.1182 权重。收帷从该值进入，切入跳变量为 0，最后沿原根线闭合。 | [V3 记录](v3_ground.trace.json) |
+| [v1_load 承重光幕](v1_load.mp4) | `edge_tear` 沿缝撕开，前摇加展开共 1.32 s。第 114 个物理 tick（1.90 s）读到首次正负载，于 ArcVeil 受击面挂载 X13。 | 7 kg 验货石、10 kg 标定容量。三次进入接触，离面即卸载。载荷与裂纹峰值均为 0.70，石块质心 z 最小为 +0.299 m。[逐帧记录](v1_load.trace.json) |
+| [v2_occlude 遮光幕](v2_occlude.mp4) | 同一载体、同一形成曲线与投射条件。P03 的组合清单没有伴随原子，幕面碰撞层为 0。 | 241 个采样点的接触、挂载、裂纹和回弹全为 0，石块穿至 z = −7.729 m。中性台另向同一配方装配入口注入实测的旧回执 0.70，仍是 0 挂载、0 裂纹。[逐帧记录](v2_occlude.trace.json) |
+| [v3_ground 贴地涌起](v3_ground.mp4) | 大殿地面射线命中 (0, 0, 0) m。第 8 个物理 tick（0.133 s）在该点挂载共享 X07，0.233 s 开始采样 `ground_surge`。锚点下移 12 mm，使网格下摆与地面相接。 | 1.283 s 主动撤除时仍保留 0.02257 的升幕形态权重。收帷从该状态继续，最终闭合。全程 0 帧裂纹。[逐帧记录](v3_ground.trace.json) |
 
-影片均为 H.264、1920 × 1080、30 fps、6.00 s、180 帧。物理以 60 Hz 运行，日志每三个物理帧采样一次，并额外记录负载变化。影片末尾裁去了 Movie Maker 的终止帧。[大殿关键帧](f08_hall_keyframes.jpg) · [媒体与场景核验](verification.json)
+三个变奏由同一大殿入口读取 JSON 组合清单。审计将声明与实际场景路径、父节点、曲线资源和每一物理帧的挂载记录核对。`load_cracks` 读取当前绑定在宿主上的覆盖材质权重。物理采样为 60 Hz，影片为 H.264、1920 × 1080、30 fps，依次为 4.00、4.00、2.80 s。[大殿关键帧](f08_hall_keyframes.jpg) · [媒体核验](verification.json)
 
-## 中性验货台
+## 资产归属
 
-| 图板 | 读图方式 |
-|---|---|
-| [灰模](f08_gray_review.png) | 上下两排分别为开放弧幕、平展幕。依次为正视、侧视、背视和斜视。全图使用同一无贴图、无发光的灰材质与正交尺度。 |
-| [表现包和 X13](f08_viewer_modes.png) | 上排比较 P19、P04、P03。后方细柱和横尺给出透射及折光的参照。下排有实测 0.70 的全景、P04 柱棱局部和 X13 接触局部。 |
-| [打断承接](f08_interrupt_check.png) | 每行一段动画，每组三格为源相位、转裂解后 420 ms、转收帷后 420 ms。25%、55%、85% 三处各走两个出口。近收尽的幕面在打断后维持其剩余尺度。 |
-| [裂纹阈值](load_crack_thresholds.png) | 在最终单通道 Mask 上二值化。0.25、0.55、0.80 阈值的覆盖率分别为 1.98%、0.87%、0.31%。三个阈值为离线自检值。 |
-
-中性台的 0.70 来自限位石块与原网格碰撞体的真实 Jolt 接触。中断图板的 F08-04 行冻结该物理快照，两条出口从同一视觉时钟和负载重新采样，测量交接后卸载。30 组的形态向量、侵蚀或回弹权重最大切入偏差为 0，每条出口内的独立艺术时钟均前进 0.42 s。另将快照中的正负载送入 P03，实际接收值为 0。[中性台逐例数据](bench.trace.json)
-
-## 资产和输入
-
-下列路径均相对于仓库根目录。各资产同时附有 Godot 需要的导入设置和脚本 UID。
-
-| 目录 | 产物 |
-|---|---|
-| [ImageGen 原稿](../../../../game/assets/vfx_source/F08_open_veil/) | `concept_source.png` 为庄严石殿幕面概念，`flow_source.png` 为经纬织纹，`erosion_source.png` 为纵向裂解图层，`crack_source.png` 为中心应力分叉图层。`.gdignore` 将原稿留在制作侧。 |
-| [离线管线](../../../../tools/asset_pipeline/) | `process_f08_textures.py` 加工线性通道和阈值图，`build_f08_mesh.py` 在 Blender Python 中构造载体与形态键，`build_f08_stone.py` 构造验货石，`build_f08_evidence.py` 检查采样、视频和导入数据并排版实机截图。 |
-| [资产族](../../../../game/art_kit/families/F08_open_veil/) | `F08_open_veil.glb`、`F08_open_veil.tscn`、`veil.gd`、`veil.gdshader`、`rise_curve.tres`、`B03_dual_open.tres`、`spec.json`。五段可寻址的 Animation 位于场景的 AnimationLibrary。 |
-| [加工贴图](../../../../game/art_kit/families/F08_open_veil/textures/) | `veil_flow.png` 的 RG 为编码方向、B 为纤维密度。`veil_erosion.png` 与 `load_crack_mask.png` 为独立灰度 Mask。三张均为 1024 × 1024，按数据纹理采样。 |
-| [隔离验货场景](../../../../game/art_lab/f08/) | `bench.tscn`、`bench.gd` 为中性台，`hall.tscn`、`hall.gd` 为大殿，`lab_setup.gd` 布置验货道具、碰撞与压尘。`keystone.glb`、`stone.gd`、`limestone.gdshader` 组成带接触回执的刚体石块。 |
-| [纯 JSON 配方](../../../../game/art_lab/f08/recipes/) | `v1_load.json`、`v2_occlude.json`、`v3_ground.json` 给出构形、表现包、片段时序、曲线、碰撞、石块、压尘和 B03 相位。 |
-
-两个构形各有 8,584 个顶点、17,156 个三角形、两套完整 UV。两者的三角索引及 UV 数组逐项相同。Blender 源以米为单位，节点原点为零，作用前向为 −Z。UV0 供流场、侵蚀和接触裂纹的局部纹理坐标使用。UV1.x 从左侧缘到右侧缘，UV1.y 从根线到幕冠，范围都是 0–1。根线下摆预留 12 mm，V3 的锚点下移 12 mm 对齐大殿地面。
-
-两个构形均保有 `unfold_from_line`、`rise_from_ground`、`load_bulge`、`fracture_open`、`retract_to_root`。族内入口 `enter(clip, seconds, curve)` 接受外部 Godot Curve。F08-05 在原有展开尺度上撕开局部，F08-06 接续当前宽度和侵蚀状态。着色器用场景深度软化交界，P04 在读取偏移背景前检查遮挡深度。
-
-B03 是可复用的骨骼动画，取样于只读的 `astronomer.glb`。双手间距由收拢时约 0.32 m 增至约 1.31 m。大殿入口只读实例化仓库的 `stage.gd`。验货配方在幕面完全展开后启用承载碰撞。遮蔽配方停用幕面碰撞形状，P03 材质入口也会丢弃残留正负载。
-
-本次用 7 kg 测试石和 10 kg 额定容量标定 `load_ratio`。求解器须先报告石块与指定幕面的接触，演出层才读取该比值和世界接触点。冲量向量另存于日志。影片中的受压回弹来自接触期间的局部形变，动画寻址只改变表现。
+- F08 保留 Blender 载体、五个基础阶段、经纬与侵蚀贴图、P19/P04/P03 材质。UV0 采样织纹与侵蚀，UV1 描述沿幕与根冠高度。B03 双臂开帷位于公共动作目录。[F08 资产](../../../../game/art_kit/families/F08_open_veil/) · [B03 动作](../../../../game/art_kit/choreography/B03_dual_open.tres)
+- X13 独立持有离线裂纹 Mask，沿回执切平面采样宿主原网格。X07 使用 `10f8f5c` 的压尘环和粒子资源。共享曲线与 D01/D04/S14 来自同一固定版本，新增的两条形成曲线也位于公共目录。[X13](../../../../game/art_kit/effects/X13_load_cracks/) · [X07](../../../../game/art_kit/effects/X07_pressure_dust_ring/) · [曲线](../../../../game/art_kit/curves/) · [环境](../../../../game/art_kit/environment/)
+- 既有 ImageGen 概念、经纬、侵蚀和裂纹原稿保留在制作侧。离线加工脚本将两张膜面贴图与 X13 Mask 分别写入所属目录。[原稿](../../../../game/assets/vfx_source/F08_open_veil/) · [制作管线](../../../../tools/asset_pipeline/) · [三份配方](../../../../game/art_lab/f08/recipes/)
 
 ## 复验
 
-从已有 Godot 4.5.1 导入缓存的隔离工程副本运行。以下示例中 `F08_GAME` 为该副本的 game 项目路径，`F08_SHOTS`、`F08_OUT` 为绝对输出目录。制作时使用 Blender Python 4.3.0、NumPy 和 Pillow。
+从仓库根目录运行，`F08_TMP` 使用工作树外的临时路径。示例需要 Godot 4.5.1、Python 与 Pillow、FFmpeg、ffprobe，以及图板所用的中文字体。其他 Forward+ 设备可选其支持的渲染驱动。
 
 ```sh
-godot --path "$F08_GAME" --rendering-driver metal res://art_lab/f08/bench.tscn -- --shots="$F08_SHOTS"
+F08_TMP=$(mktemp -d)
+F08_EVIDENCE=docs/art_assets/evidence/F08
+godot --headless --path game --import
+for bench in atomic_bench bench; do
+  godot --path game --rendering-driver metal --resolution 1440x810 \
+    "res://art_lab/f08/$bench.tscn" -- --shots="$F08_TMP/shots"
+done
+python3 tools/asset_pipeline/build_f08_evidence.py "$F08_TMP/shots" --gate 1
 
 for v in v1_load v2_occlude v3_ground; do
-  godot --path "$F08_GAME" --rendering-driver metal --fixed-fps 30 \
-    --write-movie "$F08_OUT/$v.avi" res://art_lab/f08/hall.tscn -- \
-    --recipe="res://art_lab/f08/recipes/$v.json" --observations="$F08_OUT/$v.trace.json"
-  ffmpeg -i "$F08_OUT/$v.avi" -an -frames:v 180 -c:v libx264 -crf 18 \
-    -pix_fmt yuv420p -movflags +faststart "$F08_OUT/$v.mp4"
+  godot --path game --rendering-driver metal --fixed-fps 30 \
+    --write-movie "$F08_TMP/$v.avi" res://art_lab/f08/hall.tscn -- \
+    --recipe="res://art_lab/f08/recipes/$v.json" --observations="$PWD/$F08_EVIDENCE/$v.trace.json"
+  frames=$(python3 -c 'import json,sys; print(round(json.load(open(sys.argv[1]))["seconds"]*30))' "game/art_lab/f08/recipes/$v.json")
+  ffmpeg -y -loglevel error -i "$F08_TMP/$v.avi" -an -frames:v "$frames" \
+    -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$F08_EVIDENCE/$v.mp4"
 done
+python3 tools/asset_pipeline/build_f08_evidence.py "$F08_TMP/shots" --gate 2
 ```
 
-将三份 MP4 和对应 trace 放入本证据目录后，在仓库根目录运行 `python3 tools/asset_pipeline/build_f08_evidence.py "$F08_SHOTS"` 可重建四张实机图板并复查 30 组交接。三次录像和中性台的最终运行均无脚本或着色器错误。Metal 报告一次采样器 LOD bias 不受支持的驱动提示。
-
-## 待审
-
-- **人工审美**　请对照灰模侧视与暗殿影片，评议 P19 的幕缘亮度、P03 暗区褶皱的可读性，以及 V3 的压尘尺度。
-- **玩法接入**　承载容量、石块推力和开关时机是本验货台的标定值。正式世界回执、连续变化负载和中途撤除承重面的玩法处理仍待集成验证。
-- **性能与玩家证据**　本次记录覆盖单台 M6 的实机画面与固定步长物理。1080p 实时 60 fps、中端独显显存预算及玩家辨读仍待单独测量。
+本轮覆盖限位看台、三份固定步长实机录像和 Jolt 标定回执。运行日志只有 Metal 的采样器 LOD bias 提示。正式玩法容量、玩家辨读、人工审美及目标硬件实时帧率仍待各自验证。

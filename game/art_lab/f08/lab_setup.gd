@@ -45,7 +45,7 @@ static func barrier(root: Node3D, cloth: MeshInstance3D) -> StaticBody3D:
 	return body
 
 
-static func launch(root: Node3D, cfg: Dictionary, body: StaticBody3D, veil):
+static func launch(root: Node3D, cfg: Dictionary, body: StaticBody3D):
 	var stone := Stone.new()
 	stone.mass = cfg.mass_kg
 	stone.capacity_kg = cfg.capacity_kg
@@ -58,45 +58,6 @@ static func launch(root: Node3D, cfg: Dictionary, body: StaticBody3D, veil):
 	stone.linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 	stone.linear_damp = .02
 	stone.barrier = body
-	stone.veil = veil
 	root.add_child(stone)
 	stone.linear_velocity = Vector3(0,0,cfg.speed_z)
 	return stone
-
-
-static func root_dust(root: Node3D) -> CPUParticles3D:
-	var dust := CPUParticles3D.new()
-	dust.emitting = false
-	dust.amount = 240
-	dust.lifetime = 1.05
-	dust.local_coords = false
-	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	dust.emission_box_extents = Vector3(2.80,.015,.21)
-	dust.direction = Vector3(.15,.38,1)
-	dust.spread = 58
-	dust.initial_velocity_min = .34
-	dust.initial_velocity_max = .9
-	dust.gravity = Vector3(0,-.44,0)
-	dust.scale_amount_min = .10
-	dust.scale_amount_max = .29
-	var puff := QuadMesh.new()
-	var mat := StandardMaterial3D.new()
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.billboard_keep_scale = true
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	var smoke := GradientTexture2D.new()
-	smoke.fill = GradientTexture2D.FILL_RADIAL
-	smoke.fill_from = Vector2(.5,.5)
-	smoke.fill_to = Vector2(1,.5)
-	smoke.gradient = Gradient.new()
-	smoke.gradient.colors = PackedColorArray([Color(1,1,1,.48),Color(1,1,1,0)])
-	mat.albedo_texture = smoke
-	puff.material = mat
-	dust.mesh = puff
-	dust.color_ramp = Gradient.new()
-	dust.color_ramp.colors = PackedColorArray([Color("#99816a95"),Color("#8d807000")])
-	dust.position.y = .07
-	root.add_child(dust)
-	return dust

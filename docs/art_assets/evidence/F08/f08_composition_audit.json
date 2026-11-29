@@ -1,0 +1,185 @@
+{
+  "passed": true,
+  "gate1_sha256": "a8c3e47d27b6d998c81aff565f3c8704a210df89452621975d4185baf5669b82",
+  "gate1": "../F08_atoms/gate1.json",
+  "load_cracks_metric": "peak bound overlay shader load_ratio",
+  "recipes": {
+    "v1_load": {
+      "recipe": "res://art_lab/f08/recipes/v1_load.json",
+      "declared": {
+        "carrier": "res://art_kit/families/F08_open_veil/F08_open_veil.tscn",
+        "choreography": "res://art_kit/choreography/B03_dual_open.tres",
+        "anchor": "stage",
+        "effects": [
+          {
+            "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+            "mount": "carrier_surface",
+            "trigger": "ReceiptEvent.load_ratio > 0",
+            "parameters": {
+              "travel_m": 0.36
+            }
+          }
+        ]
+      },
+      "carrier": "res://art_kit/families/F08_open_veil/F08_open_veil.tscn",
+      "choreography": "res://art_kit/choreography/B03_dual_open.tres",
+      "mounts": [
+        {
+          "contact_xyz": [
+            0.955051064491272,
+            1.15342104434967,
+            0.00636070966720581
+          ],
+          "host": "/root/F08Hall/F08_open_veil/Carrier/ArcVeil",
+          "mount": "carrier_surface",
+          "receipt_load_ratio": 0.7,
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "tick": 114,
+          "trigger": "ReceiptEvent.load_ratio > 0",
+          "world_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "contact_xyz": [
+            1.1088672876358,
+            0.375742882490158,
+            0.132253140211105
+          ],
+          "host": "/root/F08Hall/F08_open_veil/Carrier/ArcVeil",
+          "mount": "carrier_surface",
+          "receipt_load_ratio": 0.7,
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "tick": 213,
+          "trigger": "ReceiptEvent.load_ratio > 0",
+          "world_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "contact_xyz": [
+            1.05494475364685,
+            0.401742100715637,
+            0.0983265340328217
+          ],
+          "host": "/root/F08Hall/F08_open_veil/Carrier/ArcVeil",
+          "mount": "carrier_surface",
+          "receipt_load_ratio": 0.7,
+          "scene": "res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn",
+          "tick": 232,
+          "trigger": "ReceiptEvent.load_ratio > 0",
+          "world_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "anchor_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ground_xyz": [],
+      "birth_curve": "res://art_kit/curves/C_edge_tear.tres",
+      "scheduled_birth_end_s": 1.32,
+      "physics_samples": 241,
+      "active_crack_ticks": 109,
+      "contact_ticks": 109,
+      "peak_load": 0.7,
+      "load_cracks": 0.7,
+      "peak_flex": 0.7,
+      "min_stone_z_m": 0.298786342144012
+    },
+    "v2_occlude": {
+      "recipe": "res://art_lab/f08/recipes/v2_occlude.json",
+      "declared": {
+        "carrier": "res://art_kit/families/F08_open_veil/F08_open_veil.tscn",
+        "choreography": "res://art_kit/choreography/B03_dual_open.tres",
+        "anchor": "stage",
+        "effects": []
+      },
+      "carrier": "res://art_kit/families/F08_open_veil/F08_open_veil.tscn",
+      "choreography": "res://art_kit/choreography/B03_dual_open.tres",
+      "mounts": [],
+      "anchor_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ground_xyz": [],
+      "birth_curve": "res://art_kit/curves/C_edge_tear.tres",
+      "scheduled_birth_end_s": 1.32,
+      "physics_samples": 241,
+      "active_crack_ticks": 0,
+      "contact_ticks": 0,
+      "peak_load": 0.0,
+      "load_cracks": 0.0,
+      "peak_flex": 0.0,
+      "final_stone_z_m": -7.72909545898438,
+      "stale_positive_receipt": {
+        "input_load": 0.7,
+        "mounts": 0,
+        "load_cracks": 0.0
+      }
+    },
+    "v3_ground": {
+      "recipe": "res://art_lab/f08/recipes/v3_ground.json",
+      "declared": {
+        "carrier": "res://art_kit/families/F08_open_veil/F08_open_veil.tscn",
+        "choreography": "res://art_kit/choreography/B03_dual_open.tres",
+        "anchor": "ground",
+        "effects": [
+          {
+            "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+            "mount": "ground",
+            "trigger": "ground_cue",
+            "at": 0.12,
+            "parameters": {
+              "radius_m": 2.8,
+              "density": 1.25
+            }
+          }
+        ]
+      },
+      "carrier": "res://art_kit/families/F08_open_veil/F08_open_veil.tscn",
+      "choreography": "res://art_kit/choreography/B03_dual_open.tres",
+      "mounts": [
+        {
+          "host": "/root/F08Hall/GroundContact",
+          "mount": "ground",
+          "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+          "tick": 8,
+          "trigger": "ground_cue",
+          "world_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "anchor_xyz": [
+        0.0,
+        -0.0120000001043081,
+        0.0
+      ],
+      "ground_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "birth_curve": "res://art_kit/curves/C_ground_surge.tres",
+      "scheduled_birth_end_s": 1.59,
+      "physics_samples": 169,
+      "active_crack_ticks": 0,
+      "contact_ticks": 0,
+      "peak_load": 0.0,
+      "load_cracks": 0.0,
+      "peak_flex": 0.0
+    }
+  }
+}

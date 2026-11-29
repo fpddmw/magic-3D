@@ -1,0 +1,27 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://art_lab/f08/atomic_bench.gd" id="bench"]
+[ext_resource type="PackedScene" path="res://art_lab/f08/reuse_pair.tscn" id="pair"]
+[ext_resource type="PackedScene" path="res://art_kit/effects/X13_load_cracks/X13_load_cracks.tscn" id="x13"]
+[ext_resource type="Shader" path="res://art_lab/f08/coupon.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="Neutral"]
+shader = ExtResource("shader")
+
+[sub_resource type="BoxMesh" id="Coupon"]
+material = SubResource("Neutral")
+size = Vector3(2.6, 1.8, 0.18)
+subdivide_width = 66
+subdivide_height = 44
+
+[node name="AtomicBench" type="Node3D"]
+script = ExtResource("bench")
+
+[node name="Pair" parent="." instance=ExtResource("pair")]
+
+[node name="NeutralSurface" type="MeshInstance3D" parent="."]
+position = Vector3(10, 1.2, 0)
+mesh = SubResource("Coupon")
+
+[node name="X13" parent="NeutralSurface" instance=ExtResource("x13")]
+travel_m = 0.36

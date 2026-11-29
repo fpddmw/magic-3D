@@ -1,9 +1,9 @@
 extends Node3D
 
 const PACKS = {
-	"P19": [Color("#d1c3aa"), Color("#e2cda7"), .59, .0, .0, .32, true],
-	"P04": [Color("#799796"), Color("#9cbabf"), .87, .037, .0, .095, true],
-	"P03": [Color("#242331"), Color("#686477"), .87, .0, .95, .068, false],
+	"P19": [Color("#d1c3aa"), Color("#e2cda7"), .59, .0, .0, .32],
+	"P04": [Color("#799796"), Color("#9cbabf"), .87, .037, .0, .095],
+	"P03": [Color("#242331"), Color("#686477"), .87, .0, .95, .068],
 }
 const START = {
 	"F08-01": Vector4(1, 0, 0, 0), "F08-02": Vector4(0, 1, 0, 0),
@@ -34,11 +34,6 @@ var origin := Vector4.ZERO
 var erosion := 0.0
 var origin_erosion := 0.0
 var end_erosion := 0.0
-var load_ratio := 0.0
-var contact_local := Vector3.ZERO
-var contact_age := 0.0
-var accepts_load := true
-var flex := 0.0
 
 
 func _ready() -> void:
@@ -54,12 +49,10 @@ func configure(pack: String, form: String) -> void:
 	var p: Array = PACKS[pack]
 	for i in 6:
 		material.set_shader_parameter(["silk_dye","selvage","density","distortion","absorption","edge_gain"][i], p[i])
-	accepts_load = p[6]
 	for cut in cuts:
 		cut.visible = cut.name == form
 		if cut.visible:
 			cloth = cut
-	set_contact(Vector3.ZERO, 0.0)
 	_apply_pose()
 
 
@@ -99,7 +92,6 @@ func sample_phase(unit_time: float) -> void:
 
 func advance(delta: float) -> void:
 	art_clock += delta
-	contact_age += delta
 	material.set_shader_parameter("art_clock", art_clock)
 	elapsed += delta
 	if not active_clip.is_empty():
@@ -110,30 +102,9 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-# Feed once per physics tick; zero clears the receipt immediately. No clip
-# changes a collision layer or produces a receipt. P03 rejects even stale input.
-func set_contact(world_point: Vector3, ratio: float) -> void:
-	var next := clampf(ratio, 0, 1) if accepts_load else 0.0
-	if load_ratio <= 0.0 and next > 0.0:
-		contact_age = 0.0
-	if next > 0.0:
-		contact_local = to_local(world_point)
-	load_ratio = next
-	material.set_shader_parameter("load_ratio", load_ratio)
-	material.set_shader_parameter("contact_local", contact_local)
-	_apply_flex()
-
-
-func _apply_flex() -> void:
-	var spring := .61 + .39*exp(-3.8*contact_age)*cos(13.0*contact_age)
-	flex = load_ratio * spring * grip
-	cloth.set_blend_shape_value(cloth.find_blend_shape_by_name("load_bulge"), flex)
-	material.set_shader_parameter("flex", flex)
-
-
 func _apply_pose() -> void:
 	for i in SHAPES.size():
 		cloth.set_blend_shape_value(cloth.find_blend_shape_by_name(SHAPES[i]), pose[i])
 	material.set_shader_parameter("erosion_threshold", erosion)
 	material.set_shader_parameter("closure", pose.w)
-	_apply_flex()
+	material.set_shader_parameter("weave_tension", grip)

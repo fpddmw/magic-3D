@@ -2,7 +2,6 @@ extends RigidBody3D
 
 const STONE = preload("res://art_lab/f08/keystone.glb")
 var barrier: StaticBody3D
-var veil
 var capacity_kg := 10.0
 var measured := 0.0
 var contact_ticks := 0
@@ -41,4 +40,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			measured = clampf(mass / capacity_kg, 0, 1)
 			contact_ticks += 1
 			break
-	veil.set_contact(last_point, measured)
+
+
+# Snapshot from the latest Jolt step. Reading this never applies an impulse.
+func receipt_event() -> Dictionary:
+	return {"contact_point":last_point, "normal":last_normal,
+		"impulse":last_impulse, "load_ratio":measured}
