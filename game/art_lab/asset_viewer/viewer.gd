@@ -97,7 +97,7 @@ func sample(p: float) -> void:
 		true
 	)
 	model.configure(cfg, 2., .94)
-	model.rotation_degrees.z = 24.
+	model.rotate_object_local(Vector3.FORWARD, deg_to_rad(24.))
 	model.blade.visible = true
 	model.skin.set_shader_parameter("art_clock", clock * 1.7)
 	model.exit_clock = -1.
@@ -108,6 +108,7 @@ func sample(p: float) -> void:
 		model.rotation.y = lerpf(-.56, .49, clock)
 		model.blade.set_blend_shape_value(model.shape_indices.sweep_bend, sin(PI * clock))
 	elif state == 3:
+		model.blade.set_blend_shape_value(model.shape_indices.sweep_bend, 0.)
 		model.position.z = lerpf(.8, -.9, clock)
 	elif state >= 4:
 		model.finish("released" if state == 5 else "completed")

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Finite, open leading front. Its local metres are independent of materials and animation.
-const SEGMENTS = 24
+const SEGMENTS = 96  # One capsule axis per exported leading-edge segment.
 const SKIN = .012
 var pose := Transform3D.IDENTITY
 var distance := 0.
@@ -9,7 +9,6 @@ var limit: float
 var half_width: float
 var arc_mix: float
 var heading := Vector3.FORWARD
-var slant: float
 var bank: float
 var strips: Array[PhysicsShapeQueryParameters3D] = []
 var local_frames: Array[Transform3D] = []
@@ -18,7 +17,7 @@ var space: PhysicsDirectSpaceState3D
 func edge(s: float, angle: float) -> Vector3:
 	var theta := (2.*s-1.)*angle
 	var crown := (cos(theta)-cos(angle))/sin(angle)
-	return Vector3(sin(theta)/sin(angle), crown*sin(.64), -crown*cos(.64))
+	return Vector3(sin(theta)/sin(angle), 0.0, -crown)
 
 func configure(arena, law: Dictionary, max_distance: float) -> void:
 	speed = maxf(.01,law.speed_m_s)
@@ -26,7 +25,6 @@ func configure(arena, law: Dictionary, max_distance: float) -> void:
 	half_width = clampf(law.width_m,.2,7.)*.5
 	arc_mix = inverse_lerp(45.,160.,clampf(law.span_deg,45.,160.))
 	bank = deg_to_rad(law.get("roll_deg",law.get("bank_deg",0.)))
-	slant = deg_to_rad(law.get("face_pitch_deg",0.))
 	space = arena.get_world_3d().direct_space_state
 	var points := PackedVector3Array()
 	for i in SEGMENTS+1:
@@ -46,8 +44,10 @@ func configure(arena, law: Dictionary, max_distance: float) -> void:
 		local_frames.append(Transform3D(Basis(Quaternion(Vector3.UP,(b-a).normalized())),(a+b)*.5))
 
 func attach(socket: Transform3D) -> void:
-	heading = -socket.basis.z
-	pose = Transform3D(socket.basis * Basis(Vector3.BACK,bank)*Basis(Vector3.RIGHT,slant),socket.origin)
+	# face_pitch_deg is fixed at zero. The socket supplies pitch; roll preserves local -Z.
+	var flight_basis := socket.basis.orthonormalized()
+	heading = -flight_basis.z
+	pose = Transform3D(flight_basis * Basis(Vector3.FORWARD, bank), socket.origin)
 
 func advance(dt: float) -> Dictionary:
 	var length := minf(speed*dt,limit-distance)

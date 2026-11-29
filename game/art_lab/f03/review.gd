@@ -29,7 +29,8 @@ func run(h, take: String) -> void:
 	var witness:=Camera3D.new()
 	h.add_child(witness)
 	witness.fov=53.
-	witness.position=h.player.position+Vector3(3.1,2.45,3.45)
+	var shoulder := Vector3(-2.65, 3.25, 3.45) if variant == 3 else Vector3(3.1, 2.45, 3.45)
+	witness.position = h.player.position + shoulder
 	witness.look_at(h.player.position+Vector3(.2,1.42,-2.65))
 	witness.current=true
 	await ticks(h,48)

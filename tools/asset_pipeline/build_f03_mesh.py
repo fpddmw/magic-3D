@@ -1,6 +1,12 @@
-"""Write a metre-scale glTF 2.0 GLB offline using NumPy. Both meshes share topology/UVs."""
+"""Loft F03 in glTF Y-up / -Z-forward metres. Both forms share topology and UVs.
+
+Release build: uv run --python 3.11 --with bpy==4.5.3 python tools/asset_pipeline/build_f03_mesh.py --blender
+Without --blender the NumPy writer also works on machines without Blender.
+"""
 import json
 import struct
+import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -25,27 +31,24 @@ def surface(wide, key=None):
             # Crown to wingtips measured along an open circular arc, flying toward -Z.
             x = radius*np.sin(theta)
             crown = radius*(np.cos(theta)-np.cos(angle))
-            outer = np.array([x, crown*np.sin(.64), -crown*np.cos(.64)])
+            outer = np.array([x, 0., -crown])
             for v in ([0.] if i in (0, STEPS) else BANDS):
                 thickness = (.49 if wide else .30) * taper
                 across = v*thickness*(1 + v*v*.15*np.sin(17*s + sheet))
                 pos = outer + np.array([-np.sin(theta)*across,
-                       -.48*across, np.cos(theta)*across])
+                       0., np.cos(theta)*across])
                 # Two lofted open membranes, a discrete ridge near the cutting edge.
                 ridge = np.interp(v, [0, .038, .09, .38, 1], [0, .035, .032, .016, 0])
                 pos[1] += taper*(ridge*(1 if sheet == 0 else -.65)
-                                 - sheet*(.004 + .048*np.sin(np.pi*v)))
-                pos[2] += sheet*taper*(.002+.081*v)
+                                 - sheet*(.004*v + .048*np.sin(np.pi*v)))
+                pos[2] += sheet*taper*.083*v
                 if key == "unfold_root_to_tip":
                     pos[0] -= .28*s*s
-                    pos[1] -= .12*s
                     pos[2] += .19*s*s
                 if key == "sweep_bend":
-                    pos[1] += .13*x
                     pos[2] += .25*x*x + .07*x
                 if key == "edge_retract":
                     pos[0] -= .42*s**1.5
-                    pos[1] += .13*s*s
                     pos[2] += .29*s*s
                 row.append(len(verts))
                 verts.append(pos)
@@ -69,7 +72,7 @@ def surface(wide, key=None):
     return p, normals, uv, uv1, idx
 
 
-def main():
+def write_loft(path):
     blob = bytearray()
     doc = {"asset": {"version": "2.0", "generator": "City Fates F03 offline loft"},
            "scene": 0, "scenes": [{"nodes": [0, 1]}], "nodes": [], "meshes": [],
@@ -109,11 +112,35 @@ def main():
     doc["buffers"].append({"byteLength": len(blob)})
     header = json.dumps(doc, separators=(",", ":")).encode()
     header += b" " * ((-len(header)) % 4)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_bytes(struct.pack("<4sII", b"glTF", 2, 28+len(header)+len(blob))
+    path.write_bytes(struct.pack("<4sII", b"glTF", 2, 28+len(header)+len(blob))
                     + struct.pack("<I4s", len(header), b"JSON") + header
                     + struct.pack("<I4s", len(blob), b"BIN\0") + blob)
 
 
+def export_blender():
+    import bpy
+
+    # Select only the imported forms so the background scene's default objects stay out.
+    with tempfile.TemporaryDirectory() as folder:
+        loft = Path(folder) / "loft.glb"
+        final = Path(folder) / OUT.name
+        write_loft(loft)
+        bpy.ops.object.select_all(action="DESELECT")
+        if bpy.ops.import_scene.gltf(filepath=str(loft), merge_vertices=False) != {"FINISHED"}:
+            raise RuntimeError("Blender could not import the F03 loft")
+        result = bpy.ops.export_scene.gltf(
+            filepath=str(final), export_format="GLB", use_selection=True,
+            export_yup=True, export_vertex_color="ACTIVE", export_all_vertex_colors=True,
+            export_morph_normal=True, export_animations=False,
+        )
+        if result != {"FINISHED"}:
+            raise RuntimeError("Blender could not export F03")
+        OUT.write_bytes(final.read_bytes())
+
+
 if __name__ == "__main__":
-    main()
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    if "--blender" in sys.argv:
+        export_blender()
+    else:
+        write_loft(OUT)

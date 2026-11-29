@@ -49,7 +49,7 @@ func action(pid: String, op: Dictionary, dt: float) -> bool:
 		if op.ability == "attenuate":
 			# The optical ledger follows the committed front; close() removes its handle.
 			arena.world.optical["%d/%s" % [serial,op.target]] = {
-				"center":front.pose.origin,"normal":-front.pose.basis.z,"radius":front.half_width,
+				"center":front.pose.origin,"normal":front.pose.basis.y,"radius":front.half_width,
 				"transmission":arena.world.units.transmission}
 			return true
 	return super.action(pid,op,dt)
@@ -104,6 +104,8 @@ func launch() -> void:
 	effect.launch()
 	record("launch",{"root":str(arena.player.blade_root.global_position),
 		"tip":str(arena.player.blade_tip.global_position),"axis":str(front.heading),
+		"plane_normal":str(effect.global_basis.y),"roll_deg":rad_to_deg(front.bank),
+		"heading_dot_normal":front.heading.dot(effect.global_basis.y),
 		"budget":impulse,"distance_limit":front.limit})
 	arena.player.release_weapon(trial.art.get("launch_pose",arena.player.intent))
 
