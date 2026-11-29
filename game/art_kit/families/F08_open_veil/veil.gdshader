@@ -4,7 +4,7 @@ render_mode blend_mix, cull_back, depth_draw_never, specular_schlick_ggx;
 uniform sampler2D silk : repeat_enable, filter_linear_mipmap;
 uniform sampler2D fray : repeat_disable, filter_linear_mipmap;
 uniform sampler2D screen_color : hint_screen_texture, repeat_disable, filter_linear;
-uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
+#include "res://art_kit/families/F08_open_veil/soft_contact.gdshaderinc"
 
 uniform vec4 silk_dye : source_color = vec4(0.72, 0.68, 0.55, 1.0);
 uniform vec4 selvage : source_color = vec4(0.93, 0.83, 0.65, 1.0);
@@ -12,19 +12,11 @@ uniform float density = 0.48;
 uniform float distortion = 0.0;
 uniform float absorption = 0.0;
 uniform float edge_gain = 0.34;
-uniform float art_clock = 0.0;
-uniform float erosion_threshold = 0.0;
-uniform float closure = 0.0;
-uniform float weave_tension = 1.0;
-#include "res://art_kit/deformation/surface_offset.gdshaderinc"
+#include "res://art_kit/families/F08_open_veil/veil_response.gdshaderinc"
 
 void vertex() {
     VERTEX += surface_offset(VERTEX, MODEL_MATRIX);
-}
-
-float eye_depth(vec2 uv, mat4 inverse_projection) {
-    vec4 p = inverse_projection * vec4(uv * 2.0 - 1.0, textureLod(scene_depth, uv, 0.0).r, 1.0);
-    return -p.z / p.w;
+    VERTEX += veil_sag(UV2, MODEL_MATRIX);
 }
 
 void fragment() {
@@ -42,10 +34,7 @@ void fragment() {
     float edge = clamp(trim + stitch*0.8 + grazing*0.52*weave_tension, 0.0, 1.0);
     vec3 fibre = mix(silk_dye.rgb * (0.52+lustre), selvage.rgb, edge*0.7);
     float metal_edge = edge_gain*(edge + 0.32*lustre);
-    // A fracture exit peels open the authored gore cuts.
-    float cuts = min(abs(domain.x-0.31),abs(domain.x-0.66));
-    float tear_order = 0.32*gauze + 0.37*(1.0-domain.y) + 0.31*min(1.0, cuts*5.8);
-    float remnant = smoothstep(erosion_threshold-0.045, erosion_threshold+0.018, tear_order);
+    float remnant = veil_remnant(domain, gauze);
     float depth_here = -VERTEX.z;
     float depth_gap = eye_depth(SCREEN_UV, INV_PROJECTION_MATRIX)-depth_here;
     float intersection = smoothstep(-0.008,0.095,depth_gap);
@@ -61,7 +50,7 @@ void fragment() {
     ROUGHNESS = mix(0.63, 0.33, lustre);
     SPECULAR = (1.0-absorption)*0.36;
     vec3 dark_nap = absorption * vec3(0.012,0.010,0.019) * (0.24+0.66*lustre+0.10*gauze);
-    EMISSION = dark_nap + optics*(0.94-0.12*edge) + selvage.rgb*metal_edge;
+    EMISSION = dark_nap + optics*(0.94-0.12*edge) + selvage.rgb*metal_edge + loaded_selvage(domain);
     ALPHA = clamp(density*(0.53+0.38*weave+0.29*gauze)+edge*0.27+absorption*0.29,0.0,0.98)
-        * remnant * intersection * (1.0-smoothstep(0.89,1.0,closure));
+        * remnant * intersection;
 }

@@ -1,0 +1,52 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="SphereMesh" path="res://art_kit/media/water/drop_mesh.tres" id="drop"]
+[ext_resource type="QuadMesh" path="res://art_kit/media/water/foam_mesh.tres" id="froth"]
+
+[sub_resource type="ParticleProcessMaterial" id="sheet"]
+emission_shape = 3
+emission_box_extents = Vector3(0.56, 0.065, 0.09)
+direction = Vector3(0, -0.7, -1)
+spread = 31.0
+initial_velocity_min = 0.96
+initial_velocity_max = 2.9
+gravity = Vector3(0, -7.8, 0)
+scale_min = 0.65
+scale_max = 1.9
+
+[sub_resource type="ParticleProcessMaterial" id="spray"]
+direction = Vector3(0, 0.35, -1)
+spread = 77.0
+initial_velocity_min = 0.52
+initial_velocity_max = 2.3
+gravity = Vector3(0, -4.4, 0)
+angular_velocity_min = -65.0
+angular_velocity_max = 78.0
+scale_min = 0.36
+scale_max = 0.78
+
+[node name="WaterPourSplash" type="GPUParticles3D"]
+one_shot = true
+emitting = true
+local_coords = false
+amount = 55
+explosiveness = 0.68
+lifetime = 1.12
+visibility_aabb = AABB(-4, -10, -5, 8, 12, 9)
+cast_shadow = 0
+process_material = SubResource("sheet")
+draw_pass_1 = ExtResource("drop")
+
+[node name="CrownSpray" type="GPUParticles3D" parent="."]
+one_shot = true
+emitting = true
+local_coords = false
+amount = 15
+explosiveness = 0.88
+lifetime = 0.62
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+cast_shadow = 0
+process_material = SubResource("spray")
+draw_pass_1 = ExtResource("froth")
+
+[connection signal="finished" from="." to="." method="queue_free"]

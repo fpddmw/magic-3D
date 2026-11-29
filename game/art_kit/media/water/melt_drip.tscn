@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://art_kit/media/ice/frost_trail.gd" id="binding"]
+[ext_resource type="SphereMesh" path="res://art_kit/media/water/drop_mesh.tres" id="drop"]
+
+[sub_resource type="ParticleProcessMaterial" id="drip"]
+emission_shape = 3
+emission_box_extents = Vector3(0.22, 0.014, 0.035)
+direction = Vector3(0, -1, 0)
+spread = 7.0
+initial_velocity_min = 0.04
+initial_velocity_max = 0.23
+gravity = Vector3(0, -6.4, 0)
+scale_min = 0.58
+scale_max = 1.17
+
+[node name="MeltDrip" type="GPUParticles3D"]
+script = ExtResource("binding")
+emitting = false
+local_coords = false
+amount = 12
+lifetime = 1.15
+visibility_aabb = AABB(-16, -20, -16, 32, 36, 32)
+cast_shadow = 0
+process_material = SubResource("drip")
+draw_pass_1 = ExtResource("drop")
+
+[node name="Tail" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="Tail" to="." method="queue_free"]

@@ -86,7 +86,7 @@ func _bind(book: Ledger, holder: Ledger.WorldRecord, cuts: Array[Dictionary], ma
 		if part.get("mesh") is Mesh:
 			var visual := MeshInstance3D.new()
 			visual.mesh = part.mesh
-			visual.transform = part.frame.scaled_local(Vector3.ONE * part.get("mesh_scale", 1.))
+			visual.transform = part.frame * Transform3D(part.get("mesh_basis", Basis.IDENTITY.scaled(Vector3.ONE * part.get("mesh_scale", 1.))), Vector3.ZERO)
 			add_child(visual)
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = centroid / weight

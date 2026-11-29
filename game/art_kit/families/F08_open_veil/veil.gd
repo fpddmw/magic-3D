@@ -16,7 +16,14 @@ const TARGET = {
 const SHAPES = ["unfold_from_line", "rise_from_ground", "fracture_open", "retract_to_root"]
 @export var base_material: ShaderMaterial
 @onready var player: AnimationPlayer = $AnimationPlayer
+var silk_material: ShaderMaterial
 var material: ShaderMaterial
+var medium_template: ShaderMaterial
+var medium_surface: ShaderMaterial
+var flow_speed := 1.0
+var flow_offset := 0.0
+var support_load := 0.0
+var pour_fraction := 0.0
 var cloth: MeshInstance3D
 var cuts: Array[MeshInstance3D] = []
 var active_clip := ""
@@ -38,7 +45,8 @@ var end_erosion := 0.0
 
 func _ready() -> void:
 	cuts.assign($Carrier.find_children("*", "MeshInstance3D", true, false))
-	material = base_material.duplicate()
+	silk_material = base_material.duplicate()
+	material = medium_surface if medium_surface else silk_material
 	for cut in cuts:
 		cut.material_override = material
 		cut.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -48,12 +56,42 @@ func _ready() -> void:
 func configure(pack: String, form: String) -> void:
 	var p: Array = PACKS[pack]
 	for i in 6:
-		material.set_shader_parameter(["silk_dye","selvage","density","distortion","absorption","edge_gain"][i], p[i])
+		silk_material.set_shader_parameter(["silk_dye","selvage","density","distortion","absorption","edge_gain"][i], p[i])
 	for cut in cuts:
 		cut.visible = cut.name == form
 		if cut.visible:
 			cloth = cut
-	_apply_pose()
+	_sync_surface()
+
+
+## Pass behavior.materials.veil from the external medium. Null restores the optical pack.
+func set_medium_visual(surface: ShaderMaterial, speed := 1.0) -> void:
+	flow_speed = speed
+	if surface == medium_template:
+		return
+	medium_template = surface
+	medium_surface = surface.duplicate() if surface else null
+	if cloth:
+		material = medium_surface if medium_surface else silk_material
+		for cut in cuts:
+			cut.material_override = material
+		_sync_surface()
+
+
+func set_support_state(support_active: bool, load_ratio: float) -> void:
+	var effective := clampf(load_ratio, 0.0, 1.0) if support_active else 0.0
+	if effective == support_load:
+		return
+	support_load = effective
+	if cloth:
+		_apply_support()
+
+
+## Committed share of the released water. The world emitter is mounted at the outlet.
+func set_pour_fraction(fraction: float) -> void:
+	pour_fraction = clampf(fraction, 0.0, 1.0)
+	if material:
+		material.set_shader_parameter("pour_fraction", pour_fraction)
 
 
 func enter(clip: String, seconds: float, curve: Curve = null, fresh := false) -> void:
@@ -92,6 +130,8 @@ func sample_phase(unit_time: float) -> void:
 
 func advance(delta: float) -> void:
 	art_clock += delta
+	flow_offset += delta * flow_speed
+	material.set_shader_parameter("flow_offset", flow_offset)
 	material.set_shader_parameter("art_clock", art_clock)
 	elapsed += delta
 	if not active_clip.is_empty():
@@ -108,3 +148,16 @@ func _apply_pose() -> void:
 	material.set_shader_parameter("erosion_threshold", erosion)
 	material.set_shader_parameter("closure", pose.w)
 	material.set_shader_parameter("weave_tension", grip)
+
+
+func _apply_support() -> void:
+	cloth.set_blend_shape_value(cloth.find_blend_shape_by_name("load_bulge"), support_load)
+	material.set_shader_parameter("support_load", support_load)
+
+
+func _sync_surface() -> void:
+	material.set_shader_parameter("art_clock", art_clock)
+	material.set_shader_parameter("flow_offset", flow_offset)
+	material.set_shader_parameter("pour_fraction", pour_fraction)
+	_apply_support()
+	_apply_pose()

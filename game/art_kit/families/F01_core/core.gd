@@ -12,6 +12,7 @@ const CRACK = preload("textures/fissure_fracture.png")
 var pieces: Array[MeshInstance3D] = []
 var materials: Array[ShaderMaterial] = []
 var clear_core := ShaderMaterial.new()
+var core_surface: ShaderMaterial
 var models := []
 var source := []
 var morph_indices := []
@@ -60,13 +61,22 @@ func _ready() -> void:
 	set_pack("P03")
 	begin(1,.20)
 
+## Optional presentation slot for an external material with retreat, pressure and split inputs.
+func set_core_surface(surface: ShaderMaterial) -> void:
+	core_surface = surface.duplicate() if surface else null
+	if not pieces.is_empty():
+		set_pack(PACKS[pack])
+
 func set_pack(id: String) -> void:
 	pack = PACKS.find(id)
 	assert(pack>=0)
 	for k in materials.size():
 		if k<3: materials[k].set_shader_parameter("pack",pack)
-		pieces[k].material_override = clay if gray else (clear_core if k==0 and pack==1 else materials[k])
-		pieces[k].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if k>=2 or (pack==1 and k==0) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var surface := materials[k]
+		if k == 0:
+			surface = core_surface if core_surface else (clear_core if pack == 1 else surface)
+		pieces[k].material_override = clay if gray else surface
+		pieces[k].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if k>=2 or surface == clear_core else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	apply_pose()
 
 func set_clay(enabled: bool) -> void:
@@ -138,6 +148,10 @@ func apply_pose() -> void:
 				mat.set_shader_parameter("split",w[5])
 			2: mat.set_shader_parameter("phase",phase)
 			3: mat.set_shader_parameter("distortion",.16*optical_gain)
+	if core_surface:
+		core_surface.set_shader_parameter("retreat", models[0][6])
+		core_surface.set_shader_parameter("pressure", models[0][2])
+		core_surface.set_shader_parameter("split", models[0][5])
 	clear_core.set_shader_parameter("distortion",-.26*optical_gain)
 	clear_core.set_shader_parameter("retreat",models[0][6])
 	life = (1.-models[0][6])*(1.-models[0][4])*(1.-models[0][5])

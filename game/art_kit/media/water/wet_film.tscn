@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://art_kit/media/water/textures/wet_albedo.png" id="skin"]
+[ext_resource type="Texture2D" path="res://art_kit/media/water/textures/wet_orm.png" id="orm"]
+
+[node name="WetFilm" type="Decal"]
+size = Vector3(1.8, 0.12, 1.6)
+texture_albedo = ExtResource("skin")
+texture_orm = ExtResource("orm")
+normal_fade = 0.65

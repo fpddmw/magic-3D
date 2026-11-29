@@ -224,3 +224,16 @@ func remove_relation(id: String) -> bool:
 			_effects[endpoint].relations.erase(id)
 	_relations.erase(id)
 	return true
+
+
+## Detached custody snapshot, including issued lots whose original holder is empty.
+func lot_balances() -> Dictionary:
+	var result := {}
+	for lot in _issued:
+		result[lot] = {"issued_mg": _issued[lot].issued_mg, "holders_mg": {}, "balance_mg": 0}
+	for holder in _worlds.values():
+		for lot in holder.content.lot:
+			var mg: int = holder.content.lot[lot]
+			result[lot].holders_mg[holder.world_id] = mg
+			result[lot].balance_mg += mg
+	return result

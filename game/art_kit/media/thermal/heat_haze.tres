@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/media/thermal/heat_haze.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://art_kit/media/thermal/textures/convection.png" id="convection"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/convection = ExtResource("convection")

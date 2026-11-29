@@ -1,0 +1,28 @@
+{
+  "asset_id": "F11",
+  "name": "可踏冰柱与冻结面板",
+  "scene": "res://art_kit/families/F11_ice_pillar/F11_ice_pillar.tscn",
+  "carrier": "res://art_kit/families/F11_ice_pillar/F11_ice_pillar.glb",
+  "axis": {"units": "m", "up": "+Y", "forward": "-Z", "origin": "footprint centre"},
+  "uv0": "Surface detail in metres",
+  "uv1": {"x": "normalised foot-to-crown height", "y": "normalised transverse position"},
+  "shape_keys": ["grow_from_base", "freeze_front"],
+  "phase_input": "set_phase_fraction(0..1) samples the committed ice share. Zero hides the carrier. Full freeze leaves the authored rest mesh.",
+  "configurations": {
+    "Column": {
+      "rest_size_m": [1.6, 1.8, 1.4],
+      "walkable_cap_y_m": 1.8,
+      "chunk_frame": "BlockChunks",
+      "chunk_manifest": "res://art_kit/chunks/H01_block_chunks/manifest.json",
+      "uses": ["J08", "S3"]
+    },
+    "FrozenPanel": {
+      "source_node": "FlatVeil",
+      "chunk_frame": "PanelChunks",
+      "chunk_manifest": "res://art_kit/chunks/F08_panel_chunks/manifest.json",
+      "uses": ["freeze a standing water veil in its rest frame"]
+    }
+  },
+  "handoff": "At full freeze chunk_reference() returns the manifest and local registration transform. External rigid/contact providers own standability, collision, fracture and lot identity.",
+  "status": "wa_b2_import_verified_column_walk_and_fracture_observed"
+}

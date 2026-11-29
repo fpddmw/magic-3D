@@ -53,10 +53,15 @@ static func harness(actor, parent: Node3D, armored: bool) -> void:
 	fabric(parent, 1.28, .44, 1.46, cloth, false)
 	fabric(parent, .64, .33, .93, Color("#454747"), true)
 	for side in [-1, 1]:
+		var hip := Node3D.new()
+		hip.position = Vector3(side * .17, .69, 0.)
+		parent.add_child(hip)
+		if not armored:
+			actor.legs.append(hip)
 		for part in [[.16, .35, .15, .51], [.135, .40, .135, .21], [.145, .16, .22, .09]]:
 			var boot = BoxMesh.new()
 			boot.size = Vector3(part[0] * 2, part[1], part[2] * 2)
-			actor.mesh(parent, boot, Vector3(side * .17, part[3], -.035), Color("#373d43"))
+			actor.mesh(hip, boot, Vector3(0, part[3] - .69, -.035), Color("#373d43"))
 		for part in [[.125, .34, 1.13], [.108, .29, .89]]:
 			var guard = CylinderMesh.new()
 			guard.top_radius = part[0]

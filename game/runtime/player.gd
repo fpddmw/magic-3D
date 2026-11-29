@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const CharacterSupport = preload("res://runtime/character_support.gd")
+
 var arena
 var mass := 7.
 var kick := Vector3.ZERO
@@ -9,6 +11,8 @@ var state := "walk"
 var remaining := 0.
 var guarded := false
 var facing := Vector3.FORWARD
+var legs: Array[Node3D] = []
+var stride_phase := 0.
 var figure: Node3D
 var blade_root: Marker3D
 var blade_tip: Marker3D
@@ -213,9 +217,16 @@ func _physics_process(dt: float) -> void:
 					arena.world.deliver(b, facing * 11., null, true)
 		if remaining <= 0:
 			state = "walk"
-	velocity.y -= 9.8 * dt
+	velocity += get_gravity() * dt
 	velocity += kick
 	move_and_slide()
+	CharacterSupport.after_slide(self, mass)
+	# The stride samples actual floor displacement, including a blocked step.
+	var stride := Vector2(get_position_delta().x, get_position_delta().z).length() if is_on_floor() and state == "walk" else 0.
+	stride_phase += stride * 4.6
+	for i in legs.size():
+		var angle := sin(stride_phase + i * PI) * .52 * clampf(stride / (3.8 * dt), 0., 1.)
+		legs[i].rotation.x = move_toward(legs[i].rotation.x, angle, dt * 12.)
 	velocity -= kick
 	kick = kick.move_toward(Vector3.ZERO, dt * 6.)
 	if drawing:
