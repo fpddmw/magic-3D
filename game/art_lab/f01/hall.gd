@@ -3,10 +3,9 @@ extends Node3D
 const Stage = preload("res://art_lab/scenes/stage.gd")
 const HallWorld = preload("res://world_law/hall_world.gd")
 const Field = preload("res://world_law/f01_field.gd")
-const Debris = preload("res://art_kit/families/F01_core/debris.gd")
+const D04 = preload("res://art_kit/environment/D04.gd")
 const Masonry = preload("res://art_lab/field_study/masonry.gd")
 const Poses = preload("res://art_kit/choreography/poses.gd")
-const Core = preload("res://art_kit/families/F01_core/F01_core.tscn")
 const GESTURES := {
 	"B02":[[0,0,0,0,0,0,0,0],[16,-12,-10,31,-50,19,17,-24],[7,-9,-17,83,-58,14,27,-38]],
 	"B08":[[7,-9,-17,83,-58,14,27,-38],[18,12,-12,110,-13,23,48,-78],[9,15,-8,87,-22,16,32,-49]],
@@ -36,13 +35,18 @@ var sound_cursor := 0
 var trace_path := ""
 var options := {}
 var active_beat := -1
-var debris := Debris.new()
+var birth
+var extent
+var sustains: Array = []
+var mounts: Array = []
+var tick_samples: Array = []
+var camera_response = D04.new()
+var receipts_this_tick := 0
 var camera := Camera3D.new()
 var last_vertical := {}
 var impact_speeds := {}
 var max_spin := {}
-var shake := 0.
-var shocked := false
+var fronts_seen := {}
 var last_contact_sound := -1.
 var current_gesture := -1
 var gesture_origin := [0.,0.,0.,0.,0.,0.,0.,0.]
@@ -62,6 +66,7 @@ func _ready() -> void:
 	express = score.Expression
 	balance = score.Contracts.duplicate()
 	trace_path = options.get("trace","")
+	child_entered_tree.connect(record_atom)
 	add_child(hall)
 	add_child(world)
 	add_child(camera)
@@ -74,18 +79,42 @@ func _ready() -> void:
 	actor.rotation.y = PI+atan2(vec(express.anchor_keys[0][1]).x-actor.position.x,actor.position.z-vec(express.anchor_keys[0][1]).z)*-1.
 	preload("res://art_kit/choreography/astronomer.gd").dress(actor)
 	rig = actor.find_children("*","Skeleton3D",true,false)[0]
-	var carrier: PackedScene = load(express.carrier_scene) if express.has("carrier_scene") else Core
-	core = carrier.instantiate()
-	add_child(core)
-	core.set_pack(express.pack)
+	var carrier: Dictionary = express.carrier_atom
+	core = mount(carrier)
+	core.set_pack(carrier.pack)
+	core.opening_curve = load(carrier.curve_id)
 	core.absorb_gain = float(options.get("absorption","1"))
 	core.optical_gain = float(options.get("refraction","1"))
-	core.scale = Vector3.ONE*float(express.scale_m)
-	core.position = vec(express.anchor_keys[0][1])
+	core.scale = Vector3.ONE*float(carrier.scale_m)
+	core.position = anchor_at(0.)
 	core.visible = false
+	birth = mount(express.birth_atom)
+	birth.position = core.position
+	extent = mount(express.extent_atom)
 	setup_stones()
-	add_child(debris)
-	debris.prepare(express.get("entrainment",{}), stones, core.position)
+	for config in express.sustain_atoms:
+		var stream = mount(config)
+		stream.position = core.position
+		stream.attach_sources(stones)
+		sustains.append(stream)
+
+func mount(config: Dictionary, overrides := {}, at := Vector3.ZERO) -> Node3D:
+	var scene: PackedScene = load(config.scene)
+	var atom: Node3D = scene.instantiate()
+	var params: Dictionary = config.get("params",{}).duplicate()
+	params.merge(overrides,true)
+	for key in params:
+		assert(key in atom)
+		var value = params[key]
+		atom.set(key,load(value) if value is String and value.begins_with("res://") else value)
+	atom.position = at
+	add_child(atom)
+	return atom
+
+# Observe actual scene entry, including recipe-selected children emitted by an atom.
+func record_atom(node: Node) -> void:
+	if node.scene_file_path.begins_with("res://art_kit/"):
+		mounts.append({"time_s":clock_tick/60., "scene":node.scene_file_path})
 
 func setup_stones() -> void:
 	var basis_point := Vector3(.66,0.,-2.8)
@@ -119,16 +148,24 @@ func on_contact(other: Node, b: RigidBody3D) -> void:
 		landed_after_release[b.name] = t
 		var downward := maxf(0.,-float(last_vertical.get(b.name,0.)))
 		impact_speeds[b.name] = downward
-		if downward>1.4:
+		var impact = express.impact_atom
+		if impact and impact.has("ground_contact") and downward>=impact.ground_contact.min_down_m_s:
+			var config: Dictionary = impact.ground_contact
 			var weight := clampf(downward*sqrt(b.mass)/18.,.28,1.)
-			debris.burst_at(point+Vector3.UP*.05,.9+weight*.83,false,true,62)
-			debris.burst_at(point+Vector3.UP*.06,1.8+weight*2.1,false,false,44)
-			shake = maxf(shake,.052*weight)
+			var params := {"radius_m":lerpf(config.radius_m[0],config.radius_m[1],weight),"density":config.density}
+			spawn_impact(params,point+normal*.045)
+			camera_response.kick(config.shake_m*weight)
 			if t-last_contact_sound>.08:
-				sound("stone_contact",-2.-3.*(1.-weight),point,.76)
-				sound("stone_contact",-9.,point,.54)
+				sound(config.sound,-2.-3.*(1.-weight),point,.76)
+				sound(config.sound,-9.,point,.54)
 				last_contact_sound=t
+			events.append({"t":t,"receipt":"ground_contact","body":str(b.name),"point":triple(point),
+				"normal":triple(normal),"down_m_s":downward,"scene":impact.scene})
 		break
+
+func spawn_impact(params: Dictionary, point: Vector3) -> void:
+	mount(express.impact_atom,params,point)
+
 
 func sound(key: String, db: float, pos: Vector3, pitch := 1.) -> void:
 	if DisplayServer.get_name()=="headless" or options.has("still"): return
@@ -183,6 +220,7 @@ func physics_field(t: float, dt: float, center: Vector3) -> void:
 		events.append({"t":t,"field":beats[current].profile if current>=0 else "preserve_world"})
 		active_beat = current
 	last_funded = 0.
+	receipts_this_tick = 0
 	if current<0: return
 	var beat: Dictionary = beats[current]
 	var accepted := Field.submit(self,score.Subjects,beat,center,t-beat.start,dt,balance)
@@ -192,31 +230,50 @@ func physics_field(t: float, dt: float, center: Vector3) -> void:
 		var key := String(r.key).get_file()
 		peak_by_body[key] = maxf(peak_by_body[key],accel)
 		max_accel = maxf(max_accel,accel)
-	field_count += accepted.receipts.size()
+	receipts_this_tick = accepted.receipts.size()
+	field_count += receipts_this_tick
+	if receipts_this_tick>0 and beat.has("receipt_event") and not fronts_seen.has(current):
+		fronts_seen[current] = true
+		var kind: String = beat.receipt_event
+		var impact = express.impact_atom
+		if impact and impact.has(kind):
+			var config: Dictionary = impact[kind]
+			var floor_hit := get_world_3d().direct_space_state.intersect_ray(
+				PhysicsRayQueryParameters3D.create(center+Vector3.UP,center+Vector3.DOWN*12.))
+			if floor_hit and floor_hit.collider is StaticBody3D:
+				var point: Vector3 = floor_hit.position+floor_hit.normal*.055
+				var params := {"radius_m":config.radius_m,"hot":config.hot,"density":config.density,
+					"chip_height_m":maxf(0.,core.position.y-point.y)}
+				spawn_impact(params,point)
+				camera_response.kick(config.shake_m)
+				sound(config.sound,-2.,core.position)
+				events.append({"t":t,"receipt":kind,"delivered":receipts_this_tick,"point":triple(point),"scene":impact.scene})
 
 func _physics_process(dt: float) -> void:
 	var t := clock_tick/60.
 	var anchor := anchor_at(t)
 	var center := anchor + vec(score.Relations.field_offset)
+	core.position = anchor
 	physics_field(t,dt,center)
 	animate_actor(t)
-	debris.draw_streams(t,express.get("entrainment",{}),anchor)
-	if express.has("shock") and not shocked and t>=express.shock.time and last_funded>0.:
-		shocked = true
-		debris.burst_at(Vector3(anchor.x,.11,anchor.z),express.shock.radius_m,true,true,560)
-		debris.burst_at(anchor,11.,true,false,680)
-		shake = .065
-	camera.h_offset = shake*sin(t*89.)
-	camera.v_offset = shake*cos(t*73.)
-	shake *= exp(-dt*13.)
-	core.position = anchor
+	birth.position = anchor
+	if birth.elapsed < birth.DURATION: birth.sample(t)
+	for i in sustains.size():
+		var stream = sustains[i]
+		var window: Array = express.sustain_atoms[i].window_s
+		var enabled: bool = t>=window[0] and t<window[1]
+		stream.position = anchor
+		if enabled!=stream.active:
+			stream.set_active(enabled)
+			events.append({"t":t,"sustain":stream.scene_file_path,"emitting":enabled})
+	camera_response.sample(camera,t,dt)
 	if express.anchor_keys.size()>1:
 		var path: Array = express.anchor_keys
 		var heading := (vec(path.back()[1])-vec(path[-2][1])).normalized()
 		var turn := smoothstep(path[-2][0],path[-2][0]+.58,t)
 		core.quaternion = Quaternion.IDENTITY.slerp(Quaternion(Vector3.FORWARD,heading),turn)
-	if phase_cursor<express.phases.size() and t>=express.phases[phase_cursor][0]:
-		var cue: Array = express.phases[phase_cursor]
+	if phase_cursor<express.carrier_atom.phases.size() and t>=express.carrier_atom.phases[phase_cursor][0]:
+		var cue: Array = express.carrier_atom.phases[phase_cursor]
 		core.visible = true
 		core.begin(int(cue[1]),cue[2])
 		phase_cursor+=1
@@ -226,7 +283,7 @@ func _physics_process(dt: float) -> void:
 	var signal_ratio := 0.
 	if t>=reader[0] and t<reader[1]:
 		signal_ratio = last_funded if not score.Relations.beats.is_empty() else smoothstep(reader[0],reader[0]+.4,t)
-	core.field_reading(center,score.Subjects.radius_m,0.,signal_ratio*float(options.get("readout","1")))
+	extent.field_reading(center,score.Subjects.radius_m,0.,signal_ratio*core.life*float(options.get("readout","1")))
 	if sound_cursor<express.sounds.size() and t>=express.sounds[sound_cursor][0]:
 		var cue: Array=express.sounds[sound_cursor]
 		sound(cue[1],cue[2],anchor)
@@ -240,8 +297,13 @@ func _physics_process(dt: float) -> void:
 	if clock_tick%6==0:
 		samples.append({"t":snappedf(t,.001),"anchor_m":triple(anchor),"negative_light":core.get_node("Absorption").light_energy,
 			"field_readout":signal_ratio,"stage":core.stage if core.visible else 0,"bodies_x_v":row})
+	if not trace_path.is_empty():
+		var carrier_radius: float = core.opening_scale()
+		tick_samples.append([clock_tick,receipts_this_tick,active_beat,snappedf(carrier_radius,.00001),
+			snappedf(birth.duck_db,.001),birth.sub_count])
 	if options.has("still") and clock_tick==roundi(float(options.get("at","3.8"))*60):
 		set_physics_process(false)
+		$RoomTone.stop()
 		await get_tree().process_frame
 		RenderingServer.force_draw(false)
 		var err := get_viewport().get_texture().get_image().save_png(options.still)
@@ -251,6 +313,7 @@ func _physics_process(dt: float) -> void:
 	if t>=score.Processes.end_s:
 		finish()
 		set_physics_process(false)
+		$RoomTone.stop()
 		for voice: Node in find_children("*","AudioStreamPlayer3D",true,false):
 			voice.stop()
 		await get_tree().process_frame
@@ -268,6 +331,8 @@ func finish() -> void:
 			"final_m":triple(b.position),"final_speed_m_s":b.linear_velocity.length(),"alive":is_instance_valid(b)})
 	var record := {"recipe":score.id,"physics":ProjectSettings.get_setting("physics/3d/physics_engine"),"tick_hz":Engine.physics_ticks_per_second,
 		"field_beats":score.Relations.beats,"measured_peak_m_s2":max_accel,"delivered_impulses":field_count,"remaining_budget":balance,
+		"birth_preset":birth.preset,"carrier_pack":core.PACKS[core.pack],"mounts":mounts,"opening_curve":core.opening_curve.resource_path,
+		"tick_columns":["tick","receivers","field_index","opening_scale","duck_db","sub_events"],"ticks":tick_samples,
 		"events":events,"bodies":bodies,"samples":samples}
 	if not trace_path.is_empty():
 		var f := FileAccess.open(trace_path,FileAccess.WRITE)

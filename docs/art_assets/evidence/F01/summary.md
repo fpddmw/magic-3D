@@ -1,46 +1,45 @@
-# F01 核心天体 · 大厅实机返修
+# F01 凝聚核 · 独立原子与大殿实录
 
-同一大厅、角色骨架和八块 H01 碎石，分别播放引力奇点、蓄压岩核与静冕。以下读数来自 Godot 4.5.1 Forward+ / Metal、Apple M6、Jolt 60 Hz。三段影片均为 1920 × 1080、30 fps、H.264，保留实机混音的 AAC 音轨。[三片关键帧](f01_hall_keyframes.jpg) · [容器与载体验证](f01_validation.json)
+Godot 4.5.1 Forward+ / Metal，Apple M6，Jolt 物理步长 1/60 秒。看台影片为 1080p60，大殿影片为 1080p30，均保留实机混音。验收采用第五节的先后顺序，Gate 2 在开录前校验 Gate 1 的原子源码、资源及证据哈希。人工审美评议与玩家实测待进行。[薄契约第五节](../../thin_contract.md) · [Gate 1 记录](../F01_atoms/gate1.json) · [Gate 2 组合审计](f01_composition_audit.json)
 
-## 三段录像
+## Gate 1 · 独立看台
 
-| 变奏 | 大厅中可核对的事件 | 证据 |
+看台录像开头保留 0.35 秒环境底音。图板时间以原子启动为零点。诞生原子先将环境总线调低 24 dB，向心尘粒在 0.55–0.75 秒收紧到针孔，静默保持至 0.80 秒。随后透明波前偏移石柱的屏幕采样，至 1.05 秒离场。实录屏息段比前导底音低 25.7 dB，低频脉冲的测量窗主峰为 60 Hz。0.90 秒同机位单独关闭波前偏移，标题区以下有 217,782 个像素的 RGB8 最大通道差超过 8。[诞生影片](../F01_atoms/atom_x01_x02_birth.mp4) · [四拍图板](../F01_atoms/atom_x01_x02_birth_frames.jpg)
+
+| 单件 | 实机观察 | 证据 |
 | --- | --- | --- |
-| V1 坍缩沉星 | 0.40 s 黑核开始成形，2.40 s 稳住。暗流沿两侧向内卷，银带斜穿黑核。接下来的 2.80 s 内八石的采样质心位移均为 0。5.20 s 开始牵引，7.95 s 核与银带收紧，8.75–9.85 s 闭合。八石在 10.40–10.50 s 首次触地，终帧全部静止。 | [新版影片](f01_hall_v1.mp4) · [三版同阶段对照](f01_v1_phase_comparison.jpg) · [逐体记录](f01_trace_v1.json) · [配方](../../../../game/art_lab/f01/recipes/v1.json) |
-| V2 玄岩蓄压 | 1.50 s 开始微抽热尘，2.35 s 岩壳紧缩、缝内增亮。3.40 s 壳片分离，同拍释放地面冲击尘环、炽热火星和外推冲量。3.60 s 八石的质心速度为 13.52–13.65 m/s。各石峰值角速度为 18.04–47.12 rad/s，终点距出生点 2.41–15.92 m。 | [影片](f01_hall_v2.mp4) · [逐体记录](f01_trace_v2.json) · [配方](../../../../game/art_lab/f01/recipes/v2.json) |
-| V3 静冕 | 暗心前方保留净空，银灰至暖白的多层冕光集中在轮廓，缓慢掠过后方柱棱。5.60 s 开始闭合。全段刚体冲量回执为 0。 | [影片](f01_hall_v3.mp4) · [逐体记录](f01_trace_v3.json) · [配方](../../../../game/art_lab/f01/recipes/v3.json) |
+| X 持续抽尘 | 地面细尘、灰屑与石粒沿收窄的螺线进入悬空锚点，柔雾留在壳面附近。可选实物源读取各自石块表面的位置。 | [影片](../F01_atoms/atom_x_infall_stream.mp4) · [图板](../F01_atoms/atom_x_infall_stream.jpg) |
+| X07 重压尘环 | 接触点向地面扩出低尘，碎屑沿独立弹道抛起。配方可调半径、密度与热尘。 | [影片](../F01_atoms/atom_x07_dust_ring.mp4) · [图板](../F01_atoms/atom_x07_dust_ring.jpg) |
+| F01 六阶段 | 同一 GLB 的 Core、PressureShell、SoftCorona、Lens 均有双 UV 与六个同名形变。看台依次播放骤开、悬心、锁压、拉长、内缩与爆散。 | [影片](../F01_atoms/atom_f01_stages.mp4) · [六段与打断](../F01_atoms/atom_f01_stages.jpg) · [灰模分层](../F01_atoms/f01_gray_review.png) |
+| 同件跨族挂载 | 左侧 F01 与右侧 H07 在场景文件中直接实例化同一个 X01/X02。H07 只提供近地锚位。两处同拍聚尘、屏息、折柱，波退后只有左侧留下核心。 | [影片](../F01_atoms/atom_reuse_check.mp4) · [同帧对照](../F01_atoms/atom_reuse_check.jpg) · [挂载场景](../../../../game/art_lab/f01/reuse_pair.tscn) · [运行记录](../F01_atoms/reuse_trace.json) |
 
-## 载体与视觉核查
+三种外观各从六阶段的 25%、55%、85% 切入闭合与爆散，共 108 组。切入前与切入零时刻逐项比较形变、网格变换、侵蚀、可见性、相位和灯光，也比较完整渲染帧。实例状态与 RGB8 最大通道差均为 0。[逐组读数](../F01_atoms/f01_interrupt_trace.json) · [打断图板](../F01_atoms/f01_interrupt_check.png) · [外观对照](../F01_atoms/f01_viewer_modes.png)
 
-- 通用 F01 Blender 载体由 `Core`、`Mist`、`Lens`、`PressureShell` 四个网格组成。基础姿态下，视界球半径 0.953 m，三层雾壳半径分别为 1.008、1.065、1.130 m。每层连续覆盖球面，透明度与流纹决定雾带边界。逐顶点验收覆盖基础半径和六组形变，岩壳爆发单独允许壳片脱离。正、侧、背三视图和大厅近景均显示平滑轮廓。[灰模与分层](f01_gray_review.png) · [三种材质实机对照](f01_viewer_modes.png) · [Blender 构建脚本](../../../../tools/asset_pipeline/build_f01_core.py)
-- V2 的 34 块玄岩壳片贴合半径 0.976–1.000 m 的球面。相邻壳片沿同一条扭曲接缝内收倒角，缝底露出内核，爆发时各片沿自己的法向分离。V3 用随时间迁移的雾层密度和柔边冕光围出视界。[资产卡](../../../../game/art_kit/families/F01_core/spec.json) · [GLB](../../../../game/art_kit/families/F01_core/F01_core.glb)
-- V1 使用上一版视界与原有形变，加上围绕黑核弯入的深灰流面、一条左下至右上的银带。银带穿过核前方，较暗的弧段在核后受遮挡。成形和稳态阶段可从石面观察到受力前的停顿，落地后尘屑由接触点产生。对照图从左到右为上一版、中间退回稿、本次返修，每格按各自事件取帧并标注录像时间。[V1 场景](../../../../game/art_kit/families/F01_core/accretion/eclipse.tscn) · [吸积流面构建](../../../../tools/asset_pipeline/build_f01_accretion.py) · [六阶段对照](f01_v1_phase_comparison.jpg)
-- V3 的光学对照固定在 3.80 s。负光使火盆邻近石面平均亮度从 109.0 降到 104.6，地砖从 69.5 降到 55.6，单位为编码后 RGB8 亮度。折射采样检查原点与偏移点的深度，开关差分落在冕边及相邻柱棱。H07 的差分落在石板。[同帧光学开关](f01_hall_optics.png) · [像素读数](f01_optics_trace.json)
+## Gate 2 · 大殿
 
-## 力学、声音与打断
+| 配方 | 世界回执与画面节拍 | 实录 |
+| --- | --- | --- |
+| V1 坍缩沉星 | 0.00 秒八石开始贴地预震。0.80 秒折光波、沉音和贴地尘踢同时出现，核心在 0.20 秒内过冲至 1.1198 倍并回到 1。1.05 秒强引力与持续抽尘同步接管。1.20 秒八石较骤开结束时均已升高至少 0.35 m。4.50 秒核心开始内缩，4.63 秒切换下压。八石在 4.93–5.02 秒接触石板，入射向下速度为 7.11–9.26 m/s。各接触点实例化 X07，碎石声与 D04 镜震随质量、速度调节。 | [影片](f01_hall_v1.mp4) · [Jolt 记录](f01_trace_v1.json) · [配方](../../../../game/art_lab/f01/recipes/v1.json) |
+| V2 玄岩蓄压 | 热尘聚壳后进入 P12 岩壳蓄压。3.40 秒首批八体收到外抛冲量，压力前沿触发 X07，F01-06 同拍开壳。3.60 秒各石质心速度为 13.52–13.65 m/s。 | [影片](f01_hall_v2.mp4) · [Jolt 记录](f01_trace_v2.json) · [配方](../../../../game/art_lab/f01/recipes/v2.json) |
+| V3 静冕 | gentle_open 接 P03+P04 静冕，5.60 秒进入 F01-05。全程刚体冲量回执为 0。3.80 秒的同帧对照中，负光使指定地砖区的平均 RGB8 亮度从 69.5 降至 55.6，折光位移集中在冕边与柱棱。 | [影片](f01_hall_v3.mp4) · [Jolt 记录](f01_trace_v3.json) · [光学对照](f01_hall_optics.png) · [配方](../../../../game/art_lab/f01/recipes/v3.json) |
 
-每个物理步按五面配方选取受力者，以当前质心、线速度和场心计算请求，共享有限冲量、反作用和做功余额。V1 在 5.20 s 前让石块自然静置，之后用单段有限引力施加径向约束、切向驱动和竖向恢复力，闭合时撤场。V2 的近地压力前沿提供向外、向上的分量，偏心受力产生角冲量。八个刚体从起势沿用到终帧。[WorldLaw 结算](../../../../game/world_law/f01_field.gd) · [大厅入口](../../../../game/art_lab/f01/hall.gd)
+组合审计核对 JSON 引用与实际实例路径、开核曲线、物理回执和录像。静止时长从骤开结束测至配方结束。逐帧将录像缩至 384 × 216，与上一次达到变化阈值的帧比较，至少 24 个像素的通道差超过 4 即计入变化。V1 另验每个物理步的受力者数量、预震位移、离地高度与真实接触法线。[三片关键帧](f01_hall_keyframes.jpg) · [组合审计](f01_composition_audit.json) · [载体与音视频规格](f01_validation.json) · [光学读数](f01_optics_trace.json)
 
-落地回执取自 Jolt 接触流形，按石板支持法线、接触点高度与首次触地筛选。扬尘和四溅石屑在接触点生成。低音高叠层的空间撞击声与短促镜头震动随入射速度、质量调节。逐体位置和线速度按 0.10 s 采样，接触时间按物理步记录。[V1 接触记录](f01_trace_v1.json)
+## 复验入口
 
-原有通用载体中性台对三种表现分别从六个阶段的 25%、55%、85% 切入闭合或爆散，共 108 组。切入零时刻比较整帧 RGB8 与 84 个实例状态读数，最大差均为 0。图板选取三组比例列，记录保留所有组合。本次 V1 吸积变体的核查取自上方大殿录像与阶段对照。独立人工审美评议及玩家实测待进行。[打断图板](f01_interrupt_check.png) · [完整记录](f01_interrupt_trace.json)
-
-## 复验
-
-在分支根目录运行。首条命令使用原有 ImageGen 素材重新加工流纹、侵蚀与裂隙通道，并输出三个侵蚀阈值图。两条 Blender 命令分别导出通用载体与 V1 专用的暗流、银带，V1 视界载体随仓库保留。最后一条在一次性项目副本中导入、运行、录制并校验影片和图板。所需环境为 Blender 4.5、Godot 4.5.1、FFmpeg / ffprobe、Python 3、Pillow、NumPy 和中文字体。[原图与生成记录](../../../../game/assets/vfx_source/F01_core/) · [阈值 0.25](core_erosion_0.25.png) · [0.55](core_erosion_0.55.png) · [0.80](core_erosion_0.80.png)
+在仓库根目录运行。录制工具使用 Python、NumPy、Pillow、Godot 4.5.1、FFmpeg 和 ffprobe。可用同名大写环境变量设置可执行文件路径。新检出先执行资源导入。
 
 ```sh
-python3 -B tools/asset_pipeline/process_f01_textures.py
-blender --background --factory-startup --python tools/asset_pipeline/build_f01_core.py
-blender --background --factory-startup --python tools/asset_pipeline/build_f01_accretion.py
-python3 -B tools/asset_pipeline/process_f01_review.py \
-  --godot /path/to/Godot --driver metal \
-  --ffmpeg /path/to/ffmpeg --ffprobe /path/to/ffprobe
+godot --headless --path game --editor --import
+python3 -B tools/asset_pipeline/process_f01_review.py --gate atoms
+python3 -B tools/asset_pipeline/process_f01_review.py --gate hall
 ```
 
-在已导入的项目副本中，中性台按 1–6 切段、P 切包、G 切灰模、左右键转视角。大厅以 `--recipe=v1`、`v2` 或 `v3` 选择变奏。
+交互看台用 1–5 选原子或跨族对照，R 重播，F1–F6 单播某一阶段，G 切灰模，P 在独立诞生看台切换预设。大殿入口接受 v1、v2、v3 三份配方。
 
 ```sh
-godot --path /path/to/imported-game res://art_lab/f01/bench.tscn
-godot --path /path/to/imported-game res://art_lab/f01/hall.tscn -- --recipe=v1
+godot --path game res://art_lab/f01/atomic_bench.tscn
+godot --path game res://art_lab/f01/hall.tscn -- --recipe=v1
 ```
+
+复建载体可运行 Blender 构建脚本，贴图来自仓内保留的原始图层与离线通道加工。[Blender 脚本](../../../../tools/asset_pipeline/build_f01_core.py) · [通道加工](../../../../tools/asset_pipeline/process_f01_textures.py) · [原始图层](../../../../game/assets/vfx_source/F01_core/)

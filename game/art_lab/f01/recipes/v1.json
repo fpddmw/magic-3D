@@ -16,32 +16,47 @@
     ],
     "beats": [
       {
-        "start": 5.2,
-        "end": 9.85,
+        "profile": "surface_drag",
+        "start": 0,
+        "end": 1.05,
+        "drag": 0.12,
+        "peak_m_s2": 10.7
+      },
+      {
         "profile": "confinement",
-        "peak_m_s2": 17.5,
+        "start": 1.05,
+        "end": 4.63,
         "radius_m": [
-          2.35,
-          1.48
+          1.72,
+          1.28
         ],
-        "height_m": -1.69,
-        "orbit_m_s": 0.61,
-        "radial_s2": 7,
-        "lift_s2": 9.0,
-        "tighten_s": 4.1
+        "height_m": -0.96,
+        "orbit_m_s": 0.7,
+        "radial_s2": 15,
+        "lift_s2": 22,
+        "tighten_s": 1.55,
+        "peak_m_s2": 47
+      },
+      {
+        "profile": "radial",
+        "start": 4.63,
+        "end": 4.82,
+        "radial_m_s2": 0,
+        "axial_m_s2": -29,
+        "peak_m_s2": 29
       }
     ]
   },
   "Processes": {
     "window_s": [
-      5.2,
-      9.85
+      0,
+      4.82
     ],
     "readout_s": [
-      5.2,
-      9.85
+      1.05,
+      4.63
     ],
-    "end_s": 12.15
+    "end_s": 6.2
   },
   "Contracts": {
     "impulse": 7000,
@@ -49,36 +64,12 @@
     "work": 14000
   },
   "Expression": {
-    "pack": "P03+P04",
-    "scale_m": 2.0,
-    "phases": [
-      [
-        0.4,
-        1,
-        2.0
-      ],
-      [
-        2.4,
-        2,
-        5.55
-      ],
-      [
-        7.95,
-        3,
-        0.8
-      ],
-      [
-        8.75,
-        5,
-        1.1
-      ]
-    ],
     "anchor_keys": [
       [
         0,
         [
           0.65,
-          3.6,
+          3.18,
           -2.6
         ]
       ]
@@ -90,14 +81,19 @@
     ],
     "body": [
       [
-        0.12,
+        0,
         "B02",
-        3.95
+        0.8
       ],
       [
-        9.85,
+        0.8,
+        "B08",
+        0.34
+      ],
+      [
+        4.5,
         "recover",
-        1.3
+        0.64
       ]
     ],
     "camera": [
@@ -106,42 +102,85 @@
       8.55
     ],
     "look": [
-      0.02,
-      2.92,
+      0.08,
+      2.12,
       -2.6
     ],
     "sounds": [
       [
-        0.2,
-        "foundation",
-        -8
-      ],
-      [
-        0.72,
+        1.08,
         "breath",
-        -14
+        -13
       ],
       [
-        2.15,
-        "filigree",
-        -16
-      ],
-      [
-        5.25,
-        "breath",
-        -15
-      ],
-      [
-        8.35,
-        "foundation",
-        -11
-      ],
-      [
-        9.47,
+        4.5,
         "release",
-        -14
+        -10
       ]
     ],
-    "carrier_scene": "res://art_kit/families/F01_core/accretion/eclipse.tscn"
+    "birth_atom": {
+      "scene": "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+      "params": {
+        "autoplay": false,
+        "preset": "implosion_snap",
+        "ground_kick": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn"
+      }
+    },
+    "carrier_atom": {
+      "scene": "res://art_kit/families/F01_core/F01_core.tscn",
+      "curve_id": "res://art_kit/curves/C_implosion_snap.tres",
+      "pack": "P03+P04",
+      "scale_m": 1.47,
+      "phases": [
+        [
+          0.8,
+          1,
+          0.2
+        ],
+        [
+          1.0,
+          2,
+          3.5
+        ],
+        [
+          4.5,
+          5,
+          0.34
+        ]
+      ]
+    },
+    "extent_atom": {
+      "scene": "res://art_kit/families/H07_anchor/H07_anchor.tscn"
+    },
+    "sustain_atoms": [
+      {
+        "scene": "res://art_kit/effects/X_infall_stream/X_infall_stream.tscn",
+        "params": {
+          "active": false,
+          "shell_radius": 1.5876000000000001,
+          "warm": false
+        },
+        "window_s": [
+          1.05,
+          4.63
+        ]
+      }
+    ],
+    "impact_atom": {
+      "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+      "params": {
+        "free_on_finish": true
+      },
+      "ground_contact": {
+        "min_down_m_s": 1.4,
+        "radius_m": [
+          0.94,
+          1.9
+        ],
+        "density": 0.82,
+        "shake_m": 0.05,
+        "sound": "stone_contact"
+      }
+    }
   }
 }

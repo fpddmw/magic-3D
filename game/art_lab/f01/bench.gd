@@ -25,7 +25,7 @@ func stone(position_m: Vector3, size_m: Vector3, color: Color, textured := false
 	unit.position = position_m
 	add_child(unit)
 
-func _ready() -> void:
+func setup_room() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("#44474a")
@@ -60,6 +60,9 @@ func _ready() -> void:
 	camera.fov = 38.
 	camera.position = Vector3(.0,2.88,7.05)
 	camera.look_at(Vector3(0,2.28,0))
+
+func _ready() -> void:
+	setup_room()
 	replace_core()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):
@@ -74,6 +77,7 @@ func replace_core() -> void:
 	add_child(core)
 	core.position = Vector3(0,2.28,0)
 	core.set_pack(PACKS[pack])
+	core.opening_curve = [preload("res://art_kit/curves/C_implosion_snap.tres"),preload("res://art_kit/curves/C_condense_lock.tres"),preload("res://art_kit/curves/C_gentle_open.tres")][mini(pack,2)]
 
 func _process(dt: float) -> void:
 	if capture_dir.is_empty():
@@ -102,8 +106,8 @@ func pose(id: int, fraction: float) -> void:
 		advance(1.5)
 		core.begin(id,1.)
 	else:
-		core.begin(1,1.)
-	advance(fraction)
+		core.begin(1,.20)
+	advance(fraction*(.20 if id==1 else 1.))
 
 func photo(key: String) -> void:
 	await get_tree().process_frame
@@ -112,7 +116,7 @@ func photo(key: String) -> void:
 	assert(err==OK)
 
 func sample_state() -> PackedFloat64Array:
-	var values := PackedFloat64Array([core.get_node("FissureLight").light_energy,core.phase,core.get_node("Absorption").light_energy,core.get_node("FieldNotches").modulate.a])
+	var values := PackedFloat64Array([core.get_node("FissureLight").light_energy,core.phase,core.get_node("Absorption").light_energy])
 	for mesh: MeshInstance3D in core.pieces:
 		for n in 6: values.append(mesh.get_blend_shape_value(n))
 		for axis: Vector3 in [mesh.global_basis.x,mesh.global_basis.y,mesh.global_basis.z,mesh.global_position]:

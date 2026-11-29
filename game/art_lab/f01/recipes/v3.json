@@ -25,7 +25,7 @@
       1.68,
       5.6
     ],
-    "end_s": 8.2
+    "end_s": 6.9
   },
   "Contracts": {
     "impulse": 7000,
@@ -33,25 +33,6 @@
     "work": 14000
   },
   "Expression": {
-    "pack": "P03+P04/Corona",
-    "scale_m": 1.21,
-    "phases": [
-      [
-        0.68,
-        1,
-        2.15
-      ],
-      [
-        2.83,
-        2,
-        2.77
-      ],
-      [
-        5.6,
-        5,
-        1.3
-      ]
-    ],
     "anchor_keys": [
       [
         0,
@@ -91,20 +72,50 @@
     ],
     "sounds": [
       [
-        0.55,
-        "foundation",
-        -10
-      ],
-      [
-        1.3,
+        1.1,
         "filigree",
-        -13
+        -14
       ],
       [
         5.6,
         "breath",
         -16
       ]
-    ]
+    ],
+    "birth_atom": {
+      "scene": "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+      "params": {
+        "autoplay": false,
+        "preset": "gentle_open"
+      }
+    },
+    "carrier_atom": {
+      "scene": "res://art_kit/families/F01_core/F01_core.tscn",
+      "curve_id": "res://art_kit/curves/C_gentle_open.tres",
+      "pack": "P03+P04/Corona",
+      "scale_m": 1.21,
+      "phases": [
+        [
+          0.52,
+          1,
+          0.53
+        ],
+        [
+          1.05,
+          2,
+          4.55
+        ],
+        [
+          5.6,
+          5,
+          1.3
+        ]
+      ]
+    },
+    "extent_atom": {
+      "scene": "res://art_kit/families/H07_anchor/H07_anchor.tscn"
+    },
+    "sustain_atoms": [],
+    "impact_atom": null
   }
 }

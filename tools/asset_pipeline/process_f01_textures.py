@@ -53,7 +53,7 @@ def main():
         arc = np.exp(-((r-edge)/.006)**2-(d/(.058+.026*(i%3)))**4)
         barb = np.exp(-((d-.22*(edge-r))/.006)**2)*np.clip((r-edge+.14)*15,0,1)*np.clip((edge+.012-r)*90,0,1)
         cracks = np.maximum(cracks,np.maximum(arc,barb))
-    save(DST/"field_notches.png",np.dstack((np.full_like(r,.67),np.full_like(r,.74),np.full_like(r,.78),cracks*.93)))
+    save(DST.parents[1]/"H07_anchor/field_notches.png",np.dstack((np.full_like(r,.67),np.full_like(r,.74),np.full_like(r,.78),cracks*.93)))
 
 
 if __name__ == "__main__":

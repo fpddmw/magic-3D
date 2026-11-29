@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_back, depth_draw_never;
+uniform sampler2D depth : hint_depth_texture, repeat_disable;
 uniform sampler2D fibers : repeat_enable, filter_linear_mipmap;
 uniform sampler2D erosion : repeat_enable, filter_linear_mipmap;
 uniform int pack = 0;
@@ -32,7 +33,7 @@ void fragment() {
     float strands = smoothstep(.15,.88,ink);
     float density = profile*(.16+.84*strands)*(.29+.71*cloud);
     density *= .62+.38*sin(lon-t*.55+shell*.8);
-    vec3 smoke = mix(vec3(.10,.105,.13), vec3(.63,.56,.47),strands);
+    vec3 smoke = mix(vec3(.023,.026,.035), vec3(.14,.13,.12),strands);
     if (corona) {
         smoke = mix(vec3(.27,.33,.48),vec3(1.,.83,.54),strands);
         float inner = exp(-pow((contour-.38)/.17,2.));
@@ -40,5 +41,7 @@ void fragment() {
         smoke = mix(vec3(.27,.34,.48),vec3(.82,.70,.49),.38+.33*sin(lon+t*.15)+.18*cloud);
     }
     ALBEDO = smoke*(.72 + .44*limb);
-    ALPHA = clamp(density*(corona ? .91 : 1.08)*feather*(1.-retreat),0.,.77);
+    vec4 bg = INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,texture(depth,SCREEN_UV).r,1.);
+    float clearance = smoothstep(.0,.045,VERTEX.z-bg.z/bg.w);
+    ALPHA = clearance*clamp(density*(corona ? .75 : .38)*feather*(1.-retreat),0.,.77);
 }

@@ -123,7 +123,7 @@ def pressure_shell():
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    for name, radii in [("Core",[.953]),("Mist",[1.008,1.065,1.13]),("Lens",[1.21])]:
+    for name, radii in [("Core",[.953]),("SoftCorona",[1.008,1.065,1.13]),("Lens",[1.21])]:
         layer = Layer(name)
         for i,r in enumerate(radii):
             layer.sphere(r,i/2)

@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/families/F01_core/F01_core.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/families/H07_anchor/H07_anchor.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn" id="3"]
+
+[node name="ReusePair" type="Node3D"]
+
+[node name="F01" parent="." instance=ExtResource("1")]
+position = Vector3(-2.65, 1.85, 0)
+
+[node name="Birth" parent="F01" instance=ExtResource("3")]
+autoplay = false
+
+[node name="H07" parent="." instance=ExtResource("2")]
+position = Vector3(2.65, 0.32, 0)
+
+[node name="Birth" parent="H07" instance=ExtResource("3")]
+autoplay = false

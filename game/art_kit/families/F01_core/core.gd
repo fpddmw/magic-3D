@@ -1,7 +1,7 @@
 extends Node3D
 
 const NAMES := ["gather_inward","hover_breathe","compress_saturation","launch_stretch","implode_close","fracture_burst"]
-const LAYERS := ["Core","PressureShell","Mist","Lens"]
+const LAYERS := ["Core","PressureShell","SoftCorona","Lens"]
 const PACKS := ["P03","P04","P12","P03+P04","P03+P04/Corona"]
 const SKIN = preload("eclipse.gdshader")
 const MIST = preload("mist.gdshader")
@@ -24,7 +24,7 @@ var gray := false
 var clay := StandardMaterial3D.new()
 var optical_gain := 1.0
 var absorb_gain := 1.0
-var floor_signal := 0.
+var opening_curve: Curve = preload("res://art_kit/curves/C_implosion_snap.tres")
 var life := 0.
 
 func _ready() -> void:
@@ -56,9 +56,9 @@ func _ready() -> void:
 				mat.set_shader_parameter("erosion",ASH)
 			3: mat.render_priority = -2
 		materials.append(mat)
-		models.append(PackedFloat64Array([1,0,0,0,0,0,1]))
+		models.append(PackedFloat64Array([1,0,0,0,0,0,1,1]))
 	set_pack("P03")
-	begin(1,1.5)
+	begin(1,.20)
 
 func set_pack(id: String) -> void:
 	pack = PACKS.find(id)
@@ -89,9 +89,9 @@ func advance(dt: float) -> void:
 	for k in models.size():
 		var target := PackedFloat64Array([0,0,0,0,0,0,0])
 		var f := smoothstep(0.,1.,t)
-		var primary := k==0 or (k==1 and pack==2)
+		var opening := opening_curve.sample_baked(t)
 		match stage:
-			1: f = smoothstep(.0 if primary else .10,.60 if primary else 1.,t)
+			1: f = clampf(opening,0.,1.)
 			2:
 				target[1] = .47+.40*sin(phase*2.15)
 				f = smoothstep(0.,.24,t)
@@ -109,10 +109,11 @@ func advance(dt: float) -> void:
 			models[k][j] = lerpf(source[k][j],target[j],f)
 		var erosion_mix := f
 		if stage==1:
-			erosion_mix = smoothstep(.0 if primary else .035,.31 if primary else .53,t)
+			erosion_mix = clampf(f * 7., 0., 1.)
 		if stage in [5,6]:
 			erosion_mix = smoothstep(.63 if k!=0 else .80,1.,t)
 			target[6] = 1.
+		models[k][7] = lerpf(source[k][7], 1., f) + (maxf(0.,opening-1.) if stage==1 else 0.)
 		models[k][6] = lerpf(source[k][6],target[6],erosion_mix)
 	apply_pose()
 
@@ -124,6 +125,7 @@ func apply_pose() -> void:
 		var w: PackedFloat64Array = models[k]
 		for j in 6:
 			mesh.set_blend_shape_value(morph_indices[k][j],w[j])
+		mesh.scale = Vector3.ONE*w[7]
 		mesh.rotation.y = [.024,.081,.10,0.][k]*phase
 		mesh.rotation.z = .038*sin(.62*phase+k)*w[1]
 		var enabled: bool = [true, pack==2, pack!=2 and not gray, pack in [1,3,4] and not gray and optical_gain>0.][k]
@@ -141,18 +143,8 @@ func apply_pose() -> void:
 	life = (1.-models[0][6])*(1.-models[0][4])*(1.-models[0][5])
 	$Absorption.light_energy = (.74+models[0][2]*.36)*life*absorb_gain if not gray and pack in [0,3,4] else 0.
 	$FissureLight.light_energy = (0.55+2.4*models[0][2]+8.*sin(PI*models[0][5]))*life if pack==2 and not gray else 0.
-	update_floor_signal()
 
-func update_floor_signal() -> void:
-	$FieldNotches.modulate.a = floor_signal*life
-	$FieldNotches.visible = not gray and $FieldNotches.modulate.a>.001
-
-# Ground intersection of RealizedExtent with a horizontal receiver plane.
-func field_reading(center: Vector3, radius: float, floor_y: float, funded: float) -> void:
-	var r := sqrt(maxf(0.,radius*radius-pow(center.y-floor_y,2.)))
-	var decal: Decal = $FieldNotches
-	decal.top_level = true
-	decal.global_position = Vector3(center.x,floor_y+.03,center.z)
-	decal.size = Vector3(maxf(.01,2*r),.32,maxf(.01,2*r))
-	floor_signal = clampf(funded,0,1) if r>0 else 0.
-	update_floor_signal()
+# F01-01 Blender gather_inward contracts the basis radius to 4.5%.
+# This readout measures that channel plus the transform overshoot in the opening.
+func opening_scale() -> float:
+	return (1.-.955*models[0][0])*pieces[0].scale.x

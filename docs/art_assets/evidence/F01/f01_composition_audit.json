@@ -1,0 +1,280 @@
+{
+  "gate1_sha256": "555581d6dce8d23f888d0d099f1a0f0d1bd6cfa523b6496bf081359611d24e0a",
+  "hall_sha256": "6c141c7773bebfd0330f0d8624db1f8ab9b34e329ff9bf16513f98c1416e9038",
+  "contract_sha256": "fc06e61a57b9638933feab8b1f1edb5e4269feb528d9a6e6389dfe9106927b6c",
+  "variant_literals_outside_default": 0,
+  "gate1": "../F01_atoms/gate1.json",
+  "family_scenes": [
+    "art_kit/families/F01_core/F01_core.tscn"
+  ],
+  "entry_state_max_delta": 0.0,
+  "entry_rgb8_max_delta": 0,
+  "interrupt_cases": 108,
+  "variants": {
+    "v1": {
+      "recipe_sha256": "c570fb5353cdbe36530bc2206bbbfecbe38691ec37608c7d294e31cf5d4e187f",
+      "movie_sha256": "e3f9ed309f5c9b83e707fc286b1ce46da6e3ac1dc83959d97e1e7f53378c0ece",
+      "slots": {
+        "birth_atom": {
+          "scene": "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+          "params": {
+            "autoplay": false,
+            "preset": "implosion_snap",
+            "ground_kick": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn"
+          }
+        },
+        "carrier_atom": {
+          "scene": "res://art_kit/families/F01_core/F01_core.tscn",
+          "curve_id": "res://art_kit/curves/C_implosion_snap.tres",
+          "pack": "P03+P04",
+          "scale_m": 1.47,
+          "phases": [
+            [
+              0.8,
+              1,
+              0.2
+            ],
+            [
+              1.0,
+              2,
+              3.5
+            ],
+            [
+              4.5,
+              5,
+              0.34
+            ]
+          ]
+        },
+        "sustain_atoms": [
+          {
+            "scene": "res://art_kit/effects/X_infall_stream/X_infall_stream.tscn",
+            "params": {
+              "active": false,
+              "shell_radius": 1.5876000000000001,
+              "warm": false
+            },
+            "window_s": [
+              1.05,
+              4.63
+            ]
+          }
+        ],
+        "impact_atom": {
+          "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+          "params": {
+            "free_on_finish": true
+          },
+          "ground_contact": {
+            "min_down_m_s": 1.4,
+            "radius_m": [
+              0.94,
+              1.9
+            ],
+            "density": 0.82,
+            "shake_m": 0.05,
+            "sound": "stone_contact"
+          }
+        },
+        "extent_atom": {
+          "scene": "res://art_kit/families/H07_anchor/H07_anchor.tscn"
+        }
+      },
+      "mounted_scenes": [
+        "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+        "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+        "res://art_kit/effects/X_infall_stream/X_infall_stream.tscn",
+        "res://art_kit/families/F01_core/F01_core.tscn",
+        "res://art_kit/families/H07_anchor/H07_anchor.tscn"
+      ],
+      "public_scenes_only": true,
+      "max_post_open_hold_s": 0.0,
+      "delivered_impulses": 2320,
+      "ground_kick_s": 0.8,
+      "tremor_horizontal_excursion_m": [
+        0.0169,
+        0.0277,
+        0.0137,
+        0.0225,
+        0.0283,
+        0.0155,
+        0.0132,
+        0.0271
+      ],
+      "minimum_lift_by_1_20s_m": 0.3521,
+      "tremor_start_s": 0,
+      "pre_release_receivers_per_tick": 8,
+      "snap_start_s": 0.8,
+      "snap_duration_s": 0.2,
+      "observed_opening_peak": 1.1198000000000001,
+      "sustained_field_start_s": 1.05,
+      "handoff_delay_after_birth_s": 0.0,
+      "contact_count": 8,
+      "floor_contact_s": [
+        4.933333333333334,
+        5.016666666666667
+      ]
+    },
+    "v2": {
+      "recipe_sha256": "a291603270e35917bc02e7e98e651ca8ad7b7d1e6a939d7519716c0b17295e7a",
+      "movie_sha256": "0b963a90005eb5fbe3967b2810327a089398e8acdc3faaa080c6014276a45157",
+      "slots": {
+        "birth_atom": {
+          "scene": "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+          "params": {
+            "autoplay": false,
+            "preset": "condense_lock"
+          }
+        },
+        "carrier_atom": {
+          "scene": "res://art_kit/families/F01_core/F01_core.tscn",
+          "curve_id": "res://art_kit/curves/C_condense_lock.tres",
+          "pack": "P12",
+          "scale_m": 1.21,
+          "phases": [
+            [
+              0.65,
+              1,
+              0.4
+            ],
+            [
+              1.05,
+              2,
+              1.3
+            ],
+            [
+              2.35,
+              3,
+              1.05
+            ],
+            [
+              3.4,
+              6,
+              0.47
+            ]
+          ]
+        },
+        "sustain_atoms": [
+          {
+            "scene": "res://art_kit/effects/X_infall_stream/X_infall_stream.tscn",
+            "params": {
+              "active": false,
+              "shell_radius": 1.3068,
+              "warm": true
+            },
+            "window_s": [
+              1.05,
+              3.4
+            ]
+          }
+        ],
+        "impact_atom": {
+          "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+          "params": {
+            "free_on_finish": true
+          },
+          "ground_contact": {
+            "min_down_m_s": 1.4,
+            "radius_m": [
+              0.94,
+              1.9
+            ],
+            "density": 0.82,
+            "shake_m": 0.05,
+            "sound": "stone_contact"
+          },
+          "field_front": {
+            "radius_m": 7.4,
+            "density": 3.6,
+            "hot": true,
+            "shake_m": 0.065,
+            "sound": "release"
+          }
+        },
+        "extent_atom": {
+          "scene": "res://art_kit/families/H07_anchor/H07_anchor.tscn"
+        }
+      },
+      "mounted_scenes": [
+        "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+        "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+        "res://art_kit/effects/X_infall_stream/X_infall_stream.tscn",
+        "res://art_kit/families/F01_core/F01_core.tscn",
+        "res://art_kit/families/H07_anchor/H07_anchor.tscn"
+      ],
+      "public_scenes_only": true,
+      "max_post_open_hold_s": 0.0,
+      "delivered_impulses": 80,
+      "pressure_front_receipt": {
+        "delivered": 8,
+        "point": [
+          0.66,
+          0.055,
+          -2.8000000000000003
+        ],
+        "receipt": "field_front",
+        "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+        "t": 3.4
+      }
+    },
+    "v3": {
+      "recipe_sha256": "4075ee7a324aaf4c1e880f0315314adf0414b67bdeaf3f2bed3d405f11220a27",
+      "movie_sha256": "e08cad868319f23f8572a180f6820b5db1baece65b36439c490ca509a5d7ac23",
+      "slots": {
+        "birth_atom": {
+          "scene": "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+          "params": {
+            "autoplay": false,
+            "preset": "gentle_open"
+          }
+        },
+        "carrier_atom": {
+          "scene": "res://art_kit/families/F01_core/F01_core.tscn",
+          "curve_id": "res://art_kit/curves/C_gentle_open.tres",
+          "pack": "P03+P04/Corona",
+          "scale_m": 1.21,
+          "phases": [
+            [
+              0.52,
+              1,
+              0.53
+            ],
+            [
+              1.05,
+              2,
+              4.55
+            ],
+            [
+              5.6,
+              5,
+              1.3
+            ]
+          ]
+        },
+        "sustain_atoms": [],
+        "impact_atom": null,
+        "extent_atom": {
+          "scene": "res://art_kit/families/H07_anchor/H07_anchor.tscn"
+        }
+      },
+      "mounted_scenes": [
+        "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+        "res://art_kit/families/F01_core/F01_core.tscn",
+        "res://art_kit/families/H07_anchor/H07_anchor.tscn"
+      ],
+      "public_scenes_only": true,
+      "max_post_open_hold_s": 0.1,
+      "delivered_impulses": 0
+    }
+  },
+  "hold_measurement": {
+    "source": "decoded hall MP4, after carrier opening through end_s",
+    "fps": 30,
+    "downsample": [
+      384,
+      216
+    ],
+    "changed_if": "at least 24 pixels differ by >4 RGB8 levels from last changed frame"
+  },
+  "passed": true
+}

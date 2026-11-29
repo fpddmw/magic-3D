@@ -52,7 +52,7 @@ def gray_plate(p,dst):
         frame(b,im,x,y,527,268)
         label(b,(x,y+279),name,22)
     label(b,(30,811),"分层灰模",23,METAL)
-    for i,name in enumerate(["Core   视界球","PressureShell   密合岩壳","Mist   三层贴球雾壳","Lens   折射载体"]):
+    for i,name in enumerate(["Core   视界球","PressureShell   密合岩壳","SoftCorona   三层贴球雾壳","Lens   折射载体"]):
         x=30+i*405
         frame(b,load(p/f"layer_{i}.png"),x,856,393,223)
         label(b,(x,1093),name,21)
@@ -114,9 +114,9 @@ def movie_frame(ffmpeg,path,t):
 
 def hall_frames(dst,ffmpeg):
     rows=[
-        ("V1   坍缩沉星",[(1.10,"成核"),(3.84,"静置与入流"),(5.76,"碎石起浮"),(7.52,"维持牵引"),(8.57,"银带收紧"),(9.44,"视界闭合中"),(10.52,"石块触地")]),
-        ("V2   玄岩蓄压",[(.13,"石阵"),(1.28,"致密岩壳"),(2.58,"微抽热尘"),(3.33,"紧缩蓄压"),(3.60,"开壳与尘浪"),(3.86,"震飞翻滚"),(7.76,"抛散落定")]),
-        ("V3   静冕",[(.36,"火盆柱影"),(1.54,"视界成形"),(3.02,"冕边显现"),(3.80,"柱棱折光"),(5.43,"光晕持续"),(6.30,"主动闭合"),(7.64,"光照恢复")])]
+        ("V1   坍缩沉星",[(.43,"预震聚尘"),(.77,"屏息"),(.90,"骤开折柱"),(1.40,"离地"),(3.85,"错动悬簇"),(4.67,"下压"),(5.10,"触地扬尘")]),
+        ("V2   玄岩蓄压",[(.49,"聚壳"),(.90,"锁壳"),(1.85,"聚热尘"),(3.32,"蓄压"),(3.53,"开壳与尘浪"),(3.86,"震飞翻滚"),(5.07,"碎石落地")]),
+        ("V3   静冕",[(.30,"静起"),(.88,"徐开折光"),(1.52,"冕边"),(3.80,"柱棱折光"),(5.43,"负光压暗"),(6.08,"主动闭合"),(6.70,"归还光照")])]
     b=sheet(2510,1064,"天体与奇点  /  大殿三对照","GODOT 4.5.1   ·   FORWARD+   ·   JOLT 60 Hz   /   图像取自交付 MP4，同一大殿、角色骨架与八个刚体。")
     for r,(title,frames) in enumerate(rows):
         y=141+r*302
@@ -195,7 +195,7 @@ def validate_recordings(dst,ffprobe):
         bodies=d["bodies"]
         assert d["physics"]=="Jolt Physics" and len({b["rid"] for b in bodies})==8
         assert all(b["alive"] for b in bodies)
-        assert len(d["samples"])>=80
+        assert len(d["samples"]) >= 55
         path=dst/f"f01_hall_{key}.mp4"
         tracks=json.loads(subprocess.check_output([ffprobe,"-v","error","-show_streams","-of","json",str(path)]))["streams"]
         v=next(s for s in tracks if s["codec_type"]=="video")
@@ -207,20 +207,13 @@ def validate_recordings(dst,ffprobe):
         def state(t):
             return next(r["bodies_x_v"] for r in d["samples"] if math.isclose(r["t"],t))
         if key=="v1":
-            formed = next(e["t"] for e in d["events"] if e.get("phase")==2)
-            tightening = next(e["t"] for e in d["events"] if e.get("phase")==3)
-            first_force = next(e["t"] for e in d["events"] if e.get("field")=="confinement")
-            closing = next(e["t"] for e in d["events"] if e.get("phase")==5)
-            release = next(e["t"] for e in d["events"] if e.get("field")=="preserve_world")
-            assert formed < first_force < tightening < closing < release
-            rest = [sample for sample in d["samples"] if formed <= sample["t"] < first_force]
-            before = rest[0]["bodies_x_v"]
-            drift = max(math.dist(a[0],b[0]) for sample in rest for a,b in zip(before,sample["bodies_x_v"]))
-            assert first_force-formed >= 2. and drift < .015
-            assert all(b["apex_m"]-b["spawn_m"][1]>.65 and b["floor_contact_s"]>release
-                       and b["final_speed_m_s"]<.05 for b in bodies)
-            info[key].update(formed_s=formed, first_field_s=first_force, tighten_start_s=tightening, close_start_s=closing,
-                             field_release_s=release, max_rock_drift_before_force_m=drift)
+            rise = next(e["t"] for e in d["events"] if e.get("phase")==1)
+            hold = next(e["t"] for e in d["events"] if e.get("phase")==2)
+            pull = next(e["t"] for e in d["events"] if e.get("field")=="confinement")
+            close = next(e["t"] for e in d["events"] if e.get("phase")==5)
+            assert np.allclose([rise,hold,pull,close],[.80,1.,1.05,4.50])
+            assert all(b["apex_m"]-b["spawn_m"][1]>1.7 and b["floor_contact_s"]>close for b in bodies)
+            info[key].update(open_s=rise, formed_s=hold, confinement_s=pull, close_s=close)
         elif key=="v2":
             assert all(b["measured_peak_m_s2"]>0 and math.dist(b["spawn_m"],b["final_m"])>1. for b in bodies)
             assert min(math.hypot(*v) for p,v in state(3.6))>6.
@@ -231,6 +224,12 @@ def validate_recordings(dst,ffprobe):
             early=d["samples"][6]["bodies_x_v"]
             late=d["samples"][-1]["bodies_x_v"]
             assert max(math.dist(a[0],b[0]) for a,b in zip(early,late))<.03
+    info["meshes"] = validate_carrier()
+    (dst/"f01_validation.json").write_text(json.dumps(info,indent=2)+"\n")
+
+
+def validate_carrier():
+    info = {}
     with (ROOT/"game/art_kit/families/F01_core/F01_core.glb").open("rb") as f:
         f.seek(12)
         length,tag=struct.unpack("<II",f.read(8))
@@ -244,7 +243,7 @@ def validate_recordings(dst,ffprobe):
         return np.ndarray((acc["count"],3),dtype="<f4",buffer=binary,
                           offset=view.get("byteOffset",0)+acc.get("byteOffset",0),
                           strides=(view.get("byteStride",12),4))
-    shells={"Core":[.953],"PressureShell":[.976,1.],"Mist":[1.008,1.065,1.13],"Lens":[1.21]}
+    shells={"Core":[.953],"PressureShell":[.976,1.],"SoftCorona":[1.008,1.065,1.13],"Lens":[1.21]}
     assert {m["name"] for m in gltf["meshes"]}==set(shells)
     keys=["gather_inward","hover_breathe","compress_saturation","launch_stretch","implode_close","fracture_burst"]
     info["meshes"]={}
@@ -268,4 +267,4 @@ def validate_recordings(dst,ffprobe):
             if name=="PressureShell" and i==5: continue
             assert np.max(abs(basis+points(target["POSITION"])-basis*scale[i]))<.0001
         info["meshes"][name]["rest_radius_m"]=[round(float(radius.min()),5),round(float(radius.max()),5)]
-    (dst/"f01_validation.json").write_text(json.dumps(info,indent=2)+"\n")
+    return info["meshes"]

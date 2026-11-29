@@ -22,7 +22,8 @@
         "radial_m_s2": 76,
         "axial_m_s2": 31,
         "peak_m_s2": 90,
-        "offset_above_com_m": 0.105
+        "offset_above_com_m": 0.105,
+        "receipt_event": "field_front"
       }
     ]
   },
@@ -35,7 +36,7 @@
       3.4,
       3.56
     ],
-    "end_s": 8.2
+    "end_s": 5.95
   },
   "Contracts": {
     "impulse": 7000,
@@ -43,30 +44,6 @@
     "work": 14000
   },
   "Expression": {
-    "pack": "P12",
-    "scale_m": 1.21,
-    "phases": [
-      [
-        0.25,
-        1,
-        0.8
-      ],
-      [
-        1.05,
-        2,
-        1.3
-      ],
-      [
-        2.35,
-        3,
-        1.05
-      ],
-      [
-        3.4,
-        6,
-        0.47
-      ]
-    ],
     "anchor_keys": [
       [
         0,
@@ -111,36 +88,90 @@
     ],
     "sounds": [
       [
-        0.21,
-        "foundation",
-        -7
-      ],
-      [
-        1.32,
+        1.08,
         "breath",
-        -9
+        -11
       ],
       [
         2.39,
         "filigree",
         -9
-      ],
-      [
-        3.4,
-        "release",
-        -2
       ]
     ],
-    "entrainment": {
-      "start": 1.5,
-      "end": 3.25,
-      "amount_per_stone": 18,
-      "floor_amount": 140,
-      "style": "embers"
+    "birth_atom": {
+      "scene": "res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
+      "params": {
+        "autoplay": false,
+        "preset": "condense_lock"
+      }
     },
-    "shock": {
-      "time": 3.4,
-      "radius_m": 7.4
+    "carrier_atom": {
+      "scene": "res://art_kit/families/F01_core/F01_core.tscn",
+      "curve_id": "res://art_kit/curves/C_condense_lock.tres",
+      "pack": "P12",
+      "scale_m": 1.21,
+      "phases": [
+        [
+          0.65,
+          1,
+          0.4
+        ],
+        [
+          1.05,
+          2,
+          1.3
+        ],
+        [
+          2.35,
+          3,
+          1.05
+        ],
+        [
+          3.4,
+          6,
+          0.47
+        ]
+      ]
+    },
+    "extent_atom": {
+      "scene": "res://art_kit/families/H07_anchor/H07_anchor.tscn"
+    },
+    "sustain_atoms": [
+      {
+        "scene": "res://art_kit/effects/X_infall_stream/X_infall_stream.tscn",
+        "params": {
+          "active": false,
+          "shell_radius": 1.3068,
+          "warm": true
+        },
+        "window_s": [
+          1.05,
+          3.4
+        ]
+      }
+    ],
+    "impact_atom": {
+      "scene": "res://art_kit/effects/X07_pressure_dust_ring/X07_pressure_dust_ring.tscn",
+      "params": {
+        "free_on_finish": true
+      },
+      "ground_contact": {
+        "min_down_m_s": 1.4,
+        "radius_m": [
+          0.94,
+          1.9
+        ],
+        "density": 0.82,
+        "shake_m": 0.05,
+        "sound": "stone_contact"
+      },
+      "field_front": {
+        "radius_m": 7.4,
+        "density": 3.6,
+        "hot": true,
+        "shake_m": 0.065,
+        "sound": "release"
+      }
     }
   }
 }
