@@ -1,0 +1,147 @@
+{
+  "id": "v1",
+  "title": "坍缩沉星",
+  "Concepts": [
+    "finite_gravity"
+  ],
+  "Subjects": {
+    "radius_m": 9.5,
+    "max_receivers": 8
+  },
+  "Relations": {
+    "field_offset": [
+      0,
+      0,
+      0
+    ],
+    "beats": [
+      {
+        "start": 5.2,
+        "end": 9.7,
+        "profile": "confinement",
+        "peak_m_s2": 17.5,
+        "radius_m": [
+          2.35,
+          1.48
+        ],
+        "height_m": -1.69,
+        "orbit_m_s": 0.61,
+        "radial_s2": 7,
+        "lift_s2": 9.0,
+        "tighten_s": 4.1
+      }
+    ]
+  },
+  "Processes": {
+    "window_s": [
+      5.2,
+      9.7
+    ],
+    "readout_s": [
+      5.2,
+      9.7
+    ],
+    "end_s": 12.15
+  },
+  "Contracts": {
+    "impulse": 7000,
+    "reaction": 7000,
+    "work": 14000
+  },
+  "Expression": {
+    "pack": "P03+P04",
+    "scale_m": 2.0,
+    "phases": [
+      [
+        0.4,
+        1,
+        2.0
+      ],
+      [
+        2.4,
+        2,
+        5.55
+      ],
+      [
+        7.95,
+        3,
+        0.8
+      ],
+      [
+        8.75,
+        5,
+        1.1
+      ]
+    ],
+    "anchor_keys": [
+      [
+        0,
+        [
+          0.65,
+          3.6,
+          -2.6
+        ]
+      ]
+    ],
+    "actor_xyz": [
+      -3.24,
+      0,
+      2.7
+    ],
+    "body": [
+      [
+        0.12,
+        "B02",
+        3.95
+      ],
+      [
+        9.65,
+        "recover",
+        1.3
+      ]
+    ],
+    "camera": [
+      -2.45,
+      1.66,
+      8.55
+    ],
+    "look": [
+      0.02,
+      2.92,
+      -2.6
+    ],
+    "sounds": [
+      [
+        0.2,
+        "foundation",
+        -8
+      ],
+      [
+        0.72,
+        "breath",
+        -14
+      ],
+      [
+        2.15,
+        "filigree",
+        -16
+      ],
+      [
+        5.25,
+        "breath",
+        -15
+      ],
+      [
+        8.35,
+        "foundation",
+        -11
+      ],
+      [
+        9.47,
+        "release",
+        -14
+      ]
+    ],
+    "carrier_scene": "res://art_kit/families/F01_core/accretion/eclipse.tscn"
+  }
+}

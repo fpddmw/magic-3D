@@ -1,0 +1,77 @@
+{
+  "asset_id": "F01",
+  "name": "凝聚核·天体",
+  "scale_tiers": [
+    "T2",
+    "T3"
+  ],
+  "scene": "res://art_kit/families/F01_core/F01_core.tscn",
+  "axis": {
+    "forward": "-Z",
+    "up": "+Y",
+    "unit": "metre",
+    "pivot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "artistic_intent": "幽暗视界与切向薄雾、玄岩壳内的熔光、缓移的多层静冕。",
+  "suitable_for": [
+    "有界引力井",
+    "蓄压与径向爆散",
+    "纯光学静冕"
+  ],
+  "appearance_packs": [
+    "P03",
+    "P04",
+    "P12",
+    "P03+P04",
+    "P03+P04/Corona"
+  ],
+  "layers": {
+    "Core": "致密视界球或内部炽核",
+    "PressureShell": "34 块沿球面密合的内收倒角岩壳，P12 专用",
+    "Mist": "三层完整光滑球壳上的柔边切向密度场",
+    "Lens": "筛除前景采样的连续折射环"
+  },
+  "uv": {
+    "TEXCOORD_0": "球面经纬或岩片切平面",
+    "TEXCOORD_1": "雾层编号或倒角遮罩，以及纬度标识"
+  },
+  "flow_channels": {
+    "R": "离线计算切向 x，UNORM",
+    "G": "离线计算切向 y，UNORM",
+    "B": "卷吸纹理密度"
+  },
+  "clips": {
+    "F01-01": "gather_inward",
+    "F01-02": "hover_breathe",
+    "F01-03": "compress_saturation",
+    "F01-04": "launch_stretch",
+    "F01-05": "implode_close",
+    "F01-06": "fracture_burst"
+  },
+  "ending_priority": {
+    "F01-05": "P0/B",
+    "F01-06": "P1/C"
+  },
+  "playback": "set_pack(id), begin(1..6, duration_s), advance(dt)；调用者按 AnchorPose 定位。",
+  "readouts": {
+    "FieldVector": "funded 比例驱动边界局部缺口",
+    "RealizedExtent": "与受场地面交圈，按实得半径投射",
+    "exit": "闭合或开裂从当前形变、侵蚀和相位承接"
+  },
+  "reviewed_examples": {
+    "core_scale_m": [
+      1.17,
+      1.21
+    ],
+    "close_s": [
+      0.34,
+      1.3
+    ],
+    "burst_s": 0.47
+  },
+  "evidence": "Godot 4.5.1 实机图板和对照影片，人工审美待评。"
+}
