@@ -368,7 +368,7 @@ func cast_entry(entry: Dictionary):
 		c = Cast.new()
 	serial += 1
 	if not c.setup(self, entry.recipe, entry.quote, serial):
-		status = "供给不足"
+		status = "缺少执行代理（capability_gap）" if c is ArcCast and c.exit_reason == "capability_gap" else "供给不足"
 		return null
 	casts.append(c)
 	latest_cast = c

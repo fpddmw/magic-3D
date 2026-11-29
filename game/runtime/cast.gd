@@ -438,7 +438,7 @@ func action(pid: String, op: Dictionary, dt: float) -> bool:
 				law.deliver(b, law.column_direction(op.field_vector, b.global_position - p) * value)
 			elif a in ["impulse", "accelerate"]:
 				var j = law.axis(op.axis, p, at.aim, b.global_position) * value
-				if law.deliver(b, j):
+				if law.deliver(b, j, null, a == "impulse"):
 					hit = true
 					var surface: Dictionary = law.surface_contact(p,b)
 					if not surface.is_empty():

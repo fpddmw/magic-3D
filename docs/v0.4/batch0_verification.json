@@ -1,0 +1,368 @@
+{
+  "plan": "world-assembly.0.1",
+  "batch": 0,
+  "passed": true,
+  "base_commit": "f8a58266bea415c14af65eda4ca358e5311a67ff",
+  "verified_at_utc": "2026-11-29T10:43:15+00:00",
+  "environment": {
+    "engine": "4.5.1.stable.official.f62fdbde1",
+    "physics": "Jolt Physics",
+    "physics_hz": 60,
+    "renderer": "Metal 3.2 - Forward+ - Using Device #0: Apple - Apple M6 (Apple9)",
+    "python": "3.12.16",
+    "jsonschema": "4.26.0"
+  },
+  "assets": {
+    "manifest_sha256": "85509e5d1cd3b5fb4812a7ebe5c3c0afd5a0f49008287f943f11624a8bba4d5b",
+    "asset_entries": 31,
+    "source_blobs_checked": 198,
+    "imported_blobs": 88,
+    "method": "逐项展开清单的来源 Git 对象并校验工作区文件字节。合入路径集合与 art_kit 暂存差异一致。"
+  },
+  "regressions": {
+    "godot_import": {
+      "passed": true,
+      "errors": 0
+    },
+    "python_v03": {
+      "passed": 32,
+      "total": 32,
+      "data_commit": "f8a58266bea415c14af65eda4ca358e5311a67ff",
+      "input_scope": "在仓库 .local 中用 git archive 导出封存 Python 测试、模块及其已跟踪输入。三个未跟踪的 aim_transfer JSON 在工作区原位保留。"
+    },
+    "hall_v03": {
+      "passed": 30,
+      "total": 30,
+      "checks": [
+        "all_suites_completed",
+        "charge_follows_connected_edges",
+        "control_outward_CrackedPier",
+        "control_outward_LooseStone",
+        "control_outward_Sentinel",
+        "control_outward_WorkedStone4",
+        "guard_spends_stamina_preserves_poise",
+        "host_pays_and_disconnects",
+        "host_supplies_live_light",
+        "interrupt_prevents_delivery",
+        "local_signal_returns_to_bound_receiver",
+        "optical_ray_crosses_finite_sheet",
+        "other_cast_owns_body_at_delivery_-1",
+        "other_cast_owns_body_at_delivery_1",
+        "paid_charge_releases_same_tick",
+        "phase_front_resumes_on_reconnect",
+        "phase_front_stops_at_cut",
+        "poise_stagger",
+        "roll_spends_stamina",
+        "support_breaks_on_overload",
+        "support_carries_contact",
+        "thermal_edge_conserves_heat",
+        "transfer_environment_overload",
+        "transfer_inward_CrackedPier",
+        "transfer_inward_LooseStone",
+        "transfer_inward_Sentinel",
+        "transfer_inward_WorkedStone2",
+        "unsupported_load_falls",
+        "world_body_continues",
+        "world_handoff_preserves_body_state_and_edge"
+      ]
+    },
+    "batch0": {
+      "passed": 65,
+      "total": 65,
+      "checks": [
+        "all_suites_completed",
+        "distinct_id_same_tick",
+        "drain_cannot_replay",
+        "effect_profile",
+        "effect_rejects_density_alone",
+        "effect_rejects_mass",
+        "enqueue_once",
+        "finite_nonmaterial_effect",
+        "form_owned_stations",
+        "freeze_on_commit",
+        "frozen_body_no_delivery",
+        "identities",
+        "issue_lots",
+        "legacy_committed_envelope",
+        "legacy_contact_finishes",
+        "legacy_contact_replay",
+        "load_json_presentation",
+        "load_scene_F01_core",
+        "load_scene_F08_open_veil",
+        "load_scene_F13_branch_net",
+        "load_scene_F16_sigil",
+        "load_scene_H07_anchor",
+        "load_scene_X13_load_cracks",
+        "load_scene_X_infall_stream",
+        "load_scene_X_path_pulse",
+        "medium_nature_separate",
+        "merge_by_original_lot",
+        "missing_endpoint_atomic",
+        "missing_proxy_before_charge",
+        "named_relation",
+        "new_tick_same_id",
+        "no_legacy_settlement_for_proxy",
+        "peaceful_lift_integrity",
+        "peaceful_lift_velocity",
+        "proxy_contact_continues",
+        "reject_empty_envelope",
+        "reject_missing_fields",
+        "reject_presentation_writes",
+        "reject_second_issuance",
+        "reject_self_quote",
+        "reject_stale_tick",
+        "reject_unknown_unit_and_duplicate_account",
+        "reject_untyped_charge",
+        "release_and_spend_electric",
+        "release_and_spend_info",
+        "release_and_spend_kinetic",
+        "release_and_spend_mana",
+        "release_and_spend_material_kg",
+        "release_and_spend_support_capacity",
+        "release_and_spend_thermal_J",
+        "shares_snapshot",
+        "split_atomic_rejections",
+        "split_exact_mg",
+        "strike_breaks_before_impulse",
+        "structure_only_no_second_force",
+        "tick_rollover_keeps_order",
+        "typed_account_electric",
+        "typed_account_info",
+        "typed_account_kinetic",
+        "typed_account_mana",
+        "typed_account_material_kg",
+        "typed_account_support_capacity",
+        "typed_account_thermal_J",
+        "typed_capability_ports",
+        "whole_lot_no_reissue"
+      ]
+    },
+    "aim_fixed_follow": {
+      "passed": true,
+      "checks": 20,
+      "display": "macOS",
+      "initial_probe": "headless 首次尝试未捕获鼠标，fixed_input_began_cast 为 false。窗口模式重跑通过。"
+    },
+    "f03": {
+      "takes": {
+        "v1": {
+          "contacts": [
+            {
+              "age": 1.15,
+              "body_origin": "(1.55, 1.4, 1.5)",
+              "cast": 1,
+              "collider": "CrackedPier",
+              "distance_m": 3.28,
+              "event": "contact",
+              "impulse": 10.5714311599731,
+              "normal": "(-0.58159, -0.000001, 0.813482)",
+              "point": "(1.173054, 1.254163, 1.914181)",
+              "tick": 117,
+              "u": 0.692708333333333
+            }
+          ],
+          "checks": [
+            "single pier receipt",
+            "wing contact and unit normal",
+            "empty flight completes without impact",
+            "cast ledger closed"
+          ]
+        },
+        "v2": {
+          "contacts": [],
+          "checks": [
+            "heavy full range erosion",
+            "cast ledger closed"
+          ]
+        },
+        "v3": {
+          "contacts": [],
+          "checks": [
+            "release retract without impact",
+            "released optical handle closed",
+            "cast ledger closed"
+          ]
+        }
+      },
+      "flight_plane_cases": 10,
+      "socket_orientations_per_case": 3,
+      "largest_capsule_axis_gap_m": 9.5367431640625e-07
+    },
+    "f04": {
+      "bodies": 8,
+      "contacts": 8,
+      "curve": "res://art_kit/curves/C_ground_surge.tres",
+      "front_steps": 65,
+      "mana_end": 214.488,
+      "max_front_error_m": 0.0,
+      "max_rise_m": 1.61360120773315,
+      "max_travel_m": 9.5678014755249,
+      "ok": true
+    },
+    "b_host_array": {
+      "stone8": {
+        "all_slots_empty": true,
+        "base_material_retained": true,
+        "contact_events": 32,
+        "control_impulse_Ns": 13530.0735595703,
+        "count": 8,
+        "dispatched": 3,
+        "fell": 5,
+        "identity_retained": true,
+        "lifted": 8,
+        "mana_spent": 15.5430705396864,
+        "max_rise_m": 3.01812282204628,
+        "ok": true,
+        "peak_applied_up_m_s2": 46.2956026517428,
+        "peak_observed_up_m_s2": 36.4956057071686,
+        "released": 5,
+        "support_marks": 8,
+        "thrown_with_contact": 3
+      },
+      "timber8": {
+        "all_slots_empty": true,
+        "base_material_retained": true,
+        "contact_events": 39,
+        "control_impulse_Ns": 5043.1132748286,
+        "count": 8,
+        "dispatched": 3,
+        "fell": 5,
+        "identity_retained": true,
+        "lifted": 8,
+        "mana_spent": 5.83548525626588,
+        "max_rise_m": 2.96715115010738,
+        "ok": true,
+        "peak_applied_up_m_s2": 47.7710789271763,
+        "peak_observed_up_m_s2": 37.9710817337036,
+        "released": 5,
+        "support_marks": 8,
+        "thrown_with_contact": 3
+      },
+      "stone32": {
+        "all_slots_empty": true,
+        "base_material_retained": true,
+        "contact_events": 148,
+        "control_impulse_Ns": 64719.4349311829,
+        "count": 32,
+        "dispatched": 3,
+        "fell": 29,
+        "identity_retained": true,
+        "lifted": 32,
+        "mana_spent": 72.4641747478908,
+        "max_rise_m": 3.65354819595814,
+        "ok": true,
+        "peak_applied_up_m_s2": 47.8946151733398,
+        "peak_observed_up_m_s2": 117.966878414154,
+        "released": 29,
+        "support_marks": 32,
+        "thrown_with_contact": 3
+      }
+    },
+    "interrupts": {
+      "hall_paid_process_cases": 24,
+      "hall_state_equal": true,
+      "rgb8_and_state_equal": {
+        "F03": 18,
+        "F04": 9,
+        "B": 9
+      }
+    },
+    "legacy_art_gates": {
+      "gate1_passed": true,
+      "gate2_passed": true,
+      "gate1_sha256": "65d2d1d1ac9249d26bc09cf5de157b8cfb5b88b226e2c25487408227e85fd6d6",
+      "gate2_sha256": "2e5b64a51084e86379af7983ca0e7809788acadc806b523f7163dfc1ee58af7f",
+      "host_catalog_models": 11,
+      "movies": {
+        "v1": {
+          "frames": 162,
+          "audio_peak": 0.51312,
+          "max_hold_s": 0.0,
+          "full_movie_max_hold_s": 0.6,
+          "video_sha256": "6bee7ccc296e77d29827e45b78f4b6407f0e316d016f86855bb3cb844cb88bc0"
+        },
+        "v2": {
+          "frames": 130,
+          "audio_peak": 0.57943,
+          "max_hold_s": 0.0,
+          "full_movie_max_hold_s": 0.6,
+          "video_sha256": "3532b93ea30e5680c3a77a9ce06a8fd61bf550f2a7fa7fa4803c4bb530ad9d2c"
+        },
+        "v3": {
+          "frames": 167,
+          "audio_peak": 0.52219,
+          "max_hold_s": 0.1333,
+          "full_movie_max_hold_s": 0.6,
+          "video_sha256": "5d3e339675dbd2df5eb6b56e0884b4b18fbb68cca3e235c5c043b268d43157b4"
+        },
+        "a4": {
+          "frames": 149,
+          "audio_peak": 0.32637,
+          "max_hold_s": 0.1,
+          "full_movie_max_hold_s": 0.1,
+          "video_sha256": "1abba7bd670e6d79982ff0e54b08eb6778518a99bdae2423f425366e5463480e"
+        },
+        "b1_stone": {
+          "frames": 328,
+          "audio_peak": 0.14781,
+          "max_hold_s": 0.0,
+          "full_movie_max_hold_s": 0.4333,
+          "video_sha256": "2c2f5658847eb70b11195f3d4e83250d95a7aa0563b820c6f40e31eba82ade90"
+        },
+        "b1_timber": {
+          "frames": 328,
+          "audio_peak": 0.22783,
+          "max_hold_s": 0.0,
+          "full_movie_max_hold_s": 0.7333,
+          "video_sha256": "85e5fda251e861563f22833b04eec056dec58e5a2faaf60dadd84385150c88ee"
+        },
+        "b1_32": {
+          "frames": 328,
+          "audio_peak": 0.30399,
+          "max_hold_s": 0.0,
+          "full_movie_max_hold_s": 0.0,
+          "video_sha256": "e4ff01380748a4f360c241ae00a91cc970bba8201a1a4ec23823d10b342d8cf9"
+        }
+      },
+      "scope": "同一工作区的当前 game/。Gate 1 和 Gate 2 重新采样，7 段 1920×1080、30 fps 固定帧率录像通过既有断言。临时脚本副本仅重定向仓库根与输出路径。",
+      "local_evidence": ".local/wa-b0/full-gate/evidence/"
+    }
+  },
+  "rerun": {
+    "cwd": "仓库根目录，GODOT 指向 Godot 4.5.1 可执行文件；以下命令依次执行。",
+    "import": "\"$GODOT\" --headless --editor --path game --import",
+    "python_published_inputs": [
+      "mkdir -p .local/wa-b0/python",
+      "git archive f8a58266bea415c14af65eda4ca358e5311a67ff -- tests tools/magic_dsl_v0_3 game/data/magic_v0_3 docs/v0.3.1/column_field_observations.json | tar -xf - -C .local/wa-b0/python",
+      "(cd .local/wa-b0/python && uv run --no-project --python 3.12 --with jsonschema==4.26.0 python -m unittest discover -s tests -v)"
+    ],
+    "hall": "uv run --no-project --python 3.12 --with jsonschema==4.26.0 python -m tools.magic_dsl_v0_3.engine_check \"$GODOT\"",
+    "batch0": "\"$GODOT\" --headless --path game --fixed-fps 60 --quit-after 1000 --script res://world_law/tests/batch0.gd",
+    "f03": "for v in v1 v2 v3; do \"$GODOT\" --headless --path game --fixed-fps 60 --quit-after 7800 -- \"--f03-review=$v\" || exit 1; done",
+    "f04": "\"$GODOT\" --headless --path game --fixed-fps 60 --quit-after 7800 -- --ab-review=a4",
+    "b": "for take in stone:8 timber:8 stone:32; do \"$GODOT\" --headless --path game --fixed-fps 60 --quit-after 7800 res://art_lab/experiments/CrownHall.tscn -- --record \"--fixture=${take%:*}\" \"--members=${take#*:}\" || exit 1; done",
+    "hall_cuts": "\"$GODOT\" --headless --path game --fixed-fps 60 --quit-after 7800 --script res://art_lab/experiments/check_ab_cuts.gd",
+    "aim_fixed_follow": "\"$GODOT\" --path game --rendering-driver metal --resolution 960x540 --fixed-fps 60 --quit-after 900 -- --aim-study",
+    "flight_plane": "\"$GODOT\" --path game --rendering-driver metal --script res://art_lab/f03/check_flight_plane.gd",
+    "legacy_art_gate_entry": "tools/asset_pipeline/capture_ab.py all --godot \"$GODOT\"",
+    "legacy_art_gate_output_routing": "保留历史证据时，将 capture_ab.py、audit_ab.py、ab_boards.py 复制到 .local/wa-b0/full-gate/tools；ab_boards.ROOT 设为仓库根，PROOF 设为 .local/wa-b0/full-gate/evidence，两个模块中的 .local/ab-atoms 路径统一改为 .local/wa-b0/full-gate/work。在仓库根用含 NumPy / Pillow、可调用 FFmpeg 的 Python 执行副本。",
+    "success": "退出码 0、预期 RESULT / PASS 标记存在，检查项全部通过，输出无 ERROR 或泄漏。"
+  },
+  "tested_code_sha256": {
+    "game/runtime/arc_cast.gd": "69cc53f490766205c6fee623577714d4607b23c308f93dfbba41c0a01ff853f7",
+    "game/runtime/cast.gd": "a13ccf6bc5d8be1b0cc223bbb917ead88a116ae0819a125a6f8ede4835deeee9",
+    "game/runtime/hall.gd": "f050980acfe24cddc84bc817a059ec563ed07b97176934c826f98cf24fb107a2",
+    "game/runtime/player.gd": "8bcf9f903f220863507f88e31fdd563613b7dded565d404821d970527d0d7e90",
+    "game/runtime/wave_cast.gd": "c856b3c7048adeab0d264c68beae5cbad35f8ddefa3cc1edd068f8d4f1f7adaa",
+    "game/world_law/channel_receipt.gd": "0c639b6b87ab20cd44797461f7eb90ac1959bf7f5caecf08c3f87e22809c6b85",
+    "game/world_law/contracts.gd": "ba3373a3ad1834add13315fb674d90d4595eb9f8be5b01c333b5f6f15046155e",
+    "game/world_law/hall_world.gd": "1df4df8464f9514279087bd0c6ad1e43f18823e617b5cc9463cffd9978a0109d",
+    "game/world_law/tests/batch0.gd": "abc96b6ed6ab09a6f6a6f622c3f4a0da86377718f3bae32706f373c3dd40b810",
+    "game/world_law/world_ledger.gd": "95ee83cc20ca47a787b6070e09686037910b765374727fa4471d4ecd831136c2"
+  },
+  "limits": [
+    "本批新导入场景验证到资源加载、实例化与依赖解析。美术分支的历史看台样本单列来源。",
+    "分段前沿、实体碰撞代理与纯光学代理在 Batch 1 实现。此次用测试代理验证接触后继续、独立退出与缺失提供者拒收。",
+    "Metal 图形复验记录采样器 LOD bias 提示。固定帧率录像用于画面与动作门禁，性能定标和人工审美评议属于独立验收。"
+  ]
+}

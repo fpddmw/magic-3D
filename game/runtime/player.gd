@@ -210,7 +210,7 @@ func _physics_process(dt: float) -> void:
 			for b in get_tree().get_nodes_in_group("world_body"):
 				var d = b.global_position - (global_position + Vector3.UP)
 				if d.length() < 2.3 and facing.dot(d.normalized()) > .16:
-					arena.world.deliver(b, facing * 11.)
+					arena.world.deliver(b, facing * 11., null, true)
 		if remaining <= 0:
 			state = "walk"
 	velocity.y -= 9.8 * dt

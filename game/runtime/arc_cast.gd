@@ -1,9 +1,23 @@
 extends "res://runtime/cast.gd"
-## Only the F03 pilot uses this finite travelling front. Payment and exits use Cast.
-const FRONT = preload("res://world_law/arc_front.gd")
+## A trusted execution proxy owns travel and settlement. It returns an empty reason
+## to keep flying, or the actual terminal reason. The cast owns payment and exit.
+class FirstContact extends "res://world_law/arc_front.gd":
+	func advance_flight(cast, dt: float) -> String:
+		var hit := advance(dt)
+		if not hit.is_empty():
+			cast.settle_first_contact(hit)
+			return "contact"
+		return "completed" if distance >= limit - .00001 else ""
+
+
+# Providers install script types here; recipe bytes can only select a registered ID.
+# Each type exposes configure/attach, pose, heading, bank, distance, limit,
+# half_width, arc_mix and advance_flight(cast, paid_dt).
+static var execution_proxies := {"first_contact": FirstContact}
 
 var trial: Dictionary
-var front = FRONT.new()
+var front
+var channel_receipts := ChannelReceipt.TickQueue.new()
 var effect
 var in_flight := false
 var at_apex := false
@@ -20,6 +34,11 @@ func record(kind: String, info: Dictionary = {}) -> void:
 func setup(host, recipe: Dictionary, receipt: Dictionary, id: int) -> bool:
 	if host.mana < receipt.upfront_mana:
 		return false
+	var mode: String = trial.binding.get("execution_mode", "first_contact")
+	if not execution_proxies.has(mode):
+		exit_reason = "capability_gap"
+		return false
+	front = execution_proxies[mode].new()
 	front.configure(host,trial.front,recipe.Subjects[0].spatial.geometry.extent_m)
 	effect = load(trial.art.carrier_scene).instantiate()
 	host.add_child(effect)
@@ -79,31 +98,47 @@ func paid_step(pid: String, dt: float) -> void:
 		return
 	if pid != trial.binding.flight:
 		return
-	var result: Dictionary = front.advance(dt)
+	var reason: String = front.advance_flight(self, dt)
 	effect.global_transform = front.pose
 	for op in nodes[pid].active:
 		if op.ability == "attenuate":
 			arena.world.optical["%d/%s" % [serial,op.target]].center = front.pose.origin
-	if trace and (Engine.get_physics_frames()%6 == 0 or not result.is_empty()):
-		record("front",{"distance_m":front.distance,"position":str(front.pose.origin)})
-	if not result.is_empty():
-		var body = result.body
-		var applied := 0.
-		if body is RigidBody3D and impulse > 0.:
-			arena.world.deliver(body,front.heading*impulse,result.point)
-			applied = impulse
-		receipts.append(result)
-		record("contact",{"collider":body.name,"point":str(result.point),"normal":str(result.normal),
-			"body_origin":str(body.global_position),"distance_m":front.distance,"u":result.u,"impulse":applied})
-		impulse = 0.
-		var feedback = effect.contact(result.point,result.normal,result.u)
-		arena.camera_response.kick(trial.art.get("contact_shake_m", 0.))
-		if feedback:
-			record("contact_feedback",{"flash_origin":str(feedback.global_position),
-				"scene":feedback.scene_file_path})
-		finish(pid,{},"contact")
-	elif front.distance >= front.limit-.00001:
-		finish(pid,{},"completed")
+	if trace and (Engine.get_physics_frames() % 6 == 0 or not reason.is_empty()):
+		record("front", {"distance_m": front.distance, "position": str(front.pose.origin)})
+	if not reason.is_empty():
+		finish(pid, {}, reason)
+
+
+func settle_first_contact(result: Dictionary) -> void:
+	if not receipts.is_empty():
+		return
+	var body: PhysicsBody3D = result.body
+	var applied := Vector3.ZERO
+	if body is RigidBody3D and impulse > 0.:
+		var j: Vector3 = front.heading * impulse
+		if arena.world.deliver(body, j, result.point, true):
+			applied = j
+	impulse = 0.
+	var receipt := ChannelReceipt.new()
+	receipt.source = "cast/%d" % serial
+	receipt.receipt_id = receipt.source + "/first_contact"
+	receipt.commit_tick = Engine.get_physics_frames()
+	receipt.receivers.append("body/%d" % body.get_instance_id())
+	receipt.capability = "front_propagation"
+	receipt.channel = "contact"
+	receipt.locality = {"point": result.point, "normal": result.normal, "u": result.u}
+	receipt.facts = {"contact": true}
+	receipt.changes = {"front_stopped": true, "applied_impulse_Ns": applied}
+	channel_receipts.enqueue(receipt)
+	receipts.append(result)  # v0.3 replay also checks the original collider reference.
+	record("contact", {"collider": body.name, "point": str(result.point), "normal": str(result.normal),
+		"body_origin": str(body.global_position), "distance_m": front.distance, "u": result.u, "impulse": applied.length()})
+	effect.global_transform = front.pose
+	var feedback = effect.contact(result.point, result.normal, result.u)
+	arena.camera_response.kick(trial.art.get("contact_shake_m", 0.))
+	if feedback:
+		record("contact_feedback", {"flash_origin": str(feedback.global_position), "scene": feedback.scene_file_path})
+
 
 func launch() -> void:
 	in_flight = true

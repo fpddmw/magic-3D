@@ -1,0 +1,541 @@
+{
+  "plan": "world-assembly.0.1",
+  "batch": 0,
+  "base_commit": "f8a58266bea415c14af65eda4ca358e5311a67ff",
+  "provenance": "目录路径包含该提交该 Git tree 的全部文件；单文件为 blob，Godot UID 随资源保留。",
+  "status_definitions": {
+    "visual_only": "可复用美术或静态输入资源。能力须由世界提供。",
+    "bound": "本基线已有资源或调用绑定。",
+    "runtime_observed": "batch0_verification.json 中实测了 verified_scope 所述的旧运行链路或挂载。"
+  },
+  "capability_inputs_definition": "能力名标注可向资产提供读数的世界职责。具体配方选择适用项；空数组表示只需演出输入。能力提供者的注册状态独立于美术资产。",
+  "historical_evidence": [
+    {
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "path": "docs/art_assets/evidence/F01_atoms/gate1.json"
+    },
+    {
+      "source_commit": "631204b3d0cb2bb26c5b06ac304ab20d10b39e05",
+      "path": "docs/art_assets/evidence/F08_atoms/gate1.json"
+    },
+    {
+      "source_commit": "35c8529b0b908f020f397aa4f10f3ecf66a505c2",
+      "path": "docs/art_assets/evidence/F13_F16_atoms/gate1.json"
+    },
+    {
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "path": "docs/art_assets/evidence/exp_ab_atoms/gate1_ab.json"
+    }
+  ],
+  "shared_decisions": [
+    {
+      "paths": [
+        "effects/X01_X02_inflow_birth",
+        "effects/dust",
+        "environment",
+        "curves/C_condense_lock.tres",
+        "curves/C_implosion_snap.tres",
+        "curves/C_gentle_open.tres"
+      ],
+      "decision": "与 10f8f5c 同一 Git 对象，复用当前路径。"
+    },
+    {
+      "paths": [
+        "effects/X07_pressure_dust_ring"
+      ],
+      "decision": "保留 cdf813d 的 impact.gd、ejecta.gdshader 与 spec.json 扩展，兼容单发及 F04 连续半径读数。"
+    },
+    {
+      "paths": [
+        "curves/C_ground_surge.tres"
+      ],
+      "decision": "保留 cdf813d 的 F04 已验收上升曲线。F08 可显式传入曲线，历史 F08 样本使用 631204b 的不同控制点。"
+    },
+    {
+      "paths": [
+        "deformation/surface_offset.gdshaderinc"
+      ],
+      "decision": "两份导入着色器共同 include；同一资源与 UID 从 631204b 提取。"
+    },
+    {
+      "paths": [
+        "effects/X13_load_cracks/spec.json"
+      ],
+      "decision": "source_mask 是 631204b 的制作来源路径。运行纹理为同目录 load_crack_mask.png。"
+    }
+  ],
+  "assets": [
+    {
+      "id": "F01",
+      "path": "game/art_kit/families/F01_core",
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "source_object": "11813cb16319b0977501fae2b8d52e5ee8c5591e",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [
+        "field_acceleration",
+        "impulse_delivery",
+        "optical_attenuation"
+      ],
+      "readouts": [
+        "AnchorPose",
+        "PhaseFraction"
+      ],
+      "verified_scope": "核体、壳层与折射视觉。重力等能力由配方另行提供。"
+    },
+    {
+      "id": "H07",
+      "path": "game/art_kit/families/H07_anchor",
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "source_object": "37cdabf0f9ab3ab43478cebaadbe4595cb1ecd96",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "AnchorPose",
+        "RealizedExtent",
+        "funded"
+      ],
+      "verified_scope": "按输入球域与地平面生成投影刻度。"
+    },
+    {
+      "id": "X_infall_stream",
+      "path": "game/art_kit/effects/X_infall_stream",
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "source_object": "fd8ab3fc3665d1f880833b8859bf63425707e7cb",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [
+        "guided_motion",
+        "field_acceleration"
+      ],
+      "readouts": [
+        "AnchorPose",
+        "MemberSlots"
+      ],
+      "verified_scope": "读取宿主位置驱动入流粒子。"
+    },
+    {
+      "id": "F08",
+      "path": "game/art_kit/families/F08_open_veil",
+      "source_commit": "631204b3d0cb2bb26c5b06ac304ab20d10b39e05",
+      "source_object": "8c252e381fc2c3a594abfb571b4016361df1f982",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [
+        "mechanical_support",
+        "optical_attenuation"
+      ],
+      "readouts": [
+        "AnchorPose",
+        "PhaseFraction",
+        "surface_offset"
+      ],
+      "verified_scope": "开放幕面形变与材质。承托、遮挡和接触均需外部提供。"
+    },
+    {
+      "id": "X13",
+      "path": "game/art_kit/effects/X13_load_cracks",
+      "source_commit": "631204b3d0cb2bb26c5b06ac304ab20d10b39e05",
+      "source_object": "34e22840cfd70667aa1f2475c6396feee1e90e06",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [
+        "mechanical_support",
+        "rigid_contact"
+      ],
+      "readouts": [
+        "contact_point",
+        "normal",
+        "load_ratio"
+      ],
+      "verified_scope": "外部接触样本驱动宿主表面裂纹与回弹。"
+    },
+    {
+      "id": "B03_dual_open",
+      "path": "game/art_kit/choreography/B03_dual_open.tres",
+      "source_commit": "631204b3d0cb2bb26c5b06ac304ab20d10b39e05",
+      "source_object": "7979d3f6652a89711f3fd0e3167899a57b8545e0",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ],
+      "verified_scope": "骨骼动画。"
+    },
+    {
+      "id": "C_edge_tear",
+      "path": "game/art_kit/curves/C_edge_tear.tres",
+      "source_commit": "631204b3d0cb2bb26c5b06ac304ab20d10b39e05",
+      "source_object": "7d9ce749155043703a2ad4eb5bc9ba8f747274ea",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    },
+    {
+      "id": "surface_offset",
+      "path": "game/art_kit/deformation/surface_offset.gdshaderinc",
+      "source_commit": "631204b3d0cb2bb26c5b06ac304ab20d10b39e05",
+      "source_object": "27ef83454357d6f6e1df35ec1dedc3da0c729e26",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "surface_region",
+        "surface_travel"
+      ],
+      "companions": [
+        "game/art_kit/deformation/surface_offset.gdshaderinc.uid"
+      ],
+      "verified_scope": "F08 与 X13 共享的米制表面位移着色器。"
+    },
+    {
+      "id": "F13",
+      "path": "game/art_kit/families/F13_branch_net",
+      "source_commit": "35c8529b0b908f020f397aa4f10f3ecf66a505c2",
+      "source_object": "076564c248b9f5cdf86585d658b9550a5ffbe9be",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [
+        "conduction",
+        "discharge",
+        "mechanical_support"
+      ],
+      "readouts": [
+        "PathGraph",
+        "AnchorPose",
+        "grant",
+        "suppress",
+        "sever"
+      ],
+      "verified_scope": "固定分支载体消费外部边状态。"
+    },
+    {
+      "id": "F16",
+      "path": "game/art_kit/families/F16_sigil",
+      "source_commit": "35c8529b0b908f020f397aa4f10f3ecf66a505c2",
+      "source_object": "8b3d812119c6beb9e8d55d9ecab1a3375cb1af87",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [
+        "observation",
+        "relay",
+        "deposit"
+      ],
+      "readouts": [
+        "AnchorPose",
+        "PhaseFraction",
+        "ReceiptEvent",
+        "fill_bind"
+      ],
+      "verified_scope": "刻纹姿态、笔序与储量读数。"
+    },
+    {
+      "id": "X_path_pulse",
+      "path": "game/art_kit/effects/X_path_pulse",
+      "source_commit": "35c8529b0b908f020f397aa4f10f3ecf66a505c2",
+      "source_object": "c9f0c413ef07a05862447749b9b8602e395f6e89",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [
+        "relay",
+        "conduction"
+      ],
+      "readouts": [
+        "path_sample",
+        "path_channels",
+        "path_updated"
+      ],
+      "verified_scope": "沿已授权的可见路径播放。"
+    },
+    {
+      "id": "C_path_retract",
+      "path": "game/art_kit/curves/C_path_retract.tres",
+      "source_commit": "35c8529b0b908f020f397aa4f10f3ecf66a505c2",
+      "source_object": "8e5a4fa6b91854081976309ae785e56170384b05",
+      "selection": "imported",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    },
+    {
+      "id": "F03",
+      "path": "game/art_kit/families/F03_arc_blade",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "a490ee992bfae32e7dd284fc939e55dd695e54cb",
+      "selection": "retained",
+      "status": "runtime_observed",
+      "capability_inputs": [
+        "front_propagation",
+        "impulse_delivery",
+        "optical_attenuation"
+      ],
+      "readouts": [
+        "AnchorPose",
+        "RealizedExtent",
+        "contact_point",
+        "normal"
+      ],
+      "verified_scope": "旧 arc_front 扫掠。v1 柱面接触，v2 全程飞行，v3 撤回折光。"
+    },
+    {
+      "id": "F04",
+      "path": "game/art_kit/families/F04_wave",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "daa04ff80f739a988f3b91de6aea4d4f072c6451",
+      "selection": "retained",
+      "status": "runtime_observed",
+      "capability_inputs": [
+        "front_propagation",
+        "impulse_delivery"
+      ],
+      "readouts": [
+        "AnchorPose",
+        "RealizedExtent",
+        "contact_point"
+      ],
+      "verified_scope": "旧 radial_front 扩张半径与 8 个刚体的实得冲量。"
+    },
+    {
+      "id": "H01",
+      "path": "game/art_kit/hosts/H01",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "9755db705c40b5d8aa6fe07679dfa537fe12f36c",
+      "selection": "retained",
+      "status": "runtime_observed",
+      "capability_inputs": [
+        "guided_motion",
+        "rigid_contact"
+      ],
+      "readouts": [
+        "MemberSlots",
+        "load_ratio",
+        "contact_point",
+        "normal"
+      ],
+      "verified_scope": "B 试验中宿主保留刚体身份，发射后产生 Jolt 接触。"
+    },
+    {
+      "id": "F10",
+      "path": "game/art_kit/families/F10_array",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "91433b0dfc0d754c0097d82065063b0971fbd54d",
+      "selection": "retained",
+      "status": "runtime_observed",
+      "capability_inputs": [
+        "guided_motion"
+      ],
+      "readouts": [
+        "MemberSlots",
+        "AnchorPose"
+      ],
+      "verified_scope": "B 试验内的有界槽阵、分派与解控。"
+    },
+    {
+      "id": "X03",
+      "path": "game/art_kit/effects/X03_ground_fissure",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "a9633da16d7e1e74c7dd0860c1d7c3fcfcf44146",
+      "selection": "retained",
+      "status": "runtime_observed",
+      "capability_inputs": [
+        "rigid_contact"
+      ],
+      "readouts": [
+        "contact_point",
+        "normal"
+      ],
+      "verified_scope": "B 起举时的支撑面印迹，F04 起始地面命中。"
+    },
+    {
+      "id": "X05",
+      "path": "game/art_kit/effects/X05_motion_wake",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "51f6bfc00c011aa012b45d8373fb0d4d32251485",
+      "selection": "retained",
+      "status": "runtime_observed",
+      "capability_inputs": [],
+      "readouts": [
+        "AnchorPose"
+      ],
+      "verified_scope": "F03 飞行与 H01 抛掷挂载。"
+    },
+    {
+      "id": "X06",
+      "path": "game/art_kit/effects/X06_contact_spark",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "d1c84746a32992647bd8174f9cfefadf4185a997",
+      "selection": "retained",
+      "status": "runtime_observed",
+      "capability_inputs": [
+        "rigid_contact",
+        "front_propagation"
+      ],
+      "readouts": [
+        "contact_point",
+        "normal"
+      ],
+      "verified_scope": "F03 柱面和 H01 接触时挂载。"
+    },
+    {
+      "id": "X07",
+      "path": "game/art_kit/effects/X07_pressure_dust_ring",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "a35fea78858125a2ccdbf6d15fe8b502026c9559",
+      "selection": "retained",
+      "status": "runtime_observed",
+      "capability_inputs": [
+        "rigid_contact",
+        "front_propagation"
+      ],
+      "readouts": [
+        "contact_point",
+        "RealizedExtent"
+      ],
+      "verified_scope": "F04 连续读取半径，H01 使用一次性起落尘圈。"
+    },
+    {
+      "id": "X01_X02",
+      "path": "game/art_kit/effects/X01_X02_inflow_birth",
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "source_object": "df804dc13130a3f41f784796b689298659c6ab4a",
+      "selection": "retained",
+      "status": "runtime_observed",
+      "capability_inputs": [],
+      "readouts": [
+        "AnchorPose",
+        "PhaseFraction"
+      ],
+      "verified_scope": "F03 v3 准备期实例挂载。"
+    },
+    {
+      "id": "dust",
+      "path": "game/art_kit/effects/dust",
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "source_object": "f9741f6f79ea6bd13038b5de318228181d8c0396",
+      "selection": "retained",
+      "status": "bound",
+      "capability_inputs": [],
+      "readouts": [
+        "emission"
+      ],
+      "verified_scope": "X07 与 X_infall_stream 复用同一组颗粒资源。"
+    },
+    {
+      "id": "environment",
+      "path": "game/art_kit/environment",
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "source_object": "97dc7258d9bfa01e4f99c5b205a297224fcc3aae",
+      "selection": "retained",
+      "status": "bound",
+      "capability_inputs": [],
+      "readouts": [
+        "AnchorPose",
+        "camera_response"
+      ],
+      "verified_scope": "公共 D01、D04、S14 与室内底噪资源。"
+    },
+    {
+      "id": "C01",
+      "path": "game/art_kit/curves/C01.tres",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "60534e8de8e489c2018abad218b9101e7dcab990",
+      "selection": "retained",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    },
+    {
+      "id": "C02",
+      "path": "game/art_kit/curves/C02.tres",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "ebfe2f4f6b0485868ba2f338ca4394819112ddee",
+      "selection": "retained",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    },
+    {
+      "id": "C03",
+      "path": "game/art_kit/curves/C03.tres",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "106e6b6e06a03ef58a054624a16cc2ebf4594386",
+      "selection": "retained",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    },
+    {
+      "id": "C05",
+      "path": "game/art_kit/curves/C05.tres",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "94c5ff7bc15a23b370b13d87dc7bcf2fd588062c",
+      "selection": "retained",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    },
+    {
+      "id": "C_ground_surge",
+      "path": "game/art_kit/curves/C_ground_surge.tres",
+      "source_commit": "cdf813d1baebc377cc5b3b76fb6bb6a2453e84a6",
+      "source_object": "a63528c713fc2587526aa5b568dfb88c503d4b2d",
+      "selection": "retained",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    },
+    {
+      "id": "C_implosion_snap",
+      "path": "game/art_kit/curves/C_implosion_snap.tres",
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "source_object": "216cde41998e6035f29cdb3e2c7bba32ffc85421",
+      "selection": "retained",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    },
+    {
+      "id": "C_condense_lock",
+      "path": "game/art_kit/curves/C_condense_lock.tres",
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "source_object": "0c756bdc13bebfddb1f889e38f721d6336c5af18",
+      "selection": "retained",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    },
+    {
+      "id": "C_gentle_open",
+      "path": "game/art_kit/curves/C_gentle_open.tres",
+      "source_commit": "10f8f5c8f81a21d3324f06eb6287858b8b803cbc",
+      "source_object": "8d6e17c72f61d2912670b62c04b5344fcefc4327",
+      "selection": "retained",
+      "status": "visual_only",
+      "capability_inputs": [],
+      "readouts": [
+        "PhaseFraction"
+      ]
+    }
+  ]
+}

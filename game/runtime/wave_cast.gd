@@ -85,7 +85,7 @@ func paid_step(pid: String, dt: float) -> void:
 		var j := minf(remaining_impulse, body.mass * trial.front.kick_m_s)
 		if j <= 0.:
 			continue
-		arena.world.deliver(body, direction * j, hit.position)
+		arena.world.deliver(body, direction * j, hit.position, true)
 		remaining_impulse -= j
 		received[body] = radius
 		if trace:

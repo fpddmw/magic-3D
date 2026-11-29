@@ -142,26 +142,37 @@ func surface_contact(origin: Vector3, target: PhysicsBody3D) -> Dictionary:
 	return hit if hit.get("collider") == target else {}
 
 
-func deliver(b: PhysicsBody3D, j: Vector3, contact = null) -> bool:
-	if j.is_zero_approx():
+## A field may carry a body without weakening its structure. Legacy strikes opt in.
+func deliver(b: PhysicsBody3D, j: Vector3, contact = null, impact_response := false) -> bool:
+	if not b is RigidBody3D or not j.is_finite() or j.is_zero_approx():
 		return false
-	if b.has_meta("integrity"):
-		var residual = float(b.get_meta("integrity")) - j.length()
-		b.set_meta("integrity", maxf(0, residual))
-		damage_events += 1
-		if residual <= 0 and b.freeze:
-			b.freeze = false
-			b.set_meta("broken", true)
-			if contact == null:
-				director.play_at("stone_strain", b.global_position, 1.)
-	if b.has_meta("poise"):
-		b.set_meta("poise", maxf(0., float(b.get_meta("poise")) - j.length()))
+	if impact_response:
+		apply_structure_response(b, j.length(), contact)
 	b.set_meta("disturbed_until", Engine.get_physics_frames() + 12)
-	if contact != null and b is RigidBody3D:
+	if b.freeze:
+		return false
+	if contact != null:
 		b.apply_impulse(j, contact - b.global_position)
 	else:
 		b.apply_central_impulse(j)
 	return true
+
+
+## Also usable after an engine-settled contact: this function never applies impulse.
+func apply_structure_response(b: PhysicsBody3D, load_amount: float, contact = null) -> void:
+	if not is_finite(load_amount) or load_amount <= 0.:
+		return
+	if b.has_meta("integrity"):
+		var residual := float(b.get_meta("integrity")) - load_amount
+		b.set_meta("integrity", maxf(0., residual))
+		damage_events += 1
+		if residual <= 0. and b is RigidBody3D and b.freeze:
+			b.freeze = false
+			b.set_meta("broken", true)
+			if contact == null and director:
+				director.play_at("stone_strain", b.global_position, 1.)
+	if b.has_meta("poise"):
+		b.set_meta("poise", maxf(0., float(b.get_meta("poise")) - load_amount))
 
 
 func support(origin: Vector3, extent: float) -> StaticBody3D:

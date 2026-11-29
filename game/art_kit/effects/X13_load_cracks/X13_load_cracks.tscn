@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://art_kit/effects/X13_load_cracks/load_cracks.gd" id="logic"]
+[ext_resource type="Shader" path="res://art_kit/effects/X13_load_cracks/load_cracks.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://art_kit/effects/X13_load_cracks/load_crack_mask.png" id="mask"]
+
+[sub_resource type="ShaderMaterial" id="Stress"]
+resource_local_to_scene = true
+render_priority = 4
+shader = ExtResource("shader")
+shader_parameter/crack_mask = ExtResource("mask")
+
+[node name="X13LoadCracks" type="Node3D"]
+script = ExtResource("logic")
+overlay = SubResource("Stress")

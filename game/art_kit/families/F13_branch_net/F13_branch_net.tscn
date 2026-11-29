@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://art_kit/families/F13_branch_net/branch.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/families/F13_branch_net/F13_branch_net.glb" id="2"]
+
+[node name="BranchNet" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Carrier" parent="." instance=ExtResource("2")]
