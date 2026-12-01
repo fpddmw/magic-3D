@@ -12,6 +12,7 @@ const CRACK = preload("textures/fissure_fracture.png")
 var pieces: Array[MeshInstance3D] = []
 var materials: Array[ShaderMaterial] = []
 var clear_core := ShaderMaterial.new()
+var limb: MeshInstance3D
 var core_surface: ShaderMaterial
 var models := []
 var source := []
@@ -82,6 +83,31 @@ func set_pack(id: String) -> void:
 func set_clay(enabled: bool) -> void:
 	gray = enabled
 	set_pack(PACKS[pack])
+
+
+func set_eclipse_presentation(umbra: Color, corona: Color, hdr: float) -> void:
+	if not is_instance_valid(limb):
+		limb=MeshInstance3D.new()
+		var disc:=QuadMesh.new()
+		disc.size=Vector2.ONE*3.43
+		limb.mesh=disc
+		limb.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var halo:=ShaderMaterial.new()
+		halo.shader=preload("silver_corona.gdshader")
+		halo.set_shader_parameter("fibers",FLOW)
+		halo.render_priority=-4
+		limb.material_override=halo
+		add_child(limb)
+		var sky_light:=OmniLight3D.new()
+		sky_light.light_color=corona
+		sky_light.light_energy=1.8
+		sky_light.omni_range=4.5
+		sky_light.light_volumetric_fog_energy=.18
+		limb.add_child(sky_light)
+	limb.material_override.set_shader_parameter("silver",corona)
+	materials[0].set_shader_parameter("umbra_color", umbra)
+	materials[0].set_shader_parameter("corona_color", corona)
+	materials[0].set_shader_parameter("corona_hdr", maxf(0.0, hdr))
 
 func begin(next: int, seconds: float) -> void:
 	assert(next>=1 and next<=6 and seconds>0)
@@ -155,6 +181,10 @@ func apply_pose() -> void:
 	clear_core.set_shader_parameter("distortion",-.26*optical_gain)
 	clear_core.set_shader_parameter("retreat",models[0][6])
 	life = (1.-models[0][6])*(1.-models[0][4])*(1.-models[0][5])
+	if is_instance_valid(limb):
+		limb.scale=Vector3.ONE*maxf(.001,opening_scale()*(1.-models[0][4]))
+		limb.material_override.set_shader_parameter("life",life)
+		limb.material_override.set_shader_parameter("clock",phase)
 	$Absorption.light_energy = (.74+models[0][2]*.36)*life*absorb_gain if not gray and pack in [0,3,4] else 0.
 	$FissureLight.light_energy = (0.55+2.4*models[0][2]+8.*sin(PI*models[0][5]))*life if pack==2 and not gray else 0.
 

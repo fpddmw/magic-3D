@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://art_kit/spells/spell_presentation_spec.gd" id="spec"]
+[ext_resource type="Texture2D" path="res://art_kit/spells/textures/fluid_ribbon_8x8.png" id="main"]
+[ext_resource type="Texture2D" path="res://art_kit/spells/textures/fluid_ring_8x8.png" id="impact"]
+[ext_resource type="PackedScene" path="res://art_kit/families/F01_core/F01_core.tscn" id="carrier"]
+
+[resource]
+script = ExtResource("spec")
+family = &"T3"
+operation = 3
+tier = 3
+ground_color = Color(0.427451, 0.360784, 0.909804, 1)
+core_color = Color(0.823529, 0.886275, 1.000000, 1)
+fluid_color = Color(0.427451, 0.360784, 0.909804, 1)
+light_color = Color(0.450980, 0.462745, 0.694118, 1)
+light_energy = 0.4
+light_radius = 7.0
+moon_factor = 0.15
+sigil_hdr = 3.1
+core_hdr = 4.4
+motion_signature = 0
+mark_kind = 4
+width_m = 4.35
+cast_rate = 0.41
+ritual_hold_s = 0.46
+law = { "impulse_Ns": 1550.0, "work_J": 6200.0, "reaction_Ns": 1550.0, "peak_m_s2": 58.0, "radius_m": 10.5, "softening_m": 2.5, "max_receivers": 8 }
+main_atlas = ExtResource("main")
+impact_atlas = ExtResource("impact")
+carrier = ExtResource("carrier")
+umbra_color = Color(0.070588, 0.043137, 0.12549, 1)

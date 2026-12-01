@@ -10,6 +10,9 @@ uniform bool sampled = false;
 uniform float fill_bind = 0.0;
 uniform float breath = 0.0;
 uniform bool clay = false;
+uniform vec4 sigil_color : source_color = vec4(0.95, 0.51, 0.14, 1.0);
+uniform float rim_hdr = 0.0;
+uniform int motion_signature = -1;
 
 void fragment() {
 	vec3 channels = texture(strokes, UV).rgb;
@@ -24,6 +27,16 @@ void fragment() {
 	ALBEDO = vec3(0.24,0.12,0.04) + gild*(0.64+bevel);
 	ROUGHNESS = 0.40+chips.g*0.24;
 	METALLIC = 0.54;
+	// The unset signature preserves the original amber surface and timing.
 	EMISSION = vec3(0.95,0.51,0.14)*rim*(0.23+reserve*(0.24+0.11*breath))*float(sampled);
+	if (motion_signature >= 0) {
+		float radius = length(UV - vec2(0.5));
+		float rate = motion_signature == 2 ? 0.0 : (motion_signature == 3 || motion_signature == 0 ? 1.0 : -1.0);
+		float progress = motion_signature == 4 ? UV.x : radius;
+		float travel = 0.78 + 0.22 * sin(progress * 44.0 + TIME * rate * 5.0);
+		ALBEDO = sigil_color.rgb * (0.14 + bevel * 0.35);
+		METALLIC = 0.22;
+		EMISSION = sigil_color.rgb * rim * (0.20 + rim_hdr * travel) * float(sampled);
+	}
 	if (clay) { ALBEDO=vec3(0.46); EMISSION=vec3(0.0); METALLIC=0.0; }
 }

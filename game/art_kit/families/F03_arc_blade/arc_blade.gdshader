@@ -24,6 +24,9 @@ uniform float detached_decay = 0.0;
 uniform float optical_absorption : hint_range(0.0, 1.0) = 0.0;
 uniform float optical_transmission : hint_range(0.0, 1.0) = 1.0;
 uniform float cold_edge : hint_range(0.0, 3.0) = .38;
+uniform vec4 family_core : source_color = vec4(1.0);
+uniform sampler2D wake_map : repeat_disable, filter_linear_mipmap;
+uniform float core_hdr = 0.0;
 
 void vertex() {
 	float s = UV2.x;
@@ -80,7 +83,8 @@ void fragment() {
 	float threads = texture(flow_map, vec2(.08+.84*s+.049*sin(t*.9+s*10.),v*.83+.034)).r;
 	float taper = closed_front ? 1.0 : smoothstep(0.0,.095,min(s,1.0-s));
 	float front = COLOR.r;
-	float rim = exp(-pow(v/.044,2.0))*(.55+.45*section)*mix(.032,1.,front);
+	float rim_width = core_hdr > 0.0 ? .046 : .044;
+	float rim = exp(-pow(v/rim_width,2.0))*(.55+.45*section)*mix(.032,1.,front);
 	float density = rim + taper*mist_density*(pow(silk,.72)*.88+threads*.32)*mix(.42,1.,front);
 	float depth = texture(scene_depth, SCREEN_UV).r;
 	vec4 behind = INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,depth,1.);
@@ -88,7 +92,25 @@ void fragment() {
 	float soft = smoothstep(-.012,.11,gap);
 	vec3 smoke = mix(vec3(.06,.12,.20),vec3(.61,.84,1.05),clamp(silk*1.6,0.,1.));
 	vec3 color = smoke + vec3(2.6,3.15,3.75)*rim*edge_gain;
+	if (core_hdr > 0.0) {
+		float roll = .50 + .50*sin(s*18.0 + 3.8*silk - art_clock*3.0);
+		float cell = floor(25. + 9.*sin(t*1.4));
+		vec2 tile = vec2(mod(cell,8.),floor(cell/8.));
+		vec2 gas_uv = vec2(.13+.74*(.5-.5*cos(TAU*(s*3.2-t*.15))), .12+.74*clamp(v+.14*roll,0.,1.));
+		float gas = texture(wake_map,(tile+gas_uv)/8.).r;
+		float band = exp(-pow((v-.21-.024*roll)/.25,2.));
+		vec3 jade = mix(vec3(.014,.42,.57),vec3(.041,.84,1.06),clamp(.34*silk+.36*roll+.30*gas,0.,1.));
+		color = jade*(.70+.72*band+gas*.40) + family_core.rgb*rim*core_hdr;
+		density = max(density, taper * (.25+.60*band+.22*gas) * (1.-smoothstep(.55,1.,v)));
+	}
 	float alpha = clamp(density,0.,.88);
+	if (core_hdr > 0.) {
+		float brush = .31+.15*sin(17.*s+4.*silk)+.10*sin(37.*s-2.*t);
+		float feather = 1.-smoothstep(.045,brush+.40*silk,v);
+		float glint = exp(-pow((v-.12-.037*sin(12.*s+3.*silk))/.035,2.));
+		color += family_core.rgb*glint*1.60;
+		alpha = max(.96*rim, (.20*silk+.57*feather+.25*glint)*taper)*mix(.32,1.,front);
+	}
 	float tear = smoothstep(.025,.11,threshold)*(1.-smoothstep(.014,.060,abs(section-threshold)));
 	color += vec3(.92,1.32,1.8)*tear;
 	alpha = max(alpha,tear*.70*taper);

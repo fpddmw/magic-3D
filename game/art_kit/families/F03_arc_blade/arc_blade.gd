@@ -109,6 +109,10 @@ func configure(profile: Dictionary, radius: float, arc_mix: float) -> void:
 	skin.set_shader_parameter("optical_absorption", cfg.get("optical_absorption", 0.))
 	apply_optical_transmission(cfg.get("transmission", 1.))
 	skin.set_shader_parameter("cold_edge", cfg.get("cold_edge", .38))
+	if profile.has("wake_map"):
+		skin.set_shader_parameter("wake_map",profile.wake_map)
+	skin.set_shader_parameter("family_core", cfg.get("family_core", Color.WHITE))
+	skin.set_shader_parameter("core_hdr", cfg.get("core_hdr", 0.))
 	skin.set_shader_parameter("central_gather",cfg.get("formation","edge_draw")=="gather_in_place")
 	blade.set_blend_shape_value(shape_indices.arc_open, arc_mix)
 	skin.set_shader_parameter("erosion",-.035)

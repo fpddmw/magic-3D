@@ -8,6 +8,9 @@ uniform int pack = 0;
 uniform float retreat = 0.;
 uniform float pressure = 0.;
 uniform float split = 0.;
+uniform vec4 corona_color : source_color = vec4(1.);
+uniform vec4 umbra_color : source_color = vec4(0.0);
+uniform float corona_hdr = 0.;
 
 varying vec3 surface;
 void vertex() { surface = normalize(VERTEX); }
@@ -22,6 +25,10 @@ void fragment() {
     ROUGHNESS = .94;
     ALBEDO = vec3(.002,.0028,.004);
     EMISSION = vec3(.33,.38,.48)*pow(rim,14.)*(.35+.65*grain);
+    if (corona_hdr > 0.0 && layer == 0) {
+        ALBEDO = umbra_color.rgb * .24;
+        EMISSION = corona_color.rgb * corona_hdr * pow(rim, 5.4) * (.65 + grain * .35);
+    }
     if (pack == 2) {
         vec3 ember = mix(vec3(1.,.095,.009),vec3(1.85,.57,.078),grain);
         float heat = .67 + pressure*1.9 + split*1.4;

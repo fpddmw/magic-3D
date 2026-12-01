@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://art_kit/spells/spell_presentation_spec.gd" id="spec"]
+[ext_resource type="Texture2D" path="res://art_kit/spells/textures/fluid_ring_8x8.png" id="main"]
+[ext_resource type="Texture2D" path="res://art_kit/spells/textures/fluid_burst_8x8.png" id="impact"]
+[ext_resource type="Material" path="res://art_kit/media/rock/rock_stylized.tres" id="material"]
+
+[resource]
+script = ExtResource("spec")
+family = &"B1"
+operation = 1
+tier = 2
+ground_color = Color(0.941176, 0.741176, 0.517647, 1)
+core_color = Color(1.000000, 0.886275, 0.698039, 1)
+fluid_color = Color(0.823529, 0.678431, 0.505882, 1)
+light_color = Color(0.901961, 0.682353, 0.466667, 1)
+light_energy = 1.55
+light_height = 3.10
+light_radius = 5.8
+moon_factor = 0.68
+sigil_hdr = 1.3
+core_hdr = 4.4
+motion_signature = 0
+mark_kind = 1
+width_m = 3.65
+cast_rate = 1.0
+ritual_hold_s = 0.0
+law = { "force_N": 2600.0, "lift_m": 1.5, "speed_m_s": 11.0, "guidance_s": 0.47 }
+main_atlas = ExtResource("main")
+impact_atlas = ExtResource("impact")
+material = ExtResource("material")

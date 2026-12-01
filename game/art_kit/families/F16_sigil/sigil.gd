@@ -34,6 +34,13 @@ func _ready() -> void:
 	$Carrier/SevenCuts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sync_surface()
 
+
+func set_presentation(sigil_color: Color, rim_hdr: float, motion_signature: int) -> void:
+	material.set_shader_parameter("sigil_color", sigil_color)
+	material.set_shader_parameter("rim_hdr", maxf(0.0, rim_hdr))
+	material.set_shader_parameter("motion_signature", clampi(motion_signature, 0, 4))
+
+
 # H08-01 supplies a measured surface pose. Loss carries no usable coordinates.
 func observe(kind: String, pose: Transform3D, tail_s := 0.8, at := -1.0) -> void:
 	if kind == "H08-01" and pose.is_finite():
