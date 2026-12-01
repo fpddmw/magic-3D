@@ -1,0 +1,40 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://art_lab/actor_bench/actor_bench.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/lighting/StyleLightRig.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/lighting/StyleCameraRig.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://runtime/courtyard_actors/CourtyardMage.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://runtime/courtyard_actors/StoneKnight.tscn" id="5"]
+
+[sub_resource type="BoxShape3D" id="DeckShape"]
+size = Vector3(14, 0.32, 9.2)
+
+[sub_resource type="BoxMesh" id="DeckBottom"]
+size = Vector3(14, 0.32, 9.2)
+
+[node name="ActorBench" type="Node3D"]
+script = ExtResource("1")
+
+[node name="StyleLightRig" parent="." instance=ExtResource("2")]
+
+[node name="StyleCameraRig" parent="." instance=ExtResource("3")]
+
+[node name="CourtyardMage" parent="." instance=ExtResource("4")]
+player_controlled = false
+
+[node name="StoneKnight" parent="." instance=ExtResource("5")]
+
+[node name="CalibrationDeck" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.16, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="CalibrationDeck"]
+shape = SubResource("DeckShape")
+
+[node name="Foundation" type="MeshInstance3D" parent="CalibrationDeck"]
+position = Vector3(0, -0.022, 0)
+mesh = SubResource("DeckBottom")
+
+[node name="DetailCamera" type="Camera3D" parent="."]
+fov = 30.0
+near = 0.2
+far = 90.0

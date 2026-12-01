@@ -1,0 +1,611 @@
+{
+  "asset_source": "character_glb",
+  "mage": {
+    "capsules": [
+      [
+        "Head",
+        "Head",
+        0.123,
+        1.0,
+        0.16
+      ],
+      [
+        "Chest",
+        "Neck",
+        0.172,
+        1.0,
+        0.0
+      ],
+      [
+        "Hips",
+        "Chest",
+        0.195,
+        0.7,
+        0.0
+      ],
+      [
+        "LeftShoulder",
+        "LeftUpperArm",
+        0.139,
+        1.0,
+        0.0
+      ],
+      [
+        "LeftUpperArm",
+        "LeftLowerArm",
+        0.112,
+        0.72,
+        0.0
+      ],
+      [
+        "RightShoulder",
+        "RightUpperArm",
+        0.139,
+        1.0,
+        0.0
+      ],
+      [
+        "RightUpperArm",
+        "RightLowerArm",
+        0.112,
+        0.72,
+        0.0
+      ],
+      [
+        "RightLowerArm",
+        "RightHand",
+        0.07,
+        0.89,
+        0.0
+      ]
+    ],
+    "clips": {
+      "cast": {
+        "beat_samples_s": {
+          "commit_release": 0.8,
+          "omen_peak": 0.5333333333,
+          "recovery_end": 1.2,
+          "recovery_start": 0.9166666667,
+          "windup_start": 0.0166666667
+        },
+        "closest_capsule": "Hips",
+        "failed_examples": [],
+        "grounded_gate": true,
+        "landing_ok": true,
+        "largest_local_wrist_step_240hz_deg": 2.48600956541893,
+        "length_s": 1.21666669845581,
+        "max_grip_error_m": 0.0,
+        "max_sole_y_m": 0.018315926194191,
+        "max_support_y_m": 0.018315926194191,
+        "min_sole_y_m": 0.0179646424949169,
+        "min_support_y_m": 0.0179646424949169,
+        "minimum_capsule_clearance_m": 0.0213968235254288,
+        "minimum_complete_prop_y_relative_to_floor_m": 0.27546260971576,
+        "minimum_shaft_endpoint_y_relative_to_floor_m": 0.276545685715973,
+        "ok": true,
+        "penetration_frames": 0,
+        "samples": 294,
+        "support_geometry": "sole vertices",
+        "trajectory_ok": true,
+        "weapon_axis_at_beats_actor_local": {
+          "commit_release": [
+            -0.00824818760156631,
+            0.980496168136597,
+            0.196365118026733
+          ],
+          "omen_peak": [
+            -0.0828482657670975,
+            0.902924180030823,
+            0.421739310026169
+          ],
+          "recovery_end": [
+            0.238191202282906,
+            0.921205222606659,
+            -0.307645738124847
+          ],
+          "recovery_start": [
+            -0.18588724732399,
+            0.362618297338486,
+            -0.91321074962616
+          ],
+          "windup_start": [
+            0.29499414563179,
+            0.916201114654541,
+            -0.271208554506302
+          ]
+        },
+        "worst_time_s": 1.0,
+        "wrist_translation_tracks": 0
+      },
+      "dodge": {
+        "beat_samples_s": {},
+        "closest_capsule": "Hips",
+        "failed_examples": [],
+        "grounded_gate": true,
+        "landing_ok": true,
+        "largest_local_wrist_step_240hz_deg": 2.04028017136377,
+        "length_s": 0.649999976158142,
+        "max_grip_error_m": 0.0,
+        "max_sole_y_m": 0.901644885540009,
+        "max_support_y_m": 0.0285759605467319,
+        "min_sole_y_m": 0.0138461058959365,
+        "min_support_y_m": 0.0128584308549762,
+        "minimum_capsule_clearance_m": 0.0142617601156235,
+        "minimum_complete_prop_y_relative_to_floor_m": 0.00610157568007708,
+        "minimum_shaft_endpoint_y_relative_to_floor_m": 0.0486132176592946,
+        "ok": true,
+        "penetration_frames": 0,
+        "samples": 157,
+        "support_geometry": "whole skin",
+        "trajectory_ok": true,
+        "weapon_axis_at_beats_actor_local": {},
+        "worst_time_s": 0.208333333333333,
+        "wrist_translation_tracks": 0
+      },
+      "idle": {
+        "beat_samples_s": {},
+        "closest_capsule": "RightLowerArm",
+        "failed_examples": [],
+        "grounded_gate": true,
+        "landing_ok": true,
+        "largest_local_wrist_step_240hz_deg": 0.0395646811852521,
+        "length_s": 2.5,
+        "max_grip_error_m": 0.0,
+        "max_sole_y_m": 0.0180000178515911,
+        "max_support_y_m": 0.0180000178515911,
+        "min_sole_y_m": 0.0179996229708195,
+        "min_support_y_m": 0.0179996229708195,
+        "minimum_capsule_clearance_m": 0.0921276587247848,
+        "minimum_complete_prop_y_relative_to_floor_m": 0.301841956563294,
+        "minimum_shaft_endpoint_y_relative_to_floor_m": 0.306639534421265,
+        "ok": true,
+        "penetration_frames": 0,
+        "samples": 601,
+        "support_geometry": "sole vertices",
+        "trajectory_ok": true,
+        "weapon_axis_at_beats_actor_local": {},
+        "worst_time_s": 0.616666666666667,
+        "wrist_translation_tracks": 0
+      },
+      "move": {
+        "beat_samples_s": {},
+        "closest_capsule": "RightLowerArm",
+        "failed_examples": [],
+        "grounded_gate": true,
+        "landing_ok": true,
+        "largest_local_wrist_step_240hz_deg": 0.0395646811852521,
+        "length_s": 1.33333337306976,
+        "max_grip_error_m": 0.0,
+        "max_sole_y_m": 0.019801139831543,
+        "max_support_y_m": 0.019801139831543,
+        "min_sole_y_m": 0.0178727954626083,
+        "min_support_y_m": 0.0178727954626083,
+        "minimum_capsule_clearance_m": 0.0919980186223984,
+        "minimum_complete_prop_y_relative_to_floor_m": 0.296591979451478,
+        "minimum_shaft_endpoint_y_relative_to_floor_m": 0.305074912495911,
+        "ok": true,
+        "penetration_frames": 0,
+        "samples": 322,
+        "support_geometry": "sole vertices",
+        "trajectory_ok": true,
+        "weapon_axis_at_beats_actor_local": {},
+        "worst_time_s": 1.0,
+        "wrist_translation_tracks": 0
+      }
+    },
+    "ok": true,
+    "sole_probe_vertices": 693
+  },
+  "motion_source": "cc0_retargeted_ual1",
+  "ok": true,
+  "source_sha256": {
+    "res://assets/animations/mage_motions.tres": "ca10433bf6e081360ab1eaa655258111458c9361a526ee5df0db33de1203401e",
+    "res://assets/animations/stone_knight_motions.tres": "561b5940a876d83bef91f7e992aab4bbc5ee70f130d1e1c82ec45c4cf94727a3",
+    "res://assets/models/characters/mage.glb": "a23c8d77b940212a99130654236e187367a24234d26b595ce92f5fd2e03312b6",
+    "res://assets/models/characters/mage_staff.glb": "566cf5bce61f42c2e4560a66761e6966b59e256a7dfaddb7cbe1e5e6d76a2b25",
+    "res://assets/models/characters/stone_greatsword.glb": "169564f883622ffae3c6914022e098ecf9cb9ba13f40b6f6b23d25fd3466a2e4",
+    "res://assets/models/characters/stone_knight.glb": "9af30f97920b9bd98fd19e0483317ce117e93399b296c0a6dc498ef83dc1ba4c"
+  },
+  "stone_knight": {
+    "capsules": [
+      [
+        "Head",
+        "Head",
+        0.166,
+        1.0,
+        0.2
+      ],
+      [
+        "Chest",
+        "Neck",
+        0.278,
+        1.0,
+        0.0
+      ],
+      [
+        "Hips",
+        "Chest",
+        0.235,
+        0.7,
+        0.0
+      ],
+      [
+        "LeftShoulder",
+        "LeftUpperArm",
+        0.226,
+        1.0,
+        0.0
+      ],
+      [
+        "LeftUpperArm",
+        "LeftLowerArm",
+        0.205,
+        0.6,
+        0.0
+      ],
+      [
+        "RightShoulder",
+        "RightUpperArm",
+        0.226,
+        1.0,
+        0.0
+      ],
+      [
+        "RightUpperArm",
+        "RightLowerArm",
+        0.205,
+        0.6,
+        0.0
+      ],
+      [
+        "RightLowerArm",
+        "RightHand",
+        0.116,
+        0.88,
+        0.0
+      ]
+    ],
+    "clips": {
+      "heavy_cleave": {
+        "beat_samples_s": {
+          "commit_release": 1.1333333333,
+          "omen_peak": 0.9,
+          "recovery_end": 2.1666666667,
+          "recovery_start": 1.3333333333,
+          "windup_start": 0.0166666667
+        },
+        "closest_capsule": "RightLowerArm",
+        "failed_examples": [],
+        "grounded_gate": true,
+        "landing_ok": true,
+        "largest_local_wrist_step_240hz_deg": 1.33236734927191,
+        "length_s": 2.18333339691162,
+        "max_grip_error_m": 0.0,
+        "max_sole_y_m": 0.0181041117757559,
+        "max_support_y_m": 0.0181041117757559,
+        "min_sole_y_m": 0.0176871605217457,
+        "min_support_y_m": 0.0176871605217457,
+        "minimum_capsule_clearance_m": 0.0721418377161026,
+        "minimum_complete_prop_y_relative_to_floor_m": 0.128643614239991,
+        "minimum_shaft_endpoint_y_relative_to_floor_m": 0.176446420140564,
+        "ok": true,
+        "penetration_frames": 0,
+        "samples": 526,
+        "support_geometry": "sole vertices",
+        "trajectory_ok": true,
+        "weapon_axis_at_beats_actor_local": {
+          "commit_release": [
+            0.0359803140163422,
+            -0.0847198888659477,
+            -0.995754897594452
+          ],
+          "omen_peak": [
+            0.355579644441605,
+            0.811229825019836,
+            0.464186668395996
+          ],
+          "recovery_end": [
+            0.545141756534576,
+            -0.105623170733452,
+            -0.831663608551025
+          ],
+          "recovery_start": [
+            -0.013850599527359,
+            -0.329031735658646,
+            -0.944217324256897
+          ],
+          "windup_start": [
+            0.547276794910431,
+            -0.0928987041115761,
+            -0.831780076026917
+          ]
+        },
+        "worst_time_s": 1.3333333333,
+        "wrist_translation_tracks": 0
+      },
+      "idle": {
+        "beat_samples_s": {},
+        "closest_capsule": "RightLowerArm",
+        "failed_examples": [],
+        "grounded_gate": true,
+        "landing_ok": true,
+        "largest_local_wrist_step_240hz_deg": 0.0395646811852521,
+        "length_s": 2.5,
+        "max_grip_error_m": 0.0,
+        "max_sole_y_m": 0.0180006623268127,
+        "max_support_y_m": 0.0180006623268127,
+        "min_sole_y_m": 0.0180000066757202,
+        "min_support_y_m": 0.0180000066757202,
+        "minimum_capsule_clearance_m": 0.0892830457687378,
+        "minimum_complete_prop_y_relative_to_floor_m": 0.573949319310486,
+        "minimum_shaft_endpoint_y_relative_to_floor_m": 0.678277117200196,
+        "ok": true,
+        "penetration_frames": 0,
+        "samples": 601,
+        "support_geometry": "sole vertices",
+        "trajectory_ok": true,
+        "weapon_axis_at_beats_actor_local": {},
+        "worst_time_s": 1.87083333333333,
+        "wrist_translation_tracks": 0
+      },
+      "move": {
+        "beat_samples_s": {},
+        "closest_capsule": "RightLowerArm",
+        "failed_examples": [],
+        "grounded_gate": true,
+        "landing_ok": true,
+        "largest_local_wrist_step_240hz_deg": 0.0559529096807445,
+        "length_s": 1.33333337306976,
+        "max_grip_error_m": 0.0,
+        "max_sole_y_m": 0.0213441178202629,
+        "max_support_y_m": 0.0213441178202629,
+        "min_sole_y_m": 0.0171530246734619,
+        "min_support_y_m": 0.0171530246734619,
+        "minimum_capsule_clearance_m": 0.0890347477197647,
+        "minimum_complete_prop_y_relative_to_floor_m": 0.514937025494874,
+        "minimum_shaft_endpoint_y_relative_to_floor_m": 0.578280788846314,
+        "ok": true,
+        "penetration_frames": 0,
+        "samples": 322,
+        "support_geometry": "sole vertices",
+        "trajectory_ok": true,
+        "weapon_axis_at_beats_actor_local": {},
+        "worst_time_s": 0.333333333333333,
+        "wrist_translation_tracks": 0
+      },
+      "stagger": {
+        "beat_samples_s": {},
+        "closest_capsule": "RightLowerArm",
+        "failed_examples": [],
+        "grounded_gate": true,
+        "landing_ok": true,
+        "largest_local_wrist_step_240hz_deg": 0.761047424966324,
+        "length_s": 0.766666650772095,
+        "max_grip_error_m": 0.0,
+        "max_sole_y_m": 0.0183678977191448,
+        "max_support_y_m": 0.0183678977191448,
+        "min_sole_y_m": 0.017957903444767,
+        "min_support_y_m": 0.017957903444767,
+        "minimum_capsule_clearance_m": 0.0894753452539444,
+        "minimum_complete_prop_y_relative_to_floor_m": 0.597530704922974,
+        "minimum_shaft_endpoint_y_relative_to_floor_m": 0.704908651299775,
+        "ok": true,
+        "penetration_frames": 0,
+        "samples": 185,
+        "support_geometry": "sole vertices",
+        "trajectory_ok": true,
+        "weapon_axis_at_beats_actor_local": {},
+        "worst_time_s": 0.0,
+        "wrist_translation_tracks": 0
+      }
+    },
+    "ok": true,
+    "sole_probe_vertices": 748
+  },
+  "grip_cross_sections": {
+    "mage": {
+      "socket": "StaffSocket",
+      "center_in_hand_m": [
+        0.005,
+        0.109,
+        0.0
+      ],
+      "sections": [
+        {
+          "axis_height_m": 0.03,
+          "radial_rays": 360,
+          "rays_hitting_hand": 360,
+          "median_shaft_radius_mm": 18.637440438438862,
+          "max_signed_surface_gap_mm": 3.171601490437978,
+          "median_signed_surface_gap_mm": -1.296457240300152
+        },
+        {
+          "axis_height_m": 0.01,
+          "radial_rays": 360,
+          "rays_hitting_hand": 360,
+          "median_shaft_radius_mm": 18.777917864080035,
+          "max_signed_surface_gap_mm": 3.1873760236091844,
+          "median_signed_surface_gap_mm": -1.5368503664714046
+        },
+        {
+          "axis_height_m": -0.011,
+          "radial_rays": 360,
+          "rays_hitting_hand": 360,
+          "median_shaft_radius_mm": 18.61009712898666,
+          "max_signed_surface_gap_mm": 2.5664063856107258,
+          "median_signed_surface_gap_mm": -1.2726354122164045
+        },
+        {
+          "axis_height_m": -0.03,
+          "radial_rays": 360,
+          "rays_hitting_hand": 360,
+          "median_shaft_radius_mm": 18.368940961872234,
+          "max_signed_surface_gap_mm": 2.625012957912176,
+          "median_signed_surface_gap_mm": -0.9962270412697607
+        }
+      ]
+    },
+    "stone_knight": {
+      "socket": "SwordSocket",
+      "center_in_hand_m": [
+        0.012,
+        0.161,
+        0.0
+      ],
+      "sections": [
+        {
+          "axis_height_m": 0.0456,
+          "radial_rays": 360,
+          "rays_hitting_hand": 360,
+          "median_shaft_radius_mm": 26.643379758839675,
+          "max_signed_surface_gap_mm": 0.5805620222913803,
+          "median_signed_surface_gap_mm": -1.5203633120980804
+        },
+        {
+          "axis_height_m": 0.0152,
+          "radial_rays": 360,
+          "rays_hitting_hand": 360,
+          "median_shaft_radius_mm": 27.0108645725072,
+          "max_signed_surface_gap_mm": 0.7707086279234929,
+          "median_signed_surface_gap_mm": -1.564308544066693
+        },
+        {
+          "axis_height_m": -0.01672,
+          "radial_rays": 360,
+          "rays_hitting_hand": 360,
+          "median_shaft_radius_mm": 25.79875162155516,
+          "max_signed_surface_gap_mm": 0.6827467568604889,
+          "median_signed_surface_gap_mm": -1.2329259639701964
+        },
+        {
+          "axis_height_m": -0.0456,
+          "radial_rays": 360,
+          "rays_hitting_hand": 360,
+          "median_shaft_radius_mm": 25.516563712952905,
+          "max_signed_surface_gap_mm": 1.4851619522180115,
+          "median_signed_surface_gap_mm": -1.2622494280372045
+        }
+      ]
+    }
+  },
+  "rig_binding": {
+    "mage": {
+      "bones": 23,
+      "mapped_body_bones": 22,
+      "height_m": 1.79999995231628
+    },
+    "stone_knight": {
+      "bones": 23,
+      "mapped_body_bones": 22,
+      "height_m": 2.20000004768372
+    }
+  },
+  "robe": {
+    "tested_lower_body_triangles": 3401,
+    "measured_rest_height_limit_m": 0.8280000000000001,
+    "samples": {
+      "mage_walk_000": 0,
+      "mage_walk_001": 0,
+      "mage_walk_002": 0,
+      "mage_walk_003": 0,
+      "mage_walk_004": 0,
+      "mage_walk_005": 0,
+      "mage_walk_006": 0,
+      "mage_walk_007": 0,
+      "mage_walk_008": 0,
+      "mage_walk_009": 0,
+      "mage_walk_010": 0,
+      "mage_walk_011": 0,
+      "mage_walk_012": 0,
+      "mage_walk_013": 0,
+      "mage_walk_014": 0,
+      "mage_walk_015": 0,
+      "mage_walk_016": 0,
+      "mage_walk_017": 0,
+      "mage_walk_018": 0,
+      "mage_walk_019": 0,
+      "mage_walk_020": 0,
+      "mage_walk_021": 0,
+      "mage_walk_022": 0,
+      "mage_walk_023": 0,
+      "mage_walk_024": 0,
+      "mage_walk_025": 0,
+      "mage_walk_026": 0,
+      "mage_walk_027": 0,
+      "mage_walk_028": 0,
+      "mage_walk_029": 0,
+      "mage_walk_030": 0,
+      "mage_walk_031": 0,
+      "mage_walk_032": 0,
+      "mage_walk_033": 0,
+      "mage_walk_034": 0,
+      "mage_walk_035": 0,
+      "mage_walk_036": 0,
+      "mage_walk_037": 0,
+      "mage_walk_038": 0,
+      "mage_walk_039": 0,
+      "mage_walk_040": 0,
+      "mage_walk_041": 0,
+      "mage_walk_042": 0,
+      "mage_walk_043": 0,
+      "mage_walk_044": 0,
+      "mage_walk_045": 0,
+      "mage_walk_046": 0,
+      "mage_walk_047": 0,
+      "mage_walk_048": 0,
+      "mage_walk_049": 0,
+      "mage_walk_050": 0,
+      "mage_walk_051": 0,
+      "mage_walk_052": 0,
+      "mage_walk_053": 0,
+      "mage_walk_054": 0,
+      "mage_walk_055": 0,
+      "mage_walk_056": 0,
+      "mage_walk_057": 0,
+      "mage_walk_058": 0,
+      "mage_walk_059": 0,
+      "mage_walk_060": 0,
+      "mage_walk_061": 0,
+      "mage_walk_062": 0,
+      "mage_walk_063": 0,
+      "mage_walk_064": 0,
+      "mage_walk_065": 0,
+      "mage_walk_066": 0,
+      "mage_walk_067": 0,
+      "mage_walk_068": 0,
+      "mage_walk_069": 0,
+      "mage_walk_070": 0,
+      "mage_walk_071": 0,
+      "mage_walk_072": 0,
+      "mage_walk_073": 0,
+      "mage_walk_074": 0,
+      "mage_walk_075": 0,
+      "mage_walk_076": 0,
+      "mage_walk_077": 0,
+      "mage_walk_078": 0,
+      "mage_walk_079": 0,
+      "mage_walk_080": 0,
+      "mage_rest": 0,
+      "mage_action": 0,
+      "mage_release": 0,
+      "mage_guard": 0
+    },
+    "max_intersecting_nonadjacent_pairs": 0
+  },
+  "texture_import_audit": "[scope:game/assets/models/characters] total=12 vram_compressed=12 mipmaps=12 violations=0",
+  "verified_cli": {
+    "metal": {
+      "passed": 39,
+      "total": 39
+    },
+    "headless": {
+      "passed": 16,
+      "total": 16
+    },
+    "courtyard_actors": {
+      "passed": 52,
+      "total": 52
+    }
+  },
+  "visual_approval": "pending user review"
+}
