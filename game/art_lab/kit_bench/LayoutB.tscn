@@ -1,0 +1,92 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_flagstone_cluster_a.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_flagstone_cluster_b.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_flagstone_broken_edge.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_step_threshold.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/pillar_ruined_tall.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/pillar_ruined_broken.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/arch_doorway_ruined.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/wall_masonry_intact.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/wall_masonry_breached.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/roof_breach_beam.glb" id="m9"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/balustrade_rubble_kit.glb" id="m10"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/stone_plinth_altar.glb" id="m11"]
+
+[node name="Masonry" type="Node3D"]
+
+[node name="floor_flagstone_cluster_b_0" parent="." instance=ExtResource("m1")]
+position = Vector3(-4,0,-2)
+rotation = Vector3(0,1.57079633,0)
+
+[node name="floor_flagstone_cluster_a_1" parent="." instance=ExtResource("m0")]
+position = Vector3(0,0,-2)
+rotation = Vector3(0,1.57079633,0)
+
+[node name="floor_flagstone_cluster_b_2" parent="." instance=ExtResource("m1")]
+position = Vector3(4,0,-2)
+rotation = Vector3(0,3.14159265,0)
+
+[node name="floor_flagstone_broken_edge_3" parent="." instance=ExtResource("m2")]
+position = Vector3(0,0,2)
+rotation = Vector3(0,0.00000000,0)
+
+[node name="floor_flagstone_broken_edge_4" parent="." instance=ExtResource("m2")]
+position = Vector3(4,0,2)
+rotation = Vector3(0,1.57079633,0)
+
+[node name="floor_flagstone_cluster_a_5" parent="." instance=ExtResource("m0")]
+position = Vector3(4,0,6)
+rotation = Vector3(0,4.71238898,0)
+
+[node name="arch_doorway_ruined_6" parent="." instance=ExtResource("m6")]
+position = Vector3(3.41,0.05,-0.76)
+rotation = Vector3(0,1.58824962,0)
+
+[node name="wall_masonry_intact_7" parent="." instance=ExtResource("m7")]
+position = Vector3(3.59,0.04,-4.81)
+rotation = Vector3(0,1.53588974,0)
+
+[node name="wall_masonry_breached_8" parent="." instance=ExtResource("m8")]
+position = Vector3(3.56,0.04,3.15)
+rotation = Vector3(0,1.55334303,0)
+
+[node name="wall_masonry_breached_9" parent="." instance=ExtResource("m8")]
+position = Vector3(-2.35,0.04,-3.91)
+rotation = Vector3(0,0.24434610,0)
+
+[node name="pillar_ruined_tall_10" parent="." instance=ExtResource("m4")]
+position = Vector3(1.67,0.03,-3.84)
+rotation = Vector3(0,0.50614548,0)
+
+[node name="pillar_ruined_tall_11" parent="." instance=ExtResource("m4")]
+position = Vector3(-3.88,0.04,-2.54)
+rotation = Vector3(0,0.13962634,0)
+
+[node name="pillar_ruined_broken_12" parent="." instance=ExtResource("m5")]
+position = Vector3(-1.25,0.035,1.24)
+rotation = Vector3(0,0.57595865,0)
+
+[node name="balustrade_rubble_kit_13" parent="." instance=ExtResource("m10")]
+position = Vector3(-0.7,0.03,2.48)
+rotation = Vector3(0,-0.48869219,0)
+
+[node name="balustrade_rubble_kit_14" parent="." instance=ExtResource("m10")]
+position = Vector3(-4.51,0.04,-1.39)
+rotation = Vector3(0,1.41371669,0)
+
+[node name="floor_step_threshold_15" parent="." instance=ExtResource("m3")]
+position = Vector3(3.24,0.02,-0.76)
+rotation = Vector3(0,1.58824962,0)
+
+[node name="stone_plinth_altar_16" parent="." instance=ExtResource("m11")]
+position = Vector3(-2.11,0.045,-0.76)
+rotation = Vector3(0,-0.20943951,0)
+
+[node name="roof_breach_beam_17" parent="." instance=ExtResource("m9")]
+position = Vector3(3.81,4.07,-4.21)
+rotation = Vector3(0,1.58824962,0)
+
+[node name="roof_breach_beam_18" parent="." instance=ExtResource("m9")]
+position = Vector3(-3.88,4.05,-5.02)
+rotation = Vector3(0,-0.22689280,0)
