@@ -99,3 +99,29 @@ the broken roof, large deep teal-indigo shadows, desaturated grey-blue stone, wo
 masonry with heavy bevels, sparse amber braziers. The only saturated, brightest element is the
 magic: [describe the spell moment]. No photorealism, no text, no UI.
 ```
+
+---
+
+## 七、Gate #1 已签字视觉圣经、锁定 Hex 色板与可组合翻译机制（2026-12-01）
+
+1. **视觉圣经锚定**：
+   - **镜 01 静止中庭（已签字定标）**：[style_01_still_b.png](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/docs/art_assets/evidence/courtyard_style_frames/style_01_still_b.png)（油画厚涂石板、粗倒角青苔碎石、单束冷月光束、水渠掠地月雾）。
+   - **镜 02 F03 弧刃释放（已签字定标）**：[style_02_f03_release_a.png](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/docs/art_assets/evidence/courtyard_style_frames/style_02_f03_release_a.png)（`F16` 同心法阵 + 锐利银青弧刃 + 拖尾厚涂气雾/火花 + 魔法临时接管主光照亮湿石板、水边与石甲骑士）。
+   - **镜 03 T3 暗月语义预兆（按 `空/重力 + 聚 + 降` 因果桥重绘）**：[style_03_t3_omen_semantic_a.png](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/docs/art_assets/evidence/courtyard_style_frames/style_03_t3_omen_semantic_a.png) 与 [style_03_t3_omen_semantic_b.png](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/docs/art_assets/evidence/courtyard_style_frames/style_03_t3_omen_semantic_b.png)（深紫黑 + 冷银细边地阵 → 碎石与暗雾向破顶倒吸因果流、火盆焰向缺口斜倾 → 破顶天窗同色系冷银日冕黑日蚀 + 地面圆形本影）。
+
+2. **从已签字风格帧直接提取的锁定 Hex 色板**：
+
+| 语义层 | 提取 Hex 范围 | 用途与约束 |
+|---|---|---|
+| **环境暗部（深青/靛蓝）** | `#091219` – `#1c2422`（均值约 `#111e24`） | 暗部 `LightmapGI` 填充与地面本影；严禁纯黑死黑 |
+| **阴影石材主面** | `#1e2d30` – `#323a36` | 非月光区石板与柱体底色（饱和度 ≤ 25%） |
+| **月光照射石材 / 骨白倒角棱** | `#94b4bd` – `#9ebabf`（顶点磨损提亮上限） | 主月光束落区地砖与粗倒角磨损边缘，环境明度上限 ~60% |
+| **砖缝 / 近水青苔** | `#182921` | 顶点色 `G` 通道驱动的湿润青苔与缝隙脏迹，水边粗糙度压低至 `~0.15` |
+| **下沉水渠暗青水体** | `#0d2930` | 仅在边缘与受月光/法术照射处拉出高光倒影 |
+| **稀疏火盆暖琥珀** | `#806146` – `#966844`（火焰高光微溢出） | 仅作空间引路，禁止洗掉冷青暗部 |
+| **F03 银青锋核 & 拖尾气雾** | 锋核 `#d2fafd`（HDR > 3.5）· 气雾 `#59aab5` – `#7bd3db` | 遵循「水/冰/以太」青白/银青色相；唯一高饱和最亮元素 |
+| **T3 暗月重力/空** | 阵底 `#120b20` · 内环 `#6d5ce8` · 日冕冷银 `#d2e2ff` | 严格区分于「光/守」淡金，与天窗日蚀保持同心同色 |
+
+3. **实机可组合翻译原则（不写死技能，保持三层解耦）**：
+   - **建筑模块**：Blender 离线导出粗倒角（`0.06–0.10 m`）+ 不重叠 UV2 + 顶点色（`R` 倒角骨白磨损 / `G` 青苔与湿地权重 / `B` 单块随机明度差），仅用 **1 张 2K 厚涂 Trim Sheet + 1 张 2K 地砖 Albedo + 轻打包法线粗糙度**（≤ 2 次纹理采样/像素），`LightmapGI` 烘焙间接阴影并提供动态碎石探针。
+   - **通用灰阶流体原语**：用 Blender `bpy` Mantaflow + Cycles 离线烘焙 3–4 张无色中性灰阶序列帧（细丝气雾 / 浓烟 / 寒雾 / 火舌），运行时由 `F16_sigil` 及特效载体按**符文家族色相 + 5 类固定运动场 Uniform**（`聚/散/守/逆/引`）实时着色驱动，保持跨配方可组合性。

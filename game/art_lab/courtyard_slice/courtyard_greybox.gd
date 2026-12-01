@@ -534,34 +534,171 @@ func _build_f03_layer() -> void:
 	f03_group.add_child(spell_light)
 
 
+func _add_ribbon_trail(parent: Node3D, p0: Vector3, p1: Vector3, p2: Vector3, width: float, col: Color, energy: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := 20
+	var prev_a := Vector3.ZERO
+	var prev_b := Vector3.ZERO
+	for i in range(steps + 1):
+		var u := float(i) / float(steps)
+		var q0 := p0.lerp(p1, u)
+		var q1 := p1.lerp(p2, u)
+		var pt := q0.lerp(q1, u)
+		var tang := (q1 - q0).normalized()
+		var side := tang.cross(Vector3(0.0, 0.7, 0.7).normalized())
+		if side.length_squared() < 0.001:
+			side = Vector3.RIGHT
+		side = side.normalized() * (width * sin(PI * clampf(u, 0.05, 0.95)))
+		var a := pt - side
+		var b := pt + side
+		if i > 0:
+			st.add_vertex(prev_a); st.add_vertex(prev_b); st.add_vertex(b)
+			st.add_vertex(prev_a); st.add_vertex(b); st.add_vertex(a)
+		prev_a = a
+		prev_b = b
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = col
+	if energy > 0.0:
+		mat.emission_enabled = true
+		mat.emission = Color(col.r, col.g, col.b)
+		mat.emission_energy_multiplier = energy
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+
+
 func _build_t3_omen_layer() -> void:
 	t3_group.name = "T3OmenLayer"
 	add_child(t3_group)
 
-	# Grand concentric floor ritual ring (~6.0 m diameter) in Light/Ward pale-gold + Void violet rim
+	# 1. Void / Gravity Floor Sigil (deep void-violet-black ink disc + razor cold-silver & indigo rings, NO yellow-gold)
 	var center := Vector3(MAGE_POS.x, 0.0, MAGE_POS.z)
 	var omen_ring := Node3D.new()
 	omen_ring.position = center
 	t3_group.add_child(omen_ring)
-	_add_ring_mesh(omen_ring, 2.95, 0.11, 0.06, Color(0.76, 0.62, 1.0), 3.4)
-	_add_ring_mesh(omen_ring, 2.38, 0.07, 0.06, Color(1.0, 0.87, 0.56), 3.0)
-	_add_ring_mesh(omen_ring, 1.58, 0.06, 0.06, Color(0.84, 0.72, 1.0), 2.5)
 
-	# Colossal overhead celestial shadow occluder band sweeping diagonally across courtyard floor
+	var ink_disc := MeshInstance3D.new()
+	var dmesh := CylinderMesh.new()
+	dmesh.top_radius = 3.05
+	dmesh.bottom_radius = 3.05
+	dmesh.height = 0.02
+	dmesh.radial_segments = 48
+	ink_disc.mesh = dmesh
+	ink_disc.position = Vector3(0.0, 0.035, 0.0)
+	var ink_mat := StandardMaterial3D.new()
+	ink_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ink_mat.albedo_color = Color(0.071, 0.043, 0.125, 0.68)
+	ink_disc.material_override = ink_mat
+	ink_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	omen_ring.add_child(ink_disc)
+
+	_add_ring_mesh(omen_ring, 2.95, 0.075, 0.055, Color(0.824, 0.886, 1.0), 3.2)
+	_add_ring_mesh(omen_ring, 2.30, 0.065, 0.055, Color(0.427, 0.361, 0.910), 2.2)
+	_add_ring_mesh(omen_ring, 1.62, 0.050, 0.055, Color(0.824, 0.886, 1.0), 3.0)
+
+	# 2. Explicit Ground -> Sky Causal Bridge (converging dark-indigo/silver streams + 16 lifted stone pebbles)
+	var sky_breach_target := Vector3(0.0, 3.85, -12.4)
+	var stream_origins := [
+		Vector3(MAGE_POS.x - 2.6, 0.15, MAGE_POS.z + 0.5),
+		Vector3(MAGE_POS.x + 2.4, 0.15, MAGE_POS.z + 0.9),
+		Vector3(-5.2, 0.55, -2.6),
+		Vector3(MAGE_POS.x - 0.8, 0.25, MAGE_POS.z - 2.3),
+		Vector3(2.2, 0.20, -1.8),
+		Vector3(-1.1, 0.20, -4.6),
+	]
+	for idx in range(stream_origins.size()):
+		var p0: Vector3 = stream_origins[idx]
+		var spiral_sign := -1.0 if idx % 2 == 0 else 1.0
+		var p1 := p0.lerp(sky_breach_target, 0.45) + Vector3(spiral_sign * 1.15, 0.95, 0.6)
+		var is_silver := idx % 2 == 1
+		var scol := Color(0.76, 0.84, 0.98, 0.38) if is_silver else Color(0.16, 0.14, 0.38, 0.55)
+		var seng := 1.6 if is_silver else 0.7
+		_add_ribbon_trail(t3_group, p0, p1, sky_breach_target, 0.14 if is_silver else 0.24, scol, seng)
+
+	# 16 swirling angular stone pebbles lifted toward the eclipse breach
+	var prng := RandomNumberGenerator.new()
+	prng.seed = 9093
+	for k in range(16):
+		var u := float(k) / 15.0
+		var angle := u * TAU * 1.6 + 0.4
+		var rad := lerpf(3.1, 0.75, u)
+		var base_xy := center.lerp(Vector3(0.0, 0.0, -9.8), pow(u, 1.15))
+		var pebble_pos := Vector3(
+			base_xy.x + cos(angle) * rad * 0.75,
+			lerpf(0.45, 3.9, pow(u, 0.92)),
+			base_xy.z + sin(angle) * rad * 0.65
+		)
+		var sz := prng.randf_range(0.16, 0.38) * lerpf(1.15, 0.65, u)
+		var rot := Vector3(prng.randf_range(-40, 40), prng.randf_range(0, 180), prng.randf_range(-40, 40))
+		_add_box(t3_group, pebble_pos, Vector3(sz * 1.2, sz * 0.85, sz), mat_stone_trim, rot)
+
+	# Brazier flames subtly pulled toward sky breach
+	var pulled_braziers := [
+		Vector3(-7.4, 1.15, -5.2),
+		Vector3(-3.6, 1.15, -8.4),
+		Vector3(3.6, 1.15, -8.4),
+		Vector3(-7.4, 1.15, 3.6),
+	]
+	for bp in pulled_braziers:
+		var streak := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.02
+		cm.bottom_radius = 0.14
+		cm.height = 0.75
+		streak.mesh = cm
+		streak.material_override = mat_ember
+		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		t3_group.add_child(streak)
+		var dir_pull := (sky_breach_target - (bp as Vector3)).normalized()
+		streak.global_position = (bp as Vector3) + dir_pull * 0.35
+		streak.look_at_from_position(streak.global_position, sky_breach_target, Vector3.UP)
+		streak.rotate_object_local(Vector3.RIGHT, -PI * 0.5)
+
+	# 3. Concentric Sky Eclipse framed inside broken north gothic arch + glowing silver corona
+	var eclipse_sky := Node3D.new()
+	eclipse_sky.position = Vector3(0.0, 3.95, -13.2)
+	eclipse_sky.look_at_from_position(eclipse_sky.position, Vector3(-0.3, 2.35, -2.8), Vector3.UP)
+	t3_group.add_child(eclipse_sky)
+
+	var orb := MeshInstance3D.new()
+	var smesh := SphereMesh.new()
+	smesh.radius = 0.85
+	smesh.height = 1.70
+	orb.mesh = smesh
+	var orb_mat := StandardMaterial3D.new()
+	orb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	orb_mat.albedo_color = Color(0.031, 0.047, 0.078)
+	orb.material_override = orb_mat
+	orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	eclipse_sky.add_child(orb)
+
+	var corona := Node3D.new()
+	corona.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	eclipse_sky.add_child(corona)
+	_add_ring_mesh(corona, 1.12, 0.09, 0.0, Color(0.812, 0.886, 1.0), 3.0)
+
+	# 4. Circular dark eclipse umbra shadow sweeping across central courtyard floor
 	var eclipse_disc := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 6.2
-	cyl.bottom_radius = 6.2
+	cyl.top_radius = 5.6
+	cyl.bottom_radius = 5.6
 	cyl.height = 0.25
 	eclipse_disc.mesh = cyl
-	eclipse_disc.position = Vector3(2.8, 13.5, -1.5)
+	eclipse_disc.position = Vector3(2.2, 13.0, -1.8)
 	eclipse_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	t3_group.add_child(eclipse_disc)
 
-	# Cool violet-gold rim spell fill over the ritual floor
+	# Cold void-silver rim spell fill over the ritual floor
 	var omen_light := OmniLight3D.new()
-	omen_light.light_color = Color(0.76, 0.68, 1.0)
-	omen_light.light_energy = 4.6
+	omen_light.light_color = Color(0.62, 0.68, 1.0)
+	omen_light.light_energy = 4.2
 	omen_light.omni_range = 10.5
 	omen_light.omni_attenuation = 1.45
 	omen_light.shadow_enabled = false
@@ -594,11 +731,11 @@ func apply_shot(shot: String) -> void:
 	t3_group.visible = (shot == "03_t3_omen")
 
 	if shot == "03_t3_omen":
-		# Tilted up to ~35 deg revealing BOTH the full floor ritual circle below and broken gothic arch + night sky above
-		camera.global_transform = _compute_cam_transform(Vector3(-0.35, 2.25, -2.6), -33.5, 8.0, 20.5)
-		moonlight.light_energy = 0.65
-		environment.ambient_light_color = Color(0.08, 0.11, 0.18)
-		environment.ambient_light_energy = 0.30
+		# Tilted up to ~31.5 deg (~35 deg band) revealing BOTH the full Void/Gravity floor circle below and complete eclipse in gothic breach above
+		camera.global_transform = _compute_cam_transform(Vector3(-0.3, 2.35, -2.8), -31.5, 8.0, 20.8)
+		moonlight.light_energy = 0.55
+		environment.ambient_light_color = Color(0.06, 0.09, 0.16)
+		environment.ambient_light_energy = 0.28
 	else:
 		camera.global_transform = base_cam_transform
 		moonlight.light_energy = 2.55
