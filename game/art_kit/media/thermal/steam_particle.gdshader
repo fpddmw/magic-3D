@@ -3,10 +3,12 @@ render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
 #include "res://art_kit/media/thermal/particle_billboard.gdshaderinc"
 #include "res://art_kit/media/thermal/flipbook.gdshaderinc"
 #include "res://art_kit/families/F08_open_veil/soft_contact.gdshaderinc"
+#include "res://art_kit/media/thermal/fluid_atlas.gdshaderinc"
+uniform bool use_fluid_atlas = false;
 uniform sampler2D plumes : repeat_disable, filter_linear_mipmap;
 
 void fragment() {
-    vec3 cloud = read_frames(plumes, UV, min(15.0, particle_age * 12.5 + 2.5 * frame_seed));
+    vec3 cloud = use_fluid_atlas ? fluid_sample(plumes, UV, TIME * 60.0 + frame_seed * 64.0) : read_frames(plumes, UV, min(15.0, particle_age * 12.5 + 2.5 * frame_seed));
     vec2 slope = cloud.rg * 2.0 - 1.0;
     // Tilting the sheet normal by internal lobes lets point lights model the volume.
     NORMAL = normalize(NORMAL * 0.74 + TANGENT * slope.x + BINORMAL * (slope.y + 0.52 - UV.y));

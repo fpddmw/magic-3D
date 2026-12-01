@@ -8,6 +8,8 @@ uniform sampler2D background : hint_screen_texture, repeat_disable, filter_linea
 uniform float tile_scale : hint_range(0.25, 4.0) = 1.25;
 uniform float transmission : hint_range(0.0, 1.0) = 0.72;
 
+uniform float edge_frost_gain : hint_range(0.0, 1.0) = 0.0;
+#define ICE_EDGE_FROST edge_frost_gain
 #define ICE_RELIEF relief_map
 const float relief_tile = 2.35;
 const float relief_gain = 0.38;

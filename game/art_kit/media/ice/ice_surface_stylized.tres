@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/media/ice/ice_surface.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://art_kit/media/ice/textures/ice_body_stylized.png" id="body_map"]
+[ext_resource type="Texture2D" path="res://art_kit/media/ice/textures/ice_normal_stylized.png" id="relief_map"]
+[ext_resource type="Texture2D" path="res://art_kit/media/ice/textures/ice_optics_stylized.png" id="optics_map"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/body_map = ExtResource("body_map")
+shader_parameter/relief_map = ExtResource("relief_map")
+shader_parameter/optics_map = ExtResource("optics_map")
+shader_parameter/tile_scale = 0.67
+shader_parameter/transmission = 0.81
+shader_parameter/edge_frost_gain = 0.49

@@ -19,6 +19,10 @@ void fragment() {
     float frost = smoothstep(0.18, 0.83, texture(optics_map, uv * 2.35).g);
     float frost_island = textureLod(optics_map, uv * 0.74, 4.0).g;
     frost *= smoothstep(0.015, 0.26, frost_island);
+    #ifdef ICE_EDGE_FROST
+    float edge_grain = 0.07 + 0.84 * smoothstep(0.12, 0.57, frost_island);
+    frost = max(frost, ICE_EDGE_FROST * COLOR.r * edge_grain);
+#endif
     float layer_scale = smoothstep(0.0, 0.35, thickness);
     vec2 crack_uv = uv - tangent_ray * mix(0.008, 0.043, layer_scale);
     vec2 bubble_uv = uv - tangent_ray * mix(0.023, 0.125, layer_scale);

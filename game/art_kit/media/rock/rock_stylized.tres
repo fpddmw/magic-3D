@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/media/rock/rock_stone_stylized.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://art_kit/media/rock/textures/slate_brush_stylized.png" id="pigment"]
+[ext_resource type="Texture2D" path="res://art_kit/media/rock/textures/slate_relief_stylized.png" id="relief"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/paint = ExtResource("pigment")
+shader_parameter/relief_roughness = ExtResource("relief")

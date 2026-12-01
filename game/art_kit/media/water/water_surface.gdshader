@@ -11,6 +11,20 @@ uniform sampler2D background : hint_screen_texture, repeat_disable, filter_linea
 uniform bool veil = false;
 uniform bool ribbon = false;
 
+// Defaults preserve existing pool, ribbon and veil materials.
+uniform bool use_pool_tint = false;
+uniform bool emitter_reflection = false;
+// A transient ViewportTexture, bound by the planar camera only when enabled.
+uniform sampler2D emitter_radiance;
+uniform float pool_foam_gain : hint_range(0, 1) = 1.0;
+uniform float pool_wave_frequency : hint_range(0.1, 1) = 0.48;
+uniform float pool_refraction_scale : hint_range(0, 2) = 1.0;
+uniform vec4 pool_tint : source_color = vec4(0.112075, 0.260067, 0.291286, 1.0);
+uniform float short_wave_strength : hint_range(0.0, 0.4) = 0.22;
+uniform bool pool_local_flow = false;
+uniform float pool_absorption : hint_range(0.25, 4.0) = 1.0;
+varying vec2 pool_meters;
+
 const float F0 = 0.02;
 const float BANK_WIDTH_M = 0.15;
 varying vec3 world_point;
@@ -18,6 +32,7 @@ varying float stream_age;
 
 void vertex() {
     stream_age = INSTANCE_CUSTOM.y;
+    pool_meters = VERTEX.xz * vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[2].xyz));
     if (veil) {
         VERTEX += surface_offset(VERTEX, MODEL_MATRIX);
         VERTEX += veil_sag(UV2, MODEL_MATRIX);
@@ -76,7 +91,7 @@ float bank_contact(vec2 uv, vec3 point, vec3 axis_u, vec3 axis_v, mat4 view_proj
 void fragment() {
     bool falling = veil || ribbon;
     vec2 domain = veil ? UV2 : UV;
-    vec2 coordinates = falling ? domain * vec2(3.6, 0.43) : world_point.xz * 0.48;
+    vec2 coordinates = falling ? domain * vec2(3.6, 0.43) : (pool_local_flow ? pool_meters : world_point.xz) * pool_wave_frequency;
     float clock = veil ? flow_offset : TIME;
     vec2 stream = texture(current, coordinates).rg - 0.5;
     // F08 UV2 rises from the hem; the particle ribbon V runs down from its outlet.
@@ -85,7 +100,7 @@ void fragment() {
     vec2 long_wave = texture(relief, flow_uv).rg * 2.0 - 1.0;
     vec2 detail_uv = coordinates.yx * vec2(-2.8, 2.8) + (drift.yx + vec2(0.019, 0.012)) * clock;
     vec2 short_wave = texture(relief, detail_uv).gr * 2.0 - 1.0;
-    vec2 slope = long_wave * (falling ? 0.70 : 0.48) + vec2(short_wave.x, -short_wave.y) * 0.22;
+    vec2 slope = long_wave * (falling ? 0.70 : 0.48) + vec2(short_wave.x, -short_wave.y) * short_wave_strength;
     vec3 facet = normalize(NORMAL + slope.x * TANGENT + slope.y * BINORMAL);
     float ndv = clamp(abs(dot(facet, VIEW)), 0.0, 1.0);
     float fresnel = F0 + (1.0 - F0) * pow(1.0 - ndv, 5.0);
@@ -96,10 +111,10 @@ void fragment() {
     float path_m = falling ? 0.018 / max(ndv, 0.25) : min(length(world_point - bed), 12.0);
     vec2 aspect = vec2(VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, -1.0);
     vec2 bend = facet.xy * aspect * (falling ? min(0.10, 0.022 + 0.018 * gap) : min(path_m, 0.85) * 0.055);
-    vec2 tap = clamp(SCREEN_UV + bend / max(0.45, -VERTEX.z), vec2(0.001), vec2(0.999));
+    vec2 tap = clamp(SCREEN_UV + bend * (falling ? 1.0 : pool_refraction_scale) / max(0.45, -VERTEX.z), vec2(0.001), vec2(0.999));
     float safe = smoothstep(0.0, 0.06, eye_depth(tap, INV_PROJECTION_MATRIX) + VERTEX.z);
     vec3 incident = textureLod(background, mix(SCREEN_UV, tap, safe), 0.0).rgb;
-    vec3 absorb = exp(-vec3(0.54, 0.17, 0.085) * path_m);
+    vec3 absorb = exp(-vec3(0.54, 0.17, 0.085) * path_m * (falling ? 1.0 : pool_absorption));
 
     float foam = 0.0;
     float coverage = 1.0;
@@ -141,14 +156,28 @@ void fragment() {
                             vertical * (1.0 - smoothstep(0.0, BANK_WIDTH_M, path_m)));
         coverage = max(contact, mix(smoothstep(0.06, 0.72, patch), 1.0, pool));
         float lip = (1.0 - pool) * (1.0 - smoothstep(0.26, 0.88, patch));
-        foam = shore_sample.g * clamp(contact + 0.36 * lip, 0.0, 1.0);
+        foam = pool_foam_gain * shore_sample.g * clamp(contact + 0.36 * lip, 0.0, 1.0);
         // Anchor projected caustics to the opaque pool floor, attenuating with depth.
-        float focus = texture(shore, bed.xz * 0.73 + long_wave * 0.043 + drift * clock * 0.33).b;
+        vec2 bed_domain = bed.xz;
+        if (pool_local_flow) {
+            vec3 offset = bed - world_point;
+            bed_domain = pool_meters + vec2(dot(offset, normalize(MODEL_MATRIX[0].xyz)),
+                                           dot(offset, normalize(MODEL_MATRIX[2].xyz)));
+        }
+        float focus = texture(shore, bed_domain * 0.73 + long_wave * 0.043 + drift * clock * 0.33).b;
         incident *= 1.0 + 0.24 * focus * focus * exp(-depth_m * 1.7) * smoothstep(0.025, 0.16, depth_m);
         incident *= mix(1.0, 0.55, max(contact, (1.0 - pool) * 0.64));
     }
-    ALBEDO = vec3(0.012, 0.055, 0.069) * (1.0 - absorb) + vec3(0.68, 0.73, 0.72) * foam;
+    ALBEDO = (use_pool_tint ? pool_tint.rgb : vec3(0.012, 0.055, 0.069)) * (1.0 - absorb) + vec3(0.68, 0.73, 0.72) * foam;
     EMISSION = incident * absorb * (1.0 - fresnel) * (1.0 - foam);
+    if (emitter_reflection && !falling) {
+        // Reflecting the view basis in a plane reverses its handedness.
+        vec2 mirrored_uv = vec2(1.0 - SCREEN_UV.x, SCREEN_UV.y);
+        vec2 perturbed = mirrored_uv + vec2(-facet.x + NORMAL.x, facet.y - NORMAL.y) * aspect * 0.13;
+        vec4 emitted = texture(emitter_radiance, clamp(perturbed, vec2(0.001), vec2(0.999)));
+        // The transparent radiance target already integrated each flame by its opacity.
+        EMISSION += emitted.rgb * fresnel * (1.0 - foam);
+    }
     if (veil) { EMISSION += loaded_selvage(domain); }
     NORMAL_MAP = normalize(vec3(slope, 1.0)) * 0.5 + 0.5;
     // Forward+ maps dielectric SPECULAR to F0 as 0.16 * SPECULAR squared.
