@@ -346,10 +346,12 @@ func walkthrough() -> void:
 
 	var baseline_moon: float = court.lights.moonlight.light_energy
 	check("T3 starts on the same world after freezing", court.start_spell(&"t3", rubble_lane) and court.world == world)
-	check("T3 exposes the eclipse and finite live veils", await until(func():
-		return absf(court.lens._pitch - 38.0) < 0.05 and court.stage.veils.size() == 3 \
-			and absf(court.lens.camera.fov - 40.0) < 0.06 \
+	check("T3 presents finite live veils at the regular playable pitch", await until(func():
+		return absf(court.lens._pitch - 52.5) < 0.05 and court.stage.veils.size() == 3 \
+			and absf(court.lens.camera.fov - 30.0) < 0.06 \
+			and is_instance_valid(court.stage.carrier) and is_instance_valid(court.law.field) \
 			and court.stage.carrier.global_position.distance_to(court.law.field.global_position) < 0.00001 \
+			and court.law.audit.field_rock_ascent_m > .08 \
 			and court.lights.moonlight.light_energy < baseline_moon * 0.5, 205))
 	check("finite T3 field moves real rubble", court.law.audit.field_rock_receipts > 0
 		and court.law.audit.field_rock_ascent_m > 0.08)
@@ -459,7 +461,7 @@ func workbench_test() -> void:
 	check("workbench loads the signed baseline preset", lab.load_preset(lab.BASELINE_NAME) == OK)
 	var values: Dictionary = lab.settings()
 	var sliders: Array[Node] = lab.panel.find_children("*", "HSlider", true, false)
-	check("all eight sliders remain live", sliders.size() == 8)
+	check("all eight sliders remain live", sliders.size() == 8 and lab.panel.find_child("ChannelDuration",true,false) is Range)
 	(sliders[6] as HSlider).value = 48.5
 	(sliders[7] as HSlider).value = 19.1
 	var saved: Dictionary = lab.settings()
@@ -510,8 +512,8 @@ func native_evidence() -> void:
 				peak = await until(func(): return court.law.ice_mass_mg() == court.law.ground_mg \
 					and is_instance_valid(court.stage.carrier) and court.stage.carrier.sheet_fill >= 0.90, 240)
 			&"t3":
-				peak = await until(func(): return absf(court.lens._pitch - 38.0) < 0.01 and \
-					absf(court.lens.camera.fov - 40.0) < 0.02 and court.law.audit.field_rock_receipts > 0 and court.stage.veils.size() == 3, 222)
+				peak = await until(func(): return absf(court.lens._pitch - 52.5) < 0.01 and \
+					absf(court.lens.camera.fov - 30.0) < 0.02 and court.law.audit.field_rock_receipts > 0 and court.stage.veils.size() == 3, 222)
 				await shot("gate_t3")
 		check("native real ritual peak " + id, peak)
 		hold_peak()
@@ -673,11 +675,11 @@ func spatial_atoms() -> void:
 		await _atom_fixture()
 		var aim: Vector3 = targets[label]
 		check(label+" omen arms", court.start_spell(&"t3",aim))
-		check(label+" reaches the local camera cue", await until(func():
-			return court.law.field != null and court.stage.camera_progress >= .999, 225))
+		check(label+" realizes the local field and veils", await until(func():
+			return court.law.field != null and court.stage.veils.size() == 3, 225))
 		var core: Node3D = court.stage.carrier
 		var field: Node3D = court.law.field
-		var locus := aim + Vector3.UP*3.6
+		var locus := aim + Vector3.UP*float(court.stage.atom_for("core").hover_height_m)
 		if not is_instance_valid(core) or not is_instance_valid(field):
 			check(label+" attaches real field and core",false)
 			continue
@@ -686,7 +688,7 @@ func spatial_atoms() -> void:
 		check(label+" has coincident visual and physical origins", separation < .000001
 			and core.global_position.distance_to(locus) < .000001 and court.stage.ground_anchor.distance_to(aim) < .000001)
 		check(label+" keeps caster, umbra and core in the safe vertical band", image_heights.all(func(y): return y >= .08 and y <= .92)
-			and absf(court.lens._pitch-38.0)<.01 and absf(court.lens.camera.fov-40.0)<.01)
+			and absf(court.lens._pitch-52.5)<.01 and absf(court.lens.camera.fov-30.0)<.01)
 		var veil_bounds: Array = []
 		for veil in court.stage.veils:
 			veil_bounds.append(vec(veil.mesh.get_aabb().size))
@@ -782,7 +784,7 @@ func spatial_atoms() -> void:
 					and is_instance_valid(court.stage.carrier_nodes.get(wave.id)))
 			"gravity":
 				check("DSL up-axis field delivers ledger-backed impulses",court.law.audit.field_rock_receipts>0
-					and court.stage.carrier.global_position.distance_to(aim+Vector3.UP*3.6)<.000001)
+					and court.stage.carrier.global_position.distance_to(aim+Vector3.UP*float(court.stage.atom_for("core").hover_height_m))<.000001)
 		await shot("atom_dsl_"+sample)
 		readings["dsl_"+sample]=court.law.audit.duplicate(true)
 

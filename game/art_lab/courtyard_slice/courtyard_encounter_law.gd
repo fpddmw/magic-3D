@@ -11,12 +11,14 @@ const Phase = preload("res://world_law/capabilities/phase_change.gd")
 const Thermal = preload("res://world_law/capabilities/thermal_exchange.gd")
 const Support = preload("res://world_law/capabilities/mechanical_support.gd")
 const Optical = preload("res://world_law/proxies/optical_proxy.gd")
+const Arsenal = preload("courtyard_arsenal.gd")
 
 class FieldPorts extends Node3D:
 	var world
 	var player: CharacterBody3D
 
 var bench
+var arsenal: Arsenal
 var receipts := ChannelReceipt.TickQueue.new()
 var pool: Pool
 var ground_mg := 0
@@ -60,6 +62,16 @@ func bind(scene) -> void:
 	bench.stage.cast_omen.connect(_on_beat.bind("omen_peak"))
 	bench.stage.cast_release.connect(_on_beat.bind("commit_release"))
 	bench.stage.interrupted.connect(interrupt)
+	arsenal = Arsenal.new()
+	add_child(arsenal)
+	arsenal.bind(bench, self)
+	if bench.stage.has_signal("channel_ended"):
+		bench.stage.connect("channel_ended", _on_channel_ended)
+
+
+func _on_channel_ended(reason: StringName) -> void:
+	arsenal.end(String(reason))
+	_read_receipts()
 
 
 func arm(next: Spec) -> void:
@@ -97,6 +109,7 @@ func _on_beat(_recipe: Spec, beat: String) -> void:
 
 func advance(dt: float) -> void:
 	if _retired:
+		_read_receipts()
 		return
 	clock += dt
 	if "commit_release" in _beats:
@@ -111,7 +124,7 @@ func advance(dt: float) -> void:
 	_beats.clear()
 	_read_receipts()
 	_sample_positions()
-	if fired_at >= 0.0 and _steps.all(func(step): return step.done):
+	if not arsenal.live and fired_at >= 0.0 and _steps.all(func(step): return step.done):
 		_retired = true
 		bench.stage.finish()
 
@@ -127,6 +140,8 @@ func _start(step: Dictionary) -> void:
 		"thermal_warm": _warm_started(step)
 		"optical_screen", "sensing": _optical_started(step)
 		"conduct": _conduct_started(step)
+		"compression_field", "gravity_counteract", "thermal_radiation", "structural_detach":
+			step.done = true
 
 
 func _tick(step: Dictionary, dt: float) -> void:
@@ -179,8 +194,12 @@ func _within(point: Vector3, radius: float, count: int, planar: bool) -> Array[D
 
 
 func _front_started(step: Dictionary) -> void:
-	var config: Dictionary = step.params
-	var impulse: float = config.impulse_Ns
+	var config: Dictionary = step.params.duplicate()
+	for sibling in _steps:
+		if sibling.kind == "structural_detach" and sibling.params.get("axis") == "shear":
+			step.structural_force_N = sibling.params.force_N
+			step.id = "front"
+	var impulse: float = config.get("impulse_Ns", step.get("structural_force_N",0.) * config.get("segments",12) / Engine.physics_ticks_per_second)
 	var charge: Dictionary = config.get("reserve", {})
 	if not charge.is_empty():
 		var paid_fraction := clampf(clock / float(charge.full_charge_s), 0.0, 1.0)
@@ -205,6 +224,12 @@ func _guides_started(step: Dictionary) -> void:
 	var settings: Dictionary = step.params
 	var source: Vector3 = bench.stage.anchor_point(settings.get("source_anchor", "aim_point"))
 	var chosen := _within(source, settings.source_radius_m, settings.max_receivers, true)
+	# A compacted body is a single costly guided shot. The normal rubble cast
+	# keeps its multi-body radius and ordering when there is no dense product.
+	for row in chosen:
+		if row.record.components.has("compression_phase"):
+			chosen = [row]
+			break
 	step.guides = []
 	audit.guide_source_m = _vec(source)
 	audit.guide_target_m = _vec(bench.stage.aim_ground)
@@ -233,6 +258,8 @@ func _guides_started(step: Dictionary) -> void:
 			sources.append(body)
 			if not _observed_bodies.has(id):
 				_observed_bodies[id] = true
+				body.contact_monitor = true
+				body.max_contacts_reported = maxi(body.max_contacts_reported, 8)
 				body.body_entered.connect(_queue_rock_contact.bind(body))
 		else:
 			anchor.queue_free()
@@ -249,6 +276,8 @@ func _guide_tick(step: Dictionary) -> void:
 		return
 	for job in step.guides:
 		var body: RigidBody3D = job.body
+		if not is_instance_valid(body):
+			continue
 		_incoming[body.get_instance_id()] = body.linear_velocity
 		if fired_at < 0.0:
 			job.anchor.global_position = job.start + Vector3.UP * float(step.params.lift_m)
@@ -295,10 +324,12 @@ func _resolve_impact(other: Node3D, body: RigidBody3D, incoming: Vector3, cast_s
 		return
 	_hit_pairs[key] = true
 	var actor_hit: bool = other == bench.knight
+	var poise_before: float = bench.knight.poise if actor_hit else 0.
 	if actor_hit and not bench.knight_defeated:
 		bench.knight.apply_world_impulse(direction*impulse, at, impulse*.88)
 	audit.rock_contacts.append({"body":body.get_meta("world_id"),"receiver":ChannelReceipt.body_id(other),
-		"at_s":clock,"impulse_Ns":impulse,"actor_stagger":actor_hit and bench.knight.state==&"staggered"})
+		"at_s":clock,"tick":Engine.get_physics_frames(),"impulse_Ns":impulse,"actor_stagger":actor_hit and bench.knight.state==&"staggered",
+		"poise_before":poise_before,"poise_after":bench.knight.poise if actor_hit else 0.})
 	bench.stage.committed_contact(at,-direction,actor_hit)
 
 
@@ -486,6 +517,9 @@ func _publish(step: Dictionary, receiver: String, ability: String, channel: Stri
 
 func _read_receipts() -> void:
 	for item in receipts.drain():
+		if not audit.has("receipts"):
+			continue
+		arsenal.observe(item)
 		audit.receipts[item.capability] = int(audit.receipts.get(item.capability,0))+1
 		if item.capability == "front_propagation" and item.changes.get("local_block",false):
 			for step in _steps:
@@ -499,6 +533,7 @@ func _read_receipts() -> void:
 
 
 func _front_contact(step: Dictionary, item: ChannelReceipt) -> void:
+	arsenal.wind_contact(step, item)
 	var receiver: String = item.receivers[0]
 	var at: Vector3 = item.locality.position
 	var normal: Vector3 = item.locality.normal
@@ -517,7 +552,7 @@ func _front_contact(step: Dictionary, item: ChannelReceipt) -> void:
 		step.actor_hit = true
 		audit.first_actor_time_s = clock
 		var impulse: float = item.changes.dissipated_Ns
-		bench.knight.apply_world_impulse(bench.heading*impulse,at,step.params.poise_damage)
+		bench.knight.apply_world_impulse(bench.heading*impulse,at,step.params.get("poise_damage", 0.))
 		audit.actor_impulse_Ns = impulse
 		audit.actor_stagger = bench.knight.state == &"staggered"
 		audit.actor_hitstop_ms = bench.knight.HITSTOP_SECONDS*1000.0 if bench.knight.rig.animation_player.speed_scale==0.0 else 0.0
@@ -587,6 +622,7 @@ func _close(step: Dictionary, cancelled: bool) -> void:
 
 
 func interrupt() -> void:
+	arsenal.end("interrupted")
 	_beats.clear()
 	for step in _steps:
 		if step.started and not step.done:

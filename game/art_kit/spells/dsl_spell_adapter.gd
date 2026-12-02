@@ -8,11 +8,14 @@ const RIBBON = preload("textures/fluid_ribbon_8x8.png")
 const BURST = preload("textures/fluid_burst_8x8.png")
 const CHILL = preload("textures/fluid_chill_8x8.png")
 const RING = preload("textures/fluid_ring_8x8.png")
-const CORE = preload("res://art_kit/families/F01_core/F01_core.tscn")
+const CORE = "res://art_kit/families/F01_core/F01_core.tscn"
 const WAVE = preload("res://art_kit/families/F04_wave/F04_wave.tscn")
 const VEIL = preload("res://art_kit/families/F08_open_veil/F08_open_veil.tscn")
 const FLOE = preload("res://art_kit/families/F11_ice_pillar/F11_ice_pillar.tscn")
 const ICE = preload("res://art_kit/media/ice/ice_surface_stylized.tres")
+const BRANCH = preload("res://art_kit/families/F13_branch_net/F13_branch_net.tscn")
+const ANCHOR = preload("res://art_kit/families/H07_anchor/H07_anchor.tscn")
+const THERMAL_CORE = "res://art_kit/media/thermal/thermal_core.tscn"
 
 const ABILITY := {
 	"accelerate":"field", "impulse":"front", "freeze":"phase_change", "solidify":"phase_change",
@@ -45,10 +48,13 @@ static func compile_presentation(document: Dictionary) -> Spec:
 	var spatial: Dictionary = presentation_subject.get("spatial", {})
 	var contracts := {}
 	var charge := {}
+	var channel_limit := 0.0
+	var charge_limit := 0.0
 	for contract in document.Contracts:
 		contracts[contract.id] = contract
 		if contract.has("reserve"):
 			charge = contract.reserve
+			charge_limit = maxf(charge_limit, contract.get("max_s", 0.0))
 	var relation_by_id := {}
 	for relation in document.get("Relations", []):
 		relation_by_id[relation.id] = relation
@@ -64,8 +70,11 @@ static func compile_presentation(document: Dictionary) -> Spec:
 			var actions: Array = repeat.get("actions", []) if phase == "repeat" else node.get(phase, [])
 			for action in actions:
 				var ability: String = action.get("ability", "")
+				if ability == "charge": charge_limit = maxf(charge_limit, contract.get("max_s", 0.0))
 				if ability in STRUCTURAL:
 					continue
+				if phase in ["active", "repeat"] and float(contract.get("max_s", 0.0)) >= 1.0:
+					channel_limit = maxf(channel_limit, contract.max_s)
 				if not ABILITY.has(ability):
 					return null
 				var kind: String = ABILITY[ability]
@@ -83,15 +92,33 @@ static func compile_presentation(document: Dictionary) -> Spec:
 					"transitions":node.get("on", []).duplicate(true), "withdraw":node.get("exit", []).duplicate(true),
 					"id":"atom_%d" % result.operations.size()}
 				step.params = _parameters(kind, action, extent, contract, charge)
+				if kind == "field" and concepts.get(subject.get("concept", ""), nature) == "gravity":
+					step.params.merge({"swirl_ratio":.70,"orbit_radius_m":1.30,"capture_radius_m":2.2,
+						"impulse_Ns":14000.0,"reaction_Ns":14000.0,"work_J":28000.0,"peak_m_s2":55.0,
+						"compact_on_collapse":true},true)
 				_attach_visual(atoms, step, extent)
 				result.operations.append(step)
+	if not result.operations.is_empty():
+		var kind: String = result.operations[0].kind
+		var preset: String = {"field":"implosion_snap","phase_change":"condense_lock"}.get(kind,"gentle_open")
+		atoms.windup_atoms.append({"kind":"birth","anchor":"locus" if kind == "field" else "aim_point",
+			"handoff":"commit_release","properties":{"preset":preset}})
 	for cue in document.Expression:
 		_expression(atoms, cue)
 	if atoms.ground_sigil.motion_signature == Spec.Motion.DIRECT and not result.operations.is_empty():
 		atoms.ground_sigil.motion_signature = result.operations[0].params.motion_signature
 	result.motion_signature = atoms.ground_sigil.motion_signature
+	if charge_limit > 0.0:
+		result.sustain_mode = "charge_release"
+		result.max_channel_s = charge_limit
+	elif channel_limit > 0.0:
+		result.sustain_mode = "sustained_channel"
+		result.max_channel_s = channel_limit
 	if not charge.is_empty():
 		result.cast_rate = minf(1.0, 0.8 / maxf(0.8, float(charge.full_charge_s)))
+		result.min_commit_s = clampf(float(charge.full_charge_s) * float(charge.get("min_release_ratio", .2)), 0.0, result.max_channel_s)
+	else:
+		result.min_commit_s = minf(result.min_commit_s, result.max_channel_s)
 	return result if result.valid() else null
 
 
@@ -139,31 +166,82 @@ static func _attach_visual(atoms: Track, step: Dictionary, extent: float) -> voi
 	var carrier := {"id":step.id, "anchor":"aim_point", "beat":step.beat, "width_m":minf(extent, 4.5), "atlas":RIBBON}
 	match step.kind:
 		"field":
-			carrier.merge({"renderer":"core", "scene":CORE, "hover_height_m":3.6})
+			carrier.merge({"renderer":"core", "scene_path":CORE, "anchor":"locus", "hover_height_m":2.15,
+				"tail_s":.90, "clock_only":true},true)
 			atoms.ground_sigil.merge({"kind":"umbra_disc", "anchor":"aim_point", "release_tail":false}, true)
 			atoms.tether_veils = {"enabled":true, "count":3, "radius_m":1.4, "anchor":"aim_point", "atlas":RIBBON, "fleck_count":10}
-			atoms.camera_cue.merge({"tilt_to_deg":38.0, "fov_deg":40.0, "focus_anchor":"midpoint", "beat":step.beat}, true)
+			atoms.stream_atoms.append({"kind":"infall_stream","anchor":"locus","source":step.id,"clock_only":true,
+				"properties":{"shell_radius":1.25,"ground_y":0.0,"warm":false}})
+			atoms.readout_bindings.append({"signal":"stored_release", "renderer":"release", "source":step.id, "life_s":2.35})
+			atoms.release_modes.merge({"compacted_solid":"cold_impact", "molten_reactor":"molten_burst",
+				"degenerate_core":"horizon_collapse", "horizon_collapsed":"horizon_collapse"})
+			for renderer in ["lens", "matter_core", "radiation", "byproducts"]:
+				atoms.readout_bindings.append({"signal":"compression_phase", "renderer":renderer, "source":step.id})
+			_attach_comminution(atoms, step.id)
+			atoms.receipt_atoms.append({"kind":"fissure","event":"core_landing","source":step.id,"offset_m":.016,"scale_m":1.55})
 		"front":
 			carrier.merge({"renderer":"wave", "scene":WAVE})
 			carrier.beat = "receipt"
+			atoms.readout_bindings.append({"signal":"realized_extent", "renderer":"front", "source":step.id})
+			_attach_comminution(atoms, step.id)
+			atoms.stream_atoms.append(_front_dust(step.id))
+			atoms.receipt_atoms.append({"kind":"pressure_dissipate","event":"front_block","source":step.id,"life_s":1.3})
 			atoms.fluid_volumes.append({"role":"impact", "atlas":BURST, "motion_signature":Spec.Motion.DISPERSE,
 				"density":1.8, "hdr":1.35, "life_s":0.85})
 		"phase_change":
 			carrier.merge({"renderer":"floe", "scene":FLOE, "persistent":true, "surface":ICE})
 			carrier.beat = "receipt"
+			atoms.readout_bindings.append({"signal":"phase_fraction", "renderer":"phase", "source":step.id})
 			atoms.fluid_volumes.append({"role":"phase_mist", "atlas":CHILL, "motion_signature":motion, "density":.8, "hdr":1.0, "life_s":1.6})
-			atoms.decal_mark = {"enabled":true, "kind":2, "width_m":2.1, "strength":.82}
+			atoms.decal_mark = {"enabled":true,"kind":2,"dry_kind":2,"wet_kind":3,"width_m":2.1,"strength":.82}
+			atoms.receipt_atoms.append({"kind":"frost_attach","event":"phase_freeze","source":step.id,"life_s":1.6})
 			if not step.params.propagation.is_empty():
 				atoms.carrier_atoms.append({"id":step.id+"/phase_front", "receipt_source":step.id,
 					"beat":"receipt", "renderer":"wave", "scene":WAVE, "core_hdr":1.75})
+				atoms.stream_atoms.append(_front_dust(step.id+"/phase_front"))
 		"load_bearing_barrier", "optical_screen", "sensing":
 			carrier.merge({"renderer":"veil", "scene":VEIL, "hover_height_m":step.params.get("height_m", 0.7)})
+			if step.kind == "load_bearing_barrier":
+				atoms.readout_bindings.append_array([
+					{"signal":"support_pressure", "renderer":"support", "source":step.id},
+					{"signal":"support_pressure", "renderer":"tear", "source":step.id}])
+				atoms.receipt_atoms.append({"kind":"load_cracks","event":"support_load","source":step.id})
+			elif step.ability == "illuminate":
+				atoms.active_atoms.append({"kind":"host_anchor","path":ANCHOR.resource_path,"anchor":"aim_point",
+					"source":step.id,"radius_m":extent*.5,"life_s":step.params.duration_s})
+				carrier.clear()
+		"conduct":
+			carrier.merge({"renderer":"branch","scene":BRANCH})
+			atoms.receipt_atoms.append({"kind":"path_pulse","event":"conduct","source":step.id})
+		"thermal_warm":
+			carrier.merge({"renderer":"thermal_core","scene_path":THERMAL_CORE,"hover_height_m":.82,"scale_m":.42})
+			atoms.readout_bindings.append({"signal":"compression_phase", "renderer":"byproducts", "source":step.id})
+			_attach_comminution(atoms, step.id)
+			atoms.receipt_atoms.append_array([
+				{"kind":"ember_ignite","event":"thermal_heat","source":step.id,"life_s":1.7},
+				{"kind":"scorch","event":"thermal_heat","source":step.id,"offset_m":.01,"life_s":24.0},
+				{"kind":"steam","event":"thermal_steam","source":step.id,"life_s":1.7},
+			])
+			atoms.fluid_volumes.append({"role":"emitter","atlas":RING,"anchor":"aim_point",
+				"motion_signature":motion,"density":1.75,"hdr":1.8,"life_s":1.55})
 		_:
 			atoms.fluid_volumes.append({"role":"emitter", "atlas":RING if step.kind == "thermal_warm" else RIBBON,
 				"motion_signature":motion, "anchor":"aim_point", "density":1.75, "hdr":1.8, "life_s":1.55})
 			atoms.particles = {"enabled":true, "beat":step.beat, "anchor":"aim_point", "scale":0.85}
-	if carrier.has("scene"):
+	if carrier.has("scene") or carrier.has("scene_path"):
 		atoms.carrier_atoms.append(carrier)
+
+
+static func _attach_comminution(atoms: Track, id: String) -> void:
+	atoms.readout_bindings.append_array([
+		{"signal":"comminution_stream", "renderer":"comminution", "source":id},
+		{"signal":"comminution_stream", "renderer":"clipped_shards", "source":id},
+		{"signal":"structural_detach", "renderer":"irregular_cavity", "source":id},
+	])
+
+
+static func _front_dust(source: String) -> Dictionary:
+	return {"kind":"dust_ring","source":source,"properties":{"follow_front":true,"density":.45}}
 
 
 static func _expression(atoms: Track, cue: Dictionary) -> void:

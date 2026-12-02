@@ -25,8 +25,20 @@ func draws(count: int) -> void:
 
 func run() -> void:
 	draft="--draft" in OS.get_cmdline_user_args()
+	var profile_layers := "--profile-layers" in OS.get_cmdline_user_args()
 	output=ProjectSettings.globalize_path(OUT)
+	for arg in OS.get_cmdline_user_args():
+		var folder: String = arg
+		if arg.begins_with("--out="):
+			folder = arg.trim_prefix("--out=")
+		elif arg.begins_with("--"):
+			continue
+		if folder.is_relative_path() and not folder.begins_with("res://"):
+			folder = "res://../" + folder
+		output = ProjectSettings.globalize_path(folder).simplify_path().trim_suffix("/") + "/"
 	DirAccess.make_dir_recursive_absolute(output)
+	if DisplayServer.get_name() != "headless":
+		root.grab_focus()
 	var rid:=root.get_viewport_rid()
 	for take in ["still","f03","t3"]:
 		scene=Scene.instantiate()
@@ -79,7 +91,14 @@ func run() -> void:
 			scene.knight.set_physics_process(false)
 			await draws(5)
 		# Time the live workload before framebuffer copies or diagnostic geometry toggles.
-		if not draft: metrics.perf[take]=await performance(rid)
+		if profile_layers:
+			metrics.perf[take] = await _profile_layers()
+			scene.queue_free()
+			await process_frame
+			continue
+		if not draft:
+			root.grab_focus()
+			metrics.perf[take]=await performance(rid)
 		var pic:=root.get_texture().get_image()
 		verify("native 1080p "+take,pic.get_size()==Vector2i(1920,1080))
 		var tag:String=TITLES[take]
@@ -122,7 +141,15 @@ func run() -> void:
 			verify("full umbra and corona within 8–92 percent",framing.eclipse[0]>=.08 and framing.sigil[0]>=.08 and framing.eclipse[1]<=.92 and framing.sigil[1]<=.92)
 			metrics.t3_field=scene.law.audit.duplicate(true)
 			verify("funded rubble and three live veils",scene.stage.veils.size()==3 and scene.law.audit.field_rock_receipts>0 and scene.law.audit.field_rock_ascent_m>.35)
-		metrics.captures[take]={"pitch":scene.lens._pitch,"focus_rig_m":vec(scene.lens.global_position),"window_focused":root.has_focus(),"takeover_energy":scene.lights.spell_light.light_energy}
+		var lens_stack: Compositor = scene.lens.camera.compositor
+		var scene_stack: Compositor = scene.lights.world_environment.compositor
+		var active_passes := 0
+		for stack in [lens_stack, scene_stack]:
+			if stack:
+				active_passes += stack.compositor_effects.filter(func(effect): return effect and effect.enabled).size()
+		metrics.captures[take]={"pitch":scene.lens._pitch,"focus_rig_m":vec(scene.lens.global_position),
+			"window_focused":root.has_focus(),"takeover_energy":scene.lights.spell_light.light_energy,
+			"active_compositor_effects":active_passes,"encounter_arsenal_mounted":"arsenal" in scene.law}
 		if take=="t3": await sky_aperture_test(pic)
 		if take=="f03":
 			scene.capture_hold=false
@@ -136,7 +163,86 @@ func run() -> void:
 		scene.queue_free()
 		await process_frame
 		await process_frame
-	_write()
+	if profile_layers:
+		var trace := FileAccess.open(output + "layer_timings.json", FileAccess.WRITE)
+		trace.store_string(JSON.stringify(metrics.perf, "  ") + "\n")
+		quit()
+	else:
+		_write()
+
+
+func _profile_layers() -> Dictionary:
+	var result := {}
+	var env: Environment = scene.lights.world_environment.environment
+	var reflection: Node = scene.reflection
+	var moon: DirectionalLight3D = scene.lights.moonlight
+	var season := ["reference", "reflection_cache", "water", "reference_repeat", "fog", "shadows", "glow",
+		"bare_scene", "presentation_only", "render_without_present"]
+	if scene.recipe.has_capability("front") or scene.recipe.has_capability("field"):
+		season.append("spell_renderables")
+	for layer in season:
+		var spell_visible: bool = scene.stage.visible
+		match layer:
+			"reflection_cache", "water":
+				reflection.process_mode = Node.PROCESS_MODE_DISABLED
+				scene.reflection.reflected_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+				scene.water.visible = layer != "water"
+			"fog": env.volumetric_fog_enabled = false
+			"shadows": moon.shadow_enabled = false
+			"glow": env.glow_enabled = false
+			"spell_renderables": scene.stage.hide()
+			"bare_scene":
+				reflection.process_mode = Node.PROCESS_MODE_DISABLED
+				scene.reflection.reflected_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+				scene.water.hide()
+				env.volumetric_fog_enabled = false
+				env.glow_enabled = false
+				moon.shadow_enabled = false
+				scene.stage.hide()
+			"presentation_only":
+				reflection.process_mode = Node.PROCESS_MODE_DISABLED
+				scene.reflection.reflected_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+				root.disable_3d = true
+		await draws(34)
+		var samples: Array[float] = []
+		var without_present: bool = layer == "render_without_present"
+		if without_present:
+			RenderingServer.render_loop_enabled = false
+		var last := Time.get_ticks_usec()
+		for i in 85:
+			if without_present:
+				await process_frame
+				RenderingServer.force_draw(false, 0.)
+			else:
+				await RenderingServer.frame_post_draw
+			var now := Time.get_ticks_usec()
+			samples.append((now - last) * .001)
+			last = now
+		if without_present:
+			RenderingServer.render_loop_enabled = true
+		samples.sort()
+		result[layer] = {"median_ms":samples[42], "p95_ms":samples[80],
+			"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)}
+		match layer:
+			"reflection_cache", "water":
+				scene.water.show()
+				reflection.process_mode = Node.PROCESS_MODE_INHERIT
+			"fog": env.volumetric_fog_enabled = true
+			"shadows": moon.shadow_enabled = true
+			"glow": env.glow_enabled = true
+			"spell_renderables": scene.stage.visible = spell_visible
+			"bare_scene":
+				scene.water.show()
+				reflection.process_mode = Node.PROCESS_MODE_INHERIT
+				env.volumetric_fog_enabled = true
+				env.glow_enabled = true
+				moon.shadow_enabled = true
+				scene.stage.visible = spell_visible
+			"presentation_only":
+				root.disable_3d = false
+				reflection.process_mode = Node.PROCESS_MODE_INHERIT
+	print("COURTYARD LAYERS ", scene.preview_recipe, " ", JSON.stringify(result))
+	return result
 
 func vec(p:Vector3)->Array: return [p.x,p.y,p.z]
 

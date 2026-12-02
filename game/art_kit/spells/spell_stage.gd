@@ -5,6 +5,10 @@ extends Node3D
 const Spec = preload("spell_presentation_spec.gd")
 const Palette = preload("spell_palette.gd")
 const Track = preload("spell_atom_track.gd")
+const AtomAssets = preload("spell_atom_assets.gd")
+const AtomTail = preload("spell_atom_tail.gd")
+const ReadoutBus = preload("spell_readout_bus.gd")
+const ReadoutPresenter = preload("spell_readout_presenter.gd")
 const SigilScene = preload("res://art_kit/families/F16_sigil/F16_sigil.tscn")
 const FluidShader = preload("spell_fluid_volume.gdshader")
 const GroundShader = preload("spell_ground_decal.gdshader")
@@ -17,6 +21,7 @@ signal beat_observed(beat: StringName)
 signal interrupted
 signal authored_audio(cue: StringName, event: StringName, position: Vector3)
 signal authored_pose(beat: StringName, gesture: StringName)
+signal channel_ended(reason: StringName)
 
 @onready var ground: Node3D = $Ground
 @onready var shapes: Node3D = $Shapes
@@ -60,6 +65,25 @@ var _luminous_contact := false
 var _performance := false
 var _slow_rate := 1.0
 var _previous_v_offset := 0.0
+var _recovery_seen := false
+var _tail: Node3D
+var _channels: Dictionary
+var _windup_fx: Dictionary[Node, String]
+var _previews: Dictionary[String, Node3D]
+var _stream_sources: Dictionary
+var _cracks: Dictionary[String, Node]
+var _fractured: Dictionary
+var atom_events: Dictionary
+var readout_bus := ReadoutBus.new()
+var _readout_presenter := ReadoutPresenter.new()
+var _channel_open := false
+var _channel_committed := false
+var _channel_beats: Dictionary
+var _channel_end_reason := ""
+
+
+func _ready() -> void:
+	readout_bus.published.connect(_receive_readout)
 
 
 func bind_clock(clock, shared_lights, shared_camera) -> void:
@@ -73,11 +97,21 @@ func bind_clock(clock, shared_lights, shared_camera) -> void:
 
 
 func begin(recipe: Spec, origin: Vector3, heading: Vector3, locus: Vector3, aim := Vector3.INF) -> bool:
-	if spec or not recipe or not recipe.valid() or heading.is_zero_approx():
+	if spec or not recipe or not recipe.valid() or not origin.is_finite() or not locus.is_finite() \
+			or not heading.is_finite() or heading.slide(Vector3.UP).is_zero_approx():
 		return false
 	spec = recipe
 	track = recipe.resolved_atoms()
-	if not camera_managed and track.camera_cue.has("tilt_to_deg"):
+	_readout_presenter.begin(self)
+	readout_bus.clear()
+	_channel_open = false
+	_channel_committed = false
+	_channel_beats.clear()
+	_channel_end_reason = ""
+	if not gate_preview:
+		track.camera_cue.erase("tilt_to_deg")
+	if gate_preview and not track.preview_camera.is_empty():
+		track.camera_cue.merge(track.preview_camera, true)
 		track.ground_sigil.anchor = "caster"
 		track.tether_veils["anchor"] = "caster"
 		track.light_takeover.anchor = "caster"
@@ -89,12 +123,106 @@ func begin(recipe: Spec, origin: Vector3, heading: Vector3, locus: Vector3, aim 
 	ground_anchor = anchor_point(track.ground_sigil.get("anchor", "caster"))
 	camera_progress = 0.0
 	_ending = false
+	_recovery_seen = false
+	atom_events.clear()
 	age = 0.0
 	_time_of_tail = -1.0
 	_luminous_contact = false
-	_slow_rate = rig.animation_player.speed_scale
-	rig.animation_player.speed_scale = recipe.cast_rate
+	if is_instance_valid(rig):
+		_slow_rate = rig.animation_player.speed_scale
+		rig.animation_player.speed_scale = recipe.cast_rate
 	return true
+
+
+func begin_channel(recipe: Spec, origin: Vector3, heading: Vector3, aim: Vector3) -> bool:
+	if not recipe or not aim.is_finite(): return false
+	# The bound provider can replace this authoring pose with its first AnchorPose.
+	var locus := aim
+	for atom in recipe.resolved_atoms().carrier_atoms:
+		if atom.get("anchor") == "locus":
+			locus += Vector3.UP * float(atom.get("hover_height_m", 0.0))
+			break
+	if not begin(recipe, origin, heading, locus, aim): return false
+	_channel_open = true
+	if track.readout_bindings.any(func(binding): return binding.renderer == "radiation"):
+		track.light_takeover.clear()
+	push_readout(&"anchor_pose", {"caster":origin, "aim_ground":aim, "locus":locus, "heading":heading})
+	_beat(&"windup_start")
+	if recipe.sustain_mode != "charge_release": _commit_channel()
+	return true
+
+
+func push_readout(kind: StringName, payload: Dictionary) -> void:
+	if spec and not _ending:
+		readout_bus.publish(kind, payload)
+
+
+func readout_presentation() -> Dictionary:
+	return _readout_presenter.snapshot()
+
+
+func channel_status() -> Dictionary:
+	return {"open":_channel_open, "committed":_channel_committed, "seconds":age, "end_reason":_channel_end_reason}
+
+
+func _receive_readout(kind: StringName, packet: Dictionary) -> void:
+	if not spec or _ending: return
+	if kind == &"anchor_pose":
+		var caster = packet.caster
+		ground_origin = caster.origin if caster is Transform3D else caster
+		aim_ground = packet.aim_ground
+		center = packet.locus
+		var facing: Vector3 = packet.heading.slide(Vector3.UP).normalized()
+		if not facing.is_zero_approx(): direction = facing
+		ground_anchor = anchor_point(track.ground_sigil.get("anchor", "caster"))
+		if is_instance_valid(sigil): sigil.global_position = ground_anchor + Vector3.UP * .021
+		if is_instance_valid(guides): guides.global_position = ground_anchor + Vector3.UP * .034
+		_readout_presenter.move_anchors()
+	if _channel_open and (kind == &"stored_release" or (not _channel_committed and kind != &"anchor_pose")):
+		return
+	_readout_presenter.apply(kind, packet)
+
+
+func _commit_channel() -> void:
+	if _channel_committed: return
+	_channel_committed = true
+	_beat(&"omen_peak")
+	_beat(&"commit_release")
+	for kind in ReadoutBus.KINDS:
+		if kind in [&"anchor_pose", &"stored_release"]: continue
+		for packet in readout_bus.samples(kind): _readout_presenter.apply(kind, packet)
+
+
+func end_channel(reason := "released") -> void:
+	if not _channel_open or not spec or _ending: return
+	var release_allowed := reason in ["released", "completed", "depleted"]
+	if release_allowed and spec.sustain_mode != "instant" and age + .000001 < spec.min_commit_s:
+		reason = "interrupted"
+		release_allowed = false
+	if release_allowed:
+		_commit_channel()
+		_play_stored_releases()
+	_channel_end_reason = reason
+	_channel_open = false
+	if not is_instance_valid(rig) or rig.animation_player.current_animation != &"cast":
+		_recovery_seen = true
+	finish(reason)
+	channel_ended.emit(StringName(reason))
+
+
+func _play_stored_releases() -> void:
+	var settled := {}
+	for bill in readout_bus.samples(&"stored_release"):
+		settled[bill.get("step_id", "")] = true
+		_readout_presenter.apply(&"stored_release", bill)
+	for state in readout_bus.samples(&"compression_phase"):
+		var source: String = state.get("step_id", "")
+		if not state.has("stored_release") or settled.has(source): continue
+		var offer: Dictionary = state.stored_release.duplicate()
+		offer.mode = track.release_modes.get(String(state.phase), offer.mode)
+		if not source.is_empty(): offer.step_id = source
+		var bill := ReadoutBus.pack(&"stored_release", offer)
+		if not bill.is_empty(): _readout_presenter.apply(&"stored_release", bill)
 
 
 func anchor_point(anchor: String) -> Vector3:
@@ -123,9 +251,16 @@ func emitter(role: String) -> Dictionary:
 func _beat(which: StringName) -> void:
 	if not spec:
 		return
+	if _channel_open:
+		if _channel_beats.has(which): return
+		if which in [&"omen_peak", &"commit_release"] and not _channel_committed: return
+		_channel_beats[which] = true
 	beat_observed.emit(which)
 	if which == &"recovery_end":
-		rig.animation_player.speed_scale = _slow_rate
+		_recovery_seen = true
+		if is_instance_valid(rig): rig.animation_player.speed_scale = _slow_rate
+		if _ending:
+			_retire_cast()
 	if _ending:
 		return
 	if track.pose.has(String(which)):
@@ -144,7 +279,7 @@ func _beat(which: StringName) -> void:
 		&"commit_release":
 			cast_release.emit(spec)
 		&"recovery_start":
-			if is_instance_valid(sigil) and not _performance and track.ground_sigil.get("release_tail", true):
+			if not _channel_open and is_instance_valid(sigil) and not _performance and track.ground_sigil.get("release_tail", true):
 				sigil.enter("F16-04", 0.70)
 
 
@@ -156,7 +291,7 @@ func _audio(cue: StringName, at: Vector3) -> void:
 
 func _take_light(at: Vector3) -> void:
 	var light := track.light_takeover
-	if light.is_empty() or light.energy <= 0.0:
+	if not is_instance_valid(lights) or light.is_empty() or light.energy <= 0.0:
 		return
 	_owns_light = true
 	var attenuation: float = light.get("attenuation", 0.0)
@@ -171,15 +306,40 @@ func light_position() -> Vector3:
 
 func _start_atoms(beat: String) -> void:
 	var camera := track.camera_cue
-	if camera.has("tilt_to_deg") and beat == camera.get("beat", "omen_peak"):
+	if gate_preview and is_instance_valid(lens) and camera.has("tilt_to_deg") and beat == camera.get("beat", "omen_peak"):
 		_follow_omen = true
 		if not camera_managed:
 			lens.set_omen_active(true)
 	if beat == track.light_takeover.get("beat", ""):
 		_take_light(light_position())
 	for atom in track.carrier_atoms:
+		if _channel_open and atom.get("clock_only", false): continue
 		if atom.get("beat", "receipt") == beat:
 			_mount_stationary(atom)
+		if beat == "windup_start" and not gate_preview and atom.renderer == "crescent" and atom.get("windup_preview", false):
+			var preview := _mount(atom)
+			preview.global_transform = Transform3D(Basis.looking_at(direction), ground_origin + direction * .95 + Vector3.UP * .88)
+			_paint_crescent(preview, atom, .55)
+			_previews[atom.id] = preview
+	for effect in _windup_fx.keys():
+		if _windup_fx[effect] == beat:
+			if is_instance_valid(effect): effect.queue_free()
+			_windup_fx.erase(effect)
+	for atom in track.windup_atoms:
+		if gate_preview and atom.get("runtime_only",false): continue
+		if atom.get("beat", "windup_start") == beat and atom.kind != "array" and atom.get("anchor") != "receivers":
+			var effect := _spawn_atom(atom, volume, _atom_position(atom))
+			if effect and atom.has("handoff"):
+				_windup_fx[effect] = atom.handoff
+	for atom in track.active_atoms + track.stream_atoms:
+		if gate_preview and atom.get("runtime_only",false): continue
+		if _channel_open and atom.get("clock_only", false): continue
+		if atom.get("beat", "commit_release") == beat and atom.get("kind") not in ["path_pulse", "dust_ring"]:
+			var effect := _spawn_atom(atom, volume, _atom_position(atom))
+			if effect:
+				_channels[_channel_key(atom.kind, atom.get("source", "main"))] = effect
+				if effect.has_method("field_reading"):
+					effect.field_reading(effect.global_position, atom.get("radius_m",2.0), ground_origin.y, 1.0)
 	for atom in track.fluid_volumes:
 		if atom.get("role", "emitter") == "emitter" and atom.get("beat", "commit_release") == beat:
 			_emit_volume(atom, anchor_point(atom.get("anchor", "aim_point")))
@@ -196,7 +356,11 @@ func _emit_volume(atom: Dictionary, at: Vector3) -> MeshInstance3D:
 func _mount(atom: Dictionary) -> Node3D:
 	if carrier_nodes.has(atom.id) and is_instance_valid(carrier_nodes[atom.id]):
 		return carrier_nodes[atom.id]
-	var body: Node3D = atom.scene.instantiate()
+	var packed: PackedScene = atom.get("scene")
+	var path: String = atom.get("scene_path", "")
+	if not packed and not path.is_empty() and ResourceLoader.exists(path, "PackedScene"):
+		packed = ResourceLoader.load(path, "PackedScene") as PackedScene
+	var body: Node3D = packed.instantiate() if packed and packed.can_instantiate() else Node3D.new()
 	shapes.add_child(body)
 	carrier_nodes[atom.id] = body
 	if not is_instance_valid(carrier):
@@ -212,9 +376,10 @@ func _mount_stationary(atom: Dictionary) -> void:
 	body.scale = Vector3.ONE * float(atom.scale_m)
 	match atom.renderer:
 		"core":
-			body.set_pack("P03")
-			body.set_eclipse_presentation(atom.umbra_color, atom.core_color, atom.core_hdr)
-			body.begin(1, 0.57)
+			if body.has_method("set_pack"):
+				body.set_pack("P03" if gate_preview else atom.get("pack", "P03+P04/Corona"))
+				body.set_eclipse_presentation(atom.umbra_color, atom.core_color, atom.core_hdr)
+				body.begin(1, 0.57)
 			_start_tethers(body.global_position)
 		"veil":
 			body.configure("P19", atom.get("form", "ArcVeil"))
@@ -223,6 +388,45 @@ func _mount_stationary(atom: Dictionary) -> void:
 			body.silk_material.set_shader_parameter("edge_gain", atom.core_hdr * 0.55)
 			body.look_at(body.global_position + direction)
 			body.enter("F08-01", 0.45, null, true)
+		"branch":
+			body.appearance(atom.get("pack", "P18"), atom.get("form", "filament"))
+			body.hide()
+		"anchor":
+			body.field_reading(body.global_position, atom.width_m * .5, ground_origin.y, 1.0)
+		"thermal_core":
+			if body.has_method("set_pack"):
+				body.set_pack("P12")
+				body.begin(1, .5)
+
+
+func _channel_key(kind: String, source: String) -> String:
+	return "%s:%s" % [kind, source]
+
+
+func _atom_position(atom: Dictionary) -> Vector3:
+	return anchor_point(atom.get("anchor", "aim_point")) + Vector3.UP * float(atom.get("hover_height_m", 0.0))
+
+
+func _spawn_atom(atom: Dictionary, parent: Node, at: Vector3, normal := Vector3.UP) -> Node:
+	var result := AtomAssets.spawn(parent, atom, at, normal)
+	if result:
+		var kind: String = atom.kind
+		atom_events[kind] = int(atom_events.get(kind, 0)) + 1
+	return result
+
+
+func emit_receipt_atoms(atoms: Array[Dictionary], at: Vector3, normal := Vector3.UP) -> void:
+	for atom in atoms:
+		var point := at + normal * float(atom.get("offset_m", 0.0))
+		_spawn_atom(atom, _residuals(), point, normal)
+
+
+func _residuals() -> Node3D:
+	if not is_instance_valid(_tail):
+		_tail = AtomTail.new()
+		_tail.name = "SpellResidue"
+		add_child(_tail)
+	return _tail
 
 
 func _start_floor() -> void:
@@ -366,9 +570,12 @@ func front_started(pose: Transform3D, arc_mix: float, id := "") -> void:
 	if atom.renderer == "wave":
 		_paint_wave(front, atom)
 		front.realized(float(atom.width_m) * 0.45, 0.94, 0.55)
+		_attach_front_dust(front, atom.id, atom.width_m * .45)
 		return
-	front.configure({"family_core": atom.core_color, "core_hdr": atom.core_hdr, "density": 1.05, "form": "wide_crescent", "wake_map": atom.atlas,
-		"distortion": 0.005, "launch_voice": false}, atom.width_m * .5, arc_mix)
+	if _previews.erase(atom.id):
+		front.blade.set_blend_shape_value(front.shape_indices.arc_open, arc_mix)
+	else:
+		_paint_crescent(front, atom, arc_mix)
 	front.skin.render_priority=2
 	front.launch()
 	var wake := emitter("front_ribbons")
@@ -421,6 +628,24 @@ func front_started(pose: Transform3D, arc_mix: float, id := "") -> void:
 
 
 
+func _paint_crescent(front: Node3D, atom: Dictionary, arc_mix: float) -> void:
+	front.configure({"family_core":atom.core_color, "core_hdr":atom.core_hdr, "density":1.05,
+		"form":"wide_crescent", "wake_map":atom.atlas, "distortion":.005, "launch_voice":false},
+		atom.width_m * .5, arc_mix)
+
+
+func _attach_front_dust(front: Node3D, id: String, radius: float) -> void:
+	for descriptor in track.stream_atoms:
+		if descriptor.kind != "dust_ring" or descriptor.get("source", id) != id:
+			continue
+		var dust := _spawn_atom(descriptor, front, front.global_position)
+		if not dust: continue
+		for material in dust.segment_materials():
+			front.bind_segment_material(material)
+		dust.realized(radius, 1.0)
+		_channels[_channel_key("dust_ring",id)] = dust
+
+
 func _paint_wave(wave: Node3D, atom: Dictionary) -> void:
 	wave.configure("P01")
 	wave.skin.set_shader_parameter("family_core", atom.core_color)
@@ -447,7 +672,11 @@ func front_sample(pose: Transform3D, sections: Array[Dictionary], id := "") -> v
 
 
 
-func guide_started(at: Vector3) -> void:
+func guide_started(at: Vector3, id := "main") -> void:
+	for atom in track.windup_atoms:
+		if atom.kind == "dust_ring" and atom.get("anchor") == "receivers" and atom.get("source",id) == id:
+			for rock in stone_sources:
+				_spawn_atom(atom, _residuals(), Vector3(rock.global_position.x, ground_origin.y + .02, rock.global_position.z))
 	var cloud := emitter("guide_cloud")
 	if not cloud.is_empty() and not stone_sources.is_empty():
 		for motion in [cloud.motion_signature, Spec.Motion.DIRECT]:
@@ -479,6 +708,10 @@ func freeze_sample(fraction: float, bed: Vector3, footprint: Vector3, existing: 
 		sheet.global_position = bed
 		sheet.install_waterline_sheet(footprint,footprint.y*.85)
 		_add_frost_edges(bed, footprint)
+		emit_receipt_atoms(track.effects_for("phase_freeze",id), bed + Vector3.UP * footprint.y)
+		if track.decal_mark.has("wet_kind"):
+			project_mark(bed + Vector3.UP * (footprint.y + .04), track.decal_mark.width_m,
+				track.decal_mark.wet_kind, track.decal_mark.strength)
 	carrier_nodes[atom.id] = sheet
 	if not is_instance_valid(carrier):
 		carrier = sheet
@@ -495,6 +728,7 @@ func _sample_phase_front(source: String, fraction: float, bed: Vector3, footprin
 		if not is_instance_valid(wave):
 			wave = _mount(atom)
 			_paint_wave(wave, atom)
+			_attach_front_dust(wave, atom.id, footprint.x * .42)
 		var edge := clampf(aim_ground.z - bed.z, -footprint.z * .38, footprint.z * .38)
 		wave.global_position = bed + Vector3(0.0, footprint.y + .035, lerpf(edge, -edge, fraction))
 		wave.realized(lerpf(.2, footprint.x * .42, fraction), .94, .23)
@@ -517,13 +751,18 @@ func _add_frost_edges(bed: Vector3, footprint: Vector3) -> void:
 		frost_edges.append(edge)
 
 
-func dry_phase(at: Vector3) -> void:
+func dry_phase(at: Vector3, id := "main") -> void:
 	var mist := emitter("phase_mist")
 	if not mist.is_empty():
 		var dry := mist.duplicate()
 		dry.size_m = dry.get("size_m", Vector2(2.30, 1.65))
 		_emit_volume(dry, at).set_meta("dry_phase", true)
-	_mark(at + Vector3.UP * .035)
+	var mark := track.decal_mark
+	if mark.has("dry_kind"):
+		project_mark(at + Vector3.UP * .035, mark.width_m, mark.dry_kind, mark.strength)
+	else:
+		_mark(at + Vector3.UP * .035)
+	emit_receipt_atoms(track.effects_for("phase_dry",id), at)
 	committed_contact(at, Vector3.UP, false, false)
 
 
@@ -568,7 +807,7 @@ func _mark(at: Vector3, width := -1.0, strength := -1.0) -> void:
 			strength if strength > 0.0 else mark.strength, .18, mark.get("color_override"))
 
 
-func committed_contact(at: Vector3, normal: Vector3, actor_hit: bool, mark := true) -> void:
+func committed_contact(at: Vector3, normal: Vector3, actor_hit: bool, mark := true, event := "", id := "main") -> void:
 	if not spec:
 		return
 	var burst := emitter("impact")
@@ -579,6 +818,8 @@ func committed_contact(at: Vector3, normal: Vector3, actor_hit: bool, mark := tr
 			burst.get("size_m", Vector2(span, span*.83)), hue, burst.motion_signature, burst.density, burst.hdr, burst.life_s)
 	if mark:
 		_mark(Vector3(at.x, ground_origin.y + .04, at.z))
+	if not event.is_empty():
+		emit_receipt_atoms(track.effects_for(event, id), at, normal)
 	if not _luminous_contact or (burst.is_empty() and not track.particles.get("enabled", false)):
 		_audio(&"impact", at)
 		_luminous_contact = true
@@ -632,10 +873,74 @@ func _sparks(at: Vector3, normal: Vector3, color: Color, shaving:=false) -> void
 		sparks.finished.connect(sparks.queue_free)
 
 
-func finish() -> void:
+func accretion_sample(ratio: float, lens_gain: float, captured_bodies: Array[RigidBody3D], id := "main") -> void:
+	var core: Node3D = carrier_nodes.get(id)
+	if is_instance_valid(core) and core.has_method("set_accretion_state"):
+		core.call("set_accretion_state", ratio, lens_gain)
+	var stream: Node = _channels.get(_channel_key("infall_stream",id))
+	if not is_instance_valid(stream) or not stream.has_method("attach_sources"):
+		return
+	var added: Array[RigidBody3D] = []
+	for body in captured_bodies:
+		if is_instance_valid(body) and not _stream_sources.has(body.get_instance_id()) and body.get_child_count() > 0 \
+				and body.get_child(0) is MeshInstance3D and body.get_child(0).mesh \
+				and not body.get_child(0).mesh.get_faces().is_empty():
+			_stream_sources[body.get_instance_id()] = true
+			added.append(body)
+	if not added.is_empty(): stream.call("attach_sources", added)
+
+
+func support_sample(active: bool, load_ratio: float, contact_point: Vector3, normal: Vector3, step_id: String) -> void:
+	var veil: Node3D = carrier_nodes.get(step_id)
+	if not is_instance_valid(veil) or not veil.has_method("set_support_state"):
+		return
+	veil.set_support_state(active, load_ratio)
+	var crack: Node = _cracks.get(step_id)
+	if load_ratio > .05:
+		if not is_instance_valid(crack) and is_instance_valid(veil.cloth):
+			for atom in track.effects_for("support_load",step_id):
+				crack = _spawn_atom(atom, veil.cloth, contact_point, normal)
+				if crack: _cracks[step_id] = crack
+		if is_instance_valid(crack):
+			crack.apply_receipt({"load_ratio":load_ratio,"contact_point":contact_point,"normal":normal}, 1.0 / Engine.physics_ticks_per_second)
+	elif is_instance_valid(crack):
+		crack.release()
+	if not active and load_ratio > 1.0 and not _fractured.has(step_id):
+		_fractured[step_id] = true
+		veil.enter("F08-05", .52)
+
+
+func conduction_sample(step_id: String, nodes: Dictionary, route: Array, payload: Dictionary) -> void:
+	var branch: Node3D = carrier_nodes.get(step_id)
+	if not is_instance_valid(branch) or not branch.has_method("path_channels"):
+		return
+	branch.show()
+	for key in nodes: branch.track_anchor(key, nodes[key])
+	var key := _channel_key("path_pulse",step_id)
+	var pulse: Node = _channels.get(key)
+	for edge in route:
+		if not branch.powered(edge):
+			branch.receive({"kind":"H06-01","edge":edge,"qualified":true,"supply":true})
+			branch.draw_edge(edge,.16)
+	if not is_instance_valid(pulse):
+		for atom in track.effects_for("conduct",step_id):
+			pulse = _spawn_atom(atom, branch, branch.global_position)
+			if pulse: _channels[key] = pulse
+	if is_instance_valid(pulse):
+		var pending := {"node":pulse,"route":route,"payload":payload}
+		var queue: Array = _channels.get("pulses", [])
+		queue.append(pending)
+		_channels["pulses"] = queue
+
+
+func finish(reason := "completed") -> void:
 	if not spec or _ending:
 		return
+	if _channel_open:
+		end_channel(reason)
+		return
 	_ending = true
+	_readout_presenter.finish()
 	_time_of_tail = age
 	_audio(&"tail", center)
 	if is_instance_valid(sigil):
@@ -644,9 +949,20 @@ func finish() -> void:
 		var body: Node3D = carrier_nodes.get(atom.id)
 		if not is_instance_valid(body): continue
 		match atom.renderer:
-			"crescent", "wave": body.finish("completed")
-			"core": body.begin(5, 0.58)
-			"veil": body.enter("F08-06", 0.52)
+			"crescent", "wave": body.finish(reason)
+			"core", "thermal_core":
+				if body.has_method("begin"): body.begin(5, .58)
+			"veil":
+				if not _fractured.has(atom.id): body.enter("F08-06", .52)
+			"branch":
+				for edge in body.path_channels():
+					body.receive({"kind":"H06-03","edge":edge,"at":1.0,"duration":.48})
+	for atom in track.exit_atoms:
+		if atom.get("event", "completed") != reason or (gate_preview and atom.get("runtime_only",false)):
+			continue
+		var effect := _spawn_atom(atom, _residuals(), _atom_position(atom))
+		if effect and effect.has_method("trigger"): effect.call("trigger")
+		_shake = maxf(_shake, float(atom.get("shake", 0.0)))
 	for item in _flies:
 		if item.duration < 0.0:
 			item.age = 0.0
@@ -659,17 +975,31 @@ func finish() -> void:
 		lights.end_takeover()
 		lights.spell_light.omni_attenuation=home_attenuation
 		_owns_light = false
+	if _recovery_seen or reason in ["cancelled", "interrupted"]:
+		_retire_cast()
 
 
 func interrupt() -> void:
 	if spec and not _ending:
+		if _channel_open:
+			end_channel("interrupted")
+			interrupted.emit()
+			return
+		var speed := _slow_rate
 		interrupted.emit()
-		finish()
-		rig.animation_player.speed_scale = _slow_rate
+		finish("cancelled")
+		if is_instance_valid(rig): rig.animation_player.speed_scale = speed
+		if spec: _retire_cast()
 
 
 func advance(delta: float) -> void:
 	camera_progress = move_toward(camera_progress, 1.0 if _follow_omen else 0.0, delta / 0.38)
+	for preview in _previews.values():
+		var release := spec.min_commit_s
+		if is_instance_valid(rig):
+			release = rig.animation_player.get_animation(&"cast").get_marker_time(&"commit_release") / spec.cast_rate
+		var charge := clampf(age / maxf(.05, release), 0.0, 1.0)
+		preview.prepare(charge, smoothstep(.58, .94, charge))
 	if is_instance_valid(sweep_wash):
 		sweep_wash.material_override.set_shader_parameter("clock",age)
 		if _ending: sweep_wash.material_override.set_shader_parameter("tail",1.-smoothstep(.0,.39,age-_time_of_tail))
@@ -689,8 +1019,13 @@ func advance(delta: float) -> void:
 					if is_instance_valid(film):
 						film.global_position.x=body.global_position.x+float(film.get_meta("shore"))*body.sheet_fill*.97
 						film.scale=Vector3.ONE*maxf(.08,body.sheet_fill)
-			elif atom.renderer == "core":
+			elif atom.renderer in ["core", "thermal_core", "branch"] and body.has_method("advance"):
 				body.advance(delta)
+	var pulses: Array = _channels.get("pulses", [])
+	for i in range(pulses.size() - 1, -1, -1):
+		var pending: Dictionary = pulses[i]
+		if not is_instance_valid(pending.node) or pending.node.launch(pending.route, 3.25, pending.payload):
+			pulses.remove_at(i)
 	for veil in veils:
 		veil.material_override.set_shader_parameter("clock",age)
 		veil.material_override.set_shader_parameter("opacity",1.-smoothstep(0.,.55,age-_time_of_tail) if _ending else 1.)
@@ -716,33 +1051,69 @@ func advance(delta: float) -> void:
 			entry.node.queue_free()
 			_flies.remove_at(i)
 		i -= 1
-	if _shake > 0.0:
+	if _shake > 0.0 and is_instance_valid(lens):
 		_shake = maxf(0.0, _shake-delta)
 		lens.camera.v_offset = _previous_v_offset + sin(_shake*121.0) * _shake * .16
 	if _ending and is_instance_valid(_umbra_mark):
 		_umbra_mark.material_override.set_shader_parameter("strength",
 			1.0 - smoothstep(0.0, .56, age - _time_of_tail))
-	if spec and _ending and age - _time_of_tail > 0.73:
-		if is_instance_valid(sigil):
-			sigil.queue_free()
-			guides.queue_free()
-		for atom in track.carrier_atoms:
-			var body: Node3D = carrier_nodes.get(atom.id)
-			if is_instance_valid(body) and not atom.get("persistent", false):
-				body.queue_free()
-		carrier_nodes.clear()
-		_umbra_mark = null
-		carrier = null
-		ribbons.clear()
-		if is_instance_valid(sweep_wash): sweep_wash.queue_free()
-		sweep_wash=null
-		for veil in veils: veil.queue_free()
-		veils.clear()
-		if is_instance_valid(grains): grains.queue_free()
-		grains=null
-		stone_dust.clear()
-		frost_edges.clear()
-		spec = null
+	if _channel_open and age >= spec.max_channel_s:
+		end_channel("completed")
+
+
+func _retire_cast() -> void:
+	if not spec: return
+	if is_instance_valid(rig): rig.animation_player.speed_scale = _slow_rate
+	var tail := _residuals()
+	for atom in track.carrier_atoms:
+		var body: Node3D = carrier_nodes.get(atom.id)
+		if not is_instance_valid(body) or atom.get("persistent", false): continue
+		var length: float = atom.get("tail_s", .68)
+		if atom.renderer in ["core", "thermal_core", "branch"] and body.has_method("advance"):
+			tail.keep(body, length, func(_time): body.advance(get_process_delta_time()))
+		else:
+			tail.keep(body, length)
+	if is_instance_valid(sigil):
+		var glyph: Node3D = sigil
+		tail.keep(glyph, .56, func(_time): glyph.advance(get_process_delta_time()))
+		if is_instance_valid(guides): tail.keep(guides, .56)
+	if is_instance_valid(sweep_wash):
+		var paint: ShaderMaterial = sweep_wash.material_override
+		tail.keep(sweep_wash, .39, func(t): paint.set_shader_parameter("tail",1.0-smoothstep(0.0,.39,t)))
+	if is_instance_valid(_umbra_mark):
+		var paint: ShaderMaterial = _umbra_mark.material_override
+		tail.keep(_umbra_mark, .56, func(t): paint.set_shader_parameter("strength",1.0-smoothstep(0.0,.56,t)))
+	for veil in veils:
+		var paint: ShaderMaterial = veil.material_override
+		tail.keep(veil, .55, func(t): paint.set_shader_parameter("opacity",1.0-smoothstep(0.0,.55,t)))
+	if is_instance_valid(grains): tail.keep(grains, .33)
+	for item in _channels.values():
+		if item is Node3D and is_instance_valid(item) and item.get_parent() == volume:
+			if item.has_method("set_active"): item.set_active(false)
+			item.queue_free()
+	for effect in _windup_fx.keys():
+		if is_instance_valid(effect): effect.queue_free()
+	_channels.clear()
+	_windup_fx.clear()
+	_previews.clear()
+	_stream_sources.clear()
+	_cracks.clear()
+	_fractured.clear()
+	carrier_nodes.clear()
+	sigil = null
+	guides = null
+	_umbra_mark = null
+	carrier = null
+	sweep_wash = null
+	grains = null
+	freezing_mist = null
+	veils.clear()
+	ribbons.clear()
+	stone_dust.clear()
+	stone_sources.clear()
+	frost_edges.clear()
+	spec = null
+	track = null
 
 
 func set_profile_layers(ground_lit: bool, spell_body: bool) -> void:

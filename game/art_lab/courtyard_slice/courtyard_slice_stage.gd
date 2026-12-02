@@ -4,13 +4,16 @@ const Batch = preload("res://art_lab/kit_bench/baked_masonry.gd")
 const Rig = preload("res://runtime/courtyard_actors/humanoid_rig_adapter.gd")
 const World = preload("res://world_law/hall_world.gd")
 const PreviewLaw = preload("res://art_lab/spell_bench/spell_bench_law.gd")
-const EncounterLaw = preload("courtyard_encounter_law.gd")
+const ENCOUNTER_LAW := "res://art_lab/courtyard_slice/courtyard_encounter_law.gd"
 const SpellStage = preload("res://art_kit/spells/spell_stage.gd")
 const Spec = preload("res://art_kit/spells/spell_presentation_spec.gd")
 const DSL = preload("res://art_kit/spells/dsl_spell_adapter.gd")
-const RECIPES := [&"f03", &"b1", &"j08", &"t3"]
+const ARSENAL := [&"f03", &"b1", &"j08", &"gravity_horizon_ritual", &"molten_reactor_sun",
+	&"zero_g_lift", &"heavy_g_crush", &"gale_pry_barricade"]
+const ARSENAL_LABELS := ["F03 弧刃", "B1 牵石", "J08 冰桥", "T3 引力", "熔岩炉", "失重域", "超重域", "风撬"]
+const RECIPES := [&"f03", &"b1", &"j08", &"t3", &"gravity_horizon_ritual", &"molten_reactor_sun",
+	&"zero_g_lift", &"heavy_g_crush", &"gale_pry_barricade", &"gravity_novice_compact"]
 const RECIPE_DIR := "res://art_kit/spells/recipes/"
-const KEYS := {KEY_1: &"f03", KEY_2: &"b1", KEY_3: &"j08", KEY_4: &"t3"}
 const POISE_BREAK_LIMIT := 3
 const CLEAVE_IMPULSE_NS := 270.0
 const Reflection = preload("res://art_kit/media/water/water_emitter_reflection.gd")
@@ -65,10 +68,12 @@ var spell_light_scale := 1.0
 var _yield_after := -1.0
 var _hud: CanvasLayer
 var _hud_status: Label
-var _rock_homes: Array[Transform3D] = []
 var _legacy_capture := false
 var gate_preview_enabled := false
 var _play_camera_offset := Vector3.ZERO
+var _field_camera_offset := Vector3.ZERO
+var _channel_key := 0
+var _channel_mouse := false
 
 func _ready() -> void:
 	# Stage 2A's standalone runner predates the playable export.
@@ -80,7 +85,7 @@ func _ready() -> void:
 	stage.camera_managed = not gate_preview_enabled
 	stage.gate_preview = gate_preview_enabled
 	recipe = load(RECIPE_DIR + preview_recipe + ".tres") as Spec
-	law = PreviewLaw.new() if gate_preview_enabled else EncounterLaw.new()
+	law = PreviewLaw.new() if gate_preview_enabled else (load(ENCOUNTER_LAW) as Script).new()
 	add_child(world)
 	_prepare_masonry()
 	_bind_lightmap()
@@ -109,8 +114,6 @@ func _ready() -> void:
 	if gate_preview_enabled: stage.stone_sources.assign(rocks)
 	add_child(law)
 	law.bind(self)
-	for rock in rocks:
-		_rock_homes.append(rock.transform)
 	knight.cleave_requested.connect(_on_cleave)
 	knight.staggered.connect(_on_poise_break)
 	set_playable(playable_mode)
@@ -368,15 +371,12 @@ func _update_view(delta := 0.0) -> void:
 		focus = GATE_PREVIEW_FOCUS - HOME_FOCUS
 		destination_fov = GATE_PREVIEW_FOV
 	else:
-		amount = smoothstep(0.0,1.0,stage.camera_progress)
-		var cue: Dictionary = stage.track.camera_cue if stage.track else {}
-		var tilt: float = cue.get("tilt_to_deg",home_pitch)
-		var expected := lerpf(home_pitch,tilt,amount)
-		if not is_equal_approx(lens._pitch, expected):
-			lens._set_pitch(expected)
-		var target: Vector3 = stage.anchor_point(cue.get("focus_anchor","midpoint"))
-		focus = Vector3(clampf(target.x,-5.8,5.8),0.0,clampf(target.z,-5.8,5.8))
-		destination_fov = cue.get("fov_deg",30.0)
+		if not is_equal_approx(lens._pitch, home_pitch):
+			lens._set_pitch(home_pitch)
+		var desired := Vector3.ZERO
+		if stage.spec and not stage._ending and stage.spec.has_capability("field"):
+			desired = _field_camera_translation(stage.aim_ground)
+		_field_camera_offset = _field_camera_offset.move_toward(desired, delta * 9.)
 	if playable_mode and delta > 0.0:
 		if amount > 0.0 or stage._follow_omen:
 			_play_camera_offset = _play_camera_offset.move_toward(Vector3.ZERO, delta * 14.0)
@@ -384,18 +384,37 @@ func _update_view(delta := 0.0) -> void:
 			var foot: Vector3 = mage.global_position
 			var offset := Vector3(foot.x-clampf(foot.x,-5.0,4.8),0.0,foot.z-clampf(foot.z,-6.2,3.3))
 			_play_camera_offset = _play_camera_offset.move_toward(offset, delta * 9.0)
-	lens.position = (CAMERA_HOME + _play_camera_offset).lerp(focus, amount)
-	lens.camera.fov = lerpf(30.0,destination_fov,amount)
+	var camera_position := (CAMERA_HOME + _play_camera_offset + _field_camera_offset).lerp(focus, amount)
+	if not lens.position.is_equal_approx(camera_position):
+		lens.position = camera_position
+	var fov := lerpf(30.0,destination_fov,amount)
+	if not is_equal_approx(lens.camera.fov, fov):
+		lens.camera.fov = fov
 	var view:Basis=lens.camera.global_basis.orthonormalized()
 	if not view.is_equal_approx(dust_basis):
 		dust_basis=view
 		$VaultDust.global_basis=view
 		$VaultDust.size=2.*(Vector3((view.x*DUST_RADII).length(),(view.y*DUST_RADII).length(),(view.z*DUST_RADII).length())+Vector3.ONE*.16)
-	lights.world_environment.environment.adjustment_saturation=.94 if lights.spell_light.visible else .65
+	var environment: Environment = lights.world_environment.environment
+	var saturation := .94 if lights.spell_light.visible else .65
+	if not is_equal_approx(environment.adjustment_saturation, saturation):
+		environment.adjustment_saturation = saturation
 	if is_equal_approx(wind_weight,amount):return
 	wind_weight=amount
 	for burner in $Braziers.get_children():
 		burner.set_wind_bias(burner.to_local(stage.center).normalized()*amount*.64)
+
+func _field_camera_translation(aim: Vector3) -> Vector3:
+	var base := global_transform * Transform3D(Basis.IDENTITY,CAMERA_HOME + _play_camera_offset)
+	var eye: Transform3D = base * lens.camera.transform
+	var relative := eye.affine_inverse() * aim
+	var half_view := maxf(0., -relative.z * tan(deg_to_rad(15.)))
+	var up := eye.basis.y.slide(Vector3.UP)
+	if up.is_zero_approx():
+		return Vector3.ZERO
+	var excess := relative.y - clampf(relative.y,-half_view * .69,half_view * .69)
+	return (up * excess / up.length_squared()).limit_length(2.4)
+
 
 func _reflect(carrier: Node3D) -> void:
 	if is_instance_valid(reflection): reflection.free()
@@ -444,7 +463,10 @@ func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF) -> bool:
 	var selected := id if id != &"" else StringName(preview_recipe)
 	if selected not in RECIPES:
 		return false
-	var next := load(RECIPE_DIR + String(selected) + ".tres") as Spec
+	var path := RECIPE_DIR + ("v0_4/" if selected not in [&"f03",&"b1",&"j08",&"t3"] else "") + String(selected) + ".tres"
+	if not ResourceLoader.exists(path, "Resource"):
+		return false
+	var next := load(path) as Spec
 	if not _cast(next,aim):
 		return false
 	preview_recipe = String(selected)
@@ -485,19 +507,50 @@ func _cast(next: Spec, aim: Vector3) -> bool:
 	var cast_direction := (point-origin).normalized()
 	if cast_direction.is_zero_approx():
 		cast_direction = mage.facing
+	if next.sustain_mode == "sustained_channel" and (next.has_capability("compression_field") or next.has_capability("gravity_counteract")):
+		if gate_preview_enabled or not stage.has_method("begin_channel") or not stage.has_method("end_channel") or not next.valid():
+			return false
+		law.arm(next)
+		if not stage.begin_channel(next, origin, cast_direction, point):
+			law.interrupt()
+			return false
+		recipe = next
+		heading = cast_direction
+		law.arsenal.open(next)
+		return mage.begin_cast(foot + heading * 6.)
 	if not stage.begin(next, origin, cast_direction, locus, point):
 		return false
 	recipe = next
 	heading = cast_direction
-	if law is EncounterLaw:
+	if not gate_preview_enabled:
 		law.arm(next)
 	return mage.begin_cast(foot + heading*6.0)
 
 
-func interrupt_spell() -> void:
-	if not stage.spec:
+func channel_live() -> bool:
+	return not gate_preview_enabled and is_instance_valid(law) and law.arsenal.live
+
+
+func end_channel(reason := "released") -> void:
+	_channel_key = 0
+	_channel_mouse = false
+	if not channel_live():
 		return
-	stage.interrupt()
+	if reason == "released" and stage.age + .000001 < recipe.min_commit_s:
+		reason = "interrupted"
+	law.arsenal.end(reason)
+	if stage.has_method("end_channel"):
+		stage.end_channel(reason)
+	law.advance(0.)
+
+
+func interrupt_spell() -> void:
+	if channel_live():
+		end_channel("interrupted")
+	if not stage.spec and mage._action != &"cast":
+		return
+	if stage.spec:
+		stage.interrupt()
 	# Stop the windup clock immediately. Its future markers must not submit.
 	if mage._action == &"cast":
 		mage._action = &""
@@ -535,8 +588,14 @@ func _cursor_aim(pixel: Vector2) -> Vector3:
 
 
 func _input(event: InputEvent) -> void:
-	if playable_mode and event is InputEventMouseButton and event.is_action_pressed(&"cast_primary"):
-		start_spell(&"", _cursor_aim(event.position))
+	if not playable_mode or not event is InputEventMouseButton:
+		return
+	if event.is_action_pressed(&"cast_primary"):
+		if start_spell(&"", _cursor_aim(event.position)) and channel_live():
+			_channel_mouse = true
+		get_viewport().set_input_as_handled()
+	elif _channel_mouse and event.is_action_released(&"cast_primary"):
+		end_channel()
 		get_viewport().set_input_as_handled()
 
 
@@ -551,6 +610,8 @@ func _on_cleave(origin: Vector3, direction: Vector3) -> void:
 		dodge_evades += 1
 		return
 	cleave_hits += 1
+	if channel_live():
+		interrupt_spell()
 	mage.apply_central_impulse(offset.normalized() * CLEAVE_IMPULSE_NS)
 
 
@@ -576,16 +637,15 @@ func reset_courtyard() -> void:
 	world = World.new()
 	add_child(world)
 	_bind_encounter_bodies()
-	for i in rocks.size():
-		var rock := rocks[i]
-		rock.transform = _rock_homes[i]
-		rock.linear_velocity = Vector3.ZERO
-		rock.angular_velocity = Vector3.ZERO
-		rock.sleeping = false
-		var id: String = rock.get_meta("world_id")
-		var record = world.ledger.create_world(id, "courtyard", rock)
-		record.components.medium_profile = "rock"
-		world.ledger.issue_lot(id, id + "/lot", "rock", roundi(rock.mass * 1.e6))
+	for rock in rocks:
+		if is_instance_valid(rock):
+			rock.free()
+	rocks.clear()
+	_scatter_spalls()
+	_rebuild_cast_stage()
+
+
+func _rebuild_cast_stage() -> void:
 	stage = SpellStage.new()
 	stage.name = "SpellStage"
 	for label in ["Ground", "Shapes", "Volume", "Fragments"]:
@@ -599,7 +659,7 @@ func reset_courtyard() -> void:
 	if gate_preview_enabled: stage.stone_sources.assign(rocks)
 	preview_recipe = "f03"
 	recipe = load(RECIPE_DIR + preview_recipe + ".tres") as Spec
-	law = EncounterLaw.new()
+	law = PreviewLaw.new() if gate_preview_enabled else (load(ENCOUNTER_LAW) as Script).new()
 	add_child(law)
 	law.bind(self)
 	for actor in [mage, knight]:
@@ -626,6 +686,7 @@ func reset_courtyard() -> void:
 	dodge_evades = 0
 	reached_exit = false
 	_play_camera_offset = Vector3.ZERO
+	_field_camera_offset = Vector3.ZERO
 	lens.set_omen_active(false, 0.0)
 	lens._set_pitch(home_pitch_degrees)
 	lens.camera.v_offset = 0.0
@@ -636,21 +697,37 @@ func reset_courtyard() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not playable_mode or not event is InputEventKey or not event.pressed or event.echo:
+	if not playable_mode or not event is InputEventKey or event.echo:
 		return
-	match event.physical_keycode:
+	var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+	if not event.pressed:
+		if _channel_key != 0 and _channel_key == code:
+			end_channel()
+			get_viewport().set_input_as_handled()
+		return
+	match code:
 		KEY_ESCAPE: interrupt_spell()
 		KEY_R: reset_courtyard.call_deferred()
 		KEY_H:
 			hud_visible = not hud_visible
 			_hud.visible = hud_visible
+		KEY_P:
+			toggle_test_screen()
+		KEY_E:
+			if not gate_preview_enabled:
+				law.arsenal.light_push(_cursor_aim(get_viewport().get_mouse_position()))
 		_:
-			if not KEYS.has(event.physical_keycode):
+			if code < KEY_1 or code > KEY_8:
 				return
-			var id: StringName = KEYS[event.physical_keycode]
+			var id: StringName = ARSENAL[code - KEY_1]
 			preview_recipe = String(id)
-			start_spell(id, _cursor_aim(get_viewport().get_mouse_position()))
+			if start_spell(id, _cursor_aim(get_viewport().get_mouse_position())) and channel_live():
+				_channel_key = code
 	get_viewport().set_input_as_handled()
+
+
+func toggle_test_screen() -> bool:
+	return not gate_preview_enabled and law.arsenal.set_screen_enabled(not law.arsenal.screen_enabled)
 
 
 func _build_hud() -> void:
@@ -678,7 +755,7 @@ func _build_hud() -> void:
 	_hud_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	labels.add_child(_hud_status)
 	var keys := Label.new()
-	keys.text = "1:F03  2:B1  3:J08  4:T3   ·   WASD 移动 | 空格 翻滚 | 1–4/右键 施法 | Esc 中断 | R 重置 | H 隐藏"
+	keys.text = "1 弧刃  2 牵石  3 冰桥  4 引力  5 熔岩炉  6 失重  7 超重  8 风撬\nWASD 移动 · 空格 翻滚 · 长按 4–7 / 右键维持 · E 轻推 · P 目标盾 · Esc 中断 · R 重置 · H 隐藏"
 	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	keys.add_theme_font_size_override(&"font_size", 14)
 	labels.add_child(keys)
@@ -701,6 +778,10 @@ func _physics_process(dt: float) -> void:
 	var eye := get_viewport().get_camera_3d()
 	moon_batches.set_interior(fixed_moon and eye != null and moon_batches.EYE_REGION.has_point(eye.global_position))
 	law.advance(dt)
+	if not gate_preview_enabled:
+		law.arsenal.advance(dt)
+		if channel_live() and stage.age + dt >= recipe.max_channel_s:
+			end_channel("completed")
 	stage.advance(dt)
 	if water.visible and is_instance_valid(stage.carrier) and stage.carrier!=reflected_carrier \
 			and (is_instance_valid(stage.sweep_wash) or not stage.atom_for("core").is_empty()):
@@ -720,7 +801,14 @@ func _physics_process(dt: float) -> void:
 		if is_instance_valid(_hud):
 			_hud.visible = hud_visible
 			var condition := "已让步" if knight_defeated else str(knight.state)
-			var ritual: String = String(stage.spec.family) if stage.spec else preview_recipe.to_upper()
+			var slot := ARSENAL.find(StringName(preview_recipe))
+			var ritual: String = ARSENAL_LABELS[slot] if slot >= 0 else preview_recipe.to_upper()
+			if not gate_preview_enabled:
+				ritual += "  ·  魔力 %.1f%%" % (100. * law.arsenal.mana.available_micro / law.arsenal.MANA_MICRO)
+			if not gate_preview_enabled and law.arsenal.screen_enabled:
+				ritual += "  ·  目标盾已开"
+			if channel_live():
+				ritual += "  ·  维持中 %.1f 秒" % stage.age
 			_hud_status.text = "%s  ·  石甲骑士 %s  韧性 %d/%d  破势 %d/%d%s" % [
 				ritual, condition, roundi(knight.poise), roundi(knight.max_poise), poise_breaks, POISE_BREAK_LIMIT,
 				"  ·  已抵达北侧祭坛" if reached_exit else ""]
@@ -750,8 +838,16 @@ class ChannelReflection extends Reflection:
 		if not is_instance_valid(source_eye):
 			return
 		radiance_age += delta
+		var surface := plane as MeshInstance3D
+		if not is_instance_valid(surface) or not surface.is_visible_in_tree():
+			return
+		var aperture := projected_box(source_eye, surface.global_transform * surface.get_aabb())
+		if aperture.has_area() and not aperture.intersects(source_eye.get_viewport().get_visible_rect().grow(2.0)):
+			return
 		var moving := not last_eye.is_equal_approx(source_eye.global_transform) or not is_equal_approx(last_fov,source_eye.fov)
-		var period := 1./60. if has_spell else 1./30.
+		# Keep reflection alignment on camera motion. At a fixed eye the
+		# independent water normals still animate every display frame.
+		var period := 1. / 30. if has_spell else 1. / 24.
 		if not moving and radiance_age < period:
 			return
 		radiance_age = fmod(radiance_age,period)

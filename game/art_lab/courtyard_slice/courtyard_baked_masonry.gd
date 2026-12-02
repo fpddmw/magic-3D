@@ -127,7 +127,9 @@ func register_fixture(part: MeshInstance3D) -> void:
 func update_fixtures() -> void:
 	for part: MeshInstance3D in sheltered_fixtures:
 		var covered := active and part.global_transform.is_equal_approx(sheltered_fixtures[part])
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if covered else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if covered else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if part.cast_shadow != mode:
+			part.cast_shadow = mode
 
 func cover_masks(points: PackedVector3Array, roofs: Array[Transform3D]) -> PackedInt32Array:
 	var masks := PackedInt32Array()

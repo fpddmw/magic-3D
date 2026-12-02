@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://art_kit/spells/spell_presentation_spec.gd" id="spec"]
+[ext_resource type="Script" path="res://art_kit/spells/spell_atom_track.gd" id="track"]
+
+[sub_resource type="Resource" id="atoms"]
+script = ExtResource("track")
+ground_sigil = { "kind": "guide_geo", "anchor": "aim_point", "width_m": 3.8, "hdr": 1.35, "motion_signature": 2 }
+readout_bindings = Array[Dictionary]([{ "signal": "realized_extent", "renderer": "lens", "radius_m": 2.6 }, { "signal": "comminution_stream", "renderer": "comminution" }])
+
+[resource]
+script = ExtResource("spec")
+atoms = SubResource("atoms")
+family = &"zero_g_lift"
+palette = "light_ward"
+operations = Array[Dictionary]([{ "kind": "gravity_counteract", "beat": "commit_release", "params": { "delta_g_m_s2": 9.8, "delta_g_vec": Vector3(0.0, 9.8, 0.0), "volume_m3": 2.2 } }])
+sustain_mode = "sustained_channel"
+max_channel_s = 8.0
+min_commit_s = 0.25
+motion_signature = 2

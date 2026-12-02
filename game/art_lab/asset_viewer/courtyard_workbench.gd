@@ -47,6 +47,10 @@ var _status: Label
 var _preview_spell := false
 var _preview_toggle: CheckButton
 var _spell_left := 0.0
+var _channel_left := 0.0
+var _channel_seconds := 4.0
+var _selected_slot := 0
+var _cast_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -237,6 +241,35 @@ func _spawn_preview_light() -> void:
 	add_child(spell_light)
 
 
+func _physics_process(delta: float) -> void:
+	if _channel_left <= 0.0 or not is_instance_valid(stage) or stage_path != SLICE:
+		return
+	if not stage.channel_live():
+		_channel_left = 0.0
+		_status.text = "维持结束"
+		return
+	_channel_left = maxf(0.0, _channel_left - delta)
+	if _channel_left <= 0.0:
+		stage.end_channel()
+		_status.text = "已松手结算"
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if stage_path != SLICE:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+		if code >= KEY_1 and code <= KEY_8:
+			preview_ritual(stage.ARSENAL[code - KEY_1])
+			get_viewport().set_input_as_handled()
+		elif code == KEY_ESCAPE:
+			stage.interrupt_spell()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.is_action_pressed(&"cast_primary"):
+		preview_ritual(stage.ARSENAL[_selected_slot], stage._cursor_aim(event.position))
+		get_viewport().set_input_as_handled()
+
+
 func _process(delta: float) -> void:
 	if _spell_left > 0.0:
 		_spell_left = maxf(0.0, _spell_left - delta)
@@ -394,17 +427,41 @@ func _build_ui() -> void:
 	)
 	stack.add_child(_preview_toggle)
 	if stage_path == SLICE:
-		var rituals := HBoxContainer.new()
+		var rituals := GridContainer.new()
+		rituals.columns = 4
 		stack.add_child(rituals)
-		for id in [&"f03", &"b1", &"j08", &"t3"]:
+		for i in stage.ARSENAL.size():
 			var ritual := Button.new()
-			ritual.text = String(id).to_upper()
-			ritual.pressed.connect(preview_ritual.bind(id))
+			ritual.text = "%d %s" % [i+1,stage.ARSENAL_LABELS[i]]
+			ritual.toggle_mode = true
+			ritual.button_pressed = i == _selected_slot
+			ritual.pressed.connect(preview_ritual.bind(stage.ARSENAL[i]))
 			rituals.add_child(ritual)
+			_cast_buttons.append(ritual)
+		var duration := Label.new()
+		duration.text = "持续试放 %.2f 秒" % _channel_seconds
+		stack.add_child(duration)
+		var hold := HScrollBar.new()
+		hold.name = "ChannelDuration"
+		hold.custom_minimum_size.y = 18.
+		hold.min_value = .25
+		hold.max_value = 8.0
+		hold.step = .05
+		hold.value = _channel_seconds
+		hold.value_changed.connect(func(seconds: float):
+			_channel_seconds = seconds
+			duration.text = "持续试放 %.2f 秒" % seconds)
+		stack.add_child(hold)
+		var tools_row := HBoxContainer.new()
+		stack.add_child(tools_row)
+		var screen := Button.new()
+		screen.text = "切换目标盾"
+		screen.pressed.connect(func(): stage.toggle_test_screen())
+		tools_row.add_child(screen)
 		var reset := Button.new()
-		reset.text = "重置"
+		reset.text = "重置场景"
 		reset.pressed.connect(reset_preview)
-		rituals.add_child(reset)
+		tools_row.add_child(reset)
 	_preset_name = LineEdit.new()
 	_preset_name.text = BASELINE_NAME
 	_preset_name.placeholder_text = "预设文件名"
@@ -424,19 +481,35 @@ func _build_ui() -> void:
 	stack.add_child(_status)
 
 
-func preview_ritual(id: StringName) -> bool:
-	if stage_path != SLICE or spell_stage.spec:
+func preview_ritual(id: StringName, aim := Vector3.INF) -> bool:
+	if stage_path != SLICE:
+		return false
+	var slot: int = stage.ARSENAL.find(id)
+	if slot >= 0:
+		_selected_slot = slot
+		for i in _cast_buttons.size():
+			_cast_buttons[i].set_pressed_no_signal(i == slot)
+	if spell_stage.spec:
 		return false
 	_preview_spell = false
 	_preview_toggle.set_pressed_no_signal(false)
 	_spell_left = 0.0
 	_apply_spell_light()
-	var started: bool = stage.start_spell(id)
-	_status.text = "%s · 施放" % String(id).to_upper() if started else "等待动作结束"
+	if not aim.is_finite() and slot >= 3:
+		match slot:
+			3, 4: aim = Vector3(-4.4,0.,-2.7)
+			5: aim = stage.law.arsenal.stock.global_position
+			6: aim = knight.global_position
+			7: aim = Vector3(-6.35,0.,1.40)
+	var started: bool = stage.start_spell(id, aim)
+	if started and stage.channel_live():
+		_channel_left = _channel_seconds
+	_status.text = "%s · 施放" % stage.ARSENAL_LABELS[slot] if started and slot >= 0 else "等待动作结束"
 	return started
 
 
 func reset_preview() -> void:
+	_channel_left = 0.0
 	_preview_spell = false
 	_preview_toggle.set_pressed_no_signal(false)
 	_spell_left = 0.0

@@ -10,16 +10,20 @@
 [sub_resource type="Resource" id="atoms"]
 script = ExtResource("track")
 ground_sigil = { "kind": "ring_ink", "anchor": "caster", "hdr": 2.7, "width_m": 4.5, "motion_signature": 4 }
-carrier_atoms = Array[Dictionary]([{ "renderer": "crescent", "scene": ExtResource("carrier"), "anchor": "locus" }])
+carrier_atoms = Array[Dictionary]([{ "renderer": "crescent", "scene": ExtResource("carrier"), "anchor": "locus", "windup_preview": true }])
+receipt_atoms = Array[Dictionary]([{ "kind": "pressure_dissipate", "event": "front_block", "life_s": 1.3 }, { "kind": "contact_spark", "event": "front_block", "life_s": 1.4 }])
 fluid_volumes = Array[Dictionary]([{ "role": "front_ribbons", "count": 12, "motion_signature": 1, "density": 3.7, "hdr": 2.48 }, { "role": "impact", "atlas": ExtResource("impact"), "motion_signature": 1, "density": 2.6, "hdr": 1.85, "life_s": 1.18 }])
 particles = { "enabled": true, "anchor": "contact" }
 light_takeover = { "attenuation": 1.23 }
 camera_cue = { "local_impact_shake": 0.24 }
+readout_bindings = Array[Dictionary]([{ "signal": "realized_extent", "renderer": "front" }, { "signal": "comminution_stream", "renderer": "comminution" }, { "signal": "comminution_stream", "renderer": "clipped_shards" }, { "signal": "structural_detach", "renderer": "irregular_cavity" }])
 decal_mark = { "enabled": true, "kind": 0, "width_m": 1.38, "strength": 0.75 }
 
 [resource]
 script = ExtResource("spec")
 palette = "water_ice"
+sustain_mode = "charge_release"
+max_channel_s = 2.0
 atoms = SubResource("atoms")
 operations = Array[Dictionary]([{"kind":"front", "beat":"commit_release", "params":{ "speed_m_s": 6.8, "range_m": 7.3, "width_m": 4.5, "span_deg": 126.0, "segments": 12, "roll_deg": 0.0, "impulse_Ns": 1440.0, "poise_damage": 132.0 }}])
 family = &"F03"

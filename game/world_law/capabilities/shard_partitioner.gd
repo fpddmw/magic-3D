@@ -1,0 +1,463 @@
+class_name ShardPartitioner
+extends RefCounted
+## A convex partition in source-local space. Each split keeps both sides of
+## the same plane, so it neither overlaps material nor cuts it out of the ledger.
+
+const Ledger = preload("res://world_law/world_ledger.gd")
+const Flow = preload("res://world_law/capabilities/material_flow.gd")
+const EPS := 0.00001
+
+
+## The returned offsets are in source space. Vertices and planes are relative
+## to their own volume centroid, in metres, ready for a rigid body's origin.
+static func partition(size_m: Vector3, total_mass_mg: int, locus_local: Vector3,
+		stress_dir: Vector3, shard_count: int, seed_val: int, medium := "rock") -> Array[Dictionary]:
+	return _partition_domain(size_m, Vector3.ZERO, _box_planes(), total_mass_mg,
+		locus_local, stress_dir, shard_count, seed_val, medium)
+
+
+static func _box_planes() -> Array[Plane]:
+	return [Plane(Vector3.RIGHT, 0.5), Plane(Vector3.LEFT, 0.5), Plane(Vector3.UP, 0.5),
+		Plane(Vector3.DOWN, 0.5), Plane(Vector3.BACK, 0.5), Plane(Vector3.FORWARD, 0.5)]
+
+
+static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: Array[Plane],
+		total_mg: int, locus_local: Vector3, stress_dir: Vector3, count: int, seed_val: int,
+		medium: String) -> Array[Dictionary]:
+	if not size_m.is_finite() or size_m[size_m.min_axis_index()] <= 0.0 or count < 2 or count > 5:
+		return []
+	if total_mg < count or not locus_local.is_finite() or not stress_dir.is_finite() or stress_dir.is_zero_approx():
+		return []
+	# Work in a unit box so an embedded tile and a long beam use the same tolerances.
+	var stress_axis := stress_dir.normalized()
+	var stress := (stress_axis * size_m).normalized()
+	var locus := ((locus_local - domain_center) / size_m).clamp(-Vector3.ONE * 0.5, Vector3.ONE * 0.5)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var source := _cell(planes)
+	if source.is_empty():
+		return []
+	var cells: Array[Dictionary] = [source]
+	while cells.size() < count:
+		var index := 0
+		for i in range(1, cells.size()):
+			if cells[i].volume > cells[index].volume:
+				index = i
+		var parent := cells[index]
+		var accepted := false
+		for attempt in 32:
+			var normal := _cut_normal(rng, stress, size_m, medium)
+			var axial := normal.abs()
+			if normal.is_zero_approx() or axial[axial.max_axis_index()] > 0.999:
+				continue
+			var low := INF
+			var high := -INF
+			for point: Vector3 in parent.points:
+				var projection := normal.dot(point)
+				low = minf(low, projection)
+				high = maxf(high, projection)
+			var contact := clampf(inverse_lerp(low, high, normal.dot(locus)), 0.0, 1.0)
+			var fraction := lerpf(rng.randf_range(0.29, 0.71), contact, 0.26)
+			var cut := Plane(normal, lerpf(low, high, fraction))
+			var a := _cut(parent.planes, cut)
+			var b := _cut(parent.planes, -cut)
+			if a.is_empty() or b.is_empty() or minf(a.volume, b.volume) < parent.volume * 0.12:
+				continue
+			if not _distinct_extents(a, b, cells, index):
+				continue
+			cells[index] = a
+			cells.insert(index + 1, b)
+			accepted = true
+			break
+		if not accepted:
+			return []
+	var volume_sum := 0.0
+	for cell in cells:
+		volume_sum += cell.volume
+	if absf(volume_sum - float(source.volume)) > float(source.volume) * 0.0002:
+		return []
+	var shards: Array[Dictionary] = []
+	var cumulative := 0.0
+	var assigned := 0
+	for i in cells.size():
+		var ratio: float = cells[i].volume / volume_sum
+		cumulative += ratio
+		var boundary := total_mg
+		if i < cells.size() - 1:
+			boundary = clampi(roundi(float(total_mg) * cumulative), assigned + 1, total_mg - (count - 1 - i))
+		var shard := _describe(cells[i], size_m, domain_center)
+		shard.mass_mg = boundary - assigned
+		shard.volume_ratio = ratio
+		shard.stress_axis = stress_axis
+		shards.append(shard)
+		assigned = boundary
+	return shards
+
+
+static func _cut_normal(rng: RandomNumberGenerator, stress: Vector3, size: Vector3, medium: String) -> Vector3:
+	var jitter := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized()
+	var normal := stress * rng.randf_range(0.40, 0.95) + jitter
+	if medium == "wood":
+		var grain := size.max_axis_index()
+		normal[grain] *= 0.20
+	return normal.normalized()
+
+
+static func _cut(planes: Array[Plane], plane: Plane) -> Dictionary:
+	var clipped := planes.duplicate()
+	clipped.append(plane)
+	return _cell(clipped)
+
+
+static func _distinct_extents(a: Dictionary, b: Dictionary, cells: Array[Dictionary], index: int) -> bool:
+	var extent_a: Vector3 = a.extent
+	var extent_b: Vector3 = b.extent
+	if extent_a.distance_to(extent_b) < EPS * 4.0:
+		return false
+	for i in cells.size():
+		if i != index and minf(extent_a.distance_to(cells[i].extent), extent_b.distance_to(cells[i].extent)) < EPS * 4.0:
+			return false
+	return true
+
+
+static func _inside_planes(point: Vector3, planes: Array[Plane]) -> bool:
+	for plane in planes:
+		if plane.distance_to(point) > EPS:
+			return false
+	return true
+
+
+static func _cell(planes: Array[Plane]) -> Dictionary:
+	var points := PackedVector3Array()
+	var interior := Vector3.ZERO
+	for a in range(planes.size() - 2):
+		for b in range(a + 1, planes.size() - 1):
+			for c in range(b + 1, planes.size()):
+				var intersection: Variant = planes[a].intersect_3(planes[b], planes[c])
+				if intersection == null or not _inside_planes(intersection, planes):
+					continue
+				var point: Vector3 = intersection
+				if _has_point(points, point):
+					continue
+				points.append(point)
+				interior += point
+	if points.size() < 4:
+		return {}
+	interior /= points.size()
+	var bounds := AABB(points[0], Vector3.ZERO)
+	for point in points:
+		bounds = bounds.expand(point)
+	var faces: Array[PackedVector3Array] = []
+	var active_planes: Array[Plane] = []
+	var volume := 0.0
+	var centroid := Vector3.ZERO
+	for plane in planes:
+		var face := _face(points, plane)
+		if face.size() < 3:
+			continue
+		faces.append(face)
+		active_planes.append(plane)
+		for j in range(1, face.size() - 1):
+			var tetra := absf((face[0] - interior).dot((face[j] - interior).cross(face[j + 1] - interior))) / 6.0
+			volume += tetra
+			centroid += (interior + face[0] + face[j] + face[j + 1]) * (tetra * 0.25)
+	if volume <= EPS * EPS:
+		return {}
+	return {"planes": active_planes, "faces": faces, "points": points, "extent": bounds.size,
+		"volume": volume, "centroid": centroid / volume}
+
+
+static func _has_point(points: PackedVector3Array, candidate: Vector3) -> bool:
+	for point in points:
+		if point.distance_squared_to(candidate) < EPS * EPS:
+			return true
+	return false
+
+
+static func _face(points: PackedVector3Array, plane: Plane) -> PackedVector3Array:
+	var face: Array[Vector3] = []
+	var center := Vector3.ZERO
+	for point in points:
+		if absf(plane.distance_to(point)) <= EPS:
+			face.append(point)
+			center += point
+	if face.size() < 3:
+		return PackedVector3Array()
+	center /= face.size()
+	var u := (face[0] - center).normalized()
+	var v := plane.normal.cross(u)
+	face.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		return atan2((a - center).dot(v), (a - center).dot(u)) < atan2((b - center).dot(v), (b - center).dot(u)))
+	return PackedVector3Array(face)
+
+
+static func _describe(cell: Dictionary, size_m: Vector3, domain_center: Vector3) -> Dictionary:
+	var center: Vector3 = cell.centroid
+	var points := PackedVector3Array()
+	for point: Vector3 in cell.points:
+		points.append((point - center) * size_m)
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var clip_planes: Array[Plane] = []
+	for i in cell.faces.size():
+		var plane: Plane = cell.planes[i]
+		var scaled_normal := plane.normal / size_m
+		var normal := scaled_normal.normalized()
+		clip_planes.append(Plane(normal, (plane.d - plane.normal.dot(center)) / scaled_normal.length()))
+		var face: PackedVector3Array = cell.faces[i]
+		for j in range(1, face.size() - 1):
+			# ArrayMesh uses clockwise front faces.
+			for point in [face[0], face[j + 1], face[j]]:
+				vertices.append((point - center) * size_m)
+				normals.append(normal)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = points
+	return {"mesh": mesh, "shape": shape, "vertices": points, "clip_planes": clip_planes,
+		"offset_local": domain_center + center * size_m, "size_m": mesh.get_aabb().size,
+		"volume_m3": float(cell.volume) * size_m.x * size_m.y * size_m.z}
+
+
+## Split an intact box collider or a convex shard produced by this function.
+## force_vec is one physics tick of force, in world space. Context lets a
+## caller publish its own capability and host snapshot through the same commit.
+static func shatter_body(ledger: Ledger, queue: ChannelReceipt.TickQueue, source_record: Ledger.WorldRecord,
+		force_vec: Vector3, locus_world: Vector3, shard_count: int, seed_val: int, context := {}) -> Dictionary:
+	if not ledger or not queue or not source_record or ledger.world(source_record.world_id) != source_record:
+		return {"error": "invalid_world_record"}
+	var source := source_record.engine_binding as PhysicsBody3D
+	if not is_instance_valid(source) or not source.is_inside_tree() or not locus_world.is_finite():
+		return {"error": "inactive_body"}
+	var collider := _single_collider(source)
+	if not collider:
+		return {"error": "missing_convex_domain"}
+	var world_pose := collider.global_transform
+	var frame := world_pose.orthonormalized()
+	var scale := world_pose.basis.get_scale().abs()
+	var local_force := frame.basis.transposed() * force_vec
+	var local_contact := frame.affine_inverse() * locus_world
+	var lots: Dictionary = source_record.content.lot
+	var total_mg := Flow.total_mg(lots)
+	var medium: String = source_record.components.get("medium_profile", "")
+	if medium.is_empty() and not lots.is_empty():
+		medium = ledger.lot_origin(lots.keys()[0]).get("medium_profile", "rock")
+	var pieces := _body_partition(collider.shape, source_record.geometry, scale, total_mg,
+		local_contact, local_force, shard_count, seed_val, medium)
+	if pieces.is_empty():
+		return {"error": "invalid_partition"}
+	var ids: Array[String] = []
+	for i in pieces.size():
+		var id := "dynamic_piece_%s_shard_%d" % [source_record.world_id, i]
+		if ledger.world(id) or ledger.effect(id):
+			return {"error": "ledger_conflict"}
+		ids.append(id)
+	var provider: String = context.get("source_id", source_record.world_id)
+	var ability: String = context.get("capability", "shard_partition")
+	var impulse: Vector3 = context.get("impulse_Ns", force_vec / Engine.physics_ticks_per_second)
+	if provider.is_empty() or ability.is_empty() or not impulse.is_finite():
+		return {"error": "invalid_shatter_commit"}
+	var masses: Array[int] = []
+	for piece in pieces:
+		masses.append(piece.mass_mg)
+	var transfers := _lot_transfers(lots, masses, total_mg)
+	var thermal: Dictionary = source_record.components.get("thermal", {})
+	var bodies: Array[RigidBody3D] = []
+	var source_material := _material(source)
+	var mass_cursor := 0
+	for i in pieces.size():
+		var piece := pieces[i]
+		var body := _make_body(piece, ids[i], source, frame, source_material)
+		bodies.append(body)
+		var shard_record := ledger.create_world(ids[i], ability, body)
+		shard_record.geometry = {"carrier": "Body", "size_m": piece.size_m, "clip_planes": piece.clip_planes,
+			"volume_m3": piece.volume_m3, "offset_local": piece.offset_local, "source_body": source_record.world_id}
+		shard_record.components = {"motion": "jolt", "medium_profile": medium}
+		shard_record.natural_capabilities = ["rigid_contact"]
+		for lot: String in transfers[i]:
+			ledger.split_lot(source_record.world_id, ids[i], lot, transfers[i][lot])
+		if not thermal.is_empty():
+			_copy_thermal(thermal, shard_record, mass_cursor, masses[i], total_mg)
+		mass_cursor += masses[i]
+	if not thermal.is_empty():
+		source_record.components.erase("thermal")
+		source_record.natural_capabilities.erase("thermal_exchange")
+	var changes: Dictionary = context.get("changes", {}).duplicate(true)
+	changes.merge({"original_mass_mg": total_mg, "shard_ids": ids, "shard_masses_mg": masses,
+		"impulse_Ns": impulse, "stress_axis": force_vec.normalized(), "irregular_seed": seed_val}, true)
+	var receipt := ChannelReceipt.committed(ability + "/" + source_record.world_id, provider,
+		source_record.world_id, ability, "mechanical", {"position": frame.origin, "contact_locus": locus_world},
+		context.get("facts", {}), changes)
+	var after_retire: Callable = context.get("after_retire", Callable())
+	var root := source.get_parent()
+	# Proxies can supply their host room so released bodies outlive the attachment.
+	if context.has("shard_parent"):
+		root = context.shard_parent
+	var commands := _motion(source, bodies, masses, total_mg, impulse)
+	if Engine.is_in_physics_frame():
+		_activate.call_deferred(source, collider, root, bodies, commands, queue, receipt, after_retire)
+	else:
+		_activate(source, collider, root, bodies, commands, queue, receipt, after_retire)
+	return {"shard_ids": ids, "bodies": bodies, "shards": pieces, "original_mass_mg": total_mg}
+
+
+static func _single_collider(body: PhysicsBody3D) -> CollisionShape3D:
+	var collider: CollisionShape3D
+	for child in body.get_children():
+		if child is CollisionShape3D and not child.disabled and child.shape:
+			if collider:
+				return null
+			collider = child
+	return collider
+
+
+static func _body_partition(shape: Shape3D, geometry: Dictionary, scale: Vector3, total_mg: int,
+		locus: Vector3, force: Vector3, count: int, seed_val: int, medium: String) -> Array[Dictionary]:
+	if shape is BoxShape3D:
+		return partition(shape.size * scale, total_mg, locus, force, count, seed_val, medium)
+	if not shape is ConvexPolygonShape3D or not geometry.has("clip_planes") or shape.points.is_empty():
+		return []
+	var bounds := AABB(shape.points[0], Vector3.ZERO)
+	for point in shape.points:
+		bounds = bounds.expand(point)
+	var planes: Array[Plane] = []
+	for plane: Plane in geometry.clip_planes:
+		var normal := plane.normal * bounds.size
+		planes.append(Plane(normal.normalized(), (plane.d - plane.normal.dot(bounds.get_center())) / normal.length()))
+	return _partition_domain(bounds.size * scale, bounds.get_center() * scale, planes, total_mg,
+		locus, force, count, seed_val, medium)
+
+
+static func _lot_transfers(lots: Dictionary, masses: Array[int], total_mg: int) -> Array[Dictionary]:
+	var transfers: Array[Dictionary] = []
+	for mass in masses:
+		transfers.append({})
+	var capacity := masses.duplicate()
+	var available := total_mg
+	var lot_ids := lots.keys()
+	lot_ids.sort()
+	for lot: String in lot_ids:
+		var mg: int = lots[lot]
+		var covered := 0
+		var assigned := 0
+		for i in masses.size():
+			covered += capacity[i]
+			var end := mg
+			if covered < available:
+				end = roundi(float(mg) * (float(covered) / float(available)))
+			var share := clampi(end - assigned, maxi(0, mg - assigned - (available - covered)), mini(mg - assigned, capacity[i]))
+			if share > 0:
+				transfers[i][lot] = share
+				capacity[i] -= share
+				assigned += share
+		available -= mg
+	return transfers
+
+
+static func _copy_thermal(thermal: Dictionary, recipient: Ledger.WorldRecord, start: int, mass: int, total: int) -> void:
+	var state := thermal.duplicate(true)
+	var ratio := float(mass) / float(total)
+	for key in ["sensible_micro_J", "film_latent_micro_J"]:
+		var energy: int = thermal[key]
+		var before := roundi(float(energy) * (float(start) / float(total)))
+		var after := energy if start + mass == total else roundi(float(energy) * (float(start + mass) / float(total)))
+		state[key] = after - before
+	state.heat_capacity_J_per_K *= ratio
+	state.temperature_K = float(state.sensible_micro_J) / (state.heat_capacity_J_per_K * 1.0e6)
+	recipient.components.thermal = state
+	recipient.natural_capabilities.append("thermal_exchange")
+
+
+static func _material(source: PhysicsBody3D) -> Material:
+	for child in source.get_children():
+		if child is MeshInstance3D and child.mesh and child.mesh.get_surface_count() > 0:
+			return child.get_active_material(0)
+	return null
+
+
+static func _make_body(piece: Dictionary, id: String, source: PhysicsBody3D,
+		frame: Transform3D, material: Material) -> RigidBody3D:
+	var body := RigidBody3D.new()
+	body.name = "Shard"
+	body.top_level = true
+	body.transform = frame * Transform3D(Basis.IDENTITY, piece.offset_local)
+	body.mass = float(piece.mass_mg) / Flow.MG_PER_KG
+	body.continuous_cd = true
+	body.collision_layer = source.collision_layer
+	body.collision_mask = source.collision_mask
+	if source is RigidBody3D or source is StaticBody3D:
+		body.physics_material_override = source.physics_material_override
+	if source is RigidBody3D:
+		body.gravity_scale = source.gravity_scale
+		body.linear_damp_mode = source.linear_damp_mode
+		body.linear_damp = source.linear_damp
+		body.angular_damp_mode = source.angular_damp_mode
+		body.angular_damp = source.angular_damp
+	body.set_meta("world_id", id)
+	var collider := CollisionShape3D.new()
+	collider.shape = piece.shape
+	body.add_child(collider)
+	var visual := MeshInstance3D.new()
+	visual.mesh = piece.mesh
+	visual.material_override = material
+	body.add_child(visual)
+	return body
+
+
+static func _motion(source: PhysicsBody3D, bodies: Array[RigidBody3D], masses: Array[int],
+		total: int, impulse: Vector3) -> Array[Dictionary]:
+	var center := Vector3.ZERO
+	for i in bodies.size():
+		center += bodies[i].position * (float(masses[i]) / float(total))
+	var span := 0.0
+	for body in bodies:
+		span = maxf(span, body.position.distance_to(center))
+	var velocity := Vector3.ZERO
+	var spin := Vector3.ZERO
+	if source is RigidBody3D:
+		velocity = source.linear_velocity
+		spin = source.angular_velocity
+	var bulk_speed := impulse.length() / (float(total) / Flow.MG_PER_KG)
+	var opening_rate := bulk_speed * 0.45 / maxf(span, EPS)
+	var commands: Array[Dictionary] = []
+	for i in bodies.size():
+		var offset := bodies[i].position - center
+		# Mass-weighted radial opening sums to zero extra linear impulse.
+		var share := impulse * (float(masses[i]) / float(total))
+		share += offset * opening_rate * (float(masses[i]) / Flow.MG_PER_KG)
+		commands.append({"velocity": velocity + spin.cross(offset), "spin": spin, "impulse": share})
+	return commands
+
+
+static func _activate(source: PhysicsBody3D, collider: CollisionShape3D, parent: Node,
+		bodies: Array[RigidBody3D], commands: Array[Dictionary], queue: ChannelReceipt.TickQueue,
+		receipt: ChannelReceipt, after_retire: Callable) -> void:
+	if is_instance_valid(source):
+		source.collision_layer = 0
+		source.collision_mask = 0
+		source.hide()
+		if source.is_in_group("world_body"):
+			source.remove_from_group("world_body")
+		if is_instance_valid(collider):
+			collider.disabled = true
+		if source is RigidBody3D:
+			source.freeze = true
+	if after_retire.is_valid():
+		after_retire.call()
+	for i in bodies.size():
+		var body := bodies[i]
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			body.free()
+			continue
+		parent.add_child(body, true)
+		body.add_to_group("world_body")
+		body.linear_velocity = commands[i].velocity
+		body.angular_velocity = commands[i].spin
+		body.apply_central_impulse(commands[i].impulse)
+	receipt.commit_tick = Engine.get_physics_frames()
+	if not queue.enqueue(receipt):
+		push_error("Rejected committed shatter receipt: " + receipt.receipt_id)

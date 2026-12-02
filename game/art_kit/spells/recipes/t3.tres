@@ -1,25 +1,31 @@
-[gd_resource type="Resource" load_steps=7 format=3]
+[gd_resource type="Resource" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://art_kit/spells/spell_presentation_spec.gd" id="spec"]
 [ext_resource type="Texture2D" path="res://art_kit/spells/textures/fluid_ribbon_8x8.png" id="main"]
 [ext_resource type="Texture2D" path="res://art_kit/spells/textures/fluid_ring_8x8.png" id="impact"]
-[ext_resource type="PackedScene" path="res://art_kit/families/F01_core/F01_core.tscn" id="carrier"]
 
 [ext_resource type="Script" path="res://art_kit/spells/spell_atom_track.gd" id="track"]
 
 [sub_resource type="Resource" id="atoms"]
 script = ExtResource("track")
 ground_sigil = { "kind": "umbra_disc", "anchor": "aim_point", "hdr": 3.1, "width_m": 4.35, "motion_signature": 0, "release_tail": false }
-carrier_atoms = Array[Dictionary]([{ "renderer": "core", "scene": ExtResource("carrier"), "anchor": "locus", "beat": "omen_peak", "hover_height_m": 3.6, "scale_m": 1.08 }])
+carrier_atoms = Array[Dictionary]([{ "renderer": "core", "scene_path": "res://art_kit/families/F01_core/F01_core.tscn", "anchor": "locus", "beat": "omen_peak", "hover_height_m": 2.15, "scale_m": 1.08, "clock_only": true, "tail_s": 0.9 }])
 tether_veils = { "enabled": true, "count": 3, "radius_m": 1.74, "anchor": "aim_point", "fleck_count": 14 }
 light_takeover = { "beat": "omen_peak", "anchor": "aim_point", "height_m": 1.7, "color": Color(0.451, 0.463, 0.694, 1) }
-camera_cue = { "tilt_to_deg": 38.0, "fov_deg": 40.0, "focus_anchor": "midpoint" }
+camera_cue = { "local_impact_shake": 0.14 }
+preview_camera = { "tilt_to_deg": 35.0, "fov_deg": 43.0 }
+windup_atoms = Array[Dictionary]([{ "kind": "birth", "anchor": "locus", "handoff": "omen_peak", "runtime_only": true, "properties": { "preset": "implosion_snap" } }])
+stream_atoms = Array[Dictionary]([{ "kind": "infall_stream", "anchor": "locus", "beat": "omen_peak", "runtime_only": true, "clock_only": true, "properties": { "shell_radius": 1.25, "ground_y": 0.0, "warm": false } }])
+receipt_atoms = Array[Dictionary]([{ "kind": "fissure", "event": "core_landing", "offset_m": 0.016, "scale_m": 1.55 }, { "kind": "rock_chips", "event": "core_landing", "life_s": 1.55 }])
+readout_bindings = Array[Dictionary]([{ "signal": "compression_phase", "renderer": "lens" }, { "signal": "compression_phase", "renderer": "matter_core" }, { "signal": "compression_phase", "renderer": "radiation" }, { "signal": "stored_release", "renderer": "release" }, { "signal": "compression_phase", "renderer": "byproducts" }, { "signal": "comminution_stream", "renderer": "comminution" }, { "signal": "comminution_stream", "renderer": "clipped_shards" }, { "signal": "structural_detach", "renderer": "irregular_cavity" }])
+release_modes = { "compacted_solid": "cold_impact", "molten_reactor": "molten_burst", "horizon_collapsed": "horizon_collapse" }
 
 [resource]
 script = ExtResource("spec")
 palette = "gravity_void"
+sustain_mode = "sustained_channel"
 atoms = SubResource("atoms")
-operations = Array[Dictionary]([{"kind":"field", "beat":"omen_peak", "params":{ "impulse_Ns": 2550.0, "work_J": 8900.0, "reaction_Ns": 2550.0, "peak_m_s2": 118.0, "radius_m": 5.65, "softening_m": 2.5, "max_receivers": 8, "duration_s": 1.55 }}])
+operations = Array[Dictionary]([{"kind":"field", "beat":"omen_peak", "params":{ "impulse_Ns": 14000.0, "work_J": 28000.0, "reaction_Ns": 14000.0, "peak_m_s2": 55.0, "radius_m": 5.0, "softening_m": 2.5, "max_receivers": 8, "duration_s": 3.2, "swirl_ratio": 0.70, "orbit_radius_m": 1.30, "capture_radius_m": 2.2, "compact_on_collapse": true }}])
 family = &"T3"
 operation = 3
 tier = 3
@@ -40,5 +46,4 @@ ritual_hold_s = 0.46
 law = { "impulse_Ns": 1550.0, "work_J": 6200.0, "reaction_Ns": 1550.0, "peak_m_s2": 58.0, "radius_m": 10.5, "softening_m": 2.5, "max_receivers": 8 }
 main_atlas = ExtResource("main")
 impact_atlas = ExtResource("impact")
-carrier = ExtResource("carrier")
 umbra_color = Color(0.070588, 0.043137, 0.12549, 1)

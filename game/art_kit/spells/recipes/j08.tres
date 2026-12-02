@@ -12,13 +12,16 @@
 script = ExtResource("track")
 ground_sigil = { "kind": "guide_geo", "anchor": "caster", "hdr": 1.6, "width_m": 3.8, "motion_signature": 2 }
 carrier_atoms = Array[Dictionary]([{ "renderer": "floe", "scene": ExtResource("carrier"), "anchor": "aim_point", "persistent": true }])
+receipt_atoms = Array[Dictionary]([{ "kind": "frost_attach", "event": "phase_freeze", "life_s": 1.6 }, { "kind": "ice_shatter", "event": "ice_impact", "life_s": 1.6 }])
 fluid_volumes = Array[Dictionary]([{ "role": "phase_mist", "motion_signature": 2, "density": 0.72, "hdr": 0.95, "life_s": 1.65 }])
 light_takeover = { "anchor": "aim_point" }
-decal_mark = { "enabled": true, "kind": 2, "width_m": 2.1, "strength": 0.8 }
+decal_mark = { "enabled": true, "kind": 2, "dry_kind": 2, "wet_kind": 3, "width_m": 2.1, "strength": 0.8 }
+readout_bindings = Array[Dictionary]([{ "signal": "phase_fraction", "renderer": "phase" }])
 
 [resource]
 script = ExtResource("spec")
 palette = "water_ice"
+sustain_mode = "sustained_channel"
 atoms = SubResource("atoms")
 operations = Array[Dictionary]([{"kind":"phase_change", "beat":"commit_release", "params":{ "slices": 12, "cadence_s": 0.065, "reach_m": 1.6 }}])
 family = &"J08"

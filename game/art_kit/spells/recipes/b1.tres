@@ -11,6 +11,8 @@
 [sub_resource type="Resource" id="atoms"]
 script = ExtResource("track")
 ground_sigil = { "kind": "guide_geo", "anchor": "caster", "hdr": 1.3, "width_m": 3.65, "motion_signature": 0 }
+windup_atoms = Array[Dictionary]([{ "kind": "array", "layout": "arc", "radius_m": 1.45, "turn": 0.65 }, { "kind": "dust_ring", "anchor": "receivers", "properties": { "radius_m": 1.25, "free_on_finish": true }, "life_s": 1.7 }])
+receipt_atoms = Array[Dictionary]([{ "kind": "rock_chips", "event": "rock_impact", "life_s": 1.6 }])
 fluid_volumes = Array[Dictionary]([{ "role": "guide_cloud", "hue": Color(0.824, 0.678, 0.505, 1), "density": 1.55, "hdr": 1.1, "life_s": 1.8 }, { "role": "receiver_wake", "atlas": ExtResource("wake"), "hue": Color(0.702, 0.569, 0.412, 1), "motion_signature": 4, "density": 2.0, "hdr": 1.5, "life_s": 1.38 }, { "role": "impact", "atlas": ExtResource("impact"), "motion_signature": 1, "density": 2.6, "hdr": 1.85, "life_s": 1.18 }])
 particles = { "enabled": true, "anchor": "contact" }
 light_takeover = { "color": Color(0.902, 0.682, 0.467, 1) }
@@ -21,7 +23,7 @@ decal_mark = { "enabled": true, "kind": 1, "width_m": 1.38, "strength": 0.75 }
 script = ExtResource("spec")
 palette = "earth"
 atoms = SubResource("atoms")
-operations = Array[Dictionary]([{"kind":"guided_motion", "beat":"omen_peak", "params":{ "force_N": 2600.0, "lift_m": 1.5, "speed_m_s": 11.0, "guidance_s": 0.47, "source_radius_m": 4.5, "source_anchor": "aim_point", "max_receivers": 8 }}])
+operations = Array[Dictionary]([{"kind":"guided_motion", "beat":"omen_peak", "params":{ "force_N": 3800.0, "lift_m": 1.5, "speed_m_s": 11.0, "guidance_s": 0.47, "source_radius_m": 4.5, "source_anchor": "aim_point", "max_receivers": 8 }}])
 family = &"B1"
 operation = 1
 tier = 2
@@ -40,7 +42,7 @@ mark_kind = 1
 width_m = 3.65
 cast_rate = 1.0
 ritual_hold_s = 0.0
-law = { "force_N": 2600.0, "lift_m": 1.5, "speed_m_s": 11.0, "guidance_s": 0.47 }
+law = { "force_N": 3800.0, "lift_m": 1.5, "speed_m_s": 11.0, "guidance_s": 0.47 }
 main_atlas = ExtResource("main")
 impact_atlas = ExtResource("impact")
 material = ExtResource("material")

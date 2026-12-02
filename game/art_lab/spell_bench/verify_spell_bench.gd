@@ -92,7 +92,7 @@ func _run() -> void:
 			Spec.Operation.FIELD:
 				_check("three curved gather veils present",max_veils==3)
 				_check("funded inward field moved original stones", observed.field_attached and observed.field_rock_receipts > 0 and observed.field_rock_ascent_m > .35)
-				_check("omen tilts to 35 and naturally restores", absf(pitch_min-35.0)<.1 and absf(scene.lens._pitch-52.5)<.1)
+				_check("playable omen keeps the baseline pitch", absf(pitch_min-52.5)<.1 and absf(scene.lens._pitch-52.5)<.1)
 		samples[name] = observed
 		print("SPELL SAMPLE ", name, " ", JSON.stringify(observed))
 	scene.load_sample(3)
@@ -104,7 +104,7 @@ func _run() -> void:
 	await _ticks(52)
 	_check("T3 interruption releases field and camera", scene.law.audit.field_cancelled and
 		scene.law.field and scene.law.field.effect.remaining_micro == 0 and
-		absf(interrupt_pitch-35.0)<.15 and absf(scene.lens._pitch-52.5)<.1)
+		absf(interrupt_pitch-52.5)<.15 and absf(scene.lens._pitch-52.5)<.1)
 	_check("T3 interruption clears the temporary umbra", not is_instance_valid(scene.stage._umbra_mark))
 	audit = {"asset_source": "character_glb" if scene.valid_assets else "proxy", "motion_source": scene.mage.rig.motion_source,
 		"render_quality": render_config, "samples": samples,

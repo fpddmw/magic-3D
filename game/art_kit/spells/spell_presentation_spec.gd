@@ -4,17 +4,23 @@ extends Resource
 const Track = preload("spell_atom_track.gd")
 const Palette = preload("spell_palette.gd")
 const RIBBON = preload("textures/fluid_ribbon_8x8.png")
+const Bus = preload("spell_readout_bus.gd")
 
 enum Operation { FRONT, GUIDED_MOTION, PHASE_CHANGE, FIELD }
 enum Motion { GATHER, DISPERSE, HOLD, REVERSE, DIRECT }
 const LEGACY_KINDS := ["front", "guided_motion", "phase_change", "field"]
 const CAPABILITIES := ["front", "guided_motion", "phase_change", "field", "load_bearing_barrier",
-	"optical_screen", "thermal_warm", "sensing", "conduct"]
+	"optical_screen", "thermal_warm", "sensing", "conduct", "compression_field",
+	"gravity_counteract", "structural_detach", "thermal_radiation"]
+const CAST_MODES := ["instant", "charge_release", "sustained_channel"]
 
 @export var family: StringName
 @export var palette := ""
 @export var atoms: Track
 @export var operations: Array[Dictionary] = []
+@export_enum("instant", "charge_release", "sustained_channel") var sustain_mode := "instant"
+@export var max_channel_s := 8.0
+@export var min_commit_s := 0.25
 @export var operation: Operation
 @export var tier := 2
 @export var ground_color := Color("#7bd3db")
@@ -74,7 +80,36 @@ func resolved_atoms() -> Track:
 	if not result.light_takeover.is_empty():
 		result.light_takeover.merge({"color": swatch[0], "energy": light_energy, "radius_m": light_radius,
 			"height_m": light_height, "moon_factor": moon_factor, "anchor": "aim_point", "beat": "commit_release"})
+	for binding in result.readout_bindings:
+		binding.merge({"tint":swatch[0], "core_color":swatch[1]})
 	return result
+
+
+func append_presentation(other: SpellPresentationSpec) -> bool:
+	if not other or not other.valid() or not valid(): return false
+	var merged := resolved_atoms()
+	var additions := other.resolved_atoms()
+	var steps := capability_steps()
+	var prefix := "mix_%d/" % steps.size()
+	for step in other.capability_steps():
+		step.id = prefix + String(step.get("id", "main"))
+		steps.append(step)
+	for pair in [[merged.windup_atoms, additions.windup_atoms], [merged.carrier_atoms, additions.carrier_atoms],
+			[merged.active_atoms, additions.active_atoms], [merged.stream_atoms, additions.stream_atoms],
+			[merged.receipt_atoms, additions.receipt_atoms], [merged.exit_atoms, additions.exit_atoms],
+			[merged.readout_bindings, additions.readout_bindings]]:
+		for descriptor in pair[1]:
+			for key in ["id","source","receipt_source","carrier_id"]:
+				if descriptor.has(key): descriptor[key] = prefix + String(descriptor[key])
+			pair[0].append(descriptor)
+	merged.fluid_volumes.append_array(additions.fluid_volumes)
+	merged.release_modes.merge(additions.release_modes)
+	if CAST_MODES.find(other.sustain_mode) > CAST_MODES.find(sustain_mode): sustain_mode = other.sustain_mode
+	max_channel_s = maxf(max_channel_s, other.max_channel_s)
+	min_commit_s = maxf(min_commit_s, other.min_commit_s)
+	atoms = merged
+	operations = steps
+	return true
 
 func _legacy_atoms() -> Track:
 	var result := Track.new()
@@ -94,7 +129,7 @@ func _legacy_atoms() -> Track:
 		"attenuation": 1.23 if kind == "front" else 0.0}
 	result.camera_cue = {"local_impact_shake":0.24 if kind in ["front", "guided_motion"] else 0.0}
 	if kind == "field":
-		result.camera_cue.merge({"tilt_to_deg":35.0, "fov_deg":43.0, "focus_anchor":"midpoint"})
+		result.preview_camera = {"tilt_to_deg":35.0, "fov_deg":43.0, "focus_anchor":"midpoint"}
 		result.tether_veils = {"enabled":true, "count":3, "radius_m":width_m * 0.4,
 			"anchor":"caster", "fleck_count":14}
 	if kind in ["front", "guided_motion"]:
@@ -113,6 +148,9 @@ func _legacy_atoms() -> Track:
 func valid() -> bool:
 	if family == &"" or not is_finite(cast_rate) or cast_rate <= 0.0:
 		return false
+	if sustain_mode not in CAST_MODES or not is_finite(max_channel_s) or not is_finite(min_commit_s) \
+			or max_channel_s <= 0.0 or min_commit_s < 0.0 or min_commit_s > max_channel_s:
+		return false
 	var steps := capability_steps()
 	if steps.is_empty():
 		return false
@@ -124,6 +162,13 @@ func valid() -> bool:
 			and core_hdr > 1.5 and width_m > 0.0 and light_radius > 0.0 \
 			and moon_factor >= 0.0 and moon_factor <= 1.0
 	for atom in atoms.carrier_atoms:
-		if not atom.get("scene") is PackedScene:
+		if not atom.get("scene") is PackedScene and String(atom.get("scene_path", "")).is_empty():
+			return false
+	for slot in [atoms.windup_atoms,atoms.active_atoms,atoms.stream_atoms,atoms.receipt_atoms,atoms.exit_atoms]:
+		for descriptor in slot:
+			if String(descriptor.get("kind", "")).is_empty() or not descriptor.get("properties", {}) is Dictionary:
+				return false
+	for binding in atoms.readout_bindings:
+		if StringName(binding.get("signal", "")) not in Bus.KINDS or String(binding.get("renderer", "")).is_empty():
 			return false
 	return true

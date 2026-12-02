@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://art_kit/spells/spell_presentation_spec.gd" id="spec"]
+[ext_resource type="Script" path="res://art_kit/spells/spell_atom_track.gd" id="track"]
+
+[sub_resource type="Resource" id="atoms"]
+script = ExtResource("track")
+ground_sigil = { "kind": "guide_geo", "anchor": "aim_point", "width_m": 3.8, "hdr": 1.35, "motion_signature": 0 }
+readout_bindings = Array[Dictionary]([{ "signal": "compression_phase", "renderer": "lens", "radius_m": 5.2 }, { "signal": "compression_phase", "renderer": "matter_core" }, { "signal": "compression_phase", "renderer": "radiation", "max_energy": 9.0, "energy_per_W": 0.001, "range_m": 8.0 }, { "signal": "structural_detach", "renderer": "tear", "life_s": 2.05 }, { "signal": "stored_release", "renderer": "release", "life_s": 2.35 }, { "signal": "compression_phase", "renderer": "byproducts" }, { "signal": "comminution_stream", "renderer": "comminution" }, { "signal": "comminution_stream", "renderer": "clipped_shards" }, { "signal": "structural_detach", "renderer": "irregular_cavity" }])
+release_modes = { "compacted_solid": "cold_impact", "molten_reactor": "molten_burst", "degenerate_core": "horizon_collapse", "horizon_collapsed": "horizon_collapse" }
+
+[resource]
+script = ExtResource("spec")
+atoms = SubResource("atoms")
+family = &"gravity_horizon_ritual"
+palette = "gravity_void"
+operations = Array[Dictionary]([{ "kind": "compression_field", "beat": "commit_release", "params": { "field_G": 6.5, "radius_m": 5.2, "swirl_ratio": 0.7, "detach_capable": true } }, { "kind": "thermal_radiation", "beat": "commit_release", "params": { "mode": "blackbody" } }, { "kind": "structural_detach", "beat": "commit_release", "params": { "axis": "radial_in" } }])
+sustain_mode = "sustained_channel"
+max_channel_s = 8.0
+min_commit_s = 0.25
+motion_signature = 0
