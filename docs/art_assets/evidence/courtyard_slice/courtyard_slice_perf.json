@@ -1,0 +1,538 @@
+{
+  "adapter": "Apple M6 (Apple9)",
+  "all_tiers_focused_unlocked": false,
+  "driver": "metal",
+  "goal_ms": 14.7,
+  "method": "120 warmup + 360 consecutive uncapped frame intervals per tier. Ritual tiers hold the actual committed physics/visual peak and its particles while rendering, with the room and fire live.",
+  "peak_vram_mib": 413.47,
+  "renderer": "forward_plus",
+  "scale": 1.0,
+  "slowest_median_budget_ms": 16.6,
+  "tiers": {
+    "b1": {
+      "audit_after": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 18,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_before": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 18,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_ok": true,
+      "budget_ok": false,
+      "desktop_budget_verified": false,
+      "focused_frames": 0,
+      "median_ms": 80.477,
+      "p95_ms": 273.554,
+      "p99_ms": 395.346,
+      "peak_draw_calls": 189,
+      "peak_primitives": 242923,
+      "peak_vram_mib": 396.58,
+      "presentation": "locked",
+      "sample_frames": 360,
+      "screen_locked": true,
+      "screen_locked_after": true,
+      "screen_locked_before": true,
+      "warmup_frames": 120,
+      "window_focused": false
+    },
+    "f03": {
+      "audit_after": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 21,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_before": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 21,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_ok": true,
+      "budget_ok": true,
+      "desktop_budget_verified": false,
+      "focused_frames": 0,
+      "median_ms": 13.32,
+      "p95_ms": 15.858,
+      "p99_ms": 19.065,
+      "peak_draw_calls": 202,
+      "peak_primitives": 249341,
+      "peak_vram_mib": 397.02,
+      "presentation": "locked",
+      "sample_frames": 360,
+      "screen_locked": true,
+      "screen_locked_after": true,
+      "screen_locked_before": true,
+      "warmup_frames": 120,
+      "window_focused": false
+    },
+    "j08": {
+      "audit_after": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 21,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_before": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 21,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_ok": true,
+      "budget_ok": true,
+      "desktop_budget_verified": false,
+      "focused_frames": 0,
+      "median_ms": 16.444,
+      "p95_ms": 190.656,
+      "p99_ms": 268.233,
+      "peak_draw_calls": 158,
+      "peak_primitives": 243344,
+      "peak_vram_mib": 403.08,
+      "presentation": "locked",
+      "sample_frames": 360,
+      "screen_locked": true,
+      "screen_locked_after": true,
+      "screen_locked_before": true,
+      "warmup_frames": 120,
+      "window_focused": false
+    },
+    "static_only": {
+      "audit_after": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": false,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": false,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 14,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_before": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": false,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": false,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 14,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_ok": true,
+      "budget_ok": true,
+      "desktop_budget_verified": false,
+      "focused_frames": 0,
+      "median_ms": 8.433,
+      "p95_ms": 11.275,
+      "p99_ms": 12.943,
+      "peak_draw_calls": 77,
+      "peak_primitives": 139053,
+      "peak_vram_mib": 351.42,
+      "presentation": "locked",
+      "sample_frames": 360,
+      "screen_locked": true,
+      "screen_locked_after": true,
+      "screen_locked_before": true,
+      "warmup_frames": 120,
+      "window_focused": false
+    },
+    "static_plus_actors": {
+      "audit_after": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": false,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": false,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 14,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_before": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": false,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": false,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 14,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_ok": true,
+      "budget_ok": true,
+      "desktop_budget_verified": false,
+      "focused_frames": 0,
+      "median_ms": 8.569,
+      "p95_ms": 15.021,
+      "p99_ms": 29.499,
+      "peak_draw_calls": 91,
+      "peak_primitives": 221953,
+      "peak_vram_mib": 351.42,
+      "presentation": "locked",
+      "sample_frames": 360,
+      "screen_locked": true,
+      "screen_locked_after": true,
+      "screen_locked_before": true,
+      "warmup_frames": 120,
+      "window_focused": false
+    },
+    "still_full": {
+      "audit_after": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 14,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_before": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 14,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_ok": true,
+      "budget_ok": true,
+      "desktop_budget_verified": false,
+      "focused_frames": 0,
+      "median_ms": 12.409,
+      "p95_ms": 14.013,
+      "p99_ms": 15.431,
+      "peak_draw_calls": 170,
+      "peak_primitives": 237707,
+      "peak_vram_mib": 396.61,
+      "presentation": "locked",
+      "sample_frames": 360,
+      "screen_locked": true,
+      "screen_locked_after": true,
+      "screen_locked_before": true,
+      "warmup_frames": 120,
+      "window_focused": false
+    },
+    "t3": {
+      "audit_after": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 21,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_before": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 21,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "audit_ok": true,
+      "budget_ok": true,
+      "desktop_budget_verified": false,
+      "focused_frames": 0,
+      "median_ms": 15.816,
+      "p95_ms": 218.587,
+      "p99_ms": 306.831,
+      "peak_draw_calls": 209,
+      "peak_primitives": 345387,
+      "peak_vram_mib": 413.47,
+      "presentation": "locked",
+      "sample_frames": 360,
+      "screen_locked": true,
+      "screen_locked_after": true,
+      "screen_locked_before": true,
+      "warmup_frames": 120,
+      "window_focused": false
+    }
+  },
+  "viewport": [
+    1920,
+    1080
+  ],
+  "all_recorded_medians_within_budget": false,
+  "earlier_locked_b1": {
+    "peak_draw_calls": 189,
+    "peak_primitives": 242923,
+    "median_ms": 14.49,
+    "p95_ms": 246.702,
+    "p99_ms": 430.272,
+    "screen_locked": true,
+    "window_focused": false
+  }
+}

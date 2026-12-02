@@ -1,0 +1,802 @@
+{
+  "passed": true,
+  "desktop_performance_verified": false,
+  "headless": {
+    "check_count": 54,
+    "checks": {
+      "B1 Jolt impulse breaks knight poise": true,
+      "B1 bodies settle at displaced coordinates": true,
+      "B1 lifts real bodies above one metre": true,
+      "B1 records a Jolt pillar impact": true,
+      "B1 releases and keeps all eight bound rubble records": true,
+      "B1 starts in the same ledger": true,
+      "Esc cancels field and restores camera, moon and wind": true,
+      "Esc keeps the ice mass and crystalline mesh": true,
+      "F03 delivers 120 N·s, stagger and local 50 ms": true,
+      "F03 projects a surface trace": true,
+      "H hides the encounter status": true,
+      "H shows the encounter status": true,
+      "J08 freezes the finite 11.3-billion mg cell": true,
+      "J08 starts on the same finite water pool": true,
+      "R clears the encounter and resets persistent effects explicitly": true,
+      "T3 exposes the eclipse and finite live veils": true,
+      "T3 starts on the same world after freezing": true,
+      "all eight sliders remain live": true,
+      "cleave commit during dodge causes zero hits": true,
+      "cleave makes real contact outside dodge": true,
+      "cumulative physical strikes make the knight yield in place": true,
+      "entry mage 110–140 px at 1080p": true,
+      "entry uses the production pair and Jolt walk plane": true,
+      "exit keeps displaced stones, visible ice and ground marks": true,
+      "exit shares world, ledger and all physical records with entry": true,
+      "finite T3 field moves real rubble": true,
+      "front reaches the real pillar": true,
+      "ice produces CharacterSupport contact at waterline": true,
+      "ice retains the displaced positions before the field": true,
+      "knight approaches before the cleave": true,
+      "knight cleave knocks the mage back": true,
+      "knight walks into the north lane": true,
+      "mage walks to the blade lane": true,
+      "natural omen completes and restores the rig": true,
+      "next native windup reaches the dodge window": true,
+      "reach the omen circle from the west lane": true,
+      "real bodies retain their gameplay masses": true,
+      "remaining front hits knight after pillar": true,
+      "repeated front can spend a new ledger namespace": true,
+      "return across the bridge to the west lane": true,
+      "right mouse casts the selected ground aim": true,
+      "right wing truncates while left continues": true,
+      "shared render quality and baked indirect": true,
+      "single session lasts 60–90 seconds": true,
+      "space starts native dodge clip": true,
+      "walk along the west bank": true,
+      "walk east across the real bridge": true,
+      "walk north through the nave": true,
+      "walk to the north altar exit": true,
+      "workbench adopts one production pair, spell stage and camera": true,
+      "workbench loads the signed baseline preset": true,
+      "workbench removes its temp preset": true,
+      "workbench ritual triggers the production stage": true,
+      "workbench saves and loads an edited production setting": true
+    },
+    "passed": true,
+    "walkthrough": {
+      "b1": {
+        "actor_crossed": false,
+        "actor_hitstop_ms": 0.0,
+        "actor_stagger": false,
+        "actor_support_samples": 0,
+        "family": "B1",
+        "field_cancelled": false,
+        "field_rock_ascent_m": 0.0,
+        "field_rock_receipts": 0,
+        "first_actor_time_s": -1.0,
+        "first_column_time_s": -1.0,
+        "ice_after_cancel_mg": 0,
+        "ice_frozen_mg": 0,
+        "ice_signed_thermal_uJ": 0,
+        "operation": 1,
+        "partial_front": {},
+        "receipts": {
+          "guided_motion": 368
+        },
+        "rock_contacts": [
+          {
+            "actor_stagger": true,
+            "at_s": 9.45000000000005,
+            "body": "stone/7",
+            "closing_speed_m_s": 10.0471925735474,
+            "impulse_Ns": 336.580951213837,
+            "receiver": "knight"
+          },
+          {
+            "actor_stagger": true,
+            "at_s": 9.58333333333339,
+            "body": "stone/5",
+            "closing_speed_m_s": 8.22902870178223,
+            "impulse_Ns": 234.527318000793,
+            "receiver": "knight"
+          },
+          {
+            "actor_stagger": false,
+            "at_s": 9.86666666666674,
+            "body": "stone/0",
+            "closing_speed_m_s": 1.55483937263489,
+            "impulse_Ns": 24.8774299621582,
+            "receiver": "column"
+          }
+        ],
+        "rock_peak_lift_m": 1.67797061800957,
+        "rock_peak_speed_m_s": 10.8108720779419,
+        "rocks_grounded": [
+          "stone/0",
+          "stone/1",
+          "stone/2",
+          "stone/3",
+          "stone/4",
+          "stone/5",
+          "stone/6",
+          "stone/7"
+        ],
+        "rocks_released": true,
+        "serial": 2
+      },
+      "b1_displaced_positions_m": [
+        [
+          0.179241940379143,
+          0.490489661693573,
+          2.41898155212402
+        ],
+        [
+          2.33457660675049,
+          0.223099321126938,
+          -1.32561254501343
+        ],
+        [
+          3.89477276802063,
+          0.272806137800217,
+          -2.27030682563782
+        ],
+        [
+          1.88863670825958,
+          0.237595528364182,
+          -0.869151651859283
+        ],
+        [
+          1.61021041870117,
+          0.278956979513168,
+          -1.21276724338531
+        ],
+        [
+          2.30012822151184,
+          0.379927158355713,
+          -0.136122345924377
+        ],
+        [
+          2.8528470993042,
+          0.17507030069828,
+          -2.05251240730286
+        ],
+        [
+          5.64536428451538,
+          0.225655719637871,
+          -1.97570812702179
+        ]
+      ],
+      "blade_aim": {
+        "actual_target": [
+          3.15931749343872,
+          0.0,
+          -1.17658996582031
+        ],
+        "caster": [
+          -2.6870584487915,
+          0.000875794270541519,
+          1.44419825077057
+        ],
+        "eye": [
+          1.89082884788513,
+          14.9303588867188,
+          10.4063806533813
+        ],
+        "heading": [
+          0.912509381771088,
+          0.0,
+          -0.409055769443512
+        ],
+        "target": [
+          3.15931749343872,
+          0.0,
+          -1.1765900850296
+        ]
+      },
+      "cleave": {
+        "attempts": 2,
+        "dodge_evades": 1,
+        "hits": 1,
+        "initial_kick_m_s": 3.60000014305115
+      },
+      "exit_ice_mg": 11297439976,
+      "exit_mark_count": 19,
+      "exit_position_m": [
+        -0.00242095859721303,
+        4.05239406973124e-05,
+        -7.97841167449951
+      ],
+      "exit_rubble_displaced": 8,
+      "f03": {
+        "actor_crossed": false,
+        "actor_hitstop_ms": 50.0,
+        "actor_impulse_Ns": 120.0,
+        "actor_stagger": true,
+        "actor_support_samples": 0,
+        "family": "F03",
+        "field_cancelled": false,
+        "field_rock_ascent_m": 0.0,
+        "field_rock_receipts": 0,
+        "first_actor_time_s": 1.36666666666667,
+        "first_column_time_s": 1.08333333333333,
+        "ice_after_cancel_mg": 0,
+        "ice_frozen_mg": 0,
+        "ice_signed_thermal_uJ": 0,
+        "operation": 0,
+        "partial_front": {
+          "blocked": 1,
+          "left_alive": 6,
+          "right_alive": 5
+        },
+        "receipts": {
+          "front_propagation": 4
+        },
+        "rock_contacts": [],
+        "rock_peak_lift_m": 0.0,
+        "rock_peak_speed_m_s": 0.0,
+        "rocks_grounded": [
+          "stone/0",
+          "stone/1",
+          "stone/2",
+          "stone/3",
+          "stone/4",
+          "stone/5",
+          "stone/6",
+          "stone/7"
+        ],
+        "rocks_released": false,
+        "serial": 1
+      },
+      "ice_crossing_frame_m": [
+        3.57154107093811,
+        0.000873754150234163,
+        5.90005302429199
+      ],
+      "j08": {
+        "actor_crossed": true,
+        "actor_hitstop_ms": 0.0,
+        "actor_stagger": false,
+        "actor_support_samples": 41,
+        "family": "J08",
+        "field_cancelled": false,
+        "field_rock_ascent_m": 0.0,
+        "field_rock_receipts": 0,
+        "first_actor_time_s": -1.0,
+        "first_column_time_s": -1.0,
+        "ice_after_cancel_mg": 11297439976,
+        "ice_frozen_mg": 11297439976,
+        "ice_signed_thermal_uJ": -3773344951984000,
+        "operation": 2,
+        "partial_front": {},
+        "receipts": {
+          "phase_change": 12
+        },
+        "rock_contacts": [],
+        "rock_peak_lift_m": 0.0,
+        "rock_peak_speed_m_s": 0.0,
+        "rocks_released": false,
+        "serial": 3,
+        "support_height_m": [
+          0.0,
+          5.96046447753906e-08
+        ]
+      },
+      "mage_px_height_1080p": 121.336975097656,
+      "render_quality": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 14,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "session_seconds": 65.9166666666667,
+      "t3": {
+        "actor_crossed": false,
+        "actor_hitstop_ms": 0.0,
+        "actor_stagger": false,
+        "actor_support_samples": 0,
+        "family": "T3",
+        "field_attached": true,
+        "field_cancelled": true,
+        "field_center_m": [
+          2.03201341629028,
+          2.77999997138977,
+          -2.9677619934082
+        ],
+        "field_rock_ascent_m": 2.01689361035824,
+        "field_rock_receipts": 88,
+        "first_actor_time_s": -1.0,
+        "first_column_time_s": -1.0,
+        "ice_after_cancel_mg": 0,
+        "ice_frozen_mg": 0,
+        "ice_signed_thermal_uJ": 0,
+        "operation": 3,
+        "partial_front": {},
+        "receipts": {
+          "field_acceleration": 89
+        },
+        "rock_contacts": [],
+        "rock_peak_lift_m": 0.0,
+        "rock_peak_speed_m_s": 0.0,
+        "rocks_grounded": [
+          "stone/0",
+          "stone/7"
+        ],
+        "rocks_released": false,
+        "serial": 4
+      }
+    }
+  },
+  "native_walkthrough": {
+    "check_count": 64,
+    "checks": {
+      "1080p image walk_01_entry": true,
+      "1080p image walk_02_dodge": true,
+      "1080p image walk_03_front": true,
+      "1080p image walk_04_rubble": true,
+      "1080p image walk_05_freeze": true,
+      "1080p image walk_06_ice": true,
+      "1080p image walk_07_omen": true,
+      "1080p image walk_08_exit": true,
+      "1080p image workbench_live": true,
+      "B1 Jolt impulse breaks knight poise": true,
+      "B1 bodies settle at displaced coordinates": true,
+      "B1 lifts real bodies above one metre": true,
+      "B1 records a Jolt pillar impact": true,
+      "B1 releases and keeps all eight bound rubble records": true,
+      "B1 starts in the same ledger": true,
+      "Esc cancels field and restores camera, moon and wind": true,
+      "Esc keeps the ice mass and crystalline mesh": true,
+      "F03 delivers 120 N·s, stagger and local 50 ms": true,
+      "F03 projects a surface trace": true,
+      "H hides the encounter status": true,
+      "H shows the encounter status": true,
+      "J08 freezes the finite 11.3-billion mg cell": true,
+      "J08 starts on the same finite water pool": true,
+      "R clears the encounter and resets persistent effects explicitly": true,
+      "T3 exposes the eclipse and finite live veils": true,
+      "T3 starts on the same world after freezing": true,
+      "all eight sliders remain live": true,
+      "cleave commit during dodge causes zero hits": true,
+      "cleave makes real contact outside dodge": true,
+      "cumulative physical strikes make the knight yield in place": true,
+      "entry mage 110–140 px at 1080p": true,
+      "entry uses the production pair and Jolt walk plane": true,
+      "exit keeps displaced stones, visible ice and ground marks": true,
+      "exit shares world, ledger and all physical records with entry": true,
+      "finite T3 field moves real rubble": true,
+      "front reaches the real pillar": true,
+      "ice produces CharacterSupport contact at waterline": true,
+      "ice retains the displaced positions before the field": true,
+      "knight approaches before the cleave": true,
+      "knight cleave knocks the mage back": true,
+      "knight walks into the north lane": true,
+      "mage walks to the blade lane": true,
+      "native 1080p Metal uncapped": true,
+      "natural omen completes and restores the rig": true,
+      "next native windup reaches the dodge window": true,
+      "reach the omen circle from the west lane": true,
+      "real bodies retain their gameplay masses": true,
+      "remaining front hits knight after pillar": true,
+      "repeated front can spend a new ledger namespace": true,
+      "return across the bridge to the west lane": true,
+      "right mouse casts the selected ground aim": true,
+      "right wing truncates while left continues": true,
+      "shared render quality and baked indirect": true,
+      "single session lasts 60–90 seconds": true,
+      "space starts native dodge clip": true,
+      "walk along the west bank": true,
+      "walk east across the real bridge": true,
+      "walk north through the nave": true,
+      "walk to the north altar exit": true,
+      "workbench adopts one production pair, spell stage and camera": true,
+      "workbench loads the signed baseline preset": true,
+      "workbench removes its temp preset": true,
+      "workbench ritual triggers the production stage": true,
+      "workbench saves and loads an edited production setting": true
+    },
+    "passed": true,
+    "walkthrough": {
+      "b1": {
+        "actor_crossed": false,
+        "actor_hitstop_ms": 0.0,
+        "actor_stagger": false,
+        "actor_support_samples": 0,
+        "family": "B1",
+        "field_cancelled": false,
+        "field_rock_ascent_m": 0.0,
+        "field_rock_receipts": 0,
+        "first_actor_time_s": -1.0,
+        "first_column_time_s": -1.0,
+        "ice_after_cancel_mg": 0,
+        "ice_frozen_mg": 0,
+        "ice_signed_thermal_uJ": 0,
+        "operation": 1,
+        "partial_front": {},
+        "receipts": {
+          "guided_motion": 368
+        },
+        "rock_contacts": [
+          {
+            "actor_stagger": true,
+            "at_s": 9.45000000000005,
+            "body": "stone/7",
+            "closing_speed_m_s": 10.0471925735474,
+            "impulse_Ns": 336.580951213837,
+            "receiver": "knight"
+          },
+          {
+            "actor_stagger": true,
+            "at_s": 9.58333333333339,
+            "body": "stone/5",
+            "closing_speed_m_s": 8.22902870178223,
+            "impulse_Ns": 234.527318000793,
+            "receiver": "knight"
+          },
+          {
+            "actor_stagger": false,
+            "at_s": 9.86666666666674,
+            "body": "stone/0",
+            "closing_speed_m_s": 1.55483937263489,
+            "impulse_Ns": 24.8774299621582,
+            "receiver": "column"
+          }
+        ],
+        "rock_peak_lift_m": 1.67797061800957,
+        "rock_peak_speed_m_s": 10.8108720779419,
+        "rocks_grounded": [
+          "stone/0",
+          "stone/1",
+          "stone/2",
+          "stone/3",
+          "stone/4",
+          "stone/5",
+          "stone/6",
+          "stone/7"
+        ],
+        "rocks_released": true,
+        "serial": 2
+      },
+      "b1_displaced_positions_m": [
+        [
+          0.179241940379143,
+          0.490489661693573,
+          2.41898155212402
+        ],
+        [
+          2.33457660675049,
+          0.223099321126938,
+          -1.32561254501343
+        ],
+        [
+          3.89477276802063,
+          0.272806137800217,
+          -2.27030682563782
+        ],
+        [
+          1.88863670825958,
+          0.237595528364182,
+          -0.869151651859283
+        ],
+        [
+          1.61021041870117,
+          0.278956979513168,
+          -1.21276724338531
+        ],
+        [
+          2.30012822151184,
+          0.379927158355713,
+          -0.136122345924377
+        ],
+        [
+          2.8528470993042,
+          0.17507030069828,
+          -2.05251240730286
+        ],
+        [
+          5.64536428451538,
+          0.225655719637871,
+          -1.97570812702179
+        ]
+      ],
+      "blade_aim": {
+        "actual_target": [
+          3.15931749343872,
+          0.0,
+          -1.17658996582031
+        ],
+        "caster": [
+          -2.6870584487915,
+          0.000875794270541519,
+          1.44419825077057
+        ],
+        "eye": [
+          1.89082884788513,
+          14.9303588867188,
+          10.4063806533813
+        ],
+        "heading": [
+          0.912509381771088,
+          0.0,
+          -0.409055769443512
+        ],
+        "target": [
+          3.15931749343872,
+          0.0,
+          -1.1765900850296
+        ]
+      },
+      "cleave": {
+        "attempts": 2,
+        "dodge_evades": 1,
+        "hits": 1,
+        "initial_kick_m_s": 3.60000014305115
+      },
+      "exit_ice_mg": 11297439976,
+      "exit_mark_count": 19,
+      "exit_position_m": [
+        -0.00242095859721303,
+        4.05239406973124e-05,
+        -7.97841167449951
+      ],
+      "exit_rubble_displaced": 8,
+      "f03": {
+        "actor_crossed": false,
+        "actor_hitstop_ms": 50.0,
+        "actor_impulse_Ns": 120.0,
+        "actor_stagger": true,
+        "actor_support_samples": 0,
+        "family": "F03",
+        "field_cancelled": false,
+        "field_rock_ascent_m": 0.0,
+        "field_rock_receipts": 0,
+        "first_actor_time_s": 1.36666666666667,
+        "first_column_time_s": 1.08333333333333,
+        "ice_after_cancel_mg": 0,
+        "ice_frozen_mg": 0,
+        "ice_signed_thermal_uJ": 0,
+        "operation": 0,
+        "partial_front": {
+          "blocked": 1,
+          "left_alive": 6,
+          "right_alive": 5
+        },
+        "receipts": {
+          "front_propagation": 4
+        },
+        "rock_contacts": [],
+        "rock_peak_lift_m": 0.0,
+        "rock_peak_speed_m_s": 0.0,
+        "rocks_grounded": [
+          "stone/0",
+          "stone/1",
+          "stone/2",
+          "stone/3",
+          "stone/4",
+          "stone/5",
+          "stone/6",
+          "stone/7"
+        ],
+        "rocks_released": false,
+        "serial": 1
+      },
+      "frames": {
+        "walk_01_entry": 0.333333333333333,
+        "walk_02_dodge": 6.0,
+        "walk_03_front": 15.3666666666667,
+        "walk_04_rubble": 23.3,
+        "walk_05_freeze": 35.7333333333333,
+        "walk_06_ice": 36.5166666666667,
+        "walk_07_omen": 45.8166666666667,
+        "walk_08_exit": 65.9166666666667
+      },
+      "ice_crossing_frame_m": [
+        3.57154107093811,
+        0.000873754150234163,
+        5.90005302429199
+      ],
+      "j08": {
+        "actor_crossed": true,
+        "actor_hitstop_ms": 0.0,
+        "actor_stagger": false,
+        "actor_support_samples": 41,
+        "family": "J08",
+        "field_cancelled": false,
+        "field_rock_ascent_m": 0.0,
+        "field_rock_receipts": 0,
+        "first_actor_time_s": -1.0,
+        "first_column_time_s": -1.0,
+        "ice_after_cancel_mg": 11297439976,
+        "ice_frozen_mg": 11297439976,
+        "ice_signed_thermal_uJ": -3773344951984000,
+        "operation": 2,
+        "partial_front": {},
+        "receipts": {
+          "phase_change": 12
+        },
+        "rock_contacts": [],
+        "rock_peak_lift_m": 0.0,
+        "rock_peak_speed_m_s": 0.0,
+        "rocks_released": false,
+        "serial": 3,
+        "support_height_m": [
+          0.0,
+          5.96046447753906e-08
+        ]
+      },
+      "mage_px_height_1080p": 121.336975097656,
+      "render_quality": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 14,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "session_seconds": 65.9166666666667,
+      "t3": {
+        "actor_crossed": false,
+        "actor_hitstop_ms": 0.0,
+        "actor_stagger": false,
+        "actor_support_samples": 0,
+        "family": "T3",
+        "field_attached": true,
+        "field_cancelled": true,
+        "field_center_m": [
+          2.03201341629028,
+          2.77999997138977,
+          -2.9677619934082
+        ],
+        "field_rock_ascent_m": 2.01689361035824,
+        "field_rock_receipts": 88,
+        "first_actor_time_s": -1.0,
+        "first_column_time_s": -1.0,
+        "ice_after_cancel_mg": 0,
+        "ice_frozen_mg": 0,
+        "ice_signed_thermal_uJ": 0,
+        "operation": 3,
+        "partial_front": {},
+        "receipts": {
+          "field_acceleration": 89
+        },
+        "rock_contacts": [],
+        "rock_peak_lift_m": 0.0,
+        "rock_peak_speed_m_s": 0.0,
+        "rocks_grounded": [
+          "stone/0",
+          "stone/5",
+          "stone/7"
+        ],
+        "rocks_released": false,
+        "serial": 4
+      }
+    }
+  },
+  "native_gate_and_performance_checks": {
+    "1080p image gate_f03": true,
+    "1080p image gate_still": true,
+    "1080p image gate_t3": true,
+    "capture is HUD-free f03": true,
+    "native 1080p Metal uncapped": true,
+    "native 600 MiB peak VRAM": true,
+    "native real ritual peak b1": true,
+    "native real ritual peak f03": true,
+    "native real ritual peak j08": true,
+    "native real ritual peak t3": true,
+    "native render audit b1": true,
+    "native render audit f03": true,
+    "native render audit j08": true,
+    "native render audit static_only": true,
+    "native render audit static_plus_actors": true,
+    "native render audit still_full": true,
+    "native render audit t3": true,
+    "native ritual starts b1": true,
+    "native ritual starts f03": true,
+    "native ritual starts j08": true,
+    "native ritual starts t3": true,
+    "ritual capture is HUD-free b1": true,
+    "ritual capture is HUD-free f03": true,
+    "ritual capture is HUD-free j08": true,
+    "ritual capture is HUD-free t3": true
+  },
+  "regressions": {
+    "actors": {
+      "passed": 51,
+      "total": 51,
+      "errors": 0,
+      "warnings": 0
+    },
+    "batch1": {
+      "passed": 35,
+      "total": 35,
+      "errors": 0,
+      "warnings": 1
+    },
+    "batch2_thermal": {
+      "passed": 39,
+      "total": 39,
+      "errors": 0,
+      "warnings": 0
+    },
+    "batch2_support": {
+      "passed": 70,
+      "total": 70,
+      "errors": 0,
+      "warnings": 1
+    },
+    "spell_bench": {
+      "passed": 40,
+      "total": 40,
+      "errors": 0,
+      "warnings": 1
+    }
+  },
+  "boards_sha256": {
+    "courtyard_gate_01_still.jpg": "037f9eb321f35dcd76daf08eaa76fd3f2a73312f1ebcd98aa235e6061d98dbab",
+    "courtyard_gate_02_f03.jpg": "7fe184694430026233045ca47aae97fa47cb1a91b5b55f33f5b0bb7e89f04646",
+    "courtyard_gate_03_t3.jpg": "469f4a5feb36eb2d4754f18086cf7705ed76ef3520ae2a77a7a4b19c59ca3e6d",
+    "courtyard_walkthrough_strip.jpg": "328b1c290275cd2b63484c3ec2325fb2e67bdf576ae44bea71eb066cca63b259",
+    "courtyard_workbench_live.jpg": "f43175075ed78d9d6519807a5ab17b0fa28f4eea5e4549e26988b477dacb5fca"
+  },
+  "stage2a_draft_capture_checks": {
+    "compressed EXR array with native mip chain": true,
+    "doorway sampled penumbra": true,
+    "dynamic moon and medium three-bounce bake": true,
+    "full render quality": true,
+    "full umbra and corona within 8–92 percent": true,
+    "funded rubble and three live veils": true,
+    "interior omen eye and indigo sky": true,
+    "mage scale": true,
+    "native 1080p f03": true,
+    "native 1080p still": true,
+    "native 1080p t3": true,
+    "native atlas, walk planes and 75 spatial probes": true,
+    "native linear readback": true,
+    "opaque masonry in all four corners": true,
+    "production actors f03": true,
+    "production actors still": true,
+    "production actors t3": true,
+    "real blocker followed by knight hit": true,
+    "signed camera and native rendering": true,
+    "still palette": true,
+    "stone below glow": true,
+    "visible indigo through north arch": true,
+    "whole still below glow": true
+  }
+}

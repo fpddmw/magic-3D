@@ -1,0 +1,302 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://art_lab/courtyard_slice/courtyard_slice_stage.gd" id="stage"]
+[ext_resource type="PackedScene" path="res://art_lab/courtyard_slice/CourtyardMasonry.tscn" id="stone"]
+[ext_resource type="PackedScene" path="res://art_kit/lighting/StyleLightRig.tscn" id="light"]
+[ext_resource type="PackedScene" path="res://art_kit/lighting/StyleCameraRig.tscn" id="lens"]
+[ext_resource type="PackedScene" path="res://art_kit/media/thermal/ThermalBrazier.tscn" id="brazier"]
+[ext_resource type="ShaderMaterial" path="res://art_kit/media/water/water_surface_stylized.tres" id="water"]
+[ext_resource type="PackedScene" path="res://runtime/courtyard_actors/CourtyardMage.tscn" id="mage"]
+[ext_resource type="PackedScene" path="res://runtime/courtyard_actors/StoneKnight.tscn" id="knight"]
+[ext_resource type="Script" path="res://art_kit/spells/spell_stage.gd" id="spell"]
+[ext_resource type="Shader" path="res://art_lab/kit_bench/vault_dust.gdshader" id="dust"]
+[sub_resource type="ShaderMaterial" id="vault"]
+shader = ExtResource("dust")
+shader_parameter/radii = Vector3(3.7, 2.3, 3.0)
+shader_parameter/density = 0.125
+shader_parameter/dust_color = Color(0.63, 0.70, 0.72, 1)
+[sub_resource type="PlaneMesh" id="surface"]
+size = Vector2(2.8,11.0)
+[node name="CourtyardSlice" type="Node3D"]
+script = ExtResource("stage")
+[node name="Masonry" parent="." instance=ExtResource("stone")]
+[node name="StyleLightRig" parent="." instance=ExtResource("light")]
+[node name="StyleCameraRig" parent="." instance=ExtResource("lens")]
+position = Vector3(-0.2,0,-0.35)
+[node name="VaultDust" type="FogVolume" parent="."]
+position = Vector3(0.12,2.65,-1.65)
+size = Vector3(10,7,9)
+material = SubResource("vault")
+[node name="WaterChannelZone" type="Marker3D" parent="."]
+position = Vector3(3.8,-0.40,5.9)
+[node name="Water" type="MeshInstance3D" parent="WaterChannelZone"]
+position = Vector3(0,0.367,0)
+mesh = SubResource("surface")
+material_override = ExtResource("water")
+cast_shadow = 0
+gi_mode = 0
+[node name="MageSpawn" type="Marker3D" parent="."]
+position = Vector3(-2.7,0,1.45)
+[node name="KnightSpawn" type="Marker3D" parent="."]
+position = Vector3(3.1,0,-1.15)
+[node name="EclipseSkyAnchor" type="Marker3D" parent="."]
+position = Vector3(0.06,2.78,-10.20)
+[node name="RubbleSpawnRoot" type="Node3D" parent="."]
+[node name="Braziers" type="Node3D" parent="."]
+[node name="Brazier1" parent="Braziers" instance=ExtResource("brazier")]
+position = Vector3(-4.72,0.804,-7.9)
+scale = Vector3(0.82,0.82,0.82)
+[node name="Brazier2" parent="Braziers" instance=ExtResource("brazier")]
+position = Vector3(4.72,0.804,-7.9)
+scale = Vector3(0.82,0.82,0.82)
+[node name="Brazier3" parent="Braziers" instance=ExtResource("brazier")]
+position = Vector3(-6.65,0.742,3.55)
+scale = Vector3(0.74,0.74,0.74)
+[node name="Brazier4" parent="Braziers" instance=ExtResource("brazier")]
+position = Vector3(4.55,0.742,-0.67)
+scale = Vector3(0.74,0.74,0.74)
+[node name="CourtyardMage" parent="." instance=ExtResource("mage")]
+position = Vector3(-2.7,0.01,1.45)
+player_controlled = false
+[node name="StoneKnight" parent="." instance=ExtResource("knight")]
+position = Vector3(3.1,0.01,-1.15)
+[node name="SpellStage" type="Node3D" parent="."]
+script = ExtResource("spell")
+[node name="Ground" type="Node3D" parent="SpellStage"]
+[node name="Shapes" type="Node3D" parent="SpellStage"]
+[node name="Volume" type="Node3D" parent="SpellStage"]
+[node name="Fragments" type="Node3D" parent="SpellStage"]
+[node name="LightmapGI" type="LightmapGI" parent="."]
+quality = 1
+bounces = 3
+max_texture_size = 2048
+texel_scale = 0.78
+directional = false
+generate_probes_subdiv = 1
+environment_mode = 3
+environment_custom_color = Color(0.66, 0.69, 0.70, 1)
+environment_custom_energy = 1.20
+
+[node name="Probe_000" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 0.1, -11.5)
+
+[node name="Probe_001" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 2.6, -11.5)
+
+[node name="Probe_002" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 5.5, -11.5)
+
+[node name="Probe_010" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 0.1, -5.75)
+
+[node name="Probe_011" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 2.6, -5.75)
+
+[node name="Probe_012" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 5.5, -5.75)
+
+[node name="Probe_020" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 0.1, 0)
+
+[node name="Probe_021" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 2.6, 0)
+
+[node name="Probe_022" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 5.5, 0)
+
+[node name="Probe_030" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 0.1, 5.75)
+
+[node name="Probe_031" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 2.6, 5.75)
+
+[node name="Probe_032" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 5.5, 5.75)
+
+[node name="Probe_040" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 0.1, 11.5)
+
+[node name="Probe_041" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 2.6, 11.5)
+
+[node name="Probe_042" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-11.5, 5.5, 11.5)
+
+[node name="Probe_100" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 0.1, -11.5)
+
+[node name="Probe_101" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 2.6, -11.5)
+
+[node name="Probe_102" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 5.5, -11.5)
+
+[node name="Probe_110" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 0.1, -5.75)
+
+[node name="Probe_111" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 2.6, -5.75)
+
+[node name="Probe_112" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 5.5, -5.75)
+
+[node name="Probe_120" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 0.1, 0)
+
+[node name="Probe_121" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 2.6, 0)
+
+[node name="Probe_122" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 5.5, 0)
+
+[node name="Probe_130" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 0.1, 5.75)
+
+[node name="Probe_131" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 2.6, 5.75)
+
+[node name="Probe_132" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 5.5, 5.75)
+
+[node name="Probe_140" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 0.1, 11.5)
+
+[node name="Probe_141" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 2.6, 11.5)
+
+[node name="Probe_142" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(-5.75, 5.5, 11.5)
+
+[node name="Probe_200" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 0.1, -11.5)
+
+[node name="Probe_201" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 2.6, -11.5)
+
+[node name="Probe_202" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 5.5, -11.5)
+
+[node name="Probe_210" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 0.1, -5.75)
+
+[node name="Probe_211" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 2.6, -5.75)
+
+[node name="Probe_212" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 5.5, -5.75)
+
+[node name="Probe_220" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 0.1, 0)
+
+[node name="Probe_221" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 2.6, 0)
+
+[node name="Probe_222" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 5.5, 0)
+
+[node name="Probe_230" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 0.1, 5.75)
+
+[node name="Probe_231" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 2.6, 5.75)
+
+[node name="Probe_232" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 5.5, 5.75)
+
+[node name="Probe_240" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 0.1, 11.5)
+
+[node name="Probe_241" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 2.6, 11.5)
+
+[node name="Probe_242" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(0, 5.5, 11.5)
+
+[node name="Probe_300" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 0.1, -11.5)
+
+[node name="Probe_301" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 2.6, -11.5)
+
+[node name="Probe_302" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 5.5, -11.5)
+
+[node name="Probe_310" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 0.1, -5.75)
+
+[node name="Probe_311" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 2.6, -5.75)
+
+[node name="Probe_312" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 5.5, -5.75)
+
+[node name="Probe_320" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 0.1, 0)
+
+[node name="Probe_321" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 2.6, 0)
+
+[node name="Probe_322" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 5.5, 0)
+
+[node name="Probe_330" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 0.1, 5.75)
+
+[node name="Probe_331" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 2.6, 5.75)
+
+[node name="Probe_332" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 5.5, 5.75)
+
+[node name="Probe_340" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 0.1, 11.5)
+
+[node name="Probe_341" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 2.6, 11.5)
+
+[node name="Probe_342" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(5.75, 5.5, 11.5)
+
+[node name="Probe_400" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 0.1, -11.5)
+
+[node name="Probe_401" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 2.6, -11.5)
+
+[node name="Probe_402" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 5.5, -11.5)
+
+[node name="Probe_410" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 0.1, -5.75)
+
+[node name="Probe_411" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 2.6, -5.75)
+
+[node name="Probe_412" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 5.5, -5.75)
+
+[node name="Probe_420" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 0.1, 0)
+
+[node name="Probe_421" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 2.6, 0)
+
+[node name="Probe_422" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 5.5, 0)
+
+[node name="Probe_430" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 0.1, 5.75)
+
+[node name="Probe_431" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 2.6, 5.75)
+
+[node name="Probe_432" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 5.5, 5.75)
+
+[node name="Probe_440" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 0.1, 11.5)
+
+[node name="Probe_441" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 2.6, 11.5)
+
+[node name="Probe_442" type="LightmapProbe" parent="LightmapGI"]
+position = Vector3(11.5, 5.5, 11.5)
