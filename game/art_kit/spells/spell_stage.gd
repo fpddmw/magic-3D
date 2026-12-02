@@ -3,6 +3,8 @@ extends Node3D
 ## Providers own mass, work, heat, collision and gameplay outcomes.
 
 const Spec = preload("spell_presentation_spec.gd")
+const Palette = preload("spell_palette.gd")
+const Track = preload("spell_atom_track.gd")
 const SigilScene = preload("res://art_kit/families/F16_sigil/F16_sigil.tscn")
 const FluidShader = preload("spell_fluid_volume.gdshader")
 const GroundShader = preload("spell_ground_decal.gdshader")
@@ -13,6 +15,8 @@ signal cast_release(spec: Spec)
 signal audio_cue(stage: StringName, family: StringName, position: Vector3)
 signal beat_observed(beat: StringName)
 signal interrupted
+signal authored_audio(cue: StringName, event: StringName, position: Vector3)
+signal authored_pose(beat: StringName, gesture: StringName)
 
 @onready var ground: Node3D = $Ground
 @onready var shapes: Node3D = $Shapes
@@ -22,6 +26,13 @@ var rig
 var lights
 var lens
 var spec: Spec
+var track: Track
+var aim_ground := Vector3.ZERO
+var carrier_nodes: Dictionary[String, Node3D]
+var camera_managed := false
+var gate_preview := false
+var camera_progress := 0.0
+var ground_anchor := Vector3.ZERO
 var sigil
 var guides: MeshInstance3D
 var carrier: Node3D
@@ -61,13 +72,22 @@ func bind_clock(clock, shared_lights, shared_camera) -> void:
 		rig.connect(beat, _beat.bind(beat))
 
 
-func begin(recipe: Spec, origin: Vector3, heading: Vector3, locus: Vector3) -> bool:
+func begin(recipe: Spec, origin: Vector3, heading: Vector3, locus: Vector3, aim := Vector3.INF) -> bool:
 	if spec or not recipe or not recipe.valid() or heading.is_zero_approx():
 		return false
 	spec = recipe
+	track = recipe.resolved_atoms()
+	if not camera_managed and track.camera_cue.has("tilt_to_deg"):
+		track.ground_sigil.anchor = "caster"
+		track.tether_veils["anchor"] = "caster"
+		track.light_takeover.anchor = "caster"
+		track.light_takeover.height_m = 1.7
 	direction = heading.slide(Vector3.UP).normalized()
 	ground_origin = origin
 	center = locus
+	aim_ground = aim if aim.is_finite() else Vector3(locus.x, 0.0, locus.z)
+	ground_anchor = anchor_point(track.ground_sigil.get("anchor", "caster"))
+	camera_progress = 0.0
 	_ending = false
 	age = 0.0
 	_time_of_tail = -1.0
@@ -75,6 +95,29 @@ func begin(recipe: Spec, origin: Vector3, heading: Vector3, locus: Vector3) -> b
 	_slow_rate = rig.animation_player.speed_scale
 	rig.animation_player.speed_scale = recipe.cast_rate
 	return true
+
+
+func anchor_point(anchor: String) -> Vector3:
+	match anchor:
+		"caster": return ground_origin
+		"locus": return center
+		"midpoint": return ground_origin.lerp(aim_ground, 0.5)
+	return aim_ground
+
+
+func atom_for(renderer: String, id := "") -> Dictionary:
+	if track:
+		for atom in track.carrier_atoms:
+			if atom.renderer == renderer and (id.is_empty() or atom.id == id):
+				return atom
+	return {}
+
+
+func emitter(role: String) -> Dictionary:
+	for atom in track.fluid_volumes:
+		if atom.get("role", "emitter") == role:
+			return atom
+	return {}
 
 
 func _beat(which: StringName) -> void:
@@ -85,69 +128,141 @@ func _beat(which: StringName) -> void:
 		rig.animation_player.speed_scale = _slow_rate
 	if _ending:
 		return
+	if track.pose.has(String(which)):
+		authored_pose.emit(which, StringName(track.pose[String(which)]))
+	if track.audio.has(String(which)):
+		authored_audio.emit(which, StringName(track.audio[String(which)]), anchor_point("aim_point"))
+	_start_atoms(String(which))
 	match which:
 		&"windup_start":
 			_start_floor()
-			audio_cue.emit(&"draw", spec.family, ground_origin)
+			_audio(&"draw", ground_origin)
 		&"omen_peak":
-			if spec.tier == 3:
-				_follow_omen = true
-				lens.set_omen_active(true)
-				_take_light(ground_origin + Vector3.UP * 1.7)
-				_eclipse()
 			if is_instance_valid(sigil):
 				sigil.reserve(1.0)
 			cast_omen.emit(spec)
 		&"commit_release":
-			if spec.tier == 2:
-				_take_light(center + Vector3.UP * spec.light_height)
 			cast_release.emit(spec)
 		&"recovery_start":
-			if is_instance_valid(sigil) and not _performance and spec.tier == 2:
+			if is_instance_valid(sigil) and not _performance and track.ground_sigil.get("release_tail", true):
 				sigil.enter("F16-04", 0.70)
 
 
+func _audio(cue: StringName, at: Vector3) -> void:
+	audio_cue.emit(cue, spec.family, at)
+	if track.audio.has(String(cue)):
+		authored_audio.emit(cue, StringName(track.audio[String(cue)]), at)
+
+
 func _take_light(at: Vector3) -> void:
+	var light := track.light_takeover
+	if light.is_empty() or light.energy <= 0.0:
+		return
 	_owns_light = true
-	lights.spell_light.omni_attenuation = 1.23 if spec.operation == Spec.Operation.FRONT else home_attenuation
-	lights.begin_takeover(at, spec.light_color, spec.light_energy, spec.light_radius, spec.moon_factor)
+	var attenuation: float = light.get("attenuation", 0.0)
+	lights.spell_light.omni_attenuation = attenuation if attenuation > 0.0 else home_attenuation
+	lights.begin_takeover(at, light.color, light.energy, light.radius_m, light.moon_factor)
+
+
+func light_position() -> Vector3:
+	var light := track.light_takeover
+	return anchor_point(light.get("anchor", "aim_point")) + Vector3.UP * float(light.get("height_m", 0.0))
+
+
+func _start_atoms(beat: String) -> void:
+	var camera := track.camera_cue
+	if camera.has("tilt_to_deg") and beat == camera.get("beat", "omen_peak"):
+		_follow_omen = true
+		if not camera_managed:
+			lens.set_omen_active(true)
+	if beat == track.light_takeover.get("beat", ""):
+		_take_light(light_position())
+	for atom in track.carrier_atoms:
+		if atom.get("beat", "receipt") == beat:
+			_mount_stationary(atom)
+	for atom in track.fluid_volumes:
+		if atom.get("role", "emitter") == "emitter" and atom.get("beat", "commit_release") == beat:
+			_emit_volume(atom, anchor_point(atom.get("anchor", "aim_point")))
+	if track.particles.get("enabled", false) and track.particles.get("beat", "") == beat:
+		_sparks(anchor_point(track.particles.get("anchor", "aim_point")), Vector3.UP, track.particles.color)
+
+
+func _emit_volume(atom: Dictionary, at: Vector3) -> MeshInstance3D:
+	return fluid(atom.atlas, at + Vector3.UP * float(atom.get("height_m", 0.14)), direction, Vector3.UP,
+		atom.get("size_m", Vector2(2.7, 1.8)), atom.hue, atom.motion_signature,
+		atom.get("density", 1.5), atom.get("hdr", 1.0), atom.get("life_s", 1.25))
+
+
+func _mount(atom: Dictionary) -> Node3D:
+	if carrier_nodes.has(atom.id) and is_instance_valid(carrier_nodes[atom.id]):
+		return carrier_nodes[atom.id]
+	var body: Node3D = atom.scene.instantiate()
+	shapes.add_child(body)
+	carrier_nodes[atom.id] = body
+	if not is_instance_valid(carrier):
+		carrier = body
+	return body
+
+
+func _mount_stationary(atom: Dictionary) -> void:
+	var body := _mount(atom)
+	body.global_position = anchor_point(atom.anchor)
+	if atom.anchor != "locus":
+		body.global_position += Vector3.UP * float(atom.hover_height_m)
+	body.scale = Vector3.ONE * float(atom.scale_m)
+	match atom.renderer:
+		"core":
+			body.set_pack("P03")
+			body.set_eclipse_presentation(atom.umbra_color, atom.core_color, atom.core_hdr)
+			body.begin(1, 0.57)
+			_start_tethers(body.global_position)
+		"veil":
+			body.configure("P19", atom.get("form", "ArcVeil"))
+			body.silk_material.set_shader_parameter("silk_dye", atom.primary_color)
+			body.silk_material.set_shader_parameter("selvage", atom.core_color)
+			body.silk_material.set_shader_parameter("edge_gain", atom.core_hdr * 0.55)
+			body.look_at(body.global_position + direction)
+			body.enter("F08-01", 0.45, null, true)
 
 
 func _start_floor() -> void:
+	var atom := track.ground_sigil
+	if atom.is_empty():
+		return
 	sigil = SigilScene.instantiate()
 	ground.add_child(sigil)
-	sigil.observe("H08-01", Transform3D(Basis.IDENTITY, ground_origin + Vector3.UP * 0.021))
-	sigil.set_presentation(spec.ground_color, spec.sigil_hdr, spec.motion_signature)
+	sigil.observe("H08-01", Transform3D(Basis.IDENTITY, ground_anchor + Vector3.UP * 0.021))
+	sigil.set_presentation(atom.color, atom.hdr, atom.motion_signature)
 	sigil.enter("F16-01", 0.33)
 	guides = MeshInstance3D.new()
 	guides.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground.add_child(guides)
-	guides.global_position = ground_origin + Vector3.UP * .035
-	if spec.operation == Spec.Operation.FIELD:
-		# Project the field and its rim onto the same depth sample in one pass.
-		var stamp := BoxMesh.new()
-		guides.mesh = stamp
-		var width := spec.width_m * 1.03
-		guides.scale = Vector3(width, .18, width)
-		guides.material_override = _material(preload("umbra_projection.gdshader"), {
-			"tint": spec.ground_color, "sharp": spec.core_color, "umbra": spec.umbra_color,
-			"hdr": spec.sigil_hdr, "size_m": guides.scale, "mist_ring": preload("textures/fluid_ring_8x8.png"),
-		})
-		guides.material_override.render_priority = 1
-	elif spec.operation == Spec.Operation.FRONT:
-		var disc := PlaneMesh.new()
-		disc.size = Vector2.ONE * spec.width_m * .93
-		guides.mesh = disc
-		guides.material_override = _material(preload("ink_circle.gdshader"), {
-			"tint": spec.ground_color, "sharp": spec.core_color, "hdr": spec.sigil_hdr,
-			"mist_ring": preload("textures/fluid_ring_8x8.png"),
-		})
-		guides.material_override.render_priority = 1
-	else:
-		guides.mesh = _guide_mesh(spec.width_m * .38)
-		guides.material_override = _material(GuideShader, {
-			"tint": spec.ground_color, "hdr": spec.sigil_hdr, "motion": spec.motion_signature,
-		})
+	guides.global_position = ground_anchor + Vector3.UP * .035
+	match atom.kind:
+		"umbra_disc":
+			guides.mesh = BoxMesh.new()
+			var width: float = atom.width_m * 1.03
+			guides.scale = Vector3(width, .18, width)
+			guides.material_override = _material(preload("umbra_projection.gdshader"), {
+				"tint": atom.color, "sharp": atom.core_color, "umbra": atom.get("umbra_color", atom.secondary),
+				"hdr": atom.hdr, "size_m": guides.scale, "mist_ring": preload("textures/fluid_ring_8x8.png"),
+			})
+			guides.material_override.render_priority = 1
+			_umbra_mark = guides
+		"ring_ink":
+			var disc := PlaneMesh.new()
+			disc.size = Vector2.ONE * float(atom.width_m) * .93
+			guides.mesh = disc
+			guides.material_override = _material(preload("ink_circle.gdshader"), {
+				"tint": atom.color, "sharp": atom.core_color, "hdr": atom.hdr,
+				"mist_ring": preload("textures/fluid_ring_8x8.png"),
+			})
+			guides.material_override.render_priority = 1
+		_:
+			guides.mesh = _guide_mesh(atom.width_m * .38)
+			guides.material_override = _material(GuideShader, {
+				"tint": atom.color, "hdr": atom.hdr, "motion": atom.motion_signature,
+			})
 
 
 func _guide_mesh(radius: float) -> ArrayMesh:
@@ -186,12 +301,12 @@ func _material(shader: Shader, parameters: Dictionary) -> ShaderMaterial:
 	return result
 
 
-func project_mark(at: Vector3, width: float, kind: int, strength: float = 0.75, height := 0.18) -> MeshInstance3D:
+func project_mark(at: Vector3, width: float, kind: int, strength: float = 0.75, height := 0.18, color_override: Variant = null) -> MeshInstance3D:
 	var mark := MeshInstance3D.new()
 	mark.mesh = BoxMesh.new()
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var palette := [Color("#45372d"), Color("#292a2d"), Color("#a1cbd9"), Color("#56777d"), Color("#241a42")]
-	var paint := _material(GroundShader, {"pigment": palette[kind], "mark_kind": kind, "strength": strength})
+	var pigment: Color = color_override if color_override is Color else Palette.mark(kind)
+	var paint := _material(GroundShader, {"pigment": pigment, "mark_kind": kind, "strength": strength})
 	paint.render_priority = -12
 	mark.material_override = paint
 	ground.add_child(mark)
@@ -240,29 +355,41 @@ func _sample_fluid(entry: Dictionary, delta: float) -> void:
 		paint.set_shader_parameter("density_gain", entry.density * (1.0 - smoothstep(life * 0.53, life, entry.age)))
 
 
-func front_started(pose: Transform3D, arc_mix: float) -> void:
-	carrier = spec.carrier.instantiate()
-	shapes.add_child(carrier)
-	carrier.global_transform = pose
-	carrier.configure({"family_core": spec.core_color, "core_hdr": spec.core_hdr, "density": 1.05, "form": "wide_crescent", "wake_map": spec.main_atlas,
-		"distortion": 0.005, "launch_voice": false}, spec.width_m * .5, arc_mix)
-	carrier.skin.render_priority=2
-	carrier.launch()
-	for i in 12:
-		var u:=(i+.5)/12.
+func front_started(pose: Transform3D, arc_mix: float, id := "") -> void:
+	var atom := atom_for("crescent", id)
+	if atom.is_empty():
+		atom = atom_for("wave", id)
+	if atom.is_empty():
+		return
+	var front := _mount(atom)
+	front.global_transform = pose
+	if atom.renderer == "wave":
+		_paint_wave(front, atom)
+		front.realized(float(atom.width_m) * 0.45, 0.94, 0.55)
+		return
+	front.configure({"family_core": atom.core_color, "core_hdr": atom.core_hdr, "density": 1.05, "form": "wide_crescent", "wake_map": atom.atlas,
+		"distortion": 0.005, "launch_voice": false}, atom.width_m * .5, arc_mix)
+	front.skin.render_priority=2
+	front.launch()
+	var wake := emitter("front_ribbons")
+	if wake.is_empty():
+		return
+	var count: int = wake.get("count", 12)
+	for i in count:
+		var u:=(i+.5)/count
 		var lateral:=pose.basis.x
 		var side:=u*2.-1.
 		var sweep:=(-direction*(.90-.22*absf(side))+lateral*(side*.78+.15*sin(i*2.4))).normalized()
 		var bank:=Vector3.UP.rotated(sweep, .72+.43*sin(i*2.34))
-		var tongue:=fluid(spec.main_atlas,pose.origin,sweep,bank,
+		var tongue:=fluid(wake.atlas,pose.origin,sweep,bank,
 			Vector2(1.15+.39*cos(i*1.71), .85+.22*sin(i*1.83)),
-			spec.fluid_color,Spec.Motion.DISPERSE,3.7,2.48,-1.,i*.161+.55)
+			wake.hue,wake.motion_signature,wake.density,wake.hdr,-1.,i*.161+.55)
 		tongue.material_override.set_shader_parameter("ribbon_bend_m",.20*sin(i*1.43))
 		tongue.material_override.set_shader_parameter("filament_taper",.72)
 		ribbons.append(tongue)
 	# A continuous wake shares the exact normalized segment addresses of the pressure front.
 	var form:=preload("res://world_law/proxies/front_form.gd").new()
-	form.half_width=spec.width_m*.5
+	form.half_width=atom.width_m*.5
 	form.arc_mix=arc_mix
 	var sheet:=SurfaceTool.new()
 	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -283,21 +410,32 @@ func front_started(pose: Transform3D, arc_mix: float) -> void:
 	sweep_wash=MeshInstance3D.new()
 	sweep_wash.mesh=sheet.commit()
 	sweep_wash.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var ink:=_material(preload("crescent_wash.gdshader"),{"gas_map":spec.main_atlas})
+	var ink:=_material(preload("crescent_wash.gdshader"),{"gas_map":atom.atlas, "dye":wake.hue, "rim_dye":atom.core_color})
 	ink.render_priority=1
 	sweep_wash.material_override=ink
-	carrier.bind_segment_material(ink)
+	front.bind_segment_material(ink)
 	volume.add_child(sweep_wash)
 	sweep_wash.global_transform=pose
 	for sign_x:float in [-1.,1.]:
-		_sparks(pose*form.arc_point(.5+sign_x*.31),pose.basis.x*sign_x,spec.core_color,true)
+		_sparks(pose*form.arc_point(.5+sign_x*.31),pose.basis.x*sign_x,atom.core_color,true)
 
 
 
-func front_sample(pose: Transform3D, sections: Array[Dictionary]) -> void:
-	if not is_instance_valid(carrier): return
-	carrier.global_transform=pose
-	carrier.set_segment_states(sections)
+func _paint_wave(wave: Node3D, atom: Dictionary) -> void:
+	wave.configure("P01")
+	wave.skin.set_shader_parameter("family_core", atom.core_color)
+	wave.skin.set_shader_parameter("core_hdr", atom.core_hdr)
+
+
+func front_sample(pose: Transform3D, sections: Array[Dictionary], id := "") -> void:
+	var atom := atom_for("crescent", id)
+	if atom.is_empty():
+		atom = atom_for("wave", id)
+	var front: Node3D = carrier_nodes.get(atom.get("id", "main"))
+	if not is_instance_valid(front): return
+	front.global_transform=pose
+	front.set_segment_states(sections)
+	if not is_instance_valid(sweep_wash) or front != carrier: return
 	sweep_wash.global_transform=pose
 	for speck in fragments.get_children():
 		if speck.has_meta("front_offset"): speck.global_position=pose*Vector3(speck.get_meta("front_offset"))
@@ -310,101 +448,148 @@ func front_sample(pose: Transform3D, sections: Array[Dictionary]) -> void:
 
 
 func guide_started(at: Vector3) -> void:
-	for sign_flow in [spec.motion_signature, Spec.Motion.DIRECT]:
-		fluid(spec.main_atlas, at + Vector3.UP * (0.12 if sign_flow == 0 else 0.33),
-			direction, Vector3.FORWARD if absf(Vector3.FORWARD.dot(direction)) < 0.85 else Vector3.RIGHT,
-			Vector2(4.4, 3.2), spec.fluid_color, sign_flow, 1.55, 1.10, 1.8)
-
+	var cloud := emitter("guide_cloud")
+	if not cloud.is_empty() and not stone_sources.is_empty():
+		for motion in [cloud.motion_signature, Spec.Motion.DIRECT]:
+			fluid(cloud.atlas, at + Vector3.UP * (0.12 if motion == cloud.motion_signature else 0.33),
+				direction, Vector3.UP, cloud.get("size_m", Vector2(4.4, 3.2)),
+				cloud.hue, motion, cloud.density, cloud.hdr, cloud.life_s)
+	var wake := emitter("receiver_wake")
+	if wake.is_empty():
+		return
 	for i in stone_sources.size():
-		var body:=stone_sources[i]
-		project_mark(Vector3(body.position.x,ground_origin.y+.024,body.position.z),1.10,1,.95)
-		var dust:=fluid(preload("textures/fluid_ribbon_8x8.png"),body.global_position,
-			-direction,Vector3.UP.rotated(direction,.6+i*.34),Vector2(1.18,.77),
-			Color("#b39169") if i%2==0 else Color("#89918d"), Spec.Motion.DIRECT,2.0,1.5,1.38,.06*i)
+		var body := stone_sources[i]
+		_mark(Vector3(body.global_position.x, .024, body.global_position.z), 1.10, .95)
+		var dust := fluid(wake.atlas, body.global_position, -direction, Vector3.UP.rotated(direction,.6+i*.34),
+			wake.get("size_m", Vector2(1.18,.77)), wake.hue, wake.motion_signature, wake.density, wake.hdr, wake.life_s, .06*i)
 		stone_dust.append(dust)
 
 
-func freeze_sample(fraction: float, bed: Vector3, footprint: Vector3) -> void:
+func freeze_sample(fraction: float, bed: Vector3, footprint: Vector3, existing: Node3D = null, id := "") -> Node3D:
+	var atom := atom_for("floe", id)
+	if atom.is_empty():
+		return null
+	var sheet: Node3D = existing if is_instance_valid(existing) else carrier_nodes.get(atom.id)
+	if not is_instance_valid(sheet):
+		sheet = atom.scene.instantiate()
+		sheet.form = "FrozenPanel"
+		sheet.surface = atom.surface
+		sheet.phase_fraction = 0.0
+		shapes.add_child(sheet)
+		sheet.global_position = bed
+		sheet.install_waterline_sheet(footprint,footprint.y*.85)
+		_add_frost_edges(bed, footprint)
+	carrier_nodes[atom.id] = sheet
 	if not is_instance_valid(carrier):
-		carrier = spec.carrier.instantiate()
-		carrier.form = "FrozenPanel"
-		carrier.surface = spec.material
-		carrier.phase_fraction = 0.0
-		shapes.add_child(carrier)
-		carrier.global_position = bed
-		carrier.install_waterline_sheet(footprint,footprint.y*.85)
-		freezing_mist=fluid(spec.main_atlas,bed+Vector3.UP*(footprint.y+.105),Vector3.RIGHT,Vector3.FORWARD,
-			Vector2(footprint.x*1.12,footprint.z*1.28),spec.fluid_color,Spec.Motion.HOLD,.40,.95,1.65)
-		freezing_mist.material_override.render_priority=4
-		for side in [-1.,1.]:
-			var edge:=fluid(spec.main_atlas,bed+Vector3.UP*(footprint.y+.096),Vector3.FORWARD,Vector3.RIGHT,
-				Vector2(footprint.z*1.2,footprint.x*.29),spec.fluid_color,Spec.Motion.DIRECT,.76,1.05,1.82,.47+.08*float(side))
-			edge.set_meta("shore",float(side)*footprint.x*.5)
-			edge.material_override.render_priority=4
-			frost_edges.append(edge)
-	carrier.set_phase_fraction(fraction)
+		carrier = sheet
+	sheet.set_phase_fraction(fraction)
+	_sample_phase_front(atom.id, fraction, bed, footprint)
+	return sheet
 
 
-func _eclipse() -> void:
-	carrier = spec.carrier.instantiate()
-	shapes.add_child(carrier)
-	carrier.global_position = center
-	carrier.scale = Vector3.ONE * 1.08
-	carrier.set_pack("P03")
-	carrier.set_eclipse_presentation(spec.umbra_color, spec.core_color, spec.core_hdr)
-	carrier.begin(1, 0.57)
-	_umbra_mark = guides
-	var foot:=ground_origin+Vector3.UP*.065
-	for i in 3:
-		var veil:=preload("gather_veil.gd").new()
+func _sample_phase_front(source: String, fraction: float, bed: Vector3, footprint: Vector3) -> void:
+	for atom in track.carrier_atoms:
+		if atom.renderer != "wave" or atom.get("receipt_source", "") != source:
+			continue
+		var wave: Node3D = carrier_nodes.get(atom.id)
+		if not is_instance_valid(wave):
+			wave = _mount(atom)
+			_paint_wave(wave, atom)
+		var edge := clampf(aim_ground.z - bed.z, -footprint.z * .38, footprint.z * .38)
+		wave.global_position = bed + Vector3(0.0, footprint.y + .035, lerpf(edge, -edge, fraction))
+		wave.realized(lerpf(.2, footprint.x * .42, fraction), .94, .23)
+		if fraction >= .999:
+			wave.finish("completed")
+
+
+func _add_frost_edges(bed: Vector3, footprint: Vector3) -> void:
+	var mist := emitter("phase_mist")
+	if mist.is_empty():
+		return
+	freezing_mist = fluid(mist.atlas, bed+Vector3.UP*(footprint.y+.105), Vector3.RIGHT, Vector3.FORWARD,
+		Vector2(footprint.x*1.12,footprint.z*1.28), mist.hue, mist.motion_signature, mist.density,mist.hdr,mist.life_s)
+	freezing_mist.material_override.render_priority = 4
+	for side in [-1., 1.]:
+		var edge := fluid(mist.atlas, bed+Vector3.UP*(footprint.y+.096), Vector3.FORWARD, Vector3.RIGHT,
+			Vector2(footprint.z*1.2,footprint.x*.29), mist.hue, Spec.Motion.DIRECT, .76, 1.05, 1.82, .47+.08*float(side))
+		edge.set_meta("shore",float(side)*footprint.x*.5)
+		edge.material_override.render_priority = 4
+		frost_edges.append(edge)
+
+
+func dry_phase(at: Vector3) -> void:
+	var mist := emitter("phase_mist")
+	if not mist.is_empty():
+		var dry := mist.duplicate()
+		dry.size_m = dry.get("size_m", Vector2(2.30, 1.65))
+		_emit_volume(dry, at).set_meta("dry_phase", true)
+	_mark(at + Vector3.UP * .035)
+	committed_contact(at, Vector3.UP, false, false)
+
+
+func _start_tethers(locus: Vector3) -> void:
+	var tether := track.tether_veils
+	if not tether.get("enabled", false):
+		return
+	var foot := anchor_point(tether.get("anchor", "aim_point")) + Vector3.UP * .065
+	var count := clampi(tether.get("count", 0), 0, 12)
+	for i in count:
+		var veil := preload("gather_veil.gd").new()
 		volume.add_child(veil)
-		veil.global_position=foot
-		veil.build(center-foot,spec.width_m*(.40+.025*i),[.24,2.42,4.74][i],1. if i!=1 else -.78,
-			Color("#463262") if i!=1 else Color("#37244c"),Color("#c4c4e1"),spec.main_atlas)
+		veil.global_position = foot
+		var dye: Color = tether.dye_color
+		veil.build(locus-foot, tether.radius_m*(1.0+.0625*i), TAU*i/maxi(1,count)+.24,
+			1.0 if i%2==0 else -.78, dye if i%2==0 else dye.darkened(.24), tether.trim_color, tether.atlas)
 		veils.append(veil)
-	# Fine entrained grit follows the fluid. Load-bearing rocks stay on their Jolt bodies.
-	var flecks:=MultiMesh.new()
-	flecks.transform_format=MultiMesh.TRANSFORM_3D
-	flecks.mesh=PrismMesh.new()
-	flecks.instance_count=14
-	grains=MultiMeshInstance3D.new()
-	grains.multimesh=flecks
-	var mineral:=StandardMaterial3D.new()
-	mineral.albedo_color=Color("#8c8b9c")
-	mineral.roughness=.82
-	mineral.emission_enabled=true
-	mineral.emission=Color("#60627a")
-	mineral.emission_energy_multiplier=.32
-	grains.material_override=mineral
+	var fleck_count := clampi(tether.get("fleck_count", 0), 0, 128)
+	if count == 0 or fleck_count == 0:
+		return
+	var flecks := MultiMesh.new()
+	flecks.transform_format = MultiMesh.TRANSFORM_3D
+	flecks.mesh = PrismMesh.new()
+	flecks.instance_count = fleck_count
+	grains = MultiMeshInstance3D.new()
+	grains.multimesh = flecks
+	var mineral := StandardMaterial3D.new()
+	mineral.albedo_color = tether.fleck_color
+	mineral.roughness = .82
+	mineral.emission_enabled = true
+	mineral.emission = tether.fleck_color
+	mineral.emission_energy_multiplier = .18
+	grains.material_override = mineral
 	fragments.add_child(grains)
-	grains.global_position=foot
+	grains.global_position = foot
 
+
+func _mark(at: Vector3, width := -1.0, strength := -1.0) -> void:
+	var mark := track.decal_mark
+	if mark.get("enabled", false):
+		project_mark(at, width if width > 0.0 else mark.width_m, mark.kind,
+			strength if strength > 0.0 else mark.strength, .18, mark.get("color_override"))
 
 
 func committed_contact(at: Vector3, normal: Vector3, actor_hit: bool, mark := true) -> void:
 	if not spec:
 		return
-	var hue := spec.fluid_color if not actor_hit else spec.core_color
-	if spec.operation==Spec.Operation.FRONT and not actor_hit:
-		hue=Color("#62acb4")
-	if spec.operation in [Spec.Operation.FIELD,Spec.Operation.PHASE_CHANGE]:
-		audio_cue.emit(&"impact",spec.family,at)
-		_luminous_contact=true
-		return
-	var span := 2.25 if actor_hit else 2.64
-	fluid(spec.impact_atlas, at + normal * .10, lens.camera.global_basis.x, Vector3.UP,
-		Vector2(span, span*.83), hue, Spec.Motion.DISPERSE, 2.6, 1.85, 1.18)
+	var burst := emitter("impact")
+	if not burst.is_empty():
+		var hue: Color = track.particles.get("color", burst.hue) if actor_hit else burst.hue
+		var span := 2.25 if actor_hit else 2.64
+		fluid(burst.atlas, at+normal*.10, lens.camera.global_basis.x, Vector3.UP,
+			burst.get("size_m", Vector2(span, span*.83)), hue, burst.motion_signature, burst.density, burst.hdr, burst.life_s)
 	if mark:
-		project_mark(Vector3(at.x, ground_origin.y + 0.04, at.z), 1.38, spec.mark_kind)
-	if not _luminous_contact:
-		audio_cue.emit(&"impact", spec.family, at)
+		_mark(Vector3(at.x, ground_origin.y + .04, at.z))
+	if not _luminous_contact or (burst.is_empty() and not track.particles.get("enabled", false)):
+		_audio(&"impact", at)
 		_luminous_contact = true
-	_sparks(at, normal, hue)
-	if actor_hit and spec.tier == 2:
-		rig.hold_animation(0.05)
-		_shake = 0.24
+	if track.particles.get("enabled", false):
+		_sparks(at, normal, track.particles.color)
+	var shake: float = track.camera_cue.get("local_impact_shake", 0.0)
+	if actor_hit and shake > 0.0:
+		rig.hold_animation(.05)
+		_shake = shake
 		if not _ending:
-			_take_light(at + Vector3.UP * 0.35)
+			_take_light(at + Vector3.UP * .35)
 
 
 func _sparks(at: Vector3, normal: Vector3, color: Color, shaving:=false) -> void:
@@ -452,20 +637,23 @@ func finish() -> void:
 		return
 	_ending = true
 	_time_of_tail = age
-	audio_cue.emit(&"tail", spec.family, center)
+	_audio(&"tail", center)
 	if is_instance_valid(sigil):
 		sigil.enter("F16-04", 0.56)
-	if is_instance_valid(carrier):
-		if spec.operation == Spec.Operation.FRONT:
-			carrier.finish("completed")
-		elif spec.operation == Spec.Operation.FIELD:
-			carrier.begin(5, 0.58)
+	for atom in track.carrier_atoms:
+		var body: Node3D = carrier_nodes.get(atom.id)
+		if not is_instance_valid(body): continue
+		match atom.renderer:
+			"crescent", "wave": body.finish("completed")
+			"core": body.begin(5, 0.58)
+			"veil": body.enter("F08-06", 0.52)
 	for item in _flies:
 		if item.duration < 0.0:
 			item.age = 0.0
 			item.duration = 0.62
 	if _follow_omen:
-		lens.set_omen_active(false)
+		if not camera_managed:
+			lens.set_omen_active(false)
 		_follow_omen = false
 	if _owns_light:
 		lights.end_takeover()
@@ -481,6 +669,7 @@ func interrupt() -> void:
 
 
 func advance(delta: float) -> void:
+	camera_progress = move_toward(camera_progress, 1.0 if _follow_omen else 0.0, delta / 0.38)
 	if is_instance_valid(sweep_wash):
 		sweep_wash.material_override.set_shader_parameter("clock",age)
 		if _ending: sweep_wash.material_override.set_shader_parameter("tail",1.-smoothstep(.0,.39,age-_time_of_tail))
@@ -488,14 +677,20 @@ func advance(delta: float) -> void:
 		if is_instance_valid(stone_dust[i]) and is_instance_valid(stone_sources[i]):
 			var body:=stone_sources[i]
 			stone_dust[i].global_position=body.global_position-Vector3.UP*.12-body.linear_velocity.limit_length(6.)*.06
-	if is_instance_valid(carrier) and carrier.has_method("advance_sheet"):
-		carrier.advance_sheet(delta)
-		if is_instance_valid(freezing_mist):
-			freezing_mist.scale=Vector3.ONE*maxf(.08,carrier.sheet_fill)
-		for film in frost_edges:
-			if is_instance_valid(film):
-				film.global_position.x=carrier.global_position.x+float(film.get_meta("shore"))*carrier.sheet_fill*.97
-				film.scale=Vector3.ONE*maxf(.08,carrier.sheet_fill)
+	if track:
+		for atom in track.carrier_atoms:
+			var body: Node3D = carrier_nodes.get(atom.id)
+			if not is_instance_valid(body): continue
+			if atom.renderer == "floe":
+				body.advance_sheet(delta)
+				if is_instance_valid(freezing_mist):
+					freezing_mist.scale=Vector3.ONE*maxf(.08,body.sheet_fill)
+				for film in frost_edges:
+					if is_instance_valid(film):
+						film.global_position.x=body.global_position.x+float(film.get_meta("shore"))*body.sheet_fill*.97
+						film.scale=Vector3.ONE*maxf(.08,body.sheet_fill)
+			elif atom.renderer == "core":
+				body.advance(delta)
 	for veil in veils:
 		veil.material_override.set_shader_parameter("clock",age)
 		veil.material_override.set_shader_parameter("opacity",1.-smoothstep(0.,.55,age-_time_of_tail) if _ending else 1.)
@@ -513,8 +708,6 @@ func advance(delta: float) -> void:
 	if is_instance_valid(sigil):
 		sigil.advance(delta)
 		guides.material_override.set_shader_parameter("reveal", sigil.written)
-	if is_instance_valid(carrier) and spec and spec.operation == Spec.Operation.FIELD:
-		carrier.advance(delta)
 	var i := _flies.size() - 1
 	while i >= 0:
 		var entry := _flies[i]
@@ -533,8 +726,11 @@ func advance(delta: float) -> void:
 		if is_instance_valid(sigil):
 			sigil.queue_free()
 			guides.queue_free()
-		if is_instance_valid(carrier) and spec.operation != Spec.Operation.PHASE_CHANGE:
-			carrier.queue_free()
+		for atom in track.carrier_atoms:
+			var body: Node3D = carrier_nodes.get(atom.id)
+			if is_instance_valid(body) and not atom.get("persistent", false):
+				body.queue_free()
+		carrier_nodes.clear()
 		_umbra_mark = null
 		carrier = null
 		ribbons.clear()
@@ -559,7 +755,7 @@ func set_profile_layers(ground_lit: bool, spell_body: bool) -> void:
 		particles.emitting = spell_body
 		particles.speed_scale = 1.0 if spell_body else 0.0
 	if ground_lit and not _owns_light:
-		_take_light(center + Vector3.UP * spec.light_height)
+		_take_light(light_position())
 	elif not ground_lit and _owns_light:
 		lights.end_takeover()
 		lights.spell_light.omni_attenuation=home_attenuation
@@ -573,28 +769,26 @@ func preview_live_profile(recipe: Spec, origin: Vector3, facing: Vector3, locus:
 	begin(recipe, origin, facing, locus)
 	_start_floor()
 	sigil.reserve(1.0)
-	match spec.operation:
-		Spec.Operation.FRONT:
-			var pose := Transform3D(Basis.looking_at(facing, Vector3.UP), locus)
-			front_started(pose, 0.73)
-			var bins: Array[Dictionary] = []
-			for i in 12:
-				var s := (i - 5.5) / 5.5
-				bins.append({"alive": i < 9, "disturbed": 0.0, "position": pose * Vector3(s*spec.width_m*.5, 0.0,
-					-.72*(1.0-s*s)), "normal": Vector3.ZERO})
-			front_sample(pose, bins)
-		Spec.Operation.GUIDED_MOTION:
-			guide_started(origin + direction * 0.80)
-		Spec.Operation.PHASE_CHANGE:
-			freeze_sample(.92, pool_bed, pool_extent)
-		Spec.Operation.FIELD:
-			lens.set_omen_active(true, 0.0)
-			_eclipse()
-	var impacts := 2 if spec.operation <= Spec.Operation.GUIDED_MOTION else 1
+	for atom in track.carrier_atoms:
+		match atom.renderer:
+			"crescent", "wave":
+				var pose := Transform3D(Basis.looking_at(facing, Vector3.UP), locus)
+				front_started(pose, .73, atom.id)
+				var bins: Array[Dictionary] = []
+				for i in 12:
+					var s := (i - 5.5) / 5.5
+					bins.append({"alive": i < 9, "disturbed": 0.0, "position": pose * Vector3(s*atom.width_m*.5, 0.0,
+						-.72*(1.0-s*s)), "normal": Vector3.ZERO})
+				front_sample(pose, bins, atom.id)
+			"floe": freeze_sample(.92, pool_bed, pool_extent, null, atom.id)
+			_: _mount_stationary(atom)
+	if track.camera_cue.has("tilt_to_deg"):
+		lens.set_omen_active(true, 0.0)
+	if not emitter("guide_cloud").is_empty():
+		guide_started(origin + direction * .80)
+	var impacts := 1 if emitter("impact").is_empty() else 2
 	for i in impacts:
-		committed_contact(locus + Vector3(.16*i, 0.0, 0.57*i), Vector3.UP, false, spec.operation != Spec.Operation.FIELD)
-	if spec.operation != Spec.Operation.FIELD:
-		project_mark(Vector3(locus.x, 0.025, locus.z - .66), 1.28, 1, .80)
+		committed_contact(locus + Vector3(.16*i,0,.57*i), Vector3.UP, false)
 	advance(.36)
 
 

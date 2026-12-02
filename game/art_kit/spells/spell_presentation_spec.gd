@@ -1,12 +1,20 @@
 class_name SpellPresentationSpec
 extends Resource
-## Data crossing the presentation boundary. Operation selects a law provider port.
-## A family tag is for diagnostics and audio routing.
+## The presentation boundary. Legacy fields remain readable by bench tooling.
+const Track = preload("spell_atom_track.gd")
+const Palette = preload("spell_palette.gd")
+const RIBBON = preload("textures/fluid_ribbon_8x8.png")
 
 enum Operation { FRONT, GUIDED_MOTION, PHASE_CHANGE, FIELD }
 enum Motion { GATHER, DISPERSE, HOLD, REVERSE, DIRECT }
+const LEGACY_KINDS := ["front", "guided_motion", "phase_change", "field"]
+const CAPABILITIES := ["front", "guided_motion", "phase_change", "field", "load_bearing_barrier",
+	"optical_screen", "thermal_warm", "sensing", "conduct"]
 
 @export var family: StringName
+@export var palette := ""
+@export var atoms: Track
+@export var operations: Array[Dictionary] = []
 @export var operation: Operation
 @export var tier := 2
 @export var ground_color := Color("#7bd3db")
@@ -31,7 +39,91 @@ enum Motion { GATHER, DISPERSE, HOLD, REVERSE, DIRECT }
 @export var ritual_hold_s := 0.0
 @export var law: Dictionary
 
+func capability_steps() -> Array[Dictionary]:
+	if not operations.is_empty():
+		return operations.duplicate(true)
+	if law.is_empty():
+		return []
+	var kind: String = LEGACY_KINDS[operation]
+	var beat := "omen_peak" if kind in ["field", "guided_motion"] else "commit_release"
+	return [{"kind": kind, "beat": beat, "params": law.duplicate(true)}]
+
+func has_capability(kind: String) -> bool:
+	for step in capability_steps():
+		if step.kind == kind:
+			return true
+	return false
+
+func resolved_atoms() -> Track:
+	var result: Track = atoms.copy() if atoms else _legacy_atoms()
+	var swatch := Palette.colors(palette) if not palette.is_empty() else [ground_color, core_color, fluid_color]
+	var dyes := {"color": swatch[0], "core_color": swatch[1], "secondary": swatch[2]}
+	if not result.ground_sigil.is_empty():
+		result.ground_sigil.merge(dyes)
+	for atom in result.carrier_atoms:
+		atom.merge({"id": "main", "anchor": "aim_point", "hover_height_m": 0.0, "scale_m": 1.0,
+			"primary_color": swatch[0], "core_color": swatch[1], "core_hdr": core_hdr, "umbra_color": swatch[2],
+			"width_m": width_m, "atlas": main_atlas, "surface": material})
+	if not result.tether_veils.is_empty():
+		result.tether_veils.merge({"dye_color": swatch[0].lerp(swatch[2], 0.5), "trim_color": swatch[1],
+			"fleck_color": swatch[2].lerp(swatch[1], 0.54), "atlas": main_atlas})
+	for emitter in result.fluid_volumes:
+		emitter.merge({"hue": swatch[2], "motion_signature": motion_signature, "atlas": main_atlas})
+	if not result.particles.is_empty():
+		result.particles.merge({"color": swatch[1], "scale": 1.0})
+	if not result.light_takeover.is_empty():
+		result.light_takeover.merge({"color": swatch[0], "energy": light_energy, "radius_m": light_radius,
+			"height_m": light_height, "moon_factor": moon_factor, "anchor": "aim_point", "beat": "commit_release"})
+	return result
+
+func _legacy_atoms() -> Track:
+	var result := Track.new()
+	var kind: String = LEGACY_KINDS[operation]
+	result.ground_sigil = {"kind": "umbra_disc" if kind == "field" else "ring_ink" if kind == "front" else "guide_geo",
+		"anchor": "caster", "hdr": sigil_hdr, "width_m": width_m, "motion_signature": motion_signature,
+		"color": ground_color, "core_color": core_color, "umbra_color": umbra_color,
+		"release_tail": kind != "field"}
+	if carrier:
+		var renderer := {"front":"crescent", "phase_change":"floe", "field":"core"}
+		result.carrier_atoms.append({"renderer": renderer.get(kind, "custom"), "scene": carrier,
+			"anchor": "locus", "beat": "omen_peak" if kind == "field" else "receipt",
+			"scale_m": 1.08 if kind == "field" else 1.0, "persistent": kind == "phase_change",
+			"core_color": core_color, "umbra_color": umbra_color, "hover_height_m": 0.0})
+	result.light_takeover = {"color":light_color, "beat":"omen_peak" if kind == "field" else "commit_release",
+		"anchor":"caster" if kind == "field" else "locus", "height_m":1.7 if kind == "field" else light_height,
+		"attenuation": 1.23 if kind == "front" else 0.0}
+	result.camera_cue = {"local_impact_shake":0.24 if kind in ["front", "guided_motion"] else 0.0}
+	if kind == "field":
+		result.camera_cue.merge({"tilt_to_deg":35.0, "fov_deg":43.0, "focus_anchor":"midpoint"})
+		result.tether_veils = {"enabled":true, "count":3, "radius_m":width_m * 0.4,
+			"anchor":"caster", "fleck_count":14}
+	if kind in ["front", "guided_motion"]:
+		result.fluid_volumes.append({"role":"impact", "atlas":impact_atlas, "density":2.6, "hdr":1.85, "life_s":1.18})
+		result.particles = {"enabled":true, "color":core_color}
+		result.decal_mark = {"enabled":true, "kind":mark_kind, "width_m":1.38, "strength":0.75}
+	if kind == "front":
+		result.fluid_volumes.append({"role":"front_ribbons", "count":12, "density":3.7, "hdr":2.48})
+	elif kind == "guided_motion":
+		result.fluid_volumes.append({"role":"guide_cloud", "density":1.55, "hdr":1.10, "life_s":1.8})
+		result.fluid_volumes.append({"role":"receiver_wake", "atlas":RIBBON, "density":2.0, "hdr":1.5, "life_s":1.38})
+	elif kind == "phase_change":
+		result.fluid_volumes.append({"role":"phase_mist", "density":0.40, "hdr":0.95, "life_s":1.65})
+	return result
+
 func valid() -> bool:
-	return family != &"" and tier in [2, 3] and main_atlas != null and impact_atlas != null \
-		and cast_rate > 0.0 and core_hdr > 1.5 and width_m > 0.0 and light_radius > 0.0 \
-		and moon_factor >= 0.0 and moon_factor <= 1.0 and not law.is_empty()
+	if family == &"" or not is_finite(cast_rate) or cast_rate <= 0.0:
+		return false
+	var steps := capability_steps()
+	if steps.is_empty():
+		return false
+	for step in steps:
+		if step.get("kind", "") not in CAPABILITIES or not step.get("params", {}) is Dictionary:
+			return false
+	if not atoms:
+		return tier in [2, 3] and main_atlas != null and impact_atlas != null \
+			and core_hdr > 1.5 and width_m > 0.0 and light_radius > 0.0 \
+			and moon_factor >= 0.0 and moon_factor <= 1.0
+	for atom in atoms.carrier_atoms:
+		if not atom.get("scene") is PackedScene:
+			return false
+	return true

@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode unshaded,cull_disabled,depth_draw_never,shadows_disabled;
 #include "res://art_kit/effects/front_segments.gdshaderinc"
 uniform sampler2D gas_map : repeat_disable,filter_linear_mipmap;
+uniform vec4 dye : source_color = vec4(0.17, 0.74, 0.78, 1.0);
+uniform vec4 rim_dye : source_color = vec4(0.82, 0.98, 0.99, 1.0);
 uniform float clock=0.;
 uniform float tail=1.;
 float density(vec2 uv,float f) {
@@ -23,9 +25,9 @@ void fragment(){
 	float grain=sin((v+.06*curl+.09*gas)*63.+4.*s);
 	float whites=exp(-pow((v-.072-.035*curl)/.043,2.));
 	float open_end=smoothstep(0.,.095,min(s,1.-s));
-	vec3 ink=mix(vec3(.006,.112,.17),vec3(.028,1.24,1.53),paint);
-	ink+=vec3(.065,.68,.82)*(hair+max(0.,grain)*gas*.37);
-	ink+=vec3(.59,1.16,1.24)*whites*1.50;
+	vec3 ink=mix(dye.rgb*.22,dye.rgb*2.5,paint);
+	ink+=dye.rgb*1.35*(hair+max(0.,grain)*gas*.37);
+	ink+=rim_dye.rgb*1.24*whites*1.50;
 	ALBEDO=ink;
 	ALPHA=clamp(body+.39*paint+.44*whites+.34*hair,0.,.94)*open_end*active*tail;
 }

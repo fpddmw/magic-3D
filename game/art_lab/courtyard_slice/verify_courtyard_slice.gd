@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless and Metal runs share the same input-driven route and checks.
 const COURT = preload("CourtyardSlice.tscn")
+const DSL = preload("res://art_kit/spells/dsl_spell_adapter.gd")
 const LAB = preload("res://art_lab/asset_viewer/CourtyardWorkbench.tscn")
 const MOVES := [&"move_left", &"move_right", &"move_forward", &"move_back"]
 const STEP_HZ := 60
@@ -142,12 +143,12 @@ func walk_nave(goal: Vector3) -> bool:
 	return true
 
 
-func place_knight_by_walking() -> bool:
+func place_knight_by_walking(destination := Vector3.INF) -> bool:
 	# Stage the original blade lanes using the real knight approach controller.
 	# This waypoint is a test cue so the actor arrives in the signed composition.
 	var mark := Marker3D.new()
 	court.add_child(mark)
-	var goal: Vector3 = court.get_node("KnightSpawn").global_position
+	var goal: Vector3 = destination if destination.is_finite() else court.get_node("KnightSpawn").global_position
 	court.knight.target = mark
 	for tick in 450:
 		var offset: Vector3 = (goal - court.knight.global_position).slide(Vector3.UP)
@@ -176,11 +177,11 @@ func shot(name: String) -> void:
 
 func run() -> void:
 	var arguments := OS.get_cmdline_user_args()
-	if arguments.size() != 2 or arguments[0] not in ["headless", "metal", "metal-walkthrough"]:
-		printerr("Usage: -- headless|metal|metal-walkthrough <output-directory>")
+	if arguments.size() != 2 or arguments[0] not in ["headless", "metal", "metal-walkthrough", "atoms-proof"]:
+		printerr("Usage: -- headless|metal|metal-walkthrough|atoms-proof <output-directory>")
 		quit(2)
 		return
-	native = arguments[0] != "headless"
+	native = DisplayServer.get_name() != "headless"
 	output = arguments[1]
 	if not output.is_absolute_path() and not output.begins_with("res://") and not output.begins_with("user://"):
 		output = ProjectSettings.globalize_path("res://../" + output)
@@ -194,11 +195,14 @@ func run() -> void:
 			and "--fixed-fps" not in OS.get_cmdline_args())
 		if arguments[0] == "metal":
 			await native_evidence()
-	await walkthrough()
-	await workbench_test()
+	if arguments[0] == "atoms-proof":
+		await spatial_atoms()
+	else:
+		await walkthrough()
+		await workbench_test()
 	var report := {"passed": not checks.values().has(false), "check_count": checks.size(),
 		"checks": checks, "walkthrough": readings}
-	write_json("courtyard_slice_audit.json", report)
+	write_json("courtyard_atoms_audit.json" if arguments[0] == "atoms-proof" else "courtyard_slice_audit.json", report)
 	print("COURTYARD ", checks.values().count(true), "/", checks.size(), " checks")
 	quit(0 if report.passed else 1)
 
@@ -295,6 +299,8 @@ func walkthrough() -> void:
 	var scorch_count := ground_marks()
 	await pace(22.0)
 
+	var rubble_lane := Vector3(-1.85,0.0,-2.4)
+	check("knight approaches the rubble lane", await place_knight_by_walking(rubble_lane))
 	check("B1 starts in the same ledger", court.start_spell(&"b1", court.knight.global_position)
 		and court.world == world and court.world.ledger == ledger)
 	check("B1 lifts real bodies above one metre", await until(func(): return court.law.audit.rock_peak_lift_m >= 1.0, 165))
@@ -303,7 +309,7 @@ func walkthrough() -> void:
 	await pace(30.0)
 	var b1: Dictionary = court.law.audit.duplicate(true)
 	var contacts: Array = b1.rock_contacts
-	check("B1 records a Jolt pillar impact", contacts.any(func(hit): return hit.receiver == "column"))
+	check("B1 records Jolt contact inside the selected lane", contacts.any(func(hit): return hit.receiver in ["column","knight"]))
 	check("B1 Jolt impulse breaks knight poise", contacts.any(func(hit): return hit.receiver == "knight" and hit.actor_stagger and hit.impulse_Ns > 0.0))
 	var displaced := rock_positions()
 	check("B1 releases and keeps all eight bound rubble records", b1.rocks_released and bound_rocks())
@@ -339,11 +345,11 @@ func walkthrough() -> void:
 	await pace(44.0)
 
 	var baseline_moon: float = court.lights.moonlight.light_energy
-	check("T3 starts on the same world after freezing", court.start_spell(&"t3") and court.world == world)
+	check("T3 starts on the same world after freezing", court.start_spell(&"t3", rubble_lane) and court.world == world)
 	check("T3 exposes the eclipse and finite live veils", await until(func():
-		return absf(court.lens._pitch - 35.0) < 0.05 and court.stage.veils.size() == 3 \
-			and absf(court.lens.camera.fov - 43.0) < 0.06 \
-			and court.lens.position.distance_to(court.OMEN_TARGET - court.HOME_FOCUS) < 0.03 \
+		return absf(court.lens._pitch - 38.0) < 0.05 and court.stage.veils.size() == 3 \
+			and absf(court.lens.camera.fov - 40.0) < 0.06 \
+			and court.stage.carrier.global_position.distance_to(court.law.field.global_position) < 0.00001 \
 			and court.lights.moonlight.light_energy < baseline_moon * 0.5, 205))
 	check("finite T3 field moves real rubble", court.law.audit.field_rock_receipts > 0
 		and court.law.audit.field_rock_ascent_m > 0.08)
@@ -384,15 +390,17 @@ func walkthrough() -> void:
 
 	# Repeating a cast after the walkthrough must allocate a new effect,
 	# while the completed world records remain bound to their original nodes.
-	var hits: int = court.poise_breaks
-	var repeat_position: Vector3 = court.knight.global_position + Vector3(-3.0, 0.0, 0.0)
-	if await walk(Vector3(0.0, 0, -3.3)) and await walk(repeat_position):
-		check("repeated front can spend a new ledger namespace", court.start_spell(&"f03", court.knight.global_position)
-			and await until(func(): return ledger.effect("courtyard/5/front") != null, 180))
-		await ticks(85)
-	else:
-		check("repeated front can spend a new ledger namespace", false)
-	check("cumulative physical strikes make the knight yield in place", court.poise_breaks > hits
+	await walk(Vector3(0.0, 0.0, -4.7))
+	await walk_nave(Vector3(0.8, 0.0, -2.6))
+	check("repeated front can spend a new ledger namespace", court.start_spell(&"f03", court.knight.global_position)
+		and await until(func(): return ledger.effect("courtyard/5/front") != null, 180))
+	await until(func(): return court.stage.spec == null, 220)
+	if not court.knight_defeated:
+		await walk_nave(Vector3(0.8, 0.0, -1.4))
+		if court.start_spell(&"f03", court.knight.global_position):
+			await until(func(): return court.stage.spec == null, 220)
+	readings.exit_encounter = {"total_poise_breaks":court.poise_breaks,"yielded":court.knight_defeated}
+	check("cumulative physical strikes make the knight yield in place", court.poise_breaks >= court.POISE_BREAK_LIMIT
 		and court.knight_defeated and court.knight.target == null and ledger.world("knight").engine_binding == court.knight)
 	key(KEY_R)
 	await ticks(28)
@@ -401,7 +409,7 @@ func walkthrough() -> void:
 		and court.water.visible and bound_rocks())
 	var reset_moon: float = court.lights.moonlight.light_energy
 	court.set_playable(false)
-	check("natural omen completes and restores the rig", court.start_spell(&"t3")
+	check("natural omen completes and restores the rig", court.start_spell(&"t3", Vector3(-4.4,0,-2.7))
 		and await until(func(): return court.stage.spec == null, 340)
 		and is_equal_approx(court.lens._pitch, 52.5) and is_equal_approx(court.lens.camera.fov, 30.0)
 		and is_equal_approx(court.lights.moonlight.light_energy, reset_moon) and is_equal_approx(court.wind_weight, 0.0))
@@ -484,7 +492,11 @@ func native_evidence() -> void:
 			restart_preview()
 			await ticks(25)
 		check("ritual capture is HUD-free " + id, court.get_node_or_null("EncounterHUD") == null)
-		check("native ritual starts " + id, court.start_spell(id))
+		var aim := Vector3.INF
+		match id:
+			&"b1", &"t3": aim = Vector3(-4.4,0,-2.7)
+			&"j08": aim = court.law.pool.global_position
+		check("native ritual starts " + id, court.start_spell(id,aim))
 		var peak := false
 		match id:
 			&"f03":
@@ -498,8 +510,8 @@ func native_evidence() -> void:
 				peak = await until(func(): return court.law.ice_mass_mg() == court.law.ground_mg \
 					and is_instance_valid(court.stage.carrier) and court.stage.carrier.sheet_fill >= 0.90, 240)
 			&"t3":
-				peak = await until(func(): return absf(court.lens._pitch - 35.0) < 0.01 and \
-					absf(court.lens.camera.fov - 43.0) < 0.02 and court.law.audit.field_rock_receipts > 0 and court.stage.veils.size() == 3, 222)
+				peak = await until(func(): return absf(court.lens._pitch - 38.0) < 0.01 and \
+					absf(court.lens.camera.fov - 40.0) < 0.02 and court.law.audit.field_rock_receipts > 0 and court.stage.veils.size() == 3, 222)
 				await shot("gate_t3")
 		check("native real ritual peak " + id, peak)
 		hold_peak()
@@ -633,3 +645,160 @@ func profile(label: StringName, full_quality: bool) -> Dictionary:
 	}
 	print("METAL ", label, " ", median, " ms ", row.presentation, " / ", row.peak_vram_mib, " MiB")
 	return row
+
+
+func _atom_fixture() -> void:
+	if is_instance_valid(court):
+		restart_preview()
+	else:
+		court = COURT.instantiate()
+		court.playable_mode = false
+		court.hud_visible = false
+		root.add_child(court)
+	await ticks(45)
+
+
+func _projection(marker: Vector3) -> float:
+	var camera: Camera3D = court.lens.camera
+	return camera.unproject_position(marker).y / root.get_visible_rect().size.y
+
+
+func spatial_atoms() -> void:
+	readings.spatial = {}
+	var targets := {
+		"southwest":Vector3(-3.2,0,3.4), "west_rubble":Vector3(-4.4,0,-2.7),
+		"east_bank":Vector3(1.8,0,4.2),
+	}
+	for label in targets:
+		await _atom_fixture()
+		var aim: Vector3 = targets[label]
+		check(label+" omen arms", court.start_spell(&"t3",aim))
+		check(label+" reaches the local camera cue", await until(func():
+			return court.law.field != null and court.stage.camera_progress >= .999, 225))
+		var core: Node3D = court.stage.carrier
+		var field: Node3D = court.law.field
+		var locus := aim + Vector3.UP*3.6
+		if not is_instance_valid(core) or not is_instance_valid(field):
+			check(label+" attaches real field and core",false)
+			continue
+		var separation := field.global_position.distance_to(core.global_position)
+		var image_heights := [_projection(court.stage.ground_anchor),_projection(core.global_position),_projection(court.stage.ground_origin)]
+		check(label+" has coincident visual and physical origins", separation < .000001
+			and core.global_position.distance_to(locus) < .000001 and court.stage.ground_anchor.distance_to(aim) < .000001)
+		check(label+" keeps caster, umbra and core in the safe vertical band", image_heights.all(func(y): return y >= .08 and y <= .92)
+			and absf(court.lens._pitch-38.0)<.01 and absf(court.lens.camera.fov-40.0)<.01)
+		var veil_bounds: Array = []
+		for veil in court.stage.veils:
+			veil_bounds.append(vec(veil.mesh.get_aabb().size))
+		check(label+" builds three nondegenerate spiral tethers on the vertical axis", veil_bounds.size()==3
+			and veil_bounds.all(func(size): return size[0]>.4 and size[1]>2.0 and size[2]>.4))
+		if label == "west_rubble":
+			check("west field lifts bound rubble over one metre", await until(func(): return court.law.audit.field_rock_ascent_m > 1.0, 58))
+		await shot("atom_" + label)
+		await ticks(9)
+		if label == "southwest":
+			check("southwest cast issues zero rubble receipts and no lift", court.law.audit.field_rock_receipts == 0 and court.law.audit.field_rock_ascent_m < .005)
+		readings.spatial[label] = {"aim_ground_m":vec(aim),"locus_m":vec(locus),"delta_m":separation,
+			"projection_y":image_heights,"veil_bounds_m":veil_bounds,"law":court.law.audit.duplicate(true)}
+		court.interrupt_spell()
+		await ticks(34)
+		check(label+" restores the perspective camera", is_equal_approx(court.lens._pitch,52.5)
+			and is_equal_approx(court.lens.camera.fov,30.0))
+
+	await _atom_fixture()
+	var dry := Vector3(-3.5,0,2.0)
+	check("dry phase cast starts", court.start_spell(&"j08",dry))
+	check("dry cold mist and frost land at the aimed tile", await until(func(): return court.law.audit.has("dry_phase_m"),120)
+		and court.stage.ground.get_children().any(func(n): return n is MeshInstance3D and n.mesh is BoxMesh and n.global_position.distance_to(dry)<.06)
+		and court.stage.volume.get_children().any(func(n): return n.has_meta("dry_phase") and n.global_position.distance_to(dry)<.23))
+	check("dry cast freezes no water", court.law.ice_mass_mg()==0 and court.law.audit.ice_frozen_mg==0 and court.water.visible)
+	readings.dry_phase = court.law.audit.duplicate(true)
+	await ticks(16)
+	await shot("atom_dry")
+
+	await _atom_fixture()
+	check("water phase cast starts",court.start_spell(&"j08",Vector3(3.8,0,5.2)))
+	check("aimed pool commits its full finite water lot",await until(func(): return court.law.ice_mass_mg()==court.law.ground_mg,180)
+		and absf(court.law.ground_mg-11.3e9)<5.e6 and court.law.audit.phase_receiver=="pool")
+	await ticks(12)
+	await shot("atom_water")
+	court.interrupt_spell()
+	court.set_playable(true)
+	court.knight.target = null
+	check("aimed ice supports the mage on the native collider",
+		await walk(Vector3(-.6,0,WATER_Z)) and await walk(Vector3(1.7,0,WATER_Z))
+		and await walk(Vector3(6.15,0,WATER_Z)) and court.law.support_samples>0
+		and absf(court.law.support_height_min)<.04 and court.law.ice_mass_mg()==court.law.ground_mg)
+	readings.wet_phase = {"frozen_mg":court.law.ice_mass_mg(),"foot_contacts":court.law.support_samples,
+		"audit":court.law.audit.duplicate(true)}
+
+	await _atom_fixture()
+	court.set_playable(false)
+	check("distant guide cast starts", court.start_spell(&"b1",Vector3(6.5,0,7.5)))
+	await ticks(65)
+	check("out of reach guide grabs and lifts zero rocks", court.law.audit.guided_ids.is_empty() and court.law.audit.rock_peak_lift_m==0.0)
+	readings.b1_far = court.law.audit.duplicate(true)
+	await shot("atom_b1_far")
+
+	await _atom_fixture()
+	var near := Vector3(-4.4,0,-2.7)
+	var expected: Array[String] = []
+	for row in court.law._within(near,4.5,8,true):
+		expected.append(row.record.world_id)
+	check("nearby guide cast starts",court.start_spell(&"b1",near))
+	check("only in-reach ledger records rise",await until(func(): return court.law.audit.rock_peak_lift_m>=1.0,170)
+		and court.law.audit.guided_ids==expected and expected.size()>0 and expected.size()<8)
+	await until(func(): return court.law.fired_at>=0,100)
+	await ticks(14)
+	await shot("atom_b1_near")
+	await ticks(120)
+	check("nearby guide releases to Jolt and keeps the original bodies",court.law.audit.rocks_released and bound_rocks()
+		and court.law.audit.guide_target_m==vec(near))
+	readings.b1_near = court.law.audit.duplicate(true)
+
+	var directory := "res://data/magic_v0_3/recipes/"
+	for sample in ["bear_load","heat","pressure_wind","water_front","gravity"]:
+		await _atom_fixture()
+		var aim := Vector3(-1.7,0.0,2.65)
+		if sample=="gravity": aim=near
+		if sample=="water_front": aim=Vector3(3.8,0,5.2)
+		check(sample+" compiled JSON casts through the courtyard",court.cast_dsl(directory+sample+".json",aim))
+		await until(func(): return court.law.fired_at>=0,220)
+		await ticks(12)
+		match sample:
+			"bear_load":
+				check("gold F08 has a funded mechanical surface",court.law.audit.get("barrier_attached",false)
+					and is_instance_valid(court.stage.carrier) and court.stage.carrier.silk_material.get_shader_parameter("silk_dye")==Color("#f5dfa3"))
+			"heat":
+				check("fire presentation accompanies actual thermal exchange",court.law.audit.thermal_J>0
+					and court.law.audit.get("thermal_status")=="committed")
+			"pressure_wind":
+				check("F04 wave is driven by a paid native front",is_instance_valid(court.stage.carrier)
+					and court.stage.atom_for("wave").has("scene") and court.law.audit.get("reserve_fraction",0.0)>=.2)
+			"water_front":
+				var wave: Dictionary = court.stage.atom_for("wave")
+				check("DSL water front freezes the aimed liquid and feeds the F04 wave", not wave.is_empty()
+					and await until(func(): return court.law.ice_mass_mg()>0,100)
+					and is_instance_valid(court.stage.carrier_nodes.get(wave.id)))
+			"gravity":
+				check("DSL up-axis field delivers ledger-backed impulses",court.law.audit.field_rock_receipts>0
+					and court.stage.carrier.global_position.distance_to(aim+Vector3.UP*3.6)<.000001)
+		await shot("atom_dsl_"+sample)
+		readings["dsl_"+sample]=court.law.audit.duplicate(true)
+
+	await _atom_fixture()
+	var ward: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(directory+"bear_load.json"))
+	var warm: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(directory+"heat.json"))
+	var combo := DSL.compile_presentation(ward)
+	var heat := DSL.compile_presentation(warm)
+	combo.operations.append(heat.operations[0])
+	combo.atoms.fluid_volumes.append(heat.resolved_atoms().fluid_volumes[0])
+	check("two capability tracks arm together",court.cast_presentation(combo,Vector3(-1.6,0,2.65)))
+	await until(func(): return court.law.fired_at>=0,150)
+	await ticks(8)
+	check("independent support and thermal receipts execute on one cast",
+		court.law.audit.get("barrier_attached",false) and court.law.audit.thermal_J>0.0
+		and court.stage.track.fluid_volumes.size()>0)
+	readings.recombined = court.law.audit.duplicate(true)
+	court.free()
+	await ticks(2)

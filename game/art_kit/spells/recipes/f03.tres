@@ -1,12 +1,27 @@
-[gd_resource type="Resource" load_steps=5 format=3]
+[gd_resource type="Resource" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://art_kit/spells/spell_presentation_spec.gd" id="spec"]
 [ext_resource type="Texture2D" path="res://art_kit/spells/textures/fluid_ribbon_8x8.png" id="main"]
 [ext_resource type="Texture2D" path="res://art_kit/spells/textures/fluid_burst_8x8.png" id="impact"]
 [ext_resource type="PackedScene" path="res://art_kit/families/F03_arc_blade/F03_arc_blade.tscn" id="carrier"]
 
+[ext_resource type="Script" path="res://art_kit/spells/spell_atom_track.gd" id="track"]
+
+[sub_resource type="Resource" id="atoms"]
+script = ExtResource("track")
+ground_sigil = { "kind": "ring_ink", "anchor": "caster", "hdr": 2.7, "width_m": 4.5, "motion_signature": 4 }
+carrier_atoms = Array[Dictionary]([{ "renderer": "crescent", "scene": ExtResource("carrier"), "anchor": "locus" }])
+fluid_volumes = Array[Dictionary]([{ "role": "front_ribbons", "count": 12, "motion_signature": 1, "density": 3.7, "hdr": 2.48 }, { "role": "impact", "atlas": ExtResource("impact"), "motion_signature": 1, "density": 2.6, "hdr": 1.85, "life_s": 1.18 }])
+particles = { "enabled": true, "anchor": "contact" }
+light_takeover = { "attenuation": 1.23 }
+camera_cue = { "local_impact_shake": 0.24 }
+decal_mark = { "enabled": true, "kind": 0, "width_m": 1.38, "strength": 0.75 }
+
 [resource]
 script = ExtResource("spec")
+palette = "water_ice"
+atoms = SubResource("atoms")
+operations = Array[Dictionary]([{"kind":"front", "beat":"commit_release", "params":{ "speed_m_s": 6.8, "range_m": 7.3, "width_m": 4.5, "span_deg": 126.0, "segments": 12, "roll_deg": 0.0, "impulse_Ns": 1440.0, "poise_damage": 132.0 }}])
 family = &"F03"
 operation = 0
 tier = 2

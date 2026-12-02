@@ -7,6 +7,7 @@ const PreviewLaw = preload("res://art_lab/spell_bench/spell_bench_law.gd")
 const EncounterLaw = preload("courtyard_encounter_law.gd")
 const SpellStage = preload("res://art_kit/spells/spell_stage.gd")
 const Spec = preload("res://art_kit/spells/spell_presentation_spec.gd")
+const DSL = preload("res://art_kit/spells/dsl_spell_adapter.gd")
 const RECIPES := [&"f03", &"b1", &"j08", &"t3"]
 const RECIPE_DIR := "res://art_kit/spells/recipes/"
 const KEYS := {KEY_1: &"f03", KEY_2: &"b1", KEY_3: &"j08", KEY_4: &"t3"}
@@ -21,8 +22,8 @@ const POOL_DIMENSIONS = Vector3(2.8,.40,11.0)
 const HOME_FOCUS = Vector3(0,.65,0)
 const DUST_RADII = Vector3(3.7,2.3,3.0)
 const CAMERA_HOME = Vector3(-0.2, 0, -0.35)
-const OMEN_TARGET = Vector3(-0.20, 1.25, -2.82)
-const OMEN_FOV := 43.0
+const GATE_PREVIEW_FOCUS = Vector3(-0.20, 1.25, -2.82)
+const GATE_PREVIEW_FOV := 43.0
 const NORTH_EXIT_Z := -8.2
 @export var playable_mode := true
 @export var hud_visible := true
@@ -37,13 +38,13 @@ const NORTH_EXIT_Z := -8.2
 @onready var water: MeshInstance3D = $WaterChannelZone/Water
 @onready var eclipse_origin: Vector3 = $EclipseSkyAnchor.global_position
 var world := World.new()
-var law: PreviewLaw
+var law
 var recipe: Spec
 var column: StaticBody3D
 var heading: Vector3
 var rocks: Array[RigidBody3D] = []
 var player: CharacterBody3D:
-	get: return mage if recipe.operation != Spec.Operation.FIELD else null
+	get: return null if gate_preview_enabled and recipe and recipe.has_capability("field") else mage
 var reflection
 var reflected_carrier: Node3D
 var visible_fire: Array[MeshInstance3D] = []
@@ -66,17 +67,20 @@ var _hud: CanvasLayer
 var _hud_status: Label
 var _rock_homes: Array[Transform3D] = []
 var _legacy_capture := false
-var _view_transition: Tween
+var gate_preview_enabled := false
 var _play_camera_offset := Vector3.ZERO
 
 func _ready() -> void:
 	# Stage 2A's standalone runner predates the playable export.
 	var runner := get_tree().get_script() as Script
 	_legacy_capture = runner != null and runner.resource_path.get_file() == "capture_courtyard_stage2a.gd"
-	if _legacy_capture:
+	if _legacy_capture or gate_preview_enabled:
 		playable_mode = false
+		gate_preview_enabled = true
+	stage.camera_managed = not gate_preview_enabled
+	stage.gate_preview = gate_preview_enabled
 	recipe = load(RECIPE_DIR + preview_recipe + ".tres") as Spec
-	law = PreviewLaw.new() if _legacy_capture else EncounterLaw.new()
+	law = PreviewLaw.new() if gate_preview_enabled else EncounterLaw.new()
 	add_child(world)
 	_prepare_masonry()
 	_bind_lightmap()
@@ -95,14 +99,14 @@ func _ready() -> void:
 	mage.follow_light.hide()
 	lights.register_actor(mage)
 	heading = (knight.global_position-mage.global_position).slide(Vector3.UP).normalized()
-	if recipe.operation==Spec.Operation.FIELD: heading=(eclipse_origin-mage.global_position).slide(Vector3.UP).normalized()
+	if gate_preview_enabled and recipe.has_capability("field"): heading=(eclipse_origin-mage.global_position).slide(Vector3.UP).normalized()
 	if not playable_mode:
 		mage.set_aim_point(mage.global_position + heading*6.)
 	mage.look_at(mage.global_position+heading)
 	knight.look_at(knight.global_position-heading)
 	_scatter_spalls()
 	stage.bind_clock(mage.rig,lights,lens)
-	stage.stone_sources.assign(rocks)
+	if gate_preview_enabled: stage.stone_sources.assign(rocks)
 	add_child(law)
 	law.bind(self)
 	for rock in rocks:
@@ -355,28 +359,33 @@ func _scatter_spalls() -> void:
 	donor.free()
 
 func _update_view(delta := 0.0) -> void:
-	if not _legacy_capture and lens._omen_tween != _view_transition:
-		_view_transition = lens._omen_tween
-		if _view_transition:
-			_view_transition.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	var home_pitch := home_pitch_degrees
-	var amount := clampf((home_pitch - float(lens._pitch)) / maxf(home_pitch - 35.0, 0.1), 0.0, 1.0)
-	if not stage.spec and not _legacy_capture and not is_equal_approx(lens._pitch, home_pitch):
-		lens._set_pitch(home_pitch)
-		amount = 0.0
-	# At the interior eye, a 30-degree lens clips both ends of the ritual.
-	# Ease the lens and focus with the rig's existing reversible pitch tween.
-	var omen_active: bool = stage.spec != null and stage.spec.operation == Spec.Operation.FIELD
+	var amount := 0.0
+	var focus := CAMERA_HOME
+	var destination_fov := 30.0
+	if gate_preview_enabled:
+		amount = clampf((home_pitch - float(lens._pitch)) / maxf(home_pitch - 35.0, 0.1), 0.0, 1.0)
+		focus = GATE_PREVIEW_FOCUS - HOME_FOCUS
+		destination_fov = GATE_PREVIEW_FOV
+	else:
+		amount = smoothstep(0.0,1.0,stage.camera_progress)
+		var cue: Dictionary = stage.track.camera_cue if stage.track else {}
+		var tilt: float = cue.get("tilt_to_deg",home_pitch)
+		var expected := lerpf(home_pitch,tilt,amount)
+		if not is_equal_approx(lens._pitch, expected):
+			lens._set_pitch(expected)
+		var target: Vector3 = stage.anchor_point(cue.get("focus_anchor","midpoint"))
+		focus = Vector3(clampf(target.x,-5.8,5.8),0.0,clampf(target.z,-5.8,5.8))
+		destination_fov = cue.get("fov_deg",30.0)
 	if playable_mode and delta > 0.0:
-		if omen_active:
+		if amount > 0.0 or stage._follow_omen:
 			_play_camera_offset = _play_camera_offset.move_toward(Vector3.ZERO, delta * 14.0)
 		elif mage.get_real_velocity().slide(Vector3.UP).length() > 0.05:
-			# Extend the signed shot only at the basin and altar edges of play.
 			var foot: Vector3 = mage.global_position
-			var offset := Vector3(foot.x - clampf(foot.x, -5.0, 4.8), 0.0, foot.z - clampf(foot.z, -6.2, 3.3))
+			var offset := Vector3(foot.x-clampf(foot.x,-5.0,4.8),0.0,foot.z-clampf(foot.z,-6.2,3.3))
 			_play_camera_offset = _play_camera_offset.move_toward(offset, delta * 9.0)
-	lens.position=(CAMERA_HOME+_play_camera_offset).lerp(OMEN_TARGET-HOME_FOCUS, amount)
-	lens.camera.fov=lerpf(30., OMEN_FOV, amount)
+	lens.position = (CAMERA_HOME + _play_camera_offset).lerp(focus, amount)
+	lens.camera.fov = lerpf(30.0,destination_fov,amount)
 	var view:Basis=lens.camera.global_basis.orthonormalized()
 	if not view.is_equal_approx(dust_basis):
 		dust_basis=view
@@ -386,7 +395,7 @@ func _update_view(delta := 0.0) -> void:
 	if is_equal_approx(wind_weight,amount):return
 	wind_weight=amount
 	for burner in $Braziers.get_children():
-		burner.set_wind_bias(burner.to_local(eclipse_origin).normalized()*amount*.64)
+		burner.set_wind_bias(burner.to_local(stage.center).normalized()*amount*.64)
 
 func _reflect(carrier: Node3D) -> void:
 	if is_instance_valid(reflection): reflection.free()
@@ -407,7 +416,7 @@ func _reflect(carrier: Node3D) -> void:
 	# 3D render target to one quarter while preserving the mirrored projection.
 	reflection.reflected_view.scaling_3d_scale = .75
 	reflected_carrier=carrier
-	if is_instance_valid(carrier) and recipe.operation==Spec.Operation.FRONT:
+	if is_instance_valid(carrier) and is_instance_valid(stage.sweep_wash):
 		# Extend the existing painted sheet from its leading edge. Preserve its
 		# segment UV addresses and the pressure front's exact contact curve.
 		var wake: MeshInstance3D = stage.sweep_wash
@@ -428,45 +437,61 @@ func _reflect(carrier: Node3D) -> void:
 			tongue.mesh.size *= Vector2(1.27,1.18)
 			tongue.mesh.center_offset = Vector3(.30,.07,0)
 			tongue.material_override.set_shader_parameter("density_gain",5.1)
-			tongue.material_override.set_shader_parameter("family_color",Color("#2fbcc3"))
+			tongue.material_override.set_shader_parameter("family_color",stage.emitter("front_ribbons").hue)
 	if is_instance_valid(carrier): carrier.tree_exiting.connect(_detach_reflection,CONNECT_ONE_SHOT)
 
 func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF) -> bool:
-	if mage._action != &"" or not _arm_spell(id, aim):
-		return false
-	return mage.begin_cast(mage.global_position + heading * 6.0)
-
-
-func _arm_spell(id: StringName, aim: Vector3) -> bool:
-	if stage.spec:
-		return false
 	var selected := id if id != &"" else StringName(preview_recipe)
-	if not RECIPES.has(selected):
+	if selected not in RECIPES:
 		return false
 	var next := load(RECIPE_DIR + String(selected) + ".tres") as Spec
-	var p: Vector3 = mage.global_position
+	if not _cast(next,aim):
+		return false
+	preview_recipe = String(selected)
+	return true
+
+
+func cast_dsl(recipe_path: String, aim: Vector3) -> bool:
+	if not FileAccess.file_exists(recipe_path):
+		return false
+	var document = JSON.parse_string(FileAccess.get_file_as_string(recipe_path))
+	return document is Dictionary and cast_presentation(DSL.compile_presentation(document), aim)
+
+
+func cast_presentation(presentation: Spec, aim: Vector3) -> bool:
+	return not gate_preview_enabled and aim.is_finite() and _cast(presentation, aim)
+
+
+func _cast(next: Spec, aim: Vector3) -> bool:
+	if not next or stage.spec or mage._action != &"":
+		return false
+	var foot: Vector3 = mage.global_position
 	var point: Vector3 = aim if aim.is_finite() else knight.global_position
-	var direction := (point - p).slide(Vector3.UP).normalized()
-	if direction.is_zero_approx():
-		direction = mage.facing
-	var target := aim if aim.is_finite() else p + direction * 3.1
-	match next.operation:
-		Spec.Operation.FIELD:
-			target = eclipse_origin
-			direction = (target - p).slide(Vector3.UP).normalized()
-		Spec.Operation.PHASE_CHANGE:
-			target = $WaterChannelZone.global_position + Vector3.UP * POOL_DIMENSIONS.y
-		Spec.Operation.GUIDED_MOTION:
-			if not aim.is_finite():
-				target = knight.global_position
-	if not stage.begin(next, Vector3(p.x, 0.0, p.z), direction, target):
+	point.y = 0.0
+	var origin := Vector3(foot.x, 0.0, foot.z)
+	var locus := point
+	var config := next.resolved_atoms()
+	for atom in config.carrier_atoms:
+		if float(atom.hover_height_m) > 0.0 and atom.renderer == "core":
+			locus = point + Vector3.UP * float(atom.hover_height_m)
+			break
+	# The frozen capture runner supplies its named preview without an aim.
+	# This is the sole route to its authored sky marker and caster-side disc.
+	if gate_preview_enabled and not aim.is_finite() and next.has_capability("field"):
+		locus = eclipse_origin
+		point = Vector3(locus.x,0.0,locus.z)
+	elif gate_preview_enabled and not aim.is_finite() and next.has_capability("front"):
+		locus = origin + (point-origin).normalized() * 3.1
+	var cast_direction := (point-origin).normalized()
+	if cast_direction.is_zero_approx():
+		cast_direction = mage.facing
+	if not stage.begin(next, origin, cast_direction, locus, point):
 		return false
 	recipe = next
-	preview_recipe = String(selected)
-	heading = direction
+	heading = cast_direction
 	if law is EncounterLaw:
 		law.arm(next)
-	return true
+	return mage.begin_cast(foot + heading*6.0)
 
 
 func interrupt_spell() -> void:
@@ -498,7 +523,7 @@ func tune_camera(pitch: float, distance: float) -> void:
 	home_pitch_degrees = pitch
 	lens.pitch_degrees = pitch
 	lens.distance = distance
-	if not stage.spec or stage.spec.operation != Spec.Operation.FIELD:
+	if not stage._follow_omen:
 		lens._set_pitch(pitch)
 	_update_view()
 
@@ -568,8 +593,10 @@ func reset_courtyard() -> void:
 		layer.name = label
 		stage.add_child(layer)
 	add_child(stage)
+	stage.camera_managed = not gate_preview_enabled
+	stage.gate_preview = gate_preview_enabled
 	stage.bind_clock(mage.rig, lights, lens)
-	stage.stone_sources.assign(rocks)
+	if gate_preview_enabled: stage.stone_sources.assign(rocks)
 	preview_recipe = "f03"
 	recipe = load(RECIPE_DIR + preview_recipe + ".tres") as Spec
 	law = EncounterLaw.new()
@@ -675,7 +702,8 @@ func _physics_process(dt: float) -> void:
 	moon_batches.set_interior(fixed_moon and eye != null and moon_batches.EYE_REGION.has_point(eye.global_position))
 	law.advance(dt)
 	stage.advance(dt)
-	if recipe.operation in [Spec.Operation.FRONT, Spec.Operation.FIELD] and water.visible and is_instance_valid(stage.carrier) and stage.carrier!=reflected_carrier:
+	if water.visible and is_instance_valid(stage.carrier) and stage.carrier!=reflected_carrier \
+			and (is_instance_valid(stage.sweep_wash) or not stage.atom_for("core").is_empty()):
 		_reflect(stage.carrier)
 	if is_instance_valid(reflection) and not water.visible:
 		reflection.process_mode = Node.PROCESS_MODE_DISABLED

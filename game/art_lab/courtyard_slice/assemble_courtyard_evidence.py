@@ -71,12 +71,14 @@ def gate_board(name, title, signed, live):
     board.save(EVIDENCE / f"courtyard_gate_{name}.jpg", quality=95, subsampling=0)
 
 
-def walkthrough_board(metal, stamps, seconds):
+def walkthrough_board(metal, stamps, seconds, spatial=False):
     board = Image.new("RGB", (2560, 928), BACKGROUND)
     draw = ImageDraw.Draw(board)
     draw.text((38, 26), "A single encounter", font=font(45, serif=True), fill=INK)
     draw.text((41, 85), f"{seconds:.1f} seconds · one HallWorld and WorldLedger", font=font(23), fill=MUTED)
     for index, (name, label) in enumerate(WALK):
+        if spatial and name == "walk_07_omen":
+            label = "38° local dark moon omen"
         x, y = 38 + index % 4 * 631, 132 + index // 4 * 397
         panel(board, image(metal / f"{name}.png", native=True), (x, y), (592, 333))
         draw.text((x, y + 346), f"{index + 1:02d}   {label}", font=font(23), fill=INK)
@@ -84,6 +86,79 @@ def walkthrough_board(metal, stamps, seconds):
         draw.text((x + 591 - draw.textlength(stamp, font=font(20)), y + 348),
                   stamp, font=font(20), fill=MUTED)
     board.save(EVIDENCE / "courtyard_walkthrough_strip.jpg", quality=95, subsampling=0)
+
+
+def spatial_atoms_board(metal, walk_dir, report):
+    metrics = report["walkthrough"]
+    sites = (
+        ("southwest", "Southwest floor", "0 rubble contacts"),
+        ("west_rubble", "West rubble", f"{metrics['spatial']['west_rubble']['law']['field_rock_ascent_m']:.2f} m rubble lift"),
+        ("east_bank", "East bank", "Ground umbra under the aimed core"),
+    )
+    board = Image.new("RGB", (2880, 1360), BACKGROUND)
+    draw = ImageDraw.Draw(board)
+    draw.text((40, 26), "Aimed spell atoms", font=font(48, serif=True), fill=INK)
+    draw.text((43, 92), "CourtyardSlice · 1920 × 1080 Metal captures · 2.5D perspective", font=font(24), fill=MUTED)
+    for index, (name, label, detail) in enumerate(sites):
+        x = 40 + index * 944
+        draw.text((x, 143), f"T3 / {label}", font=font(28), fill=INK)
+        panel(board, image(metal / f"atom_{name}.png", native=True), (x, 184), (912, 513))
+        delta = metrics["spatial"][name]["delta_m"]
+        draw.text((x, 707), f"{detail} · {delta:.3f} m core-to-field separation", font=font(22), fill=MUTED)
+    groups = (
+        ("J08 / Floor versus water", (
+            ("dry", "Dry rime · 0 mg frozen"), ("water", "Water · 11.3 billion mg frozen"),
+            ("walk_06_ice", "Walking on the solid bridge"))),
+        ("B1 / Out of reach versus in reach", (
+            ("b1_far", "Far bank · 0 rocks selected"),
+            ("b1_near", f"West rubble · {len(metrics['b1_near']['guided_ids'])} rocks selected"))),
+        ("Magic DSL v0.3 / Capability-driven visuals", (
+            ("dsl_bear_load", "bear_load · F08 ward"), ("dsl_heat", "heat · fire and thermal receipt"),
+            ("dsl_pressure_wind", "pressure_wind · F04 wave"), ("dsl_water_front", "water_front · liquid phase change"))),
+    )
+    for index, (title, photos) in enumerate(groups):
+        x = 40 + index * 944
+        draw.text((x, 766), title, font=font(28), fill=INK)
+        for slot, (name, label) in enumerate(photos):
+            px, py = x + slot % 2 * 461, 807 + slot // 2 * 265
+            path = walk_dir / f"{name}.png" if name.startswith("walk_") else metal / f"atom_{name}.png"
+            panel(board, image(path, native=True), (px, py), (450, 231))
+            draw.text((px + 20, py + 233), label, font=font(19), fill=MUTED)
+    guide = metrics["b1_near"]
+    draw.text((520, 1135), f"{metrics['wet_phase']['foot_contacts']} sampled foot contacts on ice",
+              font=font(22), fill=MUTED)
+    draw.text((1004, 1135), f"{guide['guide_radius_m']:.1f} m query radius · {guide['rock_peak_lift_m']:.2f} m peak lift",
+              font=font(24), fill=INK)
+    draw.text((1004, 1180), "The original bodies fall back to the courtyard through Jolt.",
+              font=font(20), fill=MUTED)
+    board.save(EVIDENCE / "courtyard_spatial_atoms_proof.jpg", quality=95, subsampling=0)
+
+
+def publish_spatial(scratch):
+    metal = scratch / "metal-atoms"
+    walk_dir = scratch / "metal-walk"
+    headless = read_json(scratch / "walk-headless/courtyard_slice_audit.json")
+    native = read_json(walk_dir / "courtyard_slice_audit.json")
+    atoms = {"headless": read_json(scratch / "atoms-headless/courtyard_atoms_audit.json"),
+             "native": read_json(metal / "courtyard_atoms_audit.json"),
+             "descriptor_checks": read_json(scratch / "spell_atoms.json")}
+    regressions = suite_results(scratch)
+    if (not all(report["passed"] for report in (headless, native, *atoms.values()))
+            or set(regressions) != set(SUITES)
+            or not all(row["passed"] == row["total"] and row["errors"] == 0 for row in regressions.values())):
+        raise ValueError("Passing spatial, walkthrough, descriptor and regression audits are required.")
+    spatial_atoms_board(metal, walk_dir, atoms["native"])
+    story = native["walkthrough"]
+    walkthrough_board(walk_dir, story["frames"], story["session_seconds"], spatial=True)
+    audit = read_json(EVIDENCE / "courtyard_slice_audit.json")
+    audit.update(headless=headless, native_walkthrough=native, spatial_atoms=atoms, regressions=regressions)
+    compatibility = scratch / "compat/draft_metrics.json"
+    if compatibility.exists():
+        audit["stage2a_draft_capture_checks"] = read_json(compatibility)["checks"]
+    audit["boards_sha256"] = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                              for path in sorted(EVIDENCE.glob("*.jpg"))}
+    write_json(EVIDENCE / "courtyard_slice_audit.json", audit)
+    write_json(EVIDENCE.parent / "spell_bench/spell_atoms_audit.json", atoms["descriptor_checks"])
 
 
 def suite_results(logs):
@@ -217,7 +292,11 @@ def main():
     parser.add_argument("--scratch", type=Path, default=SCRATCH)
     parser.add_argument("--metal-dir", type=Path, help="Native capture directory, if moved after capture")
     parser.add_argument("--walkthrough-dir", type=Path, help="Separate continuous Metal walkthrough capture")
+    parser.add_argument("--publish-spatial", action="store_true", help="Publish spatial proof and the current walkthrough")
     args = parser.parse_args()
+    if args.publish_spatial:
+        publish_spatial(args.scratch)
+        return
     metal = args.metal_dir or args.scratch / "metal"
     walk_dir = args.walkthrough_dir or metal
     headless = read_json(args.scratch / "headless/courtyard_slice_audit.json")

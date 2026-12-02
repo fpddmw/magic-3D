@@ -15,7 +15,9 @@ func spine(t: float) -> Vector3:
 
 func build(span: Vector3, radius: float, angle: float, handedness: float, dye: Color, silver: Color, atlas: Texture2D) -> void:
 	chord=span
-	transverse=chord.slide(Vector3.UP).normalized().cross(Vector3.UP).normalized()
+	var planar_span := chord.slide(Vector3.UP)
+	transverse = Vector3.RIGHT if planar_span.length_squared() < 0.000001 \
+		else planar_span.cross(Vector3.UP).normalized()
 	start_phase=angle
 	reach=radius
 	hand=handedness
@@ -26,7 +28,10 @@ func build(span: Vector3, radius: float, angle: float, handedness: float, dye: C
 	for i in STEPS+1:
 		var t:=float(i)/STEPS
 		var tangent:=(spine(minf(1.,t+.008))-spine(maxf(0.,t-.008))).normalized()
-		var across:=transverse.slide(tangent).normalized().rotated(tangent, .45*sin(t*TAU+angle))
+		var across:=transverse.slide(tangent)
+		if across.length_squared() < 0.000001:
+			across = Vector3.UP.cross(transverse).slide(tangent)
+		across = across.normalized().rotated(tangent, .45*sin(t*TAU+angle))
 		var normal:=tangent.cross(across).normalized()
 		var width:=(.08+.87*pow(1.-t,.60))*(.68+.32*sin(t*PI)+.12*sin(t*8.+angle))
 		for j in FOLDS+1:

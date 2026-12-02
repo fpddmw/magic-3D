@@ -2,12 +2,12 @@
   "passed": true,
   "desktop_performance_verified": false,
   "headless": {
-    "check_count": 54,
+    "check_count": 55,
     "checks": {
       "B1 Jolt impulse breaks knight poise": true,
       "B1 bodies settle at displaced coordinates": true,
       "B1 lifts real bodies above one metre": true,
-      "B1 records a Jolt pillar impact": true,
+      "B1 records Jolt contact inside the selected lane": true,
       "B1 releases and keeps all eight bound rubble records": true,
       "B1 starts in the same ledger": true,
       "Esc cancels field and restores camera, moon and wind": true,
@@ -34,6 +34,7 @@
       "ice produces CharacterSupport contact at waterline": true,
       "ice retains the displaced positions before the field": true,
       "knight approaches before the cleave": true,
+      "knight approaches the rubble lane": true,
       "knight cleave knocks the mage back": true,
       "knight walks into the north lane": true,
       "mage walks to the blade lane": true,
@@ -68,99 +69,110 @@
         "actor_support_samples": 0,
         "family": "B1",
         "field_cancelled": false,
+        "field_lifts_m": {},
         "field_rock_ascent_m": 0.0,
         "field_rock_receipts": 0,
         "first_actor_time_s": -1.0,
         "first_column_time_s": -1.0,
+        "guide_radius_m": 4.5,
+        "guide_source_m": [
+          -1.90343487262726,
+          0.0,
+          -2.41287207603455
+        ],
+        "guide_target_m": [
+          -1.90343487262726,
+          0.0,
+          -2.41287207603455
+        ],
+        "guided_ids": [
+          "stone/2",
+          "stone/5",
+          "stone/1",
+          "stone/3",
+          "stone/4",
+          "stone/0",
+          "stone/6"
+        ],
         "ice_after_cancel_mg": 0,
         "ice_frozen_mg": 0,
         "ice_signed_thermal_uJ": 0,
-        "operation": 1,
+        "operations": [
+          "guided_motion"
+        ],
         "partial_front": {},
         "receipts": {
-          "guided_motion": 368
+          "guided_motion": 322
         },
         "rock_contacts": [
           {
-            "actor_stagger": true,
-            "at_s": 9.45000000000005,
-            "body": "stone/7",
-            "closing_speed_m_s": 10.0471925735474,
-            "impulse_Ns": 336.580951213837,
-            "receiver": "knight"
-          },
-          {
-            "actor_stagger": true,
-            "at_s": 9.58333333333339,
-            "body": "stone/5",
-            "closing_speed_m_s": 8.22902870178223,
-            "impulse_Ns": 234.527318000793,
-            "receiver": "knight"
-          },
-          {
             "actor_stagger": false,
-            "at_s": 9.86666666666674,
-            "body": "stone/0",
-            "closing_speed_m_s": 1.55483937263489,
-            "impulse_Ns": 24.8774299621582,
-            "receiver": "column"
+            "at_s": 1.13333333333333,
+            "body": "stone/2",
+            "impulse_Ns": 116.824506282806,
+            "receiver": "knight"
+          },
+          {
+            "actor_stagger": true,
+            "at_s": 1.35,
+            "body": "stone/6",
+            "impulse_Ns": 214.718523979187,
+            "receiver": "knight"
+          },
+          {
+            "actor_stagger": true,
+            "at_s": 1.41666666666667,
+            "body": "stone/5",
+            "impulse_Ns": 34.3637387752533,
+            "receiver": "knight"
           }
         ],
-        "rock_peak_lift_m": 1.67797061800957,
-        "rock_peak_speed_m_s": 10.8108720779419,
-        "rocks_grounded": [
-          "stone/0",
-          "stone/1",
-          "stone/2",
-          "stone/3",
-          "stone/4",
-          "stone/5",
-          "stone/6",
-          "stone/7"
-        ],
+        "rock_peak_lift_m": 1.67183944582939,
+        "rock_peak_speed_m_s": 9.93324375152588,
         "rocks_released": true,
-        "serial": 2
+        "serial": 2,
+        "thermal_J": 0.0
       },
       "b1_displaced_positions_m": [
         [
-          0.179241940379143,
-          0.490489661693573,
-          2.41898155212402
+          -3.48141574859619,
+          0.387841522693634,
+          -2.52609729766846
         ],
         [
-          2.33457660675049,
-          0.223099321126938,
-          -1.32561254501343
+          -2.34925866127014,
+          0.22306364774704,
+          -3.34435606002808
         ],
         [
-          3.89477276802063,
-          0.272806137800217,
-          -2.27030682563782
+          -2.65628123283386,
+          0.688076436519623,
+          -2.62288212776184
         ],
         [
-          1.88863670825958,
-          0.237595528364182,
-          -0.869151651859283
+          -2.31096005439758,
+          0.255909323692322,
+          -2.34475684165955
         ],
         [
-          1.61021041870117,
-          0.278956979513168,
-          -1.21276724338531
+          -2.84416699409485,
+          0.193481102585793,
+          -1.79859089851379
         ],
         [
-          2.30012822151184,
-          0.379927158355713,
-          -0.136122345924377
+          -2.28166508674622,
+          0.401700794696808,
+          -1.4545511007309
         ],
         [
-          2.8528470993042,
-          0.17507030069828,
-          -2.05251240730286
+          -1.86093187332153,
+          0.269579738378525,
+          -2.686603307724
         ],
         [
-          5.64536428451538,
-          0.225655719637871,
-          -1.97570812702179
+          0.939970016479492,
+          0.225655764341354,
+          -6.88999462127686
         ]
       ],
       "blade_aim": {
@@ -196,14 +208,18 @@
         "hits": 1,
         "initial_kick_m_s": 3.60000014305115
       },
+      "exit_encounter": {
+        "total_poise_breaks": 3,
+        "yielded": true
+      },
       "exit_ice_mg": 11297439976,
-      "exit_mark_count": 19,
+      "exit_mark_count": 17,
       "exit_position_m": [
-        -0.00242095859721303,
-        4.05239406973124e-05,
-        -7.97841167449951
+        1.32950697206979e-06,
+        0.000884100212715566,
+        -7.98059940338135
       ],
-      "exit_rubble_displaced": 8,
+      "exit_rubble_displaced": 7,
       "f03": {
         "actor_crossed": false,
         "actor_hitstop_ms": 50.0,
@@ -212,14 +228,18 @@
         "actor_support_samples": 0,
         "family": "F03",
         "field_cancelled": false,
+        "field_lifts_m": {},
         "field_rock_ascent_m": 0.0,
         "field_rock_receipts": 0,
         "first_actor_time_s": 1.36666666666667,
         "first_column_time_s": 1.08333333333333,
+        "guided_ids": [],
         "ice_after_cancel_mg": 0,
         "ice_frozen_mg": 0,
         "ice_signed_thermal_uJ": 0,
-        "operation": 0,
+        "operations": [
+          "front"
+        ],
         "partial_front": {
           "blocked": 1,
           "left_alive": 6,
@@ -231,40 +251,36 @@
         "rock_contacts": [],
         "rock_peak_lift_m": 0.0,
         "rock_peak_speed_m_s": 0.0,
-        "rocks_grounded": [
-          "stone/0",
-          "stone/1",
-          "stone/2",
-          "stone/3",
-          "stone/4",
-          "stone/5",
-          "stone/6",
-          "stone/7"
-        ],
         "rocks_released": false,
-        "serial": 1
+        "serial": 1,
+        "thermal_J": 0.0
       },
       "ice_crossing_frame_m": [
         3.57154107093811,
-        0.000873754150234163,
+        0.00087374058784917,
         5.90005302429199
       ],
       "j08": {
-        "actor_crossed": true,
+        "actor_crossed": false,
         "actor_hitstop_ms": 0.0,
         "actor_stagger": false,
         "actor_support_samples": 41,
         "family": "J08",
         "field_cancelled": false,
+        "field_lifts_m": {},
         "field_rock_ascent_m": 0.0,
         "field_rock_receipts": 0,
         "first_actor_time_s": -1.0,
         "first_column_time_s": -1.0,
+        "guided_ids": [],
         "ice_after_cancel_mg": 11297439976,
         "ice_frozen_mg": 11297439976,
         "ice_signed_thermal_uJ": -3773344951984000,
-        "operation": 2,
+        "operations": [
+          "phase_change"
+        ],
         "partial_front": {},
+        "phase_receiver": "pool",
         "receipts": {
           "phase_change": 12
         },
@@ -275,8 +291,9 @@
         "serial": 3,
         "support_height_m": [
           0.0,
-          5.96046447753906e-08
-        ]
+          1.19209289550781e-07
+        ],
+        "thermal_J": 0.0
       },
       "mage_px_height_1080p": 121.336975097656,
       "render_quality": {
@@ -306,46 +323,56 @@
         "shadow_size": 2048,
         "vertex_lighting_violations": []
       },
-      "session_seconds": 65.9166666666667,
+      "session_seconds": 63.1833333333333,
       "t3": {
         "actor_crossed": false,
         "actor_hitstop_ms": 0.0,
         "actor_stagger": false,
-        "actor_support_samples": 0,
+        "actor_support_samples": 82,
         "family": "T3",
         "field_attached": true,
         "field_cancelled": true,
         "field_center_m": [
-          2.03201341629028,
-          2.77999997138977,
-          -2.9677619934082
+          -1.85000002384186,
+          3.59999990463257,
+          -2.40000009536743
         ],
-        "field_rock_ascent_m": 2.01689361035824,
-        "field_rock_receipts": 88,
+        "field_lifts_m": {
+          "stone/0": 1.67849153280258,
+          "stone/1": 1.83844286203384,
+          "stone/2": 2.47480994462967,
+          "stone/3": 1.74616897106171,
+          "stone/4": 1.57816790044308,
+          "stone/5": 1.65371149778366,
+          "stone/6": 1.64282539486885,
+          "stone/7": 0.0
+        },
+        "field_rock_ascent_m": 2.47480994462967,
+        "field_rock_receipts": 91,
         "first_actor_time_s": -1.0,
         "first_column_time_s": -1.0,
+        "guided_ids": [],
         "ice_after_cancel_mg": 0,
         "ice_frozen_mg": 0,
         "ice_signed_thermal_uJ": 0,
-        "operation": 3,
+        "operations": [
+          "field"
+        ],
         "partial_front": {},
         "receipts": {
-          "field_acceleration": 89
+          "field_acceleration": 92
         },
         "rock_contacts": [],
         "rock_peak_lift_m": 0.0,
         "rock_peak_speed_m_s": 0.0,
-        "rocks_grounded": [
-          "stone/0",
-          "stone/7"
-        ],
         "rocks_released": false,
-        "serial": 4
+        "serial": 4,
+        "thermal_J": 0.0
       }
     }
   },
   "native_walkthrough": {
-    "check_count": 64,
+    "check_count": 65,
     "checks": {
       "1080p image walk_01_entry": true,
       "1080p image walk_02_dodge": true,
@@ -359,7 +386,7 @@
       "B1 Jolt impulse breaks knight poise": true,
       "B1 bodies settle at displaced coordinates": true,
       "B1 lifts real bodies above one metre": true,
-      "B1 records a Jolt pillar impact": true,
+      "B1 records Jolt contact inside the selected lane": true,
       "B1 releases and keeps all eight bound rubble records": true,
       "B1 starts in the same ledger": true,
       "Esc cancels field and restores camera, moon and wind": true,
@@ -386,6 +413,7 @@
       "ice produces CharacterSupport contact at waterline": true,
       "ice retains the displaced positions before the field": true,
       "knight approaches before the cleave": true,
+      "knight approaches the rubble lane": true,
       "knight cleave knocks the mage back": true,
       "knight walks into the north lane": true,
       "mage walks to the blade lane": true,
@@ -421,99 +449,110 @@
         "actor_support_samples": 0,
         "family": "B1",
         "field_cancelled": false,
+        "field_lifts_m": {},
         "field_rock_ascent_m": 0.0,
         "field_rock_receipts": 0,
         "first_actor_time_s": -1.0,
         "first_column_time_s": -1.0,
+        "guide_radius_m": 4.5,
+        "guide_source_m": [
+          -1.90343487262726,
+          0.0,
+          -2.41287207603455
+        ],
+        "guide_target_m": [
+          -1.90343487262726,
+          0.0,
+          -2.41287207603455
+        ],
+        "guided_ids": [
+          "stone/2",
+          "stone/5",
+          "stone/1",
+          "stone/3",
+          "stone/4",
+          "stone/0",
+          "stone/6"
+        ],
         "ice_after_cancel_mg": 0,
         "ice_frozen_mg": 0,
         "ice_signed_thermal_uJ": 0,
-        "operation": 1,
+        "operations": [
+          "guided_motion"
+        ],
         "partial_front": {},
         "receipts": {
-          "guided_motion": 368
+          "guided_motion": 322
         },
         "rock_contacts": [
           {
-            "actor_stagger": true,
-            "at_s": 9.45000000000005,
-            "body": "stone/7",
-            "closing_speed_m_s": 10.0471925735474,
-            "impulse_Ns": 336.580951213837,
-            "receiver": "knight"
-          },
-          {
-            "actor_stagger": true,
-            "at_s": 9.58333333333339,
-            "body": "stone/5",
-            "closing_speed_m_s": 8.22902870178223,
-            "impulse_Ns": 234.527318000793,
-            "receiver": "knight"
-          },
-          {
             "actor_stagger": false,
-            "at_s": 9.86666666666674,
-            "body": "stone/0",
-            "closing_speed_m_s": 1.55483937263489,
-            "impulse_Ns": 24.8774299621582,
-            "receiver": "column"
+            "at_s": 1.13333333333333,
+            "body": "stone/2",
+            "impulse_Ns": 116.824506282806,
+            "receiver": "knight"
+          },
+          {
+            "actor_stagger": true,
+            "at_s": 1.35,
+            "body": "stone/6",
+            "impulse_Ns": 214.718523979187,
+            "receiver": "knight"
+          },
+          {
+            "actor_stagger": true,
+            "at_s": 1.41666666666667,
+            "body": "stone/5",
+            "impulse_Ns": 34.3637387752533,
+            "receiver": "knight"
           }
         ],
-        "rock_peak_lift_m": 1.67797061800957,
-        "rock_peak_speed_m_s": 10.8108720779419,
-        "rocks_grounded": [
-          "stone/0",
-          "stone/1",
-          "stone/2",
-          "stone/3",
-          "stone/4",
-          "stone/5",
-          "stone/6",
-          "stone/7"
-        ],
+        "rock_peak_lift_m": 1.67183944582939,
+        "rock_peak_speed_m_s": 9.93324375152588,
         "rocks_released": true,
-        "serial": 2
+        "serial": 2,
+        "thermal_J": 0.0
       },
       "b1_displaced_positions_m": [
         [
-          0.179241940379143,
-          0.490489661693573,
-          2.41898155212402
+          -3.48141574859619,
+          0.387841522693634,
+          -2.52609729766846
         ],
         [
-          2.33457660675049,
-          0.223099321126938,
-          -1.32561254501343
+          -2.34925866127014,
+          0.22306364774704,
+          -3.34435606002808
         ],
         [
-          3.89477276802063,
-          0.272806137800217,
-          -2.27030682563782
+          -2.65628123283386,
+          0.688076436519623,
+          -2.62288212776184
         ],
         [
-          1.88863670825958,
-          0.237595528364182,
-          -0.869151651859283
+          -2.31096005439758,
+          0.255909323692322,
+          -2.34475684165955
         ],
         [
-          1.61021041870117,
-          0.278956979513168,
-          -1.21276724338531
+          -2.84416699409485,
+          0.193481102585793,
+          -1.79859089851379
         ],
         [
-          2.30012822151184,
-          0.379927158355713,
-          -0.136122345924377
+          -2.28166508674622,
+          0.401700794696808,
+          -1.4545511007309
         ],
         [
-          2.8528470993042,
-          0.17507030069828,
-          -2.05251240730286
+          -1.86093187332153,
+          0.269579738378525,
+          -2.686603307724
         ],
         [
-          5.64536428451538,
-          0.225655719637871,
-          -1.97570812702179
+          0.939970016479492,
+          0.225655764341354,
+          -6.88999462127686
         ]
       ],
       "blade_aim": {
@@ -523,9 +562,9 @@
           -1.17658996582031
         ],
         "caster": [
-          -2.6870584487915,
-          0.000875794270541519,
-          1.44419825077057
+          -2.68705177307129,
+          0.000875901139806956,
+          1.44419527053833
         ],
         "eye": [
           1.89082884788513,
@@ -549,14 +588,18 @@
         "hits": 1,
         "initial_kick_m_s": 3.60000014305115
       },
+      "exit_encounter": {
+        "total_poise_breaks": 3,
+        "yielded": true
+      },
       "exit_ice_mg": 11297439976,
-      "exit_mark_count": 19,
+      "exit_mark_count": 17,
       "exit_position_m": [
-        -0.00242095859721303,
-        4.05239406973124e-05,
-        -7.97841167449951
+        1.3337568134375e-06,
+        0.000884138804394752,
+        -7.98059892654419
       ],
-      "exit_rubble_displaced": 8,
+      "exit_rubble_displaced": 7,
       "f03": {
         "actor_crossed": false,
         "actor_hitstop_ms": 50.0,
@@ -565,14 +608,18 @@
         "actor_support_samples": 0,
         "family": "F03",
         "field_cancelled": false,
+        "field_lifts_m": {},
         "field_rock_ascent_m": 0.0,
         "field_rock_receipts": 0,
         "first_actor_time_s": 1.36666666666667,
         "first_column_time_s": 1.08333333333333,
+        "guided_ids": [],
         "ice_after_cancel_mg": 0,
         "ice_frozen_mg": 0,
         "ice_signed_thermal_uJ": 0,
-        "operation": 0,
+        "operations": [
+          "front"
+        ],
         "partial_front": {
           "blocked": 1,
           "left_alive": 6,
@@ -584,50 +631,46 @@
         "rock_contacts": [],
         "rock_peak_lift_m": 0.0,
         "rock_peak_speed_m_s": 0.0,
-        "rocks_grounded": [
-          "stone/0",
-          "stone/1",
-          "stone/2",
-          "stone/3",
-          "stone/4",
-          "stone/5",
-          "stone/6",
-          "stone/7"
-        ],
         "rocks_released": false,
-        "serial": 1
+        "serial": 1,
+        "thermal_J": 0.0
       },
       "frames": {
         "walk_01_entry": 0.333333333333333,
         "walk_02_dodge": 6.0,
         "walk_03_front": 15.3666666666667,
-        "walk_04_rubble": 23.3,
+        "walk_04_rubble": 26.3333333333333,
         "walk_05_freeze": 35.7333333333333,
-        "walk_06_ice": 36.5166666666667,
-        "walk_07_omen": 45.8166666666667,
-        "walk_08_exit": 65.9166666666667
+        "walk_06_ice": 36.4,
+        "walk_07_omen": 45.7166666666667,
+        "walk_08_exit": 63.1833333333333
       },
       "ice_crossing_frame_m": [
-        3.57154107093811,
-        0.000873754150234163,
+        3.57153964042664,
+        0.000873752578627318,
         5.90005302429199
       ],
       "j08": {
-        "actor_crossed": true,
+        "actor_crossed": false,
         "actor_hitstop_ms": 0.0,
         "actor_stagger": false,
         "actor_support_samples": 41,
         "family": "J08",
         "field_cancelled": false,
+        "field_lifts_m": {},
         "field_rock_ascent_m": 0.0,
         "field_rock_receipts": 0,
         "first_actor_time_s": -1.0,
         "first_column_time_s": -1.0,
+        "guided_ids": [],
         "ice_after_cancel_mg": 11297439976,
         "ice_frozen_mg": 11297439976,
         "ice_signed_thermal_uJ": -3773344951984000,
-        "operation": 2,
+        "operations": [
+          "phase_change"
+        ],
         "partial_front": {},
+        "phase_receiver": "pool",
         "receipts": {
           "phase_change": 12
         },
@@ -638,8 +681,9 @@
         "serial": 3,
         "support_height_m": [
           0.0,
-          5.96046447753906e-08
-        ]
+          1.19209289550781e-07
+        ],
+        "thermal_J": 0.0
       },
       "mage_px_height_1080p": 121.336975097656,
       "render_quality": {
@@ -669,42 +713,51 @@
         "shadow_size": 2048,
         "vertex_lighting_violations": []
       },
-      "session_seconds": 65.9166666666667,
+      "session_seconds": 63.1833333333333,
       "t3": {
         "actor_crossed": false,
         "actor_hitstop_ms": 0.0,
         "actor_stagger": false,
-        "actor_support_samples": 0,
+        "actor_support_samples": 82,
         "family": "T3",
         "field_attached": true,
         "field_cancelled": true,
         "field_center_m": [
-          2.03201341629028,
-          2.77999997138977,
-          -2.9677619934082
+          -1.85000002384186,
+          3.59999990463257,
+          -2.40000009536743
         ],
-        "field_rock_ascent_m": 2.01689361035824,
-        "field_rock_receipts": 88,
+        "field_lifts_m": {
+          "stone/0": 1.87416309118271,
+          "stone/1": 2.04130417108536,
+          "stone/2": 2.73015552759171,
+          "stone/3": 1.8987272977829,
+          "stone/4": 1.74033592641354,
+          "stone/5": 1.81240171194077,
+          "stone/6": 1.80402007699013,
+          "stone/7": 0.0
+        },
+        "field_rock_ascent_m": 2.73015552759171,
+        "field_rock_receipts": 91,
         "first_actor_time_s": -1.0,
         "first_column_time_s": -1.0,
+        "guided_ids": [],
         "ice_after_cancel_mg": 0,
         "ice_frozen_mg": 0,
         "ice_signed_thermal_uJ": 0,
-        "operation": 3,
+        "operations": [
+          "field"
+        ],
         "partial_front": {},
         "receipts": {
-          "field_acceleration": 89
+          "field_acceleration": 92
         },
         "rock_contacts": [],
         "rock_peak_lift_m": 0.0,
         "rock_peak_speed_m_s": 0.0,
-        "rocks_grounded": [
-          "stone/0",
-          "stone/5",
-          "stone/7"
-        ],
         "rocks_released": false,
-        "serial": 4
+        "serial": 4,
+        "thermal_J": 0.0
       }
     }
   },
@@ -746,7 +799,7 @@
       "passed": 35,
       "total": 35,
       "errors": 0,
-      "warnings": 1
+      "warnings": 0
     },
     "batch2_thermal": {
       "passed": 39,
@@ -771,7 +824,8 @@
     "courtyard_gate_01_still.jpg": "037f9eb321f35dcd76daf08eaa76fd3f2a73312f1ebcd98aa235e6061d98dbab",
     "courtyard_gate_02_f03.jpg": "7fe184694430026233045ca47aae97fa47cb1a91b5b55f33f5b0bb7e89f04646",
     "courtyard_gate_03_t3.jpg": "469f4a5feb36eb2d4754f18086cf7705ed76ef3520ae2a77a7a4b19c59ca3e6d",
-    "courtyard_walkthrough_strip.jpg": "328b1c290275cd2b63484c3ec2325fb2e67bdf576ae44bea71eb066cca63b259",
+    "courtyard_spatial_atoms_proof.jpg": "01362f903fce24862cc67e9a5d2f7cd6f2a6d602ed67a7274d8411350492d629",
+    "courtyard_walkthrough_strip.jpg": "672c3642530f53c551ca2b4e1f2379f573699bed0c5d2218345db078e33fef88",
     "courtyard_workbench_live.jpg": "f43175075ed78d9d6519807a5ab17b0fa28f4eea5e4549e26988b477dacb5fca"
   },
   "stage2a_draft_capture_checks": {
@@ -798,5 +852,1358 @@
     "stone below glow": true,
     "visible indigo through north arch": true,
     "whole still below glow": true
+  },
+  "spatial_atoms": {
+    "headless": {
+      "check_count": 43,
+      "checks": {
+        "DSL up-axis field delivers ledger-backed impulses": true,
+        "DSL water front freezes the aimed liquid and feeds the F04 wave": true,
+        "F04 wave is driven by a paid native front": true,
+        "aimed ice supports the mage on the native collider": true,
+        "aimed pool commits its full finite water lot": true,
+        "bear_load compiled JSON casts through the courtyard": true,
+        "distant guide cast starts": true,
+        "dry cast freezes no water": true,
+        "dry cold mist and frost land at the aimed tile": true,
+        "dry phase cast starts": true,
+        "east_bank builds three nondegenerate spiral tethers on the vertical axis": true,
+        "east_bank has coincident visual and physical origins": true,
+        "east_bank keeps caster, umbra and core in the safe vertical band": true,
+        "east_bank omen arms": true,
+        "east_bank reaches the local camera cue": true,
+        "east_bank restores the perspective camera": true,
+        "fire presentation accompanies actual thermal exchange": true,
+        "gold F08 has a funded mechanical surface": true,
+        "gravity compiled JSON casts through the courtyard": true,
+        "heat compiled JSON casts through the courtyard": true,
+        "independent support and thermal receipts execute on one cast": true,
+        "nearby guide cast starts": true,
+        "nearby guide releases to Jolt and keeps the original bodies": true,
+        "only in-reach ledger records rise": true,
+        "out of reach guide grabs and lifts zero rocks": true,
+        "pressure_wind compiled JSON casts through the courtyard": true,
+        "southwest builds three nondegenerate spiral tethers on the vertical axis": true,
+        "southwest cast issues zero rubble receipts and no lift": true,
+        "southwest has coincident visual and physical origins": true,
+        "southwest keeps caster, umbra and core in the safe vertical band": true,
+        "southwest omen arms": true,
+        "southwest reaches the local camera cue": true,
+        "southwest restores the perspective camera": true,
+        "two capability tracks arm together": true,
+        "water phase cast starts": true,
+        "water_front compiled JSON casts through the courtyard": true,
+        "west field lifts bound rubble over one metre": true,
+        "west_rubble builds three nondegenerate spiral tethers on the vertical axis": true,
+        "west_rubble has coincident visual and physical origins": true,
+        "west_rubble keeps caster, umbra and core in the safe vertical band": true,
+        "west_rubble omen arms": true,
+        "west_rubble reaches the local camera cue": true,
+        "west_rubble restores the perspective camera": true
+      },
+      "passed": true,
+      "walkthrough": {
+        "b1_far": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "B1",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guide_radius_m": 4.5,
+          "guide_source_m": [
+            6.5,
+            0.0,
+            7.5
+          ],
+          "guide_target_m": [
+            6.5,
+            0.0,
+            7.5
+          ],
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "guided_motion"
+          ],
+          "partial_front": {},
+          "receipts": {},
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "b1_near": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "B1",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guide_radius_m": 4.5,
+          "guide_source_m": [
+            -4.40000009536743,
+            0.0,
+            -2.70000004768372
+          ],
+          "guide_target_m": [
+            -4.40000009536743,
+            0.0,
+            -2.70000004768372
+          ],
+          "guided_ids": [
+            "stone/3",
+            "stone/1",
+            "stone/2",
+            "stone/5",
+            "stone/4",
+            "stone/0",
+            "stone/6"
+          ],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "guided_motion"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "guided_motion": 322
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 1.67183944582939,
+          "rock_peak_speed_m_s": 9.93012142181396,
+          "rocks_released": true,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dry_phase": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "dry_phase_m": [
+            -3.5,
+            0.0,
+            2.0
+          ],
+          "family": "J08",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "phase_change"
+          ],
+          "partial_front": {},
+          "receipts": {},
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dsl_bear_load": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "barrier_attached": true,
+          "family": "承落光幕",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "load_bearing_barrier"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "mechanical_support": 2
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dsl_gravity": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "倒悬天井",
+          "field_attached": true,
+          "field_cancelled": false,
+          "field_center_m": [
+            -4.40000009536743,
+            3.59999990463257,
+            -2.70000004768372
+          ],
+          "field_lifts_m": {
+            "stone/0": 0.0841387212276459,
+            "stone/1": 0.128847479820251,
+            "stone/2": 0.118355721235275,
+            "stone/3": 0.119267165660858,
+            "stone/4": 0.0855489820241928,
+            "stone/5": 0.110653281211853,
+            "stone/6": 0.0,
+            "stone/7": 0.0
+          },
+          "field_rock_ascent_m": 0.128847479820251,
+          "field_rock_receipts": 91,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "field"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "field_acceleration": 91
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dsl_heat": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "暖石龛",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "thermal_warm"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "thermal_exchange": 1
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 5400.0,
+          "thermal_receiver": "collider/71538050796",
+          "thermal_status": "committed"
+        },
+        "dsl_pressure_wind": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "压风",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "front"
+          ],
+          "partial_front": {},
+          "receipts": {},
+          "reserve_fraction": 1.0,
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dsl_water_front": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "涧脉凝霜",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 3765813325,
+          "ice_signed_thermal_uJ": -1257781650550000,
+          "operations": [
+            "phase_change"
+          ],
+          "partial_front": {},
+          "phase_receiver": "pool",
+          "receipts": {
+            "phase_change": 4
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "recombined": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "barrier_attached": true,
+          "family": "承落光幕",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "load_bearing_barrier",
+            "thermal_warm"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "mechanical_support": 2,
+            "thermal_exchange": 1
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 5400.0,
+          "thermal_receiver": "collider/71538050796",
+          "thermal_status": "committed"
+        },
+        "spatial": {
+          "east_bank": {
+            "aim_ground_m": [
+              1.79999995231628,
+              0.0,
+              4.19999980926514
+            ],
+            "delta_m": 0.0,
+            "law": {
+              "actor_crossed": false,
+              "actor_hitstop_ms": 0.0,
+              "actor_stagger": false,
+              "actor_support_samples": 0,
+              "family": "T3",
+              "field_attached": true,
+              "field_cancelled": false,
+              "field_center_m": [
+                1.79999995231628,
+                3.59999990463257,
+                4.19999980926514
+              ],
+              "field_lifts_m": {
+                "stone/0": 0.0,
+                "stone/1": 0.0,
+                "stone/2": 0.0,
+                "stone/3": 0.0,
+                "stone/4": 0.0,
+                "stone/5": 0.0,
+                "stone/6": 0.0,
+                "stone/7": 0.0
+              },
+              "field_rock_ascent_m": 0.0,
+              "field_rock_receipts": 0,
+              "first_actor_time_s": -1.0,
+              "first_column_time_s": -1.0,
+              "guided_ids": [],
+              "ice_after_cancel_mg": 0,
+              "ice_frozen_mg": 0,
+              "ice_signed_thermal_uJ": 0,
+              "operations": [
+                "field"
+              ],
+              "partial_front": {},
+              "receipts": {},
+              "rock_contacts": [],
+              "rock_peak_lift_m": 0.0,
+              "rock_peak_speed_m_s": 0.0,
+              "rocks_released": false,
+              "serial": 1,
+              "thermal_J": 0.0
+            },
+            "locus_m": [
+              1.79999995231628,
+              3.59999990463257,
+              4.19999980926514
+            ],
+            "projection_y": [
+              0.629912764937789,
+              0.385753066451461,
+              0.45954906322338
+            ],
+            "veil_bounds_m": [
+              [
+                2.33220481872559,
+                3.79313468933105,
+                1.77997827529907
+              ],
+              [
+                1.92917037010193,
+                3.72649121284485,
+                1.65701031684875
+              ],
+              [
+                2.68140053749084,
+                4.01026487350464,
+                2.14503073692322
+              ]
+            ]
+          },
+          "southwest": {
+            "aim_ground_m": [
+              -3.20000004768372,
+              0.0,
+              3.40000009536743
+            ],
+            "delta_m": 0.0,
+            "law": {
+              "actor_crossed": false,
+              "actor_hitstop_ms": 0.0,
+              "actor_stagger": false,
+              "actor_support_samples": 0,
+              "family": "T3",
+              "field_attached": true,
+              "field_cancelled": false,
+              "field_center_m": [
+                -3.20000004768372,
+                3.59999990463257,
+                3.40000009536743
+              ],
+              "field_lifts_m": {
+                "stone/0": 0.0,
+                "stone/1": 0.0,
+                "stone/2": 0.0,
+                "stone/3": 0.0,
+                "stone/4": 0.0,
+                "stone/5": 0.0,
+                "stone/6": 0.0,
+                "stone/7": 0.0
+              },
+              "field_rock_ascent_m": 0.0,
+              "field_rock_receipts": 0,
+              "first_actor_time_s": -1.0,
+              "first_column_time_s": -1.0,
+              "guided_ids": [],
+              "ice_after_cancel_mg": 0,
+              "ice_frozen_mg": 0,
+              "ice_signed_thermal_uJ": 0,
+              "operations": [
+                "field"
+              ],
+              "partial_front": {},
+              "receipts": {},
+              "rock_contacts": [],
+              "rock_peak_lift_m": 0.0,
+              "rock_peak_speed_m_s": 0.0,
+              "rocks_released": false,
+              "serial": 1,
+              "thermal_J": 0.0
+            },
+            "locus_m": [
+              -3.20000004768372,
+              3.59999990463257,
+              3.40000009536743
+            ],
+            "projection_y": [
+              0.583283883553964,
+              0.343260673240379,
+              0.496574684425637
+            ],
+            "veil_bounds_m": [
+              [
+                2.33220481872559,
+                3.79313468933105,
+                1.77997827529907
+              ],
+              [
+                1.92917037010193,
+                3.72649121284485,
+                1.65701031684875
+              ],
+              [
+                2.68140053749084,
+                4.01026487350464,
+                2.14503073692322
+              ]
+            ]
+          },
+          "west_rubble": {
+            "aim_ground_m": [
+              -4.40000009536743,
+              0.0,
+              -2.70000004768372
+            ],
+            "delta_m": 0.0,
+            "law": {
+              "actor_crossed": false,
+              "actor_hitstop_ms": 0.0,
+              "actor_stagger": false,
+              "actor_support_samples": 0,
+              "family": "T3",
+              "field_attached": true,
+              "field_cancelled": false,
+              "field_center_m": [
+                -4.40000009536743,
+                3.59999990463257,
+                -2.70000004768372
+              ],
+              "field_lifts_m": {
+                "stone/0": 2.12499102950096,
+                "stone/1": 3.70174929499626,
+                "stone/2": 3.51698568463326,
+                "stone/3": 3.47861164808273,
+                "stone/4": 2.82365284860134,
+                "stone/5": 3.33970361948013,
+                "stone/6": 0.0,
+                "stone/7": 0.0
+              },
+              "field_rock_ascent_m": 3.70174929499626,
+              "field_rock_receipts": 112,
+              "first_actor_time_s": -1.0,
+              "first_column_time_s": -1.0,
+              "guided_ids": [],
+              "ice_after_cancel_mg": 0,
+              "ice_frozen_mg": 0,
+              "ice_signed_thermal_uJ": 0,
+              "operations": [
+                "field"
+              ],
+              "partial_front": {},
+              "receipts": {
+                "field_acceleration": 112
+              },
+              "rock_contacts": [],
+              "rock_peak_lift_m": 0.0,
+              "rock_peak_speed_m_s": 0.0,
+              "rocks_released": false,
+              "serial": 1,
+              "thermal_J": 0.0
+            },
+            "locus_m": [
+              -4.40000009536743,
+              3.59999990463257,
+              -2.70000004768372
+            ],
+            "projection_y": [
+              0.442570241292318,
+              0.21795496057581,
+              0.653805146393953
+            ],
+            "veil_bounds_m": [
+              [
+                2.33220481872559,
+                3.79313468933105,
+                1.77997827529907
+              ],
+              [
+                1.92917037010193,
+                3.72649121284485,
+                1.65701031684875
+              ],
+              [
+                2.68140053749084,
+                4.01026487350464,
+                2.14503073692322
+              ]
+            ]
+          }
+        },
+        "wet_phase": {
+          "audit": {
+            "actor_crossed": false,
+            "actor_hitstop_ms": 0.0,
+            "actor_stagger": false,
+            "actor_support_samples": 0,
+            "family": "J08",
+            "field_cancelled": false,
+            "field_lifts_m": {},
+            "field_rock_ascent_m": 0.0,
+            "field_rock_receipts": 0,
+            "first_actor_time_s": -1.0,
+            "first_column_time_s": -1.0,
+            "guided_ids": [],
+            "ice_after_cancel_mg": 11297439976,
+            "ice_frozen_mg": 11297439976,
+            "ice_signed_thermal_uJ": -3773344951984000,
+            "operations": [
+              "phase_change"
+            ],
+            "partial_front": {},
+            "phase_receiver": "pool",
+            "receipts": {
+              "phase_change": 12
+            },
+            "rock_contacts": [],
+            "rock_peak_lift_m": 0.0,
+            "rock_peak_speed_m_s": 0.0,
+            "rocks_released": false,
+            "serial": 1,
+            "thermal_J": 0.0
+          },
+          "foot_contacts": 41,
+          "frozen_mg": 11297439976
+        }
+      }
+    },
+    "native": {
+      "check_count": 56,
+      "checks": {
+        "1080p image atom_b1_far": true,
+        "1080p image atom_b1_near": true,
+        "1080p image atom_dry": true,
+        "1080p image atom_dsl_bear_load": true,
+        "1080p image atom_dsl_gravity": true,
+        "1080p image atom_dsl_heat": true,
+        "1080p image atom_dsl_pressure_wind": true,
+        "1080p image atom_dsl_water_front": true,
+        "1080p image atom_east_bank": true,
+        "1080p image atom_southwest": true,
+        "1080p image atom_water": true,
+        "1080p image atom_west_rubble": true,
+        "DSL up-axis field delivers ledger-backed impulses": true,
+        "DSL water front freezes the aimed liquid and feeds the F04 wave": true,
+        "F04 wave is driven by a paid native front": true,
+        "aimed ice supports the mage on the native collider": true,
+        "aimed pool commits its full finite water lot": true,
+        "bear_load compiled JSON casts through the courtyard": true,
+        "distant guide cast starts": true,
+        "dry cast freezes no water": true,
+        "dry cold mist and frost land at the aimed tile": true,
+        "dry phase cast starts": true,
+        "east_bank builds three nondegenerate spiral tethers on the vertical axis": true,
+        "east_bank has coincident visual and physical origins": true,
+        "east_bank keeps caster, umbra and core in the safe vertical band": true,
+        "east_bank omen arms": true,
+        "east_bank reaches the local camera cue": true,
+        "east_bank restores the perspective camera": true,
+        "fire presentation accompanies actual thermal exchange": true,
+        "gold F08 has a funded mechanical surface": true,
+        "gravity compiled JSON casts through the courtyard": true,
+        "heat compiled JSON casts through the courtyard": true,
+        "independent support and thermal receipts execute on one cast": true,
+        "native 1080p Metal uncapped": true,
+        "nearby guide cast starts": true,
+        "nearby guide releases to Jolt and keeps the original bodies": true,
+        "only in-reach ledger records rise": true,
+        "out of reach guide grabs and lifts zero rocks": true,
+        "pressure_wind compiled JSON casts through the courtyard": true,
+        "southwest builds three nondegenerate spiral tethers on the vertical axis": true,
+        "southwest cast issues zero rubble receipts and no lift": true,
+        "southwest has coincident visual and physical origins": true,
+        "southwest keeps caster, umbra and core in the safe vertical band": true,
+        "southwest omen arms": true,
+        "southwest reaches the local camera cue": true,
+        "southwest restores the perspective camera": true,
+        "two capability tracks arm together": true,
+        "water phase cast starts": true,
+        "water_front compiled JSON casts through the courtyard": true,
+        "west field lifts bound rubble over one metre": true,
+        "west_rubble builds three nondegenerate spiral tethers on the vertical axis": true,
+        "west_rubble has coincident visual and physical origins": true,
+        "west_rubble keeps caster, umbra and core in the safe vertical band": true,
+        "west_rubble omen arms": true,
+        "west_rubble reaches the local camera cue": true,
+        "west_rubble restores the perspective camera": true
+      },
+      "passed": true,
+      "walkthrough": {
+        "b1_far": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "B1",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guide_radius_m": 4.5,
+          "guide_source_m": [
+            6.5,
+            0.0,
+            7.5
+          ],
+          "guide_target_m": [
+            6.5,
+            0.0,
+            7.5
+          ],
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "guided_motion"
+          ],
+          "partial_front": {},
+          "receipts": {},
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "b1_near": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "B1",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guide_radius_m": 4.5,
+          "guide_source_m": [
+            -4.40000009536743,
+            0.0,
+            -2.70000004768372
+          ],
+          "guide_target_m": [
+            -4.40000009536743,
+            0.0,
+            -2.70000004768372
+          ],
+          "guided_ids": [
+            "stone/3",
+            "stone/1",
+            "stone/2",
+            "stone/5",
+            "stone/4",
+            "stone/0",
+            "stone/6"
+          ],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "guided_motion"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "guided_motion": 322
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 1.67183947563171,
+          "rock_peak_speed_m_s": 9.93011665344238,
+          "rocks_released": true,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dry_phase": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "dry_phase_m": [
+            -3.5,
+            0.0,
+            2.0
+          ],
+          "family": "J08",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "phase_change"
+          ],
+          "partial_front": {},
+          "receipts": {},
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dsl_bear_load": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "barrier_attached": true,
+          "family": "承落光幕",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "load_bearing_barrier"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "mechanical_support": 2
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dsl_gravity": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "倒悬天井",
+          "field_attached": true,
+          "field_cancelled": false,
+          "field_center_m": [
+            -4.40000009536743,
+            3.59999990463257,
+            -2.70000004768372
+          ],
+          "field_lifts_m": {
+            "stone/0": 0.0984222292900085,
+            "stone/1": 0.150795072317123,
+            "stone/2": 0.138514339923859,
+            "stone/3": 0.139598041772842,
+            "stone/4": 0.100105404853821,
+            "stone/5": 0.129493325948715,
+            "stone/6": 0.0,
+            "stone/7": 0.0
+          },
+          "field_rock_ascent_m": 0.150795072317123,
+          "field_rock_receipts": 98,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "field"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "field_acceleration": 98
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dsl_heat": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "暖石龛",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "thermal_warm"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "thermal_exchange": 1
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 5400.0,
+          "thermal_receiver": "collider/79893104335",
+          "thermal_status": "committed"
+        },
+        "dsl_pressure_wind": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "压风",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "front"
+          ],
+          "partial_front": {},
+          "receipts": {},
+          "reserve_fraction": 1.0,
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "dsl_water_front": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "family": "涧脉凝霜",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 3765813325,
+          "ice_signed_thermal_uJ": -1257781650550000,
+          "operations": [
+            "phase_change"
+          ],
+          "partial_front": {},
+          "phase_receiver": "pool",
+          "receipts": {
+            "phase_change": 4
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 0.0
+        },
+        "recombined": {
+          "actor_crossed": false,
+          "actor_hitstop_ms": 0.0,
+          "actor_stagger": false,
+          "actor_support_samples": 0,
+          "barrier_attached": true,
+          "family": "承落光幕",
+          "field_cancelled": false,
+          "field_lifts_m": {},
+          "field_rock_ascent_m": 0.0,
+          "field_rock_receipts": 0,
+          "first_actor_time_s": -1.0,
+          "first_column_time_s": -1.0,
+          "guided_ids": [],
+          "ice_after_cancel_mg": 0,
+          "ice_frozen_mg": 0,
+          "ice_signed_thermal_uJ": 0,
+          "operations": [
+            "load_bearing_barrier",
+            "thermal_warm"
+          ],
+          "partial_front": {},
+          "receipts": {
+            "mechanical_support": 2,
+            "thermal_exchange": 1
+          },
+          "rock_contacts": [],
+          "rock_peak_lift_m": 0.0,
+          "rock_peak_speed_m_s": 0.0,
+          "rocks_released": false,
+          "serial": 1,
+          "thermal_J": 5400.0,
+          "thermal_receiver": "collider/79893104335",
+          "thermal_status": "committed"
+        },
+        "spatial": {
+          "east_bank": {
+            "aim_ground_m": [
+              1.79999995231628,
+              0.0,
+              4.19999980926514
+            ],
+            "delta_m": 0.0,
+            "law": {
+              "actor_crossed": false,
+              "actor_hitstop_ms": 0.0,
+              "actor_stagger": false,
+              "actor_support_samples": 0,
+              "family": "T3",
+              "field_attached": true,
+              "field_cancelled": false,
+              "field_center_m": [
+                1.79999995231628,
+                3.59999990463257,
+                4.19999980926514
+              ],
+              "field_lifts_m": {
+                "stone/0": 0.0,
+                "stone/1": 0.0,
+                "stone/2": 0.0,
+                "stone/3": 0.0,
+                "stone/4": 0.0,
+                "stone/5": 0.0,
+                "stone/6": 0.0,
+                "stone/7": 0.0
+              },
+              "field_rock_ascent_m": 0.0,
+              "field_rock_receipts": 0,
+              "first_actor_time_s": -1.0,
+              "first_column_time_s": -1.0,
+              "guided_ids": [],
+              "ice_after_cancel_mg": 0,
+              "ice_frozen_mg": 0,
+              "ice_signed_thermal_uJ": 0,
+              "operations": [
+                "field"
+              ],
+              "partial_front": {},
+              "receipts": {},
+              "rock_contacts": [],
+              "rock_peak_lift_m": 0.0,
+              "rock_peak_speed_m_s": 0.0,
+              "rocks_released": false,
+              "serial": 1,
+              "thermal_J": 0.0
+            },
+            "locus_m": [
+              1.79999995231628,
+              3.59999990463257,
+              4.19999980926514
+            ],
+            "projection_y": [
+              0.629912764937789,
+              0.385753066451461,
+              0.45954906322338
+            ],
+            "veil_bounds_m": [
+              [
+                2.33220481872559,
+                3.79313468933105,
+                1.77997827529907
+              ],
+              [
+                1.92917037010193,
+                3.72649121284485,
+                1.65701031684875
+              ],
+              [
+                2.68140053749084,
+                4.01026487350464,
+                2.14503073692322
+              ]
+            ]
+          },
+          "southwest": {
+            "aim_ground_m": [
+              -3.20000004768372,
+              0.0,
+              3.40000009536743
+            ],
+            "delta_m": 0.0,
+            "law": {
+              "actor_crossed": false,
+              "actor_hitstop_ms": 0.0,
+              "actor_stagger": false,
+              "actor_support_samples": 0,
+              "family": "T3",
+              "field_attached": true,
+              "field_cancelled": false,
+              "field_center_m": [
+                -3.20000004768372,
+                3.59999990463257,
+                3.40000009536743
+              ],
+              "field_lifts_m": {
+                "stone/0": 0.0,
+                "stone/1": 0.0,
+                "stone/2": 0.0,
+                "stone/3": 0.0,
+                "stone/4": 0.0,
+                "stone/5": 0.0,
+                "stone/6": 0.0,
+                "stone/7": 0.0
+              },
+              "field_rock_ascent_m": 0.0,
+              "field_rock_receipts": 0,
+              "first_actor_time_s": -1.0,
+              "first_column_time_s": -1.0,
+              "guided_ids": [],
+              "ice_after_cancel_mg": 0,
+              "ice_frozen_mg": 0,
+              "ice_signed_thermal_uJ": 0,
+              "operations": [
+                "field"
+              ],
+              "partial_front": {},
+              "receipts": {},
+              "rock_contacts": [],
+              "rock_peak_lift_m": 0.0,
+              "rock_peak_speed_m_s": 0.0,
+              "rocks_released": false,
+              "serial": 1,
+              "thermal_J": 0.0
+            },
+            "locus_m": [
+              -3.20000004768372,
+              3.59999990463257,
+              3.40000009536743
+            ],
+            "projection_y": [
+              0.583283883553964,
+              0.343260673240379,
+              0.496574684425637
+            ],
+            "veil_bounds_m": [
+              [
+                2.33220481872559,
+                3.79313468933105,
+                1.77997827529907
+              ],
+              [
+                1.92917037010193,
+                3.72649121284485,
+                1.65701031684875
+              ],
+              [
+                2.68140053749084,
+                4.01026487350464,
+                2.14503073692322
+              ]
+            ]
+          },
+          "west_rubble": {
+            "aim_ground_m": [
+              -4.40000009536743,
+              0.0,
+              -2.70000004768372
+            ],
+            "delta_m": 0.0,
+            "law": {
+              "actor_crossed": false,
+              "actor_hitstop_ms": 0.0,
+              "actor_stagger": false,
+              "actor_support_samples": 0,
+              "family": "T3",
+              "field_attached": true,
+              "field_cancelled": false,
+              "field_center_m": [
+                -4.40000009536743,
+                3.59999990463257,
+                -2.70000004768372
+              ],
+              "field_lifts_m": {
+                "stone/0": 2.12499102950096,
+                "stone/1": 3.70174929499626,
+                "stone/2": 3.51698568463326,
+                "stone/3": 3.47861164808273,
+                "stone/4": 2.82365284860134,
+                "stone/5": 3.33970361948013,
+                "stone/6": 0.0,
+                "stone/7": 0.0
+              },
+              "field_rock_ascent_m": 3.70174929499626,
+              "field_rock_receipts": 112,
+              "first_actor_time_s": -1.0,
+              "first_column_time_s": -1.0,
+              "guided_ids": [],
+              "ice_after_cancel_mg": 0,
+              "ice_frozen_mg": 0,
+              "ice_signed_thermal_uJ": 0,
+              "operations": [
+                "field"
+              ],
+              "partial_front": {},
+              "receipts": {
+                "field_acceleration": 112
+              },
+              "rock_contacts": [],
+              "rock_peak_lift_m": 0.0,
+              "rock_peak_speed_m_s": 0.0,
+              "rocks_released": false,
+              "serial": 1,
+              "thermal_J": 0.0
+            },
+            "locus_m": [
+              -4.40000009536743,
+              3.59999990463257,
+              -2.70000004768372
+            ],
+            "projection_y": [
+              0.442570241292318,
+              0.21795496057581,
+              0.653805146393953
+            ],
+            "veil_bounds_m": [
+              [
+                2.33220481872559,
+                3.79313468933105,
+                1.77997827529907
+              ],
+              [
+                1.92917037010193,
+                3.72649121284485,
+                1.65701031684875
+              ],
+              [
+                2.68140053749084,
+                4.01026487350464,
+                2.14503073692322
+              ]
+            ]
+          }
+        },
+        "wet_phase": {
+          "audit": {
+            "actor_crossed": false,
+            "actor_hitstop_ms": 0.0,
+            "actor_stagger": false,
+            "actor_support_samples": 0,
+            "family": "J08",
+            "field_cancelled": false,
+            "field_lifts_m": {},
+            "field_rock_ascent_m": 0.0,
+            "field_rock_receipts": 0,
+            "first_actor_time_s": -1.0,
+            "first_column_time_s": -1.0,
+            "guided_ids": [],
+            "ice_after_cancel_mg": 11297439976,
+            "ice_frozen_mg": 11297439976,
+            "ice_signed_thermal_uJ": -3773344951984000,
+            "operations": [
+              "phase_change"
+            ],
+            "partial_front": {},
+            "phase_receiver": "pool",
+            "receipts": {
+              "phase_change": 12
+            },
+            "rock_contacts": [],
+            "rock_peak_lift_m": 0.0,
+            "rock_peak_speed_m_s": 0.0,
+            "rocks_released": false,
+            "serial": 1,
+            "thermal_J": 0.0
+          },
+          "foot_contacts": 41,
+          "frozen_mg": 11297439976
+        }
+      }
+    },
+    "descriptor_checks": {
+      "checks": {
+        "a propagating phase change adds a receipt-driven F04 alongside the floe": true,
+        "attenuate catalog recipe compiles": true,
+        "b1 declares track and operation assets": true,
+        "bear_load adds the intended carrier or a stand-alone medium": true,
+        "bear_load compiles and validates": true,
+        "bear_load keeps its admitted ability and motion": true,
+        "bear_load selects the canonical palette": true,
+        "charge and release expression survive translation": true,
+        "earth recombines the core and veils with its own pigments": true,
+        "electric catalog recipe compiles": true,
+        "f03 declares track and operation assets": true,
+        "fire recombines the core and veils with its own pigments": true,
+        "gravity adds the intended carrier or a stand-alone medium": true,
+        "gravity compiles and validates": true,
+        "gravity keeps its admitted ability and motion": true,
+        "gravity selects the canonical palette": true,
+        "heat adds the intended carrier or a stand-alone medium": true,
+        "heat compiles and validates": true,
+        "heat keeps its admitted ability and motion": true,
+        "heat selects the canonical palette": true,
+        "hosted_light catalog recipe compiles": true,
+        "ice_body catalog recipe compiles": true,
+        "invalid input is rejected": true,
+        "j08 declares track and operation assets": true,
+        "light_ward recombines the core and veils with its own pigments": true,
+        "notify catalog recipe compiles": true,
+        "pressure_wind adds the intended carrier or a stand-alone medium": true,
+        "pressure_wind compiles and validates": true,
+        "pressure_wind keeps its admitted ability and motion": true,
+        "pressure_wind selects the canonical palette": true,
+        "support and thermal tracks coexist regardless of legacy operation": true,
+        "t3 declares track and operation assets": true,
+        "water_front adds the intended carrier or a stand-alone medium": true,
+        "water_front compiles and validates": true,
+        "water_front keeps its admitted ability and motion": true,
+        "water_front selects the canonical palette": true,
+        "water_ice recombines the core and veils with its own pigments": true
+      },
+      "passed": true
+    }
   }
 }

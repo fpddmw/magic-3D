@@ -17,6 +17,12 @@
 
 `SpellPresentationSpec` 保存颜色、载体资源、运动、灯光及能力参数。编排器从节拍发出请求，再读已提交的接触与相变回执。台架的能力绑定调用冻结的 `SegmentedFront`、`ConstraintProxy`、`Phase.freeze` 和 `FieldProxy`。F03 的角色命中把一次已消耗的分段容量交给骑士已有冲量入口。B1 释放导引约束后，原 Jolt 刚体及其 lot 继续留场。J08 的同一水 lot 经热汇支付后转相，并由 `WaterPoolProxy` 生成可承载碰撞。T3 的向心冲量、功和反作用都由有限记录结算。
 
+## 原子组合与 DSL v0.3
+
+当前四份配方资源显式声明表现轨和能力步骤。`SpellPalette` 提供七组颜料，`SpellAtomTrack` 为地阵、载体、流体、粒子、灯光、镜头和地面痕迹提供参数。原有台架仍由兼容字段接入冻结的测试场景。`DslSpellAdapter` 可将 v0.3 配方转成多个能力描述，在中庭的一次施法中同时提交承载与热交换。
+
+原子描述符和冻结 JSON 编译检查 **37/37**，既有 `verify_spell_bench.gd` **40/40**。中庭的实机 2×3 拼版覆盖三个 T3 瞄点、干湿相变、远近起石和 DSL 载体。[原子检查](spell_atoms_audit.json) · [实机拼版](../courtyard_slice/courtyard_spatial_atoms_proof.jpg)
+
 ## Look-dev 与实机取证
 
 - [F03 银青释放与分段撞击](spell_f03_alignment.jpg)。宽弧身和尾部气雾共用同一份分节存活状态，青碧弧身、窄白青刃口及翼侧飞屑顺着传播方向运动。临时主光照到真实铺装、柱面和骑士。银青锋线在与柱相交的分节处断开，存活翼继续击中骑士并触发 50 ms 局部顿帧。图中是实机标定柱和浅池，布景与签字图的礼拜堂有差异。
