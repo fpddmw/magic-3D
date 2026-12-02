@@ -177,6 +177,8 @@ func shot(name: String) -> void:
 
 func run() -> void:
 	var arguments := OS.get_cmdline_user_args()
+	if arguments.is_empty() and DisplayServer.get_name() == "headless":
+		arguments = PackedStringArray(["headless", ".local/courtyard_build/arsenal_v0_4/walk-headless"])
 	if arguments.size() != 2 or arguments[0] not in ["headless", "metal", "metal-walkthrough", "atoms-proof"]:
 		printerr("Usage: -- headless|metal|metal-walkthrough|atoms-proof <output-directory>")
 		quit(2)

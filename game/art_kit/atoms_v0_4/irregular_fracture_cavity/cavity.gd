@@ -3,6 +3,7 @@ const PUNCTURE=preload("../structural_tear_puncture/StructuralTearPuncture.tscn"
 const SECTION=preload("fractured_face.gdshader")
 const INCLUDE='#include "res://art_kit/atoms_v0_4/irregular_fracture_cavity/receiver.gdshaderinc"'
 const BANK:=&"_v04_cavity_receivers"
+@export var emit_tear_debris := true
 var ring:=PackedVector2Array()
 var sockets:Array[MeshInstance3D]=[]
 var saved:Dictionary={}
@@ -38,18 +39,30 @@ func restore()->void:
 	if local_cut:local_cut.bind_receiver(null)
 	wall.hide()
 
+# Shards and floor sectors often share a shader. Keep per-host cut uniforms
+# on separate materials while reusing the same compiled program.
+static func receiver_variant(base: Shader) -> Shader:
+	const CACHE := &"_v04_fracture_variant"
+	var src := base.code
+	if base.has_meta(CACHE):
+		var prior: Array = base.get_meta(CACHE)
+		if prior[0] == src: return prior[1]
+	var sign := "void fragment()"
+	if not src.contains(sign): return null
+	var start := src.find("{", src.find(sign))
+	var variant := Shader.new()
+	variant.code = src.insert(start + 1, "\nif(in_socket(inverse(MODEL_MATRIX)*INV_VIEW_MATRIX*vec4(VERTEX,1.))){discard;}\n").replace(sign, INCLUDE + "\n" + sign)
+	base.set_meta(CACHE, [src, variant])
+	return variant
+
+
 func _open_surface(mesh:MeshInstance3D,radii:Vector2)->void:
 	var bank:Dictionary=mesh.get_meta(BANK) if mesh.has_meta(BANK) else {}
 	if bank.is_empty():
 		var source:=mesh.get_active_material(0) as ShaderMaterial
 		if not source:return
-		var src:=source.shader.code
-		var sign:="void fragment()"
-		if not src.contains(sign):return
-		var start:=src.find("{",src.find(sign))
-		src=src.insert(start+1,"\nif(in_socket(inverse(MODEL_MATRIX)*INV_VIEW_MATRIX*vec4(VERTEX,1.))){discard;}\n")
-		var variant:=Shader.new()
-		variant.code=src.replace(sign,INCLUDE+"\n"+sign)
+		var variant := receiver_variant(source.shader)
+		if not variant: return
 		var skin:=source.duplicate() as ShaderMaterial
 		skin.shader=variant
 		for uniform in source.shader.get_shader_uniform_list():
@@ -182,8 +195,9 @@ func trigger_tear(world_pos:Vector3,size_m:Vector3,tier:String,stress_axis:=Vect
 	wall.material_override=ink
 	wall.show()
 	for host in sockets:_open_surface(host,radii)
-	local_cut.trigger_tear(world_pos,size_m,tier)
-	local_cut.mark.hide()
+	if emit_tear_debris:
+		local_cut.trigger_tear(world_pos,size_m,tier)
+		local_cut.mark.hide()
 	show()
 
 func trigger_puncture(hit_pos:Vector3,normal:Vector3,hole_radius_m:float,family_color:Color)->void:

@@ -51,6 +51,19 @@ var veils: Array[MeshInstance3D] = []
 var grains: MultiMeshInstance3D
 var stone_sources: Array[RigidBody3D] = []
 var stone_dust: Array[MeshInstance3D] = []
+# Room-specific paint dimensions are applied before the mesh reaches Metal.
+var wake_stretch := 1.0
+var ribbon_scale := Vector2.ONE
+var ribbon_offset := Vector3.ZERO
+var ribbon_density := -1.0
+var _loaded_scenes: Dictionary[String, PackedScene] = {}
+var _ready_bodies: Dictionary[PackedScene, Node3D] = {}
+var _guide_meshes := {}
+var _wake_meshes := {}
+var _ribbon_sheets := {}
+var _fluid_cards: Array[MeshInstance3D] = []
+var _impact_sparks: Array[GPUParticles3D] = []
+var _edge_sparks: Array[GPUParticles3D] = []
 var sweep_wash: MeshInstance3D
 var freezing_mist: MeshInstance3D
 var frost_edges: Array[MeshInstance3D] = []
@@ -353,15 +366,89 @@ func _emit_volume(atom: Dictionary, at: Vector3) -> MeshInstance3D:
 		atom.get("density", 1.5), atom.get("hdr", 1.0), atom.get("life_s", 1.25))
 
 
+func _packed_carrier(atom: Dictionary) -> PackedScene:
+	var packed: PackedScene = atom.get("scene")
+	var path: String = atom.get("scene_path", "")
+	if packed or path.is_empty():
+		return packed
+	if not _loaded_scenes.has(path) and ResourceLoader.exists(path, "PackedScene"):
+		_loaded_scenes[path] = load(path) as PackedScene
+	return _loaded_scenes.get(path)
+
+
+func _reserve_body(packed: PackedScene, parent: Node3D) -> void:
+	if not packed or _ready_bodies.has(packed): return
+	var body := packed.instantiate() as Node3D
+	body.hide()
+	body.process_mode = Node.PROCESS_MODE_DISABLED
+	parent.add_child(body)
+	_ready_bodies[packed] = body
+
+
+func _take_body(packed: PackedScene, parent: Node3D) -> Node3D:
+	var body: Node3D = _ready_bodies.get(packed) if packed else null
+	if is_instance_valid(body):
+		_ready_bodies.erase(packed)
+		body.process_mode = Node.PROCESS_MODE_INHERIT
+		body.show()
+		return body
+	body = packed.instantiate() if packed else Node3D.new()
+	parent.add_child(body)
+	return body
+
+
+func prepare_presentation(recipes: Array) -> void:
+	# Allocate at room load. No beats, receipts, sound, or light takeover here.
+	if DisplayServer.get_name() == "headless": return
+	_reserve_body(SigilScene, ground)
+	for recipe: Spec in recipes:
+		var descriptors := recipe.resolved_atoms()
+		if descriptors.ground_sigil.get("kind") == "guide_geo":
+			_guide_mesh(descriptors.ground_sigil.width_m * .38)
+		for atom in descriptors.carrier_atoms:
+			if atom.get("clock_only", false) and not gate_preview: continue
+			_reserve_body(_packed_carrier(atom), shapes)
+			if atom.renderer == "crescent":
+				for step in recipe.capability_steps():
+					if step.kind == "front":
+						var form := preload("res://world_law/proxies/front_form.gd").new()
+						form.configure(null, step.params, step.params.range_m)
+						_wake_mesh(form)
+		for emitter_info in descriptors.fluid_volumes:
+			if emitter_info.get("role") == "front_ribbons":
+				var count := int(emitter_info.get("count", 12))
+				if count <= 0: continue
+				for index in count:
+					_ribbon_sheet(index)
+				while _fluid_cards.size() < count + 2:
+					var card := _new_fluid_card()
+					card.mesh = _ribbon_sheet(_fluid_cards.size() % count)
+					volume.add_child(card)
+					card.hide()
+					_fluid_cards.append(card)
+		if descriptors.particles.get("enabled", false) and _impact_sparks.is_empty():
+			for i in 2:
+				_impact_sparks.append(_new_sparks(false))
+				_edge_sparks.append(_new_sparks(true))
+		for atom in descriptors.receipt_atoms:
+			var path: String = atom.get("path", AtomAssets.SCENES.get(atom.kind, ""))
+			if not path.is_empty() and not _loaded_scenes.has(path) and ResourceLoader.exists(path):
+				_loaded_scenes[path] = AtomAssets.resolve(path)
+
+
+func prepare_readout_atoms(assets: Dictionary) -> void:
+	for kind in assets:
+		var path: String = AtomAssets.SCENES[kind]
+		var packed := AtomAssets.resolve(path)
+		if not packed: continue
+		_loaded_scenes[path] = packed
+		if assets[kind]: _reserve_body(packed, shapes)
+
+
 func _mount(atom: Dictionary) -> Node3D:
 	if carrier_nodes.has(atom.id) and is_instance_valid(carrier_nodes[atom.id]):
 		return carrier_nodes[atom.id]
-	var packed: PackedScene = atom.get("scene")
-	var path: String = atom.get("scene_path", "")
-	if not packed and not path.is_empty() and ResourceLoader.exists(path, "PackedScene"):
-		packed = ResourceLoader.load(path, "PackedScene") as PackedScene
-	var body: Node3D = packed.instantiate() if packed and packed.can_instantiate() else Node3D.new()
-	shapes.add_child(body)
+	var body := _take_body(_packed_carrier(atom), shapes)
 	carrier_nodes[atom.id] = body
 	if not is_instance_valid(carrier):
 		carrier = body
@@ -408,7 +495,15 @@ func _atom_position(atom: Dictionary) -> Vector3:
 
 
 func _spawn_atom(atom: Dictionary, parent: Node, at: Vector3, normal := Vector3.UP) -> Node:
-	var result := AtomAssets.spawn(parent, atom, at, normal)
+	var path: String = atom.get("path", AtomAssets.SCENES.get(atom.kind, ""))
+	var packed: PackedScene = _loaded_scenes.get(path)
+	var result: Node
+	if packed and parent == shapes and _ready_bodies.has(packed) and not atom.has("properties") and not atom.has("life_s") and not atom.has("scale_m"):
+		var body := _take_body(packed, shapes)
+		body.global_position = at
+		result = body
+	else:
+		result = AtomAssets.spawn(parent, atom, at, normal, packed)
 	if result:
 		var kind: String = atom.kind
 		atom_events[kind] = int(atom_events.get(kind, 0)) + 1
@@ -433,8 +528,7 @@ func _start_floor() -> void:
 	var atom := track.ground_sigil
 	if atom.is_empty():
 		return
-	sigil = SigilScene.instantiate()
-	ground.add_child(sigil)
+	sigil = _take_body(SigilScene, ground)
 	sigil.observe("H08-01", Transform3D(Basis.IDENTITY, ground_anchor + Vector3.UP * 0.021))
 	sigil.set_presentation(atom.color, atom.hdr, atom.motion_signature)
 	sigil.enter("F16-01", 0.33)
@@ -470,6 +564,7 @@ func _start_floor() -> void:
 
 
 func _guide_mesh(radius: float) -> ArrayMesh:
+	if _guide_meshes.has(radius): return _guide_meshes[radius]
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for row in [Vector2(1.0, 0.026), Vector2(0.89, 0.012), Vector2(0.64, 0.019), Vector2(0.49, 0.012)]:
@@ -480,7 +575,9 @@ func _guide_mesh(radius: float) -> ArrayMesh:
 		var a := Vector3(cos(TAU*u), 0.0, sin(TAU*u)) * radius * 0.89
 		var b := Vector3(cos(TAU*(u+1.0/3.0)), 0.0, sin(TAU*(u+1.0/3.0))) * radius * 0.89
 		_guide_quad(surface, a, b, (b-a).cross(Vector3.UP).normalized()*0.018, u, u+.14)
-	return surface.commit()
+	var result := surface.commit()
+	if _guide_meshes.size() < 16: _guide_meshes[radius] = result
+	return result
 
 
 func _guide_strip(surface: SurfaceTool, radius: float, thickness: float, u: float, v: float) -> void:
@@ -519,22 +616,52 @@ func project_mark(at: Vector3, width: float, kind: int, strength: float = 0.75, 
 	return mark
 
 
+func _new_fluid_card() -> MeshInstance3D:
+	var card := MeshInstance3D.new()
+	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	card.material_override = _material(FluidShader, {})
+	return card
+
+
+func _ribbon_sheet(index: int) -> QuadMesh:
+	var size := Vector2(1.15 + .39 * cos(index * 1.71), .85 + .22 * sin(index * 1.83)) * ribbon_scale
+	var key := Vector4(size.x, size.y, ribbon_offset.x, ribbon_offset.y)
+	if not _ribbon_sheets.has(key):
+		var sheet := QuadMesh.new()
+		sheet.size = size
+		sheet.center_offset = ribbon_offset
+		sheet.subdivide_width = 6
+		_ribbon_sheets[key] = sheet
+	return _ribbon_sheets[key]
+
+
 func fluid(texture: Texture2D, at: Vector3, axis: Vector3, normal_hint: Vector3, size: Vector2,
 		hue: Color, signature: int, density: float, hdr: float, life := -1.0,
-		offset := 0.0) -> MeshInstance3D:
-	var card := MeshInstance3D.new()
-	var sheet := QuadMesh.new()
-	sheet.size = size
-	sheet.subdivide_width = 6
+		offset := 0.0, prepared_sheet: QuadMesh = null) -> MeshInstance3D:
+	var card: MeshInstance3D
+	if _fluid_cards.is_empty():
+		card = _new_fluid_card()
+		volume.add_child(card)
+	else:
+		card = _fluid_cards.pop_back()
+	var sheet := prepared_sheet
+	if not sheet:
+		sheet = QuadMesh.new()
+		sheet.size = size
+		sheet.subdivide_width = 6
 	card.mesh = sheet
-	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var paint := _material(FluidShader, {"density_atlas": texture, "family_color": hue,
-		"motion_signature": signature, "density_gain": density, "hdr_gain": hdr})
-	card.material_override = paint
+	var paint := card.material_override as ShaderMaterial
+	paint.set_shader_parameter("density_atlas", texture)
+	paint.set_shader_parameter("family_color", hue)
+	paint.set_shader_parameter("motion_signature", signature)
+	paint.set_shader_parameter("density_gain", density)
+	paint.set_shader_parameter("hdr_gain", hdr)
+	paint.set_shader_parameter("ribbon_bend_m", 0.0)
+	paint.set_shader_parameter("filament_taper", 0.0)
+	card.show()
 	var x := axis.normalized()
 	var z := x.cross(normal_hint).normalized()
 	var y := z.cross(x)
-	volume.add_child(card)
 	card.global_transform = Transform3D(Basis(x, y, z), at)
 	_flies.append({"node": card, "age": offset, "duration": life, "density": density,
 		"reverse": signature == Spec.Motion.REVERSE})
@@ -590,7 +717,8 @@ func front_started(pose: Transform3D, arc_mix: float, id := "") -> void:
 		var bank:=Vector3.UP.rotated(sweep, .72+.43*sin(i*2.34))
 		var tongue:=fluid(wake.atlas,pose.origin,sweep,bank,
 			Vector2(1.15+.39*cos(i*1.71), .85+.22*sin(i*1.83)),
-			wake.hue,wake.motion_signature,wake.density,wake.hdr,-1.,i*.161+.55)
+			wake.hue,wake.motion_signature,wake.density,wake.hdr,-1.,i*.161+.55,_ribbon_sheet(i))
+		if ribbon_density >= 0.0: tongue.material_override.set_shader_parameter("density_gain", ribbon_density)
 		tongue.material_override.set_shader_parameter("ribbon_bend_m",.20*sin(i*1.43))
 		tongue.material_override.set_shader_parameter("filament_taper",.72)
 		ribbons.append(tongue)
@@ -598,24 +726,8 @@ func front_started(pose: Transform3D, arc_mix: float, id := "") -> void:
 	var form:=preload("res://world_law/proxies/front_form.gd").new()
 	form.half_width=atom.width_m*.5
 	form.arc_mix=arc_mix
-	var sheet:=SurfaceTool.new()
-	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 65:
-		var u:=i/64.
-		var p:=form.arc_point(u)
-		var spread:=(u*2.-1.)
-		for k in 7:
-			var v:=k/6.
-			var extent:=.93+.27*sin(u*18.)+.30*sin(u*PI)
-			var fold:=Vector3(spread*(.55+.14*sin(u*16.))*v, (.18*sin(v*TAU+u*17.)+.08)*v,extent*v)
-			sheet.set_uv(Vector2(u,v))
-			sheet.add_vertex(p+fold)
-		if i==64: continue
-		for k in 6:
-			var j:=7*i+k
-			for idx in [j,j+1,j+7,j+1,j+8,j+7]: sheet.add_index(idx)
 	sweep_wash=MeshInstance3D.new()
-	sweep_wash.mesh=sheet.commit()
+	sweep_wash.mesh=_wake_mesh(form)
 	sweep_wash.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ink:=_material(preload("crescent_wash.gdshader"),{"gas_map":atom.atlas, "dye":wake.hue, "rim_dye":atom.core_color})
 	ink.render_priority=1
@@ -626,6 +738,31 @@ func front_started(pose: Transform3D, arc_mix: float, id := "") -> void:
 	for sign_x:float in [-1.,1.]:
 		_sparks(pose*form.arc_point(.5+sign_x*.31),pose.basis.x*sign_x,atom.core_color,true)
 
+
+
+func _wake_mesh(form) -> ArrayMesh:
+	var key := Vector3(form.half_width, form.arc_mix, wake_stretch)
+	if _wake_meshes.has(key): return _wake_meshes[key]
+	var sheet:=SurfaceTool.new()
+	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 65:
+		var u:=i/64.
+		var p: Vector3 = form.arc_point(u)
+		var spread:=(u*2.-1.)
+		for k in 7:
+			var v:=k/6.
+			var extent:=.93+.27*sin(u*18.)+.30*sin(u*PI)
+			var fold:=Vector3(spread*(.55+.14*sin(u*16.))*v, (.18*sin(v*TAU+u*17.)+.08)*v,extent*v)
+			sheet.set_uv(Vector2(u,v))
+			sheet.add_vertex(p+fold*wake_stretch)
+		if i==64: continue
+		for k in 6:
+			var j:=7*i+k
+			for idx in [j,j+1,j+7,j+1,j+8,j+7]: sheet.add_index(idx)
+	var mesh := sheet.commit()
+	# A continuously edited authoring recipe may request arbitrary front spans.
+	if _wake_meshes.size() < 16: _wake_meshes[key] = mesh
+	return mesh
 
 
 func _paint_crescent(front: Node3D, atom: Dictionary, arc_mix: float) -> void:
@@ -833,17 +970,15 @@ func committed_contact(at: Vector3, normal: Vector3, actor_hit: bool, mark := tr
 			_take_light(at + Vector3.UP * .35)
 
 
-func _sparks(at: Vector3, normal: Vector3, color: Color, shaving:=false) -> void:
-	if DisplayServer.get_name() == "headless":
-		return
+func _new_sparks(shaving: bool) -> GPUParticles3D:
 	var sparks := GPUParticles3D.new()
 	sparks.amount = 22 if shaving else 30
 	sparks.lifetime = .66
-	sparks.one_shot = not _performance
+	sparks.emitting = false
+	sparks.one_shot = true
 	sparks.explosiveness = .49 if shaving else .78
 	sparks.visibility_aabb = AABB(Vector3.ONE * -3.0, Vector3.ONE * 6.0)
 	var process := ParticleProcessMaterial.new()
-	process.direction = (normal + Vector3.UP * 0.6).normalized()
 	process.spread = 42. if shaving else 66.
 	if shaving:
 		process.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX
@@ -857,20 +992,40 @@ func _sparks(at: Vector3, normal: Vector3, color: Color, shaving:=false) -> void
 	var pass_mesh := BoxMesh.new()
 	pass_mesh.size = Vector3(.012,.014,.07) if shaving else Vector3(.021,.022,.079)
 	var burnt := StandardMaterial3D.new()
-	burnt.albedo_color = color
 	burnt.roughness = 0.84
 	burnt.emission_enabled = true
-	burnt.emission = color
 	burnt.emission_energy_multiplier = 1.65
 	pass_mesh.material = burnt
 	sparks.draw_pass_1 = pass_mesh
+	sparks.hide()
 	fragments.add_child(sparks)
+	sparks.finished.connect(_park_sparks.bind(sparks, shaving))
+	return sparks
+
+
+func _park_sparks(sparks: GPUParticles3D, shaving: bool) -> void:
+	var pool := _edge_sparks if shaving else _impact_sparks
+	sparks.hide()
+	if sparks.has_meta("front_offset"): sparks.remove_meta("front_offset")
+	if pool.size() < 4:
+		pool.append(sparks)
+	else:
+		sparks.queue_free()
+
+
+func _sparks(at: Vector3, normal: Vector3, color: Color, shaving := false) -> void:
+	if DisplayServer.get_name() == "headless": return
+	var pool := _edge_sparks if shaving else _impact_sparks
+	var sparks: GPUParticles3D = _new_sparks(shaving) if pool.is_empty() else pool.pop_back()
+	var paint := sparks.draw_pass_1.material as StandardMaterial3D
+	paint.albedo_color = color
+	paint.emission = color
+	sparks.process_material.direction = (normal + Vector3.UP * .6).normalized()
 	sparks.global_position = at
-	if shaving:
-		sparks.set_meta("front_offset",carrier.to_local(at))
-	sparks.emitting = true
-	if sparks.one_shot:
-		sparks.finished.connect(sparks.queue_free)
+	sparks.one_shot = not _performance
+	if shaving: sparks.set_meta("front_offset", carrier.to_local(at))
+	sparks.show()
+	sparks.restart()
 
 
 func accretion_sample(ratio: float, lens_gain: float, captured_bodies: Array[RigidBody3D], id := "main") -> void:
@@ -1048,7 +1203,12 @@ func advance(delta: float) -> void:
 		var entry := _flies[i]
 		_sample_fluid(entry, delta)
 		if not _performance and entry.duration > 0.0 and entry.age >= entry.duration:
-			entry.node.queue_free()
+			if _fluid_cards.size() < 16:
+				entry.node.hide()
+				if entry.node.has_meta("dry_phase"): entry.node.remove_meta("dry_phase")
+				_fluid_cards.append(entry.node)
+			else:
+				entry.node.queue_free()
 			_flies.remove_at(i)
 		i -= 1
 	if _shake > 0.0 and is_instance_valid(lens):
@@ -1122,7 +1282,7 @@ func set_profile_layers(ground_lit: bool, spell_body: bool) -> void:
 	volume.visible = spell_body
 	fragments.visible = spell_body
 	for particles in fragments.get_children():
-		if not particles is GPUParticles3D: continue
+		if not particles is GPUParticles3D or not particles.visible: continue
 		particles.emitting = spell_body
 		particles.speed_scale = 1.0 if spell_body else 0.0
 	if ground_lit and not _owns_light:

@@ -7,7 +7,7 @@ uniform sampler2D relief : hint_normal, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D current : repeat_enable, filter_linear_mipmap;
 uniform sampler2D shore : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D footprint : repeat_disable, filter_linear_mipmap;
-uniform sampler2D background : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+uniform sampler2D background : hint_screen_texture, repeat_disable, filter_linear;
 uniform bool veil = false;
 uniform bool ribbon = false;
 
@@ -16,12 +16,17 @@ uniform bool use_pool_tint = false;
 uniform bool emitter_reflection = false;
 // A transient ViewportTexture, bound by the planar camera only when enabled.
 uniform sampler2D emitter_radiance;
+// Normalized mirror viewport rectangle. The default uses the entire mirror.
+uniform vec4 emitter_window = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float pool_foam_gain : hint_range(0, 1) = 1.0;
 uniform float pool_wave_frequency : hint_range(0.1, 1) = 0.48;
 uniform float pool_refraction_scale : hint_range(0, 2) = 1.0;
 uniform vec4 pool_tint : source_color = vec4(0.112075, 0.260067, 0.291286, 1.0);
 uniform float short_wave_strength : hint_range(0.0, 0.4) = 0.22;
 uniform bool pool_local_flow = false;
+// UV [0,1] spans a centered, flat rectangular pool of this local size.
+// Non-planar and freeform receivers use the screen-space Jacobian instead.
+uniform vec2 rectangular_pool_size_m = vec2(0.0);
 uniform float pool_absorption : hint_range(0.25, 4.0) = 1.0;
 varying vec2 pool_meters;
 
@@ -140,13 +145,20 @@ void fragment() {
         }
     } else {
         vec3 shore_sample = texture(shore, coordinates * 2.3 + vec2(clock * 0.015, 0.0)).rgb;
-        vec2 dx = dFdx(UV), dy = dFdy(UV);
-        float det = dx.x * dy.y - dy.x * dx.y;
-        float inv_det = sign(det) / max(abs(det), 1e-12);
-        vec3 axis_u = (dFdx(world_point) * dy.y - dFdy(world_point) * dx.y) * inv_det;
-        vec3 axis_v = (dFdy(world_point) * dx.x - dFdx(world_point) * dy.x) * inv_det;
+        vec3 axis_u, axis_v, center;
+        if (rectangular_pool_size_m.x > 0.0 && rectangular_pool_size_m.y > 0.0) {
+            axis_u = MODEL_MATRIX[0].xyz * rectangular_pool_size_m.x;
+            axis_v = MODEL_MATRIX[2].xyz * rectangular_pool_size_m.y;
+            center = MODEL_MATRIX[3].xyz;
+        } else {
+            vec2 dx = dFdx(UV), dy = dFdy(UV);
+            float det = dx.x * dy.y - dy.x * dx.y;
+            float inv_det = sign(det) / max(abs(det), 1e-12);
+            axis_u = (dFdx(world_point) * dy.y - dFdy(world_point) * dx.y) * inv_det;
+            axis_v = (dFdy(world_point) * dx.x - dFdx(world_point) * dy.x) * inv_det;
+            center = world_point + (0.5 - UV.x) * axis_u + (0.5 - UV.y) * axis_v;
+        }
         mat4 vp = PROJECTION_MATRIX * VIEW_MATRIX;
-        vec3 center = world_point + (0.5 - UV.x) * axis_u + (0.5 - UV.y) * axis_v;
         float reference = basin_depth(center, vp, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
         float pool = smoothstep(0.18, 0.38, max(depth_m, reference));
         float patch = texture(footprint, clamp(UV + (stream * 0.013), vec2(0.0), vec2(1.0))).a;
@@ -174,6 +186,7 @@ void fragment() {
         // Reflecting the view basis in a plane reverses its handedness.
         vec2 mirrored_uv = vec2(1.0 - SCREEN_UV.x, SCREEN_UV.y);
         vec2 perturbed = mirrored_uv + vec2(-facet.x + NORMAL.x, facet.y - NORMAL.y) * aspect * 0.13;
+        perturbed = (clamp(perturbed, vec2(0.001), vec2(0.999)) - emitter_window.xy) / emitter_window.zw;
         vec4 emitted = texture(emitter_radiance, clamp(perturbed, vec2(0.001), vec2(0.999)));
         // The transparent radiance target already integrated each flame by its opacity.
         EMISSION += emitted.rgb * fresnel * (1.0 - foam);

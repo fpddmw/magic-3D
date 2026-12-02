@@ -48,6 +48,8 @@ var heading: Vector3
 var rocks: Array[RigidBody3D] = []
 var player: CharacterBody3D:
 	get: return null if gate_preview_enabled and recipe and recipe.has_capability("field") else mage
+var _prepared_recipes: Dictionary[String, Spec] = {}
+var _lens_programs: RefCounted
 var reflection
 var reflected_carrier: Node3D
 var visible_fire: Array[MeshInstance3D] = []
@@ -98,6 +100,8 @@ func _ready() -> void:
 	Rig.register_character_texture_uids()
 	valid_assets = _dress(mage,"mage","mage_staff",&"StaffSocket") and _dress(knight,"stone_knight","stone_greatsword",&"SwordSocket")
 	assert(valid_assets, "Courtyard preview requires both production UAL1 characters and weapons")
+	for actor: Node3D in [mage, knight]:
+		preload("courtyard_shadow_mesh.gd").bind_actor(actor)
 	mage.set_meta("world_id","caster")
 	knight.set_meta("world_id","knight")
 	_bind_encounter_bodies()
@@ -110,6 +114,7 @@ func _ready() -> void:
 	mage.look_at(mage.global_position+heading)
 	knight.look_at(knight.global_position-heading)
 	_scatter_spalls()
+	_prepare_spell_art()
 	stage.bind_clock(mage.rig,lights,lens)
 	if gate_preview_enabled: stage.stone_sources.assign(rocks)
 	add_child(law)
@@ -140,6 +145,29 @@ func _ready() -> void:
 				moon_batches.register_fixture(part)
 	_reflect(null)
 	_update_view()
+
+func _prepare_spell_art() -> void:
+	stage.wake_stretch = 1.38
+	stage.ribbon_scale = Vector2(1.27, 1.18)
+	stage.ribbon_offset = Vector3(.30, .07, 0)
+	stage.ribbon_density = 5.1
+	if DisplayServer.get_name() == "headless": return
+	var recipes := [load(RECIPE_DIR + "f03.tres"), load(RECIPE_DIR + "t3.tres")]
+	if not gate_preview_enabled:
+		recipes.append(load(RECIPE_DIR + "v0_4/gravity_horizon_ritual.tres"))
+	for prepared: Spec in recipes:
+		_prepared_recipes[prepared.resource_path] = prepared
+	stage.prepare_presentation(recipes)
+	var warmup := preload("courtyard_spell_warmup.gd").new()
+	add_child(warmup)
+	if not gate_preview_enabled:
+		if not _lens_programs:
+			_lens_programs = preload("res://art_kit/atoms_v0_4/optical_field_lens/field_pass.gd").shared_programs()
+			RenderingServer.call_on_render_thread(_lens_programs.compile)
+		stage.prepare_readout_atoms({"optical_field_lens":true, "compressed_matter_core":true,
+			"byproducts":true, "comminution":true, "irregular_cavity":false,
+			"clipped_shards":false, "structural_tear_puncture":false, "energy_release_shock":false})
+	warmup.prepare(recipes, lens.camera, not gate_preview_enabled)
 
 func _dress(actor, skin: String, prop: String, socket: StringName) -> bool:
 	return actor.rig.set_assets(load(Rig.CHARACTER_DIR+skin+".glb"),null)==OK and actor.rig.motion_source==Rig.UAL_SOURCE and actor.attach_prop(load(Rig.CHARACTER_DIR+prop+".glb"),socket)!=null
@@ -417,47 +445,23 @@ func _field_camera_translation(aim: Vector3) -> Vector3:
 
 
 func _reflect(carrier: Node3D) -> void:
-	if is_instance_valid(reflection): reflection.free()
-	reflection=ChannelReflection.new()
-	reflection.name="WaterEmitterReflection"
-	reflection.has_spell = is_instance_valid(carrier)
-	add_child(reflection)
-	var donors:=visible_fire.duplicate()
+	if not is_instance_valid(reflection):
+		reflection = ChannelReflection.new()
+		reflection.name = "WaterEmitterReflection"
+		add_child(reflection)
+		reflection.bind([water], lens.camera, visible_fire)
+		reflection.shared.set_shader_parameter("rectangular_pool_size_m", (water.mesh as PlaneMesh).size)
+		reflection.shared.set_shader_parameter("short_wave_strength", .12)
+		reflection.shared.set_shader_parameter("pool_absorption", 4.0)
+		reflection.shared.set_shader_parameter("pool_tint", Color("#092028"))
+	_detach_reflection()
 	if is_instance_valid(carrier):
-		for piece in _meshes(carrier):
-			donors.append(piece)
-	reflection.bind([water],lens.camera,donors)
-	reflection.use_base_level_refraction()
-	reflection.shared.set_shader_parameter("short_wave_strength",.12)
-	reflection.shared.set_shader_parameter("pool_absorption",4.0)
-	reflection.shared.set_shader_parameter("pool_tint",Color("#092028"))
-	# The shared pass uses one third of the native width. Scale its actual
-	# 3D render target to one quarter while preserving the mirrored projection.
-	reflection.reflected_view.scaling_3d_scale = .75
-	reflected_carrier=carrier
-	if is_instance_valid(carrier) and is_instance_valid(stage.sweep_wash):
-		# Extend the existing painted sheet from its leading edge. Preserve its
-		# segment UV addresses and the pressure front's exact contact curve.
-		var wake: MeshInstance3D = stage.sweep_wash
-		var arrays := wake.mesh.surface_get_arrays(0)
-		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-		var edge := Vector3.ZERO
-		for i in verts.size():
-			if is_zero_approx(uv[i].y):
-				edge = verts[i]
-			else:
-				verts[i] = edge + (verts[i]-edge)*1.38
-		arrays[Mesh.ARRAY_VERTEX] = verts
-		var painted := ArrayMesh.new()
-		painted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		wake.mesh = painted
-		for tongue in stage.ribbons:
-			tongue.mesh.size *= Vector2(1.27,1.18)
-			tongue.mesh.center_offset = Vector3(.30,.07,0)
-			tongue.material_override.set_shader_parameter("density_gain",5.1)
-			tongue.material_override.set_shader_parameter("family_color",stage.emitter("front_ribbons").hue)
-	if is_instance_valid(carrier): carrier.tree_exiting.connect(_detach_reflection,CONNECT_ONE_SHOT)
+		reflection.add_emitters(_meshes(carrier))
+		reflected_carrier = carrier
+		reflection.has_spell = true
+		carrier.tree_exiting.connect(_detach_reflection, CONNECT_ONE_SHOT)
+	reflection.radiance_age = 1.0
+
 
 func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF) -> bool:
 	var selected := id if id != &"" else StringName(preview_recipe)
@@ -466,7 +470,8 @@ func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF) -> bool:
 	var path := RECIPE_DIR + ("v0_4/" if selected not in [&"f03",&"b1",&"j08",&"t3"] else "") + String(selected) + ".tres"
 	if not ResourceLoader.exists(path, "Resource"):
 		return false
-	var next := load(path) as Spec
+	var next: Spec = _prepared_recipes.get(path)
+	if not next: next = load(path) as Spec
 	if not _cast(next,aim):
 		return false
 	preview_recipe = String(selected)
@@ -655,6 +660,7 @@ func _rebuild_cast_stage() -> void:
 	add_child(stage)
 	stage.camera_managed = not gate_preview_enabled
 	stage.gate_preview = gate_preview_enabled
+	_prepare_spell_art()
 	stage.bind_clock(mage.rig, lights, lens)
 	if gate_preview_enabled: stage.stone_sources.assign(rocks)
 	preview_recipe = "f03"
@@ -776,6 +782,7 @@ func _physics_process(dt: float) -> void:
 	moon_batches.set_active(fixed_moon)
 	moon_batches.update_fixtures()
 	var eye := get_viewport().get_camera_3d()
+	moon_batches.update_receivers(eye, lights.moonlight)
 	moon_batches.set_interior(fixed_moon and eye != null and moon_batches.EYE_REGION.has_point(eye.global_position))
 	law.advance(dt)
 	if not gate_preview_enabled:
@@ -786,9 +793,13 @@ func _physics_process(dt: float) -> void:
 	if water.visible and is_instance_valid(stage.carrier) and stage.carrier!=reflected_carrier \
 			and (is_instance_valid(stage.sweep_wash) or not stage.atom_for("core").is_empty()):
 		_reflect(stage.carrier)
-	if is_instance_valid(reflection) and not water.visible:
-		reflection.process_mode = Node.PROCESS_MODE_DISABLED
-		reflection.reflected_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if is_instance_valid(reflection):
+		if not water.visible:
+			reflection.process_mode = Node.PROCESS_MODE_DISABLED
+			reflection.reflected_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		elif reflection.process_mode == Node.PROCESS_MODE_DISABLED:
+			reflection.process_mode = Node.PROCESS_MODE_INHERIT
+			reflection.radiance_age = 1.0
 	if lights.spell_light.visible and stage._owns_light and spell_light_scale != 1.0:
 		lights.spell_light.light_energy = lights._spell_energy * spell_light_scale
 	if _yield_after > 0.0:
@@ -816,6 +827,8 @@ func _physics_process(dt: float) -> void:
 
 func _detach_reflection() -> void:
 	if not is_instance_valid(reflection) or not is_instance_valid(reflected_carrier): return
+	if reflected_carrier.tree_exiting.is_connected(_detach_reflection):
+		reflected_carrier.tree_exiting.disconnect(_detach_reflection)
 	for source: MeshInstance3D in reflection.drawings.keys():
 		if reflected_carrier.is_ancestor_of(source) or source == reflected_carrier:
 			reflection.drawings[source].queue_free()
@@ -828,7 +841,6 @@ func _detach_reflection() -> void:
 # draws outside its projected aperture, including the water shader's maximum
 # UV distortion. The main eye and the native room probe are unaffected.
 class ChannelReflection extends Reflection:
-	static var base_level_shader: Shader
 	var has_spell := false
 	var radiance_age := 1.
 	var last_eye := Transform3D()
@@ -856,20 +868,32 @@ class ChannelReflection extends Reflection:
 		sync_camera()
 		reflected_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
-	func use_base_level_refraction() -> void:
-		# The shipped water reads the screen once, explicitly at LOD zero.
-		# Its sampler still requests a full 1080p HDR mip pyramid each frame.
-		# Specialize only that sampler on this bound material instance.
-		# Leave the original in place if its screen sampling contract changes.
-		const DECLARATION := "background : hint_screen_texture, repeat_disable, filter_linear_mipmap"
-		const SAMPLE := "textureLod(background, mix(SCREEN_UV, tap, safe), 0.0)"
-		var code := shared.shader.code
-		if code.count("background") != 2 or not code.contains(SAMPLE) or not code.contains(DECLARATION):
-			return
-		if not base_level_shader:
-			base_level_shader = Shader.new()
-			base_level_shader.code = code.replace(DECLARATION, DECLARATION.trim_suffix("_mipmap"))
-		shared.shader = base_level_shader
+	# A point on the reflecting plane projects at (1-u, v) in the mirrored
+	# camera. Keep all rays the receiver can sample, including wave distortion.
+	# Rasterize directly at the original quarter-resolution texel density.
+	func configure_projection(target_size: Vector2i) -> void:
+		var full := Vector2i((Vector2(target_size) * .75).round()).max(Vector2i(1,1))
+		var rect := Rect2(Vector2.ZERO, Vector2.ONE)
+		var surface := plane as MeshInstance3D
+		var bounds := projected_box(source_eye, surface.global_transform * surface.get_aabb())
+		if bounds.has_area():
+			var extent := source_eye.get_viewport().get_visible_rect().size
+			var slope := sqrt(2.) * (.48 + float(shared.get_shader_parameter("short_wave_strength")))
+			var bend := .13 * sqrt(2. - 2./sqrt(1. + slope*slope))
+			var safe := bounds.grow(extent.y * bend + 4.0).intersection(Rect2(Vector2.ZERO, extent))
+			if safe.has_area():
+				rect = Rect2(Vector2(1. - safe.end.x/extent.x, safe.position.y/extent.y), safe.size/extent)
+		var lo := Vector2i((rect.position * Vector2(full)).floor())
+		var hi := Vector2i((rect.end * Vector2(full)).ceil())
+		var size := (hi-lo).max(Vector2i.ONE)
+		if reflected_view.size != size:
+			reflected_view.size = size
+		var mid := (Vector2(lo) + .5 * Vector2(size)) / Vector2(full)
+		var height := 2. * source_eye.near * tan(deg_to_rad(source_eye.fov)*.5)
+		var offset := Vector2((mid.x-.5) * float(full.x)/full.y, .5-mid.y) * height
+		reflected_eye.set_frustum(height * float(size.y)/full.y, offset, source_eye.near, source_eye.far)
+		shared.set_shader_parameter("emitter_window", Vector4(float(lo.x)/full.x, float(lo.y)/full.y,
+			float(size.x)/full.x, float(size.y)/full.y))
 
 	func projected_box(eye: Camera3D, box: AABB) -> Rect2:
 		var rect := Rect2()
@@ -883,30 +907,13 @@ class ChannelReflection extends Reflection:
 
 	func sync_camera() -> void:
 		super.sync_camera()
-		if not is_instance_valid(reflected_eye):
-			return
-		var surface := plane as MeshInstance3D
-		var aperture := projected_box(reflected_eye, surface.global_transform * surface.get_aabb())
-		if not aperture.has_area():
-			return
-		var size := Vector2(reflected_view.size)
-		# Each of the two tangent slopes is bounded by the sum of the long
-		# and short wave amplitudes. The mirror shader offsets UV by 0.13
-		# times the change in unit normal, in units of screen height.
-		var short_wave: float = shared.get_shader_parameter("short_wave_strength")
-		var max_slope := sqrt(2.) * (.48 + short_wave)
-		var max_bend := .13 * sqrt(2. - 2./sqrt(1. + max_slope*max_slope))
-		aperture = aperture.intersection(Rect2(Vector2.ZERO, size)).grow(size.y*max_bend + 2.)
+		# The mirror frustum already covers the receiver and all displaced
+		# samples. Native bounds include the donor's extra cull margin.
 		for source: MeshInstance3D in drawings:
 			var mirrored: MeshInstance3D = drawings[source]
-			if not mirrored.visible or source.mesh is QuadMesh:
-				# The billboard flame has shader-driven extent and wind offset.
+			if not mirrored.visible:
 				continue
-			# Imported morph mesh AABBs enclose the target shapes. The mirror
-			# shares the donor mesh and must follow its live morph weights too.
 			for i in source.get_blend_shape_count():
 				var weight := source.get_blend_shape_value(i)
 				if mirrored.get_blend_shape_value(i) != weight:
-					mirrored.set_blend_shape_value(i,weight)
-			var rect := projected_box(reflected_eye, source.global_transform * source.mesh.get_aabb().grow(.25))
-			mirrored.layers = 1 if not rect.has_area() or rect.intersects(aperture,true) else 0
+					mirrored.set_blend_shape_value(i, weight)

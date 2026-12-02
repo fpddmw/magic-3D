@@ -56,7 +56,15 @@ func bind(surfaces: Array, camera: Camera3D, geometry: Array[MeshInstance3D]) ->
 	reflected_eye.environment = environment
 	reflected_view.add_child(reflected_eye)
 	reflected_eye.current = true
+	add_emitters(geometry)
+	shared.set_shader_parameter("emitter_radiance", reflected_view.get_texture())
+	shared.set_shader_parameter("emitter_reflection", true)
+	sync_camera()
+
+
+func add_emitters(geometry: Array[MeshInstance3D]) -> void:
 	for source in geometry:
+		if drawings.has(source): continue
 		var drawing := MeshInstance3D.new()
 		drawing.mesh = source.mesh
 		drawing.material_override = source.material_override
@@ -74,10 +82,6 @@ func bind(surfaces: Array, camera: Camera3D, geometry: Array[MeshInstance3D]) ->
 			if key.begins_with("instance_shader_parameters/"):
 				uniforms.append(StringName(key.get_slice("/", 1)))
 		parameters[source] = uniforms
-	shared.set_shader_parameter("emitter_radiance", reflected_view.get_texture())
-	shared.set_shader_parameter("emitter_reflection", true)
-	sync_camera()
-
 
 func sync_camera() -> void:
 	if not is_instance_valid(source_eye):
@@ -100,8 +104,6 @@ func sync_camera() -> void:
 	var target_size := Vector2i(
 		maxi(32, roundi(size_px.x / 3.0)), maxi(32, roundi(size_px.y / 3.0))
 	)
-	if reflected_view.size != target_size:
-		reflected_view.size = target_size
 	var normal := plane.global_basis.y.normalized()
 	var eye := source_eye.global_position
 	var mirrored := eye - 2.0 * normal * (eye - plane.global_position).dot(normal)
@@ -112,6 +114,12 @@ func sync_camera() -> void:
 	reflected_eye.keep_aspect = source_eye.keep_aspect
 	reflected_eye.near = source_eye.near
 	reflected_eye.far = source_eye.far
+	configure_projection(target_size)
+
+
+func configure_projection(target_size: Vector2i) -> void:
+	if reflected_view.size != target_size:
+		reflected_view.size = target_size
 
 
 func _process(_delta: float) -> void:

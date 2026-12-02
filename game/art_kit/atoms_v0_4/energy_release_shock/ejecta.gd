@@ -16,12 +16,42 @@ var height:=0.
 var grain_scale:=Vector3.ONE
 var sector:=false
 
-func _batch(mesh:Mesh,mat:Material,n:int,custom:bool)->MultiMesh:
-	var batch:=MultiMesh.new()
-	batch.transform_format=MultiMesh.TRANSFORM_3D
-	batch.use_custom_data=custom
-	batch.mesh=mesh
-	batch.instance_count=n
+# Only the shader clock, footprint and dye vary per burst. Seeded transforms
+# and chip geometry are immutable, including for overlapping fracture events.
+static var _cards: ArrayMesh
+static var _batches := {}
+
+static func _octagon() -> ArrayMesh:
+	if _cards: return _cards
+	# The volume mask vanishes outside the unit circle. The tangent
+	# octagon preserves the entire luminous footprint and skips its corners.
+	var card:=SurfaceTool.new()
+	card.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var q:=sqrt(.5)-.5
+	var hull:=[Vector2(-q,-.5),Vector2(q,-.5),Vector2(.5,-q),Vector2(.5,q),Vector2(q,.5),Vector2(-q,.5),Vector2(-.5,q),Vector2(-.5,-q)]
+	for i in 8:
+		for pt:Vector2 in [Vector2.ZERO,hull[i],hull[(i+1)%8]]:
+			card.set_uv(Vector2(.5+pt.x,.5-pt.y))
+			card.add_vertex(Vector3(pt.x,pt.y,0.))
+	_cards = card.commit()
+	return _cards
+
+
+func _batch(is_smoke: bool, mat: Material) -> MultiMesh:
+	var key := Vector2i(count, int(is_smoke))
+	var batch: MultiMesh = _batches.get(key)
+	if not batch:
+		batch = MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.use_custom_data = true
+		batch.mesh = _octagon() if is_smoke else CHIP
+		batch.instance_count = count
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 41781
+		for i in count:
+			batch.set_instance_transform(i, Transform3D.IDENTITY)
+			batch.set_instance_custom_data(i, Color(rng.randf(),rng.randf(),rng.randf(),rng.randf()))
+		_batches[key] = batch
 	var draw:=MultiMeshInstance3D.new()
 	draw.multimesh=batch
 	draw.material_override=mat
@@ -42,17 +72,7 @@ func configure(kind:int,reach:float,energy:float,origin_height:float,tint:Color,
 	ink.set_shader_parameter("atlas",BURST)
 	ink.set_shader_parameter("family",tint)
 	ink.set_shader_parameter("mode",mode)
-	# The volume mask vanishes outside the unit circle. The tangent
-	# octagon preserves the entire luminous footprint and skips its corners.
-	var card:=SurfaceTool.new()
-	card.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var q:=sqrt(.5)-.5
-	var hull:=[Vector2(-q,-.5),Vector2(q,-.5),Vector2(.5,-q),Vector2(.5,q),Vector2(q,.5),Vector2(-q,.5),Vector2(-.5,q),Vector2(-.5,-q)]
-	for i in 8:
-		for pt:Vector2 in [Vector2.ZERO,hull[i],hull[(i+1)%8]]:
-			card.set_uv(Vector2(.5+pt.x,.5-pt.y))
-			card.add_vertex(Vector3(pt.x,pt.y,0.))
-	smoke=_batch(card.commit(),ink,count,true)
+	smoke=_batch(true, ink)
 	grit.shader=preload("ballistic_grit.gdshader")
 	grit.set_shader_parameter("pigment",[Color("#7c746b"),Color("#ff9836"),Color("#a095bb")][mode])
 	grit.set_shader_parameter("glow",tint if mode==2 else Color("#ff952e"))
@@ -64,14 +84,7 @@ func configure(kind:int,reach:float,energy:float,origin_height:float,tint:Color,
 		mat.set_shader_parameter("energy",strength)
 		mat.set_shader_parameter("launch_height",height)
 	ink.set_shader_parameter("sector_scale",.71 if partial else 1.)
-	grains=_batch(CHIP,grit,count,true)
-	var rng:=RandomNumberGenerator.new()
-	rng.seed=41781
-	for i in count:
-		var seed_color:=Color(rng.randf(),rng.randf(),rng.randf(),rng.randf())
-		for draw in [smoke,grains]:
-			draw.set_instance_transform(i,Transform3D.IDENTITY)
-			draw.set_instance_custom_data(i,seed_color)
+	grains=_batch(false, grit)
 	sample(0.)
 
 func sample(t:float)->void:

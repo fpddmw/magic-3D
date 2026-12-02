@@ -1,11 +1,12 @@
 extends SceneTree
-## Run in a native 1920x1080 Forward+ Metal window. -- --draft skips performance.
+## Native 1080p Metal. On macOS use --embedded --debug for a drawable without a desktop window.
 const Scene = preload("CourtyardSlice.tscn")
 const Probe = preload("res://art_lab/spell_bench/hdr_probe.gd")
 const OUT = "res://../.local/courtyard_build/stage2a/"
 const REFS = "res://../docs/art_assets/evidence/courtyard_style_frames/"
 const TITLES = {"still":"01_still","f03":"02_f03","t3":"03_t3"}
 const REFERENCES = {"still":"style_01_still_b","f03":"style_02_f03_release_a","t3":"style_03_t3_omen_semantic_b"}
+var desktop_window := DisplayServer.get_name() != "embedded"
 var scene
 var metrics := {"perf":{}, "captures":{}, "checks":{}}
 var draft := false
@@ -37,8 +38,6 @@ func run() -> void:
 			folder = "res://../" + folder
 		output = ProjectSettings.globalize_path(folder).simplify_path().trim_suffix("/") + "/"
 	DirAccess.make_dir_recursive_absolute(output)
-	if DisplayServer.get_name() != "headless":
-		root.grab_focus()
 	var rid:=root.get_viewport_rid()
 	for take in ["still","f03","t3"]:
 		scene=Scene.instantiate()
@@ -46,6 +45,11 @@ func run() -> void:
 		root.add_child(scene)
 		await ticks(20)
 		verify("production actors "+take,scene.valid_assets)
+		if take == "still":
+			verify("uncapped native Metal presentation", DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED and Engine.max_fps == 0)
+			metrics.room_probe_update_mode = scene.lights.reflection_probe.update_mode
+			metrics.moon_shadow_batches = scene.moon_batches.shadows.size()
+			metrics.sheltered_receiver_batches = scene.moon_batches.shelter_receivers.size()
 		if take=="still":
 			var px:float=scene.lens.measure_actor_screen_height_px(scene.get_node("MageSpawn").global_position,1.8)
 			metrics.mage_px_height_1080p=px
@@ -97,7 +101,6 @@ func run() -> void:
 			await process_frame
 			continue
 		if not draft:
-			root.grab_focus()
 			metrics.perf[take]=await performance(rid)
 		var pic:=root.get_texture().get_image()
 		verify("native 1080p "+take,pic.get_size()==Vector2i(1920,1080))
@@ -148,7 +151,8 @@ func run() -> void:
 			if stack:
 				active_passes += stack.compositor_effects.filter(func(effect): return effect and effect.enabled).size()
 		metrics.captures[take]={"pitch":scene.lens._pitch,"focus_rig_m":vec(scene.lens.global_position),
-			"window_focused":root.has_focus(),"takeover_energy":scene.lights.spell_light.light_energy,
+			"window_focused":root.has_focus() if desktop_window else null,"takeover_energy":scene.lights.spell_light.light_energy,
+			"mirror_raster_px":[scene.reflection.reflected_view.size.x, scene.reflection.reflected_view.size.y],
 			"active_compositor_effects":active_passes,"encounter_arsenal_mounted":"arsenal" in scene.law}
 		if take=="t3": await sky_aperture_test(pic)
 		if take=="f03":
@@ -174,42 +178,61 @@ func run() -> void:
 func _profile_layers() -> Dictionary:
 	var result := {}
 	var env: Environment = scene.lights.world_environment.environment
-	var reflection: Node = scene.reflection
+	var mirror: Node = scene.reflection
 	var moon: DirectionalLight3D = scene.lights.moonlight
-	var season := ["reference", "reflection_cache", "water", "reference_repeat", "fog", "shadows", "glow",
-		"bare_scene", "presentation_only", "render_without_present"]
-	if scene.recipe.has_capability("front") or scene.recipe.has_capability("field"):
-		season.append("spell_renderables")
+	var probe: ReflectionProbe = scene.lights.reflection_probe
+	var season := ["reference", "render_without_present", "masonry", "unshaded", "reflection_cache",
+		"water", "room_probe", "transparent_overlays", "fog", "shadows", "glow",
+		"bare_scene", "presentation_only", "reference_repeat"]
+	if scene.stage.spec:
+		season.insert(4, "spell_renderables")
+	# Leave all native rendering and animated media running. Freeze the pose
+	# while toggling layers so physics cannot rebind/re-enable the mirror.
+	var held: bool = scene.capture_hold
+	scene.capture_hold = true
 	for layer in season:
-		var spell_visible: bool = scene.stage.visible
-		match layer:
-			"reflection_cache", "water":
-				reflection.process_mode = Node.PROCESS_MODE_DISABLED
-				scene.reflection.reflected_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-				scene.water.visible = layer != "water"
-			"fog": env.volumetric_fog_enabled = false
-			"shadows": moon.shadow_enabled = false
-			"glow": env.glow_enabled = false
-			"spell_renderables": scene.stage.hide()
-			"bare_scene":
-				reflection.process_mode = Node.PROCESS_MODE_DISABLED
-				scene.reflection.reflected_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-				scene.water.hide()
-				env.volumetric_fog_enabled = false
-				env.glow_enabled = false
-				moon.shadow_enabled = false
-				scene.stage.hide()
-			"presentation_only":
-				reflection.process_mode = Node.PROCESS_MODE_DISABLED
-				scene.reflection.reflected_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-				root.disable_3d = true
-		await draws(34)
+		var restore: Array[Callable] = []
+		if layer in ["reflection_cache", "water", "bare_scene", "presentation_only"]:
+			override_for_sample(mirror, &"process_mode", Node.PROCESS_MODE_DISABLED, restore)
+			override_for_sample(scene.reflection.reflected_view, &"render_target_update_mode", SubViewport.UPDATE_DISABLED, restore)
+		if layer in ["water", "bare_scene"]:
+			override_for_sample(scene.water, &"visible", false, restore)
+		if layer in ["fog", "bare_scene"]:
+			override_for_sample(env, &"volumetric_fog_enabled", false, restore)
+		if layer in ["shadows", "bare_scene"]:
+			override_for_sample(moon, &"shadow_enabled", false, restore)
+		if layer in ["glow", "bare_scene"]:
+			override_for_sample(env, &"glow_enabled", false, restore)
+		if layer in ["bare_scene", "spell_renderables"]:
+			override_for_sample(scene.stage, &"visible", false, restore)
+		if layer == "masonry":
+			override_for_sample(scene.masonry, &"visible", false, restore)
+		if layer == "unshaded":
+			override_for_sample(root, &"debug_draw", Viewport.DEBUG_DRAW_UNSHADED, restore)
+		if layer == "room_probe":
+			override_for_sample(probe, &"visible", false, restore)
+		if layer == "transparent_overlays":
+			for particle in scene.find_children("*", "GPUParticles3D", true, false):
+				override_for_sample(particle, &"visible", false, restore)
+			for burner in scene.get_node("Braziers").get_children():
+				for tongue in burner.tongues:
+					override_for_sample(tongue, &"visible", false, restore)
+		if layer == "presentation_only":
+			override_for_sample(root, &"disable_3d", true, restore)
+
+		scene.moon_batches.update_receivers(scene.lens.camera, moon)
+		await draws(64)
 		var samples: Array[float] = []
 		var without_present: bool = layer == "render_without_present"
+		var focused := 0
+		var peak_tris := 0
 		if without_present:
 			RenderingServer.render_loop_enabled = false
+			RenderingServer.force_sync()
+			root.get_texture().get_image()
 		var last := Time.get_ticks_usec()
-		for i in 85:
+		var start := last
+		for i in 120:
 			if without_present:
 				await process_frame
 				RenderingServer.force_draw(false, 0.)
@@ -218,31 +241,29 @@ func _profile_layers() -> Dictionary:
 			var now := Time.get_ticks_usec()
 			samples.append((now - last) * .001)
 			last = now
+			focused += int(root.has_focus())
+			peak_tris = maxi(peak_tris, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 		if without_present:
+			RenderingServer.force_sync()
+			# One completed GPU readback drains the batch. Its cost is in the
+			# fenced mean only, outside the 120 submission intervals.
+			root.get_texture().get_image()
 			RenderingServer.render_loop_enabled = true
+		var elapsed := (Time.get_ticks_usec() - start) * .001
 		samples.sort()
-		result[layer] = {"median_ms":samples[42], "p95_ms":samples[80],
-			"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)}
-		match layer:
-			"reflection_cache", "water":
-				scene.water.show()
-				reflection.process_mode = Node.PROCESS_MODE_INHERIT
-			"fog": env.volumetric_fog_enabled = true
-			"shadows": moon.shadow_enabled = true
-			"glow": env.glow_enabled = true
-			"spell_renderables": scene.stage.visible = spell_visible
-			"bare_scene":
-				scene.water.show()
-				reflection.process_mode = Node.PROCESS_MODE_INHERIT
-				env.volumetric_fog_enabled = true
-				env.glow_enabled = true
-				moon.shadow_enabled = true
-				scene.stage.visible = spell_visible
-			"presentation_only":
-				root.disable_3d = false
-				reflection.process_mode = Node.PROCESS_MODE_INHERIT
+		result[layer] = {"median_ms":(samples[59]+samples[60])*.5, "p95_ms":samples[113],
+			"primitives":peak_tris, "focused_frames":focused, "sample_frames":120,
+			"mean_ms_including_end_fence":elapsed/120. if without_present else null}
+		for undo in restore:
+			undo.call()
+		scene.moon_batches.update_receivers(scene.lens.camera, moon)
+	scene.capture_hold = held
 	print("COURTYARD LAYERS ", scene.preview_recipe, " ", JSON.stringify(result))
 	return result
+
+func override_for_sample(object: Object, property: StringName, value: Variant, restore: Array[Callable]) -> void:
+	restore.append(object.set.bind(property, object.get(property)))
+	object.set(property, value)
 
 func vec(p:Vector3)->Array: return [p.x,p.y,p.z]
 
@@ -376,7 +397,7 @@ func performance(rid:RID) -> Dictionary:
 		bytes = maxi(bytes, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))
 		draw_count = maxi(draw_count, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		triangles = maxi(triangles, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-		if root.has_focus():
+		if desktop_window and root.has_focus():
 			focused += 1
 	var end_epoch := Time.get_unix_time_from_system()
 	# Some drivers expose CPU counters but return zero for GPU timestamps.
@@ -402,7 +423,7 @@ func performance(rid:RID) -> Dictionary:
 		"gpu_p95_ms": gpu[ceili(gpu.size()*.95)-1] if not gpu.is_empty() else null,
 		"viewport_cpu_median_ms": (cpu[15] + cpu[16]) * .5,
 		"timestamp_probe_frames": 32, "nonzero_gpu_timestamp_samples": gpu.size(),
-		"window_focused": focused == 360, "focused_frame_count": focused,
+		"window_focused": (focused == 360) if desktop_window else null, "focused_frame_count": focused if desktop_window else null,
 		"draw_calls": draw_count, "primitives": triangles, "peak_vram_mib": bytes/1048576.,
 		"warmup_frames": 120, "sample_frames": 360,
 		"start_unix_time": begin_epoch, "end_unix_time": end_epoch, "process_id": OS.get_process_id(),
@@ -497,12 +518,13 @@ func sample_loss(field:PackedFloat32Array,w:int,p:Vector2)->float:
 	return lerpf(lerpf(field[i],field[i+1],f.x),lerpf(field[i+w],field[i+w+1],f.x),f.y)
 
 func _write()->void:
-	var ablation_path:=ProjectSettings.globalize_path("res://../.local/courtyard_build/v2/ablation.json")
-	if FileAccess.file_exists(ablation_path):
-		metrics.perf_ablation=JSON.parse_string(FileAccess.get_file_as_string(ablation_path))
+	
 	metrics.adapter=RenderingServer.get_video_adapter_name()
 	metrics.driver=RenderingServer.get_current_rendering_driver_name()
-	metrics.window_focused=root.has_focus()
+	metrics.drawable_px = [root.size.x, root.size.y]
+	metrics.viewport_px = [root.get_texture().get_width(), root.get_texture().get_height()]
+	metrics.display_driver = DisplayServer.get_name()
+	metrics.window_focused=root.has_focus() if desktop_window else null
 	if not draft:
 		for k in ["draw_calls","primitives","peak_vram_mib"]:
 			var maximum:=0.
@@ -513,10 +535,11 @@ func _write()->void:
 		for k in metrics.perf:
 			verify(k+" median within 13.5 ms",metrics.perf[k].median_ms<=13.5)
 			verify(k+" median within 14.7 ms",metrics.perf[k].median_ms<=14.7)
+			verify(k+" P95 within 16.6 ms",metrics.perf[k].p95_ms<=16.6)
 	metrics.inputs_sha256={}
-	for src in ["CourtyardSlice.tscn","CourtyardMasonry.tscn","courtyard_slice_stage.gd","courtyard_baked_masonry.gd","capture_courtyard_stage2a.gd","lightmaps/courtyard_slice.lmbake","lightmaps/courtyard_slice.exr"]:
+	for src in ["courtyard_shadow_mesh.gd","CourtyardSlice.tscn","CourtyardMasonry.tscn","courtyard_slice_stage.gd","courtyard_baked_masonry.gd","capture_courtyard_stage2a.gd","lightmaps/courtyard_slice.lmbake","lightmaps/courtyard_slice.exr"]:
 		metrics.inputs_sha256[src]=FileAccess.get_sha256("res://art_lab/courtyard_slice/"+src)
-	metrics.focus_note="Window focus is sampled per frame. Unfocused presentation may include WindowServer scheduling; a locked display cannot be inferred from focus alone."
+	metrics.focus_note="The embedded Metal layer has no desktop window. Its focus is recorded as null. Desktop focus is sampled per frame. Unfocused presentation may include WindowServer scheduling; a locked display cannot be inferred from focus alone."
 	metrics.lightmap_import.generic_audit_scope = "audit_slice_imports.py enumerates importer=texture only; the native EXR uses 2d_array_texture. Compression and mipmaps were checked directly on this sidecar and loaded TextureLayered."
 	var report_path := output + "physics_ports.json"
 	if FileAccess.file_exists(report_path):

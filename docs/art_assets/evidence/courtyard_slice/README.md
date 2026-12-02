@@ -111,3 +111,81 @@ done
   -- "$STAGE/spell_bench" > "$STAGE/spell_bench.log" 2>&1
 python3 -B game/art_lab/courtyard_slice/assemble_courtyard_evidence.py --publish-spatial --scratch "$STAGE"
 ```
+
+## 2026-12-02 · 全仓纹理导入与原生 1080p Metal 复测
+
+本轮性能门禁未通过。 三个机位各自的门限为中位 ≤ 14.7 ms、P95 ≤ 16.6 ms 和峰值显存 ≤ 480 MiB。Apple M6、Godot 4.5.1 Forward+ Metal，1920×1080 原生呈现。每镜预热 120 帧，统计随后 360 个帧间隔。验收器另保留 13.5 ms 的历史目标。
+
+| 镜头 | 原中位 / P95 (ms) | 新中位 / P95 (ms) | 原 → 新提交图元峰值 | 新显存峰值 (MiB) | 有焦点帧数（原 → 新） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| STILL | 19.59 / 30.13 | 15.40 / 17.54 | 237,707 → 206,706 | 394.70 | 40 → 360 / 360 |
+| F03 | 21.06 / 28.73 | 16.37 / 18.46 | 247,041 → 216,040 | 427.19 | 104 → 360 / 360 |
+| T3 | 14.74 / 23.32 | 16.22 / 21.91 | 345,157 → 317,548 | 438.70 | 4 → 360 / 360 |
+
+每张 3840×1080 对照图左侧为原门禁留存的原生 PNG，右侧为本次原生捕获。两侧原图 SHA-256、相机读数与逐通道差值存于实测 JSON。石板明暗、水渠高光、F03 截断处与骑士受光、T3 地阵及拱内日蚀均可同机位对照。火焰、薄雾和水纹在采样时仍在运动。
+
+- [静景同机位对照](perf_before_after_still.jpg)
+- [F03 截断弧刃同机位对照](perf_before_after_f03.jpg)
+- [T3 拱内日蚀同机位对照](perf_before_after_t3.jpg)
+- [本轮实测、纹理验证与分项门禁](stage2a_metrics.json)
+- [优化前后拆层结果](layer_timings.json)
+
+### 剩余成本
+
+| 镜头 | 全开复测中位 (ms) | 离屏提交中位 (ms) | 离屏含 GPU 读回均值 (ms) | 隐去砌体中位 (ms) | 裸场景中位 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| STILL | 15.13 | 15.18 | 14.58 | 8.65 | 10.09 |
+| F03 | 16.76 | 15.94 | 16.16 | 10.67 | 10.62 |
+| T3 | 18.12 | 17.07 | 17.29 | 10.18 | 11.49 |
+
+拆层各行独立从全开场景关闭指定项。裸场景保留受光砌体，关闭水、月光阴影、体积雾、Glow 与法术几何。拆层采用 64 帧预热、120 帧采样。首轮全开与恢复全开的差距反映当次波动。呈现与离屏都要支付砌体和照明成本。两轮的窗口焦点有变化，前后差值包含调度条件的变化。
+
+月光阴影按空间分组，简化深度网格的静态顶点容差为 6 mm，角色物件为 7 mm。烘焙表面保留原 UV2 与图集绑定。仅当完整三角形位于同一实体檐板阴影内部、且处于原生阴影有效距离内时，跳过该面的固定月光直射。局部动态光仍能照亮这些表面。水渠镜像按水面投影与涟漪最大偏移裁剪。矩形池面使用解析 UV 基向量。水面只读取背景第 0 层，线性采样省去了该材质的背景 mip 链生成请求。房间反射探针使用 UPDATE_ONCE，水渠中的动态发光物另有镜像渲染。
+
+实测保留 2048 / SOFT_MEDIUM 月光阴影、157×96×64 体积雾、AgX、三次反弹烘焙和 109 个探针点。石面线性 RGB 峰值 0.614，门洞硬锯齿截面 0，静景纯黑像素 0。Godot GPU 时间戳返回零时，JSON 的相应分位数为 null。Apple 时间线另记同一进程、同一测量窗口内可采集的在 GPU 均值。
+
+### 导入与功能回归
+
+全仓导入审计由 36 项违规降至 0，纳入审计的 100 张纹理均已启用显存压缩及 mipmap，白名单为空。原有法线与色彩空间配置保持一致。Godot 回读抽查覆盖 7 张纹理，包括法线、折射涟漪、能量流、侵蚀蒙版与符印通道。月面法线红、绿通道与原图的相关系数为 0.9435 / 0.9963。中庭无头检查 55/55，Metal 武库检查 27/27。
+
+~~~sh
+G=.local/godot/Godot.app/Contents/MacOS/Godot
+S=.local/courtyard_build/arsenal_v0_4
+"$G" --headless --path game --import
+python3 tools/asset_pipeline/audit_slice_imports.py --scope game
+"$G" --headless --path game --script res://art_lab/courtyard_slice/verify_courtyard_slice.gd
+metal() {
+  "$G" --path game --rendering-method forward_plus --rendering-driver metal --disable-vsync --max-fps 0 --resolution 1920x1080 --audio-driver Dummy "$@"
+}
+metal --script res://art_lab/courtyard_slice/verify_courtyard_v0_4_arsenal.gd -- "$S"
+metal --script res://art_lab/courtyard_slice/capture_courtyard_stage2a.gd -- "$S/stage2a"
+metal --script res://art_lab/courtyard_slice/capture_courtyard_stage2a.gd -- "$S/stage2a" --profile-layers
+~~~
+
+## 实际施法卡顿与原生呈现复测（2026-12-02）
+
+Apple M6，Godot 4.5.1 Forward+ Metal。当前门禁仍未通过。固定镜头、实际按键施法和离屏动画回放分别采样。三种采样的帧时不能互相替代。
+
+| 1080p 原生呈现 | 中位 ms | P95 ms |
+| --- | ---: | ---: |
+| 中庭静景 | 12.26 | 32.76 |
+| F03 命中定格 | 14.51 | 27.53 |
+| T3 预兆定格 | 15.43 | 19.11 |
+| 可玩 F03，首次按键起 360 帧 | 13.21 | 18.19 |
+| 可玩引力仪式，有物质供给，首次按键起 360 帧 | 13.20 | 18.54 |
+
+定格测量每镜预热 120 帧并采集 360 帧，三镜均有 360 帧获得焦点，峰值显存 448.41 MiB。离屏拆层仅用于定位。F03 隐藏建筑后中位从 13.31 降至 7.06 ms，恢复后为 13.72 ms。T3 同组为 14.98、6.94、13.87 ms。加大建筑批次、改用石材半精度运算、改光照图过滤以及移动四级阴影分界均未稳定同时改善三个机位。发布场景保留原配置。[正式门禁](stage2a_metrics.json) · [拆层对照](layer_timings.json)
+
+同一离屏 Metal 回放中，F03 首次释放整帧从 119.19 降至 10.57 ms，T3 首次预兆从 185.71 降至 11.33 ms。加载房间时提交一次 96×96 独立世界的真实绘制，准备核心、地阵、尾迹网格与粒子，运行时保留水渠反射视口，仅更换参与反射的发光物。带插桩回放的首次进房同步用时约 2.1–2.4 秒，包含建筑和角色装配；这组数字不能分离预热自身的净成本。[回放与对照实验](courtyard_hitch_rework.json)
+
+可玩仪式的首个压缩读数、撬地和预兆演出是三个不同事件。同一撬地回执原先同时在撕裂原子和三维凹坑原子中生成扬尘及碎裂声。两者现在共用一次反馈，保留逐事件生成的坑壁和逐接收面独立的裁切参数。程序复用镜头透镜的 Metal 管线、坑洞材质程序和相同种子的喷尘实例缓冲。可玩仪式插桩对照中，撬地回调从 170.0 降到 17.6 ms，对应整帧从 253.5 降到 58.3 ms。最终无插桩回放中，引力仪式最长帧仍为 64.27 ms，发生在首次压缩读数附近。[实际游玩逐帧记录](live_cast_frames.json)
+
+原生 Metal 拆分回放另记录了一帧 44.95 ms 的 F03，其中 41.41 ms 落在提交绘制前后两个渲染信号之间。引力初次读数的 72.39 ms 帧则有 68.81 ms 落在前一次绘制完成至本次过程帧开始之间。该帧与 42 次 shader 编译、5 次渲染管线创建重叠，驱动事件的时间并集约 6.0 ms。同口径两次停发透镜读数后，开场窗口内仍各有 118.03 和 65.01 ms 的长帧。Apple 的窗口统计在正式静景、F03、T3 中分别记录到 47.38、43.97、33.59 ms 的 On-GPU 最大值。原生驱动未返回可用的逐绘制 pass GPU 时间，这些数据仍不足以把剩余时间精确分配给每个渲染 pass。[时间区间与驱动计数](courtyard_hitch_rework.json)
+
+无头中庭 55/55，Metal 军械库 27/27，全仓纹理 100/100，违规 0。三张原生同机位图均已核对，角色尺度 121.33 px，石材峰值线性 RGB 为 0.614。图中左侧为原始压缩优化前的实机图，右侧为本轮最终版本。水雾与火光的动画允许帧间变化。[静景](perf_before_after_still.jpg) · [F03](perf_before_after_f03.jpg) · [T3](perf_before_after_t3.jpg)
+
+从仓库根目录可以复跑实际输入采样。输出包含每帧动画节拍、相态、焦点、墙钟帧时和首次输入耗时。
+
+```sh
+.local/godot/Godot.app/Contents/MacOS/Godot --path game --fullscreen --rendering-method forward_plus --rendering-driver metal --disable-vsync --max-fps 0 --resolution 1920x1080 --audio-driver Dummy --script res://art_lab/courtyard_slice/profile_courtyard_casts.gd
+```

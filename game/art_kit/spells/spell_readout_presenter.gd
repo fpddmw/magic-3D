@@ -6,6 +6,7 @@ var stage
 var _nodes: Dictionary[String, Node3D]
 var _core_lights: Dictionary[String, OmniLight3D]
 var _anchors: Dictionary[String, String]
+var _delivered_tears := {}
 var _events: Dictionary
 var _state: Dictionary
 var _audio_sources: Dictionary[String, Node]
@@ -15,6 +16,7 @@ var _byproduct_stamps: Dictionary[String, int]
 func begin(host: Node3D) -> void:
 	stage = host
 	_events.clear()
+	_delivered_tears.clear()
 	_byproduct_stamps.clear()
 	_state = {"phase_index":-1, "radiative_light_energy":0.0, "lens_absorption":0.0, "core_scale":0.0,
 		"redshift_quench":0.0, "audio_cutoff_hz":ChannelAudio.cutoff_hz(), "audio_duck_db":0.0,
@@ -35,7 +37,11 @@ func move_anchors() -> void:
 
 func apply(kind: StringName, packet: Dictionary) -> void:
 	var source: String = packet.get("step_id", "")
-	for binding: Dictionary in stage.track.bindings_for(kind, source):
+	var bindings := stage.track.bindings_for(kind, source) as Array
+	if kind == &"structural_detach":
+		# Let the surface event supply dust and audio before the cavity is opened.
+		bindings = bindings.filter(func(b): return b.renderer == "tear") + bindings.filter(func(b): return b.renderer != "tear")
+	for binding: Dictionary in bindings:
 		var key := String(binding.get("id", "%s/%s" % [binding.renderer, source]))
 		var carrier_id := String(binding.get("carrier_id", source if not source.is_empty() else "main"))
 		match binding.renderer:
@@ -198,7 +204,13 @@ func _sample_cavity(key: String, binding: Dictionary, packet: Dictionary) -> voi
 	_state.cavity_events += 1
 	var locus: Vector3 = packet.get("cavity_locus", packet.position)
 	var axis: Vector3 = packet.get("stress_axis", Vector3.UP)
-	_state.cavity_bound = _event_atom("irregular_cavity", binding, &"structural_detach", packet, locus, axis)
+	var descriptor := binding.duplicate(true)
+	var identity := [packet.get("step_id",""), packet.world_id]
+	if _delivered_tears.has(identity):
+		var properties: Dictionary = descriptor.get("properties", {}).duplicate()
+		properties["emit_tear_debris"] = false
+		descriptor["properties"] = properties
+	_state.cavity_bound = _event_atom("irregular_cavity", descriptor, &"structural_detach", packet, locus, axis)
 
 
 func _sample_shards(key: String, binding: Dictionary, packet: Dictionary) -> void:
@@ -230,6 +242,7 @@ func _sample_tear(key: String, binding: Dictionary, kind: StringName, packet: Di
 	if _event_atom("structural_tear_puncture", binding, kind, packet,
 			packet.get("position", packet.get("contact_point", stage.center)), packet.get("normal", Vector3.UP)):
 		_state.tear_atom_triggered = true
+		if kind == &"structural_detach": _delivered_tears[[packet.get("step_id",""), packet.world_id]] = true
 
 
 func _sample_release(key: String, binding: Dictionary, packet: Dictionary) -> void:

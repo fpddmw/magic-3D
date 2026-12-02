@@ -136,15 +136,60 @@ void main() {
  imageStore(color,dest,vec4(mix(base,field*(1.-swallow),visible),original.a));
 }
 """
+class Programs extends RefCounted:
+	var rd: RenderingDevice
+	var shader := RID()
+	var copy_shader := RID()
+	var copy_pipeline := RID()
+	var pipeline := RID()
+	var sampler := RID()
+	var color_sampler := RID()
+
+	func compile() -> void:
+		if rd: return
+		rd=RenderingServer.get_rendering_device()
+		var source:=RDShaderSource.new()
+		source.source_compute=TRANSPORT
+		var code:=rd.shader_compile_spirv_from_source(source)
+		if not code.compile_error_compute.is_empty():
+			push_error(code.compile_error_compute)
+			return
+		shader=rd.shader_create_from_spirv(code)
+		pipeline=rd.compute_pipeline_create(shader)
+		source.source_compute=SNAPSHOT
+		code=rd.shader_compile_spirv_from_source(source)
+		if not code.compile_error_compute.is_empty():
+			push_error(code.compile_error_compute)
+			return
+		copy_shader=rd.shader_create_from_spirv(code)
+		copy_pipeline=rd.compute_pipeline_create(copy_shader)
+		sampler=rd.sampler_create(RDSamplerState.new())
+		var linear:=RDSamplerState.new()
+		linear.min_filter=RenderingDevice.SAMPLER_FILTER_LINEAR
+		linear.mag_filter=RenderingDevice.SAMPLER_FILTER_LINEAR
+		color_sampler=rd.sampler_create(linear)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PREDELETE and rd:
+			for id in [sampler, color_sampler, shader, copy_shader]:
+				if id.is_valid(): RenderingServer.call_on_render_thread(rd.free_rid.bind(id))
+
+static var _program_lock := Mutex.new()
+static var _program_cache: WeakRef
+
+static func shared_programs() -> Programs:
+	_program_lock.lock()
+	var result: Programs = _program_cache.get_ref() if _program_cache else null
+	if not result:
+		result = Programs.new()
+		_program_cache = weakref(result)
+	_program_lock.unlock()
+	return result
+
+var programs: Programs
 var rd: RenderingDevice
-var shader := RID()
-var copy_shader := RID()
-var copy_pipeline := RID()
-var pipeline := RID()
-var sampler := RID()
 var scratch := RID()
 var patch_size := Vector2i.ZERO
-var color_sampler := RID()
 var mutex := Mutex.new()
 var snapshot := PackedFloat32Array()
 var fronts:Array=[]
@@ -166,29 +211,6 @@ func submit_fronts(states:Array)->void:
 	fronts=states
 	mutex.unlock()
 	enabled=not states.is_empty()
-
-func _setup() -> void:
-	rd=RenderingServer.get_rendering_device()
-	var source:=RDShaderSource.new()
-	source.source_compute=TRANSPORT
-	var code:=rd.shader_compile_spirv_from_source(source)
-	if not code.compile_error_compute.is_empty():
-		push_error(code.compile_error_compute)
-		return
-	shader=rd.shader_create_from_spirv(code)
-	pipeline=rd.compute_pipeline_create(shader)
-	source.source_compute=SNAPSHOT
-	code=rd.shader_compile_spirv_from_source(source)
-	if not code.compile_error_compute.is_empty():
-		push_error(code.compile_error_compute)
-		return
-	copy_shader=rd.shader_create_from_spirv(code)
-	copy_pipeline=rd.compute_pipeline_create(copy_shader)
-	sampler=rd.sampler_create(RDSamplerState.new())
-	var linear:=RDSamplerState.new()
-	linear.min_filter=RenderingDevice.SAMPLER_FILTER_LINEAR
-	linear.mag_filter=RenderingDevice.SAMPLER_FILTER_LINEAR
-	color_sampler=rd.sampler_create(linear)
 
 func _binding(type: RenderingDevice.UniformType,index:int,ids:Array) -> RDUniform:
 	var uniform:=RDUniform.new()
@@ -235,14 +257,17 @@ func _draw_field(buffers:RenderSceneBuffersRD,s:PackedFloat32Array,other:=Packed
 		var second_area:=Rect2i(Vector2i((second_center-Vector2.ONE*second_r).floor()),Vector2i.ONE*ceili(2.*second_r+2.)).intersection(Rect2i(Vector2i.ZERO,size))
 		if second_area.has_area():area=area.merge(second_area) if area.has_area() else second_area
 	if not area.has_area():return
-	if not rd:_setup()
-	if not pipeline.is_valid() or not copy_pipeline.is_valid():return
+	if not rd:
+		programs = shared_programs()
+		programs.compile()
+		rd = programs.rd
+	if not programs.pipeline.is_valid() or not programs.copy_pipeline.is_valid():return
 	var overscan:=.11*r*absf(s[16]) if s[15]>=0. else maxf(0.,s[8]*1.6*ppm-r)
 	if not other.is_empty():overscan+=.11*second_r*absf(other[16])
 	var source:=area.grow(ceili(overscan)+3).intersection(Rect2i(Vector2i.ZERO,size))
 	if source.size.x>patch_size.x or source.size.y>patch_size.y:
 		if scratch.is_valid():rd.free_rid(scratch)
-		patch_size=Vector2i(ceili(source.size.x/64.)*64,ceili(source.size.y/64.)*64)
+		patch_size=patch_size.max(Vector2i(ceili(source.size.x/64.)*64,ceili(source.size.y/64.)*64))
 		var format:=RDTextureFormat.new()
 		format.width=patch_size.x
 		format.height=patch_size.y
@@ -255,27 +280,26 @@ func _draw_field(buffers:RenderSceneBuffersRD,s:PackedFloat32Array,other:=Packed
 	else:push.append_array(PackedFloat32Array([second_center.x,second_center.y,second_ppm,other[3],other[4],other[15],other[16],other[17]]))
 	for view in buffers.get_view_count():
 		var layer:=buffers.get_color_layer(view)
-		var copy_bindings:=UniformSetCacheRD.get_cache(copy_shader,0,[
+		var copy_bindings:=UniformSetCacheRD.get_cache(programs.copy_shader,0,[
 			_binding(RenderingDevice.UNIFORM_TYPE_IMAGE,0,[layer]),
 			_binding(RenderingDevice.UNIFORM_TYPE_IMAGE,1,[scratch])])
 		var uniforms:=[_binding(RenderingDevice.UNIFORM_TYPE_IMAGE,0,[buffers.get_color_layer(view)]),
-			_binding(RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE,1,[sampler,buffers.get_depth_layer(view)]),
-			_binding(RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE,2,[color_sampler,scratch])]
-		var bindings:=UniformSetCacheRD.get_cache(shader,0,uniforms)
+			_binding(RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE,1,[programs.sampler,buffers.get_depth_layer(view)]),
+			_binding(RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE,2,[programs.color_sampler,scratch])]
+		var bindings:=UniformSetCacheRD.get_cache(programs.shader,0,uniforms)
 		var list:=rd.compute_list_begin()
-		rd.compute_list_bind_compute_pipeline(list,copy_pipeline)
+		rd.compute_list_bind_compute_pipeline(list,programs.copy_pipeline)
 		rd.compute_list_bind_uniform_set(list,copy_bindings,0)
 		var rect:=PackedInt32Array([source.position.x,source.position.y,source.size.x,source.size.y])
 		rd.compute_list_set_push_constant(list,rect.to_byte_array(),16)
 		rd.compute_list_dispatch(list,ceili(source.size.x/8.),ceili(source.size.y/8.),1)
 		rd.compute_list_add_barrier(list)
-		rd.compute_list_bind_compute_pipeline(list,pipeline)
+		rd.compute_list_bind_compute_pipeline(list,programs.pipeline)
 		rd.compute_list_bind_uniform_set(list,bindings,0)
 		rd.compute_list_set_push_constant(list,push.to_byte_array(),128)
 		rd.compute_list_dispatch(list,ceili(area.size.x/8.),ceili(area.size.y/8.),1)
 		rd.compute_list_end()
 
-func _notification(what:int) -> void:
-	if what==NOTIFICATION_PREDELETE and rd:
-		for id in [scratch,sampler,color_sampler,shader,copy_shader]:
-			if id.is_valid():RenderingServer.call_on_render_thread(rd.free_rid.bind(id))
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and rd and scratch.is_valid():
+		RenderingServer.call_on_render_thread(rd.free_rid.bind(scratch))

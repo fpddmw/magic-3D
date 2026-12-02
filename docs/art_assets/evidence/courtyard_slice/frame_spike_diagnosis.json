@@ -1,0 +1,2615 @@
+{
+  "formal_gate": "stage2a_metrics.json",
+  "formal_pid_8562_apple_intervals": {
+    "f03": {
+      "native_trace": "courtyard_8562_f03_20261202_082229_to_082238.atrc",
+      "pass_bins": 5,
+      "intervals": {
+        "on_gpu": {
+          "mean_ms": 19.4642,
+          "max_ms": 40.3172,
+          "peak_window_start_s": 2.5293,
+          "peak_window_end_s": 3.4733,
+          "n": 306
+        },
+        "next_drawable": {
+          "mean_ms": 0.0161,
+          "max_ms": 0.0288,
+          "peak_window_start_s": 0.5253,
+          "peak_window_end_s": 1.5233,
+          "n": 306
+        },
+        "cpu": {
+          "mean_ms": 2.344,
+          "max_ms": 3.588,
+          "peak_window_start_s": 0.5253,
+          "peak_window_end_s": 1.5233,
+          "n": 306
+        },
+        "gpu_done_to_completion": {
+          "mean_ms": 6.8144,
+          "max_ms": 12.2476,
+          "peak_window_start_s": 1.5243,
+          "peak_window_end_s": 2.5233,
+          "n": 306
+        }
+      }
+    },
+    "still": {
+      "native_trace": "courtyard_8562_still_20261202_082212_to_082220.atrc",
+      "pass_bins": 5,
+      "intervals": {
+        "on_gpu": {
+          "mean_ms": 18.1269,
+          "max_ms": 39.1002,
+          "peak_window_start_s": 2.2737,
+          "peak_window_end_s": 3.2737,
+          "n": 328
+        },
+        "next_drawable": {
+          "mean_ms": 0.0134,
+          "max_ms": 0.0436,
+          "peak_window_start_s": 0.2757,
+          "peak_window_end_s": 1.7037,
+          "n": 328
+        },
+        "cpu": {
+          "mean_ms": 2.031,
+          "max_ms": 20.0738,
+          "peak_window_start_s": 2.2737,
+          "peak_window_end_s": 3.2737,
+          "n": 328
+        },
+        "gpu_done_to_completion": {
+          "mean_ms": 6.6481,
+          "max_ms": 11.5957,
+          "peak_window_start_s": 4.2767,
+          "peak_window_end_s": 5.2737,
+          "n": 328
+        }
+      }
+    },
+    "t3": {
+      "native_trace": "courtyard_8562_t3_20261202_082245_to_082253.atrc",
+      "pass_bins": 4,
+      "intervals": {
+        "on_gpu": {
+          "mean_ms": 19.8768,
+          "max_ms": 33.7911,
+          "peak_window_start_s": 1.8938,
+          "peak_window_end_s": 2.8868,
+          "n": 242
+        },
+        "next_drawable": {
+          "mean_ms": 0.0161,
+          "max_ms": 0.1758,
+          "peak_window_start_s": 1.8938,
+          "peak_window_end_s": 2.8868,
+          "n": 242
+        },
+        "cpu": {
+          "mean_ms": 2.4116,
+          "max_ms": 4.1412,
+          "peak_window_start_s": 3.8868,
+          "peak_window_end_s": 4.8868,
+          "n": 242
+        },
+        "gpu_done_to_completion": {
+          "mean_ms": 6.7798,
+          "max_ms": 12.6419,
+          "peak_window_start_s": 2.8868,
+          "peak_window_end_s": 3.8868,
+          "n": 242
+        }
+      }
+    }
+  },
+  "diagnostic_method": [
+    "Original formal captures used 120 warm + 360 post-draw frame intervals at native 1920x1080. F03/T3 were held after setup. Maxima in the retrievable native Apple trace are for complete bins inside that sample only. Maxima of different metrics need not be on the same frame.",
+    "New diagnostic is Forward+ Metal on Apple M6 in a 1920x1080 UPDATE_ALWAYS SubViewport. force_draw(false) submits without display presentation. A small desktop window runs the controller. Values from this replay do not replace official presentation measurements.",
+    "F03 and T3 use the same Stage 2A preview law, production spells, actors and room. Each process sees two live casts per spell in fresh room instances, with 120 warm room frames before each cast. The second and detail runs retain the original resource lookup behavior. The prefetch run holds a reference to the T3 PackedScene from room entry.",
+    "Durations are inclusive elapsed wall time. A script callback can wait inside renderer or resource code. Native signpost coverage is the union of matched driver compile/pipeline-create intervals across threads. It measures temporal overlap, not CPU-exclusive time. The renderer signal interval includes submission and stalls, not a specific GPU encoder.",
+    "Tests isolate live onset and held-state costs. No named per-encoder GPU durations were recovered for the original 360-frame capture. On this machine Instruments / xctrace is unavailable and Godot viewport GPU timestamps returned zero on that capture.",
+    "External profiling scripts in the detail and prefetch processes reported a resource-lifetime warning during shutdown after writing the samples. No diagnostic process is intentionally kept alive."
+  ],
+  "held_offscreen_single_subtractions": {
+    "f03": {
+      "full": {
+        "n": 240,
+        "p50_ms": 11.077,
+        "p95_ms": 12.433,
+        "max_ms": 14.3,
+        "median_primitives": 213793.0,
+        "median_draws": 218.0,
+        "pipeline_counter_delta": 0
+      },
+      "half_pixels": {
+        "n": 240,
+        "p50_ms": 7.514,
+        "p95_ms": 9.226,
+        "max_ms": 10.089,
+        "median_primitives": 213793.0,
+        "median_draws": 218.0,
+        "pipeline_counter_delta": 0
+      },
+      "hidden_masonry": {
+        "n": 240,
+        "p50_ms": 6.305,
+        "p95_ms": 8.367,
+        "max_ms": 8.733,
+        "median_primitives": 62949.0,
+        "median_draws": 105.0,
+        "pipeline_counter_delta": 0
+      },
+      "frozen_mirror": {
+        "n": 240,
+        "p50_ms": 11.238,
+        "p95_ms": 12.303,
+        "max_ms": 13.024,
+        "median_primitives": 213793.0,
+        "median_draws": 218.0,
+        "pipeline_counter_delta": 0
+      },
+      "full_repeat": {
+        "n": 240,
+        "p50_ms": 11.023,
+        "p95_ms": 12.865,
+        "max_ms": 16.784,
+        "median_primitives": 213793.0,
+        "median_draws": 218.0,
+        "pipeline_counter_delta": 0
+      }
+    },
+    "t3": {
+      "full": {
+        "n": 240,
+        "p50_ms": 11.518,
+        "p95_ms": 13.249,
+        "max_ms": 15.494,
+        "median_primitives": 315213.0,
+        "median_draws": 241.0,
+        "pipeline_counter_delta": 1
+      },
+      "half_pixels": {
+        "n": 240,
+        "p50_ms": 9.117,
+        "p95_ms": 11.617,
+        "max_ms": 12.859,
+        "median_primitives": 315075.0,
+        "median_draws": 238.0,
+        "pipeline_counter_delta": 0
+      },
+      "hidden_masonry": {
+        "n": 240,
+        "p50_ms": 7.664,
+        "p95_ms": 11.197,
+        "max_ms": 12.506,
+        "median_primitives": 124942.0,
+        "median_draws": 94.0,
+        "pipeline_counter_delta": 0
+      },
+      "frozen_mirror": {
+        "n": 240,
+        "p50_ms": 17.43,
+        "p95_ms": 21.687,
+        "max_ms": 23.107,
+        "median_primitives": 315029.0,
+        "median_draws": 237.0,
+        "pipeline_counter_delta": 0
+      },
+      "full_repeat": {
+        "n": 240,
+        "p50_ms": 14.872,
+        "p95_ms": 18.128,
+        "max_ms": 24.673,
+        "median_primitives": 315029.0,
+        "median_draws": 237.0,
+        "pipeline_counter_delta": 0
+      }
+    }
+  },
+  "live_trials": {
+    "second": {
+      "f03": [
+        {
+          "pass": 0,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.34,
+            "p95_ms": 35.555,
+            "max_ms": 119.186
+          },
+          "peak_frames": [
+            {
+              "frame": 89,
+              "spell_s": 0.8167,
+              "wall_ms": 119.186,
+              "inside_pre_to_post_draw_wall_ms": 10.269,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 113,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 48.596,
+              "methods": [
+                {
+                  "function": "_beat.commit_release",
+                  "inclusive_ms": 0.079
+                },
+                {
+                  "function": "_mount.crescent",
+                  "inclusive_ms": 25.877
+                },
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 7.128
+                },
+                {
+                  "function": "front_started",
+                  "inclusive_ms": 90.502
+                },
+                {
+                  "function": "_reflect",
+                  "inclusive_ms": 14.401
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 106.003
+                }
+              ]
+            },
+            {
+              "frame": 94,
+              "spell_s": 1.1,
+              "wall_ms": 53.148,
+              "inside_pre_to_post_draw_wall_ms": 5.083,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 3,
+              "native_signpost_span_counts": {
+                "shader_compile": 43,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 3
+              },
+              "union_native_compile_create_wall_intervals_ms": 20.491,
+              "methods": [
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 7.804
+                },
+                {
+                  "function": "committed_contact",
+                  "inclusive_ms": 38.644
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 44.289
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 1.684
+                }
+              ]
+            },
+            {
+              "frame": 2,
+              "spell_s": 0.0167,
+              "wall_ms": 51.132,
+              "inside_pre_to_post_draw_wall_ms": 5.231,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 84,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 29.763,
+              "methods": [
+                {
+                  "function": "_start_floor",
+                  "inclusive_ms": 45.227
+                },
+                {
+                  "function": "_beat.windup_start",
+                  "inclusive_ms": 45.263
+                }
+              ]
+            },
+            {
+              "frame": 92,
+              "spell_s": 1.0167,
+              "wall_ms": 48.335,
+              "inside_pre_to_post_draw_wall_ms": 43.218,
+              "physics_steps": 4,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 96,
+              "spell_s": 1.1667,
+              "wall_ms": 48.033,
+              "inside_pre_to_post_draw_wall_ms": 45.947,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 90,
+              "spell_s": 0.8167,
+              "wall_ms": 47.376,
+              "inside_pre_to_post_draw_wall_ms": 45.734,
+              "physics_steps": 0,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 88,
+              "spell_s": 0.7833,
+              "wall_ms": 46.366,
+              "inside_pre_to_post_draw_wall_ms": 44.087,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 84,
+              "spell_s": 0.6333,
+              "wall_ms": 45.521,
+              "inside_pre_to_post_draw_wall_ms": 42.93,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 2629.064
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 0.329
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 45.263
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 0.049
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.079
+            },
+            {
+              "function": "_mount.crescent",
+              "inclusive_ms": 25.877
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.054
+            },
+            {
+              "function": "_beat.recovery_end",
+              "inclusive_ms": 0.043
+            }
+          ]
+        },
+        {
+          "pass": 1,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 10.746,
+            "p95_ms": 12.333,
+            "max_ms": 45.472
+          },
+          "peak_frames": [
+            {
+              "frame": 75,
+              "spell_s": 0.8167,
+              "wall_ms": 45.472,
+              "inside_pre_to_post_draw_wall_ms": 6.651,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 1,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 4.657,
+              "methods": [
+                {
+                  "function": "_mount.crescent",
+                  "inclusive_ms": 1.522
+                },
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 11.867
+                },
+                {
+                  "function": "front_started",
+                  "inclusive_ms": 16.681
+                },
+                {
+                  "function": "_reflect",
+                  "inclusive_ms": 18.758
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 36.975
+                }
+              ]
+            },
+            {
+              "frame": 100,
+              "spell_s": 1.0833,
+              "wall_ms": 18.61,
+              "inside_pre_to_post_draw_wall_ms": 4.776,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 3,
+              "native_signpost_span_counts": {
+                "shader_compile": 1,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 3
+              },
+              "union_native_compile_create_wall_intervals_ms": 3.673,
+              "methods": [
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 9.888
+                },
+                {
+                  "function": "committed_contact",
+                  "inclusive_ms": 10.296
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 12.232
+                }
+              ]
+            },
+            {
+              "frame": 12,
+              "spell_s": 0.1667,
+              "wall_ms": 13.994,
+              "inside_pre_to_post_draw_wall_ms": 11.59,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 1,
+              "spell_s": 0.0167,
+              "wall_ms": 13.526,
+              "inside_pre_to_post_draw_wall_ms": 12.861,
+              "physics_steps": 0,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 137,
+              "spell_s": 1.5,
+              "wall_ms": 13.163,
+              "inside_pre_to_post_draw_wall_ms": 11.158,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 140,
+              "spell_s": 1.5333,
+              "wall_ms": 12.978,
+              "inside_pre_to_post_draw_wall_ms": 10.85,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 101,
+              "spell_s": 1.1,
+              "wall_ms": 12.618,
+              "inside_pre_to_post_draw_wall_ms": 8.796,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": [
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 1.716
+                }
+              ]
+            },
+            {
+              "frame": 8,
+              "spell_s": 0.1167,
+              "wall_ms": 12.489,
+              "inside_pre_to_post_draw_wall_ms": 9.618,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 2477.32
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 0.69
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 0.578
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 0.056
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.102
+            },
+            {
+              "function": "_mount.crescent",
+              "inclusive_ms": 1.522
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.047
+            },
+            {
+              "function": "_beat.recovery_end",
+              "inclusive_ms": 0.042
+            }
+          ]
+        }
+      ],
+      "t3": [
+        {
+          "pass": 0,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.972,
+            "p95_ms": 30.621,
+            "max_ms": 185.705
+          },
+          "peak_frames": [
+            {
+              "frame": 90,
+              "spell_s": 1.3167,
+              "wall_ms": 185.705,
+              "inside_pre_to_post_draw_wall_ms": 7.515,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 18,
+              "native_signpost_span_counts": {
+                "render_pipeline_create": 18,
+                "shader_compile": 186
+              },
+              "union_native_compile_create_wall_intervals_ms": 78.215,
+              "methods": [
+                {
+                  "function": "_mount.core",
+                  "inclusive_ms": 125.501
+                },
+                {
+                  "function": "_start_tethers",
+                  "inclusive_ms": 25.227
+                },
+                {
+                  "function": "_beat.omen_peak",
+                  "inclusive_ms": 176.357
+                }
+              ]
+            },
+            {
+              "frame": 2,
+              "spell_s": 0.1167,
+              "wall_ms": 48.585,
+              "inside_pre_to_post_draw_wall_ms": 46.585,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 7,
+              "spell_s": 0.3167,
+              "wall_ms": 45.73,
+              "inside_pre_to_post_draw_wall_ms": 42.989,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 4,
+              "spell_s": 0.2,
+              "wall_ms": 44.76,
+              "inside_pre_to_post_draw_wall_ms": 42.552,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 5,
+              "spell_s": 0.2333,
+              "wall_ms": 36.133,
+              "inside_pre_to_post_draw_wall_ms": 34.004,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 6,
+              "spell_s": 0.2667,
+              "wall_ms": 36.035,
+              "inside_pre_to_post_draw_wall_ms": 33.686,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 8,
+              "spell_s": 0.35,
+              "wall_ms": 35.184,
+              "inside_pre_to_post_draw_wall_ms": 33.077,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 3,
+              "spell_s": 0.15,
+              "wall_ms": 34.825,
+              "inside_pre_to_post_draw_wall_ms": 32.857,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 2168.635
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 0.584
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 28.777
+            },
+            {
+              "function": "_mount.core",
+              "inclusive_ms": 125.501
+            },
+            {
+              "function": "_start_tethers",
+              "inclusive_ms": 25.227
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 176.357
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.048
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.042
+            },
+            {
+              "function": "_beat.recovery_end",
+              "inclusive_ms": 0.605
+            }
+          ]
+        },
+        {
+          "pass": 1,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.826,
+            "p95_ms": 15.447,
+            "max_ms": 46.58
+          },
+          "peak_frames": [
+            {
+              "frame": 108,
+              "spell_s": 1.3167,
+              "wall_ms": 46.58,
+              "inside_pre_to_post_draw_wall_ms": 4.209,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 18,
+              "native_signpost_span_counts": {
+                "render_pipeline_create": 18
+              },
+              "union_native_compile_create_wall_intervals_ms": 2.963,
+              "methods": [
+                {
+                  "function": "_mount.core",
+                  "inclusive_ms": 36.141
+                },
+                {
+                  "function": "_start_tethers",
+                  "inclusive_ms": 3.711
+                },
+                {
+                  "function": "_beat.omen_peak",
+                  "inclusive_ms": 40.734
+                }
+              ]
+            },
+            {
+              "frame": 109,
+              "spell_s": 1.3667,
+              "wall_ms": 22.951,
+              "inside_pre_to_post_draw_wall_ms": 5.373,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 7,
+              "native_signpost_span_counts": {
+                "render_pipeline_create": 7
+              },
+              "union_native_compile_create_wall_intervals_ms": 2.349,
+              "methods": [
+                {
+                  "function": "_reflect",
+                  "inclusive_ms": 12.486
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 13.352
+                }
+              ]
+            },
+            {
+              "frame": 41,
+              "spell_s": 0.4833,
+              "wall_ms": 16.499,
+              "inside_pre_to_post_draw_wall_ms": 14.937,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 46,
+              "spell_s": 0.55,
+              "wall_ms": 16.477,
+              "inside_pre_to_post_draw_wall_ms": 14.095,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 39,
+              "spell_s": 0.45,
+              "wall_ms": 16.362,
+              "inside_pre_to_post_draw_wall_ms": 15.13,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 40,
+              "spell_s": 0.4667,
+              "wall_ms": 16.297,
+              "inside_pre_to_post_draw_wall_ms": 15.015,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 48,
+              "spell_s": 0.5833,
+              "wall_ms": 16.191,
+              "inside_pre_to_post_draw_wall_ms": 14.152,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 37,
+              "spell_s": 0.4167,
+              "wall_ms": 16.144,
+              "inside_pre_to_post_draw_wall_ms": 14.941,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 1899.554
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 0.394
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 0.552
+            },
+            {
+              "function": "_mount.core",
+              "inclusive_ms": 36.141
+            },
+            {
+              "function": "_start_tethers",
+              "inclusive_ms": 3.711
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 40.734
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.04
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.043
+            }
+          ]
+        }
+      ]
+    },
+    "detail": {
+      "f03": [
+        {
+          "pass": 0,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.143,
+            "p95_ms": 36.164,
+            "max_ms": 131.741
+          },
+          "peak_frames": [
+            {
+              "frame": 29,
+              "spell_s": 0.8167,
+              "wall_ms": 131.741,
+              "inside_pre_to_post_draw_wall_ms": 7.542,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 113,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 51.521,
+              "methods": [
+                {
+                  "function": "_beat.commit_release",
+                  "inclusive_ms": 0.102
+                },
+                {
+                  "function": "mount.resolve.crescent",
+                  "inclusive_ms": 0.008
+                },
+                {
+                  "function": "mount.instantiate.crescent",
+                  "inclusive_ms": 0.502
+                },
+                {
+                  "function": "mount.add_child.crescent",
+                  "inclusive_ms": 37.004
+                },
+                {
+                  "function": "front._mount",
+                  "inclusive_ms": 37.55
+                },
+                {
+                  "function": "front.ribbons",
+                  "inclusive_ms": 36.582
+                },
+                {
+                  "function": "front.surface_commit_and_material",
+                  "inclusive_ms": 26.441
+                },
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 6.021
+                },
+                {
+                  "function": "front.wash_mount_and_sparks",
+                  "inclusive_ms": 6.263
+                },
+                {
+                  "function": "_reflect",
+                  "inclusive_ms": 11.878
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 120.891
+                }
+              ]
+            },
+            {
+              "frame": 0,
+              "spell_s": 0.0167,
+              "wall_ms": 71.141,
+              "inside_pre_to_post_draw_wall_ms": 5.573,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 84,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 39.377,
+              "methods": [
+                {
+                  "function": "_start_floor",
+                  "inclusive_ms": 64.184
+                },
+                {
+                  "function": "_beat.windup_start",
+                  "inclusive_ms": 64.244
+                }
+              ]
+            },
+            {
+              "frame": 25,
+              "spell_s": 0.65,
+              "wall_ms": 48.209,
+              "inside_pre_to_post_draw_wall_ms": 44.699,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 22,
+              "spell_s": 0.5333,
+              "wall_ms": 46.856,
+              "inside_pre_to_post_draw_wall_ms": 43.641,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": [
+                {
+                  "function": "_beat.omen_peak",
+                  "inclusive_ms": 0.062
+                }
+              ]
+            },
+            {
+              "frame": 26,
+              "spell_s": 0.7,
+              "wall_ms": 46.805,
+              "inside_pre_to_post_draw_wall_ms": 43.158,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 20,
+              "spell_s": 0.45,
+              "wall_ms": 46.766,
+              "inside_pre_to_post_draw_wall_ms": 43.232,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 18,
+              "spell_s": 0.3667,
+              "wall_ms": 46.107,
+              "inside_pre_to_post_draw_wall_ms": 42.302,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 50,
+              "spell_s": 1.0833,
+              "wall_ms": 39.362,
+              "inside_pre_to_post_draw_wall_ms": 3.966,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 3,
+              "native_signpost_span_counts": {
+                "shader_compile": 43,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 3
+              },
+              "union_native_compile_create_wall_intervals_ms": 16.489,
+              "methods": [
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 7.124
+                },
+                {
+                  "function": "committed_contact",
+                  "inclusive_ms": 31.169
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 34.43
+                }
+              ]
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 2524.713
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 0.469
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 64.244
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 0.062
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.102
+            },
+            {
+              "function": "mount.resolve.crescent",
+              "inclusive_ms": 0.008
+            },
+            {
+              "function": "mount.instantiate.crescent",
+              "inclusive_ms": 0.502
+            },
+            {
+              "function": "mount.add_child.crescent",
+              "inclusive_ms": 37.004
+            },
+            {
+              "function": "front._mount",
+              "inclusive_ms": 37.55
+            },
+            {
+              "function": "front.paint_crescent",
+              "inclusive_ms": 0.175
+            },
+            {
+              "function": "front.launch",
+              "inclusive_ms": 0.012
+            },
+            {
+              "function": "front.ribbons",
+              "inclusive_ms": 36.582
+            },
+            {
+              "function": "front.surface_build",
+              "inclusive_ms": 0.795
+            },
+            {
+              "function": "front.surface_commit_and_material",
+              "inclusive_ms": 26.441
+            },
+            {
+              "function": "front.wash_mount_and_sparks",
+              "inclusive_ms": 6.263
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.043
+            },
+            {
+              "function": "_beat.recovery_end",
+              "inclusive_ms": 0.025
+            }
+          ]
+        },
+        {
+          "pass": 1,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.193,
+            "p95_ms": 13.549,
+            "max_ms": 47.522
+          },
+          "peak_frames": [
+            {
+              "frame": 3,
+              "spell_s": 0.1667,
+              "wall_ms": 47.522,
+              "inside_pre_to_post_draw_wall_ms": 45.094,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 1,
+              "spell_s": 0.0833,
+              "wall_ms": 47.491,
+              "inside_pre_to_post_draw_wall_ms": 43.978,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 0,
+              "spell_s": 0.0333,
+              "wall_ms": 47.174,
+              "inside_pre_to_post_draw_wall_ms": 42.388,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 10.346,
+              "methods": [
+                {
+                  "function": "_beat.windup_start",
+                  "inclusive_ms": 0.775
+                }
+              ]
+            },
+            {
+              "frame": 4,
+              "spell_s": 0.2167,
+              "wall_ms": 47.013,
+              "inside_pre_to_post_draw_wall_ms": 43.627,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 61,
+              "spell_s": 0.8167,
+              "wall_ms": 38.292,
+              "inside_pre_to_post_draw_wall_ms": 6.24,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 1,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 3.506,
+              "methods": [
+                {
+                  "function": "mount.resolve.crescent",
+                  "inclusive_ms": 0.006
+                },
+                {
+                  "function": "mount.instantiate.crescent",
+                  "inclusive_ms": 0.337
+                },
+                {
+                  "function": "mount.add_child.crescent",
+                  "inclusive_ms": 0.878
+                },
+                {
+                  "function": "front._mount",
+                  "inclusive_ms": 1.246
+                },
+                {
+                  "function": "front.ribbons",
+                  "inclusive_ms": 1.233
+                },
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 9.637
+                },
+                {
+                  "function": "front.wash_mount_and_sparks",
+                  "inclusive_ms": 10.074
+                },
+                {
+                  "function": "_reflect",
+                  "inclusive_ms": 15.773
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 30.695
+                }
+              ]
+            },
+            {
+              "frame": 2,
+              "spell_s": 0.1333,
+              "wall_ms": 36.341,
+              "inside_pre_to_post_draw_wall_ms": 31.768,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 5,
+              "spell_s": 0.2667,
+              "wall_ms": 20.721,
+              "inside_pre_to_post_draw_wall_ms": 17.748,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 6,
+              "spell_s": 0.3,
+              "wall_ms": 19.416,
+              "inside_pre_to_post_draw_wall_ms": 17.416,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 2311.479
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 0.685
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 0.775
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 0.038
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.136
+            },
+            {
+              "function": "mount.resolve.crescent",
+              "inclusive_ms": 0.006
+            },
+            {
+              "function": "mount.instantiate.crescent",
+              "inclusive_ms": 0.337
+            },
+            {
+              "function": "mount.add_child.crescent",
+              "inclusive_ms": 0.878
+            },
+            {
+              "function": "front._mount",
+              "inclusive_ms": 1.246
+            },
+            {
+              "function": "front.paint_crescent",
+              "inclusive_ms": 0.095
+            },
+            {
+              "function": "front.launch",
+              "inclusive_ms": 0.011
+            },
+            {
+              "function": "front.ribbons",
+              "inclusive_ms": 1.233
+            },
+            {
+              "function": "front.surface_build",
+              "inclusive_ms": 0.785
+            },
+            {
+              "function": "front.surface_commit_and_material",
+              "inclusive_ms": 0.145
+            },
+            {
+              "function": "front.wash_mount_and_sparks",
+              "inclusive_ms": 10.074
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.044
+            },
+            {
+              "function": "_beat.recovery_end",
+              "inclusive_ms": 0.037
+            }
+          ]
+        }
+      ],
+      "t3": [
+        {
+          "pass": 0,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.887,
+            "p95_ms": 23.517,
+            "max_ms": 207.562
+          },
+          "peak_frames": [
+            {
+              "frame": 87,
+              "spell_s": 1.3167,
+              "wall_ms": 207.562,
+              "inside_pre_to_post_draw_wall_ms": 8.106,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 18,
+              "native_signpost_span_counts": {
+                "render_pipeline_create": 18,
+                "shader_compile": 186
+              },
+              "union_native_compile_create_wall_intervals_ms": 80.809,
+              "methods": [
+                {
+                  "function": "mount.resolve.core",
+                  "inclusive_ms": 63.755
+                },
+                {
+                  "function": "mount.instantiate.core",
+                  "inclusive_ms": 0.5
+                },
+                {
+                  "function": "mount.add_child.core",
+                  "inclusive_ms": 80.504
+                },
+                {
+                  "function": "_start_tethers",
+                  "inclusive_ms": 27.91
+                },
+                {
+                  "function": "_beat.omen_peak",
+                  "inclusive_ms": 197.823
+                }
+              ]
+            },
+            {
+              "frame": 0,
+              "spell_s": 0.05,
+              "wall_ms": 53.355,
+              "inside_pre_to_post_draw_wall_ms": 8.847,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 42,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 24.881,
+              "methods": [
+                {
+                  "function": "_start_floor",
+                  "inclusive_ms": 41.227
+                },
+                {
+                  "function": "_beat.windup_start",
+                  "inclusive_ms": 41.314
+                }
+              ]
+            },
+            {
+              "frame": 1,
+              "spell_s": 0.1,
+              "wall_ms": 48.918,
+              "inside_pre_to_post_draw_wall_ms": 45.758,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 3,
+              "spell_s": 0.2,
+              "wall_ms": 47.908,
+              "inside_pre_to_post_draw_wall_ms": 45.463,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 2,
+              "spell_s": 0.15,
+              "wall_ms": 35.884,
+              "inside_pre_to_post_draw_wall_ms": 33.011,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 4,
+              "spell_s": 0.25,
+              "wall_ms": 34.786,
+              "inside_pre_to_post_draw_wall_ms": 32.453,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 132,
+              "spell_s": 1.9,
+              "wall_ms": 32.533,
+              "inside_pre_to_post_draw_wall_ms": 27.539,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 131,
+              "spell_s": 1.8667,
+              "wall_ms": 31.287,
+              "inside_pre_to_post_draw_wall_ms": 28.366,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 2309.327
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 0.749
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 41.314
+            },
+            {
+              "function": "mount.resolve.core",
+              "inclusive_ms": 63.755
+            },
+            {
+              "function": "mount.instantiate.core",
+              "inclusive_ms": 0.5
+            },
+            {
+              "function": "mount.add_child.core",
+              "inclusive_ms": 80.504
+            },
+            {
+              "function": "_start_tethers",
+              "inclusive_ms": 27.91
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 197.823
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.048
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.043
+            },
+            {
+              "function": "_beat.recovery_end",
+              "inclusive_ms": 0.744
+            }
+          ]
+        },
+        {
+          "pass": 1,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 9.699,
+            "p95_ms": 23.617,
+            "max_ms": 239.743
+          },
+          "peak_frames": [
+            {
+              "frame": 130,
+              "spell_s": 1.3167,
+              "wall_ms": 239.743,
+              "inside_pre_to_post_draw_wall_ms": 165.893,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 18,
+              "native_signpost_span_counts": {
+                "render_pipeline_create": 18
+              },
+              "union_native_compile_create_wall_intervals_ms": 196.691,
+              "methods": [
+                {
+                  "function": "mount.resolve.core",
+                  "inclusive_ms": 59.572
+                },
+                {
+                  "function": "mount.instantiate.core",
+                  "inclusive_ms": 0.623
+                },
+                {
+                  "function": "mount.add_child.core",
+                  "inclusive_ms": 0.462
+                },
+                {
+                  "function": "_start_tethers",
+                  "inclusive_ms": 7.773
+                },
+                {
+                  "function": "_beat.omen_peak",
+                  "inclusive_ms": 69.103
+                }
+              ]
+            },
+            {
+              "frame": 201,
+              "spell_s": 2.15,
+              "wall_ms": 48.925,
+              "inside_pre_to_post_draw_wall_ms": 43.666,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 200,
+              "spell_s": 2.1,
+              "wall_ms": 48.602,
+              "inside_pre_to_post_draw_wall_ms": 44.716,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 199,
+              "spell_s": 2.0667,
+              "wall_ms": 35.92,
+              "inside_pre_to_post_draw_wall_ms": 31.325,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 202,
+              "spell_s": 2.2,
+              "wall_ms": 33.872,
+              "inside_pre_to_post_draw_wall_ms": 28.207,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 203,
+              "spell_s": 2.2333,
+              "wall_ms": 33.39,
+              "inside_pre_to_post_draw_wall_ms": 29.249,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 198,
+              "spell_s": 2.0333,
+              "wall_ms": 32.537,
+              "inside_pre_to_post_draw_wall_ms": 27.092,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 197,
+              "spell_s": 2.0,
+              "wall_ms": 31.376,
+              "inside_pre_to_post_draw_wall_ms": 27.871,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 2482.434
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 1.289
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 0.857
+            },
+            {
+              "function": "mount.resolve.core",
+              "inclusive_ms": 59.572
+            },
+            {
+              "function": "mount.instantiate.core",
+              "inclusive_ms": 0.623
+            },
+            {
+              "function": "mount.add_child.core",
+              "inclusive_ms": 0.462
+            },
+            {
+              "function": "_start_tethers",
+              "inclusive_ms": 7.773
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 69.103
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.047
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.063
+            }
+          ]
+        }
+      ]
+    },
+    "prefetch": {
+      "f03": [
+        {
+          "pass": 0,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.739,
+            "p95_ms": 33.96,
+            "max_ms": 206.775
+          },
+          "peak_frames": [
+            {
+              "frame": 34,
+              "spell_s": 0.8167,
+              "wall_ms": 206.775,
+              "inside_pre_to_post_draw_wall_ms": 22.544,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 113,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 82.849,
+              "methods": [
+                {
+                  "function": "_beat.commit_release",
+                  "inclusive_ms": 0.132
+                },
+                {
+                  "function": "mount.resolve.crescent",
+                  "inclusive_ms": 0.01
+                },
+                {
+                  "function": "mount.instantiate.crescent",
+                  "inclusive_ms": 0.631
+                },
+                {
+                  "function": "mount.add_child.crescent",
+                  "inclusive_ms": 54.9
+                },
+                {
+                  "function": "front._mount",
+                  "inclusive_ms": 55.643
+                },
+                {
+                  "function": "front.ribbons",
+                  "inclusive_ms": 50.854
+                },
+                {
+                  "function": "front.surface_build",
+                  "inclusive_ms": 1.194
+                },
+                {
+                  "function": "front.surface_commit_and_material",
+                  "inclusive_ms": 40.936
+                },
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 10.546
+                },
+                {
+                  "function": "front.wash_mount_and_sparks",
+                  "inclusive_ms": 10.985
+                },
+                {
+                  "function": "_reflect",
+                  "inclusive_ms": 17.878
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 179.675
+                }
+              ]
+            },
+            {
+              "frame": 0,
+              "spell_s": 0.0167,
+              "wall_ms": 68.724,
+              "inside_pre_to_post_draw_wall_ms": 5.851,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 84,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 37.213,
+              "methods": [
+                {
+                  "function": "_start_floor",
+                  "inclusive_ms": 61.182
+                },
+                {
+                  "function": "_beat.windup_start",
+                  "inclusive_ms": 61.245
+                }
+              ]
+            },
+            {
+              "frame": 52,
+              "spell_s": 1.0833,
+              "wall_ms": 66.344,
+              "inside_pre_to_post_draw_wall_ms": 4.689,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 3,
+              "native_signpost_span_counts": {
+                "shader_compile": 43,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 3
+              },
+              "union_native_compile_create_wall_intervals_ms": 28.395,
+              "methods": [
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 11.669
+                },
+                {
+                  "function": "committed_contact",
+                  "inclusive_ms": 58.183
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 60.597
+                }
+              ]
+            },
+            {
+              "frame": 28,
+              "spell_s": 0.5167,
+              "wall_ms": 51.251,
+              "inside_pre_to_post_draw_wall_ms": 47.859,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 29,
+              "spell_s": 0.5833,
+              "wall_ms": 49.395,
+              "inside_pre_to_post_draw_wall_ms": 43.544,
+              "physics_steps": 4,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": [
+                {
+                  "function": "_beat.omen_peak",
+                  "inclusive_ms": 0.077
+                }
+              ]
+            },
+            {
+              "frame": 31,
+              "spell_s": 0.6833,
+              "wall_ms": 47.767,
+              "inside_pre_to_post_draw_wall_ms": 43.535,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 26,
+              "spell_s": 0.45,
+              "wall_ms": 47.306,
+              "inside_pre_to_post_draw_wall_ms": 43.925,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 32,
+              "spell_s": 0.7333,
+              "wall_ms": 46.964,
+              "inside_pre_to_post_draw_wall_ms": 43.046,
+              "physics_steps": 3,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 2721.915
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 0.444
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 61.245
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 0.077
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.132
+            },
+            {
+              "function": "mount.resolve.crescent",
+              "inclusive_ms": 0.01
+            },
+            {
+              "function": "mount.instantiate.crescent",
+              "inclusive_ms": 0.631
+            },
+            {
+              "function": "mount.add_child.crescent",
+              "inclusive_ms": 54.9
+            },
+            {
+              "function": "front._mount",
+              "inclusive_ms": 55.643
+            },
+            {
+              "function": "front.paint_crescent",
+              "inclusive_ms": 0.514
+            },
+            {
+              "function": "front.launch",
+              "inclusive_ms": 0.026
+            },
+            {
+              "function": "front.ribbons",
+              "inclusive_ms": 50.854
+            },
+            {
+              "function": "front.surface_build",
+              "inclusive_ms": 1.194
+            },
+            {
+              "function": "front.surface_commit_and_material",
+              "inclusive_ms": 40.936
+            },
+            {
+              "function": "front.wash_mount_and_sparks",
+              "inclusive_ms": 10.985
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.059
+            },
+            {
+              "function": "_beat.recovery_end",
+              "inclusive_ms": 0.037
+            }
+          ]
+        },
+        {
+          "pass": 1,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.013,
+            "p95_ms": 14.068,
+            "max_ms": 57.691
+          },
+          "peak_frames": [
+            {
+              "frame": 76,
+              "spell_s": 0.8167,
+              "wall_ms": 57.691,
+              "inside_pre_to_post_draw_wall_ms": 7.792,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 1,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 4.71,
+              "methods": [
+                {
+                  "function": "mount.resolve.crescent",
+                  "inclusive_ms": 0.007
+                },
+                {
+                  "function": "mount.instantiate.crescent",
+                  "inclusive_ms": 0.46
+                },
+                {
+                  "function": "mount.add_child.crescent",
+                  "inclusive_ms": 1.178
+                },
+                {
+                  "function": "front._mount",
+                  "inclusive_ms": 1.678
+                },
+                {
+                  "function": "front.ribbons",
+                  "inclusive_ms": 1.648
+                },
+                {
+                  "function": "front.surface_build",
+                  "inclusive_ms": 1.308
+                },
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 14.652
+                },
+                {
+                  "function": "front.wash_mount_and_sparks",
+                  "inclusive_ms": 15.056
+                },
+                {
+                  "function": "_reflect",
+                  "inclusive_ms": 26.722
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 48.635
+                }
+              ]
+            },
+            {
+              "frame": 101,
+              "spell_s": 1.0833,
+              "wall_ms": 27.261,
+              "inside_pre_to_post_draw_wall_ms": 5.347,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 3,
+              "native_signpost_span_counts": {
+                "shader_compile": 1,
+                "compute_pipeline_create": 1,
+                "render_pipeline_create": 3
+              },
+              "union_native_compile_create_wall_intervals_ms": 3.724,
+              "methods": [
+                {
+                  "function": "_sparks",
+                  "inclusive_ms": 15.015
+                },
+                {
+                  "function": "committed_contact",
+                  "inclusive_ms": 15.595
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 18.305
+                }
+              ]
+            },
+            {
+              "frame": 135,
+              "spell_s": 1.5,
+              "wall_ms": 19.835,
+              "inside_pre_to_post_draw_wall_ms": 13.672,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": [
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 1.372
+                }
+              ]
+            },
+            {
+              "frame": 151,
+              "spell_s": 1.7,
+              "wall_ms": 15.478,
+              "inside_pre_to_post_draw_wall_ms": 13.129,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 130,
+              "spell_s": 1.4333,
+              "wall_ms": 15.384,
+              "inside_pre_to_post_draw_wall_ms": 13.415,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": [
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 1.089
+                }
+              ]
+            },
+            {
+              "frame": 141,
+              "spell_s": 1.5667,
+              "wall_ms": 14.731,
+              "inside_pre_to_post_draw_wall_ms": 12.218,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 106,
+              "spell_s": 1.1667,
+              "wall_ms": 14.696,
+              "inside_pre_to_post_draw_wall_ms": 14.021,
+              "physics_steps": 0,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 78,
+              "spell_s": 0.8833,
+              "wall_ms": 14.472,
+              "inside_pre_to_post_draw_wall_ms": 7.781,
+              "physics_steps": 4,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": [
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 1.03
+                }
+              ]
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 2301.485
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 1.03
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 0.715
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 0.064
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.17
+            },
+            {
+              "function": "mount.resolve.crescent",
+              "inclusive_ms": 0.007
+            },
+            {
+              "function": "mount.instantiate.crescent",
+              "inclusive_ms": 0.46
+            },
+            {
+              "function": "mount.add_child.crescent",
+              "inclusive_ms": 1.178
+            },
+            {
+              "function": "front._mount",
+              "inclusive_ms": 1.678
+            },
+            {
+              "function": "front.paint_crescent",
+              "inclusive_ms": 0.126
+            },
+            {
+              "function": "front.launch",
+              "inclusive_ms": 0.012
+            },
+            {
+              "function": "front.ribbons",
+              "inclusive_ms": 1.648
+            },
+            {
+              "function": "front.surface_build",
+              "inclusive_ms": 1.308
+            },
+            {
+              "function": "front.surface_commit_and_material",
+              "inclusive_ms": 0.285
+            },
+            {
+              "function": "front.wash_mount_and_sparks",
+              "inclusive_ms": 15.056
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.05
+            },
+            {
+              "function": "_beat.recovery_end",
+              "inclusive_ms": 0.046
+            }
+          ]
+        }
+      ],
+      "t3": [
+        {
+          "pass": 0,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.88,
+            "p95_ms": 19.294,
+            "max_ms": 182.64
+          },
+          "peak_frames": [
+            {
+              "frame": 103,
+              "spell_s": 1.3167,
+              "wall_ms": 182.64,
+              "inside_pre_to_post_draw_wall_ms": 7.898,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 14,
+              "native_signpost_span_counts": {
+                "shader_compile": 186,
+                "render_pipeline_create": 14
+              },
+              "union_native_compile_create_wall_intervals_ms": 89.33,
+              "methods": [
+                {
+                  "function": "mount.resolve.core",
+                  "inclusive_ms": 0.047
+                },
+                {
+                  "function": "mount.instantiate.core",
+                  "inclusive_ms": 0.904
+                },
+                {
+                  "function": "mount.add_child.core",
+                  "inclusive_ms": 105.832
+                },
+                {
+                  "function": "_start_tethers",
+                  "inclusive_ms": 32.234
+                },
+                {
+                  "function": "_beat.omen_peak",
+                  "inclusive_ms": 172.654
+                }
+              ]
+            },
+            {
+              "frame": 155,
+              "spell_s": 1.9667,
+              "wall_ms": 32.094,
+              "inside_pre_to_post_draw_wall_ms": 26.089,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": [
+                {
+                  "function": "_beat.commit_release",
+                  "inclusive_ms": 0.058
+                }
+              ]
+            },
+            {
+              "frame": 2,
+              "spell_s": 0.05,
+              "wall_ms": 30.924,
+              "inside_pre_to_post_draw_wall_ms": 3.546,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 10,
+              "native_signpost_span_counts": {
+                "shader_compile": 42,
+                "render_pipeline_create": 10
+              },
+              "union_native_compile_create_wall_intervals_ms": 16.138,
+              "methods": [
+                {
+                  "function": "_start_floor",
+                  "inclusive_ms": 26.046
+                },
+                {
+                  "function": "_beat.windup_start",
+                  "inclusive_ms": 26.132
+                }
+              ]
+            },
+            {
+              "frame": 154,
+              "spell_s": 1.9333,
+              "wall_ms": 30.607,
+              "inside_pre_to_post_draw_wall_ms": 27.13,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 156,
+              "spell_s": 2.0,
+              "wall_ms": 28.736,
+              "inside_pre_to_post_draw_wall_ms": 22.925,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 104,
+              "spell_s": 1.45,
+              "wall_ms": 28.335,
+              "inside_pre_to_post_draw_wall_ms": 4.415,
+              "physics_steps": 8,
+              "pipeline_counter_delta": 7,
+              "native_signpost_span_counts": {
+                "render_pipeline_create": 17
+              },
+              "union_native_compile_create_wall_intervals_ms": 8.006,
+              "methods": [
+                {
+                  "function": "_reflect",
+                  "inclusive_ms": 10.846
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 11.883
+                }
+              ]
+            },
+            {
+              "frame": 151,
+              "spell_s": 1.8667,
+              "wall_ms": 22.704,
+              "inside_pre_to_post_draw_wall_ms": 15.55,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 159,
+              "spell_s": 2.0667,
+              "wall_ms": 22.597,
+              "inside_pre_to_post_draw_wall_ms": 19.867,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 1896.124
+            },
+            {
+              "function": "prefetch_room_entry",
+              "inclusive_ms": 36.178
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 0.679
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 26.132
+            },
+            {
+              "function": "mount.resolve.core",
+              "inclusive_ms": 0.047
+            },
+            {
+              "function": "mount.instantiate.core",
+              "inclusive_ms": 0.904
+            },
+            {
+              "function": "mount.add_child.core",
+              "inclusive_ms": 105.832
+            },
+            {
+              "function": "_start_tethers",
+              "inclusive_ms": 32.234
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 172.654
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.058
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.053
+            }
+          ]
+        },
+        {
+          "pass": 1,
+          "full_cast_frame_stats": {
+            "n": 215,
+            "p50_ms": 11.558,
+            "p95_ms": 13.446,
+            "max_ms": 27.363
+          },
+          "peak_frames": [
+            {
+              "frame": 119,
+              "spell_s": 1.3333,
+              "wall_ms": 27.363,
+              "inside_pre_to_post_draw_wall_ms": 7.186,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 7,
+              "native_signpost_span_counts": {
+                "render_pipeline_create": 8
+              },
+              "union_native_compile_create_wall_intervals_ms": 3.519,
+              "methods": [
+                {
+                  "function": "_reflect",
+                  "inclusive_ms": 16.956
+                },
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 18.014
+                }
+              ]
+            },
+            {
+              "frame": 120,
+              "spell_s": 1.3333,
+              "wall_ms": 19.128,
+              "inside_pre_to_post_draw_wall_ms": 16.288,
+              "physics_steps": 0,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 118,
+              "spell_s": 1.3167,
+              "wall_ms": 18.615,
+              "inside_pre_to_post_draw_wall_ms": 10.91,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 14,
+              "native_signpost_span_counts": {
+                "render_pipeline_create": 14
+              },
+              "union_native_compile_create_wall_intervals_ms": 9.845,
+              "methods": [
+                {
+                  "function": "mount.resolve.core",
+                  "inclusive_ms": 0.036
+                },
+                {
+                  "function": "mount.instantiate.core",
+                  "inclusive_ms": 0.58
+                },
+                {
+                  "function": "mount.add_child.core",
+                  "inclusive_ms": 0.336
+                },
+                {
+                  "function": "_start_tethers",
+                  "inclusive_ms": 4.299
+                },
+                {
+                  "function": "_beat.omen_peak",
+                  "inclusive_ms": 5.655
+                }
+              ]
+            },
+            {
+              "frame": 199,
+              "spell_s": 2.3,
+              "wall_ms": 14.185,
+              "inside_pre_to_post_draw_wall_ms": 11.361,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 212,
+              "spell_s": 2.45,
+              "wall_ms": 13.919,
+              "inside_pre_to_post_draw_wall_ms": 11.029,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 43,
+              "spell_s": 0.4667,
+              "wall_ms": 13.864,
+              "inside_pre_to_post_draw_wall_ms": 13.464,
+              "physics_steps": 0,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 161,
+              "spell_s": 1.8333,
+              "wall_ms": 13.718,
+              "inside_pre_to_post_draw_wall_ms": 10.631,
+              "physics_steps": 1,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": []
+            },
+            {
+              "frame": 154,
+              "spell_s": 1.7333,
+              "wall_ms": 13.657,
+              "inside_pre_to_post_draw_wall_ms": 8.129,
+              "physics_steps": 2,
+              "pipeline_counter_delta": 0,
+              "native_signpost_span_counts": {},
+              "union_native_compile_create_wall_intervals_ms": 0,
+              "methods": [
+                {
+                  "function": "_physics_process",
+                  "inclusive_ms": 1.049
+                }
+              ]
+            }
+          ],
+          "key_calls": [
+            {
+              "function": "scene setup",
+              "inclusive_ms": 1886.439
+            },
+            {
+              "function": "prefetch_room_entry",
+              "inclusive_ms": 0.015
+            },
+            {
+              "function": "start_spell true",
+              "inclusive_ms": 1.017
+            },
+            {
+              "function": "_beat.windup_start",
+              "inclusive_ms": 0.905
+            },
+            {
+              "function": "mount.resolve.core",
+              "inclusive_ms": 0.036
+            },
+            {
+              "function": "mount.instantiate.core",
+              "inclusive_ms": 0.58
+            },
+            {
+              "function": "mount.add_child.core",
+              "inclusive_ms": 0.336
+            },
+            {
+              "function": "_start_tethers",
+              "inclusive_ms": 4.299
+            },
+            {
+              "function": "_beat.omen_peak",
+              "inclusive_ms": 5.655
+            },
+            {
+              "function": "_beat.commit_release",
+              "inclusive_ms": 0.042
+            },
+            {
+              "function": "_beat.recovery_start",
+              "inclusive_ms": 0.05
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

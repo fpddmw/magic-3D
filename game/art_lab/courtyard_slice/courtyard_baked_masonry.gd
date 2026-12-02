@@ -6,6 +6,12 @@ const KitBatch = preload("res://art_lab/kit_bench/baked_masonry.gd")
 
 # Encloses every eye on the continuous 52.5–35 degree camera move.
 const EYE_REGION := AABB(Vector3(.8, 10., 8.), Vector3(3., 6.5, 4.4))
+# This layer receives all local lights and the native reflection probe.
+# The fixed moon cannot contribute direct light under the solid eaves.
+const SHELTER_LAYER := 1 << 8
+var shelter_receivers: Array[MeshInstance3D] = []
+var last_receiver_eye := Transform3D()
+var shelter_receivers_active := false
 var originals := {}
 var lightmap: LightmapGI
 var full_meshes := {}
@@ -26,6 +32,10 @@ func build(masonry: Node3D, moon: DirectionalLight3D, probe: ReflectionProbe, ba
 	for roof: Node3D in masonry.get_children():
 		if String(roof.name).begins_with("canopy_"):
 			roofs.append(roof.global_transform.affine_inverse())
+	moon.light_cull_mask &= ~SHELTER_LAYER
+	probe.cull_mask |= SHELTER_LAYER
+	probe.reflection_mask |= SHELTER_LAYER
+	separate_sheltered_receivers(masonry, baked)
 	var groups := {}
 	for part: MeshInstance3D in masonry.find_children("*", "MeshInstance3D", true, false):
 		if not part.is_visible_in_tree() or not part.mesh or part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
@@ -36,10 +46,6 @@ func build(masonry: Node3D, moon: DirectionalLight3D, probe: ReflectionProbe, ba
 		var label := String(module.name)
 		if label.begins_with("arch_doorway_ruined"):
 			continue
-		var centre := masonry.to_local(part.global_transform * part.mesh.get_aabb().get_center())
-		var cell := Vector3i(floori(centre.x / 6.), floori(centre.y / 4.), floori(centre.z / 6.))
-		if not groups.has(cell):
-			groups[cell] = KitBatch.empty_surface()
 		var to_local := masonry.global_transform.affine_inverse() * part.global_transform
 		var local_light := (part.global_basis.inverse() * moon_direction).normalized()
 		for s in part.mesh.get_surface_count():
@@ -47,27 +53,42 @@ func build(masonry: Node3D, moon: DirectionalLight3D, probe: ReflectionProbe, ba
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			var sheltered := cover_masks(part.global_transform * vertices, roofs)
-			var target: Array = groups[cell]
-			var offset: int = target[Mesh.ARRAY_VERTEX].size()
-			target[Mesh.ARRAY_VERTEX].append_array(to_local * vertices)
-			for i in range(0,indices.size(),3):
-				var a := vertices[indices[i]]
-				var b := vertices[indices[i+1]]
-				var c := vertices[indices[i+2]]
-				if (c-a).cross(b-a).dot(local_light) < -0.000001:
+			var positions := to_local * vertices
+			for i in range(0, indices.size(), 3):
+				var ia := indices[i]
+				var ib := indices[i + 1]
+				var ic := indices[i + 2]
+				if (vertices[ic]-vertices[ia]).cross(vertices[ib]-vertices[ia]).dot(local_light) < -0.000001:
 					continue
-				if (sheltered[indices[i]] & sheltered[indices[i+1]] & sheltered[indices[i+2]]) != 0:
+				if (sheltered[ia] & sheltered[ib] & sheltered[ic]) != 0:
 					sheltered_triangles += 1
 					continue
-				for j in 3:
-					target[Mesh.ARRAY_INDEX].append(offset+indices[i+j])
+				# A source is often a whole merged district. Assign triangles,
+				# not the district origin, to a tight per-cascade caster bound.
+				var a := positions[ia]
+				var b := positions[ib]
+				var c := positions[ic]
+				var center := (a + b + c) / 3.0
+				var cell := Vector3i((center / Vector3(9., 8., 9.)).floor())
+				if not groups.has(cell):
+					groups[cell] = PackedVector3Array()
+				groups[cell].append(a)
+				groups[cell].append(b)
+				groups[cell].append(c)
 		originals[part] = part.cast_shadow
 	for cell: Vector3i in groups:
-		if groups[cell][Mesh.ARRAY_INDEX].is_empty():
-			continue
+		var corners: PackedVector3Array = groups[cell]
+		var indices := PackedInt32Array()
+		indices.resize(corners.size())
+		for i in indices.size():
+			indices[i] = i
+		var surface := KitBatch.empty_surface()
+		surface[Mesh.ARRAY_INDEX] = indices
+		surface[Mesh.ARRAY_VERTEX] = corners
 		var caster := MeshInstance3D.new()
 		caster.name = "MoonDepth_%d_%d_%d" % [cell.x,cell.y,cell.z]
-		caster.mesh = compact_depth(groups[cell])
+		var depth := compact_depth(surface)
+		caster.mesh = preload("courtyard_shadow_mesh.gd").simplify(depth.surface_get_arrays(0), .006)
 		caster.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		masonry.add_child(caster)
@@ -85,6 +106,69 @@ func build(masonry: Node3D, moon: DirectionalLight3D, probe: ReflectionProbe, ba
 			full_meshes[part] = part.mesh
 			visible_meshes[part] = interior
 	set_interior(true)
+
+# The projected inside of a single convex roof backing is convex. If all
+# three corners are inside its guarded footprint, so is the entire triangle.
+# Splitting indices keeps the original surface attributes and atlas addresses.
+func separate_sheltered_receivers(masonry: Node3D, baked: LightmapGI) -> void:
+	var data := baked.light_data
+	var users: Array = data.get("user_data").duplicate()
+	for original_user in data.get_user_count():
+		var part := baked.get_node(data.get_user_path(original_user)) as MeshInstance3D
+		if not String(part.name).begins_with("Baked_") or part.mesh.get_surface_count() != 1:
+			continue
+		var arrays := part.mesh.surface_get_arrays(0)
+		var positions: PackedVector3Array = part.global_transform * arrays[Mesh.ARRAY_VERTEX]
+		var mask := cover_masks(positions, roofs, .55)
+		var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var sheltered := PackedInt32Array()
+		var exposed := PackedInt32Array()
+		for i in range(0, ids.size(), 3):
+			var dest := sheltered if (mask[ids[i]] & mask[ids[i+1]] & mask[ids[i+2]]) != 0 else exposed
+			dest.append(ids[i])
+			dest.append(ids[i+1])
+			dest.append(ids[i+2])
+		if sheltered.is_empty():
+			continue
+		if exposed.is_empty():
+			shelter_receivers.append(part)
+			continue
+		var material := part.get_active_material(0)
+		var dark := MeshInstance3D.new()
+		dark.name = String(part.name) + "_Shelter"
+		dark.mesh = receiver_mesh(arrays, sheltered, material)
+		dark.gi_mode = part.gi_mode
+		dark.cast_shadow = part.cast_shadow
+		part.get_parent().add_child(dark)
+		dark.transform = part.transform
+		shelter_receivers.append(dark)
+		part.mesh = receiver_mesh(arrays, exposed, material)
+		var slot := original_user * 4
+		users.append_array([baked.get_path_to(dark), users[slot+1], users[slot+2], users[slot+3]])
+	data.set("user_data", users)
+	baked.light_data = data
+
+func receiver_mesh(arrays: Array, ids: PackedInt32Array, material: Material) -> ArrayMesh:
+	var packed := compact_surface(arrays, ids)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, packed)
+	mesh.surface_set_material(0, material)
+	mesh.shadow_mesh = compact_depth(packed)
+	return mesh
+
+func update_receivers(eye: Camera3D, moon: DirectionalLight3D) -> void:
+	if not eye:
+		return
+	var fixed := active and moon.shadow_enabled
+	if fixed == shelter_receivers_active and eye.global_transform == last_receiver_eye:
+		return
+	last_receiver_eye = eye.global_transform
+	shelter_receivers_active = fixed
+	var fade := moon.directional_shadow_fade_start * moon.directional_shadow_max_distance - 1.
+	for part in shelter_receivers:
+		var bounds := part.global_transform * part.get_aabb()
+		var far_depth := -eye.to_local(bounds.get_center()).z + eye.global_basis.z.abs().dot(bounds.size * .5)
+		part.layers = SHELTER_LAYER if fixed and far_depth < fade else 1
 
 # Weld only referenced positions. Hidden stone courses often contribute many
 # source vertices without contributing a single visible shadow triangle.
@@ -131,11 +215,12 @@ func update_fixtures() -> void:
 		if part.cast_shadow != mode:
 			part.cast_shadow = mode
 
-func cover_masks(points: PackedVector3Array, roofs: Array[Transform3D]) -> PackedInt32Array:
+func cover_masks(points: PackedVector3Array, roofs: Array[Transform3D], penumbra_m := 0.0) -> PackedInt32Array:
 	var masks := PackedInt32Array()
 	masks.resize(points.size())
 	for k in roofs.size():
 		var inv := roofs[k]
+		var margin := Vector2(inv.basis.transposed().x.length(), inv.basis.transposed().z.length()) * penumbra_m
 		var toward_moon := inv.basis * moon_direction
 		if toward_moon.y <= .001:
 			continue
@@ -146,7 +231,7 @@ func cover_masks(points: PackedVector3Array, roofs: Array[Transform3D]) -> Packe
 				continue
 			var hit := local + t * toward_moon
 			# Retreat from the backing edges and allow for the native depth bias.
-			if absf(hit.x) < 1.94 and absf(hit.z) < 1.94:
+			if absf(hit.x) < 1.94 - margin.x and absf(hit.z) < 1.94 - margin.y:
 				masks[i] |= 1 << k
 	return masks
 

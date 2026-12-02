@@ -77,6 +77,8 @@ func _benchmark_shot(shot: String, warm: int, count: int) -> Dictionary:
 	var tex_bytes := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
 	return {
 		"shot": shot,
+		"display_driver": DisplayServer.get_name(),
+		"window_focused": root.has_focus() if DisplayServer.get_name() != "embedded" else null,
 		"warm_frames": warm,
 		"sample_frames": count,
 		"median_frame_ms": snappedf(med_ms, 0.001),

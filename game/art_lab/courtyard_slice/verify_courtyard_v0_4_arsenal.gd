@@ -439,6 +439,13 @@ func _run() -> void:
 			RenderingServer.render_loop_enabled = false
 		elif not arg.begins_with("--"):
 			path = _absolute(arg)
+	if path.get_extension().is_empty() or DirAccess.dir_exists_absolute(path):
+		var directory := path
+		path = directory.path_join("audit.json")
+		if DisplayServer.get_name() != "headless":
+			path = directory.path_join("native_audit.json")
+			if _capture_path.is_empty():
+				_capture_path = directory.path_join("empty_vs_molten.png")
 	court = Court.instantiate()
 	court.playable_mode = false
 	court.hud_visible = false

@@ -26,18 +26,21 @@ const SCENES := {
 }
 
 
-static func spawn(parent: Node, atom: Dictionary, at: Vector3, normal := Vector3.UP) -> Node:
-	var kind: String = atom.get("kind", "")
-	var path: String = atom.get("path", SCENES.get(kind, ""))
+static func resolve(path: String) -> PackedScene:
 	if path.is_empty() or not ResourceLoader.exists(path, "PackedScene"):
 		return null
 	if path.begins_with("res://art_kit/atoms_v0_4/"):
 		for entry in ResourceLoader.get_dependencies(path):
 			var dependency := entry.get_slice("::", entry.get_slice_count("::") - 1)
 			if not ResourceLoader.exists(dependency): return null
-	var scene := ResourceLoader.load(path, "PackedScene") as PackedScene
-	if not scene or not scene.can_instantiate():
-		return null
+	return load(path) as PackedScene
+
+
+static func spawn(parent: Node, atom: Dictionary, at: Vector3, normal := Vector3.UP, prepared: PackedScene = null) -> Node:
+	var kind: String = atom.get("kind", "")
+	var path: String = atom.get("path", SCENES.get(kind, ""))
+	var scene := prepared if prepared else resolve(path)
+	if not scene or not scene.can_instantiate(): return null
 	var effect := scene.instantiate()
 	for property in atom.get("properties", {}):
 		effect.set(property, atom.properties[property])

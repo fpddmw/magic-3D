@@ -1,0 +1,954 @@
+{
+  "adapter": "Apple M6 (Apple9)",
+  "buried_floor_triangles_removed": 11229,
+  "captures": {
+    "f03": {
+      "active_compositor_effects": 0,
+      "encounter_arsenal_mounted": false,
+      "focus_rig_m": [
+        -0.200000002980232,
+        0.0,
+        -0.349999994039536
+      ],
+      "mirror_raster_px": [
+        186,
+        121
+      ],
+      "pitch": 52.5,
+      "takeover_energy": 22.0,
+      "window_focused": true
+    },
+    "still": {
+      "active_compositor_effects": 0,
+      "encounter_arsenal_mounted": false,
+      "focus_rig_m": [
+        -0.200000002980232,
+        0.0,
+        -0.349999994039536
+      ],
+      "mirror_raster_px": [
+        186,
+        121
+      ],
+      "pitch": 52.5,
+      "takeover_energy": 0.0,
+      "window_focused": true
+    },
+    "t3": {
+      "active_compositor_effects": 0,
+      "encounter_arsenal_mounted": false,
+      "focus_rig_m": [
+        -0.200000002980232,
+        0.600000023841858,
+        -2.8199999332428
+      ],
+      "mirror_raster_px": [
+        197,
+        92
+      ],
+      "pitch": 35.0,
+      "takeover_energy": 0.400000005960464,
+      "window_focused": true
+    }
+  },
+  "checks": {
+    "VRAM 480 MiB": true,
+    "compressed EXR array with native mip chain": true,
+    "doorway sampled penumbra": true,
+    "dynamic moon and medium three-bounce bake": true,
+    "f03 P95 within 16.6 ms": false,
+    "f03 median within 13.5 ms": false,
+    "f03 median within 14.7 ms": true,
+    "full render quality": true,
+    "full umbra and corona within 8–92 percent": true,
+    "funded rubble and three live veils": true,
+    "interior omen eye and indigo sky": true,
+    "mage scale": true,
+    "native 1080p f03": true,
+    "native 1080p still": true,
+    "native 1080p t3": true,
+    "native atlas, walk planes and 75 spatial probes": true,
+    "native linear readback": true,
+    "opaque masonry in all four corners": true,
+    "production actors f03": true,
+    "production actors still": true,
+    "production actors t3": true,
+    "real blocker followed by knight hit": true,
+    "signed camera and native rendering": true,
+    "still P95 within 16.6 ms": false,
+    "still median within 13.5 ms": true,
+    "still median within 14.7 ms": true,
+    "still palette": true,
+    "stone below glow": true,
+    "submitted primitives under 380k": true,
+    "t3 P95 within 16.6 ms": false,
+    "t3 median within 13.5 ms": false,
+    "t3 median within 14.7 ms": false,
+    "uncapped native Metal presentation": true,
+    "visible indigo through north arch": true,
+    "whole still below glow": true
+  },
+  "doorway_sawtooth_hard_edges": 0,
+  "doorway_shadow": {
+    "hard_edges": 0,
+    "hard_threshold_px": 1.25,
+    "median_20_80_px": 22.2098778128653,
+    "method": "Native on/off doorway shadow against its courtyard receivers, isolated from the eaves; oblique edge normals sampled every eighth pixel.",
+    "min_20_80_px": 13.6211503912941,
+    "shadow_loss_p995": 0.952941176470588,
+    "transects": 386
+  },
+  "draw_calls": 251.0,
+  "drawable_px": [
+    1920,
+    1080
+  ],
+  "driver": "metal",
+  "f03_contact": {
+    "actor_crossed": false,
+    "actor_hitstop_ms": 50.0,
+    "actor_impulse_Ns": 120.0,
+    "actor_stagger": true,
+    "actor_support_samples": 0,
+    "field_cancelled": false,
+    "field_rock_ascent_m": 0.0,
+    "field_rock_receipts": 0,
+    "first_actor_time_s": 1.66666666666667,
+    "first_column_time_s": 1.4,
+    "ice_after_cancel_mg": 0,
+    "ice_frozen_mg": 0,
+    "ice_signed_thermal_uJ": 0,
+    "operation": 0,
+    "partial_front": {
+      "blocked": 1,
+      "left_alive": 6,
+      "right_alive": 5
+    },
+    "receipts": {
+      "front_propagation": 6
+    },
+    "rock_contacts": [],
+    "rock_peak_lift_m": 0.0,
+    "rock_peak_speed_m_s": 0.0,
+    "rocks_grounded": [
+      "stone/0",
+      "stone/1",
+      "stone/2",
+      "stone/3",
+      "stone/4",
+      "stone/5",
+      "stone/6",
+      "stone/7"
+    ],
+    "rocks_released": false
+  },
+  "focus_note": "Window focus is sampled per frame. Unfocused presentation may include WindowServer scheduling; a locked display cannot be inferred from focus alone.",
+  "inputs_sha256": {
+    "CourtyardMasonry.tscn": "1af448eacd0e437217d2c6aad6ab6da4675db08eb96e26c6d3f24b8a533a5ba5",
+    "CourtyardSlice.tscn": "1111d7fe5e471e069bcde985776e47c7ee41b11233e2ee5fbac7456f0261066c",
+    "capture_courtyard_stage2a.gd": "981d50fc4870993ea6f1d164dad768b50101789d9179120b8b5e81dbee62044d",
+    "courtyard_baked_masonry.gd": "7fc7ec630f6b6cfb51a908f3c7cec93b4ca30a1fb527c40b9577008e4ff662f0",
+    "courtyard_shadow_mesh.gd": "7080ee2e0e2efd8df97416d1c62179072a00ea7af14a9d2349c2602e55150183",
+    "courtyard_slice_stage.gd": "d93071faf59d27dd6700ecbde3923c9ad29b2b4b1a5f0dbaea48faca0fd616f7",
+    "lightmaps/courtyard_slice.exr": "39c5913645478317ca7f8c0595c851d84599667ab481d7a58be5f9b97a428efd",
+    "lightmaps/courtyard_slice.lmbake": "ee6c60280c055faa46f5181469728cbb7d13f215d04718e17ef6b23a5c8d0812"
+  },
+  "lightmap_bound_meshes": 64,
+  "lightmap_import": {
+    "bounces": 3,
+    "compress_mode": 2,
+    "directional_direct": "Real-time, dynamic moon. Three-bounce indirect lighting and dynamic probes are stored in the native bake.",
+    "generic_audit_scope": "audit_slice_imports.py enumerates importer=texture only; the native EXR uses 2d_array_texture. Compression and mipmaps were checked directly on this sidecar and loaded TextureLayered.",
+    "importer": "2d_array_texture",
+    "layers": 2,
+    "max_atlas_size": 2048,
+    "mipmaps": true,
+    "native_height": 2048,
+    "native_width": 2048,
+    "quality": "Medium"
+  },
+  "lightmap_source_meshes": 123,
+  "mage_px_height_1080p": 121.330627441406,
+  "max_explicit_probe_error_m": 0.0,
+  "moon_shadow_batches": 30,
+  "non_magic_max_linear_rgb": 1.24609375,
+  "non_magic_stone_hdr": {
+    "luma_over_threshold": 0,
+    "peak_luma": 0.438559144735336,
+    "peak_rgb": 0.61376953125,
+    "peak_xy": [
+      1116,
+      774
+    ],
+    "pixels": 2073600,
+    "pixels_at_or_above_glow": 0
+  },
+  "omen_eye_m": [
+    2.61342859268188,
+    11.5743761062622,
+    11.6538343429565
+  ],
+  "omen_fov_deg": 43.0,
+  "omen_framing": {
+    "eclipse": [
+      0.0974049250284831,
+      0.30917889630353
+    ],
+    "sigil": [
+      0.633178767451534,
+      0.905932786729601
+    ]
+  },
+  "omen_sky": {
+    "arch_samples": 2981,
+    "corner_samples": 32595,
+    "exterior_sky_samples_in_corners": 0,
+    "mean_arch_srgb": [
+      0.196635067462921,
+      0.313957214355469,
+      0.426810711622238
+    ],
+    "sample_stride_px": 3
+  },
+  "peak_vram_mib": 448.40625,
+  "perf": {
+    "f03": {
+      "draw_calls": 215,
+      "end_unix_time": 1796233503.01785,
+      "focused_frame_count": 360,
+      "gpu_median_ms": null,
+      "gpu_p95_ms": null,
+      "median_ms": 14.51,
+      "median_within_16_6_ms": true,
+      "method": "Post-draw wall time. Viewport timestamps collected in a separate 32-frame calibration. Null means the GPU counter returned zero throughout. Spell poses are held at real contact or omen while renderer, lights, particles and reflection continue.",
+      "nonzero_gpu_timestamp_samples": 0,
+      "p95_ms": 27.53,
+      "p95_within_16_6_ms": false,
+      "peak_vram_mib": 447.15625,
+      "primitives": 213376,
+      "process_id": 3540,
+      "sample_frames": 360,
+      "start_unix_time": 1796233497.6287,
+      "timestamp_probe_frames": 32,
+      "viewport_cpu_median_ms": 0.44250001013279,
+      "warmup_frames": 120,
+      "window_focused": true,
+      "metal_on_gpu_ms": {
+        "mean": 18.192726606870224,
+        "minimum": 0,
+        "maximum": 43.967041,
+        "frames": 262,
+        "intervals": 4,
+        "frame_categories": {
+          "Presented Frame Stats": 262,
+          "Skipped Frame Stats": 0
+        },
+        "source": "Apple metalperftrace, On-GPU Walltime Stats, same Godot PID. Only whole OS sampling intervals inside the 360-frame test. The OS exports totals, minima and maxima, not raw quantiles."
+      }
+    },
+    "still": {
+      "draw_calls": 197,
+      "end_unix_time": 1796233486.8776,
+      "focused_frame_count": 360,
+      "gpu_median_ms": null,
+      "gpu_p95_ms": null,
+      "median_ms": 12.2645,
+      "median_within_16_6_ms": true,
+      "method": "Post-draw wall time. Viewport timestamps collected in a separate 32-frame calibration. Null means the GPU counter returned zero throughout. Spell poses are held at real contact or omen while renderer, lights, particles and reflection continue.",
+      "nonzero_gpu_timestamp_samples": 0,
+      "p95_ms": 32.755,
+      "p95_within_16_6_ms": false,
+      "peak_vram_mib": 414.640625,
+      "primitives": 206706,
+      "process_id": 3540,
+      "sample_frames": 360,
+      "start_unix_time": 1796233481.55309,
+      "timestamp_probe_frames": 32,
+      "viewport_cpu_median_ms": 0.452500000596046,
+      "warmup_frames": 120,
+      "window_focused": true,
+      "metal_on_gpu_ms": {
+        "mean": 17.780427063432835,
+        "minimum": 0,
+        "maximum": 47.377791,
+        "frames": 268,
+        "intervals": 4,
+        "frame_categories": {
+          "Presented Frame Stats": 268,
+          "Skipped Frame Stats": 0
+        },
+        "source": "Apple metalperftrace, On-GPU Walltime Stats, same Godot PID. Only whole OS sampling intervals inside the 360-frame test. The OS exports totals, minima and maxima, not raw quantiles."
+      }
+    },
+    "t3": {
+      "draw_calls": 251,
+      "end_unix_time": 1796233517.71634,
+      "focused_frame_count": 360,
+      "gpu_median_ms": null,
+      "gpu_p95_ms": null,
+      "median_ms": 15.43,
+      "median_within_16_6_ms": true,
+      "method": "Post-draw wall time. Viewport timestamps collected in a separate 32-frame calibration. Null means the GPU counter returned zero throughout. Spell poses are held at real contact or omen while renderer, lights, particles and reflection continue.",
+      "nonzero_gpu_timestamp_samples": 0,
+      "p95_ms": 19.112,
+      "p95_within_16_6_ms": false,
+      "peak_vram_mib": 448.40625,
+      "primitives": 317594,
+      "process_id": 3540,
+      "sample_frames": 360,
+      "start_unix_time": 1796233512.12704,
+      "timestamp_probe_frames": 32,
+      "viewport_cpu_median_ms": 0.877000004053116,
+      "warmup_frames": 120,
+      "window_focused": true,
+      "metal_on_gpu_ms": {
+        "mean": 18.306045018404912,
+        "minimum": 0,
+        "maximum": 33.594125000000005,
+        "frames": 326,
+        "intervals": 5,
+        "frame_categories": {
+          "Presented Frame Stats": 326,
+          "Skipped Frame Stats": 0
+        },
+        "source": "Apple metalperftrace, On-GPU Walltime Stats, same Godot PID. Only whole OS sampling intervals inside the 360-frame test. The OS exports totals, minima and maxima, not raw quantiles."
+      }
+    }
+  },
+  "primitives": 317594.0,
+  "probe_bounds": {
+    "max": [
+      23.4926643371582,
+      9.63724899291992,
+      17.055721282959
+    ],
+    "min": [
+      -17.8708000183105,
+      -0.703617036342621,
+      -24.3077430725098
+    ]
+  },
+  "probe_count": 109,
+  "quality": {
+    "checks": {
+      "actor_light_mask": true,
+      "agx": true,
+      "ambient_fill": true,
+      "directional_shadows": true,
+      "fog_enabled": true,
+      "fog_grid": true,
+      "glow": true,
+      "per_pixel_materials": true,
+      "reflection_atlas": true,
+      "shadow_atlas": true,
+      "soft_filter": true
+    },
+    "fog_base": 123,
+    "fog_grid_xyz": [
+      157,
+      96,
+      64
+    ],
+    "ok": true,
+    "renderer_settings_source": "StyleLightRig RenderingServer calls",
+    "shader_sources_scanned": 21,
+    "shadow_filter": "SOFT_MEDIUM",
+    "shadow_size": 2048,
+    "vertex_lighting_violations": []
+  },
+  "room_probe_update_mode": 0,
+  "sheltered_receiver_batches": 31,
+  "still_all_sources_linear": {
+    "luma_over_threshold": 0,
+    "peak_luma": 0.712517023086548,
+    "peak_rgb": 1.24609375,
+    "peak_xy": [
+      45,
+      754
+    ],
+    "pixels": 2073600,
+    "pixels_at_or_above_glow": 0
+  },
+  "still_camera": {
+    "distance_m": 18.0,
+    "focus": [
+      0.0,
+      0.649999976158142,
+      0.0
+    ],
+    "fov": 30.0,
+    "pitch": 52.5,
+    "yaw": 11.0
+  },
+  "still_env_hsv": {
+    "domain": "entire native sRGB still, including actors and hot sources",
+    "pixel_count": 2073600,
+    "pure_black_pixels": 0,
+    "saturation_median": 0.235294117647059,
+    "value_median": 0.152941176470588,
+    "value_p95": 0.450980392156863
+  },
+  "still_hdr_phases": [
+    {
+      "luma_over_threshold": 0,
+      "peak_luma": 0.712517023086548,
+      "peak_rgb": 1.24609375,
+      "peak_xy": [
+        45,
+        754
+      ],
+      "pixels": 2073600,
+      "pixels_at_or_above_glow": 0
+    },
+    {
+      "luma_over_threshold": 0,
+      "peak_luma": 0.705824375152588,
+      "peak_rgb": 1.205078125,
+      "peak_xy": [
+        1490,
+        545
+      ],
+      "pixels": 2073600,
+      "pixels_at_or_above_glow": 0
+    },
+    {
+      "luma_over_threshold": 0,
+      "peak_luma": 0.685439825057983,
+      "peak_rgb": 1.228515625,
+      "peak_xy": [
+        1492,
+        548
+      ],
+      "pixels": 2073600,
+      "pixels_at_or_above_glow": 0
+    }
+  ],
+  "t3_field": {
+    "actor_crossed": false,
+    "actor_hitstop_ms": 0.0,
+    "actor_stagger": false,
+    "actor_support_samples": 0,
+    "field_attached": true,
+    "field_cancelled": false,
+    "field_rock_ascent_m": 1.91931872069836,
+    "field_rock_receipts": 184,
+    "first_actor_time_s": -1.0,
+    "first_column_time_s": -1.0,
+    "ice_after_cancel_mg": 0,
+    "ice_frozen_mg": 0,
+    "ice_signed_thermal_uJ": 0,
+    "operation": 3,
+    "partial_front": {},
+    "receipts": {
+      "field_acceleration": 184
+    },
+    "rock_contacts": [],
+    "rock_peak_lift_m": 0.0,
+    "rock_peak_speed_m_s": 0.0,
+    "rocks_grounded": [
+      "stone/0",
+      "stone/1",
+      "stone/2",
+      "stone/3",
+      "stone/4",
+      "stone/5"
+    ],
+    "rocks_released": false
+  },
+  "viewport_px": [
+    1920,
+    1080
+  ],
+  "window_focused": true,
+  "previous_published_held_sample": {
+    "f03": {
+      "median_ms": 16.372,
+      "p95_ms": 18.457,
+      "peak_vram_mib": 427.1875
+    },
+    "still": {
+      "median_ms": 15.4015,
+      "p95_ms": 17.54,
+      "peak_vram_mib": 394.703125
+    },
+    "t3": {
+      "median_ms": 16.2185,
+      "p95_ms": 21.915,
+      "peak_vram_mib": 438.703125
+    }
+  },
+  "before": {
+    "adapter": "Apple M6 (Apple9)",
+    "perf": {
+      "f03": {
+        "draw_calls": 197,
+        "end_unix_time": 1796222280.24082,
+        "focused_frame_count": 104,
+        "gpu_median_ms": null,
+        "gpu_p95_ms": null,
+        "median_ms": 21.06,
+        "median_within_16_6_ms": false,
+        "method": "Post-draw wall time. Viewport timestamps collected in a separate 32-frame calibration. Null means the GPU counter returned zero throughout. Spell poses are held at real contact or omen while renderer, lights, particles and reflection continue.",
+        "nonzero_gpu_timestamp_samples": 0,
+        "p95_ms": 28.727,
+        "p95_within_16_6_ms": false,
+        "peak_vram_mib": 446.90625,
+        "primitives": 247041,
+        "process_id": 43377,
+        "sample_frames": 360,
+        "start_unix_time": 1796222272.13676,
+        "timestamp_probe_frames": 32,
+        "viewport_cpu_median_ms": 0.818499982357025,
+        "warmup_frames": 120,
+        "window_focused": false
+      },
+      "still": {
+        "draw_calls": 170,
+        "end_unix_time": 1796222259.37125,
+        "focused_frame_count": 40,
+        "gpu_median_ms": null,
+        "gpu_p95_ms": null,
+        "median_ms": 19.5885,
+        "median_within_16_6_ms": false,
+        "method": "Post-draw wall time. Viewport timestamps collected in a separate 32-frame calibration. Null means the GPU counter returned zero throughout. Spell poses are held at real contact or omen while renderer, lights, particles and reflection continue.",
+        "nonzero_gpu_timestamp_samples": 0,
+        "p95_ms": 30.133,
+        "p95_within_16_6_ms": false,
+        "peak_vram_mib": 413.921875,
+        "primitives": 237707,
+        "process_id": 43377,
+        "sample_frames": 360,
+        "start_unix_time": 1796222251.77324,
+        "timestamp_probe_frames": 32,
+        "viewport_cpu_median_ms": 0.600499987602234,
+        "warmup_frames": 120,
+        "window_focused": false
+      },
+      "t3": {
+        "draw_calls": 208,
+        "end_unix_time": 1796222296.25734,
+        "focused_frame_count": 4,
+        "gpu_median_ms": null,
+        "gpu_p95_ms": null,
+        "median_ms": 14.739,
+        "median_within_16_6_ms": true,
+        "method": "Post-draw wall time. Viewport timestamps collected in a separate 32-frame calibration. Null means the GPU counter returned zero throughout. Spell poses are held at real contact or omen while renderer, lights, particles and reflection continue.",
+        "nonzero_gpu_timestamp_samples": 0,
+        "p95_ms": 23.322,
+        "p95_within_16_6_ms": false,
+        "peak_vram_mib": 463.90625,
+        "primitives": 345157,
+        "process_id": 43377,
+        "sample_frames": 360,
+        "start_unix_time": 1796222290.82019,
+        "timestamp_probe_frames": 32,
+        "viewport_cpu_median_ms": 0.95550000667572,
+        "warmup_frames": 120,
+        "window_focused": false
+      }
+    },
+    "draw_calls": 208.0,
+    "primitives": 345157.0,
+    "peak_vram_mib": 463.90625,
+    "inputs_sha256": {
+      "CourtyardMasonry.tscn": "1af448eacd0e437217d2c6aad6ab6da4675db08eb96e26c6d3f24b8a533a5ba5",
+      "CourtyardSlice.tscn": "1111d7fe5e471e069bcde985776e47c7ee41b11233e2ee5fbac7456f0261066c",
+      "capture_courtyard_stage2a.gd": "0db020aeb8742e629c8790630fd9ee95e0c626f7d301991d2a4f53adcc98c68c",
+      "courtyard_baked_masonry.gd": "4e7a12534ab33f16fa706a946952de98e737d2e609c9f6a5c76218a6a37259f2",
+      "courtyard_slice_stage.gd": "677fa5a08b770ee04754d21cac3d6bc98ca92ab9947b1b66b1b63ea1d1c4b88e",
+      "lightmaps/courtyard_slice.exr": "39c5913645478317ca7f8c0595c851d84599667ab481d7a58be5f9b97a428efd",
+      "lightmaps/courtyard_slice.lmbake": "ee6c60280c055faa46f5181469728cbb7d13f215d04718e17ef6b23a5c8d0812"
+    }
+  },
+  "texture_import_audit": {
+    "before_violations": 36,
+    "after_output": [
+      "[legacy+all] total=100 vram_compressed=100 mipmaps=100 non_compliant=0",
+      "[scope:game] total=100 vram_compressed=100 mipmaps=100 violations=0"
+    ],
+    "whitelist": [],
+    "native_imports": [
+      {
+        "sidecar": "game/art_kit/effects/X06_contact_spark/accent_sparks.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/effects/X13_load_cracks/load_crack_mask.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F01_core/textures/core_corona_flow.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F01_core/textures/core_erosion.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F01_core/textures/fissure_fracture.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F03_arc_blade/textures/energy_flow.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F03_arc_blade/textures/erosion_mask.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F08_open_veil/textures/veil_erosion.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F08_open_veil/textures/veil_flow.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F13_branch_net/P02_channels.png.import",
+        "codec": "bptc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "compress/high_quality": "true",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F13_branch_net/P02_color.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F13_branch_net/P18_channels.png.import",
+        "codec": "bptc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "compress/high_quality": "true",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F13_branch_net/P18_color.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/F16_sigil/stroke_channels.png.import",
+        "codec": "bptc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "compress/high_quality": "true",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/families/H07_anchor/field_notches.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/media/pressure/refraction_ripples.png.import",
+        "codec": "bptc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "compress/high_quality": "true",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/props/textures/rock_face_03_arm_2k.jpg.import",
+        "codec": "bptc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "compress/high_quality": "true",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/props/textures/rock_face_03_diff_2k.jpg.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/props/textures/rock_face_03_nor_gl_2k.jpg.import",
+        "codec": "bptc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "compress/high_quality": "true",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_kit/slate.jpg.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2"
+        }
+      },
+      {
+        "sidecar": "game/art_lab/wa_s10/s10_comparison.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/art_lab/wa_s9/s9_phases.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/textures/observatory/crystal_normal.png.import",
+        "codec": "bptc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "compress/high_quality": "true",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/textures/observatory/dark_sky.jpg.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/textures/observatory/etch_normal.png.import",
+        "codec": "bptc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "compress/high_quality": "true",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/textures/observatory/falloff.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/textures/observatory/flow.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/textures/observatory/glint.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/textures/observatory/lunar_normal.png.import",
+        "codec": "bptc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "compress/high_quality": "true",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/textures/observatory/lunar_relief.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/vfx_source/F03_arc_blade/accent_sparks.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/vfx_source/F03_arc_blade/concept_sheet.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/vfx_source/F03_arc_blade/energy_flow.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/vfx_source/F03_arc_blade/erosion_mask.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/assets/vfx_source/H01_rubble/masonry_oak_atlas.png.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      },
+      {
+        "sidecar": "game/icon.svg.import",
+        "codec": "s3tc",
+        "changed_import_parameters": {
+          "compress/mode": "2",
+          "mipmaps/generate": "true"
+        }
+      }
+    ],
+    "decompressed_native_level_0_vs_source": {
+      "game/art_kit/families/F13_branch_net/P02_color.png": {
+        "mean_abs_rgb_8bit": 5.3,
+        "red_green_correlations": [
+          0.9785,
+          0.9809
+        ],
+        "horizontal_wrap_delta_change_8bit": 1.68
+      },
+      "game/art_kit/families/F03_arc_blade/textures/energy_flow.png": {
+        "mean_abs_rgb_8bit": 2.099,
+        "red_green_correlations": [
+          0.9969,
+          0.9985
+        ],
+        "horizontal_wrap_delta_change_8bit": 0.0
+      },
+      "game/art_kit/families/F03_arc_blade/textures/erosion_mask.png": {
+        "mean_abs_rgb_8bit": 4.378,
+        "red_green_correlations": [
+          0.9976,
+          0.9979
+        ],
+        "horizontal_wrap_delta_change_8bit": 1.77
+      },
+      "game/assets/textures/observatory/lunar_normal.png": {
+        "mean_abs_rgb_8bit": 2.316,
+        "red_green_correlations": [
+          0.9435,
+          0.9963
+        ],
+        "horizontal_wrap_delta_change_8bit": 0.456
+      },
+      "game/art_kit/media/pressure/refraction_ripples.png": {
+        "mean_abs_rgb_8bit": 1.555,
+        "red_green_correlations": [
+          0.9992,
+          0.9999
+        ],
+        "horizontal_wrap_delta_change_8bit": 2.128
+      },
+      "game/art_kit/props/textures/rock_face_03_nor_gl_2k.jpg": {
+        "mean_abs_rgb_8bit": 2.441,
+        "red_green_correlations": [
+          0.9882,
+          0.9991
+        ],
+        "horizontal_wrap_delta_change_8bit": 0.028
+      },
+      "game/art_kit/families/F16_sigil/stroke_channels.png": {
+        "mean_abs_rgb_8bit": 0.067,
+        "red_green_correlations": [
+          1.0,
+          1.0
+        ],
+        "horizontal_wrap_delta_change_8bit": 0.0
+      }
+    }
+  },
+  "functional_gates": {
+    "headless": "55/55",
+    "arsenal_native": "27/27",
+    "texture_audit": "100/100, violations=0"
+  },
+  "performance_gate": {
+    "median_limit_ms": 14.7,
+    "p95_limit_ms": 16.6,
+    "peak_vram_limit_mib": 480,
+    "passed": false
+  },
+  "matched_camera_boards": {
+    "still": {
+      "board": "perf_before_after_still.jpg",
+      "left_native_png_sha256": "34ac9316de710e8ffdd22940fcbf0d0dee293f9210d7848fb7d726df8cb399ff",
+      "right_native_png_sha256": "b3f0e9cc65f8c91e79c6a551da500cd4c43ee3c3d122dcbea9aef0975188dd68",
+      "mean_absolute_channel_delta_8bit": 0.3774,
+      "p95_absolute_channel_delta_8bit": 1.0
+    },
+    "f03": {
+      "board": "perf_before_after_f03.jpg",
+      "left_native_png_sha256": "b54ded0e9b8a2bf01296fcf6b831b4c90f3382d3d80e754dfab61f3dacbcf5d6",
+      "right_native_png_sha256": "2a1976415da466b33d51edc681fe4d0e2aacd25050c0b7a83c8c4e2b55f6ad0d",
+      "mean_absolute_channel_delta_8bit": 0.7167,
+      "p95_absolute_channel_delta_8bit": 2.0
+    },
+    "t3": {
+      "board": "perf_before_after_t3.jpg",
+      "left_native_png_sha256": "3f1bad0b89915648341bc41bf9afaa665bc27a33fd9ff42247c5044cde7317bf",
+      "right_native_png_sha256": "dd32bfb877288c2a76ec6541968ee62b91c2c832b72ce7b1842c21c1c9c24e1d",
+      "mean_absolute_channel_delta_8bit": 0.2738,
+      "p95_absolute_channel_delta_8bit": 1.0
+    }
+  }
+}
