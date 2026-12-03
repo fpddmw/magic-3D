@@ -1,0 +1,1441 @@
+{
+  "device": "Apple M6 (Apple9)",
+  "method": {
+    "drawable": [
+      1920,
+      1080
+    ],
+    "driver": "metal",
+    "display_driver": "embedded",
+    "desktop_window": false,
+    "focus": null,
+    "vsync": false,
+    "quality": {
+      "lightmap_bound_meshes": 64,
+      "probe_count": 109,
+      "mage_px_height_1080p": 121.330627441406,
+      "non_magic_max_linear_rgb": 1.263671875,
+      "doorway_sawtooth_hard_edges": 0,
+      "peak_vram_mib": 449.03125,
+      "quality": {
+        "checks": {
+          "actor_light_mask": true,
+          "agx": true,
+          "ambient_fill": true,
+          "directional_shadows": true,
+          "fog_enabled": true,
+          "fog_grid": true,
+          "glow": true,
+          "per_pixel_materials": true,
+          "reflection_atlas": true,
+          "shadow_atlas": true,
+          "soft_filter": true
+        },
+        "fog_base": 123,
+        "fog_grid_xyz": [
+          157,
+          96,
+          64
+        ],
+        "ok": true,
+        "renderer_settings_source": "StyleLightRig RenderingServer calls",
+        "shader_sources_scanned": 21,
+        "shadow_filter": "SOFT_MEDIUM",
+        "shadow_size": 2048,
+        "vertex_lighting_violations": []
+      },
+      "drawable_px": [
+        1920,
+        1080
+      ],
+      "viewport_px": [
+        1920,
+        1080
+      ]
+    },
+    "frames": "120 warm-up and 360 sampled post-draw intervals for each held take. Playable tests measure 360 intervals after real input. Intervals are wall time on a native Metal drawable without desktop presentation."
+  },
+  "sources": {
+    "metal_held": ".local/courtyard_build/p95_m6/instruments-held/bench.trace",
+    "metal_live_and_time_profiler": ".local/courtyard_build/p95_m6/instruments-live/bench.trace",
+    "thread_activity": ".local/courtyard_build/p95_m6/instruments-scheduler/scheduler.trace",
+    "game_fn_profile": ".local/courtyard_build/p95_m6/script-sample-registered/profile.ndjson",
+    "raw_native_held": ".local/courtyard_build/p95_m6/reserved-held/stage2a_metrics.json",
+    "raw_native_live": ".local/courtyard_build/p95_m6/reserved-live/live_casts.json",
+    "window_focused": "null, embedded; OS driver and Instruments GPU device both Metal. The older physics tap script recorded a dummy root focus flag in its raw trace."
+  },
+  "interpretation": "Metal active duration is the union within each wall window for this target, including earlier command buffers. Fragment/compute/vertex can overlap. Scheduler capture was a separate run. The selected hardware counter profile was unavailable. GPU queue intervals and CPU samples were exported successfully. Native per-pass shader millisecond totals are unavailable.",
+  "instrumented_held": {
+    "f03_p10": {
+      "relative_begin_ns": 27228449159,
+      "relative_end_ns": 27235041159,
+      "frame": [
+        25947314,
+        6.592,
+        0.179,
+        0.48,
+        5.933,
+        851
+      ],
+      "own_active_gpu_union_ms": 6.262,
+      "own_gpu_channels_ms": {
+        "Fragment": 4.352,
+        "Compute": 2.089,
+        "Vertex": 0.404
+      },
+      "gpu_owner_union_ms": {
+        "Godot (97229)": 6.262,
+        "Codex (Aperitif) (83512)": 0.778
+      },
+      "any_gpu_active_union_ms": 6.262
+    },
+    "f03_p50": {
+      "relative_begin_ns": 25291738159,
+      "relative_end_ns": 25300801159,
+      "frame": [
+        24013074,
+        9.063,
+        0.066,
+        0.142,
+        8.855,
+        734
+      ],
+      "own_active_gpu_union_ms": 3.942,
+      "own_gpu_channels_ms": {
+        "Fragment": 2.645,
+        "Compute": 1.286,
+        "Vertex": 0.401
+      },
+      "gpu_owner_union_ms": {
+        "Godot (97229)": 3.942,
+        "Codex (Aperitif) (83512)": 0.288
+      },
+      "any_gpu_active_union_ms": 3.942
+    },
+    "f03_p95": {
+      "relative_begin_ns": 25420391159,
+      "relative_end_ns": 25478504159,
+      "frame": [
+        24190777,
+        58.113,
+        0.127,
+        0.251,
+        57.735,
+        745
+      ],
+      "own_active_gpu_union_ms": 17.46,
+      "own_gpu_channels_ms": {
+        "Fragment": 11.483,
+        "Compute": 5.893,
+        "Vertex": 1.696
+      },
+      "gpu_owner_union_ms": {
+        "Godot (97229)": 17.46,
+        "WindowServer (676)": 2.719,
+        "Codex (Aperitif) (83512)": 0.053
+      },
+      "any_gpu_active_union_ms": 17.895
+    },
+    "f03_max": {
+      "relative_begin_ns": 27411261159,
+      "relative_end_ns": 27698549159,
+      "frame": [
+        26410822,
+        287.288,
+        10.024,
+        10.755,
+        266.509,
+        854
+      ],
+      "own_active_gpu_union_ms": 4.305,
+      "own_gpu_channels_ms": {
+        "Fragment": 2.336,
+        "Compute": 1.968
+      },
+      "gpu_owner_union_ms": {
+        "Codex (Aperitif) (83512)": 18.097,
+        "WindowServer (676)": 13.892,
+        "Godot (97229)": 4.305,
+        "n/a": 0.032
+      },
+      "any_gpu_active_union_ms": 34.539
+    },
+    "still_p10": {
+      "relative_begin_ns": 12985764059,
+      "relative_end_ns": 12993307059,
+      "frame": [
+        11705574,
+        7.543,
+        0.914,
+        0.12,
+        6.509,
+        301
+      ],
+      "own_active_gpu_union_ms": 6.946,
+      "own_gpu_channels_ms": {
+        "Fragment": 3.921,
+        "Compute": 3.011,
+        "Vertex": 0.099
+      },
+      "gpu_owner_union_ms": {
+        "Godot (97229)": 6.946,
+        "Microsoft Edge Helper (Aperitif) (38373)": 1.288,
+        "WindowServer (676)": 1.108,
+        "Codex (Aperitif) (83512)": 0.074
+      },
+      "any_gpu_active_union_ms": 6.963
+    },
+    "still_p50": {
+      "relative_begin_ns": 12401546059,
+      "relative_end_ns": 12413467059,
+      "frame": [
+        11125734,
+        11.921,
+        1.155,
+        0.129,
+        10.637,
+        255
+      ],
+      "own_active_gpu_union_ms": 11.912,
+      "own_gpu_channels_ms": {
+        "Fragment": 8.516,
+        "Compute": 3.84,
+        "Vertex": 0.746
+      },
+      "gpu_owner_union_ms": {
+        "Godot (97229)": 11.912,
+        "WindowServer (676)": 4.766,
+        "Microsoft Edge Helper (Aperitif) (38373)": 0.253
+      },
+      "any_gpu_active_union_ms": 11.912
+    },
+    "still_p95": {
+      "relative_begin_ns": 14027512059,
+      "relative_end_ns": 14055335059,
+      "frame": [
+        12767602,
+        27.823,
+        1.151,
+        0.539,
+        26.133,
+        374
+      ],
+      "own_active_gpu_union_ms": 9.364,
+      "own_gpu_channels_ms": {
+        "Fragment": 6.268,
+        "Compute": 3.002,
+        "Vertex": 1.2
+      },
+      "gpu_owner_union_ms": {
+        "Godot (97229)": 9.364,
+        "WindowServer (676)": 2.335,
+        "Microsoft Edge Helper (Aperitif) (38373)": 0.038
+      },
+      "any_gpu_active_union_ms": 9.681
+    },
+    "still_max": {
+      "relative_begin_ns": 14055335059,
+      "relative_end_ns": 14255064059,
+      "frame": [
+        12967331,
+        199.729,
+        47.8,
+        0.19,
+        151.739,
+        375
+      ],
+      "own_active_gpu_union_ms": 1.851,
+      "own_gpu_channels_ms": {
+        "Fragment": 1.127,
+        "Compute": 0.724,
+        "Vertex": 0.006
+      },
+      "gpu_owner_union_ms": {
+        "WindowServer (676)": 10.721,
+        "Microsoft Edge Helper (Aperitif) (38373)": 4.24,
+        "Godot (97229)": 1.851,
+        "Codex (Aperitif) (83512)": 0.347
+      },
+      "any_gpu_active_union_ms": 16.649
+    },
+    "t3_p10": {
+      "relative_begin_ns": 49973641180,
+      "relative_end_ns": 49980948180,
+      "frame": [
+        48693176,
+        7.307,
+        0.996,
+        0.292,
+        6.019,
+        1386
+      ],
+      "own_active_gpu_union_ms": 6.273,
+      "own_gpu_channels_ms": {
+        "Fragment": 4.032,
+        "Compute": 2.236,
+        "Vertex": 0.837
+      },
+      "gpu_owner_union_ms": {
+        "Godot (97229)": 6.273
+      },
+      "any_gpu_active_union_ms": 6.273
+    },
+    "t3_p50": {
+      "relative_begin_ns": 49109573180,
+      "relative_end_ns": 49118539180,
+      "frame": [
+        47830767,
+        8.966,
+        0.45,
+        0.192,
+        8.324,
+        1343
+      ],
+      "own_active_gpu_union_ms": 5.898,
+      "own_gpu_channels_ms": {
+        "Fragment": 3.975,
+        "Compute": 1.898,
+        "Vertex": 0.672
+      },
+      "gpu_owner_union_ms": {
+        "Godot (97229)": 5.898,
+        "WindowServer (676)": 0.416
+      },
+      "any_gpu_active_union_ms": 6.314
+    },
+    "t3_p95": {
+      "relative_begin_ns": 50761286180,
+      "relative_end_ns": 50812257180,
+      "frame": [
+        49524485,
+        50.971,
+        0.14,
+        0.137,
+        50.694,
+        1438
+      ],
+      "own_active_gpu_union_ms": 7.042,
+      "own_gpu_channels_ms": {
+        "Fragment": 5.025,
+        "Compute": 2.031,
+        "Vertex": 0.548
+      },
+      "gpu_owner_union_ms": {
+        "Godot (97229)": 7.042,
+        "WindowServer (676)": 1.148,
+        "Codex (Aperitif) (83512)": 0.038
+      },
+      "any_gpu_active_union_ms": 8.228
+    },
+    "t3_max": {
+      "relative_begin_ns": 55227607180,
+      "relative_end_ns": 55396413180,
+      "frame": [
+        54108641,
+        168.806,
+        126.998,
+        25.636,
+        16.172,
+        1681
+      ],
+      "own_active_gpu_union_ms": 0.0,
+      "own_gpu_channels_ms": {},
+      "gpu_owner_union_ms": {
+        "Codex (Aperitif) (83512)": 12.093,
+        "WindowServer (676)": 10.448,
+        "n/a": 0.306
+      },
+      "any_gpu_active_union_ms": 22.697
+    }
+  },
+  "thread_activity_held": {
+    "f03_fast": {
+      "trace_window_ns": [
+        13347838900,
+        13355506900
+      ],
+      "frame": [
+        12120922,
+        7.668,
+        0.48,
+        0.186,
+        7.002,
+        516
+      ],
+      "main_thread_state_ms": {
+        "Preempted": 0.251141,
+        "Running": 2.4196519999999997,
+        "Interrupted": 0.019791,
+        "Blocked": 4.970708,
+        "Runnable": 0.006708
+      },
+      "largest_sampled_wait": "Running: 0xfffffe000bcdbfa4 | 0xfffffe000bcdbd38 | semaphore_wait_trap | _dispatch_sema4_wait | _dispatch_semaphore_wait_slow | RenderingDeviceDriverMetal::fence_wait(RenderingDeviceDriver::FenceID) | RenderingDevice::_stall_for_frame(unsigned int) | RenderingDevice::_begin_frame(bool) | RenderingServerDefault::_draw(bool, double) | Main::iteration() | OS_MacOS_Embedded::run() | main | start"
+    },
+    "f03_p95": {
+      "trace_window_ns": [
+        12269166900,
+        12282383900
+      ],
+      "frame": [
+        11047799,
+        13.217,
+        0.222,
+        0.197,
+        12.798,
+        410
+      ],
+      "main_thread_state_ms": {
+        "Running": 3.3767920000000005,
+        "Interrupted": 0.06616600000000002,
+        "Preempted": 0.263209,
+        "Blocked": 9.326,
+        "Runnable": 0.184833
+      },
+      "largest_sampled_wait": "Running: 0xfffffe000bcdbfa4 | 0xfffffe000bcdbd38 | semaphore_wait_trap | _dispatch_sema4_wait | _dispatch_semaphore_wait_slow | RenderingDeviceDriverMetal::fence_wait(RenderingDeviceDriver::FenceID) | RenderingDevice::_stall_for_frame(unsigned int) | RenderingDevice::_begin_frame(bool) | RenderingServerDefault::_draw(bool, double) | Main::iteration() | OS_MacOS_Embedded::run() | main | start"
+    },
+    "f03_max": {
+      "trace_window_ns": [
+        12954012900,
+        12969314900
+      ],
+      "frame": [
+        11734730,
+        15.302,
+        0.112,
+        0.228,
+        14.962,
+        476
+      ],
+      "main_thread_state_ms": {
+        "Running": 3.6388740000000004,
+        "Interrupted": 0.025501000000000006,
+        "Preempted": 0.49250000000000005,
+        "Blocked": 11.139458,
+        "Runnable": 0.005667
+      },
+      "largest_sampled_wait": "Running: 0xfffffe000bc4fae0 | 0xfffffe000bc4f738 | madvise | _xzm_segment_group_clear_chunk | xzm_segment_group_alloc_chunk | _xzm_malloc_large_huge | -[AGXG18GFamilyBlitContext initWithCommandBuffer:descriptor:] | -[AGXG18GFamilyCommandBuffer blitCommandEncoderCommon:] | MDCommandBuffer::blit_command_encoder() | RenderingDeviceDriverMetal::command_copy_buffer(RenderingDeviceDriver::CommandBufferID, RenderingDeviceDriver::BufferID, RenderingDeviceDriver::BufferID, VectorView<RenderingDeviceDriver::BufferCopyRegion>) | RenderingDeviceGraph::_run_render_commands(int, RenderingDeviceGraph::RecordedCommandSort const*, unsigned int, RenderingDeviceDriver::CommandBufferID&, RenderingDeviceGraph::CommandBufferPool&, int&, int&) | RenderingDeviceGraph::end(bool, bool, RenderingDeviceDriver::CommandBufferID&, RenderingDeviceGraph::CommandBufferPool&) | RenderingDevice::_end_frame() | RenderingDevice::swap_buffers(bool) | RenderingServerDefault::_draw(bool, double) | Main::iteration() | OS_MacOS_Embedded::run() | main | start"
+    },
+    "still_fast": {
+      "trace_window_ns": [
+        7047965953,
+        7055722953
+      ],
+      "frame": [
+        5821138,
+        7.757,
+        0.128,
+        0.146,
+        7.483,
+        121
+      ],
+      "main_thread_state_ms": {
+        "Running": 1.8155000000000003,
+        "Interrupted": 0.000667,
+        "Blocked": 5.934583,
+        "Runnable": 0.00625
+      },
+      "largest_sampled_wait": "Running: 0xfffffe000bcdbfa4 | 0xfffffe000bcdbd38 | semaphore_wait_trap | _dispatch_sema4_wait | _dispatch_semaphore_wait_slow | RenderingDeviceDriverMetal::fence_wait(RenderingDeviceDriver::FenceID) | RenderingDevice::_stall_for_frame(unsigned int) | RenderingDevice::_begin_frame(bool) | RenderingServerDefault::_draw(bool, double) | Main::iteration() | OS_MacOS_Embedded::run() | main | start"
+    },
+    "still_p95": {
+      "trace_window_ns": [
+        7302886953,
+        7315180953
+      ],
+      "frame": [
+        6080596,
+        12.294,
+        1.106,
+        0.334,
+        10.854,
+        147
+      ],
+      "main_thread_state_ms": {
+        "Running": 3.5593749999999997,
+        "Interrupted": 0.017916,
+        "Preempted": 0.061166,
+        "Blocked": 8.616042,
+        "Runnable": 0.039501
+      },
+      "largest_sampled_wait": "Running: 0xfffffe000bcdbfa4 | 0xfffffe000bcdbd38 | semaphore_wait_trap | _dispatch_sema4_wait | _dispatch_semaphore_wait_slow | RenderingDeviceDriverMetal::fence_wait(RenderingDeviceDriver::FenceID) | RenderingDevice::_stall_for_frame(unsigned int) | RenderingDevice::_begin_frame(bool) | RenderingServerDefault::_draw(bool, double) | Main::iteration() | OS_MacOS_Embedded::run() | main | start"
+    },
+    "still_max": {
+      "trace_window_ns": [
+        7618513953,
+        7631977953
+      ],
+      "frame": [
+        6397393,
+        13.464,
+        1.166,
+        0.327,
+        11.971,
+        181
+      ],
+      "main_thread_state_ms": {
+        "Preempted": 0.213631,
+        "Running": 3.436035000000001,
+        "Interrupted": 0.03233300000000001,
+        "Blocked": 9.198625999999999,
+        "Runnable": 0.583375
+      },
+      "largest_sampled_wait": "Running: IOSurfaceGetCompressedTileWidthOfPlane | AGX::CompressionMetadataGen2<(AGXTextureMemoryLayout)4, AGX::HAL400::Encoders, AGX::HAL400::Classes>::getMacroBlockDimensions(__IOSurface*, unsigned int, MTLPixelFormat, AGX::TextureFormat const*, AGXHardwareTextureLayout const&, unsigned int, unsigned int, unsigned int&, unsigned int&) | AGX::FramebufferGen3_3<AGX::HAL400::Encoders, AGX::HAL400::Classes, AGX::HAL400::ObjClasses>::FramebufferGen3_3(AGXG18GFamilyDevice*, AGX::HAL400::CommandBuffer*, AGX::HAL400::FramebufferDriverConfig const&, unsigned int, unsigned int, bool) | -[AGXG18GFamilyRenderContext initWithCommandBuffer:descriptor:subEncoderIndex:framebuffer:] | -[AGXG18GFamilyCommandBuffer renderCommandEncoderWithDescriptor:] | MDCommandBuffer::render_next_subpass() | RenderingDeviceDriverMetal::command_begin_render_pass(RenderingDeviceDriver::CommandBufferID, RenderingDeviceDriver::RenderPassID, RenderingDeviceDriver::FramebufferID, RenderingDeviceDriver::CommandBufferType, Rect2i const&, VectorView<RenderingDeviceDriver::RenderPassClearValue>) | RenderingDeviceGraph::_run_render_commands(int, RenderingDeviceGraph::RecordedCommandSort const*, unsigned int, RenderingDeviceDriver::CommandBufferID&, RenderingDeviceGraph::CommandBufferPool&, int&, int&) | RenderingDeviceGraph::end(bool, bool, RenderingDeviceDriver::CommandBufferID&, RenderingDeviceGraph::CommandBufferPool&) | RenderingDevice::_end_frame() | RenderingDevice::swap_buffers(bool) | RenderingServerDefault::_draw(bool, double) | Main::iteration() | OS_MacOS_Embedded::run() | main | start"
+    },
+    "t3_fast": {
+      "trace_window_ns": [
+        19182372929,
+        19190403929
+      ],
+      "frame": [
+        17955821,
+        8.031,
+        1.36,
+        0.574,
+        6.097,
+        816
+      ],
+      "main_thread_state_ms": {
+        "Running": 5.358165000000001,
+        "Interrupted": 0.07041700000000004,
+        "Blocked": 2.2410010000000002,
+        "Runnable": 0.186583,
+        "Preempted": 0.174834
+      },
+      "largest_sampled_wait": "Running: 0xfffffe000bcdbfa4 | 0xfffffe000bcdbd38 | semaphore_wait_trap | _dispatch_sema4_wait | _dispatch_semaphore_wait_slow | RenderingDeviceDriverMetal::fence_wait(RenderingDeviceDriver::FenceID) | RenderingDevice::_stall_for_frame(unsigned int) | RenderingDevice::_begin_frame(bool) | RenderingServerDefault::_draw(bool, double) | Main::iteration() | OS_MacOS_Embedded::run() | main | start"
+    },
+    "t3_p95": {
+      "trace_window_ns": [
+        19687594929,
+        19702278929
+      ],
+      "frame": [
+        18467696,
+        14.684,
+        1.803,
+        0.566,
+        12.315,
+        856
+      ],
+      "main_thread_state_ms": {
+        "Running": 5.400532000000009,
+        "Interrupted": 0.19316499999999967,
+        "Preempted": 8.749761000000005,
+        "Blocked": 0.017542,
+        "Runnable": 0.323
+      },
+      "largest_sampled_wait": "Running: RenderingDevice::vertex_format_create(Vector<RenderingDeviceCommons::VertexAttribute> const&) | RendererRD::MeshStorage::_mesh_surface_generate_vertex_format(unsigned long long, unsigned long long, bool, bool, unsigned int&) | RendererSceneRenderImplementation::RenderForwardClustered::_mesh_compile_pipeline_for_surface(RendererSceneRenderImplementation::SceneShaderForwardClustered::ShaderData*, void*, bool, bool, RenderingServer::PipelineSource, RendererSceneRenderImplementation::SceneShaderForwardClustered::ShaderData::PipelineKey&, Vector<Pair<RendererSceneRenderImplementation::SceneShaderForwardClustered::ShaderData*, RendererSceneRenderImplementation::SceneShaderForwardClustered::ShaderData::PipelineKey>>*) | RendererSceneRenderImplementation::RenderForwardClustered::_mesh_compile_pipelines_for_surface(RendererSceneRenderImplementation::RenderForwardClustered::SurfacePipelineData const&, RendererSceneRenderImplementation::RenderForwardClustered::GlobalPipelineData const&, RenderingServer::PipelineSource, Vector<Pair<RendererSceneRenderImplementation::SceneShaderForwardClustered::ShaderData*, RendererSceneRenderImplementation::SceneShaderForwardClustered::ShaderData::PipelineKey>>*) | RendererSceneRenderImplementation::RenderForwardClustered::_mesh_generate_all_pipelines_for_surface_cache(RendererSceneRenderImplementation::RenderForwardClustered::GeometryInstanceSurfaceDataCache*, RendererSceneRenderImplementation::RenderForwardClustered::GlobalPipelineData const&) | RendererSceneRenderImplementation::RenderForwardClustered::_update_dirty_geometry_pipelines() | RendererSceneRenderImplementation::RenderForwardClustered::_fill_render_list(RendererSceneRenderImplementation::RenderForwardClustered::RenderListType, RenderDataRD const*, RendererSceneRenderImplementation::RenderForwardClustered::PassMode, bool, bool, bool, bool) | RendererSceneRenderImplementation::RenderForwardClustered::_render_scene(RenderDataRD*, Color const&) | RendererSceneRenderRD::render_scene(Ref<RenderSceneBuffers> const&, RendererSceneRender::CameraData const*, RendererSceneRender::CameraData const*, PagedArray<RenderGeometryInstance*> const&, PagedArray<RID> const&, PagedArray<RID> const&, PagedArray<RID> const&, PagedArray<RID> const&, PagedArray<RID> const&, PagedArray<RID> const&, RID, RID, RID, RID, RID, RID, RID, int, float, RendererSceneRender::RenderShadowData const*, int, RendererSceneRender::RenderSDFGIData const*, int, RendererSceneRender::RenderSDFGIUpdateData const*, RenderingMethod::RenderInfo*) | RendererSceneCull::_render_scene(RendererSceneRender::CameraData const*, Ref<RenderSceneBuffers> const&, RID, RID, RID, unsigned int, RID, RID, RID, RID, int, float, bool, RenderingMethod::RenderInfo*) | RendererSceneCull::render_camera(Ref<RenderSceneBuffers> const&, RID, RID, RID, Vector2, unsigned int, float, RID, Ref<XRInterface>&, RenderingMethod::RenderInfo*) | RendererViewport::_draw_3d(RendererViewport::Viewport*) | RendererViewport::_draw_viewport(RendererViewport::Viewport*) | RendererViewport::draw_viewports(bool) | RenderingServerDefault::_draw(bool, double) | Main::iteration() | OS_MacOS_Embedded::run() | main | start"
+    },
+    "t3_max": {
+      "trace_window_ns": [
+        19585730929,
+        19620685929
+      ],
+      "frame": [
+        18386103,
+        34.955,
+        16.253,
+        1.011,
+        17.691,
+        851
+      ],
+      "main_thread_state_ms": {
+        "Running": 6.86932900000001,
+        "Interrupted": 0.32574599999999904,
+        "Preempted": 27.75992499999999
+      },
+      "largest_sampled_wait": "Running: 0xfffffe000bc4fae0 | 0xfffffe000bc4f738 | 0x105222e8c | 0x10520a1d8 | JPH::CollideConvexVsTriangles::Collide(JPH::Vec3, JPH::Vec3, JPH::Vec3, unsigned char, JPH::SubShapeID const&) | JPH::MeshShape::sCollideConvexVsMesh(JPH::Shape const*, JPH::Shape const*, JPH::Vec3, JPH::Vec3, JPH::Mat44 const&, JPH::Mat44 const&, JPH::SubShapeIDCreator const&, JPH::SubShapeIDCreator const&, JPH::CollideShapeSettings const&, JPH::CollisionCollector<JPH::CollideShapeResult, JPH::CollisionCollectorTraitsCollideShape>&, JPH::ShapeFilter const&) | 0x10530ac48 | JPH::MutableCompoundShape::sCollideShapeVsCompound(JPH::Shape const*, JPH::Shape const*, JPH::Vec3, JPH::Vec3, JPH::Mat44 const&, JPH::Mat44 const&, JPH::SubShapeIDCreator const&, JPH::SubShapeIDCreator const&, JPH::CollideShapeSettings const&, JPH::CollisionCollector<JPH::CollideShapeResult, JPH::CollisionCollectorTraitsCollideShape>&, JPH::ShapeFilter const&) | 0x1051ed098 | JPH::PhysicsSystem::sDefaultSimCollideBodyVsBody(JPH::Body const&, JPH::Body const&, JPH::Mat44 const&, JPH::Mat44 const&, JPH::CollideShapeSettings&, JPH::CollisionCollector<JPH::CollideShapeResult, JPH::CollisionCollectorTraitsCollideShape>&, JPH::ShapeFilter const&) | JPH::PhysicsSystem::ProcessBodyPair(JPH::ContactConstraintManager::ContactAllocator&, JPH::BodyPair const&) | JPH::PhysicsSystem::JobFindCollisions(JPH::PhysicsUpdateContext::Step*, int) | JPH::JobSystemWithBarrier::BarrierImpl::Wait() | JPH::PhysicsSystem::Update(float, int, JPH::TempAllocator*, JPH::JobSystem*) | JoltSpace3D::step(float) | JoltPhysicsServer3D::step(float) | Main::iteration() | OS_MacOS_Embedded::run() | main | start"
+    }
+  },
+  "frame_array_layout": [
+    "end_ticks_us",
+    "post_to_post_ms",
+    "previous_post_to_idle_ms",
+    "idle_to_predraw_ms",
+    "predraw_to_post_ms",
+    "draw_number"
+  ],
+  "gravity_2_133": {
+    "historical_frame": {
+      "frame": 101,
+      "age_s": 2.13333333333333,
+      "ms": 299.633,
+      "phase": 4,
+      "beat": []
+    },
+    "reproduction_in_metal_trace": {
+      "relative_begin_ns": 38817121095,
+      "relative_end_ns": 39189150095,
+      "frame": {
+        "age_s": 2.13333333333333,
+        "ms": 372.029,
+        "frame": 23,
+        "from_post_to_idle_ms": 362.663,
+        "idle_to_pre_ms": 0.39,
+        "draw_ms": 8.976
+      },
+      "own_active_gpu_union_ms": 9.788,
+      "own_gpu_channels_ms": {
+        "Fragment": 5.788,
+        "Compute": 4.298,
+        "Vertex": 1.208
+      },
+      "gpu_owner_union_ms": {
+        "WindowServer (676)": 20.442,
+        "Godot (99084)": 9.788,
+        "Microsoft Edge Helper (Aperitif) (38373)": 2.209,
+        "Codex (Aperitif) (83512)": 0.376
+      },
+      "any_gpu_active_union_ms": 32.173
+    },
+    "physics_callback_spans_ms": [
+      27.814,
+      61.148,
+      19.578,
+      17.16,
+      14.685,
+      106.357,
+      60.189,
+      28.185
+    ],
+    "sum_physics_callback_spans_ms": 335.116,
+    "adjacent_script_profiler_run": {
+      "f03_1.18333": {
+        "wall": {
+          "frame": 97,
+          "age_s": 1.18333333333333,
+          "ms": 158.895,
+          "phase": null,
+          "beat": []
+        },
+        "process_number": 217,
+        "callbacks": 4,
+        "functions": [
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_encounter_law.gd::111::advance",
+            "calls": 4,
+            "self_ms": 0.026,
+            "inclusive_ms": 86.473
+          },
+          {
+            "function": "res://world_law/proxies/front_sweep.gd::0::PhysicsDirectSpaceState3D.get_rest_info",
+            "calls": 40,
+            "self_ms": 84.999,
+            "inclusive_ms": 84.999
+          },
+          {
+            "function": "res://art_kit/spells/spell_stage.gd::1151::advance",
+            "calls": 4,
+            "self_ms": 0.077,
+            "inclusive_ms": 0.906
+          },
+          {
+            "function": "res://runtime/courtyard_actors/humanoid_rig_adapter.gd::0::AnimationMixer.advance",
+            "calls": 8,
+            "self_ms": 0.212,
+            "inclusive_ms": 0.212
+          },
+          {
+            "function": "res://art_kit/families/F16_sigil/sigil.gd::99::advance",
+            "calls": 4,
+            "self_ms": 0.02,
+            "inclusive_ms": 0.098
+          },
+          {
+            "function": "res://world_law/capabilities/material_flow.gd::57::advance",
+            "calls": 4,
+            "self_ms": 0.016,
+            "inclusive_ms": 0.037
+          },
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_arsenal.gd::138::advance",
+            "calls": 4,
+            "self_ms": 0.001,
+            "inclusive_ms": 0.007
+          }
+        ]
+      },
+      "gravity_horizon_ritual_2.08333": {
+        "wall": {
+          "frame": 78,
+          "age_s": 2.08333333333333,
+          "ms": 199.971,
+          "phase": 4,
+          "beat": []
+        },
+        "process_number": 678,
+        "callbacks": 8,
+        "functions": [
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_arsenal.gd::138::advance",
+            "calls": 8,
+            "self_ms": 0.06,
+            "inclusive_ms": 136.655
+          },
+          {
+            "function": "res://art_kit/spells/spell_readout_bus.gd::140::SpellReadoutBus._is_value_tree",
+            "calls": 26817,
+            "self_ms": 21.825,
+            "inclusive_ms": 87.36
+          },
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_encounter_law.gd::182::_materials",
+            "calls": 8,
+            "self_ms": 5.319,
+            "inclusive_ms": 54.288
+          },
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_encounter_law.gd::173::_moving_stone",
+            "calls": 17365,
+            "self_ms": 22.728,
+            "inclusive_ms": 38.155
+          },
+          {
+            "function": "res://world_law/capabilities/comminution_cascade.gd::146::ComminutionCascade.readout",
+            "calls": 8,
+            "self_ms": 21.213,
+            "inclusive_ms": 22.672
+          },
+          {
+            "function": "res://world_law/capabilities/comminution_cascade.gd::90::ComminutionCascade.advance",
+            "calls": 8,
+            "self_ms": 13.394,
+            "inclusive_ms": 21.526
+          },
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_encounter_law.gd::111::advance",
+            "calls": 8,
+            "self_ms": 0.107,
+            "inclusive_ms": 1.772
+          },
+          {
+            "function": "res://runtime/courtyard_actors/humanoid_rig_adapter.gd::0::AnimationMixer.advance",
+            "calls": 16,
+            "self_ms": 1.337,
+            "inclusive_ms": 1.337
+          },
+          {
+            "function": "res://art_kit/spells/spell_stage.gd::1151::advance",
+            "calls": 8,
+            "self_ms": 0.389,
+            "inclusive_ms": 0.744
+          }
+        ]
+      },
+      "gravity_horizon_ritual_2.21667": {
+        "wall": {
+          "frame": 79,
+          "age_s": 2.21666666666666,
+          "ms": 157.249,
+          "phase": 4,
+          "beat": []
+        },
+        "process_number": 679,
+        "callbacks": 8,
+        "functions": [
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_arsenal.gd::138::advance",
+            "calls": 8,
+            "self_ms": 0.035,
+            "inclusive_ms": 83.302
+          },
+          {
+            "function": "res://art_kit/spells/spell_readout_bus.gd::140::SpellReadoutBus._is_value_tree",
+            "calls": 19278,
+            "self_ms": 11.62,
+            "inclusive_ms": 46.493
+          },
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_encounter_law.gd::182::_materials",
+            "calls": 8,
+            "self_ms": 3.686,
+            "inclusive_ms": 38.024
+          },
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_encounter_law.gd::173::_moving_stone",
+            "calls": 17962,
+            "self_ms": 14.898,
+            "inclusive_ms": 25.358
+          },
+          {
+            "function": "res://art_lab/courtyard_slice/courtyard_encounter_law.gd::111::advance",
+            "calls": 8,
+            "self_ms": 0.07,
+            "inclusive_ms": 24.549
+          },
+          {
+            "function": "res://art_kit/atoms_v0_4/irregular_fracture_cavity/cavity.gd::64::_open_surface",
+            "calls": 8,
+            "self_ms": 15.115,
+            "inclusive_ms": 15.604
+          },
+          {
+            "function": "res://world_law/capabilities/comminution_cascade.gd::90::ComminutionCascade.advance",
+            "calls": 8,
+            "self_ms": 5.215,
+            "inclusive_ms": 10.596
+          },
+          {
+            "function": "res://world_law/capabilities/comminution_cascade.gd::146::ComminutionCascade.readout",
+            "calls": 8,
+            "self_ms": 9.028,
+            "inclusive_ms": 9.912
+          },
+          {
+            "function": "res://world_law/capabilities/comminution_cascade.gd::0::ConvexPolygonShape3D.get_debug_mesh",
+            "calls": 4,
+            "self_ms": 8.468,
+            "inclusive_ms": 8.468
+          },
+          {
+            "function": "res://runtime/courtyard_actors/humanoid_rig_adapter.gd::0::AnimationMixer.advance",
+            "calls": 16,
+            "self_ms": 0.936,
+            "inclusive_ms": 0.936
+          }
+        ]
+      }
+    },
+    "source_confirmed": "Repeated live-body selection and value tree validation ran during catch-up. Physics callback durations include scheduling. Original frame has no Instruments trace."
+  },
+  "fix_validation": {
+    "orbit_records_equal_ticks": 346,
+    "compared_physics_ticks": 346,
+    "packet_microbenchmark": {
+      "rows": 180,
+      "old_ms": 7.9559,
+      "new_ms": 3.2334,
+      "tests": "invalid and non-finite values, nested snapshots and mutation isolation"
+    },
+    "changes": [
+      "Index orbit sources by the native world_body group, retaining ledger identity and the same selection and ordering.",
+      "Validate canonical packet rows directly, retain immutable detached snapshots and the generic validator.",
+      "Warm the cut shaders for the four courtyard receiver materials on the existing loading viewport.",
+      "Skip duplicate mirrored instance uniforms, camera properties and water aperture writes. Refresh cadence and framebuffer size retained."
+    ],
+    "mirror_uniforms": "Verified initial, repeated and changing values, source transform, and reflected camera transform."
+  },
+  "queue_depth_trial": {
+    "ab-queue2-a": {
+      "f03": {
+        "median_ms": 11.7665,
+        "p95_ms": 60.855
+      },
+      "still": {
+        "median_ms": 9.9605,
+        "p95_ms": 32.284
+      },
+      "t3": {
+        "median_ms": 18.6295,
+        "p95_ms": 58.049
+      }
+    },
+    "ab-queue2-b": {
+      "f03": {
+        "median_ms": 11.325,
+        "p95_ms": 42.577
+      },
+      "still": {
+        "median_ms": 10.316,
+        "p95_ms": 43.71
+      },
+      "t3": {
+        "median_ms": 20.322,
+        "p95_ms": 131.881
+      }
+    },
+    "ab-queue3-a": {
+      "f03": {
+        "median_ms": 15.421,
+        "p95_ms": 36.572
+      },
+      "still": {
+        "median_ms": 22.4085,
+        "p95_ms": 125.196
+      },
+      "t3": {
+        "median_ms": 17.428,
+        "p95_ms": 387.837
+      }
+    },
+    "ab-queue3-b": {
+      "f03": {
+        "median_ms": 10.3395,
+        "p95_ms": 80.988
+      },
+      "still": {
+        "median_ms": 11.167,
+        "p95_ms": 83.313
+      },
+      "t3": {
+        "median_ms": 33.935,
+        "p95_ms": 217.787
+      }
+    }
+  },
+  "queue_decision": "Default queue depth retained. An isolated 3/2/2/3 trial showed no consistent gain at depth 3. A separate-thread trial was rejected after detecting render-thread access to the scene tree in a capture callback.",
+  "held_before": {
+    "f03": {
+      "median_ms": 8.631,
+      "p95_ms": 34.787,
+      "peak_vram_mib": 447.15625,
+      "primitives": 213376,
+      "draw_calls": 215,
+      "sample_frames": 360,
+      "warmup_frames": 120,
+      "window_focused": null
+    },
+    "still": {
+      "median_ms": 8.913,
+      "p95_ms": 52.097,
+      "peak_vram_mib": 414.640625,
+      "primitives": 206706,
+      "draw_calls": 197,
+      "sample_frames": 360,
+      "warmup_frames": 120,
+      "window_focused": null
+    },
+    "t3": {
+      "median_ms": 9.693,
+      "p95_ms": 25.099,
+      "peak_vram_mib": 448.40625,
+      "primitives": 317594,
+      "draw_calls": 252,
+      "sample_frames": 360,
+      "warmup_frames": 120,
+      "window_focused": null
+    }
+  },
+  "held_interim": {
+    "f03": {
+      "median_ms": 9.4185,
+      "p95_ms": 29.502,
+      "peak_vram_mib": 447.15625,
+      "primitives": 213376,
+      "draw_calls": 215,
+      "sample_frames": 360,
+      "warmup_frames": 120,
+      "window_focused": null
+    },
+    "still": {
+      "median_ms": 9.0565,
+      "p95_ms": 21.346,
+      "peak_vram_mib": 414.640625,
+      "primitives": 206706,
+      "draw_calls": 197,
+      "sample_frames": 360,
+      "warmup_frames": 120,
+      "window_focused": null
+    },
+    "t3": {
+      "median_ms": 10.208,
+      "p95_ms": 16.315,
+      "peak_vram_mib": 448.53125,
+      "primitives": 317594,
+      "draw_calls": 252,
+      "sample_frames": 360,
+      "warmup_frames": 120,
+      "window_focused": null
+    }
+  },
+  "held_after": {
+    "f03": {
+      "median_ms": 10.9675,
+      "p95_ms": 48.453,
+      "peak_vram_mib": 447.40625,
+      "primitives": 213376,
+      "draw_calls": 215,
+      "sample_frames": 360,
+      "warmup_frames": 120,
+      "window_focused": null
+    },
+    "still": {
+      "median_ms": 9.98,
+      "p95_ms": 57.596,
+      "peak_vram_mib": 414.890625,
+      "primitives": 206706,
+      "draw_calls": 197,
+      "sample_frames": 360,
+      "warmup_frames": 120,
+      "window_focused": null
+    },
+    "t3": {
+      "median_ms": 13.8655,
+      "p95_ms": 83.787,
+      "peak_vram_mib": 449.03125,
+      "primitives": 317548,
+      "draw_calls": 251,
+      "sample_frames": 360,
+      "warmup_frames": 120,
+      "window_focused": null
+    }
+  },
+  "held_failed_checks": [
+    "f03 P95 within 16.6 ms",
+    "still P95 within 16.6 ms",
+    "t3 P95 within 16.6 ms",
+    "t3 median within 13.5 ms"
+  ],
+  "playable_before": {
+    "f03": {
+      "median_ms": 9.317,
+      "p95_ms": 18.171,
+      "max_ms": 195.527,
+      "same_reflection_target": true,
+      "input_ms": 0.675,
+      "slowest_active": [
+        {
+          "frame": 123,
+          "age_s": 1.36666666666667,
+          "ms": 195.527,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 124,
+          "age_s": 1.5,
+          "ms": 25.868,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 109,
+          "age_s": 1.18333333333333,
+          "ms": 18.006,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 102,
+          "age_s": 1.1,
+          "ms": 17.114,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 105,
+          "age_s": 1.13333333333333,
+          "ms": 16.344,
+          "phase": null,
+          "beat": []
+        }
+      ]
+    },
+    "gravity_horizon_ritual": {
+      "median_ms": 11.942,
+      "p95_ms": 39.819,
+      "max_ms": 299.633,
+      "same_reflection_target": true,
+      "input_ms": 2.342,
+      "slowest_active": [
+        {
+          "frame": 101,
+          "age_s": 2.13333333333333,
+          "ms": 299.633,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 100,
+          "age_s": 2.0,
+          "ms": 135.93,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 102,
+          "age_s": 2.26666666666666,
+          "ms": 129.169,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 99,
+          "age_s": 1.91666666666666,
+          "ms": 80.683,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 103,
+          "age_s": 2.4,
+          "ms": 77.516,
+          "phase": 4,
+          "beat": []
+        }
+      ],
+      "closest_to_2_133_s": {
+        "frame": 101,
+        "age_s": 2.13333333333333,
+        "ms": 299.633,
+        "phase": 4,
+        "beat": []
+      }
+    }
+  },
+  "playable_interim": {
+    "f03": {
+      "median_ms": 9.175,
+      "p95_ms": 53.071,
+      "max_ms": 245.134,
+      "same_reflection_target": true,
+      "input_ms": 0.475,
+      "slowest_active": [
+        {
+          "frame": 91,
+          "age_s": 1.41666666666667,
+          "ms": 245.134,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 70,
+          "age_s": 1.06666666666667,
+          "ms": 124.84,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 65,
+          "age_s": 0.833333333333334,
+          "ms": 106.324,
+          "phase": null,
+          "beat": [
+            "commit_release"
+          ]
+        },
+        {
+          "frame": 102,
+          "age_s": 1.83333333333333,
+          "ms": 94.282,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 92,
+          "age_s": 1.55,
+          "ms": 90.414,
+          "phase": null,
+          "beat": []
+        }
+      ]
+    },
+    "gravity_horizon_ritual": {
+      "median_ms": 10.3615,
+      "p95_ms": 83.358,
+      "max_ms": 380.407,
+      "same_reflection_target": true,
+      "input_ms": 3.005,
+      "slowest_active": [
+        {
+          "frame": 127,
+          "age_s": 3.46666666666666,
+          "ms": 380.407,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 10,
+          "age_s": 0.283333333333333,
+          "ms": 233.304,
+          "phase": 0,
+          "beat": []
+        },
+        {
+          "frame": 53,
+          "age_s": 2.25,
+          "ms": 221.704,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 52,
+          "age_s": 2.11666666666666,
+          "ms": 180.906,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 19,
+          "age_s": 1.26666666666667,
+          "ms": 161.56,
+          "phase": 3,
+          "beat": [
+            "recovery_end"
+          ]
+        }
+      ],
+      "closest_to_2_133_s": {
+        "frame": 52,
+        "age_s": 2.11666666666666,
+        "ms": 180.906,
+        "phase": 4,
+        "beat": []
+      }
+    }
+  },
+  "playable_after": {
+    "f03": {
+      "median_ms": 10.6245,
+      "p95_ms": 34.557,
+      "max_ms": 133.238,
+      "same_reflection_target": true,
+      "input_ms": 0.647,
+      "slowest_active": [
+        {
+          "frame": 13,
+          "age_s": 0.2,
+          "ms": 133.238,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 123,
+          "age_s": 1.8,
+          "ms": 99.511,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 56,
+          "age_s": 0.816666666666668,
+          "ms": 58.553,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 52,
+          "age_s": 0.716666666666667,
+          "ms": 40.615,
+          "phase": null,
+          "beat": []
+        },
+        {
+          "frame": 57,
+          "age_s": 0.883333333333334,
+          "ms": 37.655,
+          "phase": null,
+          "beat": []
+        }
+      ]
+    },
+    "gravity_horizon_ritual": {
+      "median_ms": 13.8785,
+      "p95_ms": 129.035,
+      "max_ms": 434.184,
+      "same_reflection_target": true,
+      "input_ms": 1.237,
+      "slowest_active": [
+        {
+          "frame": 47,
+          "age_s": 2.18333333333333,
+          "ms": 434.184,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 194,
+          "age_s": 6.93333333333331,
+          "ms": 291.009,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 189,
+          "age_s": 6.33333333333332,
+          "ms": 275.493,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 199,
+          "age_s": 7.38333333333331,
+          "ms": 252.442,
+          "phase": 4,
+          "beat": []
+        },
+        {
+          "frame": 178,
+          "age_s": 5.28333333333332,
+          "ms": 226.892,
+          "phase": 4,
+          "beat": []
+        }
+      ],
+      "closest_to_2_133_s": {
+        "frame": 47,
+        "age_s": 2.18333333333333,
+        "ms": 434.184,
+        "phase": 4,
+        "beat": []
+      }
+    }
+  },
+  "checks": {
+    "headless": "COURTYARD 55/55 checks",
+    "arsenal": {
+      "check_count": 27,
+      "pass_count": 27
+    },
+    "texture_imports": {
+      "count": 100,
+      "violations": 0
+    },
+    "all_held_timing_gates": false
+  },
+  "system_load_one_minute": {
+    "logical_cpus": 12,
+    "first": 126.455078125,
+    "last": 106.52099609375,
+    "min": 104.0888671875,
+    "max": 126.455078125,
+    "note": "OS-wide trailing one-minute average of the run queue, not instantaneous CPU percentage."
+  },
+  "post_fix_function_replay": {
+    "profiler_file": ".local/courtyard_build/p95_m6/script-sample-instruments-fixed/profile.ndjson",
+    "process_frame": 621,
+    "spell_age_s": 2.11666666666666,
+    "physical_steps": 8,
+    "wall_ms_instrumented": 1322.925,
+    "note": "Debug function sampling under load, after the reserved run. Counts and dominant paths are diagnostic. Wall time includes scheduler and profiler overhead. Missing lower-ranked symbols are not zero calls.",
+    "hottest": [
+      {
+        "name": "res://art_kit/spells/spell_readout_presenter.gd::0::Object.call",
+        "calls": 36,
+        "self_ms": 238.842
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::0::ConvexPolygonShape3D.get_debug_mesh",
+        "calls": 4,
+        "self_ms": 135.414
+      },
+      {
+        "name": "res://art_lab/courtyard_slice/courtyard_arsenal.gd::225::_sample_well",
+        "calls": 8,
+        "self_ms": 123.082
+      },
+      {
+        "name": "res://world_law/proxies/anomaly_well_proxy.gd::0::Object.call",
+        "calls": 1,
+        "self_ms": 98.357
+      },
+      {
+        "name": "res://world_law/capabilities/shard_partitioner.gd::203::ShardPartitioner._face",
+        "calls": 48,
+        "self_ms": 70.055
+      },
+      {
+        "name": "res://world_law/capabilities/shard_partitioner.gd::215::ShardPartitioner.<anonymous lambda>(lambda)",
+        "calls": 217,
+        "self_ms": 69.891
+      },
+      {
+        "name": "res://art_lab/courtyard_slice/courtyard_slice_stage.gd::781::_physics_process",
+        "calls": 8,
+        "self_ms": 48.511
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::90::ComminutionCascade.advance",
+        "calls": 8,
+        "self_ms": 46.006
+      },
+      {
+        "name": "res://world_law/capabilities/compression_reactor.gd::123::CompressionReactor.ingest_ablation_mg",
+        "calls": 163,
+        "self_ms": 40.489
+      },
+      {
+        "name": "res://art_kit/atoms_v0_4/irregular_fracture_cavity/cavity.gd::64::_open_surface",
+        "calls": 8,
+        "self_ms": 38.047
+      }
+    ],
+    "matched_symbols": [
+      {
+        "name": "res://art_kit/spells/spell_readout_presenter.gd::0::Object.call",
+        "calls": 36,
+        "self_ms": 238.842
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::0::ConvexPolygonShape3D.get_debug_mesh",
+        "calls": 4,
+        "self_ms": 135.414
+      },
+      {
+        "name": "res://art_lab/courtyard_slice/courtyard_arsenal.gd::225::_sample_well",
+        "calls": 8,
+        "self_ms": 123.082
+      },
+      {
+        "name": "res://world_law/proxies/anomaly_well_proxy.gd::0::Object.call",
+        "calls": 1,
+        "self_ms": 98.357
+      },
+      {
+        "name": "res://world_law/capabilities/shard_partitioner.gd::203::ShardPartitioner._face",
+        "calls": 48,
+        "self_ms": 70.055
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::90::ComminutionCascade.advance",
+        "calls": 8,
+        "self_ms": 46.006
+      },
+      {
+        "name": "res://art_lab/courtyard_slice/courtyard_arsenal.gd::0::Object.call",
+        "calls": 8,
+        "self_ms": 33.088
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::146::ComminutionCascade.readout",
+        "calls": 8,
+        "self_ms": 29.056
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::282::ComminutionCascade._ablate",
+        "calls": 77,
+        "self_ms": 17.322
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::167::ComminutionCascade._live",
+        "calls": 434,
+        "self_ms": 14.214
+      },
+      {
+        "name": "res://art_kit/spells/spell_readout_bus.gd::134::SpellReadoutBus._pack_stream",
+        "calls": 8,
+        "self_ms": 12.468
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::64::ComminutionCascade.sample",
+        "calls": 109,
+        "self_ms": 0.756
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::54::ComminutionCascade.span_m",
+        "calls": 109,
+        "self_ms": 0.579
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::175::ComminutionCascade._track",
+        "calls": 218,
+        "self_ms": 0.439
+      },
+      {
+        "name": "res://world_law/capabilities/comminution_cascade.gd::45::ComminutionCascade.begin_step",
+        "calls": 8,
+        "self_ms": 0.088
+      }
+    ],
+    "extent_equivalence_probe": {
+      "partitions": 256,
+      "exactly_equal": 225,
+      "largest_difference_m": 0.0001095533371,
+      "decision": "A render-mesh AABB cannot replace the physical collider extent bit-for-bit. Rejected."
+    }
+  },
+  "source_artifacts": {
+    "trace_transcript": ".local/courtyard_build/p95_m6/instruments-live/xctrace.log",
+    "interval_decoder": ".local/courtyard_build/p95_m6/xc_intervals.py",
+    "scheduler_decoder": ".local/courtyard_build/p95_m6/sched_report.py",
+    "post_fix_native_script_errors": 0
+  }
+}

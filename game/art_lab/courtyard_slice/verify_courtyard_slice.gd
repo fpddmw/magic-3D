@@ -1,8 +1,8 @@
 extends SceneTree
 ## Headless and Metal runs share the same input-driven route and checks.
 const COURT = preload("CourtyardSlice.tscn")
-const DSL = preload("res://art_kit/spells/dsl_spell_adapter.gd")
 const LAB = preload("res://art_lab/asset_viewer/CourtyardWorkbench.tscn")
+const Mixer = preload("res://art_kit/environment/S14.gd")
 const MOVES := [&"move_left", &"move_right", &"move_forward", &"move_back"]
 const STEP_HZ := 60
 const WATER_Z := 5.9
@@ -202,6 +202,8 @@ func run() -> void:
 	else:
 		await walkthrough()
 		await workbench_test()
+		if not native:
+			await cast_hooks_test()
 	var report := {"passed": not checks.values().has(false), "check_count": checks.size(),
 		"checks": checks, "walkthrough": readings}
 	write_json("courtyard_atoms_audit.json" if arguments[0] == "atoms-proof" else "courtyard_slice_audit.json", report)
@@ -212,6 +214,152 @@ func run() -> void:
 func write_json(name: String, value: Dictionary) -> void:
 	var file := FileAccess.open(output.path_join(name), FileAccess.WRITE)
 	file.store_string(JSON.stringify(value, "  ") + "\n")
+
+
+func cast_hooks_test() -> void:
+	await _atom_fixture()
+	# A concurrent headless checkout may retain the pre-cloth editor import.
+	# Exercise the same production rig against the new GLB in memory in that case.
+	var garment_from_source := not is_instance_valid(court.mage.rig.cloth)
+	if garment_from_source:
+		_mount_source_garment()
+	readings.cast_hook_garment_from_source = garment_from_source
+	var point: Vector3 = court.mage.global_position + Vector3(1.6, 0.0, -0.8)
+	point.y = 0.0
+	var instant = load("res://art_kit/spells/recipes/b1.tres").duplicate()
+	for tier in [1, 2, 3]:
+		instant.tier = tier
+		var clip: StringName = court.mage.CAST_TIERS[tier]
+		check("courtyard passes T%d to actor clip %s" % [tier, clip], court.cast_presentation(instant, point)
+			and court.mage.rig.animation_player.current_animation == clip)
+		court.interrupt_spell()
+		check("T%d can interrupt its windup" % tier, court.mage._action == &"" and court.stage.spec == null)
+		await ticks(2)
+
+	var voices := {}
+	court.spell_audio.voice_started.connect(func(cue: StringName, event: StringName, voice: AudioStreamPlayer3D):
+		var stream := voice.stream as AudioStreamWAV
+		var bus_index := AudioServer.get_bus_index(voice.bus)
+		voices[event] = {"cue": String(cue), "file": stream.resource_path, "bus": String(voice.bus),
+			"playing": voice.playing, "nonzero_samples": _has_wave_data(stream.data),
+			"has_s14_route": _audio_has_environment_send(bus_index), "position": vec(voice.global_position)})
+	var commits: Array[Vector3] = []
+	court.mage.cast_requested.connect(func(at: Vector3): commits.append(at))
+	var stage_commits: Array[StringName] = []
+	court.stage.cast_release.connect(func(cast): stage_commits.append(cast.family))
+	check("held F03 opens channel_loop", court.start_spell(&"f03", point, true)
+		and court.channel_live() and court.mage.rig.animation_player.current_animation == &"channel_loop")
+	await ticks(24)
+	check("holding a charge never commits or launches a front", commits.is_empty() and stage_commits.is_empty()
+		and court.law.fired_at < 0.0 and not voices.has(&"launch"))
+	court.end_channel()
+	check("charge release starts actor release clip before committing", await until(func():
+		return court.mage.rig.animation_player.current_animation == &"channel_release", 5)
+		and commits.is_empty() and stage_commits.is_empty())
+	check("release marker submits one aimed actor and one stage commit", await until(func(): return court.law.fired_at >= 0.0, 30)
+		and commits == [point] and stage_commits == [&"F03"])
+	check("the live front pushes wind into the mage rig", await until(func(): return court.mage.rig._wind.length() > 0.1, 20)
+		and court.mage.rig._wind.dot(court.heading) < 0.0 and is_instance_valid(court.mage.rig.cloth)
+		and court.mage.rig.cloth.external_force.is_equal_approx(court.mage.rig._wind))
+	check("charge settles and clears the cloak gust", await until(func(): return not court.stage.spec and court.mage._action == &"", 240)
+		and court.mage.rig._wind.is_zero_approx() and stage_commits.size() == 1)
+
+	check("a held charge can start again", court.start_spell(&"f03", point, true))
+	await ticks(22)
+	court.end_channel()
+	await until(func(): return court.mage._action == &"channel_release", 5)
+	court.interrupt_spell()
+	check("pre-commit charge release changes to channel_interrupted", court.mage.rig.animation_player.current_animation == &"channel_interrupted"
+		and await until(func(): return court.mage._action == &"", 90)
+		and commits.size() == 1 and stage_commits.size() == 1 and court.law.fired_at < 0.0)
+
+	check("sustained T3 loops on the mage and pulls the cloak toward the live locus", court.start_spell(&"t3", point)
+		and court.mage.rig.animation_player.current_animation == &"channel_loop"
+		and await until(func(): return is_instance_valid(court.law.field) and court.mage.rig._wind.length() > 0.1, 120)
+		and court.mage.rig._wind.dot(court.law.field.global_position - court.mage.global_position) > 0.0)
+	court.interrupt_spell()
+	check("interrupted sustained cast stops the field, clears wind and plays its interruption", court.mage._action == &"channel_interrupted"
+		and await until(func(): return court.mage._action == &"", 180)
+		and not is_instance_valid(court.law.field) and court.mage.rig._wind.is_zero_approx())
+
+	check("arsenal gravity holds and pulls the cloak toward the funded well", court.start_spell(&"gravity_horizon_ritual", point)
+		and await until(func(): return is_instance_valid(court.law.arsenal.well) and court.mage.rig._wind.length() > 0.1, 75)
+		and court.stage.channel_status().committed
+		and court.mage.rig._wind.dot(court.law.arsenal.well.global_position - court.mage.global_position) > 0.0)
+	var release_count := stage_commits.size()
+	court.end_channel()
+	check("successful sustained release plays recovery without a second stage commit", court.mage._action == &"channel_release"
+		and await until(func(): return not court.stage.spec and court.mage._action == &"", 110)
+		and stage_commits.size() == release_count and court.law.audit.get("channel_end_reason") == "released")
+	var reopened: bool = court.start_spell(&"zero_g_lift", point)
+	court.end_channel("unavailable")
+	check("unavailable hold retires without a recovery marker or a release", reopened and court.stage.spec == null
+		and court.mage._action == &"channel_interrupted"
+		and await until(func(): return court.mage._action == &"", 90) and stage_commits.size() == release_count)
+
+	check("an authored DSL cast reaches the actual spell stage", court.cast_dsl("res://data/magic_v0_3/recipes/pressure_wind.json", point))
+	check("authored spell cues play imported sounds on both mix paths", await until(func():
+		return voices.has(&"low_rise") and voices.has(&"air_release"), 130)
+		and voices[&"low_rise"].bus == "Foundation" and voices[&"air_release"].bus == "Vault")
+	await until(func(): return not court.stage.spec and court.mage._action == &"", 240)
+
+	# Two small hits empty poise. Courtyard upgrades the short stagger only when
+	# the Stage receives the confirmed actor contact, without counting twice.
+	if court.start_spell(&"b1", point):
+		var hit: Vector3 = court.knight.global_position + Vector3.UP
+		var before: int = court.poise_breaks
+		court.knight.apply_world_impulse(Vector3.ZERO, hit, court.knight.max_poise * 0.6)
+		court.knight.apply_world_impulse(Vector3.ZERO, hit, court.knight.max_poise * 0.6)
+		var short_stagger: bool = court.knight.rig.animation_player.current_animation == &"stagger"
+		court.stage.committed_contact(hit, Vector3.UP, true, false)
+		check("confirmed actor contact upgrades accumulated poise loss once", short_stagger
+			and court.knight.rig.animation_player.current_animation == &"poise_break"
+			and court.poise_breaks == before + 1 and is_equal_approx(court.knight.rig._hold_left, 0.05))
+	else:
+		check("confirmed actor contact upgrades accumulated poise loss once", false)
+	check("draw, launch, impact and tail play non-silent spatial WAVs on S14", [&"draw", &"launch", &"impact", &"tail", &"low_rise", &"air_release"].all(func(event):
+		return voices.has(event) and voices[event].playing and voices[event].nonzero_samples and voices[event].has_s14_route))
+	readings.cast_hook_audio = voices
+	court.interrupt_spell()
+	court.spell_audio.clear()
+	court.free()
+	# AudioServer fades stopped streams on the Dummy mixer thread. Fixed-FPS
+	# simulation frames can finish before it has mixed and released them.
+	OS.delay_msec(clampi(ceili(3000.0 * AudioServer.get_time_to_next_mix()), 120, 500))
+	for frame in 4:
+		await process_frame
+
+
+func _mount_source_garment() -> void:
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	state.handle_binary_image = GLTFState.HANDLE_BINARY_DISCARD_TEXTURES
+	if document.append_from_file("res://assets/models/characters/mage.glb", state) != OK:
+		return
+	var source := document.generate_scene(state)
+	if not source:
+		return
+	var packed := PackedScene.new()
+	if packed.pack(source) == OK:
+		court.mage.rig.set_assets(packed, null)
+	source.free()
+
+
+func _has_wave_data(data: PackedByteArray) -> bool:
+	for sample in data:
+		if sample != 0:
+			return true
+	return false
+
+
+func _audio_has_environment_send(bus_index: int) -> bool:
+	for step in AudioServer.bus_count:
+		if bus_index <= 0:
+			return false
+		if AudioServer.get_bus_name(bus_index) == Mixer.BUS:
+			return true
+		bus_index = AudioServer.get_bus_index(AudioServer.get_bus_send(bus_index))
+	return false
 
 
 func walkthrough() -> void:
@@ -241,12 +389,15 @@ func walkthrough() -> void:
 	check("shared render quality and baked indirect", quality.ok and court.gi.light_data != null)
 	readings.render_quality = quality
 	await shot("walk_01_entry")
+	# Submit input on the scene clock after the native post-draw callback.
+	await physics_frame
+	var hud: CanvasLayer = court.get_node("EncounterHUD")
+	var began_hidden := not hud.visible
 	key(KEY_H)
-	await ticks(2)
-	check("H shows the encounter status", court.get_node("EncounterHUD").visible)
+	check("H shows the encounter status", began_hidden and await until(func(): return hud.visible and court.hud_visible, 12))
+	await physics_frame
 	key(KEY_H)
-	await ticks(2)
-	check("H hides the encounter status", not court.get_node("EncounterHUD").visible)
+	check("H hides the encounter status", await until(func(): return not hud.visible and not court.hud_visible, 12))
 
 	check("knight approaches before the cleave", await until(func(): return court.knight.state == &"approach", 100))
 	check("cleave makes real contact outside dodge", await until(func(): return court.cleave_hits == 1, 400))
@@ -791,13 +942,8 @@ func spatial_atoms() -> void:
 		readings["dsl_"+sample]=court.law.audit.duplicate(true)
 
 	await _atom_fixture()
-	var ward: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(directory+"bear_load.json"))
-	var warm: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(directory+"heat.json"))
-	var combo := DSL.compile_presentation(ward)
-	var heat := DSL.compile_presentation(warm)
-	combo.operations.append(heat.operations[0])
-	combo.atoms.fluid_volumes.append(heat.resolved_atoms().fluid_volumes[0])
-	check("two capability tracks arm together",court.cast_presentation(combo,Vector3(-1.6,0,2.65)))
+	check("two capability tracks arm together",court.cast_legacy_dsl(
+		[directory+"bear_load.json", directory+"heat.json"], Vector3(-1.6,0,2.65)))
 	await until(func(): return court.law.fired_at>=0,150)
 	await ticks(8)
 	check("independent support and thermal receipts execute on one cast",

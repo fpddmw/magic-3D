@@ -65,12 +65,62 @@ static func fence(mesh: Mesh, size: Vector3) -> ArrayMesh:
 	return surface.commit()
 
 
-static func cut_surface(view: MeshInstance3D, material: ShaderMaterial) -> void:
+# The cascade emits small flat, convex shards with matching render and
+# collision hulls. Recover their triangles from the CPU points while admitting
+# the body, avoiding a Metal buffer readback for every fragment of one strike.
+static func _octahedral_faces(view: MeshInstance3D, collider: CollisionShape3D) -> Array:
+	if not collider or not collider.shape is ConvexPolygonShape3D or not view.mesh is ArrayMesh:
+		return []
+	if view.get_parent() != collider.get_parent() or not view.transform.is_equal_approx(collider.transform):
+		return []
+	var source := view.mesh as ArrayMesh
+	if source.get_surface_count() != 1 or source.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+		return []
+	var hull: PackedVector3Array = collider.shape.points
+	if hull.size() != 6 or source.surface_get_array_len(0) != 24 or source.surface_get_array_index_len(0) > 0:
+		return []
+	var bounds := AABB(hull[0], Vector3.ZERO)
+	for point in hull: bounds = bounds.expand(point)
+	if not bounds.is_equal_approx(source.get_aabb()): return []
+	var positions := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var tolerance := bounds.size.length() * 0.00001
+	for i in 4:
+		for j in range(i + 1, 5):
+			for k in range(j + 1, 6):
+				var n := (hull[k] - hull[i]).cross(hull[j] - hull[i]).normalized()
+				var side := 0
+				for t in 6:
+					if t == i or t == j or t == k: continue
+					var distance := n.dot(hull[t] - hull[i])
+					# A coplanar fourth point needs the provider's triangulation.
+					if absf(distance) <= tolerance: return []
+					var current := 1 if distance > 0.0 else -1
+					if side != 0 and side != current:
+						side = 0
+						break
+					side = current
+				if side == 0: continue
+				if side > 0: n = -n
+				positions.append(hull[i])
+				positions.append(hull[k] if side > 0 else hull[j])
+				positions.append(hull[j] if side > 0 else hull[k])
+				normals.append_array(PackedVector3Array([n,n,n]))
+	if positions.size() != 24: return []
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = positions
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	return arrays
+
+
+static func cut_surface(view: MeshInstance3D, material: ShaderMaterial, collider: CollisionShape3D = null) -> void:
 	if not view.mesh or view.has_meta("courtyard_cut_finish"):
 		return
+	var cpu_faces := _octahedral_faces(view, collider)
 	var mesh := ArrayMesh.new()
 	for surface_id in view.mesh.get_surface_count():
-		var arrays := view.mesh.surface_get_arrays(surface_id)
+		var arrays := view.mesh.surface_get_arrays(surface_id) if cpu_faces.is_empty() else cpu_faces
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		if points.is_empty() or normals.size() != points.size():

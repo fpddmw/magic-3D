@@ -1,5 +1,7 @@
 # Ruined Chapel Courtyard · Stage 2B
 
+The latest Apple M6 verification includes two native 1080p runs for each camera, Instruments Metal passes and thread states, and the slowest frames from complete casts. [Frame timings and before/after images](frame_attribution_m6/README.md)
+
 ## Play the 60–90 second encounter
 
 From the repository root, launch the scene directly. Movement follows the camera. Move with **WASD**, roll with **Space**, and point at the flagstones to aim. **1–4** select and cast F03, B1, J08 and T3. **RMB** repeats the selection at the cursor. **Esc** cancels the ritual. **R** resets the room. **H** toggles the encounter HUD.
@@ -184,8 +186,48 @@ Apple M6，Godot 4.5.1 Forward+ Metal。当前门禁仍未通过。固定镜头�
 
 无头中庭 55/55，Metal 军械库 27/27，全仓纹理 100/100，违规 0。三张原生同机位图均已核对，角色尺度 121.33 px，石材峰值线性 RGB 为 0.614。图中左侧为原始压缩优化前的实机图，右侧为本轮最终版本。水雾与火光的动画允许帧间变化。[静景](perf_before_after_still.jpg) · [F03](perf_before_after_f03.jpg) · [T3](perf_before_after_t3.jpg)
 
-从仓库根目录可以复跑实际输入采样。输出包含每帧动画节拍、相态、焦点、墙钟帧时和首次输入耗时。
+在 macOS 上可从仓库根目录后台复跑实际输入采样。下面的命令使用独立的原生 1920×1080 Metal 渲染层，不创建桌面窗口。记录包含动画节拍、相态、绘制回调间隔和首次输入耗时。此模式的窗口焦点记为 null，不能用来衡量桌面呈现延迟。
 
 ```sh
-.local/godot/Godot.app/Contents/MacOS/Godot --path game --fullscreen --rendering-method forward_plus --rendering-driver metal --disable-vsync --max-fps 0 --resolution 1920x1080 --audio-driver Dummy --script res://art_lab/courtyard_slice/profile_courtyard_casts.gd
+.local/godot/Godot.app/Contents/MacOS/Godot --path game --embedded --debug --windowed --rendering-method forward_plus --rendering-driver metal --disable-vsync --max-fps 0 --resolution 1920x1080 --audio-driver Dummy --script res://art_lab/courtyard_slice/profile_courtyard_casts.gd
 ```
+
+
+### 后台原生 Metal 复测（12 月 2 日）
+
+macOS 嵌入式 Metal 渲染层实测为 1920×1080。每个镜头预热 120 帧，记录 360 个连续绘制完成间隔；机位、照明、水面反射和渲染分辨率沿用原门禁。静景、F03、T3 的中位数为 8.91、8.63、9.69 ms，P95 为 52.10、34.79、25.10 ms，显存峰值 448.41 MiB。三个 P95 均超标。同机还有其他进程活动，这次复测包含其调度影响。GPU 时间戳有效样本为 0。原生 Apple 编码器时间线仍待采集。[逐帧诊断](m6_background_frame_diagnosis.json)
+
+同一次真实施法复测，引力仪式的首条压缩读数在第 27 帧，耗时 12.10 ms。第 29 帧为 34.28 ms。最慢的三帧在施法后约 2 秒，依墙钟耗时排序为第 101 帧 299.63 ms、第 100 帧 135.93 ms、第 102 帧 129.17 ms。F03 最慢的是第 123 帧 195.53 ms。帧号从输入帧 0 起算。这些耗时不能回填到早先那一帧 64.27 ms 的历史记录中。背景压力较高的插桩回放中，同一次 24 块碎片入场的同步表面数组读取由 24 次降到 6 次。无头中庭 55/55，Metal 军械库 27/27，100 张贴图无导入违规。
+
+以下图像的左半为此前实机，右半为本轮后台 Metal 同机位实机，单侧均为 1920×1080。对照检查了静景石板与水面反光、F03 刃锋与骑士受光、T3 日蚀与地阵构图。[静景](m6_background_still_ab.jpg) · [F03](m6_background_f03_ab.jpg) · [T3](m6_background_t3_ab.jpg)
+
+### Apple Instruments 实测与原生 1080p 复核（12 月 2 日）
+
+**性能门禁未通过。** 在用户暂停其他重负载任务后，以无桌面窗口的 Apple M6 Metal 渲染层依次重跑三个机位。每镜预热 120 帧，计时 360 帧。三镜的中位数均在 14.7 ms 内，三个 P95 均超过 16.6 ms。计时不含抓图或落盘。操作系统的一分钟负载均值在这段采样期间为 104–126，设备有 12 个逻辑核。这个均值反映全机调度压力，无法据此把某一帧的耗时归罪于指定程序。[原生门禁数据](stage2a_metrics.json)
+
+| 固定镜头 | 中位 ms | P95 ms | 超过 16.6 ms 的帧 |
+|---|---:|---:|---:|
+| 静景 | 9.98 | 57.60 | 112 / 360 |
+| F03 | 10.97 | 48.45 | 123 / 360 |
+| T3 | 13.87 | 83.79 | 149 / 360 |
+
+峰值显存 449.03 MiB。程序保留原生分辨率、三次反弹光照、雾、实时投影、水面反射与法术接管。每张对照图左侧为本轮修复前，右侧为修复后，单侧均为原生 1920×1080。逐张核对了石板受光和阴影边缘、F03 截断及水面冷光、T3 日冕和地阵的取景。水雾和火焰的动画相位在两次采样间有变化。[静景对照](m6_instruments_still_ab.jpg) · [F03 对照](m6_instruments_f03_ab.jpg) · [T3 对照](m6_instruments_t3_ab.jpg)
+
+#### 慢帧发生在哪里
+
+- Apple Metal System Trace 中，同机位静景、F03、T3 的 P95 墙钟帧分别为 27.82、58.11、50.97 ms。这三个墙钟区间内 Godot GPU 活跃时间并集分别为 9.36、17.46、7.04 ms。F03 当时片元与计算通道分别活跃 11.48 与 5.89 ms。不同管线阶段可以重叠，区间还可能覆盖此前提交的工作。驱动未公开对应着色器的逐 pass 计数。
+- 另一次 Thread Activity 录制中，静景 P95 12.29 ms 内主线程阻塞 8.62 ms，F03 P95 13.22 ms 内阻塞 9.33 ms，阻塞栈指向 Metal 帧资源回收的 fence。T3 P95 14.68 ms 中，主线程被抢占 8.75 ms，最长的 34.96 ms 帧中被抢占 27.76 ms。两次录制独立，数值不可相加。
+- 原来实战第 101 帧、施法时间 2.133 s 的 299.63 ms 只有墙钟记录。修复前的 Instruments 回放在**同一施法时间**捕获 372.03 ms，其中绘制前 362.66 ms、过程帧至开始绘制 0.39 ms、绘制区间 8.98 ms。8 个物理回调合计 335.12 ms（包含等待和抢占），同区间 Godot GPU 活跃并集 9.79 ms。相邻的函数采样里，在 8 个物理步中，材质候选筛选调用 17,365 次，账本数据树校验调用 26,817 次，碎砾快照生成 8 次。这些样本锁定了碰撞与物理追帧期间重复做的工作。
+- 真实 F03 也有独立的命中开销。函数采样中，施法 1.183 s 的 158.90 ms 帧内有 40 次原生接触查询，累计 85.00 ms，其中含线程等待。该样本与修复后的真实施法排名分开归档。[帧对齐、线程状态与 GPU 时间](m6_instruments_frame_diagnosis.json)
+
+#### 修复与真实施法回归
+
+引力场的可见石块筛选改用物理系统已有的活动刚体索引。346 个物理步中选中的刚体、顺序和位置均与旧路径一致。标准碎砾包采用一次拷贝生成隔离的只读快照，保留嵌套格式的校验和异常值拒绝。180 条记录的微基准从 7.96 ms 降至 3.23 ms。加载时预热四种受击表面的切口材质。水面镜像仅在参数改变时重新上传，镜头、火焰与法术变化仍会同步。无头中庭 55/55、Metal 军械库 27/27，全仓贴图 100/100、违规 0。2 / 3 帧队列对照未显示增加队列深度有稳定收益，工程沿用原设置。
+
+正式实战复测中，F03 输入用时 0.65 ms，最慢三帧为 #13（0.200 s，133.24 ms）、#123（1.800 s，99.51 ms）、#56（0.817 s，58.55 ms）。引力仪式输入用时 1.24 ms，最慢三帧为 #47（2.183 s，434.18 ms）、#194（6.933 s，291.01 ms）、#189（6.333 s，275.49 ms）。第 47 帧已经进入闭合视界。此次采样在 2.133 s 附近跨过多个物理步，最近的绘制完成点是 2.183 s。实战峰值仍可复现。[完整实战帧表](live_cast_frames.json)
+
+修复后的独立函数采样在引力仪式 2.117 s 再次捕获连跑 8 个物理步。4 次凸碰撞体调试网格生成累计 135.41 ms，8 次碎砾推进累计 46.01 ms，8 次生成全量碎砾快照累计 29.06 ms。这些时间受函数插桩和当时负载影响，只用于定位。另在 256 块程序化裂片上对照物理凸包与显示网格包围盒，只有 225 块的最大轴尺寸逐位相同，最大差异 0.110 mm，因此保留原物理口径。要消除首次跟踪生成调试网格的成本，应在划分凸包时保存同一物理算法得到的边界，供后续跟踪读取。全量碎砾快照则需要在生产端区分逐步发生的剥落事件和用于绘制的最新位置，保持事件、质量和每步物理推进完整。这两处生产端位于冻结的 WorldLaw。[修复后函数采样与等价性检验](m6_instruments_frame_diagnosis.json)
+
+### 凸包边界与碎砾绘制快照的逐步对照
+
+本轮获准修改的两处物理路径已完成修复。1,680 个独立场景物理步与 315 个真实中庭物理步逐步等价。两轮后台原生 1080p 复测的三镜中位均达标，P95 尚未通过。新增报告分别列出固定机位、2.133 秒附近及完整施法至收尾的最慢帧。[本轮同机对照与三镜验收](comminution_m6/README.md)

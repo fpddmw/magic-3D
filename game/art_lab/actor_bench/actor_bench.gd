@@ -9,6 +9,7 @@ const Knight = preload("res://runtime/courtyard_actors/stone_knight.gd")
 const Adapter = preload("res://runtime/courtyard_actors/humanoid_rig_adapter.gd")
 const LightRig = preload("res://art_kit/lighting/style_light_rig.gd")
 const CameraRig = preload("res://art_kit/lighting/style_camera_rig.gd")
+const CalibrationStone = preload("res://art_lab/actor_bench/calibration_stone.gdshader")
 const ASSET_NAMES: Array[String] = ["mage", "stone_knight", "mage_staff", "stone_greatsword"]
 const MAGE_START := Vector3(-1.16, 0.006, 1.06)
 const KNIGHT_START := Vector3(1.34, 0.006, -0.30)
@@ -323,7 +324,9 @@ func _build_spell_core() -> void:
 	mesh.height = 0.17
 	mesh.radial_segments = 16
 	mesh.rings = 10
-	var emission := _stone(Color("#d2fafd"), 0.5)
+	var emission := StandardMaterial3D.new()
+	emission.albedo_color = Color("#d2fafd")
+	emission.roughness = 0.5
 	emission.emission_enabled = true
 	emission.emission = Color("#b9f4ff")
 	emission.emission_energy_multiplier = 4.0
@@ -335,8 +338,9 @@ func _build_spell_core() -> void:
 	add_child(_spell_core)
 
 
-func _stone(color: Color, roughness: float) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = roughness
+func _stone(color: Color, roughness: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = CalibrationStone
+	material.set_shader_parameter(&"stone_color", color)
+	material.set_shader_parameter(&"stone_roughness", roughness)
 	return material

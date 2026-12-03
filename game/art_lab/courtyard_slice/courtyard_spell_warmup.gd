@@ -54,22 +54,30 @@ func prepare(recipes: Array, presentation: Camera3D, playable: bool) -> void:
 			"compaction_progress":.7, "melt_nucleation":.52, "radiative_power_W":150.0})
 	RenderingServer.frame_post_draw.connect(_finish, CONNECT_ONE_SHOT)
 
-# Submit the same capped cavity material against the actual stone shader.
-# This sample has its own world and creates no sound or structural receipt.
+# Submit cut variants before the first detached slab or beam needs them.
 func _prepare_fracture() -> void:
-	var host := MeshInstance3D.new()
-	host.mesh = BoxMesh.new()
-	host.scale = Vector3(2, .1, 2)
-	host.material_override = preload("res://art_kit/architecture/flagstone.tres")
-	add_child(host)
-	var cavity := preload("res://art_kit/atoms_v0_4/irregular_fracture_cavity/IrregularFractureCavity.tscn").instantiate()
-	cavity.emit_tear_debris = false
-	add_child(cavity)
-	cavity.bind_receiver(host)
-	cavity.trigger_tear(Vector3.UP*.05, Vector3.ONE, "stone", Vector3.UP, 1)
+	const Finish = preload("courtyard_surface_finish.gd")
+	var receivers: Array[MeshInstance3D] = []
+	var box := BoxMesh.new()
+	for skin in [Finish.FLAGSTONE, Finish.WALNUT, Finish.STONE, Finish.RIM]:
+		var host := MeshInstance3D.new()
+		host.mesh = box
+		host.scale = Vector3(.85, .1, .85)
+		host.position.x = receivers.size() - 1.5
+		host.material_override = skin
+		add_child(host)
+		receivers.append(host)
 	var scar := preload("res://art_kit/atoms_v0_4/energy_release_shock/mark.gd").new()
 	add_child(scar)
 	scar.configure(Vector2.ONE, 0)
+	# The tear stamps its scar before the cavity clips the intersecting
+	# receivers. That transparent scar is itself one of the receivers.
+	receivers.append(scar)
+	var cavity := preload("res://art_kit/atoms_v0_4/irregular_fracture_cavity/IrregularFractureCavity.tscn").instantiate()
+	cavity.emit_tear_debris = false
+	add_child(cavity)
+	cavity.bind_surfaces(receivers)
+	cavity.trigger_tear(Vector3.UP*.05, Vector3.ONE, "stone", Vector3.UP, 1)
 	var cloud := preload("res://art_kit/atoms_v0_4/energy_release_shock/ejecta.gd").new()
 	add_child(cloud)
 	cloud.configure(0, 1.0, .94, 0.0, Color("#ae9777"), true)

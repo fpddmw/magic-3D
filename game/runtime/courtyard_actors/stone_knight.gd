@@ -49,11 +49,30 @@ func apply_world_impulse(impulse_Ns: Vector3, hit_point: Vector3, poise_damage: 
 		poise = maxf(0.0, poise - poise_damage)
 		_poise_recovery_delay = 1.2
 		rig.hold_animation(HITSTOP_SECONDS)
-		if poise <= 0.0 and state != &"staggered":
-			_drive = Vector3.ZERO
-			_set_state(&"staggered")
-			rig.play_clip(&"stagger")
-			staggered.emit(hit_point)
+		if poise <= 0.0:
+			if poise_damage >= max_poise:
+				trigger_poise_break(hit_point)
+			elif state != &"staggered":
+				_enter_stagger(hit_point, &"stagger")
+
+
+## A world-confirmed severe contact can request the long kneel independently of damage units.
+func trigger_poise_break(hit_point: Vector3) -> bool:
+	if not hit_point.is_finite() or rig.animation_player.current_animation == &"poise_break":
+		return false
+	rig.hold_animation(HITSTOP_SECONDS)
+	_enter_stagger(hit_point, &"poise_break")
+	return true
+
+
+func _enter_stagger(hit_point: Vector3, clip: StringName) -> void:
+	var was_staggered := state == &"staggered"
+	_drive = Vector3.ZERO
+	poise = 0.0
+	_set_state(&"staggered")
+	rig.play_clip(clip)
+	if not was_staggered:
+		staggered.emit(hit_point)
 
 
 func _physics_process(delta: float) -> void:
@@ -116,7 +135,7 @@ func _release_cleave() -> void:
 
 
 func _on_clip_finished(clip: StringName) -> void:
-	if clip == &"stagger":
+	if clip in [&"stagger", &"poise_break"]:
 		poise = max_poise
-	if clip in [&"heavy_cleave", &"stagger"]:
+	if clip in [&"heavy_cleave", &"stagger", &"poise_break"]:
 		_set_locomotion(&"idle")

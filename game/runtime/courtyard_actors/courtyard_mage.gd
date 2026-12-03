@@ -6,6 +6,7 @@ signal cast_requested(aim_point: Vector3)
 
 const CharacterSupport = preload("res://runtime/character_support.gd")
 const Rig = preload("res://runtime/courtyard_actors/humanoid_rig_adapter.gd")
+const CAST_TIERS := {1: &"cast_t1_quick", 2: &"cast", 3: &"cast_t3_ritual"}
 
 @export_range(1.0, 300.0, 0.1, "or_greater", "suffix:kg") var mass := 75.0
 @export var player_controlled := true
@@ -19,11 +20,13 @@ var _kick := Vector3.ZERO
 var _aim_point: Variant = null
 var _pointer: Variant = null
 var _cast_aim := Vector3.ZERO
+var _pending_wind := Vector3.ZERO
 var _action: StringName = &""
 
 
 func _ready() -> void:
 	rig.configure_render_layers(self, 3)
+	rig.apply_external_wind(_pending_wind)
 	facing = -global_basis.z
 	for beat in Rig.BEATS:
 		rig.connect(beat, _on_cast_beat.bind(beat))
@@ -44,12 +47,51 @@ func clear_aim_point() -> void:
 	_pointer = null
 
 
-func begin_cast(point: Vector3) -> bool:
-	if _action != &"" or not point.is_finite():
+func apply_external_wind(force_vec: Vector3) -> void:
+	if force_vec.is_finite():
+		_pending_wind = force_vec
+		if is_instance_valid(rig):
+			rig.apply_external_wind(force_vec)
+
+
+func begin_cast(point: Vector3, tier: int = 2) -> bool:
+	if not CAST_TIERS.has(tier):
+		return false
+	return _begin_spell(point, CAST_TIERS[tier])
+
+
+func begin_channel(point: Vector3) -> bool:
+	if not rig.animation_player.has_animation(&"channel_release") or not rig.animation_player.has_animation(&"channel_interrupted"):
+		return false
+	return _begin_spell(point, &"channel_loop", 0.12)
+
+
+func _begin_spell(point: Vector3, clip: StringName, blend := 0.0) -> bool:
+	if _action != &"" or not point.is_finite() or not rig.animation_player.has_animation(clip):
 		return false
 	_cast_aim = point
-	_action = &"cast"
-	rig.play_clip(&"cast")
+	_action = clip
+	rig.play_clip(clip, blend)
+	return true
+
+
+func end_channel() -> bool:
+	if _action != &"channel_loop":
+		return false
+	_action = &"channel_release"
+	rig.play_clip(_action, 0.08)
+	return true
+
+
+func interrupt_channel() -> bool:
+	if _action != &"channel_loop" and _action != &"channel_release":
+		return false
+	if _action == &"channel_release":
+		var clock := rig.animation_player
+		if clock.current_animation_position >= clock.get_animation(_action).get_marker_time(&"commit_release"):
+			return false
+	_action = &"channel_interrupted"
+	rig.play_clip(_action, 0.07)
 	return true
 
 
@@ -92,7 +134,7 @@ func _physics_process(delta: float) -> void:
 	var direction := _movement_input()
 	var aim: Variant = _aim_point if _aim_point != null else _pointer
 	var target := direction
-	if _action == &"cast":
+	if _action != &"" and _action != &"dodge":
 		aim = _cast_aim
 	if aim != null:
 		var offset: Vector3 = aim - global_position
@@ -108,7 +150,7 @@ func _physics_process(delta: float) -> void:
 	var desired := direction * 3.8
 	var acceleration := 12.0
 	match _action:
-		&"cast":
+		&"cast", &"cast_t1_quick", &"cast_t3_ritual", &"channel_loop", &"channel_release", &"channel_interrupted":
 			desired *= 0.20
 		&"dodge":
 			var clock := rig.animation_player
@@ -137,7 +179,7 @@ func _turn(direction: Vector3, max_angle: float) -> void:
 
 
 func _on_cast_beat(beat: StringName) -> void:
-	if _action != &"cast":
+	if not (_action in CAST_TIERS.values() or _action == &"channel_release"):
 		return
 	cast_window.emit(beat, _cast_aim)
 	if beat == &"commit_release":

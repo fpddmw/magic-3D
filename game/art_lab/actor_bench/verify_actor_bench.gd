@@ -6,6 +6,7 @@ const Benchmark = preload("res://art_kit/lighting/perf_benchmark.gd")
 # Godot 4.5 Forward+ cycles volumetric reprojection across 16 frames. Compare
 # matching phases with the camera and animation clocks frozen.
 const SETTLE_FRAMES := 64
+const AdapterType = preload("res://runtime/courtyard_actors/humanoid_rig_adapter.gd")
 const MotionQA = preload("res://art_lab/actor_bench/motion_qa.gd")
 const RECT_SIZE := Vector2i(26, 26)
 
@@ -42,7 +43,7 @@ func _run() -> void:
 	_check("evidence directory", DirAccess.make_dir_recursive_absolute(out) == OK)
 	_check("native Metal at 1920x1080", RenderingServer.get_current_rendering_method() == "forward_plus"
 		and RenderingServer.get_current_rendering_driver_name() == "metal"
-		and root.get_visible_rect().size == Vector2(1920, 1080))
+		and root.get_texture().get_size() == Vector2(1920, 1080))
 	if _checks.values().has(false):
 		_finish(bench)
 		return
@@ -67,7 +68,10 @@ func _run() -> void:
 	if shots.size() == 5:
 		_check("comparison saved", _save_comparison(shots, out.path_join("actor_bench_modes.jpg")) == OK)
 
-	await _capture_motion_boards(bench, out)
+	if "--follow" in OS.get_cmdline_user_args():
+		await _capture_follow(bench, out)
+	else:
+		await _capture_motion_boards(bench, out)
 	bench.set_physics_process(true)
 	bench.start_performance_loop()
 	await _ticks(44)
@@ -79,6 +83,28 @@ func _run() -> void:
 	_check("Apple M6 measurement", RenderingServer.get_video_adapter_name().contains("Apple M6"))
 	_check("10.0 ms and 350 MiB budget", stats.median_ms <= 10.0 and stats.peak_vram_mib <= 350.0)
 	_check("pixel height at the captured main camera", height >= 110.0 and height <= 140.0)
+	if "--follow" in OS.get_cmdline_user_args():
+		# Keep the same lit workload and main camera for the second measurement.
+		_check("T2 and cleave P95 and P99 within 14.7 ms", stats.p95_ms <= 14.7 and stats.p99_ms <= 14.7)
+		bench.mage.rig.play_clip(&"channel_loop")
+		bench.mage.apply_external_wind(Vector3(1.7,.4,.3))
+		var replay := func(clip: StringName):
+			if clip == &"poise_break":
+				bench.knight.rig.play_clip(&"poise_break")
+		bench.knight.rig.clip_finished.connect(replay)
+		bench.knight.rig.play_clip(&"poise_break")
+		var follow_stats := await Benchmark.measure(root, bench.light_rig, bench)
+		bench.knight.rig.clip_finished.disconnect(replay)
+		_check("wind, channel and poise break stayed active", bench.mage.rig.animation_player.current_animation == &"channel_loop"
+			and bench.knight.rig.animation_player.current_animation == &"poise_break"
+			and bench.mage.rig.cloth.active and not bench.mage.rig.cloth.external_force.is_zero_approx()
+			and bench.light_rig.spell_light.is_visible_in_tree())
+		_check("wind, channel and poise break within 14.7 ms and 350 MiB", follow_stats.get("median_ms", INF) <= 14.7
+			and follow_stats.get("peak_vram_mib", INF) <= 350.)
+		_check("wind, channel and poise break P95 and P99 within 14.7 ms",
+			follow_stats.get("p95_ms", INF) <= 14.7 and follow_stats.get("p99_ms", INF) <= 14.7)
+		stats["wind_channel_poise_break"] = follow_stats
+		bench.mage.apply_external_wind(Vector3.ZERO)
 	stats.merge({
 		"asset_source": bench.asset_source,
 		"motion_source": bench.motion_source,
@@ -90,7 +116,10 @@ func _run() -> void:
 		"adapter": RenderingServer.get_video_adapter_name(),
 		"driver": RenderingServer.get_current_rendering_driver_name(),
 		"renderer": RenderingServer.get_current_rendering_method(),
-		"viewport_px": [1920, 1080],
+		"viewport_px": [int(root.get_texture().get_width()), int(root.get_texture().get_height())],
+		"window_px": [root.size.x, root.size.y],
+		"window_mode": root.mode,
+		"frame_queue_size": ProjectSettings.get_setting("rendering/rendering_device/vsync/frame_queue_size"),
 		"render_scale": root.scaling_3d_scale,
 		"vsync": DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED,
 		"max_fps": Engine.max_fps,
@@ -126,7 +155,7 @@ func _motion_audit(bench: Bench) -> Dictionary:
 		digests[library] = FileAccess.get_sha256(library)
 	result["source_sha256"] = digests
 	result["ok"] = bench.asset_source == "character_glb" and result.mage.ok and result.stone_knight.ok
-	_check("eight native motions pass contact, grip and clearance", result.ok)
+	_check("fourteen native motions pass contact, grip and clearance", result.ok)
 	var output := FileAccess.open(folder.path_join("motion_qa_audit.json"), FileAccess.WRITE)
 	if output:
 		output.store_string(JSON.stringify(result, "\t") + "\n")
@@ -353,7 +382,7 @@ func _capture_motion_boards(bench: Bench, folder: String) -> void:
 		var strip_key := (subject.global_basis * axis + Vector3.UP * 1.1 - subject.global_basis.z * .35).normalized()
 		strip_moon.look_at(strip_moon.global_position - strip_key)
 		caption.position = Vector2(STRIP_CROP.position.x + 14, 28)
-		for action in MotionQA.PROFILES[key]:
+		for action in (["idle","move","cast","dodge"] if key == "mage" else ["idle","move","heavy_cleave","stagger"]):
 			var clip: Animation = rig.animation_player.get_animation(action)
 			for frame in 8:
 				var t := float(frame) / 7.0 * clip.length
@@ -411,6 +440,123 @@ func _capture_motion_boards(bench: Bench, folder: String) -> void:
 	overlay.queue_free()
 	bench.light_rig.register_actor(bench.mage)
 	bench.set_mode(Bench.Mode.STAND)
+
+
+## Advance the actual animation and spring clocks through every intervening 60 Hz frame.
+## Identical camera, light and crop across an actor's rows and the two wind conditions.
+func _capture_follow(bench: Bench, folder: String) -> void:
+	bench.set_mode(Bench.Mode.STAND)
+	bench.set_physics_process(false)
+	var camera := bench.detail_camera
+	camera.make_current()
+	var overlay := CanvasLayer.new()
+	bench.add_child(overlay)
+	var caption := Label.new()
+	overlay.add_child(caption)
+	caption.position = Vector2(557, 32)
+	caption.add_theme_font_size_override(&"font_size", 37)
+	caption.add_theme_constant_override(&"outline_size", 7)
+	var spring := bench.mage.rig.cloth
+	var sk := bench.mage.rig.skeleton
+	var moon := bench.light_rig.moonlight
+	var moon_basis := moon.global_basis
+	# Keep the staff head, hands and silhouette visible throughout the inspection.
+	bench.mage.rig.omen_peak.disconnect(bench._on_cast_omen)
+	sk.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
+	var series := {
+		"channel_loop":[0,16,32,48,64,80,96],
+		"channel_release":[0,6,12,16,22,32,42],
+		"channel_interrupted":[0,7,14,20,30,40,52],
+		"cast_t1_quick":[0,5,9,14,17,22,28],
+		"cast":[0,16,32,45,48,55,72],
+		"cast_t3_ritual":[0,34,92,132,144,156,174],
+		"poise_break":[0,11,32,48,76,112,142],
+		"stagger":[0,7,14,22,29,38,46],
+		"wind_off":[0,8,16,24,32,48,64],
+		"wind_on":[0,8,16,24,32,48,64],
+		"wind_left":[30,31,32,33],
+		"wind_right":[30,31,32,33],
+		"release_60hz":[11,12,13,14,15,16,17]}
+	var sheets := {"mage_follow_actions":[], "knight_poise_comparison":[], "cloth_wind_comparison":[], "channel_release_consecutive":[]}
+	var left: Array[Image] = []
+	var right: Array[Image] = []
+	const CROP := Rect2i(424,0,1072,1080)
+	const PANEL := Vector2i(286,288)
+	for label: String in series:
+		var is_knight := label in ["stagger","poise_break"]
+		var wind := label.begins_with("wind_")
+		var close_pair := label in ["wind_left","wind_right"]
+		var actor: CharacterBody3D = bench.knight if is_knight else bench.mage
+		var rig: AdapterType = actor.rig
+		bench.mage.visible = not is_knight
+		bench.knight.visible = is_knight
+		var axis := Vector3(.86,.38,-.63) if is_knight else Vector3(.85,.40,-.65)
+		if wind:
+			axis = Vector3(.55,.30,.92)
+		var focus := actor.global_position + Vector3.UP * rig.actor_height * .62
+		camera.look_at_from_position(focus + actor.global_basis * axis.normalized() * (7.3 if is_knight else 6.2),focus)
+		var key_direction := (actor.global_basis * axis + Vector3.UP * .95 - camera.global_basis.x * .45).normalized()
+		moon.look_at(moon.global_position - key_direction)
+		var clip := "channel_loop" if wind else ("channel_release" if label == "release_60hz" else label)
+		var clock := rig.animation_player
+		bench.mage.apply_external_wind(Vector3.ZERO)
+		clock.stop()
+		rig.skeleton.reset_bone_poses()
+		rig.play_clip(clip)
+		clock.advance(0)
+		spring.reset()
+		var frames: Array = series[label]
+		var group := "knight_poise_comparison" if is_knight else "mage_follow_actions"
+		if wind:
+			group = "cloth_wind_comparison"
+		elif label == "release_60hz":
+			group = "channel_release_consecutive"
+		for f in int(frames.back())+1:
+			if label == "wind_on" and f == 1:
+				bench.mage.apply_external_wind(actor.global_basis * Vector3(2.0,.5,1.2))
+			if close_pair and f == 1:
+				var sign_x := -1.0 if label == "wind_left" else 1.0
+				bench.mage.apply_external_wind(camera.global_basis.x * sign_x * 1.75 + Vector3.UP * .40)
+			if f > 0:
+				clock.advance(1.0/60)
+			sk.advance(1.0/60)
+			await RenderingServer.frame_post_draw
+			if f in frames:
+				caption.position = Vector2(740,125) if close_pair else Vector2(CROP.position.x+17,32)
+				caption.add_theme_font_size_override(&"font_size",24 if close_pair else 37)
+				caption.text = "%s   f%03d" % [label,f]
+				await RenderingServer.frame_post_draw
+				var native := root.get_texture().get_image()
+				if close_pair:
+					var detail := native.get_region(Rect2i(725,115,470,885))
+					detail.convert(Image.FORMAT_RGB8)
+					detail.resize(330,621,Image.INTERPOLATE_LANCZOS)
+					if label == "wind_left":
+						left.append(detail)
+					else:
+						right.append(detail)
+					continue
+				var shot := native.get_region(CROP)
+				shot.convert(Image.FORMAT_RGB8)
+				shot.resize(PANEL.x,PANEL.y,Image.INTERPOLATE_LANCZOS)
+				sheets[group].append(shot)
+	for group: String in sheets:
+		var shots: Array[Image] = []
+		shots.assign(sheets[group])
+		_check(group + " saved", _grid(shots,7,PANEL).save_jpg(folder.path_join(group+".jpg"),.95)==OK)
+	var paired: Array[Image] = []
+	for i in left.size():
+		paired.append(left[i])
+		paired.append(right[i])
+	_check("four consecutive matched wind pairs saved", paired.size() == 8 and _grid(paired,4,Vector2i(330,621)).save_jpg(folder.path_join("cloth_wind_consecutive.jpg"),.96)==OK)
+	bench.mage.rig.omen_peak.connect(bench._on_cast_omen)
+	moon.global_basis = moon_basis
+	bench.mage.apply_external_wind(Vector3.ZERO)
+	sk.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_PHYSICS
+	bench.mage.show()
+	bench.knight.show()
+	overlay.free()
+	bench.show_detail(0)
 
 
 func _read_crop(region: Rect2i) -> Image:

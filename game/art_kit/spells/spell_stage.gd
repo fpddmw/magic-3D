@@ -9,6 +9,7 @@ const AtomAssets = preload("spell_atom_assets.gd")
 const AtomTail = preload("spell_atom_tail.gd")
 const ReadoutBus = preload("spell_readout_bus.gd")
 const ReadoutPresenter = preload("spell_readout_presenter.gd")
+const SpellAudio = preload("spell_audio_player.gd")
 const SigilScene = preload("res://art_kit/families/F16_sigil/F16_sigil.tscn")
 const FluidShader = preload("spell_fluid_volume.gdshader")
 const GroundShader = preload("spell_ground_decal.gdshader")
@@ -22,6 +23,8 @@ signal interrupted
 signal authored_audio(cue: StringName, event: StringName, position: Vector3)
 signal authored_pose(beat: StringName, gesture: StringName)
 signal channel_ended(reason: StringName)
+signal front_launched(pose: Transform3D, heading: Vector3)
+signal actor_contact(position: Vector3)
 
 @onready var ground: Node3D = $Ground
 @onready var shapes: Node3D = $Shapes
@@ -36,6 +39,7 @@ var aim_ground := Vector3.ZERO
 var carrier_nodes: Dictionary[String, Node3D]
 var camera_managed := false
 var gate_preview := false
+var routes_front_voice := false
 var camera_progress := 0.0
 var ground_anchor := Vector3.ZERO
 var sigil
@@ -90,6 +94,7 @@ var atom_events: Dictionary
 var readout_bus := ReadoutBus.new()
 var _readout_presenter := ReadoutPresenter.new()
 var _channel_open := false
+var _channel_clocked := false
 var _channel_committed := false
 var _channel_beats: Dictionary
 var _channel_end_reason := ""
@@ -118,6 +123,7 @@ func begin(recipe: Spec, origin: Vector3, heading: Vector3, locus: Vector3, aim 
 	_readout_presenter.begin(self)
 	readout_bus.clear()
 	_channel_open = false
+	_channel_clocked = false
 	_channel_committed = false
 	_channel_beats.clear()
 	_channel_end_reason = ""
@@ -147,7 +153,7 @@ func begin(recipe: Spec, origin: Vector3, heading: Vector3, locus: Vector3, aim 
 	return true
 
 
-func begin_channel(recipe: Spec, origin: Vector3, heading: Vector3, aim: Vector3) -> bool:
+func begin_channel(recipe: Spec, origin: Vector3, heading: Vector3, aim: Vector3, clocked := false) -> bool:
 	if not recipe or not aim.is_finite(): return false
 	# The bound provider can replace this authoring pose with its first AnchorPose.
 	var locus := aim
@@ -157,11 +163,13 @@ func begin_channel(recipe: Spec, origin: Vector3, heading: Vector3, aim: Vector3
 			break
 	if not begin(recipe, origin, heading, locus, aim): return false
 	_channel_open = true
-	if track.readout_bindings.any(func(binding): return binding.renderer == "radiation"):
+	_channel_clocked = clocked
+	if (not clocked or recipe.has_capability("compression_field")) \
+			and track.readout_bindings.any(func(binding): return binding.renderer == "radiation"):
 		track.light_takeover.clear()
 	push_readout(&"anchor_pose", {"caster":origin, "aim_ground":aim, "locus":locus, "heading":heading})
 	_beat(&"windup_start")
-	if recipe.sustain_mode != "charge_release": _commit_channel()
+	if not clocked and recipe.sustain_mode != "charge_release": _commit_channel()
 	return true
 
 
@@ -201,6 +209,10 @@ func _commit_channel() -> void:
 	_channel_committed = true
 	_beat(&"omen_peak")
 	_beat(&"commit_release")
+	_apply_buffered_readouts()
+
+
+func _apply_buffered_readouts() -> void:
 	for kind in ReadoutBus.KINDS:
 		if kind in [&"anchor_pose", &"stored_release"]: continue
 		for packet in readout_bus.samples(kind): _readout_presenter.apply(kind, packet)
@@ -213,11 +225,13 @@ func end_channel(reason := "released") -> void:
 		reason = "interrupted"
 		release_allowed = false
 	if release_allowed:
-		_commit_channel()
+		if not _channel_clocked: _commit_channel()
 		_play_stored_releases()
 	_channel_end_reason = reason
 	_channel_open = false
-	if not is_instance_valid(rig) or rig.animation_player.current_animation != &"cast":
+	# Interrupted loops have no recovery markers to retire the presentation.
+	var has_animation: bool = is_instance_valid(rig) and rig.animation_player.is_playing()
+	if not release_allowed or (not _channel_clocked and not has_animation):
 		_recovery_seen = true
 	finish(reason)
 	channel_ended.emit(StringName(reason))
@@ -264,12 +278,23 @@ func emitter(role: String) -> Dictionary:
 func _beat(which: StringName) -> void:
 	if not spec:
 		return
-	if _channel_open:
+	var clock_commit := false
+	if _channel_open and which in [&"windup_start", &"omen_peak", &"commit_release"]:
 		if _channel_beats.has(which): return
-		if which in [&"omen_peak", &"commit_release"] and not _channel_committed: return
+		if which != &"windup_start" and not _channel_committed:
+			if not _channel_clocked or not is_instance_valid(rig) or spec.sustain_mode != "charge_release" \
+					or rig.animation_player.current_animation != &"channel_release":
+				return
+			clock_commit = which == &"commit_release"
+			if clock_commit: _channel_committed = true
 		_channel_beats[which] = true
+	# A sustained effect has already submitted its commit while holding.
+	if _ending and _channel_clocked and which in [&"windup_start", &"omen_peak", &"commit_release"]:
+		return
 	beat_observed.emit(which)
 	if which == &"recovery_end":
+		if track.audio.has(String(which)):
+			authored_audio.emit(which, StringName(track.audio[String(which)]), aim_ground)
 		_recovery_seen = true
 		if is_instance_valid(rig): rig.animation_player.speed_scale = _slow_rate
 		if _ending:
@@ -278,7 +303,7 @@ func _beat(which: StringName) -> void:
 		return
 	if track.pose.has(String(which)):
 		authored_pose.emit(which, StringName(track.pose[String(which)]))
-	if track.audio.has(String(which)):
+	if which != &"recovery_end" and track.audio.has(String(which)):
 		authored_audio.emit(which, StringName(track.audio[String(which)]), anchor_point("aim_point"))
 	_start_atoms(String(which))
 	match which:
@@ -288,9 +313,12 @@ func _beat(which: StringName) -> void:
 		&"omen_peak":
 			if is_instance_valid(sigil):
 				sigil.reserve(1.0)
-			cast_omen.emit(spec)
+			if not spec.is_readout_only():
+				cast_omen.emit(spec)
 		&"commit_release":
-			cast_release.emit(spec)
+			if not spec.is_readout_only():
+				cast_release.emit(spec)
+			if clock_commit: _apply_buffered_readouts()
 		&"recovery_start":
 			if not _channel_open and is_instance_valid(sigil) and not _performance and track.ground_sigil.get("release_tail", true):
 				sigil.enter("F16-04", 0.70)
@@ -326,7 +354,7 @@ func _start_atoms(beat: String) -> void:
 	if beat == track.light_takeover.get("beat", ""):
 		_take_light(light_position())
 	for atom in track.carrier_atoms:
-		if _channel_open and atom.get("clock_only", false): continue
+		if _channel_open and not _channel_clocked and atom.get("clock_only", false): continue
 		if atom.get("beat", "receipt") == beat:
 			_mount_stationary(atom)
 		if beat == "windup_start" and not gate_preview and atom.renderer == "crescent" and atom.get("windup_preview", false):
@@ -346,7 +374,7 @@ func _start_atoms(beat: String) -> void:
 				_windup_fx[effect] = atom.handoff
 	for atom in track.active_atoms + track.stream_atoms:
 		if gate_preview and atom.get("runtime_only",false): continue
-		if _channel_open and atom.get("clock_only", false): continue
+		if _channel_open and not _channel_clocked and atom.get("clock_only", false): continue
 		if atom.get("beat", "commit_release") == beat and atom.get("kind") not in ["path_pulse", "dust_ring"]:
 			var effect := _spawn_atom(atom, volume, _atom_position(atom))
 			if effect:
@@ -409,11 +437,10 @@ func prepare_presentation(recipes: Array) -> void:
 			if atom.get("clock_only", false) and not gate_preview: continue
 			_reserve_body(_packed_carrier(atom), shapes)
 			if atom.renderer == "crescent":
-				for step in recipe.capability_steps():
-					if step.kind == "front":
-						var form := preload("res://world_law/proxies/front_form.gd").new()
-						form.configure(null, step.params, step.params.range_m)
-						_wake_mesh(form)
+				var form := preload("res://world_law/proxies/front_form.gd").new()
+				form.half_width = atom.width_m * .5
+				form.arc_mix = inverse_lerp(45.0, 160.0, atom.get("visual_span_deg", 126.0))
+				_wake_mesh(form)
 		for emitter_info in descriptors.fluid_volumes:
 			if emitter_info.get("role") == "front_ribbons":
 				var count := int(emitter_info.get("count", 12))
@@ -698,6 +725,7 @@ func front_started(pose: Transform3D, arc_mix: float, id := "") -> void:
 		_paint_wave(front, atom)
 		front.realized(float(atom.width_m) * 0.45, 0.94, 0.55)
 		_attach_front_dust(front, atom.id, atom.width_m * .45)
+		front_launched.emit(pose, direction)
 		return
 	if _previews.erase(atom.id):
 		front.blade.set_blend_shape_value(front.shape_indices.arc_open, arc_mix)
@@ -705,6 +733,7 @@ func front_started(pose: Transform3D, arc_mix: float, id := "") -> void:
 		_paint_crescent(front, atom, arc_mix)
 	front.skin.render_priority=2
 	front.launch()
+	front_launched.emit(pose, direction)
 	var wake := emitter("front_ribbons")
 	if wake.is_empty():
 		return
@@ -767,7 +796,7 @@ func _wake_mesh(form) -> ArrayMesh:
 
 func _paint_crescent(front: Node3D, atom: Dictionary, arc_mix: float) -> void:
 	front.configure({"family_core":atom.core_color, "core_hdr":atom.core_hdr, "density":1.05,
-		"form":"wide_crescent", "wake_map":atom.atlas, "distortion":.005, "launch_voice":false},
+		"form":"wide_crescent", "wake_map":atom.atlas, "distortion":.005, "launch_voice":not routes_front_voice},
 		atom.width_m * .5, arc_mix)
 
 
@@ -947,6 +976,8 @@ func _mark(at: Vector3, width := -1.0, strength := -1.0) -> void:
 func committed_contact(at: Vector3, normal: Vector3, actor_hit: bool, mark := true, event := "", id := "main") -> void:
 	if not spec:
 		return
+	if actor_hit:
+		actor_contact.emit(at)
 	var burst := emitter("impact")
 	if not burst.is_empty():
 		var hue: Color = track.particles.get("color", burst.hue) if actor_hit else burst.hue
@@ -1047,6 +1078,11 @@ func accretion_sample(ratio: float, lens_gain: float, captured_bodies: Array[Rig
 
 func support_sample(active: bool, load_ratio: float, contact_point: Vector3, normal: Vector3, step_id: String) -> void:
 	var veil: Node3D = carrier_nodes.get(step_id)
+	if not is_instance_valid(veil) and active and spec and spec.is_readout_only():
+		var atom := atom_for("veil", step_id)
+		if not atom.is_empty():
+			_mount_stationary(atom)
+			veil = carrier_nodes.get(atom.id)
 	if not is_instance_valid(veil) or not veil.has_method("set_support_state"):
 		return
 	veil.set_support_state(active, load_ratio)
@@ -1067,6 +1103,11 @@ func support_sample(active: bool, load_ratio: float, contact_point: Vector3, nor
 
 func conduction_sample(step_id: String, nodes: Dictionary, route: Array, payload: Dictionary) -> void:
 	var branch: Node3D = carrier_nodes.get(step_id)
+	if not is_instance_valid(branch) and not route.is_empty() and spec and spec.is_readout_only():
+		var atom := atom_for("branch", step_id)
+		if not atom.is_empty():
+			_mount_stationary(atom)
+			branch = carrier_nodes.get(atom.id)
 	if not is_instance_valid(branch) or not branch.has_method("path_channels"):
 		return
 	branch.show()
@@ -1137,8 +1178,8 @@ func finish(reason := "completed") -> void:
 func interrupt() -> void:
 	if spec and not _ending:
 		if _channel_open:
-			end_channel("interrupted")
 			interrupted.emit()
+			end_channel("interrupted")
 			return
 		var speed := _slow_rate
 		interrupted.emit()
@@ -1151,8 +1192,12 @@ func advance(delta: float) -> void:
 	camera_progress = move_toward(camera_progress, 1.0 if _follow_omen else 0.0, delta / 0.38)
 	for preview in _previews.values():
 		var release := spec.min_commit_s
-		if is_instance_valid(rig):
-			release = rig.animation_player.get_animation(&"cast").get_marker_time(&"commit_release") / spec.cast_rate
+		if not _channel_clocked and is_instance_valid(rig):
+			var clock: AnimationPlayer = rig.animation_player
+			if not clock.current_animation.is_empty():
+				var clip := clock.get_animation(clock.current_animation)
+				if clip.has_marker(&"commit_release"):
+					release = clip.get_marker_time(&"commit_release") / spec.cast_rate
 		var charge := clampf(age / maxf(.05, release), 0.0, 1.0)
 		preview.prepare(charge, smoothstep(.58, .94, charge))
 	if is_instance_valid(sweep_wash):
@@ -1217,8 +1262,12 @@ func advance(delta: float) -> void:
 	if _ending and is_instance_valid(_umbra_mark):
 		_umbra_mark.material_override.set_shader_parameter("strength",
 			1.0 - smoothstep(0.0, .56, age - _time_of_tail))
-	if _channel_open and age >= spec.max_channel_s:
-		end_channel("completed")
+	if _channel_open:
+		if _channel_clocked:
+			if spec.sustain_mode == "sustained_channel" and age + .000001 >= spec.min_commit_s:
+				_commit_channel()
+		elif age >= spec.max_channel_s:
+			end_channel("completed")
 
 
 func _retire_cast() -> void:
@@ -1324,6 +1373,17 @@ func preview_live_profile(recipe: Spec, origin: Vector3, facing: Vector3, locus:
 
 
 func _exit_tree() -> void:
+	# Authored carriers may own voices outside the courtyard cue router.
+	var needs_mix := false
+	for player_class in ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]:
+		for voice in find_children("*", player_class, true, false):
+			if voice.stream == null:
+				continue
+			needs_mix = needs_mix or voice.has_stream_playback()
+			voice.stop()
+			voice.stream = null
+	if needs_mix:
+		SpellAudio.drain_stopped_playback()
 	if _owns_light and is_instance_valid(lights) and is_instance_valid(lights.spell_light):
 		lights.end_takeover()
 		lights.spell_light.omni_attenuation = home_attenuation

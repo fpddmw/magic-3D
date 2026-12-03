@@ -2,8 +2,8 @@ extends RefCounted
 
 const CONTRACT := "res://assets/animations/motion_clearance_contract.json"
 const PROFILES := {
-	"mage": ["idle", "move", "cast", "dodge"],
-	"stone_knight": ["idle", "move", "heavy_cleave", "stagger"],
+	"mage": ["idle", "move", "cast", "dodge", "channel_loop", "channel_release", "channel_interrupted", "cast_t1_quick", "cast_t3_ritual"],
+	"stone_knight": ["idle", "move", "heavy_cleave", "stagger", "poise_break"],
 }
 const FOOT_MIN := -0.04
 const FOOT_MAX := 0.06
@@ -97,7 +97,7 @@ static func audit_actor(rig, key: String, prop: Node3D) -> Dictionary:
 	var probes := _skin_probes(rig, 0.195 if key == "stone_knight" else 0.152)
 	if probes.is_empty():
 		return {"ok": false, "reason": "no skinned sole vertices"}
-	var roll_probes := _skin_probes(rig, INF) if key == "mage" else []
+	var whole_skin := _skin_probes(rig, INF)
 
 	var hull_points := PackedVector3Array()
 	var prop_meshes := prop.find_children("*","MeshInstance3D",true,false)
@@ -133,6 +133,7 @@ static func audit_actor(rig, key: String, prop: Node3D) -> Dictionary:
 		var clearance := INF
 		var penetrations := 0
 		var lowest_weapon := INF
+		var knee_min := INF
 		var lowest_complete_prop := INF
 		var max_wrist_step := 0.0
 		var last_wrist := Quaternion.IDENTITY
@@ -154,8 +155,9 @@ static func audit_actor(rig, key: String, prop: Node3D) -> Dictionary:
 			min_foot = minf(min_foot, foot)
 			max_foot = maxf(max_foot, foot)
 			var support := foot
-			if name == "dodge":
-				support = _lowest_point_y(roll_probes, sk, mp)
+			if name in ["dodge", "poise_break"]:
+				support = _lowest_point_y(whole_skin, sk, mp)
+				knee_min = minf(knee_min, sk.to_global(mp[sk.find_bone("RightLowerLeg")].origin).y)
 				if is_zero_approx(at) or is_equal_approx(at, anim.length):
 					landing_ok = landing_ok and foot >= FOOT_MIN and foot <= FOOT_MAX
 			min_support = minf(min_support, support)
@@ -197,12 +199,14 @@ static func audit_actor(rig, key: String, prop: Node3D) -> Dictionary:
 				if sample_events.size() < 12:
 					sample_events.append([at, minimum])
 		var ground_ok: bool = min_support >= FOOT_MIN and max_support <= FOOT_MAX and landing_ok
+		if name == "poise_break":
+			ground_ok = ground_ok and min_support >= -0.002 and knee_min < 0.15
 		var markers := {}
 		for beat in anim.get_marker_names():
 			markers[String(beat)] = anim.get_marker_time(beat)
 		var beats_ok: bool = true
-		var expected := [1,32,48,55,72] if name == "cast" else [1,54,68,80,130]
-		if name in ["cast","heavy_cleave"]:
+		var expected: Array = rig.TIMINGS.get(StringName(name), [])
+		if not expected.is_empty():
 			var labels := ["windup_start","omen_peak","commit_release","recovery_start","recovery_end"]
 			beats_ok = markers.size() == labels.size()
 			for i in labels.size():
@@ -224,7 +228,8 @@ static func audit_actor(rig, key: String, prop: Node3D) -> Dictionary:
 			"largest_local_wrist_step_240hz_deg": max_wrist_step,
 			"wrist_translation_tracks": wrist_translations, "trajectory_ok": trajectory_ok,
 			"min_sole_y_m": min_foot, "max_sole_y_m": max_foot, "grounded_gate": ground_ok,
-			"support_geometry": "whole skin" if name == "dodge" else "sole vertices",
+			"right_knee_min_m": knee_min if name == "poise_break" else null,
+			"support_geometry": "whole skin" if name in ["dodge","poise_break"] else "sole vertices",
 			"min_support_y_m": min_support, "max_support_y_m": max_support, "landing_ok": landing_ok,
 			"max_grip_error_m": error, "penetration_frames": penetrations,
 			"minimum_capsule_clearance_m": clearance, "worst_time_s": low_clear_pose,

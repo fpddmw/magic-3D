@@ -55,6 +55,7 @@ static func compression_sample(mass_mg: int, field_G: float, work_J: float, capt
 
 
 static func pack(kind: StringName, data: Dictionary) -> Dictionary:
+	if kind == &"comminution_stream": return _pack_stream(data)
 	if not _is_value_tree(data, 0): return {}
 	var packet := {}
 	match kind:
@@ -124,16 +125,46 @@ static func pack(kind: StringName, data: Dictionary) -> Dictionary:
 			if not _numbers(data, ["fraction"]) or not _vectors(data, ["bed", "footprint"]) \
 					or data.footprint[data.footprint.min_axis_index()] < 0.0: return {}
 			packet = {"fraction":clampf(data.fraction, 0.0, 1.0), "bed":data.bed, "footprint":data.footprint}
-		&"comminution_stream":
-			if not _numbers(data, ["active_shards", "total_in_flight_mg", "mean_stress_ratio", "core_radius_m", "temperature_K"]) \
-					or not data.active_shards is int or not data.total_in_flight_mg is int or not _vectors(data, ["center"]) \
-					or not _unit_interval(data.get("redshift_quench")) \
-					or not data.get("spall_events") is Array or not data.get("ablation_packets") is Array: return {}
-			for key in ["active_shards", "spall_events", "ablation_packets", "total_in_flight_mg", "mean_stress_ratio",
-					"center", "core_radius_m", "temperature_K", "redshift_quench"]: packet[key] = data[key]
 		_: return {}
 	if _strings(data, ["step_id"]): packet.step_id = String(data.step_id)
 	return _freeze(packet)
+
+
+static func _pack_stream(data: Dictionary) -> Dictionary:
+	if not data.get("ablation_packets") is Array or not data.get("spall_events") is Array \
+			or not data.get("active_shards") is int or not data.get("total_in_flight_mg") is int \
+			or not _numbers(data, ["active_shards", "total_in_flight_mg", "mean_stress_ratio", "core_radius_m", "temperature_K"]) \
+			or not _vectors(data, ["center"]) or not _unit_interval(data.get("redshift_quench")):
+		return {}
+	var header := data.duplicate()
+	header.erase("ablation_packets")
+	if not _is_value_tree(header, 0): return {}
+	var packets: Array = []
+	for row in data.ablation_packets:
+		# The provider emits flat, value-only dictionaries by the hundred.
+		# Validate their leaves in-place, then detach with a single native copy.
+		if row is Dictionary and row.size() == 10 and row.get("world_id") is String and row.get("source") is String \
+				and row.get("medium_profile") is String and row.get("mass_mg") is int \
+				and row.get("origin") is Vector3 and row.origin.is_finite() \
+				and row.get("position") is Vector3 and row.position.is_finite() \
+				and row.get("velocity") is Vector3 and row.velocity.is_finite() \
+				and row.get("temperature_K") is float and is_finite(row.temperature_K) \
+				and row.get("age_s") is float and is_finite(row.age_s) \
+				and row.get("flight_s") is float and is_finite(row.flight_s):
+			var copy := {}
+			copy.assign(row)
+			copy.make_read_only()
+			packets.append(copy)
+		else:
+			if not _is_value_tree(row, 2): return {}
+			packets.append(_freeze(row))
+	packets.make_read_only()
+	var packet := {"ablation_packets":packets, "spall_events":_freeze(data.spall_events)}
+	for key in ["active_shards", "total_in_flight_mg", "mean_stress_ratio", "center", "core_radius_m", "temperature_K", "redshift_quench"]:
+		packet[key] = data[key]
+	if _strings(data, ["step_id"]): packet.step_id = String(data.step_id)
+	packet.make_read_only()
+	return packet
 
 
 static func _is_value_tree(value: Variant, depth: int) -> bool:
@@ -155,15 +186,23 @@ static func _is_value_tree(value: Variant, depth: int) -> bool:
 static func _freeze(value: Variant) -> Variant:
 	if value is Dictionary:
 		var copy := {}
-		for key in value: copy[key] = _freeze(value[key])
+		copy.assign(value)
+		for key in copy:
+			var entry: Variant = copy[key]
+			if entry is Dictionary or entry is Array or entry is PackedStringArray:
+				copy[key] = _freeze(entry)
 		copy.make_read_only()
 		return copy
-	if value is Array:
+	if value is Array or value is PackedStringArray:
+		# The public snapshot uses untyped, recursively immutable arrays.
 		var copy: Array = []
-		for item in value: copy.append(_freeze(item))
+		copy.assign(value if value is Array else Array(value))
+		for i in copy.size():
+			var entry: Variant = copy[i]
+			if entry is Dictionary or entry is Array or entry is PackedStringArray:
+				copy[i] = _freeze(entry)
 		copy.make_read_only()
 		return copy
-	if value is PackedStringArray: return _freeze(Array(value))
 	return value
 
 
@@ -176,12 +215,19 @@ static func _unit_interval(value: Variant) -> bool:
 
 
 static func _numbers(data: Dictionary, keys: Array) -> bool:
-	return keys.all(func(key): return _quantity(data.get(key)))
+	for key in keys:
+		if not _quantity(data.get(key)): return false
+	return true
 
 
 static func _vectors(data: Dictionary, keys: Array) -> bool:
-	return keys.all(func(key): return data.get(key) is Vector3)
+	for key in keys:
+		if not data.get(key) is Vector3: return false
+	return true
 
 
 static func _strings(data: Dictionary, keys: Array) -> bool:
-	return keys.all(func(key): return (data.get(key) is String or data.get(key) is StringName) and not String(data[key]).is_empty())
+	for key in keys:
+		var value: Variant = data.get(key)
+		if not (value is String or value is StringName) or String(value).is_empty(): return false
+	return true

@@ -413,6 +413,7 @@ func performance(rid:RID) -> Dictionary:
 			gpu.append(measured)
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid))
 	RenderingServer.viewport_set_measure_render_time(rid, false)
+	var chronological := frame.duplicate()
 	frame.sort()
 	gpu.sort()
 	cpu.sort()
@@ -426,6 +427,7 @@ func performance(rid:RID) -> Dictionary:
 		"window_focused": (focused == 360) if desktop_window else null, "focused_frame_count": focused if desktop_window else null,
 		"draw_calls": draw_count, "primitives": triangles, "peak_vram_mib": bytes/1048576.,
 		"warmup_frames": 120, "sample_frames": 360,
+		"frame_intervals_ms": chronological,
 		"start_unix_time": begin_epoch, "end_unix_time": end_epoch, "process_id": OS.get_process_id(),
 		"method": "Post-draw wall time. Viewport timestamps collected in a separate 32-frame calibration. Null means the GPU counter returned zero throughout. Spell poses are held at real contact or omen while renderer, lights, particles and reflection continue."
 	}

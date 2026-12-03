@@ -12,6 +12,7 @@ const Thermal = preload("res://world_law/capabilities/thermal_exchange.gd")
 const Support = preload("res://world_law/capabilities/mechanical_support.gd")
 const Optical = preload("res://world_law/proxies/optical_proxy.gd")
 const Arsenal = preload("courtyard_arsenal.gd")
+const LEGACY_DSL_DATA := "res://data/magic_v0_3/"
 
 class FieldPorts extends Node3D:
 	var world
@@ -74,13 +75,59 @@ func _on_channel_ended(reason: StringName) -> void:
 	_read_receipts()
 
 
-func arm(next: Spec) -> void:
+## Only the catalog-checked v0.3 port calls this. These provider settings never
+## enter SpellPresentationSpec or the formal v0.5 admission handoff.
+func legacy_dsl_steps(presentation: Spec, scale_name: String, quote: Dictionary) -> Array[Dictionary]:
+	var steps := presentation.capability_steps()
+	var tariff: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEGACY_DSL_DATA + "tariff.json"))
+	var registry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEGACY_DSL_DATA + "registry.json"))
+	if not tariff.scale.has(scale_name) or quote.tariff_version != tariff.version:
+		steps.clear()
+		return steps
+	var multiplier: float = tariff.scale[scale_name]
+	var units: Dictionary = tariff.world_units
+	for declaration in presentation.operations:
+		if not quote.rates.has(declaration.node):
+			continue
+		var extent: float = declaration.geometry.get("extent_m", 0.0)
+		var seconds: float = declaration.contract.max_s
+		if extent <= 0.0 or seconds <= 0.0:
+			continue
+		var params := {"duration_s": seconds}
+		match declaration.kind:
+			"field":
+				if declaration.axis not in ["up", "down", "aim"]:
+					continue
+				params.merge({"axis": declaration.axis, "radius_m": extent, "max_receivers": int(registry.limits.targets),
+					"peak_m_s2": units.acceleration * multiplier, "fund_local_field": true})
+			"load_bearing_barrier":
+				params.merge({"width_m": minf(extent, 4.5), "height_m": 0.7,
+					"capacity_N": units.load_capacity * multiplier * PhysicsScalesV04.G0_M_S2})
+			"thermal_warm":
+				params.merge({"radius_m": minf(extent, 3.0), "joules": units.heat_per_s * multiplier * seconds})
+			"phase_change":
+				var propagation: Dictionary = declaration.params.propagation
+				var reach := minf(extent, propagation.get("reach_m", extent))
+				var travel := minf(seconds, reach / float(propagation.speed_m_s)) if propagation.has("speed_m_s") else seconds
+				params.merge({"slices": 12, "cadence_s": travel / 12.0, "reach_m": minf(reach, 1.6)})
+			"optical_screen", "sensing":
+				params.merge({"width_m": minf(extent, 4.5), "transmission": units.transmission if declaration.ability == "attenuate" else 1.0,
+					"light_level": units.light_level * multiplier if declaration.ability == "illuminate" else 0.0})
+			"conduct":
+				params.radius_m = extent
+			_:
+				continue
+		steps.append({"id": declaration.id, "kind": declaration.kind, "beat": declaration.beat, "params": params})
+	return steps
+
+
+func arm(next: Spec, legacy_steps: Array[Dictionary] = []) -> void:
 	if serial > 0:
 		history.append(audit.duplicate(true))
 	serial += 1
 	clock = 0.0
 	fired_at = -1.0
-	_steps = next.capability_steps()
+	_steps = next.capability_steps() if legacy_steps.is_empty() else legacy_steps.duplicate(true)
 	for i in _steps.size():
 		var step := _steps[i]
 		step.id = step.get("id", "main")
@@ -169,19 +216,38 @@ func _records() -> Array:
 	return bench.world.ledger._worlds.values()
 
 
+func _moving_stone(record) -> RigidBody3D:
+	if not record or record.components.get("medium_profile", "") not in ["rock", "earth"]:
+		return null
+	var body = record.engine_binding
+	if is_instance_valid(body) and body is RigidBody3D and body.is_inside_tree() and not body.freeze and body.collision_layer != 0:
+		return body
+	return null
+
+
 func _materials() -> Array[Dictionary]:
 	var bodies: Array[Dictionary] = []
 	for record in _records():
-		var body = record.engine_binding
-		if record.components.get("medium_profile", "") in ["rock", "earth"] and is_instance_valid(body) \
-				and body is RigidBody3D and body.is_inside_tree() and not body.freeze and body.collision_layer != 0:
+		var body := _moving_stone(record)
+		if body:
 			bodies.append({"record":record, "body":body})
 	return bodies
 
 
-func _within(point: Vector3, radius: float, count: int, planar: bool) -> Array[Dictionary]:
+func _within(point: Vector3, radius: float, count: int, planar: bool, field_sources_only := false) -> Array[Dictionary]:
+	var sources: Array[Dictionary] = []
+	if field_sources_only:
+		# The compression field already indexes its live bodies with this group.
+		# Ledger entries for airborne mass packets have no visual body to orbit.
+		for node in get_tree().get_nodes_in_group(&"world_body"):
+			if node is RigidBody3D:
+				var record = bench.world.ledger.world(ChannelReceipt.body_id(node))
+				if _moving_stone(record) == node:
+					sources.append({"record":record, "body":node})
+	else:
+		sources = _materials()
 	var jobs: Array[Dictionary] = []
-	for row in _materials():
+	for row in sources:
 		var delta: Vector3 = row.body.global_position - point
 		if planar:
 			delta.y = 0.0
@@ -412,8 +478,19 @@ func _field_started(step: Dictionary) -> void:
 	if p.get("axis","") in ["up","down","aim"]:
 		step.center = center
 		step.axis_field = true
-		step.budget = bench.world.ledger.create_effect(step.process, "funded_region", "mechanical", "kinetic", roundi(p.impulse_Ns*1.e6))
-		step.work = float(p.work_J)
+		var impulse: float = p.get("impulse_Ns", 0.0)
+		var work: float = p.get("work_J", 0.0)
+		if p.get("fund_local_field", false):
+			# Bound the legacy preview by the declared acceleration and lifetime
+			# over the live masses at commit, including their initial kinetic work.
+			var speed_gain: float = p.peak_m_s2 * p.duration_s
+			for row in _within(center, p.radius_m, p.max_receivers, false):
+				var receiver: RigidBody3D = row.body
+				var budget_Ns := receiver.mass * speed_gain
+				impulse += budget_Ns
+				work += budget_Ns * (receiver.linear_velocity.length() + 0.5 * speed_gain)
+		step.budget = bench.world.ledger.create_effect(step.process, "funded_region", "mechanical", "kinetic", roundi(impulse*1.e6)) if impulse > 0.0 else null
+		step.work = work
 		audit.field_attached = step.budget != null
 	else:
 		var provider := Field.new()
@@ -588,10 +665,11 @@ func _ice_receipt(item: ChannelReceipt) -> void:
 
 func _sample_positions() -> void:
 	if "field" in audit.operations:
-		for row in _materials():
-			var id: String = row.record.world_id
-			if not _rock_origins.has(id): continue
-			var gain: float = maxf(0.0,row.body.global_position.y-_rock_origins[id].y)
+		# Only bodies present when the cast began have a baseline height.
+		for id in _rock_origins:
+			var body := _moving_stone(bench.world.ledger.world(id))
+			if not body: continue
+			var gain: float = maxf(0.0,body.global_position.y-_rock_origins[id].y)
 			audit.field_lifts_m[id] = maxf(audit.field_lifts_m.get(id,0.0),gain)
 			audit.field_rock_ascent_m = maxf(audit.field_rock_ascent_m,gain)
 	audit.actor_support_samples = support_samples

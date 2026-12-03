@@ -1,10 +1,11 @@
 class_name SpellPresentationSpec
 extends Resource
-## The presentation boundary. Legacy fields remain readable by bench tooling.
+## Readout presentation. Physical fixtures are a compatibility surface for the old benches.
 const Track = preload("spell_atom_track.gd")
 const Palette = preload("spell_palette.gd")
 const RIBBON = preload("textures/fluid_ribbon_8x8.png")
 const Bus = preload("spell_readout_bus.gd")
+const LEGACY_FIXTURE_PATH := "res://art_kit/spells/recipes/"
 
 enum Operation { FRONT, GUIDED_MOTION, PHASE_CHANGE, FIELD }
 enum Motion { GATHER, DISPERSE, HOLD, REVERSE, DIRECT }
@@ -17,7 +18,12 @@ const CAST_MODES := ["instant", "charge_release", "sustained_channel"]
 @export var family: StringName
 @export var palette := ""
 @export var atoms: Track
-@export var operations: Array[Dictionary] = []
+## Serialized for the pre-admission .tres fixtures and older bench callers.
+@export_storage var operations: Array[Dictionary] = []
+@export_storage var law: Dictionary
+@export_storage var _readout_only := false
+@export_storage var _legacy_dsl_preview := false
+@export_storage var _preview_steps: Array[Dictionary] = []
 @export_enum("instant", "charge_release", "sustained_channel") var sustain_mode := "instant"
 @export var max_channel_s := 8.0
 @export var min_commit_s := 0.25
@@ -43,9 +49,31 @@ const CAST_MODES := ["instant", "charge_release", "sustained_channel"]
 @export var moon_factor := 0.36
 @export var cast_rate := 1.0
 @export var ritual_hold_s := 0.0
-@export var law: Dictionary
+
+
+func require_readouts() -> void:
+	_readout_only = true
+	operations.clear()
+	law.clear()
+	_preview_steps.clear()
+
+
+func is_readout_only() -> bool:
+	return _readout_only or (not _legacy_dsl_preview and not resource_path.begins_with(LEGACY_FIXTURE_PATH))
+
+
+func configure_legacy_preview(declarations: Array[Dictionary], paid_steps: Array[Dictionary]) -> void:
+	if _readout_only:
+		return
+	_legacy_dsl_preview = true
+	operations = declarations.duplicate(true)
+	_preview_steps = paid_steps.duplicate(true)
 
 func capability_steps() -> Array[Dictionary]:
+	if is_readout_only():
+		return []
+	if _legacy_dsl_preview:
+		return _preview_steps.duplicate(true)
 	if not operations.is_empty():
 		return operations.duplicate(true)
 	if law.is_empty():
@@ -87,13 +115,17 @@ func resolved_atoms() -> Track:
 
 func append_presentation(other: SpellPresentationSpec) -> bool:
 	if not other or not other.valid() or not valid(): return false
+	if _readout_only != other._readout_only or _legacy_dsl_preview != other._legacy_dsl_preview:
+		return false
 	var merged := resolved_atoms()
 	var additions := other.resolved_atoms()
-	var steps := capability_steps()
-	var prefix := "mix_%d/" % steps.size()
-	for step in other.capability_steps():
-		step.id = prefix + String(step.get("id", "main"))
-		steps.append(step)
+	var declarations := operations.duplicate(true) if _legacy_dsl_preview else capability_steps()
+	var prefix := "mix_%d/" % maxi(declarations.size(), merged.carrier_atoms.size())
+	if not _readout_only:
+		var extra := other.operations.duplicate(true) if _legacy_dsl_preview else other.capability_steps()
+		for step in extra:
+			step.id = prefix + String(step.get("id", "main"))
+			declarations.append(step)
 	for pair in [[merged.windup_atoms, additions.windup_atoms], [merged.carrier_atoms, additions.carrier_atoms],
 			[merged.active_atoms, additions.active_atoms], [merged.stream_atoms, additions.stream_atoms],
 			[merged.receipt_atoms, additions.receipt_atoms], [merged.exit_atoms, additions.exit_atoms],
@@ -108,7 +140,10 @@ func append_presentation(other: SpellPresentationSpec) -> bool:
 	max_channel_s = maxf(max_channel_s, other.max_channel_s)
 	min_commit_s = maxf(min_commit_s, other.min_commit_s)
 	atoms = merged
-	operations = steps
+	operations = declarations
+	if _legacy_dsl_preview:
+		# A preview composition has never received the combined graph's admission.
+		_preview_steps.clear()
 	return true
 
 func _legacy_atoms() -> Track:
@@ -152,7 +187,9 @@ func valid() -> bool:
 			or max_channel_s <= 0.0 or min_commit_s < 0.0 or min_commit_s > max_channel_s:
 		return false
 	var steps := capability_steps()
-	if steps.is_empty():
+	if _readout_only and (not operations.is_empty() or not law.is_empty() or not _preview_steps.is_empty()):
+		return false
+	if steps.is_empty() and not atoms:
 		return false
 	for step in steps:
 		if step.get("kind", "") not in CAPABILITIES or not step.get("params", {}) is Dictionary:

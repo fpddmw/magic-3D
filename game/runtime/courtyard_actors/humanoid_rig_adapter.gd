@@ -19,6 +19,9 @@ const BEATS: Array[StringName] = [
 ]
 const TIMINGS := {
 	&"cast": [1, 32, 48, 55, 72],
+	&"cast_t1_quick": [1, 8, 14, 18, 27],
+	&"cast_t3_ritual": [1, 132, 144, 156, 173],
+	&"channel_release": [1, 6, 12, 20, 41],
 	&"heavy_cleave": [1, 54, 68, 80, 130],
 }
 const BODY_BONES := {
@@ -49,6 +52,8 @@ const SOCKET_BONES := {&"StaffSocket": &"RightHand", &"CloakAnchor": &"UpperChes
 @export var stone_armour := false
 @export_flags_3d_render var render_layers := 1
 
+var cloth: SpringBoneSimulator3D
+var _wind := Vector3.ZERO
 var skeleton: Skeleton3D
 var bone_map: BoneMap
 var motion_source := "proxy"
@@ -181,6 +186,7 @@ func set_assets(scene: PackedScene, motion: AnimationLibrary) -> Error:
 			_props.erase(socket_name)
 		elif prop.get_parent():
 			prop.get_parent().remove_child(prop)
+	cloth = null
 	if _model:
 		_model.free()
 	_model = next_model
@@ -188,6 +194,7 @@ func set_assets(scene: PackedScene, motion: AnimationLibrary) -> Error:
 	skeleton = next_skeleton
 	bone_map = next_map
 	add_child(_model)
+	_bind_cloth()
 	_sockets.clear()
 	for socket_name: StringName in SOCKET_BONES:
 		_sockets[socket_name] = _bind_socket(socket_name, SOCKET_BONES[socket_name])
@@ -205,6 +212,17 @@ func set_assets(scene: PackedScene, motion: AnimationLibrary) -> Error:
 					if library.has_animation(clip):
 						library.remove_animation(clip)
 					library.add_animation(clip, adapted)
+	# Custom rigs may keep their existing library. Optional actor actions use the
+	# shipped humanoid rotations when their own library does not supply a clip.
+	var extra := [&"poise_break"] if stone_armour else [
+		&"channel_loop", &"channel_release", &"channel_interrupted", &"cast_t1_quick", &"cast_t3_ritual"]
+	var equipped := motion if calibrated else load(MOTION_DIR + ("stone_knight" if stone_armour else "mage") + "_motions.tres") as AnimationLibrary
+	for clip in extra:
+		var source := motion if motion and motion.has_animation(clip) else equipped
+		if source and source.has_animation(clip):
+			var adapted := _adapt_clip(clip, source.get_animation(clip), calibrated and source == motion, clip == &"channel_loop")
+			if adapted:
+				library.add_animation(clip, adapted)
 	for clip in TIMINGS:
 		if library.has_animation(clip):
 			_add_beats(clip, library.get_animation(clip))
@@ -214,6 +232,53 @@ func set_assets(scene: PackedScene, motion: AnimationLibrary) -> Error:
 	motion_source = UAL_SOURCE if calibrated else ("custom" if motion else "proxy")
 	play_clip(&"move" if previous_clip == &"move" else &"idle")
 	return OK
+
+
+func _bind_cloth() -> void:
+	if stone_armour:
+		return
+	var chains := ["MantleL", "MantleR", "RearHemL", "RearHemR"]
+	for chain: String in chains:
+		for level in 4:
+			if skeleton.find_bone(chain + str(level)) < 0:
+				return
+	cloth = SpringBoneSimulator3D.new()
+	cloth.name = "GarmentFollow"
+	skeleton.add_child(cloth)
+	skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_PHYSICS
+	for side in ["Left", "Right"]:
+		for pair in [["UpperLeg", "LowerLeg", 0.081], ["LowerLeg", "Foot", 0.059]]:
+			var bone := bone_map.get_skeleton_bone_name(side + pair[0])
+			var end_bone := bone_map.get_skeleton_bone_name(side + pair[1])
+			var tail := skeleton.get_bone_rest(skeleton.find_bone(end_bone)).origin
+			var capsule := SpringBoneCollisionCapsule3D.new()
+			capsule.name = bone + "Guard"
+			cloth.add_child(capsule)
+			capsule.bone_name = bone
+			capsule.radius = pair[2]
+			capsule.height = tail.length() + capsule.radius * 0.75
+			capsule.position_offset = tail * 0.5
+			capsule.rotation_offset = Quaternion(Vector3.UP, tail.normalized())
+	cloth.influence = 0.44
+	cloth.setting_count = 4
+	for i in chains.size():
+		cloth.set_root_bone_name(i, chains[i] + "0")
+		cloth.set_end_bone_name(i, chains[i] + "3")
+		cloth.set_center_from(i, SpringBoneSimulator3D.CENTER_FROM_WORLD_ORIGIN)
+		cloth.set_stiffness(i, 9.0 if i < 2 else 8.0)
+		cloth.set_drag(i, 0.69)
+		cloth.set_gravity(i, 0.24)
+		cloth.set_radius(i, 0.025)
+		cloth.set_enable_all_child_collisions(i, true)
+	cloth.external_force = _wind
+	cloth.reset()
+
+
+func apply_external_wind(force_vec: Vector3) -> void:
+	if force_vec.is_finite():
+		_wind = force_vec.limit_length(1.8)
+		if cloth:
+			cloth.external_force = _wind
 
 
 func _find_skeleton(model: Node3D) -> Skeleton3D:

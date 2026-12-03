@@ -6,6 +6,7 @@ const World = preload("res://world_law/hall_world.gd")
 const PreviewLaw = preload("res://art_lab/spell_bench/spell_bench_law.gd")
 const ENCOUNTER_LAW := "res://art_lab/courtyard_slice/courtyard_encounter_law.gd"
 const SpellStage = preload("res://art_kit/spells/spell_stage.gd")
+const SpellAudio = preload("res://art_kit/spells/spell_audio_player.gd")
 const Spec = preload("res://art_kit/spells/spell_presentation_spec.gd")
 const DSL = preload("res://art_kit/spells/dsl_spell_adapter.gd")
 const ARSENAL := [&"f03", &"b1", &"j08", &"gravity_horizon_ritual", &"molten_reactor_sun",
@@ -76,6 +77,9 @@ var _play_camera_offset := Vector3.ZERO
 var _field_camera_offset := Vector3.ZERO
 var _channel_key := 0
 var _channel_mouse := false
+var _charge_release_requested := false
+var _front_wind := Vector3.ZERO
+var spell_audio: SpellAudio
 
 func _ready() -> void:
 	# Stage 2A's standalone runner predates the playable export.
@@ -115,7 +119,10 @@ func _ready() -> void:
 	knight.look_at(knight.global_position-heading)
 	_scatter_spalls()
 	_prepare_spell_art()
-	stage.bind_clock(mage.rig,lights,lens)
+	spell_audio = SpellAudio.new()
+	spell_audio.name = "SpellAudio"
+	add_child(spell_audio)
+	_bind_spell_stage()
 	if gate_preview_enabled: stage.stone_sources.assign(rocks)
 	add_child(law)
 	law.bind(self)
@@ -220,6 +227,7 @@ func _bind_lightmap() -> void:
 	bed.normal_texture = preload("res://art_kit/architecture/textures/flagstone_normal.png")
 	bed.metallic_specular = .12
 	var districts := {}
+	var entry_frustum: Array[Plane] = lens.camera.get_frustum()
 	var draws := []
 	for i in range(0, users.size(), 4):
 		var entry := users.slice(i, i + 4)
@@ -239,16 +247,23 @@ func _bind_lightmap() -> void:
 			part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			continue
-		# Tightly bounded districts let each shadow split and the camera cull
-		# masonry outside their frusta. Keep the native bake rectangle and slice.
-		var key := Vector2i(floori((pivot.x + 12.) / 8.), floori((pivot.z + 12.) / 8.))
+		# Keep offscreen modules from inflating an onscreen batch. This key only
+		# groups meshes; the renderer still tests each batch for every camera,
+		# shadow cascade and reflection-probe face.
+		var box := part.global_transform * part.get_aabb()
+		var outside := 0
+		for plane_index in entry_frustum.size():
+			var plane: Plane = entry_frustum[plane_index]
+			if plane.distance_to(box.get_center()) > plane.normal.abs().dot(box.size * .5):
+				outside |= 1 << plane_index
+		var key := Vector3i(floori((pivot.x + 12.) / 8.), floori((pivot.z + 12.) / 8.), outside)
 		if not districts.has(key):
 			districts[key] = []
 		districts[key].append_array(entry)
 	var removed := 0
-	for key: Vector2i in districts:
+	for key: Vector3i in districts:
 		var district := Node3D.new()
-		district.name = "MasonrySector_%d_%d" % [key.x, key.y]
+		district.name = "MasonrySector_%d_%d_%d" % [key.x, key.y, key.z]
 		masonry.add_child(district)
 		grouped.set("user_data", districts[key])
 		var batch := Batch.bind(gi, district, grouped)
@@ -384,6 +399,11 @@ func _scatter_spalls() -> void:
 		rock.rotation.y=i*2.399
 		rock.position=marks[i]+Vector3.UP*(piece.mesh.get_aabb().size.y*size*.5+.013)
 		var rec=world.ledger.create_world(id,"courtyard",rock)
+		if not gate_preview_enabled:
+			# This single collider remains in body-local coordinates. Measure once
+			# using the same bounds the cascade would query on first contact.
+			var extent := hull.get_debug_mesh().get_aabb().size
+			rec.geometry.comminution_span_m = extent[extent.max_axis_index()]
 		rec.components.medium_profile="rock"
 		world.ledger.issue_lot(id,id+"/lot","rock",roundi(rock.mass*1.e6))
 		rocks.append(rock)
@@ -463,7 +483,7 @@ func _reflect(carrier: Node3D) -> void:
 	reflection.radiance_age = 1.0
 
 
-func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF) -> bool:
+func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF, held := false) -> bool:
 	var selected := id if id != &"" else StringName(preview_recipe)
 	if selected not in RECIPES:
 		return false
@@ -472,25 +492,60 @@ func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF) -> bool:
 		return false
 	var next: Spec = _prepared_recipes.get(path)
 	if not next: next = load(path) as Spec
-	if not _cast(next,aim):
+	if not _cast(next, aim, held):
 		return false
 	preview_recipe = String(selected)
 	return true
 
 
 func cast_dsl(recipe_path: String, aim: Vector3) -> bool:
-	if not FileAccess.file_exists(recipe_path):
+	return cast_legacy_dsl([recipe_path], aim)
+
+
+## The old slice can stage independent catalog recipes together. Providers and
+## their allowances stay with the encounter, outside the presentation Resource.
+func cast_legacy_dsl(recipe_paths: PackedStringArray, aim: Vector3) -> bool:
+	if gate_preview_enabled or not aim.is_finite() or recipe_paths.is_empty():
 		return false
-	var document = JSON.parse_string(FileAccess.get_file_as_string(recipe_path))
-	return document is Dictionary and cast_presentation(DSL.compile_presentation(document), aim)
+	var combined: Spec
+	var steps: Array[Dictionary] = []
+	for path in recipe_paths:
+		if not FileAccess.file_exists(path):
+			return false
+		var document = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not document is Dictionary:
+			return false
+		var quote := DSL.legacy_catalog_quote(document)
+		if quote.is_empty():
+			return false
+		var presentation := DSL.compile_legacy_preview(document)
+		if not presentation or (recipe_paths.size() > 1 and presentation.sustain_mode == "charge_release"):
+			return false
+		var providers: Array[Dictionary] = law.legacy_dsl_steps(presentation, document.scale, quote)
+		if providers.is_empty():
+			return false
+		if not combined:
+			combined = presentation
+		else:
+			var first := combined.operations.size()
+			if not combined.append_presentation(presentation):
+				return false
+			var ids := presentation.operations.map(func(step): return step.id)
+			for provider in providers:
+				var index := ids.find(provider.id)
+				if index < 0 or steps.any(func(step): return step.kind == provider.kind):
+					return false
+				provider.id = combined.operations[first + index].id
+		steps.append_array(providers)
+	return _cast(combined, aim, false, steps)
 
 
 func cast_presentation(presentation: Spec, aim: Vector3) -> bool:
 	return not gate_preview_enabled and aim.is_finite() and _cast(presentation, aim)
 
 
-func _cast(next: Spec, aim: Vector3) -> bool:
-	if not next or stage.spec or mage._action != &"":
+func _cast(next: Spec, aim: Vector3, held := false, legacy_steps: Array[Dictionary] = []) -> bool:
+	if not next or not next.valid() or stage.spec or mage._action != &"":
 		return false
 	var foot: Vector3 = mage.global_position
 	var point: Vector3 = aim if aim.is_finite() else knight.global_position
@@ -512,39 +567,55 @@ func _cast(next: Spec, aim: Vector3) -> bool:
 	var cast_direction := (point-origin).normalized()
 	if cast_direction.is_zero_approx():
 		cast_direction = mage.facing
-	if next.sustain_mode == "sustained_channel" and (next.has_capability("compression_field") or next.has_capability("gravity_counteract")):
-		if gate_preview_enabled or not stage.has_method("begin_channel") or not stage.has_method("end_channel") or not next.valid():
+	if not gate_preview_enabled and next.sustain_mode != "instant":
+		if not mage.begin_channel(point):
 			return false
-		law.arm(next)
-		if not stage.begin_channel(next, origin, cast_direction, point):
+		law.arm(next, legacy_steps)
+		if not stage.begin_channel(next, origin, cast_direction, point, true):
 			law.interrupt()
+			mage.interrupt_channel()
 			return false
 		recipe = next
 		heading = cast_direction
-		law.arsenal.open(next)
-		return mage.begin_cast(foot + heading * 6.)
+		_charge_release_requested = next.sustain_mode == "charge_release" and not held
+		if next.has_capability("compression_field") or next.has_capability("gravity_counteract"):
+			law.arsenal.open(next)
+		return true
+	# The frozen Stage 2A capture runner samples the original tier-two timeline.
+	if not mage.begin_cast(point, 2 if _legacy_capture else next.tier):
+		return false
 	if not stage.begin(next, origin, cast_direction, locus, point):
+		_stop_instant_cast()
 		return false
 	recipe = next
 	heading = cast_direction
 	if not gate_preview_enabled:
-		law.arm(next)
-	return mage.begin_cast(foot + heading*6.0)
+		law.arm(next, legacy_steps)
+	return true
 
 
 func channel_live() -> bool:
-	return not gate_preview_enabled and is_instance_valid(law) and law.arsenal.live
+	return stage.channel_status().open and mage._action == &"channel_loop"
 
 
 func end_channel(reason := "released") -> void:
-	_channel_key = 0
-	_channel_mouse = false
 	if not channel_live():
 		return
-	if reason == "released" and stage.age + .000001 < recipe.min_commit_s:
+	_channel_key = 0
+	_channel_mouse = false
+	if recipe.sustain_mode == "charge_release" and reason in ["released", "completed"]:
+		# A tap still gets a complete windup. Only the release clip submits the front.
+		_charge_release_requested = true
+		return
+	if reason == "released" and not stage.channel_status().committed:
 		reason = "interrupted"
-	law.arsenal.end(reason)
-	if stage.has_method("end_channel"):
+	if reason == "interrupted":
+		stage.interrupt()
+	else:
+		if law.arsenal.live:
+			law.arsenal.end(reason)
+		elif reason == "released":
+			law.interrupt()
 		stage.end_channel(reason)
 	law.advance(0.)
 
@@ -552,15 +623,31 @@ func end_channel(reason := "released") -> void:
 func interrupt_spell() -> void:
 	if channel_live():
 		end_channel("interrupted")
-	if not stage.spec and mage._action != &"cast":
+		mage.clear_aim_point()
+		return
+	if mage._action == &"channel_release" and not mage.interrupt_channel():
 		return
 	if stage.spec:
 		stage.interrupt()
 	# Stop the windup clock immediately. Its future markers must not submit.
-	if mage._action == &"cast":
+	_stop_instant_cast()
+	mage.clear_aim_point()
+
+
+func _stop_instant_cast() -> void:
+	if mage._action in mage.CAST_TIERS.values():
 		mage._action = &""
 		mage.rig.play_clip(&"idle", 0.12)
-	mage.clear_aim_point()
+
+
+func _on_channel_ended(reason: StringName) -> void:
+	_charge_release_requested = false
+	_channel_key = 0
+	_channel_mouse = false
+	if reason in [&"released", &"completed", &"depleted"]:
+		mage.end_channel()
+	else:
+		mage.interrupt_channel()
 
 
 func set_playable(active: bool) -> void:
@@ -593,10 +680,18 @@ func _cursor_aim(pixel: Vector2) -> Vector3:
 
 
 func _input(event: InputEvent) -> void:
-	if not playable_mode or not event is InputEventMouseButton:
+	if not playable_mode:
+		return
+	if event is InputEventKey and (event.physical_keycode == KEY_H or (event.physical_keycode == 0 and event.keycode == KEY_H)):
+		if event.pressed and not event.echo and is_instance_valid(_hud):
+			hud_visible = not hud_visible
+			_hud.visible = hud_visible
+		get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventMouseButton:
 		return
 	if event.is_action_pressed(&"cast_primary"):
-		if start_spell(&"", _cursor_aim(event.position)) and channel_live():
+		if start_spell(&"", _cursor_aim(event.position), true) and channel_live():
 			_channel_mouse = true
 		get_viewport().set_input_as_handled()
 	elif _channel_mouse and event.is_action_released(&"cast_primary"):
@@ -628,6 +723,42 @@ func _on_poise_break(_point: Vector3) -> void:
 		_yield_after = 0.36
 
 
+func _on_spell_actor_contact(point: Vector3) -> void:
+	if (not knight_defeated or _yield_after > 0.0) and knight.state == &"staggered" and knight.poise <= 0.0:
+		knight.trigger_poise_break(point)
+
+
+func _on_front_launched(pose: Transform3D, direction: Vector3) -> void:
+	var weight := 1.0 - smoothstep(0.5, 4.0, pose.origin.distance_to(mage.global_position))
+	_front_wind = -direction * 1.35 * weight
+
+
+func _update_spell_wind(dt: float) -> void:
+	var wind := _front_wind
+	_front_wind = _front_wind.move_toward(Vector3.ZERO, 3.8 * dt)
+	if not gate_preview_enabled:
+		var field: Node3D = law.field
+		if is_instance_valid(field) and field._active:
+			var offset: Vector3 = field.global_position - mage.global_position
+			var radius: float = field.effect.geometry.radius_m
+			var sign_weight := -1.0 if field._law.Relations.direction == "radial_out" else 1.0
+			wind += offset.normalized() * (1.0 - smoothstep(0.0, radius, offset.length())) * sign_weight
+		var well: Node3D = law.arsenal.well
+		if is_instance_valid(well) and well.active:
+			var offset: Vector3 = well.global_position - mage.global_position
+			var weight := 1.0 - smoothstep(0.0, well._radius_m, offset.length())
+			wind += offset.normalized() * weight * well._field_G
+	mage.apply_external_wind(wind)
+
+
+func _bind_spell_stage() -> void:
+	stage.bind_clock(mage.rig, lights, lens)
+	stage.channel_ended.connect(_on_channel_ended)
+	stage.actor_contact.connect(_on_spell_actor_contact)
+	stage.front_launched.connect(_on_front_launched)
+	spell_audio.bind_stage(stage)
+
+
 func _bind_encounter_bodies() -> void:
 	world.ledger.create_world("caster", "courtyard", mage)
 	world.ledger.create_world("knight", "courtyard", knight)
@@ -636,6 +767,10 @@ func _bind_encounter_bodies() -> void:
 
 func reset_courtyard() -> void:
 	interrupt_spell()
+	_charge_release_requested = false
+	spell_audio.clear()
+	_front_wind = Vector3.ZERO
+	mage.apply_external_wind(Vector3.ZERO)
 	law.free()
 	stage.free()
 	world.free()
@@ -661,7 +796,7 @@ func _rebuild_cast_stage() -> void:
 	stage.camera_managed = not gate_preview_enabled
 	stage.gate_preview = gate_preview_enabled
 	_prepare_spell_art()
-	stage.bind_clock(mage.rig, lights, lens)
+	_bind_spell_stage()
 	if gate_preview_enabled: stage.stone_sources.assign(rocks)
 	preview_recipe = "f03"
 	recipe = load(RECIPE_DIR + preview_recipe + ".tres") as Spec
@@ -714,9 +849,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match code:
 		KEY_ESCAPE: interrupt_spell()
 		KEY_R: reset_courtyard.call_deferred()
-		KEY_H:
-			hud_visible = not hud_visible
-			_hud.visible = hud_visible
 		KEY_P:
 			toggle_test_screen()
 		KEY_E:
@@ -727,7 +859,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				return
 			var id: StringName = ARSENAL[code - KEY_1]
 			preview_recipe = String(id)
-			if start_spell(id, _cursor_aim(get_viewport().get_mouse_position())) and channel_live():
+			if start_spell(id, _cursor_aim(get_viewport().get_mouse_position()), true) and channel_live():
 				_channel_key = code
 	get_viewport().set_input_as_handled()
 
@@ -784,12 +916,18 @@ func _physics_process(dt: float) -> void:
 	var eye := get_viewport().get_camera_3d()
 	moon_batches.update_receivers(eye, lights.moonlight)
 	moon_batches.set_interior(fixed_moon and eye != null and moon_batches.EYE_REGION.has_point(eye.global_position))
+	# Submit any newly committed hold before its providers are advanced.
+	stage.advance(dt)
 	law.advance(dt)
 	if not gate_preview_enabled:
 		law.arsenal.advance(dt)
-		if channel_live() and stage.age + dt >= recipe.max_channel_s:
+	if channel_live():
+		if stage.age + .000001 >= recipe.max_channel_s:
 			end_channel("completed")
-	stage.advance(dt)
+		if _charge_release_requested and stage.age + .000001 >= recipe.min_commit_s:
+			mage.end_channel()
+			_charge_release_requested = false
+	_update_spell_wind(dt)
 	if water.visible and is_instance_valid(stage.carrier) and stage.carrier!=reflected_carrier \
 			and (is_instance_valid(stage.sweep_wash) or not stage.atom_for("core").is_empty()):
 		_reflect(stage.carrier)
@@ -845,6 +983,7 @@ class ChannelReflection extends Reflection:
 	var radiance_age := 1.
 	var last_eye := Transform3D()
 	var last_fov := 0.
+	var emitter_window := Vector4()
 
 	func _process(delta: float) -> void:
 		if not is_instance_valid(source_eye):
@@ -892,8 +1031,11 @@ class ChannelReflection extends Reflection:
 		var height := 2. * source_eye.near * tan(deg_to_rad(source_eye.fov)*.5)
 		var offset := Vector2((mid.x-.5) * float(full.x)/full.y, .5-mid.y) * height
 		reflected_eye.set_frustum(height * float(size.y)/full.y, offset, source_eye.near, source_eye.far)
-		shared.set_shader_parameter("emitter_window", Vector4(float(lo.x)/full.x, float(lo.y)/full.y,
-			float(size.x)/full.x, float(size.y)/full.y))
+		var window := Vector4(float(lo.x)/full.x, float(lo.y)/full.y,
+			float(size.x)/full.x, float(size.y)/full.y)
+		if window != emitter_window:
+			shared.set_shader_parameter("emitter_window", window)
+			emitter_window = window
 
 	func projected_box(eye: Camera3D, box: AABB) -> Rect2:
 		var rect := Rect2()

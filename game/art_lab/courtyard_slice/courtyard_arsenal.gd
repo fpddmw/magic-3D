@@ -38,6 +38,10 @@ var _last_phase := -1
 var _pushed := false
 var _wind_hits: Dictionary
 var _cascade: Object
+var _stream_context: Dictionary
+var _pending_spalls: Array[Dictionary]
+var _last_stream_frame := -1
+var _headless := DisplayServer.get_name() == "headless"
 var _stone_templates: Array[Mesh]
 var _paving: Mesh
 var _timber: Mesh
@@ -50,6 +54,7 @@ func bind(scene, encounter) -> void:
 	law = encounter
 	process_physics_priority = -90
 	set_physics_process(false)
+	set_process(false)
 	for body: RigidBody3D in court.rocks:
 		for part in body.get_children():
 			if part is MeshInstance3D and part.mesh and part.mesh not in _stone_templates:
@@ -119,6 +124,7 @@ func _put_load(id: String, point: Vector3, size: Vector3, kg: float, medium: Str
 	var template_index := 0 if medium == "ballast" else _mantle.size() + 1
 	Finish.mounted(_stone_templates[template_index % _stone_templates.size()], Finish.STONE, size, Vector3.ZERO, body)
 	var record = court.world.ledger.create_world(id, "courtyard", body)
+	record.geometry.comminution_span_m = size[size.max_axis_index()]
 	record.components.medium_profile = "compression_feed" if medium == "rock" else medium
 	court.world.ledger.issue_lot(id, id + "/lot", medium, roundi(kg * 1.e6))
 	return body
@@ -206,6 +212,9 @@ func _attach_well(params: Dictionary) -> void:
 		var port: Variant = well.get("cascade")
 		if port is Object and port.has_method("readout"):
 			_cascade = port
+			_cascade.connect(&"spall_committed", _collect_spall)
+			_last_stream_frame = -1
+			set_process(true)
 	var bindings: Array[Dictionary] = court.stage.track.readout_bindings
 	for i in range(bindings.size() - 1, -1, -1):
 		var binding := bindings[i]
@@ -221,12 +230,13 @@ func _attach_well(params: Dictionary) -> void:
 
 
 func _sample_well() -> void:
-	var state := well.state.duplicate(true)
+	# The provider returns a detached readout.
+	var state := well.state
 	if state.is_empty():
 		return
 	var trapped := 0
 	var swirl: Array[Vector3] = []
-	for row in law._within(well.global_position, _well_radius, 16, false):
+	for row in law._within(well.global_position, _well_radius, 16, false, true):
 		swirl.append(row.body.global_position)
 	var balances: Dictionary = well.reactor.core.content.lot
 	trapped = balances.size()
@@ -240,17 +250,48 @@ func _sample_well() -> void:
 		_last_phase = state.phase_index
 		law.audit.phase_order.append(String(state.phase))
 	if is_instance_valid(_cascade):
-		var stream: Variant = _cascade.call("readout")
-		if stream is Dictionary and not stream.is_empty():
-			var merged: Dictionary = {"center":well.global_position,"core_radius_m":state.radius_m,
-				"temperature_K":state.temperature_K,"redshift_quench":state.get("redshift_quench",0.),
-				"step_id":_channel_id}
-			if stream.get("shard_positions", []).is_empty() and not swirl.is_empty():
-				merged["shard_positions"] = swirl
-			stream.merge(merged, true)
-			_push(&"comminution_stream", stream)
-			law.audit.peak_shards = maxi(law.audit.get("peak_shards",0),stream.active_shards)
-			law.audit.peak_in_flight_mg = maxi(law.audit.get("peak_in_flight_mg",0),stream.total_in_flight_mg)
+		var totals: Dictionary = _cascade.step_totals()
+		law.audit.peak_shards = maxi(law.audit.get("peak_shards",0), totals.active_shards)
+		law.audit.peak_in_flight_mg = maxi(law.audit.get("peak_in_flight_mg",0), totals.total_in_flight_mg)
+		_stream_context = {"step_id":_channel_id, "shard_positions":swirl, "center":well.global_position,
+			"core_radius_m":state.radius_m, "temperature_K":state.temperature_K,
+			"redshift_quench":state.get("redshift_quench",0.)}
+
+
+func _collect_spall(event: Dictionary) -> void:
+	_pending_spalls.append(event)
+
+
+func _process(_delta: float) -> void:
+	_flush_stream(false)
+
+
+func _flush_stream(ending: bool) -> void:
+	if not is_instance_valid(_cascade) or _stream_context.is_empty():
+		return
+	# A drawable can have several physics steps or multiple idle callbacks
+	# when drawing is suspended. Keep events in commit order across both.
+	var frame := Engine.get_process_frames() if _headless else Engine.get_frames_drawn()
+	var stream: Dictionary
+	if frame != _last_stream_frame:
+		stream = _cascade.readout()
+		_last_stream_frame = frame
+	elif ending and not _pending_spalls.is_empty():
+		# Input can end a hold after this frame's presentation callback. Carry
+		# its last positions with the final events until the release takes over.
+		var previous: Dictionary = court.stage.readout_bus.latest(&"comminution_stream")
+		stream = _cascade.step_totals()
+		stream.ablation_packets = previous.get("ablation_packets", [])
+		stream.shard_positions = []
+	else:
+		return
+	if not stream.shard_positions.is_empty():
+		_stream_context.erase("shard_positions")
+	stream.merge(_stream_context, true)
+	stream.spall_events = _pending_spalls
+	_pending_spalls = []
+	_stream_context = {}
+	_push(&"comminution_stream", stream)
 
 
 func _attach_zone(params: Dictionary) -> void:
@@ -325,6 +366,9 @@ func end(reason: String) -> void:
 	law.audit.channel_end_reason = reason
 	if is_instance_valid(well):
 		_sample_well()
+		_flush_stream(true)
+		if is_instance_valid(_cascade):
+			_cascade.disconnect(&"spall_committed", _collect_spall)
 		var outcome := well.release(reason)
 		last_product = outcome.get("body")
 		last_release = outcome.duplicate()
@@ -348,6 +392,9 @@ func end(reason: String) -> void:
 		zone.queue_free()
 		zone = null
 	_retire_optical_passes()
+	set_process(false)
+	_stream_context.clear()
+	_pending_spalls.clear()
 	_cascade = null
 
 
@@ -391,8 +438,11 @@ func _on_material_node(node: Node) -> void:
 			finish = Finish.WALNUT
 		elif structures.has(source):
 			finish = Finish.FLAGSTONE
+		var collider: CollisionShape3D
+		if (record.components.has("comminution_parent") or record.components.get("comminution_grit", false)) and body.get_child_count() == 2:
+			collider = body.get_child(0) as CollisionShape3D
 		for view in body.find_children("*", "MeshInstance3D", true, false):
-			Finish.cut_surface(view,finish)
+			Finish.cut_surface(view,finish,collider)
 			dressed_shards += 1
 	elif body.name == &"FracturedHostRim" and is_ancestor_of(body):
 		var host := body.get_parent()

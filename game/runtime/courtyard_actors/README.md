@@ -18,6 +18,14 @@
 
 ## 节拍与承载
 
+`begin_cast(point, tier = 2)` 接受世界坐标目标并返回是否起手。T1 第 14 帧释放、第 28 帧结束。T2 使用原来的 `cast`。T3 第 132 帧仰杖达到预兆峰值，第 144 帧释放，第 174 帧结束。以上帧数均按 60 Hz。
+
+`begin_channel(point)` 锁定目标并循环持杖。`end_channel()` 接出收势，第 12 帧只发出一次 `cast_requested`。`interrupt_channel()` 可打断引导或释放前摇，进入退步受创。越过释放点或重复请求时返回 `false`。蓄积量和命中由调用方处理。
+
+`apply_external_wind(force_vec)` 接受世界方向的持续外力。传 `Vector3.ZERO` 撤风，可在角色入树前设定。适配器限制向量长度为 1.8，并将它传给原生弹簧模拟器。旧代理和无披风的替换模型也接受调用。左右肩披和左右后摆各有一条链，股部与小腿各挂一个随骨移动的碰撞胶囊。
+
+`trigger_poise_break(hit_point)` 接受已判定的重创，进入跪地、停留和起身。单次韧性伤害达到 `max_poise` 也走此反应。小伤累积耗尽韧性先进入短 `stagger`，此时一次重创可升级成长硬直。两种动作共用现有 `staggered` 信号，升级不重复报告同一次失衡。
+
 `cast`、`heavy_cleave` 的节拍依序为 `windup_start`、`omen_peak`、`commit_release`、`recovery_start`、`recovery_end`。C3 法师对应 60 Hz 第 1、32、48、55、72 帧，骑士对应第 1、54、68、80、130 帧。自定义库可提供完整且递增的节拍，缺省沿用代理片段的相对时刻。
 
 规则层可订阅 `cast_requested(aim_point)` 或 `cleave_requested(origin, direction)`，在释放点解析世界状态、提交结算。`cast_window(beat, aim_point)` 提供完整节拍。调参台订阅施法触发来演示临时照明。双方在 `move_and_slide()` 后报告承载体接触。骑士接收 `apply_world_impulse(impulse_Ns, hit_point, poise_damage)`，单位依次为 N·s、世界坐标米、韧性点数。顿帧为局部动画播放速度暂停 50 ms，惯性位移沿用物理时钟。

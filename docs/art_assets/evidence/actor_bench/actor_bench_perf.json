@@ -99,10 +99,10 @@
 			]
 		},
 		"mage": {
-			"changed_pixels": 571,
+			"changed_pixels": 570,
 			"distance_to_light_m": 0.566,
 			"max_abs_channel_delta": 55,
-			"mean_abs_channel_delta": 21.3782,
+			"mean_abs_channel_delta": 21.3777,
 			"pixels": 676,
 			"rect_px": [
 				786,
@@ -113,11 +113,11 @@
 		}
 	},
 	"max_fps": 0,
-	"median_ms": 8.616,
+	"median_ms": 5.859,
 	"motion_source": "cc0_retargeted_ual1",
-	"p95_ms": 14.061,
-	"p99_ms": 15.543,
-	"peak_vram_mib": 290.31,
+	"p95_ms": 18.129,
+	"p99_ms": 19.823,
+	"peak_vram_mib": 289.17,
 	"render_scale": 1.0,
 	"renderer": "forward_plus",
 	"sample_frames": 360,
@@ -128,24 +128,27 @@
 		"Apple M6 measurement": true,
 		"all five panels rendered": true,
 		"cast panel captured at release": true,
+		"channel_release_consecutive saved": true,
 		"cleave clock advances after hitstop": true,
 		"cleave panel captured at hitstop": true,
 		"cleave pose holds on two 60 Hz ticks": true,
 		"cleave reaches local hitstop": true,
+		"cloth_wind_comparison saved": true,
 		"commit release follows omen": true,
 		"comparison saved": true,
 		"detail camera switches and restores": true,
-		"eight native motions pass contact, grip and clearance": true,
 		"evidence directory": true,
 		"floor inside radius receives zero follow light": true,
 		"follow light visibly lights mage": true,
 		"follow masks and no local duplicate": true,
-		"four Metal grip closeups saved": true,
+		"four consecutive matched wind pairs saved": true,
+		"fourteen native motions pass contact, grip and clearance": true,
 		"full cast and cleave workload active before sampling": true,
 		"full workload stayed active after sampling": true,
 		"high tier remains available": true,
 		"knight inside radius receives zero follow light": true,
-		"mage motion strips saved": true,
+		"knight_poise_comparison saved": true,
+		"mage_follow_actions saved": true,
 		"mode reset restores shared camera": true,
 		"native Metal at 1920x1080": true,
 		"omen starts real takeover before release": true,
@@ -161,12 +164,48 @@
 		"shared camera in panel 1": true,
 		"shared camera in panel 2": true,
 		"shared camera in panel 3": true,
-		"stone_knight motion strips saved": true
+		"wind, channel and poise break stayed active": true,
+		"wind, channel and poise break within 14.7 ms and 350 MiB": true
 	},
 	"viewport_px": [
 		1920,
 		1080
 	],
 	"vsync": false,
-	"warmup_frames": 120
+	"warmup_frames": 120,
+	"wind_channel_poise_break": {
+		"audit_render_quality": {
+			"checks": {
+				"actor_light_mask": true,
+				"agx": true,
+				"ambient_fill": true,
+				"directional_shadows": true,
+				"fog_enabled": true,
+				"fog_grid": true,
+				"glow": true,
+				"per_pixel_materials": true,
+				"reflection_atlas": true,
+				"shadow_atlas": true,
+				"soft_filter": true
+			},
+			"fog_base": 123,
+			"fog_grid_xyz": [
+				157,
+				96,
+				64
+			],
+			"ok": true,
+			"renderer_settings_source": "StyleLightRig RenderingServer calls",
+			"shader_sources_scanned": 0,
+			"shadow_filter": "SOFT_MEDIUM",
+			"shadow_size": 2048,
+			"vertex_lighting_violations": []
+		},
+		"median_ms": 5.724,
+		"p95_ms": 18.367,
+		"p99_ms": 20.275,
+		"peak_vram_mib": 289.17,
+		"sample_frames": 360,
+		"warmup_frames": 120
+	}
 }

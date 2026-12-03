@@ -259,9 +259,51 @@ func _test_knight(knight: CharacterBody3D, arena: Node3D) -> void:
 	_check("knight slides by a measurable distance", knight.position.x > origin.x + 0.6)
 	_check("animation speed resumes without changing time scale", clock.speed_scale == 1.0
 		and clock.current_animation_position > 0.18 and Engine.time_scale == 1.0)
-	await _ticks(50)
+	_check("single heavy hit holds the knight in the kneeling clip", clock.current_animation == &"poise_break")
+	await _ticks(142)
 	_check("stagger recovers with full poise", knight.state == &"idle" and knight.poise == knight.max_poise)
+	var breaks: Array[Vector3] = []
+	knight.staggered.connect(func(point: Vector3): breaks.append(point))
+	knight.apply_world_impulse(Vector3.ZERO, origin, knight.max_poise * 0.6)
+	knight.apply_world_impulse(Vector3.ZERO, origin, knight.max_poise * 0.6)
+	_check("accumulated small contacts use the short stagger", clock.current_animation == &"stagger")
+	_check("a confirmed break upgrades the stagger", knight.trigger_poise_break(origin) and clock.current_animation == &"poise_break")
+	_check("the same poise loss produces one transition", not knight.trigger_poise_break(origin) and breaks == [origin])
+	await _ticks(150)
 	target.free()
+
+
+func _test_channel_and_tiers(mage: CharacterBody3D) -> void:
+	var aim := Vector3(2, 1, -3)
+	var receipts: Array[Vector3] = []
+	var collect := func(point: Vector3): receipts.append(point)
+	mage.cast_requested.connect(collect)
+	_check("T1 accepted and T3 cannot replace a moving cast", mage.begin_cast(aim, 1) and not mage.begin_cast(aim, 3))
+	await _ticks(32)
+	_check("T1 releases once in half a second", receipts == [aim] and mage._action == &"")
+	_check("T3 starts", mage.begin_cast(aim, 3))
+	await _ticks(133)
+	_check("T3 still winding up", receipts.size() == 1 and mage._action == &"cast_t3_ritual")
+	await _ticks(48)
+	_check("T3 finishes and releases once", receipts == [aim, aim] and mage._action == &"")
+	_check("begin sustained channel", mage.begin_channel(aim))
+	await _ticks(206)
+	_check("channel loops without delivery", receipts.size() == 2 and mage._action == &"channel_loop")
+	_check("release channel once", mage.end_channel() and not mage.end_channel())
+	await _ticks(16)
+	_check("a delivered release cannot be cancelled", receipts.size() == 3 and not mage.interrupt_channel())
+	await _ticks(32)
+	_check("release returns to locomotion with one commit", mage._action == &"" and receipts.size() == 3)
+	_check("interrupt a second channel", mage.begin_channel(aim) and mage.interrupt_channel() and not mage.end_channel())
+	await _ticks(60)
+	_check("interruption does not release", receipts.size() == 3 and mage._action == &"")
+	mage.begin_channel(aim)
+	mage.end_channel()
+	await _ticks(5)
+	_check("release can be interrupted before the commit", mage.interrupt_channel())
+	await _ticks(60)
+	_check("cancelled release has no delivery", receipts.size() == 3 and mage._action == &"")
+	mage.cast_requested.disconnect(collect)
 
 
 func _test_workbench() -> void:
@@ -329,6 +371,8 @@ func _test_ual_assets(arena: Node3D) -> void:
 		var knight: bool = role == "stone_knight"
 		var body = Knight.instantiate() if knight else Mage.instantiate()
 		body.position = Vector3(0, 0.02, 0)
+		if not knight:
+			body.apply_external_wind(Vector3.UP * 20.0)
 		arena.add_child(body)
 		body.set_physics_process(false)
 		var rig: Rig = body.rig
@@ -342,6 +386,12 @@ func _test_ual_assets(arena: Node3D) -> void:
 		if not loaded:
 			body.free()
 			continue
+		if not knight and rig.cloth:
+			_check("pre-ready wind reaches the mounted native garment", rig.cloth.external_force.is_equal_approx(Vector3.UP * 1.8))
+			body.apply_external_wind(Vector3(NAN,0.0,0.0))
+			_check("invalid field sample preserves finite wind", rig.cloth.external_force.is_equal_approx(Vector3.UP * 1.8))
+			body.apply_external_wind(Vector3.ZERO)
+			_check("withdrawn wind clears the external force", rig.cloth.external_force.is_zero_approx())
 		var invalid := AnimationLibrary.new()
 		_check(role + " rejects a replacement library without native provenance",
 			rig.set_assets(scene, invalid) == ERR_INVALID_DATA and rig.motion_source == Rig.UAL_SOURCE)
@@ -392,6 +442,7 @@ func _run() -> void:
 	_test_equipment(mage, knight)
 	await _test_movement(mage)
 	await _test_knight(knight, arena)
+	await _test_channel_and_tiers(mage)
 	_test_ual_assets(arena)
 	arena.free()
 	await _test_workbench()

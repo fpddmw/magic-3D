@@ -1,6 +1,6 @@
 # 角色 C3 · 握拳雕塑、蒙皮与实机姿态
 
-两具角色都保留 23 骨人形层级、22/22 个身体骨映射及胸前的 `CloakAnchor`。右拳握孔轴线对应法师的 `StaffSocket` 和骑士的 `SwordSocket`。Godot 实际加载四份 GLB，并在持械动作中核对握柄上的 `Grip`。[原生绑定及网格审计](rig_audit.json)
+两具角色都有 23 根基础人形骨、22/22 个身体骨映射及胸前的 `CloakAnchor`。右拳握孔轴线对应法师的 `StaffSocket` 和骑士的 `SwordSocket`。Godot 实际加载四份 GLB，并在持械动作中核对握柄上的 `Grip`。[原生绑定及网格审计](rig_audit.json)
 
 | 原生资产 | 三角面 | 高度或全长 |
 |---|---:|---:|
@@ -8,6 +8,12 @@
 | [石甲骑士](../../../../game/assets/models/characters/stone_knight.glb) | 9,968 | 2.20 m |
 | [法杖](../../../../game/assets/models/characters/mage_staff.glb) | 1,800 | 1.75 m |
 | [石巨剑](../../../../game/assets/models/characters/stone_greatsword.glb) | 2,100 | 1.65 m |
+
+## 披风与后摆
+
+法师在原网格上增加 16 根次级骨。肩披左右各一条链，从肩部向下分四节。后摆左右各一条链，从小腿后方沿袍褶向下分四节。侧褶的内外层共用大腿和小腿的混合权重，保留腰、踝过渡。Godot 导入后法师为 39 骨、每顶点最多 8 个权重。石甲骑士保留 23 骨。GLB 签名、蒙皮归一化、实际父骨和步态网格回归见[当次绑定回读](garment_rig.json)。
+
+可从[Blender 动作控制曲线](equipped_controls.zip)分别打开两份 `equipped_controls.blend`，在 Graph Editor 中检查重心与持械手臂的控制曲线。项目使用的骨骼动画由重定向脚本根据这些曲线、定标的 UAL1 源和持械约束导出。[原生片段来源](../../../../game/assets/animations/LICENSES.md)
 
 ## 手型与握柄
 
@@ -27,6 +33,7 @@ scratch=.local/char3d/grip-sculpt
 py=.local/char3d/venv/bin/python
 godot=.local/godot/Godot.app/Contents/MacOS/Godot
 "$py" tools/asset_pipeline/rig_and_bake_characters.py rework-grips --work "$scratch"
+"$py" tools/asset_pipeline/rig_and_bake_characters.py follow-chains --work "$scratch"
 "$py" tools/asset_pipeline/retarget_character_motions.py
 "$py" tools/asset_pipeline/rig_and_bake_characters.py import-rework --work "$scratch"
 "$godot" --headless --path "$scratch/game" --fixed-fps 60 \

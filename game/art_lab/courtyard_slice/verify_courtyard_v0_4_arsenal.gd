@@ -477,6 +477,17 @@ func _run() -> void:
 		"pass_count":checks.values().count(true),"check_count":checks.size()}, "\t") + "\n")
 	file.close()
 	print("COURTYARD ARSENAL %d/%d checks" % [checks.values().count(true),checks.size()])
+	# The final channel release can queue a spatial tail on this physics tick.
+	# Let pending playbacks finish before freeing their audio players.
+	var tail_seconds := 0.0
+	for voice: AudioStreamPlayer3D in court.spell_audio.get_children():
+		if voice.playing and voice.stream != null:
+			tail_seconds = maxf(tail_seconds, voice.stream.get_length() - voice.get_playback_position())
+	await create_timer(tail_seconds + .15, true, false, true).timeout
+	court.spell_audio.clear()
+	court.free()
+	# The mixer drops its playback references on subsequent audio callbacks.
+	await create_timer(.2, true, false, true).timeout
 	quit(1 if checks.values().has(false) else 0)
 
 

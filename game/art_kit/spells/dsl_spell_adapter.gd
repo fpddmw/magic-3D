@@ -1,6 +1,6 @@
 extends RefCounted
-## Runtime translation of admitted v0.3 documents. The operation descriptors
-## retain subject geometry, phase, contract and expression bindings for consumers.
+## The formal port forwards an admitted graph to a WorldLaw runner.
+## The legacy preview projection is kept separate from execution authority.
 const Spec = preload("spell_presentation_spec.gd")
 const Track = preload("spell_atom_track.gd")
 const Palette = preload("spell_palette.gd")
@@ -18,108 +18,317 @@ const ANCHOR = preload("res://art_kit/families/H07_anchor/H07_anchor.tscn")
 const THERMAL_CORE = "res://art_kit/media/thermal/thermal_core.tscn"
 
 const ABILITY := {
-	"accelerate":"field", "impulse":"front", "freeze":"phase_change", "solidify":"phase_change",
+	"accelerate":"field", "sustain_force":"field", "impulse":"front", "freeze":"phase_change", "solidify":"phase_change",
 	"bear_load":"load_bearing_barrier", "attenuate":"optical_screen", "illuminate":"optical_screen",
 	"warm":"thermal_warm", "notify":"sensing", "conduct":"conduct", "guide":"guided_motion",
 	"project":"front",
 }
-const STRUCTURAL := ["form", "end", "charge"]
 
 
+## The runner owns admission IDs and must look up the already-admitted record.
+## No presentation Resource or raw recipe is accepted at this entry point.
+static func cast_admitted(runner: Object, admission_id: StringName, bindings: Dictionary = {}) -> bool:
+	if not is_instance_valid(runner) or admission_id.is_empty() \
+			or not runner.has_method("get_admitted_recipe") or not runner.has_method("cast_admitted"):
+		return false
+	var admitted = runner.call("get_admitted_recipe", admission_id)
+	if not admitted is Dictionary:
+		return false
+	var graph := execution_descriptor(admitted)
+	if graph.is_empty():
+		return false
+	var art := compile_readout_presentation(admitted.recipe)
+	return art != null and runner.call("cast_admitted", admission_id, graph, bindings.duplicate(true), art) == true
+
+
+static func execution_descriptor(admitted: Dictionary) -> Dictionary:
+	var document = admitted.get("recipe")
+	var envelope = admitted.get("budget_envelope", admitted.get("budgets", admitted.get("quote")))
+	if not document is Dictionary or not _document_valid(document) or not _budget_valid(envelope):
+		return {}
+	var process: Dictionary = document.Processes
+	var entries: Array = process.get("entry", [])
+	var nodes: Array = process.get("nodes", []).duplicate(true)
+	var rates: Dictionary = envelope.get("mana", envelope).rates
+	var incoming := {}
+	var outgoing := {}
+	var contracts := {}
+	for contract: Dictionary in document.Contracts:
+		contracts[contract.id] = contract
+	for node: Dictionary in nodes:
+		var id: String = node.get("id", "")
+		if id.is_empty() or incoming.has(id) or not contracts.has(node.get("contract")) or not rates.has(id):
+			return {}
+		incoming[id] = 0
+		outgoing[id] = []
+	if entries.is_empty() or entries.any(func(id): return not incoming.has(id)):
+		return {}
+	var edges: Array[Dictionary] = []
+	for node: Dictionary in nodes:
+		for transition: Dictionary in node.get("on", []):
+			for target: String in transition.get("to", []):
+				var edge := transition.duplicate(true)
+				edge["from"] = node.id
+				edge["to"] = target
+				edges.append(edge)
+	# Modern admission may also carry explicitly wired typed ports.
+	var wired = admitted.get("edges", process.get("edges", []))
+	if not _record_array(wired):
+		return {}
+	for edge: Dictionary in wired:
+		edges.append(edge.duplicate(true))
+	for edge in edges:
+		var source := _endpoint_node(edge.get("from"))
+		var target := _endpoint_node(edge.get("to"))
+		if not outgoing.has(source) or not incoming.has(target):
+			return {}
+		outgoing[source].append(target)
+		incoming[target] += 1
+	var roots: Array = incoming.keys().filter(func(id): return incoming[id] == 0)
+	var visited := 0
+	while not roots.is_empty():
+		var id: String = roots.pop_back()
+		visited += 1
+		for target: String in outgoing[id]:
+			incoming[target] -= 1
+			if incoming[target] == 0:
+				roots.append(target)
+	if visited != nodes.size():
+		return {}
+	return {"version": document.version, "scale": document.get("scale", ""), "entry": entries.duplicate(true),
+		"nodes": nodes, "edges": edges,
+		"ports": _declaration(admitted, document, "ports", process.get("ports", {})),
+		"selector": _declaration(admitted, document, "selector", {}),
+		"knot_refs": _declaration(admitted, document, "knot_refs", {}),
+		"budget_envelope": envelope.duplicate(true), "contracts": document.Contracts.duplicate(true),
+		"concepts": document.Concepts.duplicate(true), "subjects": document.Subjects.duplicate(true),
+		"relations": document.get("Relations", []).duplicate(true)}
+
+
+static func _endpoint_node(endpoint: Variant) -> String:
+	if endpoint is Dictionary:
+		endpoint = endpoint.get("node")
+	return String(endpoint) if endpoint is String or endpoint is StringName else ""
+
+
+static func _declaration(admitted: Dictionary, document: Dictionary, key: String, fallback: Variant) -> Variant:
+	var value = admitted.get(key, document.get(key, fallback))
+	return value.duplicate(true) if value is Dictionary or value is Array else value
+
+
+static func _budget_valid(envelope: Variant) -> bool:
+	if not envelope is Dictionary or envelope.is_empty():
+		return false
+	var mana = envelope.get("mana", envelope)
+	if not mana is Dictionary or not mana.has_all(["upfront_mana", "max_paid_mana", "rates"]):
+		return false
+	var quantities := [mana.upfront_mana, mana.max_paid_mana]
+	for field in ["mana_per_s", "reserve_capacity", "total_impulse_budget"]:
+		if mana.has(field):
+			quantities.append(mana[field])
+	for value in quantities:
+		if not (value is float or value is int) or not is_finite(value) or value < 0:
+			return false
+	if mana.max_paid_mana < mana.upfront_mana or not mana.rates is Dictionary:
+		return false
+	for rate in mana.rates.values():
+		if not (rate is float or rate is int) or not is_finite(rate) or rate < 0:
+			return false
+	return true
+
+
+static func _document_valid(document: Dictionary) -> bool:
+	if not document.get("version") is String:
+		return false
+	var version: String = document.version
+	if not version.begins_with("0.3.") and not version.begins_with("0.5."):
+		return false
+	var process = document.get("Processes")
+	if not process is Dictionary or not process.get("entry") is Array or not _record_array(process.get("nodes")):
+		return false
+	for section in ["Concepts", "Subjects", "Contracts", "Expression"]:
+		if not _record_array(document.get(section)):
+			return false
+		if section != "Expression" and document[section].any(func(row): return not row.get("id") is String):
+			return false
+	if not _record_array(document.get("Relations", [])):
+		return false
+	for node: Dictionary in process.nodes:
+		if not node.get("id") is String or not node.get("repeat", {}) is Dictionary:
+			return false
+		for phase in ["enter", "active", "exit", "on"]:
+			if not _record_array(node.get(phase, [])):
+				return false
+		if not _record_array(node.get("repeat", {}).get("actions", [])):
+			return false
+		for transition: Dictionary in node.get("on", []):
+			if not transition.get("to", []) is Array or transition.get("to", []).any(func(id): return not id is String):
+				return false
+	return true
+
+
+static func _record_array(value: Variant) -> bool:
+	return value is Array and value.all(func(item): return item is Dictionary)
+
+
+static func compile_readout_presentation(document: Dictionary) -> Spec:
+	return _compile_art(document, false)
+
+
+## Compatibility for the original bench, Courtyard.cast_dsl and saved atom IDs.
+## It projects optional art previews and the one supported paid-reserve shorthand.
 static func compile_presentation(document: Dictionary) -> Spec:
-	if not String(document.get("version", "")).begins_with("0.3.") or not document.has_all(
-			["Concepts", "Subjects", "Processes", "Contracts", "Expression"]):
+	return compile_legacy_preview(document)
+
+
+static func compile_legacy_preview(document: Dictionary) -> Spec:
+	if not String(document.get("version", "")).begins_with("0.3."):
+		return null
+	return _compile_art(document, true)
+
+
+static func _compile_art(document: Dictionary, legacy_preview: bool) -> Spec:
+	if not _document_valid(document):
 		return null
 	var result := Spec.new()
 	var atoms := Track.new()
 	result.atoms = atoms
 	result.family = StringName(document.get("name", "DSL"))
 	var concepts := {}
-	for concept in document.Concepts:
-		concepts[concept.id] = concept.nature
+	for concept: Dictionary in document.Concepts:
+		concepts[concept.id] = concept.get("nature", "")
 	var subjects := {}
 	var presentation_subject := {}
-	for subject in document.Subjects:
+	for subject: Dictionary in document.Subjects:
 		subjects[subject.id] = subject
 		if presentation_subject.is_empty() and subject.has("spatial"):
 			presentation_subject = subject
-	var nature: String = concepts.get(presentation_subject.get("concept", ""), "aether")
-	result.palette = Palette.family(nature)
+	result.palette = Palette.family(concepts.get(presentation_subject.get("concept", ""), ""))
 	var spatial: Dictionary = presentation_subject.get("spatial", {})
 	var contracts := {}
-	var charge := {}
+	var reserve := {}
 	var channel_limit := 0.0
 	var charge_limit := 0.0
-	for contract in document.Contracts:
+	for contract: Dictionary in document.Contracts:
 		contracts[contract.id] = contract
 		if contract.has("reserve"):
-			charge = contract.reserve
+			reserve = contract.reserve.duplicate(true)
 			charge_limit = maxf(charge_limit, contract.get("max_s", 0.0))
 	var relation_by_id := {}
-	for relation in document.get("Relations", []):
-		relation_by_id[relation.id] = relation
+	for relation: Dictionary in document.get("Relations", []):
+		relation_by_id[relation.get("id", "")] = relation
 	var size := clampf(float(spatial.get("geometry", {}).get("extent_m", 4.0)), 0.4, 24.0)
 	atoms.ground_sigil = {"kind":"ring_ink", "anchor":"caster", "hdr":1.65, "width_m":minf(size, 4.2),
 		"motion_signature":Spec.Motion.DIRECT}
 	atoms.light_takeover = {"energy":2.9, "radius_m":minf(7.0, size+1.8), "anchor":"aim_point",
 		"height_m":1.45, "moon_factor":0.52}
-	for node in document.Processes.get("nodes", []):
+	var preview_steps: Array[Dictionary] = []
+	var declarations: Array[Dictionary] = []
+	for node: Dictionary in document.Processes.get("nodes", []):
 		var contract: Dictionary = contracts.get(node.get("contract", ""), {})
 		for phase in ["enter", "active", "repeat"]:
 			var repeat: Dictionary = node.get("repeat", {}) if phase == "repeat" else {}
 			var actions: Array = repeat.get("actions", []) if phase == "repeat" else node.get(phase, [])
-			for action in actions:
+			for index in actions.size():
+				var action: Dictionary = actions[index]
 				var ability: String = action.get("ability", "")
-				if ability == "charge": charge_limit = maxf(charge_limit, contract.get("max_s", 0.0))
-				if ability in STRUCTURAL:
-					continue
-				if phase in ["active", "repeat"] and float(contract.get("max_s", 0.0)) >= 1.0:
-					channel_limit = maxf(channel_limit, contract.max_s)
 				if not ABILITY.has(ability):
-					return null
+					continue
+				if phase in ["active", "repeat"]:
+					channel_limit = maxf(channel_limit, contract.get("max_s", 0.0))
 				var kind: String = ABILITY[ability]
 				var target: String = action.get("target", "")
 				var relation: Dictionary = relation_by_id.get(target, {})
-				var subject: Dictionary = subjects.get(relation.get("from", target), presentation_subject)
-				var subject_space: Dictionary = subject.get("spatial", spatial)
+				var subject: Dictionary = subjects.get(relation.get("from", target), {})
+				var subject_space: Dictionary = subject.get("spatial", {})
 				var geometry: Dictionary = subject_space.get("geometry", {})
 				var extent := clampf(float(geometry.get("extent_m", size)), 0.4, 24.0)
-				var step := {"kind":kind, "beat":"commit_release", "node":node.id, "phase":phase,
-					"verb":action.get("op", ""), "ability":ability, "subject":subject.get("id", ""),
-					"subject_kind":subject.get("kind", ""), "reference":subject_space.get("reference", {}),
-					"shape":subject_space.get("carrier", ""), "geometry":geometry.duplicate(true),
-					"contract":contract.duplicate(true), "repeat":repeat.duplicate(true),
-					"transitions":node.get("on", []).duplicate(true), "withdraw":node.get("exit", []).duplicate(true),
-					"id":"atom_%d" % result.operations.size()}
-				step.params = _parameters(kind, action, extent, contract, charge)
-				if kind == "field" and concepts.get(subject.get("concept", ""), nature) == "gravity":
-					step.params.merge({"swirl_ratio":.70,"orbit_radius_m":1.30,"capture_radius_m":2.2,
-						"impulse_Ns":14000.0,"reaction_Ns":14000.0,"work_J":28000.0,"peak_m_s2":55.0,
-						"compact_on_collapse":true},true)
-				_attach_visual(atoms, step, extent)
-				result.operations.append(step)
-	if not result.operations.is_empty():
-		var kind: String = result.operations[0].kind
+				var visual := {"kind":kind, "beat":"commit_release" if legacy_preview else "receipt",
+					"node":node.id, "phase":phase, "verb":action.get("op", ""), "ability":ability,
+					"axis":action.get("axis", ""),
+					"subject":subject.get("id", ""), "subject_kind":subject.get("kind", ""),
+					"geometry":geometry.duplicate(true), "contract":contract.duplicate(true),
+					"repeat":repeat.duplicate(true), "id":"atom_%d" % declarations.size() if legacy_preview
+						else "%s/%s/%d" % [node.id, phase, index],
+					"params":{"motion_signature":_motion(action.get("axis", ""), kind),
+						"propagation":action.get("propagation", {}).duplicate(true)}}
+				if legacy_preview and action.get("budget") == "paid_reserve" and not reserve.is_empty():
+					visual.params.reserve = reserve.duplicate(true)
+					var paid := _legacy_reserve_front(document, visual, extent, reserve)
+					if not paid.is_empty(): preview_steps.append(paid)
+				_attach_visual(atoms, visual, extent)
+				declarations.append(visual)
+	if legacy_preview and declarations.is_empty():
+		return null
+	if not declarations.is_empty():
+		var kind: String = declarations[0].kind
 		var preset: String = {"field":"implosion_snap","phase_change":"condense_lock"}.get(kind,"gentle_open")
 		atoms.windup_atoms.append({"kind":"birth","anchor":"locus" if kind == "field" else "aim_point",
 			"handoff":"commit_release","properties":{"preset":preset}})
-	for cue in document.Expression:
+		if atoms.ground_sigil.motion_signature == Spec.Motion.DIRECT:
+			atoms.ground_sigil.motion_signature = declarations[0].params.motion_signature
+	for cue: Dictionary in document.Expression:
 		_expression(atoms, cue)
-	if atoms.ground_sigil.motion_signature == Spec.Motion.DIRECT and not result.operations.is_empty():
-		atoms.ground_sigil.motion_signature = result.operations[0].params.motion_signature
 	result.motion_signature = atoms.ground_sigil.motion_signature
 	if charge_limit > 0.0:
 		result.sustain_mode = "charge_release"
 		result.max_channel_s = charge_limit
-	elif channel_limit > 0.0:
+	elif channel_limit >= 1.0:
 		result.sustain_mode = "sustained_channel"
 		result.max_channel_s = channel_limit
-	if not charge.is_empty():
-		result.cast_rate = minf(1.0, 0.8 / maxf(0.8, float(charge.full_charge_s)))
-		result.min_commit_s = clampf(float(charge.full_charge_s) * float(charge.get("min_release_ratio", .2)), 0.0, result.max_channel_s)
+	if not reserve.is_empty():
+		var full := float(reserve.get("full_charge_s", 0.0))
+		result.cast_rate = minf(1.0, 0.8 / maxf(0.8, full))
+		result.min_commit_s = clampf(full * float(reserve.get("min_release_ratio", 0.0)), 0.0, result.max_channel_s)
 	else:
 		result.min_commit_s = minf(result.min_commit_s, result.max_channel_s)
+	if legacy_preview:
+		if preview_steps.size() != 1:
+			preview_steps.clear()
+		result.configure_legacy_preview(declarations, preview_steps)
+	else:
+		result.require_readouts()
 	return result if result.valid() else null
+
+
+static func _legacy_reserve_front(document: Dictionary, visual: Dictionary, extent: float, reserve: Dictionary) -> Dictionary:
+	if visual.kind != "front" or visual.phase != "enter" or document.Processes.nodes.size() != 2:
+		return {}
+	var entries: Array = document.Processes.get("entry", [])
+	if entries.size() != 1:
+		return {}
+	var has_release := false
+	for node: Dictionary in document.Processes.nodes:
+		if node.id == entries[0]:
+			has_release = node.get("on", []).any(func(link):
+				return link.get("event") == "release" and link.get("when") == "reserve_ready" and link.get("to") == [visual.node])
+	if not has_release:
+		return {}
+	var quote := legacy_catalog_quote(document)
+	var impulse: float = quote.get("total_impulse_budget", 0.0)
+	if impulse <= 0.0:
+		return {}
+	# These are the retired segmented-front bench's sampling controls.
+	# The impulse cap and reserve limits are copied from the offline admission.
+	return {"kind":"front", "beat":"commit_release", "id":visual.id, "params":{
+		"width_m":minf(extent * .68, 4.5), "range_m":extent, "speed_m_s":9.0,
+		"span_deg":2.0 * float(visual.geometry.half_angle_deg), "segments":12,
+		"impulse_Ns":impulse, "reserve":reserve.duplicate(true)}}
+
+
+## Verifies the shipped v0.3 recipe against the offline catalog for legacy hosts.
+static func legacy_catalog_quote(document: Dictionary) -> Dictionary:
+	var catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/magic_v0_3/catalog.json"))
+	if not catalog is Array:
+		return {}
+	for entry: Dictionary in catalog:
+		var path: String = entry.get("path", "")
+		if not path.begins_with("res://data/magic_v0_3/recipes/"):
+			continue
+		var json := FileAccess.get_file_as_string(path)
+		if json.sha256_text() == entry.get("sha256", "") and JSON.parse_string(json) == document:
+			return entry.quote.duplicate(true)
+	return {}
 
 
 static func _motion(axis: String, kind: String) -> int:
@@ -128,37 +337,6 @@ static func _motion(axis: String, kind: String) -> int:
 		"radial_out": return Spec.Motion.DISPERSE
 		"aim": return Spec.Motion.DIRECT
 	return Spec.Motion.HOLD if kind in ["load_bearing_barrier", "optical_screen", "phase_change", "thermal_warm", "sensing"] else Spec.Motion.DIRECT
-
-
-static func _parameters(kind: String, action: Dictionary, extent: float, contract: Dictionary, charge: Dictionary) -> Dictionary:
-	var axis: String = action.get("axis", "")
-	var params := {"axis":axis, "motion_signature":_motion(axis, kind),
-		"duration_s":clampf(float(contract.get("max_s", 1.0)), .12, 6.0)}
-	match kind:
-		"field":
-			params.merge({"radius_m":extent, "max_receivers":12, "peak_m_s2":34.0,
-				"softening_m":2.0, "impulse_Ns":extent*340., "reaction_Ns":extent*340., "work_J":extent*1100.})
-		"front":
-			params.merge({"width_m":minf(extent*.68, 4.5), "range_m":extent, "speed_m_s":9.0,
-				"span_deg":112.0, "segments":12, "roll_deg":0.0, "impulse_Ns":extent*114., "poise_damage":28.0})
-			if action.get("budget") == "paid_reserve":
-				params.reserve = charge.duplicate(true)
-		"phase_change":
-			params.merge({"slices":12, "cadence_s":.065, "reach_m":minf(1.6, extent),
-				"propagation":action.get("propagation", {}).duplicate(true)})
-		"load_bearing_barrier":
-			params.merge({"width_m":minf(extent, 4.5), "capacity_N":extent*450.0, "height_m":0.7})
-		"optical_screen", "sensing":
-			params.merge({"width_m":minf(extent, 4.5), "transmission":.32 if action.ability == "attenuate" else 1.0,
-				"light_level":2.5 if action.ability == "illuminate" else 0.0})
-		"thermal_warm":
-			params.merge({"radius_m":minf(extent, 3.0), "joules":extent*900.})
-		"guided_motion":
-			params.merge({"source_radius_m":minf(extent, 4.5), "source_anchor":"aim_point", "max_receivers":8,
-				"force_N":2600.0, "lift_m":1.5, "speed_m_s":11.0, "guidance_s":.47})
-		"conduct":
-			params.radius_m = extent
-	return params
 
 
 static func _attach_visual(atoms: Track, step: Dictionary, extent: float) -> void:
@@ -208,7 +386,7 @@ static func _attach_visual(atoms: Track, step: Dictionary, extent: float) -> voi
 				atoms.receipt_atoms.append({"kind":"load_cracks","event":"support_load","source":step.id})
 			elif step.ability == "illuminate":
 				atoms.active_atoms.append({"kind":"host_anchor","path":ANCHOR.resource_path,"anchor":"aim_point",
-					"source":step.id,"radius_m":extent*.5,"life_s":step.params.duration_s})
+					"source":step.id,"beat":step.beat,"radius_m":extent*.5,"life_s":float(step.contract.get("max_s", 0.0))})
 				carrier.clear()
 		"conduct":
 			carrier.merge({"renderer":"branch","scene":BRANCH})
@@ -223,7 +401,7 @@ static func _attach_visual(atoms: Track, step: Dictionary, extent: float) -> voi
 				{"kind":"steam","event":"thermal_steam","source":step.id,"life_s":1.7},
 			])
 			atoms.fluid_volumes.append({"role":"emitter","atlas":RING,"anchor":"aim_point",
-				"motion_signature":motion,"density":1.75,"hdr":1.8,"life_s":1.55})
+				"beat":step.beat,"motion_signature":motion,"density":1.75,"hdr":1.8,"life_s":1.55})
 		_:
 			atoms.fluid_volumes.append({"role":"emitter", "atlas":RING if step.kind == "thermal_warm" else RIBBON,
 				"motion_signature":motion, "anchor":"aim_point", "density":1.75, "hdr":1.8, "life_s":1.55})

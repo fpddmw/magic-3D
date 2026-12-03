@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 if "--curve-worker" in sys.argv:
+    sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.path.append(
         str(Path(__file__).resolve().parents[2] / ".local/char3d/venv/lib/python3.11/site-packages")
@@ -26,16 +27,59 @@ YAW = np.diag([-1.0, 1.0, -1.0])
 REFLECT = np.diag([-1.0, 1.0, 1.0])
 BEATS = ("windup_start", "omen_peak", "commit_release", "recovery_start", "recovery_end")
 ROLE_CLIPS = {
-    "mage": {"idle": "Idle_Loop", "move": "Walk_Loop", "cast": "Idle_Loop", "dodge": "Roll"},
+    "mage": {
+        "idle": "Idle_Loop", "move": "Walk_Loop", "cast": "Idle_Loop", "dodge": "Roll",
+        "channel_loop": "Idle_Loop", "channel_release": "Idle_Loop", "channel_interrupted": "Hit_Chest",
+        "cast_t1_quick": "Idle_Loop", "cast_t3_ritual": "Idle_Loop",
+    },
     "stone_knight": {
         "idle": "Idle_Loop",
         "move": "Walk_Formal_Loop",
         "heavy_cleave": "Idle_Loop",
         "stagger": "Hit_Chest",
+        "poise_break": "Hit_Chest",
     },
+}
+LOOPS = {"idle", "move", "channel_loop"}
+# Each row keys the pelvis/step and the equipped arm together in the same Blender Action timebase.
+# Body: x, drop, z, pelvic yaw/lean, chest yaw/pitch, stepping foot z/lift.
+# Arm: clavicle, elevation, spread, roll, elbow, pronation, wrist.
+REST_BODY = (0,)*9
+MAGE_READY = (2,3,17,-8,59,-34,4)
+SWORD_READY = (1,-9,21,-13,28,-17,-34)
+HOLD = ((.015,-.047,.03,-8,3,-9,2,-.065,0), (5,15,23,-14,78,-36,7))
+EXTENDED_KEYS = {
+    "channel_loop": [(0,*HOLD), (24,(.005,-.058,.018,-5,4,-6,4,-.078,.015),(6,20,24,-12,73,-34,10)),
+                     (48,(-.01,-.041,.008,-3,1,-5,-1,-.085,0),(5,22,22,-11,70,-38,6)),
+                     (72,(.005,-.052,.025,-6,3,-8,2,-.071,.008),(4,17,21,-14,75,-35,4)), (96,*HOLD)],
+    "channel_release": [(0,*HOLD),(6,(.015,-.055,.043,-11,4,-14,4,-.08,0),(5,13,26,-18,94,-28,6)),
+                        (16,(-.024,-.035,-.05,12,-6,15,-8,-.09,0),(7,60,19,-3,27,-34,-45)),
+                        (25,(-.014,-.025,-.03,6,-3,8,-5,-.05,.02),(4,41,20,-6,35,-30,-21)),
+                        (42,REST_BODY,MAGE_READY)],
+    "channel_interrupted": [(0,*HOLD),(7,(-.025,-.025,.065,-10,10,-15,12,.035,.025),(0,-9,36,-19,80,-33,18)),
+                            (20,(.035,-.105,.13,-6,7,-8,8,.21,0),(-2,-15,39,-17,69,-36,15)),
+                            (35,(.015,-.054,.07,-2,3,-4,4,.12,.035),(1,-4,28,-12,65,-34,6)),(52,REST_BODY,MAGE_READY)],
+    "cast_t1_quick": [(0,REST_BODY,MAGE_READY),(8,(.01,-.018,.018,-6,2,-7,2,-.03,0),(2,7,23,-12,77,-26,7)),
+                      (17,(-.012,-.024,-.026,7,-4,10,-5,-.045,0),(5,45,21,-3,34,-33,-31)),
+                      (28,REST_BODY,MAGE_READY)],
+    "cast_t3_ritual": [(0,REST_BODY,MAGE_READY),(34,(.02,-.08,.055,-12,7,-14,6,-.1,.015),(5,17,32,-19,92,-32,10)),
+                       (92,(.035,-.082,.062,-15,4,-18,1,-.13,0),(9,64,34,-16,73,-43,12)),
+                       (132,(.025,-.052,.035,-10,-5,-11,-9,-.13,0),(12,102,32,-10,47,-38,9)),
+                       (148,(-.03,-.065,-.065,12,-8,16,-9,-.14,0),(7,68,24,-4,26,-34,-44)),
+                       (161,(-.013,-.03,-.035,6,-4,7,-3,-.07,.025),(5,42,21,-5,39,-34,-18)),
+                       (174,REST_BODY,MAGE_READY)],
+    "poise_break": [(0,REST_BODY,SWORD_READY),(11,(-.07,-.10,.10,-12,13,-15,17,.12,.08),(0,-14,35,-20,56,-32,-5)),
+                    (32,(.04,-.36,.16,-14,-13,-9,-15,.46,0),(5,30,38,-14,60,-34,10)),
+                    (48,(.055,-.43,.18,-13,-21,-10,-17,.46,0),(8,47,38,-18,60,-43,8)),
+                    (92,(.047,-.429,.17,-12,-18,-10,-13,.46,0),(7,45,36,-19,64,-41,8)),
+                    (112,(.028,-.29,.10,-6,-9,-6,-7,.30,.04),(5,21,31,-15,52,-29,-2)),
+                    (142,REST_BODY,SWORD_READY)],
 }
 BEAT_FRAMES = {"cast": (1, 32, 48, 55, 72), "heavy_cleave": (1, 54, 68, 80, 130)}
 ACTION_FRAMES = {"cast": 73, "heavy_cleave": 131, "dodge": 39, "stagger": 46}
+ACTION_FRAMES.update({clip: rows[-1][0] for clip, rows in EXTENDED_KEYS.items()})
+BEAT_FRAMES.update(cast_t1_quick=(1,8,14,18,27), cast_t3_ritual=(1,132,144,156,173),
+                   channel_release=(1,6,12,20,41))
 SOURCE_BONES = {
     "Hips": "hips",
     "Spine": "spine.001",
@@ -215,6 +259,7 @@ class Actor:
         self.joints = self.asset.doc["skins"][0]["joints"]
         self.bones = list(self.joints)
         self.bones.sort(key=self.depth)
+        self.secondary = {i for i in self.bones if self.asset.nodes[i]["name"].startswith(("Mantle", "RearHem"))}
         self.rest = self.asset.global_rest
         self.ref = source.pose("A_TPose", 0.5)
         self.grip = self.asset.rest[self.id["SwordSocket" if self.knight else "StaffSocket"]]
@@ -228,6 +273,9 @@ class Actor:
         vertices = self.asset.data(attr["POSITION"])
         self.skin_joints = self.asset.data(attr["JOINTS_0"])
         self.weights = self.asset.data(attr["WEIGHTS_0"])
+        if "JOINTS_1" in attr:
+            self.skin_joints = np.hstack((self.skin_joints,self.asset.data(attr["JOINTS_1"])))
+            self.weights = np.hstack((self.weights,self.asset.data(attr["WEIGHTS_1"])))
         binds = (
             self.asset.data(self.asset.doc["skins"][0]["inverseBindMatrices"])
             .reshape(-1, 4, 4)
@@ -305,7 +353,12 @@ class Actor:
         shift = np.zeros(3)
         yaw = lean = side = chest_yaw = chest_pitch = 0
         foot = np.zeros((2, 2))  # left/right, z and lift
-        if clip == "cast":
+        if clip in EXTENDED_KEYS:
+            wx, drop, z, yaw, lean, chest_yaw, chest_pitch, step_z, step_y = curve(
+                [(t, body) for t, body, arm in EXTENDED_KEYS[clip]])
+            foot[int(clip in ("channel_interrupted", "poise_break"))] = [step_z, step_y]
+            shift = np.array([wx, drop, z])
+        elif clip == "cast":
             wx, drop, z, yaw, lean, chest_yaw, chest_pitch, foot[0, 0], foot[0, 1] = curve(
                 [
                     (0, [0, 0, 0, 0, 0, 0, 0, 0, 0]),
@@ -358,9 +411,11 @@ class Actor:
             entry = min(smooth(frame / 7), smooth((total - frame) / 6))
             for i in self.bones:
                 m[i, :3, :3] = mix(self.neutral[i, :3, :3], source[i, :3, :3], entry)
+            # The long equipped robe needs a more open tuck than the unencumbered UAL roll.
+            self.fit_robe(m, .82 - .32 * entry, .66 - .48 * entry)
             torso = m[self.id["UpperChest"], :3, :3] @ self.rest[self.id["UpperChest"], :3, :3].T
         else:
-            basal = source if clip in ("move", "stagger") else idle
+            basal = source if clip in ("move", "stagger", "channel_interrupted", "poise_break") else idle
             amount = 0.54 if clip == "move" else 0.14
             body = ry(yaw) @ rx(lean)
             for name, factor in [
@@ -398,7 +453,9 @@ class Actor:
             else np.array([1, -9, 21, -13, 28, -17, -34])
         )
         controls = rest.copy()
-        if clip == "idle":
+        if clip in EXTENDED_KEYS:
+            controls = curve([(t, arm) for t, body, arm in EXTENDED_KEYS[clip]])
+        elif clip == "idle":
             controls = controls + wave * np.array([0.55, 0.65, 0.16, 0, -0.4, 0.3, 0.35])
         elif clip == "move":
             controls = controls + np.array(
@@ -499,6 +556,9 @@ class Actor:
                 for side_name in ("Left", "Right"):
                     for suffix in ("LowerLeg", "Foot", "Toes"):
                         pose_xyz(side_name + suffix)
+        for i in self.bones:
+            if i in self.secondary:
+                m[i] = m[self.asset.parent[i]] @ self.asset.rest[i]
         return m
 
     def set_arm(self, m, side, upper, fore, hand):
@@ -535,7 +595,7 @@ class Actor:
         length = self.source.clips[ROLE_CLIPS[self.name][clip]][0]
         total = ACTION_FRAMES.get(clip, round(length * 60))
         rotations = {
-            self.asset.nodes[i]["name"]: [] for i in self.bones if self.asset.nodes[i]["name"] != "Root"
+            self.asset.nodes[i]["name"]: [] for i in self.bones if i not in self.secondary and self.asset.nodes[i]["name"] != "Root"
         }
         hips = []
         steps = total * (2 if clip == "dodge" else 1)
@@ -560,7 +620,7 @@ class Actor:
             i = self.id["Hips"]
             p = m[self.asset.parent[i]]
             hips.append(p[:3, :3].T @ (m[i, :3, 3] - p[:3, 3]))
-        if clip in ("idle", "move"):
+        if clip in LOOPS:
             hips[-1] = hips[0]
             for values in rotations.values():
                 values[-1] = values[0]
@@ -568,7 +628,7 @@ class Actor:
 
 
 def resource(actor):
-    lines = ['[gd_resource type="AnimationLibrary" load_steps=5 format=3]', ""]
+    lines = [f'[gd_resource type="AnimationLibrary" load_steps={1 + len(ROLE_CLIPS[actor.name])} format=3]', ""]
     for clip in ROLE_CLIPS[actor.name]:
         total, hips, rot = actor.bake(clip)
         print(actor.name, clip, total, flush=True)
@@ -578,7 +638,7 @@ def resource(actor):
                 f'resource_name = "{clip}"',
                 f"length = {total / 60:.10f}",
                 "step = 0.016666666667",
-                f"loop_mode = {int(clip in ('idle', 'move'))}",
+                f"loop_mode = {int(clip in LOOPS)}",
             )
         )
         if clip in BEAT_FRAMES:
@@ -698,6 +758,7 @@ def main():
     cli.add_argument(
         "--role", choices=ROLE_CLIPS, action="append", help="Rebuild the selected humanoid library"
     )
+    cli.add_argument("--work", type=Path, default=ROOT / ".local/motion_lib/equipped")
     args = cli.parse_args()
     check_source()
     source = Gltf(SOURCE)
@@ -709,7 +770,7 @@ def main():
         for key in ROLE_CLIPS[name]:
             if key in ACTION_FRAMES:
                 actor.model_pose(key, 0, ACTION_FRAMES[key])
-        folder = ROOT / ".local/motion_lib" / "equipped" / name
+        folder = args.work.resolve() / name
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "keys.json").write_text(json.dumps(actor.channels))
         subprocess.run(

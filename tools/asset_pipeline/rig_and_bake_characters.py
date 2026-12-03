@@ -4,6 +4,7 @@ Run with .local/char3d/venv/bin/python. The geometry, skin and ray bakes run
 inside the installed Blender. Temporary rasters and ray caches stay in scratch.
 """
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -305,7 +306,12 @@ def fit_handle(doc, raw, knight):
     normals[:] /= np.linalg.norm(normals, axis=1)[:, None]
     tangents[:, :3] -= normals * np.sum(tangents[:, :3] * normals, axis=1)[:, None]
     tangents[:, :3] /= np.linalg.norm(tangents[:, :3], axis=1)[:, None]
-    # Update corner frames where the hand-fit narrows into the original ferrule.
+    repair_corner_frames(pts, faces, normals, tangents)
+    return grip_sections(pts, faces, [-0.03501, 0.00001, 0.03501])
+
+
+def repair_corner_frames(pts, faces, normals, tangents):
+    """Keep smooth normals in the outward hemisphere of all adjacent faces."""
     tri = pts[faces]
     outward = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     outward /= np.linalg.norm(outward, axis=1)[:, None]
@@ -322,7 +328,6 @@ def fit_handle(doc, raw, knight):
         t = tangents[vertex, :3]
         t -= n * (t @ n)
         t /= np.linalg.norm(t)
-    return grip_sections(pts, faces, [-0.03501, 0.00001, 0.03501])
 
 
 def pack_accessors(doc, raw, replacements):
@@ -1384,6 +1389,15 @@ def accessor(doc, binary, index):
                       strides=(view.get("byteStride", elements*dtype.itemsize), dtype.itemsize))
 
 
+def skin_channels(doc, raw, attributes):
+    ids = accessor(doc,raw,attributes["JOINTS_0"])
+    weights = accessor(doc,raw,attributes["WEIGHTS_0"])
+    if "JOINTS_1" in attributes:
+        ids = np.hstack((ids,accessor(doc,raw,attributes["JOINTS_1"])))
+        weights = np.hstack((weights,accessor(doc,raw,attributes["WEIGHTS_1"])))
+    return ids, weights
+
+
 def verify_delivery(name):
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
@@ -1411,12 +1425,12 @@ def verify_delivery(name):
     result = dict(triangles=len(inds), vertices_after_uv_splits=len(xyz), normal_length_max_error=residual,
                   inward_shading_corners=int((shading_dot < 0).sum()), minimum_corner_normal_dot=float(shading_dot.min()))
     if is_body:
-        weights = attributes["WEIGHTS_0"]
-        assert "WEIGHTS_1" not in attributes and weights.shape[1] == 4
+        skin_ids, weights = skin_channels(doc,bin_chunk,prim["attributes"])
+        assert weights.shape[1] == (8 if name == "mage" else 4)
         err = float(abs(weights.sum(1)-1).max())
         assert np.all(weights >= 0) and err < 1e-5
         joints = doc["skins"][0]["joints"]
-        assert len(joints) == 23
+        assert len(joints) == (39 if name == "mage" else 23)
         names = [doc["nodes"][i]["name"] for i in joints]
         parent = {c: i for i, n in enumerate(doc["nodes"]) for c in n.get("children", [])}
         for node_id in joints:
@@ -1429,7 +1443,7 @@ def verify_delivery(name):
                                "Toes": side+"Foot"}.get(segment)
             if expected_parent:
                 assert doc["nodes"][parent[node_id]]["name"] == expected_parent, bone
-        result.update(weight_sum_max_error=err, weighted_joint_count=len(np.unique(attributes["JOINTS_0"][weights > 0])),
+        result.update(weight_sum_max_error=err, weighted_joint_count=len(np.unique(skin_ids[weights > 0])),
                       bone_count=len(names), influences_per_vertex_max=int((weights > 0).sum(1).max()))
     raw_path = ROOT/".local/char3d/raw_meshes"/(raw+"_raw.glb")
     source, binary = glb_read(raw_path)
@@ -1460,8 +1474,7 @@ def deformation(key, work):
     attr = prim["attributes"]
     p = accessor(doc, buf, attr["POSITION"])
     homogeneous = np.column_stack((p, np.ones(len(p))))
-    weights = accessor(doc, buf, attr["WEIGHTS_0"])
-    joints = accessor(doc, buf, attr["JOINTS_0"])
+    joints, weights = skin_channels(doc,buf,attr)
     sk = doc["skins"][0]
     invbind = accessor(doc, buf, sk["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
     names = [doc["nodes"][i]["name"] for i in sk["joints"]]
@@ -1692,6 +1705,255 @@ def continuous_hem():
     path.write_bytes(data[:-len(binary)]+binary)
 
 
+def bind_mage_follow_chains():
+    """Fit and bind the rear garment on the original UVs and topology."""
+    from scipy.spatial.transform import Rotation
+    path = ASSETS / "mage.glb"
+    doc, raw = glb_read(path)
+    nodes, skin = doc["nodes"], doc["skins"][0]
+    if any(node.get("name") == "MantleL0" for node in nodes):
+        return
+    prim = doc["meshes"][0]["primitives"][0]["attributes"]
+    points, old_ids, old_weights = [accessor(doc, raw, prim[k]) for k in ("POSITION", "JOINTS_0", "WEIGHTS_0")]
+    matrices = list(accessor(doc, raw, skin["inverseBindMatrices"]))
+    names = {nodes[node]["name"]: index for index, node in enumerate(skin["joints"])}
+    x, y, z = points.T
+    def ramp(v):
+        t = np.clip(v, 0, 1)
+        return t*t*(3-2*t)
+
+    # Flare the back skirt slightly and fit its split tails to their supporting shins.
+    # This gives the anatomical capsules clearance even on an unpowered cloth.
+    raw = bytearray(raw)
+    points = accessor(doc,raw,prim["POSITION"])
+    x,y,z = points.T
+    # Blend across the thickness of a fold and both legs, so adjacent layers
+    # do not cross as weight transfers from one shin to the other.
+    adjust = .5 * ramp((.60-y)/.20) * ramp((y-.095)/.095)
+    def flare(height, depth):
+        return .060 * ramp((.50-height)/.10) * ramp((height-.13)/.09) * ramp((depth-.06)/.08)
+
+    # Transport the painted mesh's tangent frame through the skirt shape change.
+    eps = .0001
+    dy = (flare(y+eps,z)-flare(y-eps,z)) / (2*eps)
+    dz = 1.0 + (flare(y,z+eps)-flare(y,z-eps)) / (2*eps)
+    normals = accessor(doc,raw,prim["NORMAL"])
+    tangents = accessor(doc,raw,prim["TANGENT"])
+    normals[:,2] /= dz
+    normals[:,1] -= dy * normals[:,2]
+    normals[:] /= np.linalg.norm(normals,axis=1,keepdims=True)
+    tangents[:,2] = dz*tangents[:,2] + dy*tangents[:,1]
+    tangents[:,:3] -= normals*(normals*tangents[:,:3]).sum(1,keepdims=True)
+    tangents[:,:3] /= np.linalg.norm(tangents[:,:3],axis=1,keepdims=True)
+    points[:,2] += flare(y,z)
+    faces = accessor(doc,raw,doc["meshes"][0]["primitives"][0]["indices"]).reshape(-1,3)
+    repair_corner_frames(points, faces, normals, tangents)
+    layers = []
+    original = np.zeros((len(points),len(names)))
+    np.add.at(original,(np.arange(len(points))[:,None],old_ids),old_weights)
+    original *= (1-adjust[:,None])
+    right = ramp(.5+x/.40)
+    for side, fraction in (("Left",1-right),("Right",right)):
+        original[:,names[side+"LowerLeg"]] += adjust*fraction
+    # Each side pleat has an inner and outer face. Carry them together through
+    # the roll with the same thigh/shin blend, fading into the ankle and waist.
+    side_pleat = (ramp((abs(x)-.12)/.075) * ramp((y-.13)/.12) * ramp((.89-y)/.19)
+                  * (1-.6*ramp((abs(z)-.075)/.08)))
+    original *= 1-side_pleat[:,None]
+    for side, fraction in (("Left",1-right),("Right",right)):
+        original[:,names[side+"UpperLeg"]] += .55*side_pleat*fraction
+        original[:,names[side+"LowerLeg"]] += .45*side_pleat*fraction
+    for base, parent, heights, depths, spread, mask in (
+        ("Mantle", "Shoulder", (1.46,1.33,1.21,1.10), (.09,.145,.165,.15), .15,
+         ramp((y-1.04)/.13)*ramp((1.51-y)/.13)*ramp((z-.015)/.095)*ramp((.38-abs(x))/.13)),
+        ("RearHem", "LowerLeg", (.56,.44,.32,.20), (.17,.19,.20,.215), .14,
+         ramp((.42-y)/.08)*ramp((y-.16)/.07)*ramp((z-.14)/.045)*ramp((abs(x)-.035)/.07)*ramp((.12-abs(abs(x)-.15))/.055)),
+    ):
+        for side, sign in (("L",-1),("R",1)):
+            driver = names[("Left" if side == "L" else "Right") + parent]
+            parent_matrix = np.linalg.inv(np.asarray(matrices[driver]).reshape(4,4).T)
+            parent_id = skin["joints"][driver]
+            for level,(height,depth) in enumerate(zip(heights,depths)):
+                world = np.eye(4)
+                world[:3,3] = (sign*spread,height,depth)
+                rel = np.linalg.solve(parent_matrix,world)
+                node = {"name": f"{base}{side}{level}", "translation": rel[:3,3].tolist(),
+                        "rotation": Rotation.from_matrix(rel[:3,:3]).as_quat().tolist()}
+                index = len(nodes)
+                nodes[parent_id].setdefault("children",[]).append(index)
+                nodes.append(node)
+                if level < len(heights)-1:
+                    # The distal vertex row is moved by the final simulated segment.
+                    spacing = heights[0]-heights[1]
+                    row = np.clip((heights[0]-y)/spacing, 0, len(heights)-2)
+                    lateral = ramp(.5 + sign*x/.24)
+                    share = original[:,driver] * mask * lateral * np.maximum(0,1-abs(row-level))
+                    layers.append((driver,len(skin["joints"]),share*(.85 if base == "Mantle" else .20)))
+                skin["joints"].append(index)
+                matrices.append(np.linalg.inv(world).T.ravel())
+                parent_matrix, parent_id = world, index
+    # Split each original driver weight between it and its spring descendants.
+    # Eight skin influences retain the bind-pose and the entire authored roll.
+    weights = np.zeros((len(points),len(skin["joints"])))
+    weights[:,:len(names)] = original
+    for driver,index,w in layers:
+        weights[:,driver] -= w
+        weights[:,index] = w
+    ids = np.argsort(-weights, axis=1, kind="stable")[:,:8]
+    selected = np.take_along_axis(weights,ids,axis=1)
+    assert np.allclose(selected.sum(1),1,atol=1e-5)
+    selected /= selected.sum(1,keepdims=True)
+    replacements = {prim["JOINTS_0"]:ids[:,:4], prim["WEIGHTS_0"]:selected[:,:4],
+                    skin["inverseBindMatrices"]: matrices}
+    for key,array in (("JOINTS",ids),("WEIGHTS",selected)):
+        new = len(doc["accessors"])
+        doc["accessors"].append(doc["accessors"][prim[key+"_0"]].copy())
+        prim[key+"_1"] = new
+        replacements[new] = array[:,4:]
+    write_glb(path, doc, pack_accessors(doc,raw,replacements))
+
+
+def audit_follow_trace(work):
+    """Measure the actual post-spring skinned triangles against the four moving leg guards."""
+    from trimesh.triangles import closest_point
+    trace = json.loads((work/"trace.json").read_text())
+    assert trace["model_sha256"] == hashlib.sha256((ASSETS/"mage.glb").read_bytes()).hexdigest()
+    assert trace["motions_sha256"] == hashlib.sha256((ROOT/"game/assets/animations/mage_motions.tres").read_bytes()).hexdigest()
+    d, raw = glb_read(ASSETS/"mage.glb")
+    prim = d["meshes"][0]["primitives"][0]
+    attr = prim["attributes"]
+    pts = accessor(d, raw, attr["POSITION"])
+    joint, weight = skin_channels(d, raw, attr)
+    skin = d["skins"][0]
+    names = [d["nodes"][i]["name"] for i in skin["joints"]]
+    sim_weights = np.array([n.startswith(("Mantle","RearHem")) for n in names])[joint]
+    moving = (weight*sim_weights).sum(1) > 0
+    faces = accessor(d,raw,prim["indices"]).reshape(-1,3)
+    faces = faces[moving[faces].any(1)]
+    used, faces = np.unique(faces,return_inverse=True)
+    faces = faces.reshape(-1,3)
+    invbind = accessor(d,raw,skin["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
+    weighted_local = np.einsum("nkij,nj,nk->nki",invbind[joint[used]],
+                               np.column_stack((pts[used],np.ones(len(used)))),weight[used])
+    ids = np.asarray([trace["bones"].index(n) for n in names])[joint[used]]
+    poses = np.fromfile(work/"poses.f32",dtype="<f4").reshape(-1,len(trace["bones"]),4,3).transpose(0,1,3,2)
+    guards = [(trace["bones"].index(g["bone"]),np.r_[g["a"],1],np.r_[g["b"],1],g["radius"]) for g in trace["capsules"]]
+    def dots(a,b):
+        return np.einsum("...i,...i->...",a,b)
+    def gap_to_triangles(tri,a,b):
+        # Endpoint-to-face, segment-to-edge including clamped ends, and face crossing.
+        v=b-a
+        near=np.full(len(tri),np.inf)
+        for end in (a,b):
+            closest=closest_point(tri,np.broadcast_to(end,(len(tri),3)))
+            near=np.minimum(near,np.linalg.norm(closest-end,axis=1))
+        for i in range(3):
+            start=tri[:,i]; u=tri[:,(i+1)%3]-start; w=start-a
+            uu=dots(u,u); vv=v@v; uv=u@v; vw=w@v; uw=dots(u,w)
+            t=np.clip((uv*vw-vv*uw)/np.maximum(uu*vv-uv*uv,1e-16),0,1)
+            q=np.clip((vw+t*uv)/vv,0,1)
+            t=np.clip((q*uv-uw)/np.maximum(uu,1e-16),0,1)
+            near=np.minimum(near,np.linalg.norm(w+t[:,None]*u-q[:,None]*v,axis=1))
+        normal=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+        den=normal@v
+        t=np.divide(dots(normal,tri[:,0]-a),den,out=np.full(len(tri),-2.),where=abs(den)>1e-12)
+        cross=(t>=0)&(t<=1)
+        if cross.any():
+            hit=a+t[cross,None]*v
+            near[cross]=np.minimum(near[cross],np.linalg.norm(closest_point(tri[cross],hit)-hit,axis=1))
+        return near
+    runs={}
+    offset=0
+    wind_mesh={}
+    for run in trace["runs"]:
+        bad=0; min_gap=np.inf; worst=None
+        for t,pose in enumerate(poses[offset:offset+run["frames"]]):
+            current=np.einsum("nkij,nkj->ni",pose[ids],weighted_local)
+            tri=current[faces]; low=tri.min(1); high=tri.max(1)
+            inside=False
+            for idx,a,b,radius in guards:
+                a,b=pose[idx]@a,pose[idx]@b
+                margin=radius+.025
+                active=np.all((low<=np.maximum(a,b)+margin)&(high>=np.minimum(a,b)-margin),axis=1)
+                if active.any():
+                    gap=float(gap_to_triangles(tri[active].astype(float),a,b).min()-radius)
+                    if gap<min_gap:
+                        min_gap=gap; worst=[t,trace["bones"][idx]]
+                    inside|=gap < -1e-6
+            bad+=int(inside)
+        if run["clip"].startswith("wind_"):
+            wind_mesh[run["clip"]]=current.copy()
+        runs[run["clip"]]={"frames":run["frames"],"penetration_frames":bad,
+             "minimum_clearance_m":min(.025,min_gap),"worst_sample":worst}
+        offset+=run["frames"]
+    assert offset==len(poses)
+    wind_delta=np.linalg.norm(wind_mesh["wind_left"]-wind_mesh["wind_right"],axis=1)
+    wind_by_panel = {}
+    for panel in ("Mantle", "RearHem"):
+        membership = np.array([n.startswith(panel) for n in names])[joint[used]]
+        wind_by_panel[panel] = float(wind_delta[(weight[used] * membership).sum(1) > 0].max())
+    report={"source":"240 Hz Godot post-modifier poses / original GLB skin / triangle to capsule",
+            "model_sha256":trace["model_sha256"], "motions_sha256":trace["motions_sha256"], "engine":trace["engine"],
+            "frames":offset,"triangles":len(faces),"capsules":trace["capsules"],"clips":runs,
+            "opposed_wind_max_vertex_displacement_m":float(wind_delta.max()),
+            "opposed_wind_by_panel_m":wind_by_panel,
+            "ok":all(r["penetration_frames"]==0 for r in runs.values()) and min(wind_by_panel.values())>.005}
+    (work/"garment_clearance.json").write_text(json.dumps(report,indent=2)+"\n")
+    if not report["ok"]:
+        raise ValueError("Garment clearance or wind response failed; inspect garment_clearance.json")
+
+
+def audit_follow_surface(work):
+    """Check all lower-body non-neighbour triangle pairs on the post-spring trace in Blender."""
+    from mathutils.bvhtree import BVHTree
+
+    doc, raw = glb_read(ASSETS / "mage.glb")
+    prim = doc["meshes"][0]["primitives"][0]
+    attr = prim["attributes"]
+    points, first, welded = np.unique(accessor(doc, raw, attr["POSITION"]), axis=0,
+                                      return_index=True, return_inverse=True)
+    faces = welded[accessor(doc, raw, prim["indices"]).reshape(-1, 3)]
+    faces = faces[points[faces, 1].mean(1) < .46 * MODELS["mage"][1]]
+    used, indices = np.unique(faces, return_inverse=True)
+    faces = indices.reshape(-1, 3)
+    polygons = faces.tolist()
+    skin = doc["skins"][0]
+    names = [doc["nodes"][i]["name"] for i in skin["joints"]]
+    invbind = accessor(doc, raw, skin["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
+    joints, weights = skin_channels(doc, raw, attr)
+    joints, weights = joints[first[used]], weights[first[used]]
+    local = np.einsum("nk,nkij,nj->nki", weights, invbind[joints],
+                      np.column_stack((points[used], np.ones(len(used)))))
+    trace = json.loads((work / "trace.json").read_text())
+    assert trace["model_sha256"] == hashlib.sha256((ASSETS/"mage.glb").read_bytes()).hexdigest()
+    frames = np.fromfile(work / "poses.f32", dtype="<f4").reshape(-1, len(trace["bones"]), 4, 3)
+    poses = frames.transpose(0, 1, 3, 2)
+    palette = np.array([trace["bones"].index(name) for name in names])[joints]
+    counts = {}
+    offset = 0
+    for run in trace["runs"]:
+        bad = 0
+        worst = 0
+        for pose in poses[offset:offset + run["frames"]]:
+            xyz = np.einsum("nkij,nkj->ni", pose[palette], local)
+            tree = BVHTree.FromPolygons(xyz.tolist(), polygons, all_triangles=True)
+            hits = np.asarray(tree.overlap(tree), dtype=int).reshape(-1,2)
+            a, b = hits[hits[:,0] < hits[:,1]].T
+            touching = (faces[a,:,None] == faces[b,None,:]).any(axis=(1,2))
+            intersections = int((~touching).sum())
+            worst = max(worst, intersections)
+            bad += int(intersections > 0)
+        counts[run["clip"]] = {"frames":run["frames"], "intersection_frames":bad, "max_pairs":worst}
+        offset += run["frames"]
+    assert offset == len(poses)
+    report = {"hz":trace["hz"], "frames":offset, "lower_body_triangles":len(faces), "clips":counts,
+              "ok":all(count["max_pairs"] == 0 for count in counts.values()),
+              "model_sha256":trace["model_sha256"], "motions_sha256":trace["motions_sha256"]}
+    (work / "garment_surface.json").write_text(json.dumps(report, indent=2) + "\n")
+    if not report["ok"]:
+        raise ValueError("Lower-body surface intersections found in garment_surface.json")
+
+
 def skirt_intersections(work):
     """Intersect the actual skinned leg and robe triangles on each 60 Hz walk frame."""
     from mathutils.bvhtree import BVHTree
@@ -1706,8 +1968,8 @@ def skirt_intersections(work):
     sk = doc["skins"][0]
     names = [doc["nodes"][i]["name"] for i in sk["joints"]]
     invbind = accessor(doc, binary, sk["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
-    joints = accessor(doc,binary,attr["JOINTS_0"])[first]
-    weights = accessor(doc,binary,attr["WEIGHTS_0"])[first]
+    joints, weights = skin_channels(doc,binary,attr)
+    joints, weights = joints[first], weights[first]
     local = np.column_stack((points, np.ones(len(points))))
     paths = sorted(work.glob("mage_walk_*_skeleton.json"))
     assert len(paths) >= 40
@@ -2084,10 +2346,19 @@ def rework_grips(work):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["build", "verify", "evidence", "blender-worker", "cloth-audit",
-                        "rework-grips", "grip-worker", "import-only", "import-rework", "rebake-props", "prop-worker"])
+                        "check-follow", "check-follow-surface", "follow-chains", "rework-grips", "grip-worker", "import-only", "import-rework", "rebake-props", "prop-worker"])
     parser.add_argument("--work", type=Path, required=True, help="Scratch directory under .local/char3d")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else None)
     work = args.work.resolve()
+    if args.action == "check-follow":
+        audit_follow_trace(work)
+        return
+    if args.action == "check-follow-surface":
+        audit_follow_surface(work)
+        return
+    if args.action == "follow-chains":
+        bind_mage_follow_chains()
+        return
     if not work.is_relative_to(ROOT/".local/char3d"):
         parser.error("Use scratch under .local/char3d")
     work.mkdir(parents=True, exist_ok=True)
@@ -2134,6 +2405,7 @@ def main():
         run_engine(work, fit_cloth=True)
         relax_cloth(work)
         continuous_hem()
+        bind_mage_follow_chains()
         subprocess.run(retarget + ["--role", "mage"], check=True)
         stage_imports(work, names=("mage",))
     if args.action in ("build", "verify"):

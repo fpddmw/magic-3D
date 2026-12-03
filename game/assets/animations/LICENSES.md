@@ -18,9 +18,13 @@ The importer checks both source digests above and the CC0 license digest `a2010f
 | Mage | `move` | `Walk_Loop`, fitted to the robe, with a counter-rotating shoulder girdle and carried staff. |
 | Mage | `cast` | `Idle_Loop` supplies the neutral torso residual and `Walk_Loop` contributes the lead-leg pose. The weight transfer, staff draw, extension and return are newly keyed. |
 | Mage | `dodge` | `Roll` supplies the forward revolution and tuck. Forearm pronation carries the staff through the roll in 0.65 seconds. |
+| Mage | `channel_loop` | `Idle_Loop` supplies breathing. A keyed, lowered pelvis, staggered stance and raised staff form a 96-frame closed loop. |
+| Mage | `channel_release`, `channel_interrupted` | Both begin in the held stance. The release drives the staff forward on frame 12. The interruption uses a `Hit_Chest` residual, a backward step and a newly keyed staff recovery. |
+| Mage | `cast_t1_quick`, `cast_t3_ritual` | Separate `Idle_Loop`-based controls drive the short snap and the long overhead draw. Release occurs at frames 14 and 144 respectively. |
 | Knight | `move` | `Walk_Formal_Loop` supplies the armored gait. The sword arm follows the shoulder. |
 | Knight | `heavy_cleave` | `Idle_Loop` supplies the neutral torso residual. The load over the rear foot, raised sword, passing strike, braking and return are newly keyed. |
 | Knight | `stagger` | `Hit_Chest` supplies the recoil residual. The right foot steps back, accepts weight and returns. |
+| Knight | `poise_break` | `Hit_Chest` starts the recoil. Authored leg and pelvis curves carry the armored body down onto the right knee, hold the load and raise it back into guard over 142 frames. |
 
 The seven carried-arm channels and nine weight-transfer/stance channels are editable Blender 4.5 Bezier F-curves. The build samples the Blender Actions at 120 Hz and exports local bone rotations and one pelvis translation track. The game controller owns horizontal locomotion. Both combat clips retain the original five 60 Hz markers. Native control Actions are saved under `.local/motion_lib/equipped/{mage,stone_knight}/equipped_controls.blend` during a rebuild.
 

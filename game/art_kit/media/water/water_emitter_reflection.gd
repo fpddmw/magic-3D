@@ -76,11 +76,14 @@ func add_emitters(geometry: Array[MeshInstance3D]) -> void:
 		drawing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		reflected_view.add_child(drawing)
 		drawings[source] = drawing
-		var uniforms: Array[StringName] = []
+		var uniforms: Dictionary[StringName, Variant] = {}
 		for property in source.get_property_list():
 			var key := String(property.name)
 			if key.begins_with("instance_shader_parameters/"):
-				uniforms.append(StringName(key.get_slice("/", 1)))
+				var param := StringName(key.get_slice("/", 1))
+				var value: Variant = source.get_instance_shader_parameter(param)
+				drawing.set_instance_shader_parameter(param, value)
+				uniforms[param] = value
 		parameters[source] = uniforms
 
 func sync_camera() -> void:
@@ -96,10 +99,12 @@ func sync_camera() -> void:
 		drawing.visible = source.is_visible_in_tree()
 		if drawing.transform != source.global_transform:
 			drawing.transform = source.global_transform
-		for param: StringName in parameters[source]:
-			drawing.set_instance_shader_parameter(
-				param, source.get_instance_shader_parameter(param)
-			)
+		var uniforms: Dictionary = parameters[source]
+		for param: StringName in uniforms:
+			var value: Variant = source.get_instance_shader_parameter(param)
+			if not is_same(uniforms[param], value):
+				drawing.set_instance_shader_parameter(param, value)
+				uniforms[param] = value
 	var size_px := Vector2i(source_eye.get_viewport().get_visible_rect().size)
 	var target_size := Vector2i(
 		maxi(32, roundi(size_px.x / 3.0)), maxi(32, roundi(size_px.y / 3.0))
@@ -109,11 +114,17 @@ func sync_camera() -> void:
 	var mirrored := eye - 2.0 * normal * (eye - plane.global_position).dot(normal)
 	var forward := (-source_eye.global_basis.z).bounce(normal)
 	var up := source_eye.global_basis.y.bounce(normal)
-	reflected_eye.global_transform = Transform3D(Basis.looking_at(forward, up), mirrored)
-	reflected_eye.fov = source_eye.fov
-	reflected_eye.keep_aspect = source_eye.keep_aspect
-	reflected_eye.near = source_eye.near
-	reflected_eye.far = source_eye.far
+	var next_eye := Transform3D(Basis.looking_at(forward, up), mirrored)
+	if reflected_eye.global_transform != next_eye:
+		reflected_eye.global_transform = next_eye
+	if reflected_eye.fov != source_eye.fov:
+		reflected_eye.fov = source_eye.fov
+	if reflected_eye.keep_aspect != source_eye.keep_aspect:
+		reflected_eye.keep_aspect = source_eye.keep_aspect
+	if reflected_eye.near != source_eye.near:
+		reflected_eye.near = source_eye.near
+	if reflected_eye.far != source_eye.far:
+		reflected_eye.far = source_eye.far
 	configure_projection(target_size)
 
 

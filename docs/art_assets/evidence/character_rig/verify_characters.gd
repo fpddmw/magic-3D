@@ -25,7 +25,7 @@ func check(ok: bool, label: String) -> void:
 func xyz(point: Vector3) -> Array:
 	return [point.x, point.y, point.z]
 
-func mesh_data(model: Node3D, key: String) -> Dictionary:
+func mesh_data(model: Node3D, key: String, expected_influences: int = 4) -> Dictionary:
 	var mesh_nodes := model.find_children("*", "MeshInstance3D", true, false)
 	if model is MeshInstance3D:
 		mesh_nodes.append(model)
@@ -52,7 +52,7 @@ func mesh_data(model: Node3D, key: String) -> Dictionary:
 				var weights: PackedFloat32Array=arrays[Mesh.ARRAY_WEIGHTS]
 				var surface_vertices: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
 				var influences:=int(weights.size()/surface_vertices.size())
-				check(influences==4,key+" imported weight channels")
+				check(influences == expected_influences,key+" imported weight channels")
 				for j in surface_vertices.size():
 					var total:=0.
 					var nonzero:=0
@@ -86,7 +86,7 @@ func mount_bone(node: Node, skeleton: Skeleton3D) -> String:
 func reset_pose(rig: Adapter, clip: String, phase: float) -> void:
 	MotionQA.sample_pose(rig, StringName(clip), phase)
 
-func inspect_actor(key: String, height: float) -> Adapter:
+func inspect_actor(key: String, height: float, fitting: bool = false) -> Adapter:
 	var scene := load(PREFIX+key+".glb") as PackedScene
 	var rig := Adapter.new()
 	var player := AnimationPlayer.new()
@@ -99,7 +99,7 @@ func inspect_actor(key: String, height: float) -> Adapter:
 	var ok := rig.set_assets(scene,null)
 	check(ok == OK and rig.model_scene == scene, key+" set_assets")
 	await process_frame
-	var info := mesh_data(rig._model,key)
+	var info := mesh_data(rig._model,key,8 if key == "mage" and not fitting else 4)
 	check(absf(info.height-height)<.0002 and absf(info.bounds_min[1])<.0002,key+" metre bounds")
 	var sk := rig.skeleton
 	var mapping := {}
@@ -111,7 +111,8 @@ func inspect_actor(key: String, height: float) -> Adapter:
 	for bone in Adapter.BODY_BONES:
 		mapping[bone] = rig.bone_map.get_skeleton_bone_name(bone)
 		check(mapping[bone]==bone, key+" mapping "+bone)
-	check(sk.get_bone_count()==23 and sk.find_bone("Root")>=0,key+" 23 bones")
+	var expected_bones := 39 if key == "mage" and not fitting else 23
+	check(sk.get_bone_count()==expected_bones and sk.find_bone("Root")>=0,key+" body and secondary bones")
 	var toe_vector := Vector3.ZERO
 	for side in ["Left","Right"]:
 		toe_vector += rest_point(rig,side+"Toes")-rest_point(rig,side+"Foot")
@@ -242,7 +243,7 @@ func run() -> void:
 	for key: String in ["mage","stone_knight"]:
 		var height:=1.80 if key=="mage" else 2.20
 		var weapon_key: String = "mage_staff" if key=="mage" else "stone_greatsword"
-		var rig:=await inspect_actor(key,height)
+		var rig:=await inspect_actor(key,height,fit_cloth)
 		var model: Node3D=rig.attach_prop(load(PREFIX+weapon_key+".glb"))
 		var wi:=mesh_data(model,weapon_key)
 		check(absf(wi.height-(1.75 if key=="mage" else 1.65))<.0002,weapon_key+" length")
