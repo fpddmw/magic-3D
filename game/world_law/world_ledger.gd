@@ -1,13 +1,22 @@
 extends RefCounted
 ## One ledger per world. All material transfers keep the original lot ID.
 ## Quantities are integers: mass in mg and accounts in millionths of their named unit.
+signal world_bound(body: Node3D)
+
 const ACCOUNT_UNITS = ["mana", "material_kg", "kinetic", "thermal_J", "electric", "info", "support_capacity"]
 
 
 class WorldRecord:
 	var world_id: String
 	var origin: String
-	var engine_binding: Node3D
+	var _ledger_ref: WeakRef
+	var _bound_instance := 0
+	var engine_binding: Node3D:
+		set(value):
+			engine_binding = value
+			var owner: Object = _ledger_ref.get_ref() if _ledger_ref else null
+			if owner:
+				owner._index_binding(self, value)
 	var geometry: Dictionary
 	var components: Dictionary
 	var natural_capabilities: Array[String]
@@ -83,6 +92,7 @@ class AccountRecord:
 
 
 var _worlds: Dictionary[String, WorldRecord]
+var _bound_records: Dictionary[int, Array]
 var _issued: Dictionary  # Stable provenance, even when the original holder is empty.
 var _effects: Dictionary[String, EffectRecord]
 var _relations: Dictionary[String, RelationRecord]
@@ -95,9 +105,61 @@ func create_world(id: String, origin: String, binding: Node3D = null) -> WorldRe
 	var record := WorldRecord.new()
 	record.world_id = id
 	record.origin = origin
-	record.engine_binding = binding
 	_worlds[id] = record
+	record._ledger_ref = weakref(self)
+	record.engine_binding = binding
 	return record
+
+
+func _index_binding(record: WorldRecord, body: Node3D) -> void:
+	if _bound_records.has(record._bound_instance):
+		var previous: Array = _bound_records[record._bound_instance]
+		previous.erase(record)
+		if previous.is_empty():
+			_bound_records.erase(record._bound_instance)
+	record._bound_instance = body.get_instance_id() if is_instance_valid(body) else 0
+	if record._bound_instance == 0:
+		return
+	(_bound_records.get_or_add(record._bound_instance, []) as Array).append(record)
+	if body.is_inside_tree():
+		world_bound.emit(body)
+	else:
+		body.tree_entered.connect(_announce_binding.bind(record, record._bound_instance), CONNECT_ONE_SHOT)
+
+
+func _announce_binding(record: WorldRecord, instance: int) -> void:
+	if record._bound_instance == instance and is_instance_valid(record.engine_binding) and record.engine_binding.is_inside_tree():
+		world_bound.emit(record.engine_binding)
+
+
+## Resolve a contact without requiring gameplay metadata or scanning the world.
+func record_for_body(body: Node3D) -> WorldRecord:
+	if not is_instance_valid(body):
+		return null
+	if body is CollisionObject3D:
+		var record := world(ChannelReceipt.body_id(body))
+		if record and is_instance_valid(record.engine_binding) and (
+				record.engine_binding == body or record.engine_binding.is_ancestor_of(body)):
+			return record
+	for record: WorldRecord in _bound_records.get(body.get_instance_id(), []):
+		if record.engine_binding == body:
+			return record
+	var parent := body.get_parent_node_3d()
+	if parent:
+		for record: WorldRecord in _bound_records.get(parent.get_instance_id(), []):
+			if record.engine_binding == parent:
+				return record
+	return null
+
+
+## Registry iteration for a bounded cast acquisition or regional capability.
+func bound_worlds() -> Array[WorldRecord]:
+	var records: Array[WorldRecord] = []
+	for record in _worlds.values():
+		if is_instance_valid(record.engine_binding) and record.engine_binding.is_inside_tree() \
+				and not record.engine_binding.is_queued_for_deletion():
+			records.append(record)
+	return records
 
 
 func issue_lot(holder: String, lot_id: String, medium_profile: String, mass_mg: int) -> bool:

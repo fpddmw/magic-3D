@@ -4,6 +4,7 @@ extends RefCounted
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
 const Thermal = preload("res://world_law/capabilities/thermal_exchange.gd")
+const ShardSurface = preload("res://world_law/capabilities/shard_surface.gd")
 
 const MICRO_PER_J := 1_000_000.0
 const AMBIENT_K := 293.15
@@ -282,6 +283,7 @@ func _make_residue(product: Ledger.WorldRecord, parent: Node3D, mass_mg: int) ->
 			body.opening_power_W = _state.radiative_power_W
 	body.position = parent.to_local(_center)
 	parent.add_child(body, true)
+	ShardSurface.apply(body)
 	return body
 
 

@@ -1,381 +1,410 @@
 extends RefCounted
-## The adapters consume sampled geometry and budgets. They never change a world body.
-const ChannelAudio = preload("spell_channel_audio.gd")
+## Turns immutable receipts into leases. Shape, material and cues meet at step IDs.
+const Spec = preload("spell_presentation_spec.gd")
+const Bus = preload("spell_readout_bus.gd")
+const Media = preload("medium_material_library.gd")
+const FormPool = preload("form_carrier_pool.gd")
+const EffectPool = preload("lifecycle_effect_pool.gd")
+const Audio = preload("spell_audio_player.gd")
 
-var stage
-var _nodes: Dictionary[String, Node3D]
-var _core_lights: Dictionary[String, OmniLight3D]
-var _anchors: Dictionary[String, String]
-var _delivered_tears := {}
-var _events: Dictionary
-var _state: Dictionary
-var _audio_sources: Dictionary[String, Node]
-var _byproduct_stamps: Dictionary[String, int]
-
-
-func begin(host: Node3D) -> void:
-	stage = host
-	_events.clear()
-	_delivered_tears.clear()
-	_byproduct_stamps.clear()
-	_state = {"phase_index":-1, "radiative_light_energy":0.0, "lens_absorption":0.0, "core_scale":0.0,
-		"redshift_quench":0.0, "audio_cutoff_hz":ChannelAudio.cutoff_hz(), "audio_duck_db":0.0,
-		"radiative_light_color":Color.BLACK, "core_visible":false, "detach_events":0, "release_events":0,
-		"comminution_samples":0, "cavity_events":0, "spall_events":0}
-
-
-func snapshot() -> Dictionary:
-	var result := _state.duplicate(true)
-	result.make_read_only()
-	return result
-
-
-func move_anchors() -> void:
-	for key in _anchors:
-		if is_instance_valid(_nodes.get(key)): _nodes[key].global_position = stage.anchor_point(_anchors[key])
+var _host: WeakRef
+var _forms: FormPool
+var _effects: EffectPool
+var _audio: Audio
+var _lights: Node3D
+var _owns_light := false
+var light_scale := 1.0
+var _camera: Camera3D
+var _camera_base := 0.0
+var _shake := 0.0
+var _clock := 0.0
+var _plan: Spec
+var _cast_id: StringName
+var _anchor := {}
+var _anchors := {}
+var _stages := {}
+var _fields := {}
+var _extents := {}
+var _quench_sources := {}
+var _contact_marks := {}
+var _state := {}
 
 
-func apply(kind: StringName, packet: Dictionary) -> void:
-	var source: String = packet.get("step_id", "")
-	var bindings := stage.track.bindings_for(kind, source) as Array
-	if kind == &"structural_detach":
-		# Let the surface event supply dust and audio before the cavity is opened.
-		bindings = bindings.filter(func(b): return b.renderer == "tear") + bindings.filter(func(b): return b.renderer != "tear")
-	for binding: Dictionary in bindings:
-		var key := String(binding.get("id", "%s/%s" % [binding.renderer, source]))
-		var carrier_id := String(binding.get("carrier_id", source if not source.is_empty() else "main"))
-		match binding.renderer:
-			"lens", "matter_core", "byproducts": _sample_optical(key, binding, kind, packet)
-			"radiation": _sample_light(key, binding, packet)
-			"front": _sample_front(carrier_id, binding, packet)
-			"support": stage.support_sample(packet.active, packet.load_ratio, packet.contact_point, packet.normal, carrier_id)
-			"pressure_dust": _sample_pressure(key, binding, packet)
-			"phase":
-				if packet.fraction > 0.0 and not stage.atom_for("floe", carrier_id).is_empty():
-					stage.freeze_sample(packet.fraction, packet.bed, packet.footprint, null, carrier_id)
-			"tear": _sample_tear(key, binding, kind, packet)
-			"irregular_cavity": _sample_cavity(key, binding, packet)
-			"comminution": _sample_comminution(key, binding, packet)
-			"clipped_shards": _sample_shards(key, binding, packet)
-			"release": _sample_release(key, binding, packet)
+func warmup(host: Node3D, forms: FormPool, effects: EffectPool, audio: Audio, camera: Camera3D) -> void:
+	_host = weakref(host)
+	_forms = forms
+	_effects = effects
+	_audio = audio
+	_camera = camera
+	if is_instance_valid(camera):
+		_camera_base = camera.v_offset
 
 
-func _sample_front(id: String, binding: Dictionary, state: Dictionary) -> void:
-	var front: Node3D = stage.carrier_nodes.get(id)
-	if state.radius_m <= 0.0 or state.segment_states.is_empty():
-		if is_instance_valid(front): front.hide()
-		return
-	if stage.atom_for("wave", id).is_empty() and stage.atom_for("crescent", id).is_empty(): return
-	var pose: Transform3D = state.get("pose", Transform3D(Basis.looking_at(stage.direction), stage.center))
-	if not is_instance_valid(front):
-		stage.front_started(pose, binding.get("arc_mix", .82), id)
-		front = stage.carrier_nodes.get(id)
-	if not is_instance_valid(front): return
-	front.show()
-	var sections: Array[Dictionary] = []
-	sections.assign(state.segment_states)
-	stage.front_sample(pose, sections, id)
-	if front.has_method("realized"):
-		front.realized(state.radius_m, binding.get("opening", .94), binding.get("dust_weight", .55))
-	elif not stage.atom_for("crescent", id).is_empty() and is_instance_valid(front.get("blade")):
-		front.blade.scale = Vector3.ONE * state.radius_m
-	var dust: Node = stage._channels.get(stage._channel_key("dust_ring", id))
-	if is_instance_valid(dust) and dust.has_method("realized"): dust.realized(state.radius_m, 1.0)
-	_state.front_radius_m = state.radius_m
-	_state.visible_segments = state.segment_states.filter(func(segment): return segment.alive).size()
+func bind_environment(lights: Node3D, lens: Node3D) -> void:
+	_restore_environment()
+	_lights = lights
+	if is_instance_valid(lens) and lens.get("camera") is Camera3D:
+		_camera = lens.camera
+		_camera_base = _camera.v_offset
 
 
-func _sample_optical(key: String, binding: Dictionary, kind: StringName, packet: Dictionary) -> void:
-	var absorption: float = packet.get("horizon_closure", 0.0)
-	# Modulate physical radius at both endpoints so even the first committed kg
-	# and the last visible mantle sample have vanishing projected area.
-	var scale_m: float = packet.get("radius_m", 0.0) * packet.get("compaction_progress", 0.0) * (1.0 - absorption)
-	if kind == &"compression_phase":
-		_state.phase_index = packet.phase_index  # Diagnostic only.
-		_state.lens_absorption = absorption
-		_state.core_scale = scale_m
-		_state.core_visible = scale_m > 0.0
-		_state.redshift_quench = packet.redshift_quench
-	var core: bool = binding.renderer == "matter_core"
-	if core and scale_m <= 0.0 and not _nodes.has(key): return
-	var atom: String = {"matter_core":"compressed_matter_core", "lens":"optical_field_lens", "byproducts":"byproducts"}[binding.renderer]
-	var body := _node(key, atom, binding)
-	if not is_instance_valid(body): return
-	_anchors[key] = binding.get("anchor", "locus")
-	body.global_position = stage.anchor_point(_anchors[key])
-	var presentation := packet.duplicate()
-	presentation["absorption"] = absorption
-	presentation["lens_absorption"] = absorption
-	presentation["core_scale"] = scale_m
-	presentation["tint"] = binding.tint
-	presentation["lens_extent_m"] = binding.get("radius_m", maxf(packet.get("radius_m", 0.0), 1.0))
-	var bound := _deliver(body, kind, presentation)
-	if core:
-		_state.core_bound = bound
-		body.visible = scale_m > 0.0 or absorption > 0.0
-		# Older C1 packages expose their visual shell under body. New C1 can
-		# use core_scale in its packet-aware adapter or set_compression_state().
-		if not body.has_method("apply_readout") and not body.has_method("set_compression_state"):
-			var shell := body.get("body") as Node3D
-			if is_instance_valid(shell):
-				shell.visible = scale_m > 0.0
-				shell.scale = Vector3.ONE * maxf(.000001, scale_m)
-		var light := body.get_node_or_null("Radiation") as OmniLight3D
-		if is_instance_valid(light): _core_lights[String(packet.get("step_id", ""))] = light
-	elif binding.renderer == "lens":
-		_state.lens_bound = bound
-	else:
-		_state.byproducts_bound = bound
+func begin(plan: Spec, cast_id: StringName) -> void:
+	_plan = plan
+	_cast_id = cast_id
+	_clock = 0.0
+	_anchor = {}
+	_anchors.clear()
+	_stages.clear()
+	_fields.clear()
+	_extents.clear()
+	_quench_sources.clear()
+	_contact_marks.clear()
+	_state = {"radiative_light_energy":0.0, "lens_absorption":0.0, "core_scale":0.0,
+		"redshift_quench":0.0, "front_radius_m":0.0, "visible_segments":0,
+		"visible_bodies":0, "release_events":0, "detach_events":0, "last_release":{},
+		"radiative_light_color":Color.BLACK, "audio_cutoff_hz":Audio.cutoff_hz()}
 
 
-func _sample_pressure(key: String, binding: Dictionary, packet: Dictionary) -> void:
-	if not packet.active or packet.pressure_ratio <= 0.0:
-		if is_instance_valid(_nodes.get(key)): _nodes[key].hide()
-		return
-	var dust := _node(key, "dust_ring", binding)
-	if not is_instance_valid(dust): return
-	dust.show()
-	dust.global_position = packet.contact_point
-	if dust.has_method("realized"):
-		dust.realized(binding.get("radius_m", 1.25), clampf(packet.pressure_ratio, 0.0, 1.0))
-
-
-func _sample_light(key: String, binding: Dictionary, packet: Dictionary) -> void:
-	var source: String = packet.get("step_id", "")
-	var light: OmniLight3D = _core_lights.get(source)
-	if not is_instance_valid(light): light = _nodes.get(key) as OmniLight3D
-	# WorldLaw has already applied the C1 radiation rise and redshift quench.
-	var limit := maxf(.001, binding.get("max_energy", 9.0))
-	var energy := limit * (1.0 - exp(-packet.radiative_power_W * float(binding.get("energy_per_W", .001)) / limit))
-	var warmth := smoothstep(880.0, 4600.0, packet.temperature_K)
-	var blackbody := Color("#a93415").lerp(Color("#ffdba6"), warmth * .45 + packet.melt_nucleation * .55)
-	var color := blackbody.lerp(Color("#b9ddff"), packet.degenerate_crush).lerp(Color("#58201c"), packet.redshift_quench)
-	if not is_instance_valid(light) and energy > 0.0:
-		light = OmniLight3D.new()
-		light.name = "ReadoutRadiation"
-		stage.shapes.add_child(light)
-		_nodes[key] = light
-		_anchors[key] = binding.get("anchor", "locus")
-	if is_instance_valid(light):
-		light.global_position = stage.anchor_point(binding.get("anchor", "locus"))
-		light.omni_range = binding.get("range_m", 7.0)
-		light.light_color = color
-		light.light_energy = energy
-		light.visible = energy > 0.0
-	_state.radiative_light_energy = energy
-	_state.radiative_light_color = color
-	var audio: Node = _audio_sources.get(source)
-	if not is_instance_valid(audio):
-		audio = ChannelAudio.new()
-		stage.add_child(audio)
-		_audio_sources[source] = audio
-	audio.apply_quench(packet.redshift_quench)
-	_state.audio_cutoff_hz = ChannelAudio.cutoff_hz()
-	_state.audio_duck_db = ChannelAudio.MAX_DUCK_DB * packet.redshift_quench
-
-
-func _sample_comminution(key: String, binding: Dictionary, packet: Dictionary) -> void:
-	_state.comminution_samples += 1
-	_state.active_shards = packet.active_shards
-	_state.total_in_flight_mg = packet.total_in_flight_mg
-	var stream := _node(key, "comminution", binding)
-	if is_instance_valid(stream):
-		stream.global_position = packet.center
-		var view := packet.duplicate()
-		view.tint = binding.tint
-		_state.comminution_bound = _deliver(stream, &"comminution_stream", view)
-		if _state.comminution_bound: return
-	var intensity: float = smoothstep(0.0, 4_000_000.0, float(packet.total_in_flight_mg)) * (1.0 - packet.redshift_quench)
-	var dust: Node3D = _nodes.get(key + "/dust")
-	if intensity > 0.0 and not is_instance_valid(dust):
-		var fallback := {"properties":{"follow_front":true, "density":.28}}
-		dust = _node(key + "/dust", "dust_ring", fallback)
-	if is_instance_valid(dust):
-		dust.visible = intensity > 0.0
-		dust.global_position = packet.center
-		if dust.has_method("realized"): dust.realized(maxf(.2, packet.core_radius_m * 2.0), intensity)
-		_state.comminution_fallback = true
-
-
-func _sample_cavity(key: String, binding: Dictionary, packet: Dictionary) -> void:
-	var event: String = key + "/" + packet.world_id
-	if _events.has(event): return
-	_events[event] = true
-	_state.cavity_events += 1
-	var locus: Vector3 = packet.get("cavity_locus", packet.position)
-	var axis: Vector3 = packet.get("stress_axis", Vector3.UP)
-	var descriptor := binding.duplicate(true)
-	var identity := [packet.get("step_id",""), packet.world_id]
-	if _delivered_tears.has(identity):
-		var properties: Dictionary = descriptor.get("properties", {}).duplicate()
-		properties["emit_tear_debris"] = false
-		descriptor["properties"] = properties
-	_state.cavity_bound = _event_atom("irregular_cavity", descriptor, &"structural_detach", packet, locus, axis)
-
-
-func _sample_shards(key: String, binding: Dictionary, packet: Dictionary) -> void:
-	for event in packet.spall_events:
-		if not event is Dictionary: continue
-		var identity := str(event.get("event_id", event.get("id", event.get("shard_ids", event))))
-		var event_key := key + "/" + identity
-		if _events.has(event_key): continue
-		_events[event_key] = true
-		_state.spall_events += 1
-		var view: Dictionary = event.duplicate()
-		view.temperature_K = packet.temperature_K
-		view.redshift_quench = packet.redshift_quench
-		var position: Vector3 = event.get("position", event.get("center", packet.center))
-		if _event_atom("clipped_shards", binding, &"comminution_stream", view, position):
-			_state.clipped_shards_bound = true
-		else:
-			stage._spawn_atom({"kind":"rock_chips", "life_s":1.7}, stage._residuals(), position)
-
-
-func _sample_tear(key: String, binding: Dictionary, kind: StringName, packet: Dictionary) -> void:
-	if kind == &"support_pressure" and not packet.punctured:
-		_events.erase(key)
-		return
-	var event := key + String(packet.get("world_id", ""))
-	if _events.has(event): return
-	_events[event] = true
-	_state.detach_events += 1
-	if _event_atom("structural_tear_puncture", binding, kind, packet,
-			packet.get("position", packet.get("contact_point", stage.center)), packet.get("normal", Vector3.UP)):
-		_state.tear_atom_triggered = true
-		if kind == &"structural_detach": _delivered_tears[[packet.get("step_id",""), packet.world_id]] = true
-
-
-func _sample_release(key: String, binding: Dictionary, packet: Dictionary) -> void:
-	if _events.has(key) or packet.kinetic_J + packet.thermal_J + packet.curvature_J <= 0.0: return
-	_events[key] = true
-	_state.release_events += 1
-	_state.last_release = packet
-	_state.release_atom_triggered = _event_atom("energy_release_shock", binding, &"stored_release", packet, packet.get("position", stage.center))
-
-
-func _event_atom(atom: String, binding: Dictionary, kind: StringName, packet: Dictionary, at: Vector3, normal := Vector3.UP) -> bool:
-	var descriptor := binding.duplicate()
-	descriptor.kind = atom
-	if not descriptor.has("life_s"): descriptor.life_s = 2.35
-	var body: Node = stage._spawn_atom(descriptor, stage._residuals(), at, normal)
-	if not is_instance_valid(body): return false
-	var view := packet.duplicate()
-	view.tint = binding.tint
-	if kind == &"stored_release": view.ground_y = stage.aim_ground.y
-	if kind == &"support_pressure":
-		var id: String = binding.get("carrier_id", packet.get("step_id", "main"))
-		var carrier: Node3D = stage.carrier_nodes.get(id)
-		if is_instance_valid(carrier) and body.has_method("bind_receiver"):
-			var surface := carrier.get("cloth") as MeshInstance3D
-			if is_instance_valid(surface): body.call("bind_receiver", surface)
-		view.hole_radius_m = packet.get("hole_radius_m", binding.get("hole_radius_m", .15))
-	return _deliver(body, kind, view)
-
-
-func _node(key: String, atom: String, binding: Dictionary) -> Node3D:
-	if not _nodes.has(key):
-		var descriptor := binding.duplicate()
-		descriptor.kind = atom
-		_nodes[key] = stage._spawn_atom(descriptor, stage.shapes, stage.center) as Node3D
-	return _nodes[key]
-
-
-func _deliver(node: Node, kind: StringName, packet: Dictionary) -> bool:
-	packet.make_read_only()
-	if kind == &"compression_phase": node.set_meta("spell_compression_readout", packet)
-	if node.has_method("apply_readout"):
-		node.call("apply_readout", kind, packet)
-		return true
-	if kind == &"comminution_stream" and node.has_method("set_comminution_state"):
-		node.call("set_comminution_state", packet)
-		return true
-	if kind == &"comminution_stream" and node.has_method("update_stream"):
-		var shards: Array = []
-		if packet.has("shard_positions"): shards.assign(packet.shard_positions)
-		var ablation: Array = []
-		if packet.has("ablation_packets"): ablation.assign(packet.ablation_packets)
-		node.call("update_stream", packet.get("center", stage.center), float(packet.get("core_radius_m", 0.12)),
-			shards, ablation, float(packet.get("temperature_K", 293.15)), float(packet.get("redshift_quench", 0.0)))
-		return true
-	if kind == &"comminution_stream" and node.has_method("apply_spall"):
-		node.call("apply_spall", packet)
-		return true
-	if kind == &"comminution_stream" and node.has_method("configure"):
-		var ids: Array = packet.get("shard_ids", []) if packet.get("shard_ids") is Array else []
-		var count := maxi(2, ids.size())
-		var seed_val := int(packet.get("irregular_seed", absi(hash(str(ids if not ids.is_empty() else packet)))))
-		var span_m := clampf(pow(maxf(0.1, float(packet.get("mass_mg", 2_000_000)) / 2_400_000.0), 1.0 / 3.0) * 0.45, 0.14, 0.65)
-		var axis: Vector3 = packet.get("stress_axis", Vector3.UP) if packet.get("stress_axis") is Vector3 else Vector3.UP
-		var medium := String(packet.get("medium_profile", "stone"))
-		var group := "timber" if medium in ["wood", "timber"] else ("ice" if medium in ["ice", "water"] else "stone")
-		node.call("configure", seed_val, count, span_m, axis, group, true)
-		return true
-	if kind == &"compression_phase" and node.has_method("set_interphase_state"):
-		node.call("set_interphase_state", packet)
-		return true
-	if kind == &"compression_phase" and node.has_method("update_state"):
-		var stamp_key := str(node.get_instance_id())
-		var now_us := Time.get_ticks_usec()
-		var dt := 1.0 / 60.0
-		if _byproduct_stamps.has(stamp_key):
-			dt = clampf(float(now_us - _byproduct_stamps[stamp_key]) / 1_000_000.0, 1.0 / 120.0, 0.25)
-		_byproduct_stamps[stamp_key] = now_us
-		node.call("update_state", packet, dt)
-		return true
-	if kind == &"compression_phase" and node.has_method("set_compression_state"):
-		node.call("set_compression_state", packet)
-		var count: int = packet.swirl_bodies.size() if not packet.swirl_bodies.is_empty() else packet.captured_count
-		if node.has_method("add_orbit_shards") and node.get_meta("spell_swirl_count", -1) != count:
-			node.set_meta("spell_swirl_count", count)
-			node.call("add_orbit_shards", count, packet.temperature_K)
-		return true
-	if kind == &"realized_extent" and packet.has("delta_g_m_s2") and node.has_method("set_wave_state"):
-		node.call("set_wave_state", packet.radius_m, packet.lens_extent_m, packet.delta_g_m_s2)
-		return true
-	if kind in [&"compression_phase", &"realized_extent", &"anchor_pose"] and node.has_method("set_field_state"):
-		node.call("set_field_state", packet.get("field_GM", 0.0), packet.get("horizon_radius_m", 0.0),
-			packet.get("horizon_ratio", 0.0), packet.lens_extent_m, packet.tint)
-		return true
-	if kind == &"structural_detach" and node.has_method("trigger_tear"):
-		var size: Vector3 = packet.size_m if packet.size_m is Vector3 else Vector3.ONE * float(packet.size_m)
-		var max_args := 3
-		for method in node.get_method_list():
-			if method.name == &"trigger_tear":
-				max_args = method.args.size()
-				break
-		if max_args >= 5:
-			node.call("trigger_tear", packet.get("cavity_locus", packet.position), size, packet.tier,
-				packet.get("stress_axis", Vector3.UP), maxi(1, int(packet.get("irregular_seed", 1))))
-		else:
-			node.call("trigger_tear", packet.position, size, packet.tier)
-		return true
-	if kind == &"structural_detach" and node.has_method("apply_detachment"):
-		node.call("apply_detachment", packet)
-		return true
-	if kind == &"support_pressure" and node.has_method("trigger_puncture") and is_instance_valid(node.get("receiver")):
-		node.call("trigger_puncture", packet.contact_point, packet.normal, packet.hole_radius_m, packet.tint)
-		return true
-	if kind == &"stored_release" and node.has_method("trigger_release"):
-		var mode: String = {"kinetic":"cold_impact", "thermal":"molten_burst", "curvature":"horizon_collapse"}.get(packet.mode, packet.mode)
-		if mode not in ["cold_impact", "molten_burst", "horizon_collapse"]: return false
-		var release := packet.duplicate()
-		release.mode = mode
-		release.make_read_only()
-		node.call("trigger_release", release)
-		return true
+func apply(kind: StringName, packet: Dictionary) -> bool:
+	if not _cast_id.is_empty() and packet.has("cast_id") and packet.cast_id != _cast_id:
+		return false
+	var source := StringName(packet.get("step_id", Bus.CAST_SCOPE))
+	var medium := _medium(source)
+	match kind:
+		&"anchor_pose":
+			_anchors[source] = packet
+			if source == Bus.CAST_SCOPE or _anchor.is_empty():
+				_anchor = packet
+		&"cast_lifecycle":
+			return _lifecycle(source, packet, medium)
+		&"contact_settlement":
+			_contact(source, packet, medium)
+		&"structural_detach":
+			_state.detach_events += 1
+			_effects.atom(&"irregular_cavity", packet.get("cavity_locus", packet.position), Vector3.UP, medium, 1.35)
+			_effects.atom(medium.debris, packet.position, Vector3.UP, medium, 1.45)
+		&"stored_release":
+			_stored_release(source, packet, medium)
+		&"comminution_stream":
+			if packet.total_in_flight_mg > 0 and not _contact_marks.has(source):
+				_contact_marks[source] = true
+				_effects.fluid(packet.center, maxf(.45, packet.core_radius_m * 2.2), medium, Spec.Motion.GATHER, .90)
+		&"realized_extent", &"compression_phase":
+			if kind == &"realized_extent":
+				_extents[source] = packet
+			var field := _field_plan(source)
+			if not field.is_empty() or packet.has("wind"):
+				_fields[source] = packet
+			if kind == &"compression_phase":
+				_radiation(source, packet)
+	for form in _plan.carrier_forms:
+		if kind in form.readouts and (source == Bus.CAST_SCOPE or form.step_id == source or form.id == source):
+			_sample_form(form, kind, packet, _medium(form.step_id, form.id))
 	return false
 
 
-func finish() -> void:
-	for node in _nodes.values():
-		if is_instance_valid(node):
-			node.hide()
-			node.queue_free()
-	_nodes.clear()
-	_core_lights.clear()
-	_anchors.clear()
-	_byproduct_stamps.clear()
-	for audio in _audio_sources.values():
-		if is_instance_valid(audio): audio.retire()
-	_audio_sources.clear()
-	_state.radiative_light_energy = 0.0
+func _medium(source: StringName, form_id := StringName()) -> Dictionary:
+	var by_step := _plan.medium_appearance
+	return by_step.get(form_id, by_step.get(source, by_step[Bus.CAST_SCOPE]))
+
+
+func _origin(source: StringName, anchor: StringName) -> Vector3:
+	var pose: Dictionary = _anchors.get(source, _anchor)
+	match anchor:
+		&"locus": return pose.get("locus", Vector3.ZERO)
+		&"aim": return pose.get("aim_ground", Vector3.ZERO)
+	var caster = pose.get("caster", Vector3.ZERO)
+	return caster.origin if caster is Transform3D else caster
+
+
+func _pose(source: StringName) -> Transform3D:
+	var anchor: Dictionary = _anchors.get(source, _anchor)
+	var heading: Vector3 = anchor.get("heading", Vector3.FORWARD)
+	var up := Vector3.RIGHT if absf(heading.dot(Vector3.UP)) > .99 else Vector3.UP
+	return Transform3D(Basis.looking_at(heading, up), anchor.get("locus", Vector3.ZERO))
+
+
+func _lifecycle(source: StringName, packet: Dictionary, medium: Dictionary) -> bool:
+	var previous: String = _stages.get(source, "")
+	var phase: String = packet.stage
+	_stages[source] = phase
+	var origin := _origin(source, &"caster")
+	var focus := not _field_plan(source).is_empty()
+	var cue: Dictionary = _plan.lifecycle.get(source, _plan.lifecycle[Bus.CAST_SCOPE])
+	var motion: int = cue.get("motion", Spec.Motion.HOLD)
+	if phase in ["windup", "omen", "active"]:
+		var floor := _origin(source, &"aim") if focus else origin
+		_effects.guide(source, floor, cue.get("guide_width", 2.4), medium, motion, packet.progress, focus)
+	if phase == "windup":
+		for form in _plan.carrier_forms:
+			if form.kind != &"arc_front" or (source != Bus.CAST_SCOPE and form.step_id != source \
+					and form.step_id not in cue.get("preview_steps", [])):
+				continue
+			var silhouette := _pose(form.step_id)
+			var at := origin - silhouette.basis.z * .83 + Vector3.UP * .90
+			var preview := _forms.borrow(form.kind, form.id, form.step_id, at)
+			if preview:
+				_forms.paint(preview, _medium(form.step_id, form.id))
+				_forms.front(preview, Transform3D(silhouette.basis, at), form.width_m * .5, form.arc_mix, [])
+				preview.body.prepare(packet.reserve_ratio, packet.progress)
+	if phase == previous:
+		return false
+	var at := _origin(source, &"locus")
+	_cue_feedback(cue, phase, at, medium)
+	var event_audio: Dictionary = cue.get("audio", {})
+	var authored: StringName = event_audio.get(phase, &"")
+	if not authored.is_empty():
+		_host.get_ref().authored_audio.emit(StringName(phase), authored, at)
+	match phase:
+		"windup":
+			_effects.atom(&"birth", origin, Vector3.UP, medium, 1.0)
+			if authored.is_empty():
+				_host.get_ref().audio_cue.emit(&"draw", medium.audio_family, origin)
+		"omen":
+			_effects.fluid(at, 1.35, medium, motion, .86)
+		"release":
+			if authored.is_empty():
+				_host.get_ref().audio_cue.emit(&"launch", medium.audio_family, at)
+		"completed", "interrupted", "tail":
+			_forms.retire(source if source != Bus.CAST_SCOPE else &"")
+			_effects.retire(source if source != Bus.CAST_SCOPE else &"")
+			_fields.erase(source)
+			_extents.erase(source)
+			_quench_sources.erase(source)
+			if authored.is_empty():
+				_host.get_ref().audio_cue.emit(&"tail", medium.audio_family, at)
+			if source == Bus.CAST_SCOPE:
+				_restore_environment()
+				return phase != "tail"
+	return false
+
+
+func _sample_form(form: Dictionary, kind: StringName, packet: Dictionary, medium: Dictionary) -> void:
+	var at := _origin(form.step_id, &"locus")
+	match kind:
+		&"phase_fraction":
+			if packet.fraction <= 0.0 and (form.kind != &"surface_sheet" or not _forms.has_sheet_at(packet.bed)):
+				return
+			at = packet.bed
+		&"body_custody": at = packet.locus
+		&"support_pressure":
+			at = packet.contact_point
+			if not packet.active and _forms.find(form.id) == null:
+				return
+		&"realized_extent":
+			if packet.has("pose"):
+				at = packet.pose.origin
+			else:
+				at = packet.get("center", at)
+		&"compression_phase":
+			if packet.get("position") is Vector3:
+				at = packet.position
+	var first := _forms.find(form.id, at) == null
+	var slot := _forms.borrow(form.kind, form.id, form.step_id, at)
+	if slot == null:
+		return
+	_forms.paint(slot, medium)
+	match form.kind:
+		&"arc_front", &"radial_wave":
+			var pose := _pose(form.step_id)
+			pose.origin = at
+			if kind == &"phase_fraction":
+				pose.origin.y += packet.footprint.y + .045
+				var wet_radius := maxf(.12, packet.footprint.x * packet.fraction * .42)
+				_forms.front(slot, pose, wet_radius, 1.0, [])
+			else:
+				pose = packet.get("pose", pose)
+				_forms.front(slot, pose, packet.radius_m, packet.get("arc_mix", form.arc_mix), packet.segment_states)
+				_state.front_radius_m = packet.radius_m
+				var alive := 0
+				for section in packet.segment_states:
+					if section.alive: alive += 1
+				_state.visible_segments = alive
+		&"surface_sheet":
+			slot.root.global_position = at
+			slot.body.install_waterline_sheet(packet.footprint, packet.footprint.y * .85)
+			slot.body.set_phase_fraction(packet.fraction)
+			if first and packet.fraction > 0.0:
+				var waterline: Vector3 = packet.bed + Vector3.UP * packet.footprint.y
+				_effects.fluid(waterline, packet.footprint.x, medium, Spec.Motion.HOLD, 1.15)
+				_effects.mark(waterline, packet.footprint.x, medium, .72)
+		&"body_cluster":
+			_forms.bodies(slot, packet, form.layout, form.width_m)
+			_state.visible_bodies = mini(packet.bodies.size(), FormPool.SEGMENTS)
+		&"open_veil":
+			var pose := _pose(form.step_id)
+			pose.origin = at
+			slot.root.global_transform = pose
+			if first: slot.body.enter("F08-01", .38, null, true)
+			var load_ratio: float = packet.get("load_ratio", 0.0)
+			slot.body.set_support_state(packet.get("active", true), load_ratio)
+			if (packet.get("punctured", false) or load_ratio > .05) and not _contact_marks.has(form.id):
+				_contact_marks[form.id] = true
+				_effects.atom(&"load_cracks", at, packet.normal, medium, 1.25)
+		&"branch_filament":
+			_forms.filament(slot, packet)
+		&"core_orb":
+			slot.root.global_position = at
+			var absorption: float = packet.horizon_closure
+			var size: float = packet.radius_m * packet.compaction_progress * (1.0 - absorption)
+			slot.root.visible = size > 0.0
+			slot.root.scale = Vector3.ONE * maxf(.001, size)
+			_state.core_scale = size
+		&"optical_lens":
+			var radius: float = packet.get("field_radius_m", _extents.get(form.step_id, {}).get("radius_m", form.width_m))
+			slot.root.global_position = at
+			_forms.optics(slot, packet, medium.core, radius)
+			_state.lens_absorption = packet.get("horizon_closure", 0.0)
+
+
+func _contact(source: StringName, packet: Dictionary, planned: Dictionary) -> void:
+	var medium: Dictionary = planned if packet.medium.is_empty() else _contact_media.get(Media.key_for(packet.medium), planned)
+	var impulse: float = packet.impulse_Ns.length() if packet.impulse_Ns is Vector3 else packet.impulse_Ns
+	var size := clampf(.6 + sqrt(impulse) * .06, .6, 2.6)
+	_effects.atom(medium.debris, packet.position, packet.normal, medium, size)
+	if planned.medium == "fire" and medium.mist == &"steam":
+		_effects.atom(medium.mist, packet.position, packet.normal, medium, size)
+	_effects.fluid(packet.position + packet.normal * .1, size, medium, Spec.Motion.DISPERSE, .88)
+	var cue: Dictionary = _plan.lifecycle.get(source, _plan.lifecycle[Bus.CAST_SCOPE])
+	_cue_feedback(cue, "impact", packet.position, medium)
+	if not packet.actor_hit:
+		_effects.mark(packet.position, size, medium, .7)
+	else:
+		_shake = maxf(_shake, cue.get("shake", 0.0))
+	var authored: StringName = cue.get("audio", {}).get("impact", &"")
+	if authored.is_empty():
+		_host.get_ref().audio_cue.emit(&"impact", medium.audio_family, packet.position)
+	else:
+		_host.get_ref().authored_audio.emit(&"impact", authored, packet.position)
+
+
+func _cue_feedback(cue: Dictionary, phase: String, at: Vector3, medium: Dictionary) -> void:
+	if cue.get("camera", {}).get(phase) == &"local_impact":
+		_shake = maxf(_shake, .18)
+	if cue.get("light", {}).has(phase):
+		_effects.radiation(&"", at, 3.8, medium.core, 1.1, .32)
+		_takeover(at, medium.core, 1.1, 3.8)
+
+
+var _contact_media := {}
+
+
+func prepare_media() -> void:
+	for key in Media.PROFILES:
+		_contact_media[key] = Media.appearance(key)
+
+
+func _radiation(source: StringName, packet: Dictionary) -> void:
+	var energy := 9.0 * (1.0 - exp(-float(packet.radiative_power_W) * .001 / 9.0))
+	var warmth := smoothstep(880.0, 4600.0, packet.temperature_K)
+	var color := Color("#a93415").lerp(Color("#ffdba6"), warmth * .45 + packet.melt_nucleation * .55)
+	color = color.lerp(Color("#b9ddff"), packet.degenerate_crush).lerp(Color("#58201c"), packet.redshift_quench)
+	var at: Vector3 = packet.get("position", _origin(source, &"locus"))
+	if is_instance_valid(_lights):
+		if energy > .001:
+			_takeover(at, color, energy, 7.0)
+		else:
+			_restore_environment()
+	else:
+		_effects.radiation(source, at, 7.0, color, energy)
+	_quench_sources[source] = packet.redshift_quench
+	_state.radiative_light_energy = energy
+	_state.radiative_light_color = color
+	_state.redshift_quench = packet.redshift_quench
+
+
+func _stored_release(source: StringName, packet: Dictionary, medium: Dictionary) -> void:
+	var at: Vector3 = packet.get("position", _origin(source, &"locus"))
+	var radius := maxf(.35, float(packet.radius_m))
+	_effects.atom(&"dust_ring", at, Vector3.UP, medium, radius)
+	_effects.fluid(at, radius * 1.4, medium, Spec.Motion.DISPERSE, 1.12)
+	_effects.radiation(source, at, radius * 2.0, medium.core,
+		clampf(sqrt(float(packet.thermal_J + packet.curvature_J)) * .07, 0.0, 3.2), .45)
+	_state.release_events += 1
+	_state.last_release = packet
+
+
+func _takeover(at: Vector3, color: Color, energy: float, radius: float) -> void:
+	if is_instance_valid(_lights) and _lights.has_method("begin_takeover") and light_scale > 0.0:
+		_lights.begin_takeover(at, color, energy * light_scale, radius)
+		_owns_light = true
+
+
+func _restore_environment() -> void:
+	if _owns_light and is_instance_valid(_lights):
+		_lights.end_takeover()
+	_owns_light = false
+
+
+func _field_plan(source: StringName) -> Dictionary:
+	for form in _plan.carrier_forms:
+		if form.kind == &"optical_lens" and (source == Bus.CAST_SCOPE or form.step_id == source or form.id == source):
+			return form
+	return {}
+
+
+func field_wind(at: Vector3) -> Vector3:
+	if not at.is_finite():
+		return Vector3.ZERO
+	var result := Vector3.ZERO
+	for source in _fields:
+		var packet: Dictionary = _fields[source]
+		var form := _field_plan(source)
+		var center: Vector3 = packet.get("center", packet.get("position", _origin(source, &"locus")))
+		var offset := center - at
+		var reach: float = packet.get("field_radius_m", _extents.get(source, {}).get("radius_m", 0.0))
+		if reach <= 0.0:
+			continue
+		var envelope := 1.0 - smoothstep(0.0, reach, offset.length())
+		if packet.has("wind"):
+			result += (packet.wind as Vector3) * envelope
+		elif packet.has("delta_g_m_s2"):
+			result += Vector3.UP * clampf(packet.delta_g_m_s2, -1.8, 1.8) * envelope
+		elif packet.has("field_GM"):
+			var axis: Vector3 = offset.normalized()
+			match form.get("axis", ""):
+				"up": axis = Vector3.UP
+				"down": axis = Vector3.DOWN
+				"radial_out": axis = -axis
+				"tangential": axis = Vector3.UP.cross(axis)
+			var gain: float = packet.field_GM / maxf(.5, offset.length_squared())
+			result += axis * clampf(gain, -1.8, 1.8) * envelope
+	return result.limit_length(1.8)
+
+
+func observations() -> Dictionary:
+	var report := {}
+	report.assign(_state)
+	report.make_read_only()
+	return report
+
+
+func advance(dt: float) -> void:
+	_clock += dt
+	var quench := 0.0
+	for amount in _quench_sources.values():
+		quench = maxf(quench, amount)
+	_audio.advance_quench(quench, dt)
+	if not _state.is_empty():
+		_state.audio_cutoff_hz = Audio.cutoff_hz()
+	if is_instance_valid(_camera):
+		_shake = move_toward(_shake, 0.0, dt)
+		_camera.v_offset = _camera_base + sin(_clock * 107.0) * _shake * .16
+
+
+func retire() -> void:
+	_restore_environment()
+	_forms.retire()
+	_effects.retire()
+	_fields.clear()
+	_extents.clear()
+	_quench_sources.clear()
+	_plan = null
+
+
+func shutdown() -> void:
+	_restore_environment()
+	if is_instance_valid(_camera): _camera.v_offset = _camera_base
+	_host = null
+	_camera = null
+	_audio = null

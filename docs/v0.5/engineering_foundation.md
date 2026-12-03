@@ -18,7 +18,7 @@
 | [`tools/magic_dsl_v0_5/`](../../tools/magic_dsl_v0_5/README.md) · [`game/data/magic_v0_5/`](../../game/data/magic_v0_5/language/lexicon_v1.json) | `v0.5` 离线编译器、`ClauseLinker`、DAG 导出器、52 词双层词库、47 题语料、法坛离线契约台与 5 份准入 DAG 样例 | 离线语言/编译专属通道（纯 Python CPU） |
 | [`game/world_law/`](../../game/world_law/world_ledger.gd) | 稀疏四账本（`WorldRecord / EffectRecord / RelationRecord / AccountRecord`）+ 世代号与句柄托管、物理代理（纯重力 `selector`、压缩、非网格断裂、热相变、承重）、`DAGProcessRunner` | 共享世界物理与运行时执行专属通道（严格单结算者、0 mg 守恒、禁止法术名分支） |
 | [`game/runtime/`](../../game/runtime/courtyard_actors/courtyard_mage.gd) | 法师三档施法/持续引导/240Hz 披风受风、石甲骑士受创与 `poise_break`、`solid_template` 断裂组装 | 运行时角色主时钟与节拍触发层（绝不反写物理结算） |
-| [`game/art_kit/`](../../game/art_kit/spells/spell_stage.gd) | 8 层只读舞台 `SpellStage`、`SpellReadoutBus`、零泄漏 3 段音频 `spell_audio_player`、去扁平化 `DslSpellAdapter`、`F01–F16 / H01–H07 / atoms_v0_4` 资产族 | 艺术兑现只读消费层（严禁在表现配置中暗写物理预算） |
+| [`game/art_kit/`](../../game/art_kit/spells/spell_stage.gd) | 三轴池化舞台 `SpellStage`、`SpellReadoutBus`、16 路预热 `spell_audio_player`、`DslSpellAdapter`、`F01–F16 / H01–H07 / atoms_v0_4` 资产族 | 艺术兑现只读消费层（严禁在表现配置中暗写物理预算） |
 | [`game/art_lab/`](../../game/art_lab/courtyard_slice/courtyard_slice_stage.gd) | `CourtyardSlice` 可玩中庭、`CourtyardWorkbench` 实景调参台，及 `ActorBench / SpellBench / KitBench / LightingBench / wa_b1 / wa_b2 / wa_s7` | 场景装配、互动演武与专项验真台专属通道 |
 | [`docs/art_assets/evidence/`](../art_assets/evidence/courtyard_slice/README.md) | 仅存可读对比图、JSON 审计报告与 Markdown 证据摘要（大体积原始抓帧压缩包归档至本地 `.local/archived_diagnostics/`） | 由唯一串行 `Gate` 线程统一归档与白名单提交 |
 
@@ -39,9 +39,12 @@
 
 ### B. `v0.4` 礼拜堂垂直切片、演出与资产基座
 1. **角色与 240 Hz 物理衣摆接入中庭**：`courtyard_mage.gd` / `stone_knight.gd` / `courtyard_slice_stage.gd` 已接通 `T1/T2/T3` 施法、持续引导（`channel_loop → release / interrupted`）、骑士重失衡 `poise_break` 与 `F03/T3` 法术风场驱动披风（`ActorBench` 侧风/引导 Metal P95 `6.37 ms` @ `289.69 MiB`）。
-2. **法术三段真音效与零泄漏隔离**：`spell_audio_player.gd` + `S14` 总线播放已有 `.wav`（`draw / impact / tail`），且经 `--verbose` 验证无头武库（`25/25`）与原生 1080p Metal 穿行（`65/65`）退出均为 **0 脚本/着色器错误、0 实例残留、0 资源未释放**。
-3. **`DslSpellAdapter` 债务清偿与旧链路兼容隔离**：废除 `commit_release` 扁平化与硬编码 `14000 N·s` 自报价；确立 `cast_admitted` 正式准入路径（拒绝 `SpellPresentationSpec` 物理越权），并将中庭旧 `cast_dsl()` 演示收敛到 SHA-256 校验过的 `v0.3` 目录 + `tariff.json` 折算（无头 `atoms-proof 43/43`、Metal `56/56`）。
-4. **全仓贴图与烘焙管线合规**：100 张生产纹理 100% 启用 VRAM 压缩与 mipmap（`audit_slice_imports.py` 0 违规）。
+2. **Step 4B 运行时唯一入口**：`CourtyardSlice` 与 `SpellBench` 各在场景初始化时装配一个 `HallWorld`、一个可复用的 `DAGProcessRunner` 和一个预热的 `SpellStage`。`CourtyardWorkbench` 的施法按钮调用所挂载中庭的同一个入口。各次施法提交原始 `magic_dag_v0_5` 准入文档和场景位置绑定，经 `DslSpellAdapter.cast_admitted()` 执行。动画节拍通过 `notify_beat()` 进入执行器，维持松手和中断分别调用 `request_release()`、`cancel()`。
+3. **三轴表现装配**：介质外观、载体形态、生命周期反馈由同一准入 DAG 确定。`SpellReadoutBus` 转发并冻结世界快照，舞台由 `published` 与 `advance(dt)` 推进。初始化预热 40 个载体槽、166 个效果槽与 16 路已有 WAV 的 3D 音频，F11 水线冰盖共享带八个变形目标的单位网格。压缩的辐射与红移读数驱动场景灯光和 S14 混音，退场后低通连续恢复。施法分配断言覆盖对象池增长与冰盖重烘焙。
+4. **场景所有权**：中庭辅助脚本只登记水池、普通物件、魔力账户与交互靶，按已结算回执更新水面和骑士反馈。原生碎片通过 `HallWorld.shard_surface_hook` 接入材质。旧的三个 ArtLab 执行脚本与法术 `.tres` 已移除，`f03 / b1 / j08 / t3` 仅映射到准入 DAG ID。
+5. **贴图与烘焙管线**：100 张生产纹理通过 VRAM 压缩与 mipmap 审计。`capture_courtyard_stage2a.gd` 与 `profile_courtyard_casts.gd` 可分别验证抓帧输入和计时输入。原生画质和帧时需要 Metal 运行采样。
+
+Step 4B 无头门禁覆盖七种介质与七种载体。复用矩阵 `61/61`，池容量验证 `54/54`，中庭武库 `42/42`，中庭集成 `26/26`。600 个连续采样中，红移低通从 20 kHz 降到 480 Hz 并在退场后恢复。当前中庭 B1 样本结算了三条投射回执，落地碎石的测得位移约 6.1 mm。
 
 ---
 
@@ -67,24 +70,33 @@ for s in batch0 batch1 batch2_thermal batch2_support s7_structural_detachment s1
   "$GODOT" --headless --path game --fixed-fps 60 --audio-driver Dummy --script "res://world_law/tests/$s.gd"
 done
 
-# 4. 演出、中庭无头与原生 1080p Metal 回归
-"$GODOT" --headless --path game --fixed-fps 60 --audio-driver Dummy --script res://runtime/courtyard_actors/test_courtyard_actors.gd
-"$GODOT" --headless --path game --fixed-fps 60 --audio-driver Dummy --script res://art_lab/spell_bench/verify_spell_bench.gd
-"$GODOT" --headless --path game --fixed-fps 60 --audio-driver Dummy --script res://art_lab/spell_bench/verify_spell_atoms.gd
-"$GODOT" --headless --verbose --path game --fixed-fps 60 --audio-driver Dummy --script res://art_lab/courtyard_slice/verify_courtyard_v0_4_arsenal.gd
-"$GODOT" --path game --verbose --rendering-method forward_plus --rendering-driver metal --disable-vsync --max-fps 0 --resolution 1920x1080 --position 0,0 --audio-driver Dummy --script res://art_lab/courtyard_slice/verify_courtyard_slice.gd -- metal-walkthrough
-"$GODOT" --path game --rendering-method forward_plus --rendering-driver metal --disable-vsync --max-fps 0 --resolution 1920x1080 --position 0,0 --audio-driver Dummy --script res://art_lab/courtyard_slice/verify_courtyard_slice.gd -- atoms-proof
+# 4. 单路径演出与中庭集成门禁
+for s in \
+  art_kit/spells/verify_readout_pools \
+  art_lab/spell_bench/verify_orthogonal_atom_reuse \
+  art_lab/spell_bench/verify_spell_atoms \
+  art_lab/spell_bench/verify_sustained_matrix \
+  art_lab/spell_bench/verify_transition_continuity \
+  art_lab/spell_bench/verify_spell_bench \
+  art_lab/courtyard_slice/verify_courtyard_comminution \
+  art_lab/courtyard_slice/verify_courtyard_v0_4_arsenal \
+  art_lab/courtyard_slice/verify_courtyard_slice; do
+  "$GODOT" --headless --verbose --path game --fixed-fps 60 --audio-driver Dummy --script "res://$s.gd" || exit 1
+done
+
+# 5. 原生抓帧与性能取证
+"$GODOT" --path game --verbose --rendering-method forward_plus --rendering-driver metal --disable-vsync --max-fps 0 --resolution 1920x1080 --position 0,0 --audio-driver Dummy --script res://art_lab/courtyard_slice/capture_courtyard_stage2a.gd
+"$GODOT" --path game --verbose --rendering-method forward_plus --rendering-driver metal --disable-vsync --max-fps 0 --resolution 1920x1080 --position 0,0 --audio-driver Dummy --script res://art_lab/courtyard_slice/profile_courtyard_casts.gd
 ```
 
 ---
 
 ## 四、后续四大工程施工契约（清晰接力起点）
 
-从当前干净基座出发，后续工作按以下四份契约依次推进（契约 1 与契约 2 可由正交通道严格按目录并发推进）：
+从当前干净基座出发，后续工作从 Contract 1 的单路径基座进入交互与实机验收。
 
 1. **Contract 1 · `v0.5` 端到端唯一协议焊合（Milestone 2 收官）**
-   - **当前断口**：`tools/magic_dsl_v0_5/exporter.py` 输出的 `magic_dag_v0_5` 扁平包、`DslSpellAdapter.execution_descriptor`（`recipe + budget_envelope`）与 `DAGProcessRunner._parse`（`admission_recipe + rules + quote`）三方字段格式尚不统一；`DAGProcessRunner` 动作适配器目前仅接入重力/投射与构形，尚未挂载冻结、机械承载、分段锋面、热工与传导。
-   - **施工目标**：锁定唯一规范化的 `magic_dag_v0_5` 运行时协议；补齐 `WorldLaw` 既有能力到 `DAGProcessRunner` 的适配；打通 `Python 导出 JSON → DslSpellAdapter.cast_admitted → DAGProcessRunner → SpellReadoutBus → SpellStage` 在中庭实机释放。
+   - **Step 4B 基座**：已接通 `magic_dag_v0_5 → DslSpellAdapter.cast_admitted → DAGProcessRunner → SpellReadoutBus → SpellStage`。程序化演武与中庭共用准入文档、生命周期和世界回执。后续实机验收使用上述 Metal 抓帧与计时入口。
 
 2. **Contract 2 · 游戏内 `ClauseLinker`、`Q` 调弦面板与锚珠二次接力（Milestone 3 可玩闭环）**
    - **施工目标**：在 Godot 侧实现零 LLM、纯确定性的 `ClauseLinker`（校验端口兼容性、禁止未研究的新 `{A, B}` 共同组织、全量再准入）；补齐战前 `1–4` 快捷栏绑定 UI、战中 **`Q` 键可逆时间膨胀调弦面板**，以及标定/投掷锚珠 `Knot` 或点选场上现存浮石/法术关系句柄的二次接力实战操作。

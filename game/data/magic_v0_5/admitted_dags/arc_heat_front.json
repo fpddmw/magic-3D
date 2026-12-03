@@ -1,0 +1,419 @@
+{
+  "actor": "adventurer",
+  "budget": {
+    "external_reserve": [],
+    "mana": {
+      "mana_per_s": 31.030421,
+      "max_paid_mana": 118.949947,
+      "rates": {
+        "c0_d1": 20.686947257846242,
+        "c0_d2": 0,
+        "c1_d3": 10.343473628923121
+      },
+      "reserve_capacity": 31.030420886769363,
+      "tariff_version": "tariff-0.3.1",
+      "total_impulse_budget": 155.15210443384683,
+      "upfront_mana": 36.202158
+    },
+    "minimum_mana": 118.949947,
+    "minimum_start_mana": 118.949947,
+    "physics": {
+      "bodies": 0,
+      "edges": 0,
+      "field_target_checks_per_step": 0,
+      "nodes": 0,
+      "quads": 0,
+      "sustained_force_ceiling_n": 0
+    },
+    "rates": {
+      "c0_d1": 20.686947257846242,
+      "c0_d2": 0,
+      "c1_d3": 10.343473628923121
+    },
+    "render": {
+      "layers": 0,
+      "tracks": 0
+    },
+    "reserve_obligations": [],
+    "tariff_version": "tariff-0.3.1",
+    "upfront_mana": 36.202158
+  },
+  "cast_profile": {
+    "max_channel_s": 2.5,
+    "min_commit_s": 0.30000000000000004,
+    "sustain_mode": "charge_release",
+    "tier": 2
+  },
+  "concepts": [
+    {
+      "id": "c0_d5",
+      "nature": "air"
+    },
+    {
+      "id": "c1_d1",
+      "nature": "heat"
+    }
+  ],
+  "contracts": [
+    {
+      "controller": "caster",
+      "focus": "none",
+      "id": "c0_d0",
+      "max_s": 1.0,
+      "mobility": "free",
+      "provider": "@caster"
+    },
+    {
+      "controller": "caster",
+      "focus": "exclusive",
+      "id": "c0_d4",
+      "max_s": 2.5,
+      "mobility": "slow_walk",
+      "provider": "@caster",
+      "reserve": {
+        "full_charge_s": 1.5,
+        "min_release_ratio": 0.2
+      }
+    },
+    {
+      "controller": "caster",
+      "focus": "none",
+      "id": "c1_d2",
+      "max_s": 3,
+      "mobility": "free",
+      "provider": "@caster"
+    }
+  ],
+  "edges": [
+    {
+      "event": "interrupt",
+      "from": "c0_d1",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "release",
+      "from": "c0_d1",
+      "handoff": [],
+      "kind": "dependency",
+      "to": "c0_d2",
+      "when": "reserve_ready"
+    },
+    {
+      "event": "release",
+      "from": "c0_d1",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "reserve_low"
+    },
+    {
+      "event": "release",
+      "from": "c0_d2",
+      "handoff": [],
+      "kind": "dependency",
+      "to": "c1_d3",
+      "when": "always"
+    },
+    {
+      "event": "release",
+      "from": "c1_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "from": {
+        "event": "release",
+        "kind": "output",
+        "node": "c0_d2",
+        "port": "impact_point",
+        "rule": "front"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c1_d3",
+        "port": "anchor",
+        "rule": "heat"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "kind": "knot",
+        "name": "aim",
+        "pin": {
+          "generation": "1",
+          "id": "courtyard_aim",
+          "kind": "world_handle",
+          "namespace": "world",
+          "view": "position"
+        }
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d1",
+        "port": "aim",
+        "rule": "front"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "kind": "locus",
+        "xyz_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d1",
+        "port": "origin",
+        "rule": "front"
+      },
+      "type": "Locus"
+    }
+  ],
+  "entry": [
+    "c0_d1"
+  ],
+  "expression": [],
+  "format": "magic_dag_v0_5",
+  "id": "arc_heat_front",
+  "nodes": [
+    {
+      "active": [
+        {
+          "ability": "charge",
+          "op": "Transfer",
+          "target": "@reserve"
+        }
+      ],
+      "contract": "c0_d4",
+      "enter": [],
+      "exit": [],
+      "id": "c0_d1",
+      "join": "any"
+    },
+    {
+      "active": [],
+      "contract": "c0_d0",
+      "enter": [
+        {
+          "ability": "form",
+          "op": "Establish",
+          "target": "c0_d3"
+        },
+        {
+          "ability": "impulse",
+          "allocation": "distance_weighted",
+          "axis": "aim",
+          "budget": "paid_reserve",
+          "op": "Drive",
+          "target": "c0_d3"
+        }
+      ],
+      "exit": [
+        {
+          "ability": "end",
+          "op": "Withdraw",
+          "target": "c0_d3"
+        }
+      ],
+      "id": "c0_d2",
+      "join": "any"
+    },
+    {
+      "active": [
+        {
+          "ability": "warm",
+          "op": "Drive",
+          "target": "c1_d0"
+        }
+      ],
+      "contract": "c1_d2",
+      "enter": [
+        {
+          "ability": "form",
+          "op": "Establish",
+          "target": "c1_d0"
+        }
+      ],
+      "exit": [
+        {
+          "ability": "end",
+          "op": "Withdraw",
+          "target": "c1_d0"
+        }
+      ],
+      "id": "c1_d3",
+      "join": "all"
+    }
+  ],
+  "port_types": [
+    "Locus",
+    "BodySet",
+    "FieldHandle",
+    "RelationHandle",
+    "ReserveHandle"
+  ],
+  "ports": {
+    "front": {
+      "completion": {
+        "event": "release",
+        "node": "c0_d2"
+      },
+      "entry": "c0_d1",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        },
+        "origin": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {
+        "impact_point": {
+          "from_input": "aim",
+          "type": "Locus",
+          "value": "input"
+        }
+      },
+      "processes": [
+        "c0_d1",
+        "c0_d2"
+      ]
+    },
+    "heat": {
+      "completion": {
+        "event": "release",
+        "node": "c1_d3"
+      },
+      "entry": "c1_d3",
+      "inputs": {
+        "anchor": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c1_d3"
+      ]
+    }
+  },
+  "recipe_version": "0.3.1",
+  "relations": [],
+  "scale": "medium",
+  "scope": {
+    "front": {
+      "act": [
+        {
+          "aim_binding": "enter",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "origin",
+          "index": 1,
+          "node": "c0_d2",
+          "phase": "enter"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "origin",
+        "media": null,
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "Locus"
+      },
+      "mechanisms": [
+        "pressure"
+      ]
+    },
+    "heat": {
+      "act": [
+        {
+          "aim_binding": null,
+          "aim_port": null,
+          "external_alias": null,
+          "filter_input": "anchor",
+          "index": 0,
+          "node": "c1_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "anchor",
+        "media": null,
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "Locus"
+      },
+      "mechanisms": [
+        "thermal"
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "concept": "c0_d5",
+      "id": "c0_d3",
+      "kind": "Field",
+      "medium": "ambient_air",
+      "source": {
+        "kind": "Manifest"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "distribution": "linear_falloff",
+        "geometry": {
+          "extent_m": 4.5,
+          "half_angle_deg": 25,
+          "shape": "cone"
+        },
+        "reference": {
+          "anchor": "caster",
+          "bind": "enter"
+        }
+      }
+    },
+    {
+      "concept": "c1_d1",
+      "id": "c1_d0",
+      "kind": "Field",
+      "source": {
+        "kind": "Manifest"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "distribution": "uniform",
+        "geometry": {
+          "extent_m": 3.5,
+          "shape": "sphere"
+        },
+        "reference": {
+          "anchor": "caster",
+          "bind": "enter"
+        }
+      }
+    }
+  ],
+  "version": "0.5"
+}

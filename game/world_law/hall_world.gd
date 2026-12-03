@@ -10,6 +10,12 @@ var max_bodies := 64
 signal material_contact(body: RigidBody3D)
 var target_limit := 16
 var damage_events := 0
+var shard_surface_hook: Callable
+
+
+func apply_shard_surface(body: RigidBody3D) -> void:
+	if shard_surface_hook.is_valid():
+		shard_surface_hook.call(body)
 
 
 func controller_id(body: PhysicsBody3D) -> String:
@@ -207,14 +213,19 @@ func load_on(support_body: StaticBody3D) -> float:
 
 # Remaining distance and hop count both constrain propagation along live material edges.
 func network(
-	root, kind: String, eligible: Dictionary, reach: float, hops: int, g: Dictionary
+	root, kind: String, eligible: Dictionary, reach: float, hops: int, g: Dictionary, use_world_ids := false
 ) -> Dictionary:
 	var states = [[root, 0., 0]]
 	var visited = {}
 	var best = {}
-	var valid = edges.filter(
-		func(e): return e.kind == kind and eligible.has(e.a) and eligible.has(e.b)
-	)
+	var valid := []
+	for edge in edges:
+		if edge.kind != kind:
+			continue
+		var a: Variant = _network_id(edge.a) if use_world_ids else edge.a
+		var b: Variant = _network_id(edge.b) if use_world_ids else edge.b
+		if eligible.has(a) and eligible.has(b):
+			valid.append({"a": a, "b": b, "intact": edge.intact, "length_m": edge.length_m})
 	if valid.size() > g.edges or not eligible.has(root):
 		return {}
 	while not states.is_empty():
@@ -235,6 +246,15 @@ func network(
 			if e.intact and (e.a == node or e.b == node):
 				states.append([e.b if e.a == node else e.a, distance + e.length_m, depth + 1])
 	return best
+
+
+func _network_id(endpoint: Variant) -> String:
+	if endpoint is String or endpoint is StringName:
+		return String(endpoint)
+	if is_instance_valid(endpoint) and endpoint is Node3D:
+		var record := ledger.record_for_body(endpoint)
+		return record.world_id if record else ""
+	return ""
 
 
 func remove_support(surface: StaticBody3D) -> void:

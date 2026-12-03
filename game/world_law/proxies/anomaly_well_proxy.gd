@@ -58,7 +58,7 @@ func _physics_process(dt: float) -> void:
 	if not reactor:
 		super._physics_process(dt)
 		return
-	if not active or not _pay_upkeep(dt):
+	if not active or (not admitted_driver and not _pay_upkeep(dt)):
 		return
 	cascade.begin_step()
 	cascade.advance(dt, _center, reactor.ingest_ablation_mg)
@@ -118,18 +118,25 @@ func _bodies() -> Dictionary:
 	var pool: Array
 	if _world.has_method("compression_bodies"):
 		pool = _world.call("compression_bodies", _center, _radius_m)
+	elif admitted_driver:
+		var query := PhysicsShapeQueryParameters3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = _radius_m
+		query.shape = sphere
+		query.collision_mask = 0xffffffff
+		query.transform = Transform3D(Basis.IDENTITY, _center)
+		pool = overlapping_bodies(get_world_3d().direct_space_state, query)
 	else:
 		pool = get_tree().get_nodes_in_group("world_body")
 	var by_id := {}
 	for item in pool:
 		if not is_instance_valid(item) or not item is RigidBody3D or not _selector.allows(_book, item) \
-				or item.get_world_3d() != get_world_3d():
+				or item.get_world_3d() != get_world_3d() or (extra_filter.is_valid() and not extra_filter.call(item)):
 			continue
-		var id := ChannelReceipt.body_id(item)
-		var record := _book.world(id)
+		var record := _book.record_for_body(item)
 		if record and record.engine_binding == item and not record.components.get("comminution_grit", false) \
 				and reactor.can_absorb(record):
-			by_id[id] = item
+			by_id[record.world_id] = item
 	by_id.sort()
 	return by_id
 

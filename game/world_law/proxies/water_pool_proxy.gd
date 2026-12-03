@@ -324,6 +324,7 @@ func _settle_ice(site: Dictionary, template: Dictionary) -> bool:
 		piece.collision_layer = collision_layer
 		piece.collision_mask = collision_mask
 		get_parent().add_child(piece)
+		preload("res://world_law/capabilities/shard_surface.gd").apply(piece)
 		for lot: String in transfers[i]:
 			var share: int = transfers[i][lot]
 			flow.ledger.split_lot(record.world_id, id, lot, share)

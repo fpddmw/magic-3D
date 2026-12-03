@@ -285,6 +285,7 @@ func _spall(record: Ledger.WorldRecord, mass_mg: int, direction: Vector3) -> Dic
 		separation_J += 0.5 * body.mass * relative.length_squared()
 		body.transform = _world.global_transform.affine_inverse() * Transform3D(parent.global_basis, parent.global_position + offset)
 		_world.add_child(body, true)
+		preload("res://world_law/capabilities/shard_surface.gd").apply(body)
 		body.linear_velocity = parent.linear_velocity + relative
 		_track(_book.world(children[i]))
 	var event := {"source": record.world_id, "shard_ids": children, "child_masses_mg": child_masses,
@@ -423,6 +424,7 @@ func _settle_grit(packets: Array[Dictionary]) -> void:
 			grit.components = {"medium_profile": profile, "comminution_grit": true, "grit_radius_m": radius}
 			body.position = _world.to_local(at)
 			_world.add_child(body, true)
+			preload("res://world_law/capabilities/shard_surface.gd").apply(body)
 			_recent_grit.append(grit)
 			if _recent_grit.size() > GRIT_RECENT_LIMIT:
 				_recent_grit.pop_front()

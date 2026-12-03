@@ -1,0 +1,242 @@
+{
+  "actor": "adventurer",
+  "budget": {
+    "external_reserve": [],
+    "mana": {
+      "mana_per_s": 16.848,
+      "max_paid_mana": 97.376,
+      "rates": {
+        "c0_d6": 16.848
+      },
+      "reserve_capacity": 0,
+      "tariff_version": "tariff-0.3.1",
+      "total_impulse_budget": 0,
+      "upfront_mana": 13.136
+    },
+    "minimum_mana": 97.376,
+    "minimum_start_mana": 97.376,
+    "physics": {
+      "bodies": 0,
+      "edges": 0,
+      "field_target_checks_per_step": 0,
+      "nodes": 0,
+      "quads": 4,
+      "sustained_force_ceiling_n": 0
+    },
+    "rates": {
+      "c0_d6": 16.848
+    },
+    "render": {
+      "layers": 0,
+      "tracks": 0
+    },
+    "reserve_obligations": [],
+    "tariff_version": "tariff-0.3.1",
+    "upfront_mana": 13.136
+  },
+  "cast_profile": {
+    "max_channel_s": 5.0,
+    "min_commit_s": 0.25,
+    "sustain_mode": "sustained_channel",
+    "tier": 2
+  },
+  "concepts": [
+    {
+      "id": "c0_d3",
+      "nature": "site"
+    },
+    {
+      "id": "c0_d4",
+      "nature": "light"
+    }
+  ],
+  "contracts": [
+    {
+      "controller": "caster",
+      "focus": "none",
+      "id": "c0_d5",
+      "max_s": 5,
+      "mobility": "free",
+      "provider": "@caster"
+    }
+  ],
+  "edges": [
+    {
+      "event": "release",
+      "from": "c0_d6",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "from": {
+        "kind": "locus",
+        "xyz_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d6",
+        "port": "anchor",
+        "rule": "ward"
+      },
+      "type": "Locus"
+    }
+  ],
+  "entry": [
+    "c0_d6"
+  ],
+  "expression": [],
+  "format": "magic_dag_v0_5",
+  "id": "ward_load_barrier",
+  "nodes": [
+    {
+      "active": [
+        {
+          "ability": "bear_load",
+          "op": "Constrain",
+          "target": "c0_d0"
+        }
+      ],
+      "contract": "c0_d5",
+      "enter": [
+        {
+          "ability": "form",
+          "op": "Establish",
+          "target": "c0_d1"
+        },
+        {
+          "ability": "form",
+          "op": "Establish",
+          "target": "c0_d0"
+        }
+      ],
+      "exit": [
+        {
+          "ability": "end",
+          "op": "Withdraw",
+          "target": "c0_d0"
+        },
+        {
+          "ability": "end",
+          "op": "Withdraw",
+          "target": "c0_d1"
+        }
+      ],
+      "id": "c0_d6",
+      "join": "any"
+    }
+  ],
+  "port_types": [
+    "Locus",
+    "BodySet",
+    "FieldHandle",
+    "RelationHandle",
+    "ReserveHandle"
+  ],
+  "ports": {
+    "ward": {
+      "completion": {
+        "event": "release",
+        "node": "c0_d6"
+      },
+      "entry": "c0_d6",
+      "inputs": {
+        "anchor": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c0_d6"
+      ]
+    }
+  },
+  "recipe_version": "0.3.1",
+  "relations": [
+    {
+      "basis": "aether",
+      "channel": "mechanical",
+      "from": "c0_d1",
+      "id": "c0_d0",
+      "to": "c0_d2",
+      "validity": "contact"
+    }
+  ],
+  "scale": "medium",
+  "scope": {
+    "ward": {
+      "act": [
+        {
+          "aim_binding": null,
+          "aim_port": null,
+          "external_alias": null,
+          "filter_input": "anchor",
+          "index": 0,
+          "node": "c0_d6",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "anchor",
+        "media": null,
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "Locus"
+      },
+      "mechanisms": [
+        "contact"
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "concept": "c0_d4",
+      "id": "c0_d1",
+      "kind": "Field",
+      "properties": [
+        {
+          "aspect": "bearing",
+          "via": "c0_d0"
+        }
+      ],
+      "source": {
+        "kind": "Manifest"
+      },
+      "spatial": {
+        "carrier": "SurfacePatch",
+        "distribution": "uniform",
+        "geometry": {
+          "extent_m": 6,
+          "quads": 4,
+          "shape": "sheet"
+        },
+        "reference": {
+          "anchor": "caster",
+          "bind": "enter"
+        }
+      }
+    },
+    {
+      "concept": "c0_d3",
+      "id": "c0_d2",
+      "kind": "WorldRef",
+      "source": {
+        "kind": "Reference",
+        "slot": "observed_site"
+      }
+    }
+  ],
+  "version": "0.5"
+}

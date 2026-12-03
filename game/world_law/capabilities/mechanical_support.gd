@@ -21,6 +21,7 @@ var _sites := {}  # Instance ID -> last actual contact.
 var _characters := {}
 var _sleep_contact := KinematicCollision3D.new()
 var _subject_id := 0
+var _book: Ledger
 var _active := false
 var _collapsed := false
 var _layer := 1
@@ -68,11 +69,9 @@ func attach(book: Ledger, holder_id: String, size_m: Vector3, limit_N: float,
 	# Read the manifold on our own collider. Arbitrary found bodies need no scripts.
 	PhysicsServer3D.body_set_max_contacts_reported(surface.get_rid(), MAX_CONTACTS)
 	if _subject_id:
-		# Pair exceptions enforce the private patch even for all-mask bystanders.
-		get_tree().node_added.connect(_exclude_bystander)
-		get_tree().node_removed.connect(_forget_bystander)
-		for body in get_tree().root.find_children("*", "PhysicsBody3D", true, false):
-			_exclude_bystander(body)
+		_book = book
+		_book.world_bound.connect(_exclude_bystander)
+		_refresh_private_contacts.call_deferred()
 	if grant:
 		grant.availability_changed.connect(_set_available)
 	_active = true
@@ -86,9 +85,12 @@ func _exclude_bystander(node: Node) -> void:
 			surface.add_collision_exception_with(node)
 
 
-func _forget_bystander(node: Node) -> void:
-	if node is PhysicsBody3D and node != surface and node.get_instance_id() != _subject_id:
-		surface.remove_collision_exception_with(node)
+func _refresh_private_contacts() -> void:
+	if not is_instance_valid(surface) or not surface.is_inside_tree():
+		return
+	# One refresh after the current spawn batch, scoped to this physics world.
+	for body in get_tree().root.find_children("*", "PhysicsBody3D", true, false):
+		_exclude_bystander(body)
 
 
 func _set_available(enabled: bool) -> void:
@@ -218,8 +220,7 @@ func _physics_process(_dt: float) -> void:
 
 
 func _exit_tree() -> void:
+	if _book and _book.world_bound.is_connected(_exclude_bystander):
+		_book.world_bound.disconnect(_exclude_bystander)
 	if surface:
 		_set_available(false)
-		if _subject_id and get_tree().node_added.is_connected(_exclude_bystander):
-			get_tree().node_added.disconnect(_exclude_bystander)
-			get_tree().node_removed.disconnect(_forget_bystander)

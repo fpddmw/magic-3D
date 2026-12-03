@@ -1,5 +1,5 @@
 extends RefCounted
-## Optional scenes resolve at use time so parallel art changes can land independently.
+## Optional scenes resolve at pool warmup so parallel art changes can land independently.
 const SCENES := {
 	"birth":"res://art_kit/effects/X01_X02_inflow_birth/X01_X02_inflow_birth.tscn",
 	"fissure":"res://art_kit/effects/X03_ground_fissure/X03_ground_fissure.tscn",
@@ -35,27 +35,3 @@ static func resolve(path: String) -> PackedScene:
 			if not ResourceLoader.exists(dependency): return null
 	return load(path) as PackedScene
 
-
-static func spawn(parent: Node, atom: Dictionary, at: Vector3, normal := Vector3.UP, prepared: PackedScene = null) -> Node:
-	var kind: String = atom.get("kind", "")
-	var path: String = atom.get("path", SCENES.get(kind, ""))
-	var scene := prepared if prepared else resolve(path)
-	if not scene or not scene.can_instantiate(): return null
-	var effect := scene.instantiate()
-	for property in atom.get("properties", {}):
-		effect.set(property, atom.properties[property])
-	if effect is Node3D:
-		var up := normal.normalized() if not normal.is_zero_approx() else Vector3.UP
-		var forward := Vector3.FORWARD.slide(up).normalized()
-		if forward.is_zero_approx(): forward = Vector3.RIGHT
-		var world := Transform3D(Basis.looking_at(forward, up), at)
-		effect.transform = parent.global_transform.affine_inverse() * world if parent is Node3D else world
-	parent.add_child(effect)
-	if effect is Node3D:
-		effect.scale *= float(atom.get("scale_m", 1.0))
-	if effect is GPUParticles3D:
-		effect.restart()
-	var lifetime: float = atom.get("life_s", 0.0)
-	if lifetime > 0.0:
-		effect.create_tween().tween_callback(effect.queue_free).set_delay(lifetime)
-	return effect

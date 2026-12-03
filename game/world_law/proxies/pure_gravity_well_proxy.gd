@@ -50,8 +50,8 @@ class TargetSelector:
 		if _rules.has("body_kind") and kind not in _rules.body_kind:
 			return false
 		if not record and body is CollisionObject3D:
-			record = book.world(ChannelReceipt.body_id(body))
-		if record and (record.engine_binding != body or book.world(record.world_id) != record):
+			record = book.record_for_body(body)
+		if record and book.world(record.world_id) != record:
 			record = null
 		if _rules.has("medium_profile") and (actor or not _has_medium(book, record, _rules.medium_profile)):
 			return false
@@ -79,6 +79,12 @@ var mana_account: Ledger.AccountRecord
 var mana_rate_micro_s := 0
 var mana_spent_micro := 0
 var active := false
+## DAG steps already paid their admitted tariff. Legacy providers self-meter.
+var admitted_driver := false
+var admitted_members: Array[RigidBody3D]
+var use_admitted_members := false
+var extra_filter: Callable
+var constant_acceleration := false
 
 var _world: Node3D
 var _book: Ledger
@@ -174,13 +180,14 @@ func _pay_upkeep(dt: float) -> bool:
 
 
 func _physics_process(dt: float) -> void:
-	if not active or not _pay_upkeep(dt):
+	if not active or (not admitted_driver and not _pay_upkeep(dt)):
 		return
 	_query.transform = Transform3D(Basis.IDENTITY, _center)
-	for body in overlapping_bodies(get_world_3d().direct_space_state, _query):
-		if not _selector.allows(_book, body):
+	var bodies: Array = admitted_members if use_admitted_members else overlapping_bodies(get_world_3d().direct_space_state, _query)
+	for body in bodies:
+		if not _selector.allows(_book, body) or (extra_filter.is_valid() and not extra_filter.call(body)):
 			continue
-		var delta := _center - body.global_position
+		var delta: Vector3 = _center - body.global_position
 		var distance := delta.length()
 		if distance > _radius_m or is_zero_approx(distance):
 			continue
@@ -198,6 +205,8 @@ func _physics_process(dt: float) -> void:
 
 
 func _radial_acceleration(distance: float) -> float:
+	if constant_acceleration:
+		return _field_G * Scales.G0_M_S2
 	var softening_sq := FORCE_SOFTENING_M * FORCE_SOFTENING_M
 	return _field_G * Scales.G0_M_S2 * softening_sq / (softening_sq + distance * distance)
 

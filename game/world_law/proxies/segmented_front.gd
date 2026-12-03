@@ -1,12 +1,15 @@
 extends "res://world_law/proxies/front_form.gd"
 ## One instance per paid propagation process. Section order follows the carrier's local frame.
 const Ledger = preload("res://world_law/world_ledger.gd")
+const Contact = preload("res://world_law/capabilities/world_contact.gd")
+const Pressure = preload("res://world_law/capabilities/contact_puncture_support.gd")
 const Sweep = preload("res://world_law/proxies/front_sweep.gd")
 var _world
 var _space: PhysicsDirectSpaceState3D
 var _source := ""
 var _queue: ChannelReceipt.TickQueue
 var _ring := false
+var _expanding_cone := false
 var _loft := 0.
 var _kick_m_s := 1.
 var _exclude: Array[RID]
@@ -16,6 +19,10 @@ var _paid_targets := {}
 var _blocked_count := 0
 var _terminal_reason := ""
 var _effect: Ledger.EffectRecord
+var _contact_mode := ""
+var target_filter: Callable
+var funding_account_id := ""
+var last_contact: Variant
 var remaining_capacity := 0.
 signal delivered(body: RigidBody3D, radius_or_distance: float, impulse_Ns: Vector3)
 
@@ -23,13 +30,20 @@ signal delivered(body: RigidBody3D, radius_or_distance: float, impulse_Ns: Vecto
 func configure(arena, law: Dictionary, max_distance: float) -> void:
 	if not _source.is_empty():
 		return
+	var excluded: Array[RID] = [arena.player.get_rid()]
+	configure_world(arena.world, law, max_distance, excluded)
+
+
+func configure_world(world: Node3D, law: Dictionary, max_distance: float, excluded: Array[RID]) -> void:
 	_queries.clear()
 	_sections.clear()
-	super.configure(arena, law, max_distance)
-	_world = arena.world
-	_space = arena.get_world_3d().direct_space_state
-	_exclude = [arena.player.get_rid()]
+	super.configure(world, law, max_distance)
+	_world = world
+	_space = world.get_world_3d().direct_space_state
+	_exclude = excluded
+	_contact_mode = law.get("contact_mode", "")
 	_ring = law.get("layout", "arc") == "ring"
+	_expanding_cone = law.get("expand_cone", false)
 	_loft = law.get("loft", 0.)
 	_kick_m_s = maxf(0., law.get("kick_m_s", 1.))
 	for i in clampi(law.get("segments", 12), 8, 16):
@@ -58,6 +72,19 @@ func begin(process_id: String, impulse_Ns: float, receipts: ChannelReceipt.TickQ
 	return true
 
 
+func fund(impulse_Ns: float) -> void:
+	if not _effect or not _terminal_reason.is_empty() or impulse_Ns <= 0.0:
+		return
+	var living := _sections.filter(func(section): return section.alive)
+	if living.is_empty():
+		return
+	var share := impulse_Ns / living.size()
+	for section in living:
+		section.remaining_capacity += share
+	remaining_capacity += impulse_Ns
+	_effect.remaining_micro = roundi(remaining_capacity * 1000000.0)
+
+
 func segment_states() -> Array[Dictionary]:
 	var snapshot := _sections.duplicate(true)
 	for section in snapshot:
@@ -70,12 +97,16 @@ func _point(index: int, radius: float) -> Vector3:
 	var u := float(index) / _sections.size()
 	if _ring:
 		return Vector3(cos(TAU * u), 0., sin(TAU * u)) * radius
-	return arc_point(u)
+	var point := arc_point(u)
+	if _expanding_cone:
+		point *= clampf(maxf(radius, Sweep.SKIN) / maxf(limit, Sweep.SKIN), 0.0, 1.0)
+	return point
 
 
 func _contact(i: int, hit: Dictionary, body: PhysicsBody3D, direction: Vector3, at: float) -> void:
 	var section := _sections[i]
-	var receiver := ChannelReceipt.body_id(body)
+	var record: Ledger.WorldRecord = _world.ledger.record_for_body(body)
+	var receiver := record.world_id if record else ChannelReceipt.body_id(body)
 	var where := {"region_key": section.region_key, "position": hit.point, "normal": hit.normal}
 	var capacity: float = section.remaining_capacity
 	var resistance: float = body.get_meta("front_resistance_Ns", 0.)
@@ -83,19 +114,29 @@ func _contact(i: int, hit: Dictionary, body: PhysicsBody3D, direction: Vector3, 
 	var changes := {}
 	var amount := 0.
 	section.disturbed = 1.
+	var eligible := not target_filter.is_valid() or bool(target_filter.call(body))
+	if not eligible and not blocked:
+		return
+	if not blocked and _paid_targets.has(receiver):
+		return
+	amount = capacity if blocked else minf(capacity, body.mass * _kick_m_s)
+	var impulse := (direction + pose.basis.y * _loft).normalized() * amount
+	var received := false
+	if eligible and not _contact_mode.is_empty() and not _paid_targets.has(receiver):
+		var radius := Pressure.contact_radius(_world.ledger, body, hit.get("shape", 0), hit.normal)
+		received = Contact.settle(_world.ledger, _queue, body, impulse, hit.point, radius, _source,
+			"%d/%s" % [i, receiver], _contact_mode)
 	if blocked:
 		_blocked_count += 1
-		amount = capacity
-		changes = {"local_block": true, "dissipated_Ns": amount}
+		changes = {"local_block": true, "dissipated_Ns": amount, "port_settled": received}
 	else:
-		if _paid_targets.has(receiver):
-			return
-		amount = minf(capacity, body.mass * _kick_m_s)
-		var impulse := (direction + pose.basis.y * _loft).normalized() * amount
-		if not _world.deliver(body, impulse, hit.point):
+		if not received and not _world.deliver(body, impulse, hit.point):
 			return
 		_paid_targets[receiver] = true
 		changes = {"velocity_changed": true, "applied_impulse_Ns": impulse}
+	if received:
+		_paid_targets[receiver] = true
+	last_contact = hit.point
 	section.remaining_capacity = maxf(0., capacity - amount)
 	remaining_capacity = maxf(0., remaining_capacity - amount)
 	_effect.remaining_micro = roundi(remaining_capacity * 1000000.)
@@ -108,6 +149,8 @@ func _contact(i: int, hit: Dictionary, body: PhysicsBody3D, direction: Vector3, 
 	var receipt := ChannelReceipt.committed("%s/%d/%s" % [_source, i, receiver], _source, receiver,
 		"front_propagation" if blocked else "impulse_delivery", "mechanical", where,
 		{"contact": true, "distance_m": at}, changes)
+	if not funding_account_id.is_empty():
+		receipt.account_refs.append(funding_account_id)
 	_queue.enqueue(receipt)
 	if not blocked:
 		delivered.emit(body, at, changes.applied_impulse_Ns)
@@ -121,16 +164,15 @@ func _sweep_section(i: int, length: float) -> void:
 	var start := pose * Sweep.chord(query, a, b)
 	var left_motion := heading * length
 	var right_motion := left_motion
-	if _ring:
-		# Translate the inner chord along EACH endpoint trajectory. Their union
-		# covers the widening chord while r_next <= 2*r. At birth both endpoints
-		# start in the same skin-sized emission core.
-		left_motion = pose.basis * (_point(i, distance + length) - a)
-		right_motion = pose.basis * (_point(i + 1, distance + length) - b)
+	if _ring or _expanding_cone:
+		# Sweep both endpoints of a widening section.
+		var drift := Vector3.ZERO if _ring else heading * length
+		left_motion = drift + pose.basis * (_point(i, distance + length) - a)
+		right_motion = drift + pose.basis * (_point(i + 1, distance + length) - b)
 	var motion := (left_motion + right_motion) * .5
 	while _sections[i].alive:
 		var hit := Sweep.hit(_space, query, start, left_motion)
-		if _ring:
+		if _ring or _expanding_cone:
 			var right := Sweep.hit(_space, query, start, right_motion)
 			if not right.is_empty() and (hit.is_empty() or right.fraction < hit.fraction):
 				hit = right
@@ -194,3 +236,6 @@ func release() -> void:
 		if _terminal_reason.is_empty():
 			_terminal_reason = "released"
 		_effect.geometry.ended_reason = _terminal_reason
+		if not funding_account_id.is_empty():
+			_effect.geometry.unused_impulse_micro = _effect.remaining_micro
+			_effect.remaining_micro = 0

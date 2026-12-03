@@ -115,13 +115,21 @@ func _ready() -> void:
 	world.slots.caster = player
 	world.controller_id(player)
 	director.kit = registry.artkit
-	get_tree().node_added.connect(observe_visual)
+	_watch_visual_branch(self)
 	var floor_body: StaticBody3D = stage.hall.find_children("*","StaticBody3D",true,false)[0]
 	floor_body.set_meta("world_id", "floor")
 	floor_body.set_meta("stiffness_grade", 2)
 	setup_fixture()
 
+func _watch_visual_branch(node: Node) -> void:
+	if not node.child_entered_tree.is_connected(observe_visual):
+		node.child_entered_tree.connect(observe_visual)
+	for child in node.get_children():
+		_watch_visual_branch(child)
+
+
 func observe_visual(node: Node) -> void:
+	_watch_visual_branch(node)
 	var key := node.scene_file_path.get_file()
 	if node is AudioStreamPlayer3D and node.stream:
 		key = node.stream.resource_path.get_file()

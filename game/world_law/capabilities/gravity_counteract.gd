@@ -54,7 +54,7 @@ func configure(book: Ledger, region: Ledger.WorldRecord, volume: float, delta_g:
 	return true
 
 
-func fund_step(dt: float) -> bool:
+func fund_step(dt: float, admitted_payment_micro := -1) -> bool:
 	if not _active or dt <= 0. or not is_finite(dt):
 		return false
 	var tick := Engine.get_physics_frames()
@@ -62,9 +62,9 @@ func fund_step(dt: float) -> bool:
 		return true
 	# Round the cumulative tariff, preserving fractional micro-units across ticks.
 	var elapsed := _elapsed_s + dt
-	var due := roundi(_rate * elapsed) - _spent
-	if _account.available_micro == 0 or (due > 0 and not _account.spend(
-			"gravity/%s/%d" % [_region.world_id, _funded_steps], "mana", due)):
+	var due := admitted_payment_micro if admitted_payment_micro >= 0 else roundi(_rate * elapsed) - _spent
+	if admitted_payment_micro < 0 and (_account.available_micro == 0 or (due > 0 and not _account.spend(
+			"gravity/%s/%d" % [_region.world_id, _funded_steps], "mana", due))):
 		release("mana_exhausted" if _account.available_micro == 0 else "insufficient_mana")
 		return false
 	_elapsed_s = elapsed

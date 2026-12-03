@@ -28,7 +28,7 @@ func _ready() -> void:
 	wave = read_recipe("res://art_kit/families/F04_wave/recipes/a4.json")
 	cfg = read_recipe(RECIPE)
 	catalog = JSON.parse_string(FileAccess.get_file_as_string(LIBRARY))
-	get_tree().node_added.connect(on_entry)
+	child_entered_tree.connect(on_entry)
 	call_deferred("run")
 
 
@@ -41,6 +41,8 @@ func read_recipe(path: String) -> Dictionary:
 
 
 func on_entry(node: Node) -> void:
+	if not node.child_entered_tree.is_connected(on_entry):
+		node.child_entered_tree.connect(on_entry)
 	if (
 		observing_drop
 		and (

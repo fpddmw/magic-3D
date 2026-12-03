@@ -1,0 +1,148 @@
+{
+  "version": "0.5",
+  "id": "zero_g_lift",
+  "label": "局部失重升浮域",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "courtyard_v0_5_unified",
+    "intent": "在区域内抵消重力使受影响物体悬升。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "gravity",
+      "gravity_counteract"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "anchor": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {
+      "bodies": {
+        "type": "BodySet",
+        "from_input": "anchor"
+      }
+    },
+    "entry": "work",
+    "completion": {
+      "node": "work",
+      "event": "timeout"
+    },
+    "minimum_mana": 2,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "anchor",
+      "media": [],
+      "tags_all": [],
+      "acquire": true,
+      "radius_m": 3.5
+    },
+    "act": [
+      {
+        "node": "work",
+        "phase": "active",
+        "index": 0
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "局部失重升浮域",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "gravity"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "effect",
+        "kind": "Field",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "geometry": {
+            "shape": "sphere",
+            "extent_m": 4.0
+          },
+          "reference": {
+            "anchor": "aim_point",
+            "bind": "enter"
+          },
+          "distribution": "uniform"
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "work"
+      ],
+      "nodes": [
+        {
+          "id": "work",
+          "contract": "supply",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "effect"
+            }
+          ],
+          "active": [
+            {
+              "op": "Drive",
+              "ability": "accelerate",
+              "target": "effect",
+              "axis": "up"
+            }
+          ],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "effect"
+            }
+          ],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "supply",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 6.0
+      }
+    ],
+    "Expression": []
+  }
+}

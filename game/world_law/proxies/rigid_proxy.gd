@@ -480,6 +480,7 @@ func _partition(hit: Dictionary, parent_frame: Transform3D, center: Vector3, vel
 		hide()
 	for piece in pieces:
 		get_parent().add_child(piece)
+		preload("res://world_law/capabilities/shard_surface.gd").apply(piece)
 	var changes := {"partitioned": ids, "shard_ids": ids, "broken_edges": broken_edges,
 		"cavity_locus": hit.position, "stress_axis": hit.stress_axis, "irregular_seed": seed,
 		"medium_profile": record.components.medium_profile, "fracture_mode": hit.fracture_mode,

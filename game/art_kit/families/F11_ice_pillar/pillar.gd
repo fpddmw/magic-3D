@@ -4,6 +4,8 @@ extends Node3D
 const BLOCK_CHUNKS := "res://art_kit/chunks/H01_block_chunks/manifest.json"
 const PANEL_CHUNKS := "res://art_kit/chunks/F08_panel_chunks/manifest.json"
 const SEED_HEIGHT_RATIO := 0.015
+const IceFloe = preload("ice_floe.gd")
+const SheetSurface = preload("res://art_kit/media/ice/ice_surface_stylized.tres")
 
 @export var surface: Material
 @export var front_material: ShaderMaterial
@@ -22,6 +24,8 @@ const SEED_HEIGHT_RATIO := 0.015
 var skin: MeshInstance3D
 var front: ShaderMaterial
 var sheet: MeshInstance3D
+var _sheet_optics: ShaderMaterial
+var _sheet_installed := false
 var sheet_extent: Vector3
 var sheet_waterline: float
 var sheet_fill := 0.0
@@ -33,6 +37,17 @@ func _ready() -> void:
 	front = front_material.duplicate()
 	front.set_shader_parameter("growing_carrier", true)
 	_select_form()
+	var template := surface as ShaderMaterial
+	_sheet_optics = (SheetSurface if template == null else template).duplicate()
+	_sheet_optics.render_priority = 2
+	_sheet_optics.set_shader_parameter("edge_frost_gain", .64)
+	_sheet_optics.set_shader_parameter("transmission", .73)
+	sheet = MeshInstance3D.new()
+	sheet.name = "WaterlineSheet"
+	sheet.mesh = IceFloe.warmup()
+	sheet.material_override = _sheet_optics
+	sheet.hide()
+	add_child(sheet)
 
 
 func _select_form() -> void:
@@ -53,7 +68,7 @@ func set_phase_fraction(fraction: float) -> void:
 
 
 func _sample_front() -> void:
-	if is_instance_valid(sheet): return
+	if _sheet_installed: return
 	skin.visible = phase_fraction >= SEED_HEIGHT_RATIO
 	var folded := clampf((1.0 - phase_fraction) / (1.0 - SEED_HEIGHT_RATIO), 0.0, 1.0)
 	skin.set_blend_shape_value(growth_key, folded)
@@ -71,27 +86,37 @@ func chunk_reference() -> Dictionary:
 ## The bridge shares the cell's paid horizontal extent. The cap nucleates at the
 ## free surface, then the keel thickens. Other F11 carriers keep their morphs.
 func install_waterline_sheet(extent: Vector3, waterline: float) -> void:
+	if sheet == null or extent.x <= 0.0 or extent.y <= 0.0 or extent.z <= 0.0:
+		return
+	if _sheet_installed and sheet_extent.is_equal_approx(extent) and is_equal_approx(sheet_waterline, waterline):
+		return
 	$Carrier.hide()
-	var optics:=surface.duplicate() as ShaderMaterial
-	optics.render_priority=2
-	optics.set_shader_parameter("slab_thickness_m",extent.y*.84)
-	optics.set_shader_parameter("edge_frost_gain",.64)
-	optics.set_shader_parameter("transmission",.73)
-	var floe:=MeshInstance3D.new()
-	floe.mesh=preload("ice_floe.gd").make(extent,optics)
-	add_child(floe)
-	sheet=floe
-	sheet_extent=extent
-	sheet_waterline=waterline
-	sheet.visible=false
-	sheet_fill=0.
+	if not _sheet_installed:
+		sheet_fill = 0.0
+		sheet.hide()
+		for key in 8:
+			sheet.set_blend_shape_value(key, 0.0)
+	_sheet_installed = true
+	sheet_extent = extent
+	sheet_waterline = waterline
+	sheet.scale = extent
+	sheet.position.y = lerpf(waterline, extent.y - .028, sheet_fill)
+	_sheet_optics.set_shader_parameter("slab_thickness_m", extent.y * .84)
 
-func advance_sheet(delta:float)->void:
-	if not is_instance_valid(sheet): return
-	if is_equal_approx(sheet_fill,phase_fraction) and sheet.visible: return
-	sheet_fill=move_toward(sheet_fill,phase_fraction,delta*4.8)
-	sheet.visible=sheet_fill>.001
-	var f:=maxf(.001,sheet_fill)
-	for k in 8:
-		sheet.set_blend_shape_value(k,maxf(0.,1.-absf(8.*f-k)))
-	sheet.position.y=lerpf(sheet_waterline,sheet_extent.y-.028,f)
+
+func reset_waterline_sheet() -> void:
+	_sheet_installed = false
+	sheet.hide()
+	sheet_fill = 0.0
+	$Carrier.show()
+	phase_fraction = 0.0
+
+
+func advance_sheet(delta: float) -> void:
+	if not _sheet_installed:
+		return
+	sheet_fill = move_toward(sheet_fill, phase_fraction, delta * 4.8)
+	sheet.visible = sheet_fill > .001
+	for key in 8:
+		sheet.set_blend_shape_value(key, maxf(0.0, 1.0 - absf(8.0 * sheet_fill - key)))
+	sheet.position.y = lerpf(sheet_waterline, sheet_extent.y - .028, sheet_fill)

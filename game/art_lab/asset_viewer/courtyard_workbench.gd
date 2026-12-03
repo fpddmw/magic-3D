@@ -46,7 +46,6 @@ var _preset_name: LineEdit
 var _status: Label
 var _preview_spell := false
 var _preview_toggle: CheckButton
-var _spell_left := 0.0
 var _channel_left := 0.0
 var _channel_seconds := 4.0
 var _selected_slot := 0
@@ -230,7 +229,6 @@ func _spawn_actors() -> void:
 
 
 func _spawn_preview_light() -> void:
-	mage.cast_requested.connect(_flash_spell)
 	spell_light = OmniLight3D.new()
 	spell_light.name = &"PreviewSpellLight"
 	spell_light.light_color = Color("#8ceaff")
@@ -270,25 +268,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(delta: float) -> void:
-	if _spell_left > 0.0:
-		_spell_left = maxf(0.0, _spell_left - delta)
-	if _preview_spell or _spell_left > 0.0 or spell_light.visible:
+func _process(_delta: float) -> void:
+	if _preview_spell or spell_light.visible:
 		_apply_spell_light()
 
 
-func _flash_spell(aim_point: Vector3) -> void:
-	if spell_stage and spell_stage.spec:
-		return
-	var direction := (aim_point - mage.global_position).slide(Vector3.UP).normalized()
-	spell_light.global_position = mage.global_position + direction * 2.4 + Vector3.UP * 1.65
-	_spell_left = 0.28
-	_apply_spell_light()
-
-
 func _apply_spell_light() -> void:
-	var strength := 1.0 if _preview_spell else smoothstep(0.0, 0.16, _spell_left)
-	if _preview_spell and _spell_left <= 0.0:
+	if spell_stage and spell_stage.cast_active:
+		spell_light.hide()
+		if lights.spell_light.visible:
+			var phase_ratio := moonlight.light_energy / maxf(lights._moon_energy, 0.0001)
+			lights._moon_energy = _values["moonlight"]
+			moonlight.light_energy = lights._moon_energy * phase_ratio
+		else:
+			moonlight.light_energy = _values["moonlight"]
+		return
+	var strength := 1.0 if _preview_spell else 0.0
+	if _preview_spell:
 		spell_light.global_position = mage.global_position.lerp(knight.global_position, 0.48) + Vector3.UP * 1.65
 	var energy: float = _values["spell_light"] * strength
 	spell_light.light_energy = energy
@@ -489,16 +485,15 @@ func preview_ritual(id: StringName, aim := Vector3.INF) -> bool:
 		_selected_slot = slot
 		for i in _cast_buttons.size():
 			_cast_buttons[i].set_pressed_no_signal(i == slot)
-	if spell_stage.spec:
+	if spell_stage.cast_active:
 		return false
 	_preview_spell = false
 	_preview_toggle.set_pressed_no_signal(false)
-	_spell_left = 0.0
 	_apply_spell_light()
 	if not aim.is_finite() and slot >= 3:
 		match slot:
 			3, 4: aim = Vector3(-4.4,0.,-2.7)
-			5: aim = stage.law.arsenal.stock.global_position
+			5: aim = stage.props.stock.global_position
 			6: aim = knight.global_position
 			7: aim = Vector3(-6.35,0.,1.40)
 	var started: bool = stage.start_spell(id, aim)
@@ -512,7 +507,6 @@ func reset_preview() -> void:
 	_channel_left = 0.0
 	_preview_spell = false
 	_preview_toggle.set_pressed_no_signal(false)
-	_spell_left = 0.0
 	stage.reset_courtyard()
 	_apply_values()
 	_status.text = "已重置中庭"

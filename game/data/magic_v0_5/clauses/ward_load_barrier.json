@@ -1,0 +1,179 @@
+{
+  "version": "0.5",
+  "id": "ward_load_barrier",
+  "label": "承重光幕",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "courtyard_v0_5_unified",
+    "intent": "在目标位置升起可真实承重与受压击穿的力学光幕。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "contact"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "anchor": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "work",
+    "completion": {
+      "node": "work",
+      "event": "release"
+    },
+    "minimum_mana": 2,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "anchor",
+      "media": [],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "work",
+        "phase": "active",
+        "index": 0
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "承重光幕",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "light"
+      },
+      {
+        "id": "hall_nature",
+        "nature": "site"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "field",
+        "kind": "Field",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "SurfacePatch",
+          "geometry": {
+            "shape": "sheet",
+            "extent_m": 6,
+            "quads": 4
+          },
+          "reference": {
+            "anchor": "caster",
+            "bind": "enter"
+          },
+          "distribution": "uniform"
+        },
+        "properties": [
+          {
+            "aspect": "bearing",
+            "via": "boundary"
+          }
+        ]
+      },
+      {
+        "id": "hall",
+        "kind": "WorldRef",
+        "concept": "hall_nature",
+        "source": {
+          "kind": "Reference",
+          "slot": "observed_site"
+        }
+      }
+    ],
+    "Relations": [
+      {
+        "id": "boundary",
+        "from": "field",
+        "to": "hall",
+        "channel": "mechanical",
+        "validity": "contact",
+        "basis": "aether"
+      }
+    ],
+    "Processes": {
+      "entry": [
+        "work"
+      ],
+      "nodes": [
+        {
+          "id": "work",
+          "contract": "sustain",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "field"
+            },
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "boundary"
+            }
+          ],
+          "active": [
+            {
+              "op": "Constrain",
+              "ability": "bear_load",
+              "target": "boundary"
+            }
+          ],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "boundary"
+            },
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "field"
+            }
+          ],
+          "on": [
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "sustain",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 5
+      }
+    ],
+    "Expression": []
+  }
+}

@@ -661,6 +661,7 @@ static func _activate(source: PhysicsBody3D, collider: CollisionShape3D, parent:
 			body.free()
 			continue
 		parent.add_child(body, true)
+		preload("res://world_law/capabilities/shard_surface.gd").apply(body)
 		body.add_to_group("world_body")
 		body.linear_velocity = commands[i].velocity
 		body.angular_velocity = commands[i].spin

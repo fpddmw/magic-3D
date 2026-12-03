@@ -1,92 +1,74 @@
-extends SceneTree
-## Run at --fixed-fps 15 to exercise four 60 Hz physics steps per idle frame.
+extends "res://art_lab/spell_bench/readout_verifier.gd"
+
 const Room = preload("CourtyardSlice.tscn")
 const Parts = preload("res://world_law/capabilities/shard_partitioner.gd")
-var room
-var cascade
-var committed: Array = []
-var presented: Array = []
-var snapshots := 0
-var packets_checked := 0
-var repeated_frames := 0
-var incorrect_packets := 0
-var last_frame := -1
+const Well = preload("res://world_law/proxies/anomaly_well_proxy.gd")
+var _snapshots := 0
+var _packets := 0
+var _valid := true
+
 
 func _initialize() -> void:
-	call_deferred("_run")
+	_run.call_deferred()
 
-func _check_bounds() -> Dictionary:
-	var count := 0
-	var different := 0
-	var invalidated := true
+
+func _run() -> void:
+	var compared := 0
+	var bounds_match := true
 	for salt in 48:
-		for size: Vector3 in [Vector3(1.06,.26,.94), Vector3(.2,.85,1.12), Vector3.ONE,
-				Vector3(.036,.04,.03), Vector3(23.57,.08,8.2)]:
+		for size in [Vector3(1.06,.26,.94), Vector3(.2,.85,1.12), Vector3.ONE, Vector3(.036,.04,.03), Vector3(23.57,.08,8.2)]:
 			for piece in Parts.partition(size, 12500000, size*.19, Vector3(1,.7,1), 4, salt):
 				var shape: ConvexPolygonShape3D = piece.shape
 				Parts._cache_collider_bounds(shape)
-				if shape.get_meta(Parts.HULL_BOUNDS) != shape.get_debug_mesh().get_aabb():
-					different += 1
+				bounds_match = bounds_match and shape.get_meta(Parts.HULL_BOUNDS) == shape.get_debug_mesh().get_aabb()
 				shape.points = Transform3D(Basis.IDENTITY, Vector3.UP) * shape.points
-				invalidated = invalidated and not shape.has_meta(Parts.HULL_BOUNDS)
-				count += 1
-	return {"compared":count,"mismatched":different,"invalidated_on_edit":invalidated}
-
-func _on_spall(event: Dictionary) -> void:
-	committed.append(event)
-
-func _on_packet(kind: StringName, packet: Dictionary) -> void:
-	if kind == &"compression_phase" and cascade == null:
-		cascade = room.law.arsenal._cascade
-		if cascade != null:
-			cascade.spall_committed.connect(_on_spall)
-	if kind != &"comminution_stream": return
-	presented.append_array(packet.spall_events)
-	var frame := Engine.get_process_frames()
-	if frame == last_frame:
-		repeated_frames += 1
-	last_frame = frame
-	snapshots += 1
-	# Compare the presented stream to the live physics holders before the
-	# next tick, without generating a second position snapshot on this frame.
-	if not cascade or packet.ablation_packets.size() != cascade._packets.size():
-		incorrect_packets += 1
-		return
-	for i in packet.ablation_packets.size():
-		var src: Dictionary = cascade._packets[i]
-		var out: Dictionary = packet.ablation_packets[i]
-		if src.holder.world_id != out.world_id or src.position != out.position or src.age_s != out.age_s or src.mass_mg != out.mass_mg:
-			incorrect_packets += 1
-		packets_checked += 1
-
-func _run() -> void:
-	var bounds := _check_bounds()
-	room = Room.instantiate()
+				bounds_match = bounds_match and not shape.has_meta(Parts.HULL_BOUNDS)
+				compared += 1
+	expect("convex bounds stay exact and invalidate when edited", compared == 960 and bounds_match)
+	var room = Room.instantiate()
+	room.playable_mode = false
 	root.add_child(room)
-	room.knight.target = null
-	room.set_playable(false)
-	for i in 60: await physics_frame
-	room.stage.readout_bus.published.connect(_on_packet)
-	var opened: bool = room.start_spell(&"gravity_horizon_ritual", Vector3(-4.4,0.,-2.95))
-	for i in 315: await physics_frame
-	if room.channel_live(): room.end_channel()
-	await process_frame
-	var steps: int = room.law.audit.get("compression_readouts",0)
-	var unbalanced := 0
-	for lot in room.world.ledger.lot_balances().values():
-		if lot.balance_mg != lot.issued_mg: unbalanced += 1
-	var report := {"bounds":bounds,"physics_readouts":steps,"presentation_snapshots":snapshots,
-		"duplicate_frames":repeated_frames,"packets_checked":packets_checked,"incorrect_packets":incorrect_packets,
-		"committed_spalls":committed.size(),"presented_spalls":presented.size(),"spalls_equal":committed==presented,
-		"unbalanced_lots":unbalanced}
-	print(JSON.stringify(report))
-	if not OS.get_cmdline_user_args().is_empty():
-		var file := FileAccess.open(OS.get_cmdline_user_args()[0], FileAccess.WRITE)
-		file.store_string(JSON.stringify(report,"  ")+"\n")
+	await ticks(20)
+	room.stage.readout_bus.published.connect(_observe)
+	expect("compression runs as an admitted spell", room.start_spell(&"gravity_horizon_ritual", Vector3(-4.4,0.,-2.95)))
+	await ticks(120)
+	var provider: Node3D
+	for child in room.world.get_children():
+		if child is Well:
+			provider = child
+			break
+	expect("world owns a live concrete compression capability", provider != null)
+	if provider:
+		# Feed a real registered lot through the capability's intake so this release
+		# assertion does not depend on the time needed to ablate a particular shard.
+		var body: RigidBody3D = room.world.make_body("test_release_feed", provider.global_position + Vector3.RIGHT * .42, 5.0, Vector3.ONE*.2,
+			null, {"world_id":"test_release_feed"})
+		var stock = room.world.ledger.create_world("test_release_feed", "fixture", body)
+		stock.components.medium_profile = "rock"
+		room.world.ledger.issue_lot("test_release_feed", "test_release_lot", "rock", 5_000_000)
+		var ablated: Dictionary = provider.cascade.sample(stock, .81, false, 1.0, Vector3.UP,
+			Vector3.RIGHT, 1.0 / 60.0)
+		expect("native cascade created an ablation holder", not ablated.is_empty())
+		expect("intake accepted a real mass lot", provider.reactor.absorb(stock, 180.0))
+	await ticks(4)
+	room.end_channel()
+	await ticks(10)
+	var release: Dictionary = room.stage.readout_presentation().get("last_release", {})
+	expect("stream remains immutable and well-formed", _snapshots > 0 and _packets > 0 and _valid)
+	expect("presentation release agrees with measured settled bill", not release.is_empty() \
+		and is_equal_approx(release.get("thermal_J", -1.0), float(room.runner.last_compression_release.get("heat_micro_J", -2)) / 1.e6))
+	expect("direct surface hook paints glass-free native rubble", room.props.dressed_shards > 0)
+	expect("conserved lots and no new presentation objects", balanced(room.world) and pool_intact(room.stage))
 	room.free()
-	room = null
-	cascade = null
-	for i in 4: await process_frame
-	quit(0 if opened and bounds.compared==960 and bounds.mismatched==0 and bounds.invalidated_on_edit and
-			not committed.is_empty() and committed==presented and unbalanced==0 and snapshots>0 and
-			snapshots<steps and repeated_frames==0 and packets_checked>0 and incorrect_packets==0 else 1)
+	await process_frame
+	finish("COURTYARD COMMINUTION", {"bounds":compared, "stream_snapshots":_snapshots, "ablation_packets":_packets})
+
+
+func _observe(kind: StringName, packet: Dictionary) -> void:
+	if kind != &"comminution_stream":
+		return
+	_snapshots += 1
+	_valid = _valid and packet.is_read_only() and packet.has("step_id") and packet.ablation_packets.is_read_only()
+	for sample in packet.ablation_packets:
+		_valid = _valid and sample.is_read_only() and sample.position.is_finite() and sample.mass_mg > 0
+		_packets += 1

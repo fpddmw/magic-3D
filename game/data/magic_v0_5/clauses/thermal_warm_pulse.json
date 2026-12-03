@@ -1,0 +1,140 @@
+{
+  "version": "0.5",
+  "id": "thermal_warm_pulse",
+  "label": "有限热域",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "courtyard_v0_5_unified",
+    "intent": "向锚点域内介质传递有限焦耳热量。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "thermal"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "anchor": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "work",
+    "completion": {
+      "node": "work",
+      "event": "release"
+    },
+    "minimum_mana": 2,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "anchor",
+      "media": [],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "work",
+        "phase": "active",
+        "index": 0
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "有限热域",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "heat"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "field",
+        "kind": "Field",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "geometry": {
+            "shape": "sphere",
+            "extent_m": 3.5
+          },
+          "reference": {
+            "anchor": "caster",
+            "bind": "enter"
+          },
+          "distribution": "uniform"
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "work"
+      ],
+      "nodes": [
+        {
+          "id": "work",
+          "contract": "sustain",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "field"
+            }
+          ],
+          "active": [
+            {
+              "op": "Drive",
+              "ability": "warm",
+              "target": "field"
+            }
+          ],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "field"
+            }
+          ],
+          "on": [
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "sustain",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 3
+      }
+    ],
+    "Expression": []
+  }
+}

@@ -52,14 +52,18 @@ class ExportTests(unittest.TestCase):
         cls.casts = fixture_casts()
 
     def test_all_five_fixtures_reproduce_and_readmit(self):
-        self.assertEqual(set(self.casts), {"acquire_rock", "sustain_hover", "project_body",
-                                           "core_chain_follow", "live_handle_relay"})
+        self.assertTrue({"acquire_rock", "sustain_hover", "project_body",
+                         "core_chain_follow", "live_handle_relay"} <= set(self.casts))
+        self.assertGreaterEqual(len(self.casts), 19)
         for name, cast in self.casts.items():
             with self.subTest(fixture=name):
-                payload = dag_bytes(cast)
+                payload = dag_bytes(cast, dag_id=name)
                 self.assertEqual((DATA / "admitted_dags" / f"{name}.json").read_bytes(), payload)
                 wire = json.loads(payload)
                 self.assertEqual(wire["format"], FORMAT)
+                self.assertEqual(wire["version"], "0.5")
+                self.assertEqual(wire["id"], name)
+                self.assertIn("sustain_mode", wire["cast_profile"])
                 self.assertEqual(set(wire["port_types"]), {kind.value for kind in PortType})
                 self.assertEqual(legacy.admit(_routes_recipe(wire)).budgets, cast.budgets)
                 self.assertEqual(wire["budget"]["mana"], cast.quote)

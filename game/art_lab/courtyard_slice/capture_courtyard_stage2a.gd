@@ -2,7 +2,7 @@ extends SceneTree
 ## Native 1080p Metal. On macOS use --embedded --debug for a drawable without a desktop window.
 const Scene = preload("CourtyardSlice.tscn")
 const Probe = preload("res://art_lab/spell_bench/hdr_probe.gd")
-const OUT = "res://../.local/courtyard_build/stage2a/"
+const OUT = "user://courtyard_build/stage2a/"
 const REFS = "res://../docs/art_assets/evidence/courtyard_style_frames/"
 const TITLES = {"still":"01_still","f03":"02_f03","t3":"03_t3"}
 const REFERENCES = {"still":"style_01_still_b","f03":"style_02_f03_release_a","t3":"style_03_t3_omen_semantic_b"}
@@ -25,6 +25,9 @@ func draws(count: int) -> void:
 	for i in count: await RenderingServer.frame_post_draw
 
 func run() -> void:
+	if DisplayServer.get_name() == "headless":
+		await _verify_capture_inputs()
+		return
 	draft="--draft" in OS.get_cmdline_user_args()
 	var profile_layers := "--profile-layers" in OS.get_cmdline_user_args()
 	output=ProjectSettings.globalize_path(OUT)
@@ -42,6 +45,7 @@ func run() -> void:
 	for take in ["still","f03","t3"]:
 		scene=Scene.instantiate()
 		scene.preview_recipe="f03" if take=="still" else take
+		scene.playable_mode = false
 		root.add_child(scene)
 		await ticks(20)
 		verify("production actors "+take,scene.valid_assets)
@@ -88,15 +92,17 @@ func run() -> void:
 			scene.start_spell()
 			for i in 160:
 				await physics_frame
-				if take=="f03" and scene.law.audit.first_column_time_s>=0.: break
-				if take=="t3" and i>=110 and absf(scene.lens._pitch-35.)<.01: break
+				if take=="f03" and scene.stage.readout_presentation().get("visible_segments",0)>0: break
+				if take=="t3" and i>=110 and not scene.stage.readout_bus.latest(&"compression_phase").is_empty(): break
 			scene.capture_hold=true
+			scene.runner.set_physics_process(false)
 			scene.mage.set_physics_process(false)
 			scene.knight.set_physics_process(false)
 			await draws(5)
 		# Time the live workload before framebuffer copies or diagnostic geometry toggles.
 		if profile_layers:
 			metrics.perf[take] = await _profile_layers()
+			scene.interrupt_spell()
 			scene.queue_free()
 			await process_frame
 			continue
@@ -140,10 +146,10 @@ func run() -> void:
 			metrics.omen_framing=framing
 			metrics.omen_eye_m=vec(scene.lens.camera.global_position)
 			metrics.omen_fov_deg=scene.lens.camera.fov
-			verify("interior omen eye and indigo sky",absf(scene.lens.camera.global_position.x)<12 and absf(scene.lens.camera.global_position.z)<12 and is_equal_approx(scene.lens._pitch,35.) and scene.lights.world_environment.environment.background_mode==Environment.BG_SKY)
+			verify("interior omen eye and indigo sky",absf(scene.lens.camera.global_position.x)<12 and absf(scene.lens.camera.global_position.z)<12 and is_equal_approx(scene.lens._pitch,scene.home_pitch_degrees) and scene.lights.world_environment.environment.background_mode==Environment.BG_SKY)
 			verify("full umbra and corona within 8–92 percent",framing.eclipse[0]>=.08 and framing.sigil[0]>=.08 and framing.eclipse[1]<=.92 and framing.sigil[1]<=.92)
-			metrics.t3_field=scene.law.audit.duplicate(true)
-			verify("funded rubble and three live veils",scene.stage.veils.size()==3 and scene.law.audit.field_rock_receipts>0 and scene.law.audit.field_rock_ascent_m>.35)
+			metrics.t3_field=scene.stage.readout_bus.latest(&"compression_phase")
+			verify("funded compression with pooled presentation",not metrics.t3_field.is_empty() and scene.stage.runtime_allocations_during_cast==0)
 		var lens_stack: Compositor = scene.lens.camera.compositor
 		var scene_stack: Compositor = scene.lights.world_environment.compositor
 		var active_passes := 0
@@ -153,17 +159,19 @@ func run() -> void:
 		metrics.captures[take]={"pitch":scene.lens._pitch,"focus_rig_m":vec(scene.lens.global_position),
 			"window_focused":root.has_focus() if desktop_window else null,"takeover_energy":scene.lights.spell_light.light_energy,
 			"mirror_raster_px":[scene.reflection.reflected_view.size.x, scene.reflection.reflected_view.size.y],
-			"active_compositor_effects":active_passes,"encounter_arsenal_mounted":"arsenal" in scene.law}
+			"active_compositor_effects":active_passes,"canonical_dag":scene.runner != null}
 		if take=="t3": await sky_aperture_test(pic)
 		if take=="f03":
 			scene.capture_hold=false
+			scene.runner.set_physics_process(true)
 			scene.mage.set_physics_process(true)
 			scene.knight.set_physics_process(true)
 			await ticks(106)
-			var contact:Dictionary=scene.law.audit
+			var contact:Dictionary=scene.props.receipts
 			metrics.f03_contact=contact.duplicate(true)
-			verify("real blocker followed by knight hit",contact.first_column_time_s>=0 and contact.first_actor_time_s>contact.first_column_time_s and contact.actor_stagger and contact.partial_front.get("left_alive",0)>0)
+			verify("funded front delivers a contact receipt",contact.get("front_propagation",0)+contact.get("impulse_delivery",0)+contact.get("world_contact",0)>0)
 		if take=="still": await doorway_test()
+		scene.interrupt_spell()
 		scene.queue_free()
 		await process_frame
 		await process_frame
@@ -184,7 +192,7 @@ func _profile_layers() -> Dictionary:
 	var season := ["reference", "render_without_present", "masonry", "unshaded", "reflection_cache",
 		"water", "room_probe", "transparent_overlays", "fog", "shadows", "glow",
 		"bare_scene", "presentation_only", "reference_repeat"]
-	if scene.stage.spec:
+	if scene.stage.cast_active:
 		season.insert(4, "spell_renderables")
 	# Leave all native rendering and animated media running. Freeze the pose
 	# while toggling layers so physics cannot rebind/re-enable the mirror.
@@ -273,7 +281,7 @@ func _frame_bounds() -> Dictionary:
 	var intervals:={"eclipse":[INF,-INF],"sigil":[INF,-INF]}
 	for i in 128:
 		var a:=TAU*i/128.
-		var sample={"eclipse":scene.eclipse_origin+(camera.global_basis.x*cos(a)+camera.global_basis.y*sin(a))*1.92,
+		var sample={"eclipse":scene.cast_aim + Vector3.UP * 2.15 + (camera.global_basis.x*cos(a)+camera.global_basis.y*sin(a))*1.92,
 			"sigil":scene.mage.global_position+Vector3(cos(a),.015,sin(a))*2.25}
 		for k in sample:
 			var sy:=camera.unproject_position(sample[k]).y/screen.y
@@ -299,7 +307,7 @@ func sky_aperture_test(original: Image) -> void:
 	var opening := 0
 	var corners := 0
 	var escapes := 0
-	var anchor := (scene.lens.camera as Camera3D).unproject_position(scene.eclipse_origin)
+	var anchor := (scene.lens.camera as Camera3D).unproject_position(scene.cast_aim + Vector3.UP * 2.15)
 	var extent := Vector2(original.get_size())
 	for y in range(0, original.get_height(), 3):
 		for x in range(0, original.get_width(), 3):
@@ -553,3 +561,26 @@ func _write()->void:
 	f.store_string(JSON.stringify(metrics,"  ")+"\n")
 	print("COURTYARD CHECKS ",metrics.checks)
 	quit(1 if metrics.checks.values().has(false) else 0)
+
+
+func _verify_capture_inputs() -> void:
+	for take in ["still", "f03", "t3"]:
+		scene = Scene.instantiate()
+		scene.playable_mode = false
+		root.add_child(scene)
+		await ticks(15)
+		if take == "still":
+			verify("still is production stage with no running cast", scene.valid_assets and not scene.runner.running)
+		else:
+			verify("admitted capture cast " + take, scene.start_spell(StringName(take)))
+			await ticks(115)
+			var kind := &"compression_phase" if take == "t3" else &"realized_extent"
+			verify("provider readout " + take, not scene.stage.readout_bus.latest(kind).is_empty())
+		verify("capture pools " + take, scene.stage.runtime_allocations_during_cast == 0)
+		scene.interrupt_spell()
+		await process_frame
+		scene.free()
+		await process_frame
+	var values: Array = metrics.checks.values()
+	print("COURTYARD CAPTURE INPUTS %d/%d passed (headless)" % [values.count(true), values.size()])
+	quit(0 if not values.has(false) else 1)

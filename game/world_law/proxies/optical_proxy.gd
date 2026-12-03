@@ -10,8 +10,12 @@ var _active := false
 
 
 func configure(arena, law: Dictionary, max_distance: float) -> void:
-	super.configure(arena, law, max_distance)
-	_world = arena.world
+	configure_world(arena.world, law, max_distance)
+
+
+func configure_world(world: Node3D, law: Dictionary, max_distance: float) -> void:
+	super.configure(world, law, max_distance)
+	_world = world
 	transmission = clampf(law.get("transmission", _world.units.get("transmission", .25)), 0., 1.)
 	light_level = maxf(0., law.get("light_level", 0.))
 

@@ -4,6 +4,7 @@ extends Node3D
 ## their weight across the local pressure limit enter the capacity calculation.
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Scales = preload("res://world_law/physics_scales_v0_4.gd")
+const Grant = preload("res://world_law/capabilities/arcane_grant.gd")
 const MAX_CONTACTS := 256
 
 var surface: StaticBody3D:
@@ -29,6 +30,8 @@ var _puncture_limit_Pa: float
 var _load_N: float
 var _max_pressure_ratio: float
 var _collapsed := false
+var _grant: Grant
+var _enabled := true
 var _supported: Dictionary[int, int]
 var _pierced: Dictionary[int, bool]
 var _punctured_ids: Array[String]
@@ -36,13 +39,20 @@ var _sleep_contact := KinematicCollision3D.new()
 
 
 func configure(book: Ledger, holder_id: String, size_m: Vector3, capacity_N: float,
-		puncture_limit_Pa: float, queue: ChannelReceipt.TickQueue) -> bool:
+		puncture_limit_Pa: float, queue: ChannelReceipt.TickQueue, grant: Grant = null) -> bool:
 	if _surface or not is_inside_tree() or not book or not book.world(holder_id) or not queue:
 		return false
 	if not size_m.is_finite() or size_m[size_m.min_axis_index()] <= 0.:
 		return false
 	if not is_finite(capacity_N) or capacity_N <= 0. or not is_finite(puncture_limit_Pa) or puncture_limit_Pa <= 0.:
 		return false
+	if grant:
+		if not grant.is_active() or grant.capability != "mechanical_support" or grant.holder != book.world(holder_id) \
+				or grant.relation.endpoints.has("subject") or capacity_N > grant.relation.capacity_micro / 1_000_000. \
+				or not grant.bind_provider(self):
+			return false
+		_grant = grant
+		grant.availability_changed.connect(_set_enabled)
 	_book = book
 	_holder_id = holder_id
 	_queue = queue
@@ -61,6 +71,23 @@ func configure(book: Ledger, holder_id: String, size_m: Vector3, capacity_N: flo
 	PhysicsServer3D.body_set_max_contacts_reported(_surface.get_rid(), MAX_CONTACTS)
 	process_physics_priority = 100
 	return true
+
+
+func _set_enabled(enabled: bool) -> void:
+	enabled = enabled and not _collapsed
+	if not _surface or _enabled == enabled:
+		return
+	_enabled = enabled
+	_surface.collision_layer = 1 if enabled else 0
+	_surface.collision_mask = 1 if enabled else 0
+	PhysicsServer3D.body_set_max_contacts_reported(_surface.get_rid(), MAX_CONTACTS if enabled else 0)
+	if not enabled:
+		for id in _supported:
+			var body := instance_from_id(id) as RigidBody3D
+			if body:
+				body.sleeping = false
+		_supported.clear()
+		_load_N = 0.0
 
 
 static func contact_radius(book: Ledger, body: CollisionObject3D, shape_index: int, up: Vector3) -> float:
@@ -139,7 +166,9 @@ func _receipt(id: int, site: Dictionary, capability: String, changes: Dictionary
 
 
 func _physics_process(_dt: float) -> void:
-	if not _surface or _collapsed:
+	if is_instance_valid(_grant):
+		_set_enabled(_grant.is_active())
+	if not _surface or not _enabled or _collapsed:
 		return
 	var contacts := _contacts()
 	var punctures := {}
@@ -178,6 +207,8 @@ func _physics_process(_dt: float) -> void:
 		PhysicsServer3D.body_set_max_contacts_reported(_surface.get_rid(), 0)
 		_supported.clear()
 		_queue.enqueue(receipt)
+		if is_instance_valid(_grant):
+			_grant.sever_relation("overload")
 		return
 	for id in bearing:
 		if not _supported.has(id):

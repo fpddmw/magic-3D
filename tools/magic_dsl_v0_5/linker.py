@@ -88,6 +88,7 @@ class RulePlan:
     outputs: tuple   # (output port, originating input port)
     reserves: tuple
     processes: tuple = ()
+    mechanisms: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -358,7 +359,8 @@ class ClauseLinker:
                                   tuple(sorted(use.inputs.items())), tuple(sorted(targets.items())),
                                   selection, selected, tuple(acts), data["scope"]["collateral"],
                                   tuple(output_ports), tuple(obligations),
-                                  tuple(node["id"] for node in part["Processes"]["nodes"]))
+                                  tuple(node["id"] for node in part["Processes"]["nodes"]),
+                                  tuple(sorted(data["semantic_boundary"]["allowed_mechanisms"])))
 
         recipe = _merge(parts, order, links)
         admitted = legacy.admit(recipe, "composed")

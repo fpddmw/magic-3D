@@ -6,6 +6,7 @@ var _grant: Grant
 var _body: RigidBody3D
 var _speed: float
 var _response_s: float
+var admitted_flight := false
 
 
 func attach(grant: Grant, max_speed_m_s: float, response_s := .18) -> bool:
@@ -41,9 +42,22 @@ func _physics_process(dt: float) -> void:
 	var center := state.transform.origin + state.center_of_mass
 	var desired := ((global_position - center) / _response_s).limit_length(_speed)
 	var acceleration := (desired - state.linear_velocity) / maxf(_response_s, dt)
-	var requested := _body.mass * (acceleration - state.total_gravity)
 	var limit_N := _grant.relation.capacity_micro / 1000000.
-	var impulse := requested.limit_length(limit_N) * dt
+	var impulse := (_body.mass * (acceleration - state.total_gravity)).limit_length(limit_N) * dt
+	if admitted_flight:
+		# Steer an already-paid launch without supplying positive kinetic work.
+		var axis := (global_position - center).normalized()
+		var velocity := state.linear_velocity
+		var speed := velocity.length()
+		if speed < 0.0001 or velocity.dot(axis) <= 0.0:
+			return
+		var angle := velocity.angle_to(axis)
+		if angle < 0.0001:
+			return
+		var cap := 2.0 * asin(minf(1.0, limit_N * dt / (2.0 * _body.mass * speed)))
+		var ratio := minf(clampf(dt / _response_s, 0.0, 1.0), cap / angle)
+		var direction := velocity.normalized().slerp(axis, ratio)
+		impulse = (direction * speed - velocity) * _body.mass
 	if impulse.is_zero_approx():
 		return
 	_body.apply_central_impulse(impulse)

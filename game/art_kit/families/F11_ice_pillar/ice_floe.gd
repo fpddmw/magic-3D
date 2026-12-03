@@ -1,6 +1,19 @@
 extends RefCounted
 ## Connected waterline silhouette with closed, interlocking plates and frosted bevels.
-static func make(extent: Vector3, material: Material) -> ArrayMesh:
+const REFERENCE_EXTENT := Vector3(3.0, 0.40, 10.0)
+static var _unit: ArrayMesh
+static var bake_count := 0
+
+
+static func warmup() -> ArrayMesh:
+	if _unit == null:
+		_unit = _bake()
+		bake_count += 1
+	return _unit
+
+
+static func _bake() -> ArrayMesh:
+	var extent := REFERENCE_EXTENT
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rng:=RandomNumberGenerator.new()
@@ -63,14 +76,14 @@ static func make(extent: Vector3, material: Material) -> ArrayMesh:
 		result.add_blend_shape("waterline_%d"%k)
 		var cut:=positions.duplicate()
 		for n in positions.size():
-			var p:=positions[n]
+			var p := positions[n] * extent
 			var half_size:=Vector2(extent.x,extent.z)*maxf(.0001,f)*.5
 			var dx:=minf(half_size.x*.27,(1.-f)*.13*(1.+sin(p.z*6.5+p.x*.57)))
 			var dz:=minf(half_size.y*.27,(1.-f)*.074*(1.+sin(p.x*5.3-p.z*.81)))
 			var x:=clampf(p.x,-half_size.x+dx,half_size.x-dx)
 			var z:=clampf(p.z,-half_size.y+dz,half_size.y-dz)
 			var clipped:=Vector2(x-p.x,z-p.z).length()
-			cut[n]=Vector3(x,p.y*f*(1.-smoothstep(.01,.13,clipped)),z)
+			cut[n] = Vector3(x, p.y * f * (1.0 - smoothstep(.01, .13, clipped)), z) / extent
 		var shape:=[]
 		shape.resize(Mesh.ARRAY_MAX)
 		shape[Mesh.ARRAY_VERTEX]=cut
@@ -78,13 +91,12 @@ static func make(extent: Vector3, material: Material) -> ArrayMesh:
 		shape[Mesh.ARRAY_TANGENT]=base[Mesh.ARRAY_TANGENT]
 		stages.append(shape)
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,base,stages)
-	result.surface_set_material(0,material)
 	return result
 
 static func _face(st:SurfaceTool,a:Vector3,b:Vector3,c:Vector3,frost:float)->void:
-	var normal:=(c-a).cross(b-a).normalized()
+	var normal := ((c-a) / REFERENCE_EXTENT).cross((b-a) / REFERENCE_EXTENT).normalized()
 	for p:Vector3 in [a,b,c]:
 		st.set_color(Color(frost,0.,0.))
 		st.set_normal(normal)
 		st.set_uv(Vector2(p.x+.3*p.y,p.z+.52*p.y))
-		st.add_vertex(p)
+		st.add_vertex(p / REFERENCE_EXTENT)

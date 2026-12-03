@@ -1,0 +1,229 @@
+{
+  "actor": "adventurer",
+  "budget": {
+    "external_reserve": [],
+    "mana": {
+      "mana_per_s": 14.388,
+      "max_paid_mana": 52.756,
+      "rates": {
+        "c0_d5": 14.387999999999998
+      },
+      "reserve_capacity": 0,
+      "tariff_version": "tariff-0.3.1",
+      "total_impulse_budget": 0,
+      "upfront_mana": 9.592
+    },
+    "minimum_mana": 52.756,
+    "minimum_start_mana": 52.756,
+    "physics": {
+      "bodies": 0,
+      "edges": 4,
+      "field_target_checks_per_step": 0,
+      "nodes": 4,
+      "quads": 0,
+      "sustained_force_ceiling_n": 0
+    },
+    "rates": {
+      "c0_d5": 14.387999999999998
+    },
+    "render": {
+      "layers": 0,
+      "tracks": 0
+    },
+    "reserve_obligations": [],
+    "tariff_version": "tariff-0.3.1",
+    "upfront_mana": 9.592
+  },
+  "cast_profile": {
+    "max_channel_s": 3.0,
+    "min_commit_s": 0.25,
+    "sustain_mode": "sustained_channel",
+    "tier": 2
+  },
+  "concepts": [
+    {
+      "id": "c0_d1",
+      "nature": "water"
+    },
+    {
+      "id": "c0_d3",
+      "nature": "site"
+    }
+  ],
+  "contracts": [
+    {
+      "controller": "caster",
+      "focus": "none",
+      "id": "c0_d4",
+      "max_s": 3,
+      "mobility": "free",
+      "provider": "@caster"
+    }
+  ],
+  "edges": [
+    {
+      "event": "release",
+      "from": "c0_d5",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "from": {
+        "kind": "locus",
+        "xyz_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d5",
+        "port": "anchor",
+        "rule": "freeze"
+      },
+      "type": "Locus"
+    }
+  ],
+  "entry": [
+    "c0_d5"
+  ],
+  "expression": [],
+  "format": "magic_dag_v0_5",
+  "id": "freeze_water_surface",
+  "nodes": [
+    {
+      "active": [
+        {
+          "ability": "freeze",
+          "op": "Transform",
+          "propagation": {
+            "attenuation": 0.05,
+            "hops": 6,
+            "missing": "stop",
+            "origin": "bound_source",
+            "reach_m": 6,
+            "speed_m_s": 2,
+            "via": "live_material"
+          },
+          "target": "c0_d0"
+        }
+      ],
+      "contract": "c0_d4",
+      "enter": [
+        {
+          "ability": "form",
+          "op": "Establish",
+          "target": "c0_d0"
+        }
+      ],
+      "exit": [
+        {
+          "ability": "end",
+          "op": "Withdraw",
+          "target": "c0_d0"
+        }
+      ],
+      "id": "c0_d5",
+      "join": "any"
+    }
+  ],
+  "port_types": [
+    "Locus",
+    "BodySet",
+    "FieldHandle",
+    "RelationHandle",
+    "ReserveHandle"
+  ],
+  "ports": {
+    "freeze": {
+      "completion": {
+        "event": "release",
+        "node": "c0_d5"
+      },
+      "entry": "c0_d5",
+      "inputs": {
+        "anchor": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c0_d5"
+      ]
+    }
+  },
+  "recipe_version": "0.3.1",
+  "relations": [],
+  "scale": "medium",
+  "scope": {
+    "freeze": {
+      "act": [
+        {
+          "aim_binding": null,
+          "aim_port": null,
+          "external_alias": null,
+          "filter_input": "anchor",
+          "index": 0,
+          "node": "c0_d5",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "anchor",
+        "media": null,
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "Locus"
+      },
+      "mechanisms": [
+        "material_path"
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "concept": "c0_d1",
+      "id": "c0_d0",
+      "initial_phase": "liquid",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "c0_d2"
+      },
+      "spatial": {
+        "carrier": "PathGraph",
+        "distribution": "uniform",
+        "geometry": {
+          "edges": 4,
+          "extent_m": 4,
+          "nodes": 4,
+          "shape": "network"
+        },
+        "reference": {
+          "anchor": "source",
+          "bind": "enter"
+        }
+      }
+    },
+    {
+      "concept": "c0_d3",
+      "id": "c0_d2",
+      "kind": "WorldRef",
+      "source": {
+        "kind": "Reference",
+        "slot": "spring"
+      }
+    }
+  ],
+  "version": "0.5"
+}

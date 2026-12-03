@@ -45,6 +45,7 @@ def _scope(rule):
                      "filter_input": act.selector_input, "aim_port": act.aim_input,
                      "aim_binding": act.aim_binding, "external_alias": alias})
     return {
+        "mechanisms": sorted(rule.mechanisms),
         "filter": {"input": selector.input, "mode": "acquire" if acquire else "bound",
                    "target_type": rule.selected.type.value,
                    "radius_m": selector.radius_m,
@@ -57,7 +58,44 @@ def _scope(rule):
     }
 
 
-def export_dag(cast):
+def _cast_profile(cast, nodes, contracts):
+    by_id = {row["id"]: row for row in contracts}
+    mechanisms = {m for rule in cast.rules for m in rule.mechanisms}
+    charge_contract = None
+    has_sustained_active = False
+    for node in nodes:
+        for op in node.get("active", []):
+            ability = op.get("ability")
+            if ability == "charge":
+                charge_contract = by_id[node["contract"]]
+            elif ability in ("accelerate", "freeze", "bear_load", "warm", "attenuate", "illuminate", "notify"):
+                has_sustained_active = True
+    max_s = max(float(row["max_s"]) for row in contracts)
+    if charge_contract is not None:
+        reserve = charge_contract["reserve"]
+        sustain_mode = "charge_release"
+        min_commit_s = float(reserve["full_charge_s"]) * float(reserve["min_release_ratio"])
+        max_channel_s = float(charge_contract["max_s"])
+        tier = 2
+    elif has_sustained_active:
+        sustain_mode = "sustained_channel"
+        min_commit_s = 0.25
+        max_channel_s = max_s
+        tier = 3 if ("compression_collapse" in mechanisms or cast.admission_recipe["scale"] == "large") else 2
+    else:
+        sustain_mode = "instant"
+        min_commit_s = 0.25
+        max_channel_s = max_s
+        tier = 2
+    return {
+        "sustain_mode": sustain_mode,
+        "min_commit_s": min_commit_s,
+        "max_channel_s": max_channel_s,
+        "tier": tier,
+    }
+
+
+def export_dag(cast, dag_id=None):
     """Serialize an admitted graph. Resolve live ports again at execution time."""
     if not isinstance(cast, AdmittedCast):
         raise TypeError("export_dag requires an AdmittedCast from ClauseLinker")
@@ -99,8 +137,11 @@ def export_dag(cast):
         for obligation in rule.reserves:
             reserve.append({"rule": rule.key, "port": obligation.port, "pin": _handle(obligation.address),
                             "minimum": obligation.minimum, "spend": obligation.spend})
+    contracts = sorted(recipe["Contracts"], key=lambda row: row["id"])
     return {
         "format": FORMAT,
+        "version": "0.5",
+        "id": dag_id or "_".join(rule.key for rule in cast.rules),
         "recipe_version": recipe["version"],
         "scale": recipe["scale"],
         "actor": cast.actor,
@@ -113,10 +154,19 @@ def export_dag(cast):
         "concepts": sorted(recipe["Concepts"], key=lambda row: row["id"]),
         "subjects": sorted(recipe["Subjects"], key=lambda row: row["id"]),
         "relations": sorted(recipe["Relations"], key=lambda row: row["id"]),
-        "contracts": sorted(recipe["Contracts"], key=lambda row: row["id"]),
+        "contracts": contracts,
         "expression": recipe["Expression"],
-        "budget": {**cast.budgets, "minimum_start_mana": cast.minimum_start_mana,
-                   "external_reserve": reserve},
+        "cast_profile": _cast_profile(cast, nodes, contracts),
+        "budget": {
+            **cast.budgets,
+            "tariff_version": cast.quote["tariff_version"],
+            "upfront_mana": cast.quote["upfront_mana"],
+            "rates": cast.quote["rates"],
+            "minimum_mana": cast.minimum_start_mana,
+            "minimum_start_mana": cast.minimum_start_mana,
+            "reserve_obligations": reserve,
+            "external_reserve": reserve,
+        },
     }
 
 
@@ -124,19 +174,23 @@ def _compact_json(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def dag_bytes(cast):
-    return (json.dumps(export_dag(cast), ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+def dag_bytes(cast, dag_id=None):
+    return (json.dumps(export_dag(cast, dag_id=dag_id), ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
             + "\n").encode("utf-8")
 
 
 def fixture_casts():
     actor = "adventurer"
     rock = WorldAddress("world", "courtyard_granite", 3)
+    ice = WorldAddress("world", "courtyard_ice_block", 1)
+    wood = WorldAddress("world", "courtyard_fence", 1)
     aim = WorldAddress("world", "courtyard_aim", 1, "position")
     relay = WorldAddress("relation", "courtyard_suspension", 5, "members")
     locus = Locus((0, 0, 0))
     world = WorldSnapshot(
         [Body(rock.key, rock.generation, "rock", Locus((1, 0, 0)), controller=actor),
+         Body(ice.key, ice.generation, "ice", Locus((1, 0, 1)), controller=actor),
+         Body(wood.key, wood.generation, "wood", Locus((0, 0, 1)), controller=actor),
          Body(aim.key, aim.generation, "metal", Locus((0, 0, 8)))],
         {("relation", relay.key): LiveHandle(PortType.RELATION, 5, actor, (rock,), signature="mechanical")},
         {"rubble": Knot(locus), "retained_stone": Knot(relay), "aim": Knot(aim)},
@@ -144,26 +198,63 @@ def fixture_casts():
     library = ClauseLibrary()
     for name in ("acquire_rock", "sustain_hover", "project_body"):
         library.register(LearnedClause.load(DATA / f"{name}.json"))
+    clauses_dir = DATA / "clauses"
+    if clauses_dir.exists():
+        for path in sorted(clauses_dir.glob("*.json")):
+            library.register(LearnedClause.load(path))
     linker = ClauseLinker(library)
 
     def cast(*uses):
-        return linker.compose(uses, world=world, actor=actor, mana_budget=100)
+        return linker.compose(uses, world=world, actor=actor, mana_budget=300)
 
     def hold(source):
         return ClauseUse("hold", "sustain_hover", {"bodies": source})
 
-    def throw(source):
-        return ClauseUse("throw", "project_body", {"bodies": source, "aim": WorldAddress("knot", "aim")},
+    def throw(source, key="throw"):
+        return ClauseUse(key, "project_body", {"bodies": source, "aim": WorldAddress("knot", "aim")},
                          {"tracking": "follow"})
 
     get = ClauseUse("get", "acquire_rock", {"anchor": WorldAddress("knot", "rubble")})
-    return {
+    cases = {
         "acquire_rock": cast(get),
         "sustain_hover": cast(hold(rock)),
         "project_body": cast(throw(rock)),
         "core_chain_follow": cast(get, hold(OutputRef("get", "bodies")), throw(OutputRef("hold", "bodies"))),
         "live_handle_relay": cast(hold(WorldAddress("knot", "retained_stone")), throw(OutputRef("hold", "bodies"))),
     }
+    if (clauses_dir / "arc_pressure_front.json").exists():
+        front = ClauseUse("front", "arc_pressure_front", {"origin": locus, "aim": WorldAddress("knot", "aim")})
+        get_ice = ClauseUse("get_ice", "acquire_ice", {"anchor": WorldAddress("knot", "rubble")})
+        get_wood = ClauseUse("get_wood", "acquire_wood", {"anchor": WorldAddress("knot", "rubble")})
+        cases.update({
+            "arc_pressure_front": cast(front),
+            "gale_pry_barricade": cast(ClauseUse("gale", "gale_pry_barricade",
+                                                 {"origin": locus, "aim": WorldAddress("knot", "aim")})),
+            "radial_pressure_wave": cast(ClauseUse("wave", "radial_pressure_wave",
+                                                   {"origin": locus, "aim": WorldAddress("knot", "aim")})),
+            "guided_rock_volley": cast(get, hold(OutputRef("get", "bodies")),
+                                       ClauseUse("throw", "project_body",
+                                                 {"bodies": OutputRef("hold", "bodies"),
+                                                  "aim": WorldAddress("knot", "aim")},
+                                                 {"tracking": "follow", "target_media": "rock"})),
+            "guided_ice_volley": cast(get_ice, hold(OutputRef("get_ice", "bodies")),
+                                      throw(OutputRef("hold", "bodies"))),
+            "guided_wood_volley": cast(get_wood, hold(OutputRef("get_wood", "bodies")),
+                                       throw(OutputRef("hold", "bodies"))),
+            "freeze_water_surface": cast(ClauseUse("freeze", "freeze_water_surface", {"anchor": locus})),
+            "pure_gravity_gather": cast(ClauseUse("pull", "pure_gravity_gather", {"anchor": locus})),
+            "gravity_horizon_ritual": cast(ClauseUse("well", "gravity_horizon_ritual", {"anchor": locus})),
+            "molten_reactor_sun": cast(ClauseUse("reactor", "molten_reactor_sun", {"anchor": locus})),
+            "zero_g_lift": cast(ClauseUse("lift", "zero_g_lift", {"anchor": locus})),
+            "heavy_g_crush": cast(ClauseUse("crush", "heavy_g_crush", {"anchor": locus})),
+            "ward_load_barrier": cast(ClauseUse("ward", "ward_load_barrier", {"anchor": locus})),
+            "thermal_warm_pulse": cast(ClauseUse("warm", "thermal_warm_pulse", {"anchor": locus})),
+            "arc_heat_front": cast(front, ClauseUse("heat", "thermal_warm_pulse",
+                                                     {"anchor": OutputRef("front", "impact_point")})),
+            "arc_frost_front": cast(front, ClauseUse("frost", "freeze_water_surface",
+                                                      {"anchor": OutputRef("front", "impact_point")})),
+        })
+    return cases
 
 
 def main():
@@ -178,7 +269,7 @@ def main():
     cases = fixture_casts()
     for name, cast in cases.items():
         path = output / f"{name}.json"
-        payload = dag_bytes(cast)
+        payload = dag_bytes(cast, dag_id=name)
         if args.check:
             if not path.exists() or path.read_bytes() != payload:
                 parser.exit(1, f"outdated DAG fixture {path}\n")

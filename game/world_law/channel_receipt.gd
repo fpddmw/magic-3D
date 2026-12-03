@@ -37,6 +37,7 @@ func snapshot() -> ChannelReceipt:
 
 
 class TickQueue:
+	signal committed_receipt(receipt: ChannelReceipt)
 	var _tick := -1
 	var _seen: Dictionary[String, bool]
 	var _pending: Array[ChannelReceipt]
@@ -51,6 +52,8 @@ class TickQueue:
 			return false
 		_seen[receipt.receipt_id] = true
 		_pending.append(receipt.snapshot())
+		if committed_receipt.has_connections():
+			committed_receipt.emit(receipt.snapshot())
 		return true
 
 	func drain() -> Array[ChannelReceipt]:

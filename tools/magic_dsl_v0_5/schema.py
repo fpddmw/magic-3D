@@ -181,7 +181,9 @@ def validate_clause(data):
     require(type(scope["act"]) is list and scope["act"], "act", "expected explicit scoped operations")
     scoped_ops = {}
     aliased_bodies = set()
+    scoped_materials = set()
     relayed_relations = set()
+    acted_relations = set()
     delivery = dict(legacy.delivery_ops(recipe))
     for act in scope["act"]:
         fields(act, "act", ("node", "phase", "index"), ("aim",))
@@ -205,6 +207,10 @@ def validate_clause(data):
                         for process in admitted.nodes.values()
                         for _, _, other in legacy.operations(process) if other["target"] == op["target"]),
                     "act", "an aliased projection subject cannot carry independent world effects")
+        if op["ability"] in ("freeze", "solidify", "melt", "fracture", "grow"):
+            scoped_materials.add(op["target"])
+        if op["target"] in admitted.relations:
+            acted_relations.add(op["target"])
         if typ == PortType.FIELD:
             require(admitted.subjects.get(op["target"], {}).get("kind") == "Field", "act",
                     "FieldHandle relay requires a matching frozen field target")
@@ -217,12 +223,19 @@ def validate_clause(data):
             require(geometry.get("shape") == "sphere" and geometry["extent_m"] >= selector["radius_m"],
                     "selector.radius_m", "acquisition exceeds the priced spherical extent")
     require(scoped_ops.keys() == delivery.keys(), "act", "every delivered world operation must be scoped")
-    # The frozen recipe may name the endpoints of an aliased relation for signature
-    # checking. Their identities still come from the same live RelationHandle.
-    endpoints = {admitted.relations[r][end] for r in relayed_relations for end in ("from", "to")}
-    require(all(s["kind"] != "WorldRef" or sid in endpoints for sid, s in admitted.subjects.items()),
+    # The frozen recipe may name the endpoints of an aliased/acted relation or
+    # a borrowed environmental medium for signature checking.
+    endpoints = {admitted.relations[r][end] for r in (relayed_relations | acted_relations) for end in ("from", "to")}
+    borrowed_refs = {
+        admitted.subjects[sid]["source"]["ref"]
+        for sid in scoped_materials
+        if admitted.subjects.get(sid, {}).get("source", {}).get("kind") == "Borrow"
+    }
+    require(all(s["kind"] != "WorldRef" or sid in (endpoints | borrowed_refs)
+                for sid, s in admitted.subjects.items()),
             "recipe.Subjects", "world references need an explicit typed relay")
-    require(all(s["kind"] != "Material" or sid in aliased_bodies for sid, s in admitted.subjects.items()),
+    require(all(s["kind"] != "Material" or sid in (aliased_bodies | scoped_materials)
+                for sid, s in admitted.subjects.items()),
             "recipe.Subjects", "scoped material acts must bind existing bodies")
     if reserve_inputs:
         require(admitted.charge_node is None, "reserves",

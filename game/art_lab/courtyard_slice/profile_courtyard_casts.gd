@@ -2,7 +2,7 @@ extends SceneTree
 ## Measure time between render completions across the first cast, including its input frame.
 ## On macOS use --embedded --debug --windowed for a Metal drawable without a desktop window.
 const Room = preload("res://art_lab/courtyard_slice/CourtyardSlice.tscn")
-const OUT := "res://../.local/courtyard_build/live_casts/"
+const OUT := "user://courtyard_build/live_casts/"
 var beats: Array[StringName] = []
 var idle_us := 0
 var pre_draw_us := 0
@@ -10,10 +10,13 @@ var pre_draw_us := 0
 func _initialize() -> void:
 	call_deferred("_run")
 
-func _on_beat(beat: StringName) -> void:
+func _on_beat(beat: StringName, _point: Vector3) -> void:
 	beats.append(beat)
 
 func _run() -> void:
+	if DisplayServer.get_name() == "headless":
+		await _verify_profile_inputs()
+		return
 	if RenderingServer.get_current_rendering_driver_name() != "metal":
 		push_error("Live courtyard profiling requires a native Metal viewport.")
 		quit(1)
@@ -40,9 +43,9 @@ func _run() -> void:
 		room.set_playable(false)
 		for warm in 120: await RenderingServer.frame_post_draw
 		beats.clear()
-		room.stage.beat_observed.connect(_on_beat)
+		room.mage.cast_window.connect(_on_beat)
 		var mirror: Object = room.reflection.reflected_view
-		var target: Vector3 = room.knight.global_position if id == &"f03" else Vector3(-4.4,0.,-2.95)
+		var target: Vector3 = room.knight.global_position + Vector3.UP if id == &"f03" else Vector3(-4.4,0.,-2.95)
 		var rows := []
 		var samples: Array[float] = []
 		var start_epoch := Time.get_unix_time_from_system()
@@ -63,8 +66,8 @@ func _run() -> void:
 			previous = now
 			var reading: Dictionary = room.stage.readout_bus.latest(&"compression_phase")
 			rows.append({"frame":index, "ms":elapsed, "beat":beats.duplicate(),
-				"age_s":room.stage.age if room.stage.spec else null, "phase":reading.get("phase_index"),
-				"carrier":is_instance_valid(room.stage.carrier), "focused":root.has_focus() if DisplayServer.get_name() != "embedded" else null})
+				"age_s":room.session.elapsed if room.stage.cast_active else null, "phase":reading.get("phase_index"),
+				"carrier":room.stage.form_pool.slots.any(func(slot): return slot.leased), "focused":root.has_focus() if DisplayServer.get_name() != "embedded" else null})
 			beats.clear()
 			samples.append(elapsed)
 			if whole_cast:
@@ -74,7 +77,7 @@ func _run() -> void:
 				row.from_post_to_idle_ms = (idle_us - begin) * .001
 				row.idle_to_pre_ms = (pre_draw_us - idle_us) * .001
 				row.draw_ms = (now - pre_draw_us) * .001
-				if not room.stage.spec and ended_tick < 0:
+				if not room.stage.cast_active and ended_tick < 0:
 					ended_tick = tick
 				if ended_tick >= 0 and tick - ended_tick >= 12: break
 				if not started or tick > 1200:
@@ -91,7 +94,8 @@ func _run() -> void:
 			"slowest_active":active_frames.slice(0,5), "slowest_including_tail":by_cost.slice(0,5), "same_reflection_target":fixed_mirror,
 			"median_ms":(samples[(samples.size()-1)/2]+samples[samples.size()/2])*.5,
 			"p95_ms":samples[ceili(.95*samples.size())-1], "max_ms":samples.back(), "frames":rows}
-		room.spell_audio.clear()
+		room.interrupt_spell()
+		await process_frame
 		room.free()
 		await process_frame
 	var file := FileAccess.open(output.path_join("live_casts.json"),FileAccess.WRITE)
@@ -99,3 +103,26 @@ func _run() -> void:
 	# Allow the audio mixer to retire stopped WAV playbacks after the last sample.
 	await create_timer(.2, true, false, true).timeout
 	quit(0 if ok and file != null else 1)
+
+
+func _verify_profile_inputs() -> void:
+	var passed := 0
+	for id in [&"f03", &"gravity_horizon_ritual"]:
+		var room := Room.instantiate()
+		room.playable_mode = false
+		root.add_child(room)
+		await physics_frame
+		var pool_size: int = room.stage.form_pool.allocated_slots
+		if room.start_spell(id):
+			for i in 110:
+				await physics_frame
+			var kind := &"compression_phase" if id == &"gravity_horizon_ritual" else &"realized_extent"
+			if not room.stage.readout_bus.latest(kind).is_empty() and room.stage.form_pool.allocated_slots == pool_size \
+					and room.stage.runtime_allocations_during_cast == 0:
+				passed += 1
+		room.interrupt_spell()
+		await process_frame
+		room.free()
+		await process_frame
+	print("COURTYARD PROFILE INPUTS %d/2 passed (headless)" % passed)
+	quit(0 if passed == 2 else 1)

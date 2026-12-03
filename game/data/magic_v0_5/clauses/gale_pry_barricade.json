@@ -1,0 +1,199 @@
+{
+  "version": "0.5",
+  "id": "gale_pry_barricade",
+  "label": "裂阵重风",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "courtyard_v0_5_unified",
+    "intent": "蓄积强压风锋以高冲量冲击前方阻体。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "pressure",
+      "structural_shear"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "origin": {
+        "type": "Locus"
+      },
+      "aim": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {
+      "impact_point": {
+        "type": "Locus",
+        "from_input": "aim"
+      }
+    },
+    "entry": "charge",
+    "completion": {
+      "node": "deliver",
+      "event": "release"
+    },
+    "minimum_mana": 2,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "origin",
+      "media": [],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "deliver",
+        "phase": "enter",
+        "index": 1,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "裂阵重风",
+    "scale": "large",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "air"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "effect",
+        "kind": "Field",
+        "concept": "nature",
+        "medium": "ambient_air",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "geometry": {
+            "shape": "cone",
+            "extent_m": 6.5,
+            "half_angle_deg": 28
+          },
+          "reference": {
+            "anchor": "caster",
+            "bind": "enter"
+          },
+          "distribution": "linear_falloff"
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "charge"
+      ],
+      "nodes": [
+        {
+          "id": "charge",
+          "contract": "gather",
+          "join": "any",
+          "enter": [],
+          "active": [
+            {
+              "op": "Transfer",
+              "ability": "charge",
+              "target": "@reserve"
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "release",
+              "when": "reserve_ready",
+              "to": [
+                "deliver"
+              ]
+            },
+            {
+              "event": "release",
+              "when": "reserve_low",
+              "to": []
+            },
+            {
+              "event": "interrupt",
+              "when": "always",
+              "to": []
+            }
+          ]
+        },
+        {
+          "id": "deliver",
+          "contract": "burst",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "effect"
+            },
+            {
+              "op": "Drive",
+              "ability": "impulse",
+              "target": "effect",
+              "axis": "aim",
+              "allocation": "distance_weighted",
+              "budget": "paid_reserve"
+            }
+          ],
+          "active": [],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "effect"
+            }
+          ],
+          "on": [
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "gather",
+        "controller": "caster",
+        "mobility": "slow_walk",
+        "focus": "exclusive",
+        "provider": "@caster",
+        "max_s": 2.5,
+        "reserve": {
+          "full_charge_s": 1.5,
+          "min_release_ratio": 0.2
+        }
+      },
+      {
+        "id": "burst",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 1.0
+      }
+    ],
+    "Expression": []
+  }
+}

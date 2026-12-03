@@ -1,0 +1,149 @@
+{
+  "version": "0.5",
+  "id": "molten_reactor_sun",
+  "label": "熔融热核炉",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "courtyard_v0_5_unified",
+    "intent": "在中阶引力井中挤压岩石升温进入炽热熔融态。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "gravity",
+      "compression_collapse",
+      "blackbody_radiation"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "anchor": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {
+      "bodies": {
+        "type": "BodySet",
+        "from_input": "anchor"
+      }
+    },
+    "entry": "work",
+    "completion": {
+      "node": "work",
+      "event": "timeout"
+    },
+    "minimum_mana": 2,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "anchor",
+      "media": [],
+      "tags_all": [],
+      "acquire": true,
+      "radius_m": 4.4
+    },
+    "act": [
+      {
+        "node": "work",
+        "phase": "active",
+        "index": 0
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "熔融热核炉",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "gravity"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "effect",
+        "kind": "Field",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "geometry": {
+            "shape": "sphere",
+            "extent_m": 5.0
+          },
+          "reference": {
+            "anchor": "aim_point",
+            "bind": "enter"
+          },
+          "distribution": "uniform"
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "work"
+      ],
+      "nodes": [
+        {
+          "id": "work",
+          "contract": "supply",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "effect"
+            }
+          ],
+          "active": [
+            {
+              "op": "Drive",
+              "ability": "accelerate",
+              "target": "effect",
+              "axis": "radial_in"
+            }
+          ],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "effect"
+            }
+          ],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "supply",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 8.0
+      }
+    ],
+    "Expression": []
+  }
+}

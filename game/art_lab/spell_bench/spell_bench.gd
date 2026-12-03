@@ -2,15 +2,16 @@ extends Node3D
 ## Geometry and input for the isolated integration fixture.
 
 const Stage = preload("res://art_kit/spells/spell_stage.gd")
-const Spec = preload("res://art_kit/spells/spell_presentation_spec.gd")
-const Law = preload("spell_bench_law.gd")
+const Session = preload("res://art_lab/admitted_spell_session.gd")
+const Props = preload("res://art_lab/courtyard_slice/courtyard_world_props.gd")
 const World = preload("res://world_law/hall_world.gd")
 const Support = preload("res://runtime/character_support.gd")
 const Rig = preload("res://runtime/courtyard_actors/humanoid_rig_adapter.gd")
 const MageScene = preload("res://runtime/courtyard_actors/CourtyardMage.tscn")
 const KnightScene = preload("res://runtime/courtyard_actors/StoneKnight.tscn")
 const WaterSurface = preload("res://art_kit/media/water/water_surface.tres")
-const RECIPES := ["f03", "b1", "j08", "t3"]
+const RECIPES := [&"arc_pressure_front", &"guided_rock_volley", &"freeze_water_surface", &"gravity_horizon_ritual"]
+const MANA_ID := "spell_bench/caster/mana"
 const MAGE_START := Vector3(-2.70, .006, 1.45)
 const KNIGHT_START := Vector3(3.10, .006, -1.15)
 const COLUMN_CENTER := Vector3(1.11, 1.25, 2.75)
@@ -24,8 +25,13 @@ var mage
 var knight
 var world: World
 var stage: Stage
-var law: Law
-var recipe: Spec
+var session: Session
+var runner:
+	get: return session.runner
+var queue: ChannelReceipt.TickQueue
+var pool
+var receipt_counts: Dictionary
+var active_id: StringName
 var column: StaticBody3D
 var rocks: Array[RigidBody3D] = []
 var water: MeshInstance3D
@@ -42,13 +48,6 @@ var _trim: StandardMaterial3D
 var _current := 0
 
 
-var player: CharacterBody3D:
-	get:
-		# Use frozen field's world_body port for these stones. Its older player
-		# port belongs to the main controller's public velocity interface.
-		return mage if recipe and recipe.operation != Spec.Operation.FIELD else null
-
-
 func _ready() -> void:
 	Rig.register_character_texture_uids()
 	var slate:=ShaderMaterial.new()
@@ -59,37 +58,31 @@ func _ready() -> void:
 	_trim = _pbr(Color("#626b72"), .77)
 	_build_deck()
 	_build_gallery()
+	_build_fixture()
 	load_sample(0)
 
 
-func load_sample(index: int) -> void:
-	_current = index
-	if _fixture:
+func _build_fixture() -> void:
+	if is_instance_valid(_fixture):
+		session.cancel()
 		lights.register_actor(null)
-		lights.end_takeover()
-		lens.set_omen_active(false, 0.0)
-		lens.camera.v_offset = 0.0
 		_fixture.free()
-	beats.clear()
-	cues.clear()
 	rocks.clear()
-	recipe = ResourceLoader.load("res://art_kit/spells/recipes/" + RECIPES[index] + ".tres") as Spec
-	assert(recipe and recipe.valid(), "SpellBench configured an incomplete presentation recipe")
+	receipt_counts.clear()
 	_fixture = Node3D.new()
 	_fixture.name = "Specimen"
 	add_child(_fixture)
 	world = World.new()
 	_fixture.add_child(world)
+	queue = ChannelReceipt.TickQueue.new()
+	queue.committed_receipt.connect(_observe)
+	world.ledger.open_account(MANA_ID, "mana", 64_000_000_000)
 	column = _build_column(_fixture, COLUMN_CENTER)
 	world.ledger.create_world("column", "lab", column)
 	water = _build_water(_fixture)
-	var phase := recipe.operation == Spec.Operation.PHASE_CHANGE
-	var field := recipe.operation == Spec.Operation.FIELD
-	lens.position = CAMERA_HOME
-	if field:
-		lens.position += Vector3(0.0, .53, -.30)
+	pool = Props.add_pool(world, queue, WATER_BED, POOL_DIMENSIONS)
 	mage = MageScene.instantiate()
-	mage.position = Vector3(-2.65,.006,WATER_BED.z) if phase else MAGE_START
+	mage.position = MAGE_START
 	mage.player_controlled = false
 	_fixture.add_child(mage)
 	knight = KnightScene.instantiate()
@@ -100,44 +93,98 @@ func load_sample(index: int) -> void:
 	world.ledger.create_world("caster", "lab", mage)
 	world.ledger.create_world("knight", "lab", knight)
 	valid_assets = _mount(mage, "mage", "mage_staff", &"StaffSocket") and _mount(knight, "stone_knight", "stone_greatsword", &"SwordSocket")
-	if not valid_assets:
-		push_error("SpellBench requires the production GLB actors and UAL1 libraries.")
 	mage.follow_light.hide()
 	lights.register_actor(mage)
-	heading = Vector3(1.0, 0.0, -0.13).normalized()
-	if field:
-		heading = Vector3(eclipse_origin.x - mage.position.x, 0.0, eclipse_origin.z - mage.position.z).normalized()
-	var aim: Vector3 = mage.global_position + heading * 6.0
-	mage.set_aim_point(aim)
-	mage.look_at(aim)
-	knight.look_at_from_position(knight.global_position, Vector3(mage.position.x, knight.position.y, mage.position.z))
-	if recipe.operation in [Spec.Operation.GUIDED_MOTION, Spec.Operation.FIELD]:
-		_add_rocks()
+	_add_rocks()
 	stage = Stage.new()
-	for child in ["Ground", "Shapes", "Volume", "Fragments"]:
-		var layer := Node3D.new()
-		layer.name = child
-		stage.add_child(layer)
 	_fixture.add_child(stage)
-	stage.bind_clock(mage.rig, lights, lens)
-	stage.stone_sources.assign(rocks)
-	stage.beat_observed.connect(func(beat: StringName): beats.append(String(beat)))
-	stage.audio_cue.connect(func(cue: StringName, _family: StringName, _position: Vector3): cues.append(String(cue)))
-	law = Law.new()
-	_fixture.add_child(law)
-	law.bind(self)
+	lens.camera.make_current()
+	stage.warmup_pools()
+	stage.bind_environment(lights, lens)
+	stage.audio_cue.connect(_audio_cue)
+	session = Session.new()
+	world.add_child(session)
+	session.mount(world, stage, queue, MANA_ID)
+	mage.cast_window.connect(_animation_beat)
+
+
+func load_sample(index: int) -> void:
+	_current = index
+	active_id = RECIPES[index]
+	session.cancel()
+	beats.clear()
+	cues.clear()
 	autowalk = false
+	mage.set_physics_process(true)
+	lens.position = CAMERA_HOME
+	var start := Vector3(-2.65,.006,WATER_BED.z) if index == 2 else MAGE_START
+	mage.position = start
+	mage.velocity = Vector3.ZERO
+	mage._action = &""
+	mage.rig.play_clip(&"idle")
+	mage.set_aim_point(start + Vector3.RIGHT * 4.0)
+	knight.position = KNIGHT_START
+	knight.velocity = Vector3.ZERO
 
 
-func start_spell() -> void:
-	var origin: Vector3 = mage.global_position
-	var locus := origin + heading * 3.1
-	if recipe.operation == Spec.Operation.PHASE_CHANGE:
-		locus = WATER_BED + Vector3.UP * POOL_DIMENSIONS.y
-	elif recipe.tier == 3:
-		locus = eclipse_origin
-	if stage.begin(recipe, Vector3(origin.x, 0.0, origin.z), heading, locus):
-		mage.begin_cast(origin + heading * 6.0)
+func start_spell() -> bool:
+	return cast_document(active_id, sample_aim(_current), true)
+
+
+func sample_aim(index: int) -> Vector3:
+	match index:
+		1: return Vector3(-1.1, .5, 1.65)
+		2: return WATER_BED + Vector3.UP * .34
+		3: return Vector3(-1.2, 0.0, 1.15)
+	return KNIGHT_START + Vector3.UP
+
+
+func cast_document(id: StringName, point: Vector3, animate := false) -> bool:
+	var dag := session.document(String(id))
+	if dag.is_empty() or session.runner.running:
+		return false
+	var origin: Vector3 = mage.global_position + Vector3.UP * 1.02
+	var target: Vector3 = knight.global_position + Vector3.UP if id == &"guided_rock_volley" else point
+	var options := {"caster_node":mage, "override_loci":{"origin":origin, "get/anchor":point,
+		"get_ice/anchor":point, "get_wood/anchor":point, "well/anchor":point + Vector3.UP * 1.0}}
+	if not session.start(dag, origin, target, options, animate):
+		return false
+	var mode: String = dag.cast_profile.sustain_mode
+	if animate:
+		if mode == "instant":
+			if not mage.begin_cast(point, dag.cast_profile.tier):
+				session.cancel()
+				return false
+		else:
+			if not mage.begin_channel(point):
+				session.cancel()
+				return false
+			session.notify_beat(&"channel_start")
+	if mode == "charge_release":
+		session.release_when_ready(.72)
+	return true
+
+
+func _animation_beat(beat: StringName, _aim: Vector3) -> void:
+	beats.append(String(beat))
+	session.notify_beat(&"commit" if beat == &"commit_release" else beat)
+
+
+func _audio_cue(cue: StringName, _family: StringName, _position: Vector3) -> void:
+	cues.append(String(cue))
+
+
+func _observe(receipt: ChannelReceipt) -> void:
+	receipt_counts[receipt.capability] = int(receipt_counts.get(receipt.capability, 0)) + 1
+	if "pool" in receipt.receivers and receipt.capability == "phase_change":
+		water.visible = ice_mass_mg() < pool.record.components.water_cell.capacity_mg
+
+
+func ice_mass_mg() -> int:
+	var frozen := 0
+	for amount in pool.record.components.water_cell.ice_lots.values():
+		frozen += int(amount)
+	return frozen
 
 
 func _mount(body, model: String, weapon: String, socket: StringName) -> bool:
@@ -148,11 +195,11 @@ func _mount(body, model: String, weapon: String, socket: StringName) -> bool:
 
 
 func _physics_process(dt: float) -> void:
-	if not law:
-		return
-	law.advance(dt)
-	stage.advance(dt)
-	if automatic_cross and recipe.operation == Spec.Operation.PHASE_CHANGE and law.audit.ice_frozen_mg == law.ground_mg:
+	session.advance(dt)
+	queue.drain()
+	if not runner.running and mage._action == &"channel_loop":
+		mage.end_channel()
+	if automatic_cross and ice_mass_mg() == pool.record.components.water_cell.capacity_mg:
 		if not autowalk:
 			autowalk = true
 			mage.set_physics_process(false)
@@ -160,15 +207,10 @@ func _physics_process(dt: float) -> void:
 			mage.look_at(mage.global_position + Vector3.RIGHT)
 			mage.rig.play_clip(&"move")
 		if mage.position.x < 2.80:
-			mage.velocity = Vector3(2.25, mage.velocity.y, 0) + mage.get_gravity()*dt
+			mage.velocity = Vector3(2.25, mage.velocity.y, 0) + mage.get_gravity() * dt
 			mage.move_and_slide()
 			Support.after_slide(mage, mage.mass)
 			mage.rig.step(dt)
-		elif mage.rig.animation_player.current_animation != &"idle":
-			mage.rig.play_clip(&"idle")
-	elif recipe.operation == Spec.Operation.PHASE_CHANGE and law.audit.ice_frozen_mg == law.ground_mg:
-		mage.player_controlled = true
-		mage.clear_aim_point()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -178,8 +220,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		load_sample(event.keycode - KEY_1)
 		start_spell()
 	elif event.keycode == KEY_ESCAPE:
-		stage.interrupt()
+		session.cancel()
+		mage.interrupt_channel()
 	elif event.keycode == KEY_R:
+		_build_fixture()
 		load_sample(_current)
 
 
@@ -302,11 +346,10 @@ func _build_water(parent: Node3D) -> MeshInstance3D:
 func _add_rocks() -> void:
 	const Sizes := [Vector3(.46,.37,.41), Vector3(.35,.31,.44), Vector3(.29,.28,.30), Vector3(.34,.32,.38)]
 	const Points := [Vector3(-1.23,.32,2.58), Vector3(-.98,.27,.29), Vector3(-2.19,.26,.24), Vector3(-.51,.25,1.04)]
-	const FieldPoints := [Vector3(-2.35,.32,-2.0), Vector3(1.03,.27,-.80), Vector3(-1.71,.26,-.92), Vector3(2.04,.25,-1.55)]
-	var material: Material = recipe.material if recipe.material else preload("res://art_kit/media/rock/rock_stylized.tres")
+	var material: Material = preload("res://art_kit/media/rock/rock_stylized.tres")
 	for i in Points.size():
 		var id := "stone/%d" % i
-		var p: Vector3 = FieldPoints[i] if recipe.operation == Spec.Operation.FIELD else Points[i]
+		var p: Vector3 = Points[i]
 		var body := world.make_body("Rubble%d" % i, p, 16.0+i*2.5, Sizes[i], material, {"world_id": id})
 		var mesh: MeshInstance3D = body.get_child(0)
 		var path: String = "res://art_kit/hosts/H01/models/" + (["granite_erratic","limestone_spall","shale_fan","veined_flint"][i]) + ".glb"
