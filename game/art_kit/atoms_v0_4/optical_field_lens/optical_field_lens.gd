@@ -81,10 +81,11 @@ func sync_camera() -> void:
 			var stack := Compositor.new()
 			var inherited := prior
 			if not inherited:
-				for env: WorldEnvironment in get_tree().root.find_children("*","WorldEnvironment",true,false):
-					if env.get_viewport().find_world_3d()==get_world_3d() and env.compositor:
-						inherited=env.compositor
-						break
+				# Godot 4.5 WorldEnvironment selects the first member of this
+				# scenario group when it installs its compositor.
+				var group := "_world_compositor_%d" % eye.get_world_3d().scenario.get_id()
+				var env := get_tree().get_first_node_in_group(group) as WorldEnvironment
+				if env: inherited = env.compositor
 			if inherited: stack.compositor_effects = inherited.compositor_effects.duplicate()
 			_chain={"prior":prior,"stack":stack,"count":0,"fronts":{},"pressure_effect":null}
 			eye.set_meta(SLOT,_chain)

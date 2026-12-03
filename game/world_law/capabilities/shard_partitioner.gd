@@ -6,6 +6,10 @@ extends RefCounted
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
 const EPS := 0.00001
+const HULL_BOUNDS := &"_partition_collider_bounds"
+# ConvexHullInternal::compute/get_coordinates, Godot 4.5. Other versions use
+# the engine's own shape bounds until their hull representation is verified.
+static var _godot_45_hull := int(Engine.get_version_info().hex) >> 8 == 0x0405
 
 
 ## The returned offsets are in source space. Vertices and planes are relative
@@ -23,11 +27,19 @@ static func _box_planes() -> Array[Plane]:
 
 static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: Array[Plane],
 		total_mg: int, locus_local: Vector3, stress_dir: Vector3, count: int, seed_val: int,
-		medium: String) -> Array[Dictionary]:
+		medium: String, quotas: Array[int] = [], paint_exterior: Array[Plane] = []) -> Array[Dictionary]:
 	if not size_m.is_finite() or size_m[size_m.min_axis_index()] <= 0.0 or count < 2 or count > 5:
 		return []
 	if total_mg < count or not locus_local.is_finite() or not stress_dir.is_finite() or stress_dir.is_zero_approx():
 		return []
+	if not quotas.is_empty():
+		var quota_sum := 0
+		for share in quotas:
+			if share <= 0:
+				return []
+			quota_sum += share
+		if quotas.size() != count or quota_sum != total_mg:
+			return []
 	# Work in a unit box so an embedded tile and a long beam use the same tolerances.
 	var stress_axis := stress_dir.normalized()
 	var stress := (stress_axis * size_m).normalized()
@@ -38,11 +50,14 @@ static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: A
 	if source.is_empty():
 		return []
 	var cells: Array[Dictionary] = [source]
+	var quota_mg := total_mg
 	while cells.size() < count:
 		var index := 0
 		for i in range(1, cells.size()):
 			if cells[i].volume > cells[index].volume:
 				index = i
+		if not quotas.is_empty():
+			index = cells.size() - 1
 		var parent := cells[index]
 		var accepted := false
 		for attempt in 32:
@@ -59,14 +74,26 @@ static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: A
 			var contact := clampf(inverse_lerp(low, high, normal.dot(locus)), 0.0, 1.0)
 			var fraction := lerpf(rng.randf_range(0.29, 0.71), contact, 0.26)
 			var cut := Plane(normal, lerpf(low, high, fraction))
+			if not quotas.is_empty():
+				# Recover an authored section's mass ratio from a new oblique cut
+				# by solving its offset, preserving both volume and lot custody.
+				var target := float(parent.volume) * float(quotas[index]) / quota_mg
+				for step in 20:
+					cut.d = (low + high) * 0.5
+					if float(_cut(parent.planes, cut).get("volume", 0.0)) < target:
+						low = cut.d
+					else:
+						high = cut.d
 			var a := _cut(parent.planes, cut)
 			var b := _cut(parent.planes, -cut)
-			if a.is_empty() or b.is_empty() or minf(a.volume, b.volume) < parent.volume * 0.12:
+			if a.is_empty() or b.is_empty() or (quotas.is_empty() and minf(a.volume, b.volume) < parent.volume * 0.12):
 				continue
 			if not _distinct_extents(a, b, cells, index):
 				continue
 			cells[index] = a
 			cells.insert(index + 1, b)
+			if not quotas.is_empty():
+				quota_mg -= quotas[index]
 			accepted = true
 			break
 		if not accepted:
@@ -85,7 +112,9 @@ static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: A
 		var boundary := total_mg
 		if i < cells.size() - 1:
 			boundary = clampi(roundi(float(total_mg) * cumulative), assigned + 1, total_mg - (count - 1 - i))
-		var shard := _describe(cells[i], size_m, domain_center)
+		if not quotas.is_empty():
+			boundary = assigned + quotas[i]
+		var shard := _describe(cells[i], size_m, domain_center, planes if paint_exterior.is_empty() else paint_exterior)
 		shard.mass_mg = boundary - assigned
 		shard.volume_ratio = ratio
 		shard.stress_axis = stress_axis
@@ -191,18 +220,29 @@ static func _face(points: PackedVector3Array, plane: Plane) -> PackedVector3Arra
 	return PackedVector3Array(face)
 
 
-static func _describe(cell: Dictionary, size_m: Vector3, domain_center: Vector3) -> Dictionary:
+static func _describe(cell: Dictionary, size_m: Vector3, domain_center: Vector3, exterior: Array[Plane]) -> Dictionary:
 	var center: Vector3 = cell.centroid
 	var points := PackedVector3Array()
 	for point: Vector3 in cell.points:
 		points.append((point - center) * size_m)
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var tangents := PackedFloat32Array()
+	var colors := PackedColorArray()
 	var clip_planes: Array[Plane] = []
 	for i in cell.faces.size():
 		var plane: Plane = cell.planes[i]
 		var scaled_normal := plane.normal / size_m
 		var normal := scaled_normal.normalized()
+		var axis := normal.abs().max_axis_index()
+		var u := Vector3.BACK if axis == Vector3.AXIS_X else Vector3.RIGHT
+		var v := Vector3.BACK if axis == Vector3.AXIS_Y else Vector3.UP
+		var tangent := v.cross(normal).normalized()
+		if tangent.dot(u) < 0.0:
+			tangent = -tangent
+		var handedness := 1.0 if normal.cross(tangent).dot(v) >= 0.0 else -1.0
+		var color := Color(0.44, 0.45, 0.47) if not exterior.has(plane) else Color.WHITE
 		clip_planes.append(Plane(normal, (plane.d - plane.normal.dot(center)) / scaled_normal.length()))
 		var face: PackedVector3Array = cell.faces[i]
 		for j in range(1, face.size() - 1):
@@ -210,10 +250,17 @@ static func _describe(cell: Dictionary, size_m: Vector3, domain_center: Vector3)
 			for point in [face[0], face[j + 1], face[j]]:
 				vertices.append((point - center) * size_m)
 				normals.append(normal)
+				var source_point: Vector3 = point * size_m + domain_center
+				uv.append(Vector2(u.dot(source_point), v.dot(source_point)))
+				tangents.append_array([tangent.x, tangent.y, tangent.z, handedness])
+				colors.append(color)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	arrays[Mesh.ARRAY_COLOR] = colors
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var shape := ConvexPolygonShape3D.new()
@@ -264,7 +311,7 @@ static func shatter_body(ledger: Ledger, queue: ChannelReceipt.TickQueue, source
 	var masses: Array[int] = []
 	for piece in pieces:
 		masses.append(piece.mass_mg)
-	var transfers := _lot_transfers(lots, masses, total_mg)
+	var transfers := apportion_lots(lots, masses, total_mg)
 	var thermal: Dictionary = source_record.components.get("thermal", {})
 	var bodies: Array[RigidBody3D] = []
 	var source_material := _material(source)
@@ -317,22 +364,157 @@ static func _single_collider(body: PhysicsBody3D) -> CollisionShape3D:
 
 static func _body_partition(shape: Shape3D, geometry: Dictionary, scale: Vector3, total_mg: int,
 		locus: Vector3, force: Vector3, count: int, seed_val: int, medium: String) -> Array[Dictionary]:
-	if shape is BoxShape3D:
-		return partition(shape.size * scale, total_mg, locus, force, count, seed_val, medium)
-	if not shape is ConvexPolygonShape3D or not geometry.has("clip_planes") or shape.points.is_empty():
+	return partition_shape(shape, total_mg, locus, force, count, seed_val, medium, geometry.get("clip_planes", []), scale)
+
+
+static func partition_shape(shape: Shape3D, total_mg: int, locus: Vector3, stress: Vector3,
+		count: int, seed_val: int, medium: String, clip_planes: Array = [], scale := Vector3.ONE,
+		quotas: Array[int] = []) -> Array[Dictionary]:
+	var domain := _shape_domain(shape, clip_planes)
+	if domain.is_empty():
 		return []
-	var bounds := AABB(shape.points[0], Vector3.ZERO)
-	for point in shape.points:
+	return _partition_domain(domain.size * scale, domain.center * scale, domain.planes, total_mg,
+		locus, stress, count, seed_val, medium, quotas)
+
+
+static func _shape_domain(shape: Shape3D, clip_planes: Array) -> Dictionary:
+	if shape is BoxShape3D:
+		return {"size": shape.size, "center": Vector3.ZERO, "planes": _box_planes()}
+	if not shape is ConvexPolygonShape3D or shape.points.size() < 4:
+		return {}
+	var points: PackedVector3Array = shape.points
+	var bounds := AABB(points[0], Vector3.ZERO)
+	for point in points:
 		bounds = bounds.expand(point)
+	if bounds.size[bounds.size.min_axis_index()] <= 0.0:
+		return {}
 	var planes: Array[Plane] = []
-	for plane: Plane in geometry.clip_planes:
-		var normal := plane.normal * bounds.size
-		planes.append(Plane(normal.normalized(), (plane.d - plane.normal.dot(bounds.get_center())) / normal.length()))
-	return _partition_domain(bounds.size * scale, bounds.get_center() * scale, planes, total_mg,
-		locus, force, count, seed_val, medium)
+	var center := bounds.get_center()
+	if clip_planes.is_empty():
+		for i in points.size():
+			points[i] = (points[i] - center) / bounds.size
+		planes = _hull_planes(points)
+	else:
+		for plane: Plane in clip_planes:
+			var normal := plane.normal * bounds.size
+			planes.append(Plane(normal.normalized(), (plane.d - plane.normal.dot(center)) / normal.length()))
+	return {"size": bounds.size, "center": center, "planes": planes} if planes.size() >= 4 else {}
 
 
-static func _lot_transfers(lots: Dictionary, masses: Array[int], total_mg: int) -> Array[Dictionary]:
+static func _hull_planes(points: PackedVector3Array) -> Array[Plane]:
+	var b := 1
+	for i in range(2, points.size()):
+		if points[0].distance_squared_to(points[i]) > points[0].distance_squared_to(points[b]):
+			b = i
+	var c := -1
+	var best := EPS * EPS
+	for i in range(1, points.size()):
+		var area := (points[b] - points[0]).cross(points[i] - points[0]).length_squared()
+		if area > best:
+			best = area
+			c = i
+	if c < 0:
+		return []
+	var base := Plane(points[0], points[b], points[c])
+	var d := -1
+	best = EPS
+	for i in range(1, points.size()):
+		var distance := absf(base.distance_to(points[i]))
+		if distance > best:
+			best = distance
+			d = i
+	if d < 0:
+		return []
+	var inside := (points[0] + points[b] + points[c] + points[d]) * 0.25
+	var faces: Array[Vector3i] = [Vector3i(0, b, c), Vector3i(0, b, d), Vector3i(0, c, d), Vector3i(b, c, d)]
+	for i in range(1, points.size()):
+		if i in [b, c, d]:
+			continue
+		var kept: Array[Vector3i] = []
+		var horizon := {}
+		for face in faces:
+			if _outward_plane(points, face, inside).distance_to(points[i]) <= EPS:
+				kept.append(face)
+				continue
+			for edge in [Vector2i(face.x, face.y), Vector2i(face.y, face.z), Vector2i(face.z, face.x)]:
+				var key := Vector2i(mini(edge.x, edge.y), maxi(edge.x, edge.y))
+				if not horizon.erase(key):
+					horizon[key] = true
+		for edge: Vector2i in horizon:
+			kept.append(Vector3i(edge.x, edge.y, i))
+		faces = kept
+	var planes: Array[Plane] = []
+	for face in faces:
+		var plane := _outward_plane(points, face, inside)
+		if plane.normal.is_zero_approx() or planes.any(func(old: Plane):
+			return old.normal.distance_squared_to(plane.normal) < EPS * EPS and absf(old.d - plane.d) < EPS):
+			continue
+		planes.append(plane)
+	return planes
+
+
+static func _outward_plane(points: PackedVector3Array, face: Vector3i, inside: Vector3) -> Plane:
+	var plane := Plane(points[face.x], points[face.y], points[face.z])
+	return -plane if plane.distance_to(inside) > 0.0 else plane
+
+
+## Remove a through-going, oblique cell. The disjoint outside cells remain
+## bound to the host as a non-convex bearing surface.
+static func puncture_shape(shape: Shape3D, mass_mg: int, locus: Vector3, stress: Vector3,
+		radius: float, seed_val: int, medium: String, clip_planes: Array = []) -> Dictionary:
+	var domain := _shape_domain(shape, clip_planes)
+	if domain.is_empty() or mass_mg < 4 or not locus.is_finite() or not stress.is_finite() or stress.is_zero_approx():
+		return {}
+	if not is_finite(radius) or radius <= 0.0:
+		return {}
+	var size: Vector3 = domain.size
+	var center: Vector3 = domain.center
+	var source := _cell(domain.planes)
+	if source.is_empty():
+		return {}
+	var core := source
+	var retained: Array[Dictionary] = []
+	var axis := stress.normalized()
+	var u := axis.cross(Vector3.UP if absf(axis.y) < 0.8 else Vector3.RIGHT).normalized()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var yaw := rng.randf_range(-0.4, 0.4)
+	for side in 4:
+		var normal := u.rotated(axis, yaw + side * PI * 0.5 + rng.randf_range(-0.18, 0.18))
+		var reach := radius * rng.randf_range(1.15, 1.55)
+		var scaled := normal * size
+		var plane := Plane(scaled.normalized(), (reach + normal.dot(locus - center)) / scaled.length())
+		var edge := _cut(core.planes, -plane)
+		if not edge.is_empty():
+			retained.append(edge)
+		core = _cut(core.planes, plane)
+		if core.is_empty():
+			return {}
+	if retained.is_empty() or core.volume > source.volume * 0.45:
+		return {}
+	var removed_mg := roundi(float(mass_mg) * core.volume / source.volume)
+	if removed_mg < 2 or mass_mg - removed_mg < retained.size():
+		return {}
+	var inside := _partition_domain(size, center, core.planes, removed_mg, locus, axis, 3 if removed_mg >= 3 else 2,
+		seed_val ^ 5197, medium, [], domain.planes)
+	if inside.is_empty():
+		return {}
+	var remaining := mass_mg - removed_mg
+	var weight := 0.0
+	var moved := 0
+	var descriptors: Array[Dictionary] = []
+	for i in retained.size():
+		weight += retained[i].volume
+		var end := remaining if i == retained.size() - 1 else clampi(
+			roundi(float(remaining) * weight / (source.volume - core.volume)), moved + 1, remaining - (retained.size() - i - 1))
+		var part := _describe(retained[i], size, center, domain.planes)
+		part.mass_mg = end - moved
+		descriptors.append(part)
+		moved = end
+	return {"shards": inside, "retained": descriptors, "removed_mg": removed_mg}
+
+
+static func apportion_lots(lots: Dictionary, masses: Array[int], total_mg: int) -> Array[Dictionary]:
 	var transfers: Array[Dictionary] = []
 	for mass in masses:
 		transfers.append({})
@@ -400,12 +582,37 @@ static func _make_body(piece: Dictionary, id: String, source: PhysicsBody3D,
 	body.set_meta("world_id", id)
 	var collider := CollisionShape3D.new()
 	collider.shape = piece.shape
+	_cache_collider_bounds(piece.shape)
 	body.add_child(collider)
 	var visual := MeshInstance3D.new()
 	visual.mesh = piece.mesh
 	visual.material_override = material
 	body.add_child(visual)
 	return body
+
+
+static func _cache_collider_bounds(shape: ConvexPolygonShape3D) -> void:
+	if shape.has_meta(HULL_BOUNDS):
+		return
+	var points := shape.points
+	var domain := AABB(points[0], Vector3.ZERO)
+	var high := points[0]
+	for point in points:
+		domain = domain.expand(point)
+		high = high.max(point)
+	var bounds: AABB
+	if _godot_45_hull and domain.size[domain.size.min_axis_index()] > EPS:
+		# Axis extrema survive the convex hull. The native hull truncates
+		# coordinates on a per-axis integer grid before returning its vertices.
+		# Vector operations retain the engine's real_t rounding at each step.
+		var cell := domain.size / 10216.0
+		var grid_max := Vector3(Vector3i((high - domain.position) * cell.inverse()))
+		var end := grid_max * cell + domain.position
+		bounds = AABB(domain.position, (end - domain.position).max(Vector3.ONE * EPS))
+	else:
+		bounds = shape.get_debug_mesh().get_aabb()
+	shape.set_meta(HULL_BOUNDS, bounds)
+	shape.changed.connect(shape.remove_meta.bind(HULL_BOUNDS), CONNECT_ONE_SHOT)
 
 
 static func _motion(source: PhysicsBody3D, bodies: Array[RigidBody3D], masses: Array[int],

@@ -50,7 +50,11 @@ static func receiver_variant(base: Shader) -> Shader:
 	var sign := "void fragment()"
 	if not src.contains(sign): return null
 	var start := src.find("{", src.find(sign))
+	var names: Array[StringName] = []
+	for uniform in base.get_shader_uniform_list():
+		names.append(uniform.name)
 	var variant := Shader.new()
+	variant.set_meta(&"_receiver_parameters", names)
 	variant.code = src.insert(start + 1, "\nif(in_socket(inverse(MODEL_MATRIX)*INV_VIEW_MATRIX*vec4(VERTEX,1.))){discard;}\n").replace(sign, INCLUDE + "\n" + sign)
 	base.set_meta(CACHE, [src, variant])
 	return variant
@@ -63,11 +67,15 @@ func _open_surface(mesh:MeshInstance3D,radii:Vector2)->void:
 		if not source:return
 		var variant := receiver_variant(source.shader)
 		if not variant: return
-		var skin:=source.duplicate() as ShaderMaterial
-		skin.shader=variant
-		for uniform in source.shader.get_shader_uniform_list():
-			var old:Variant=source.get_shader_parameter(uniform.name)
-			if old!=null:skin.set_shader_parameter(uniform.name,old)
+		# Install the cut shader once. Each receiver retains its live parameter
+		# values and independent cut uniforms, including texture overrides.
+		var skin := ShaderMaterial.new()
+		skin.shader = variant
+		skin.render_priority = source.render_priority
+		skin.next_pass = source.next_pass
+		for parameter: StringName in variant.get_meta(&"_receiver_parameters"):
+			var value: Variant = source.get_shader_parameter(parameter)
+			if value != null: skin.set_shader_parameter(parameter, value)
 		bank={"skin":skin,"original":mesh.material_override,"cuts":{}}
 		mesh.set_meta(BANK,bank)
 		mesh.material_override=skin
@@ -113,11 +121,11 @@ func _receivers_at(point:Vector3,pad:float)->Array[MeshInstance3D]:
 	var result:Array[MeshInstance3D]=[]
 	for surface:MeshInstance3D in get_viewport().find_children("*","MeshInstance3D",true,false):
 		if surface.get_world_3d()!=get_world_3d() or is_ancestor_of(surface) or not surface.is_visible_in_tree() or not surface.mesh:continue
+		var bounds:AABB=surface.global_transform*surface.get_aabb()
+		if not bounds.grow(pad).has_point(point) or not surface.get_active_material(0) is ShaderMaterial:continue
 		var path_str:=String(surface.get_path())
 		if path_str.contains("CompressedMatterCore") or path_str.contains("OpticalFieldLens") or path_str.contains("EnergyReleaseShock"):continue
-		var bounds:AABB=surface.global_transform*surface.get_aabb()
-		if bounds.grow(pad).has_point(point) and surface.get_active_material(0) is ShaderMaterial:
-			result.append(surface)
+		result.append(surface)
 	return result
 
 func trigger_tear(world_pos:Vector3,size_m:Vector3,tier:String,stress_axis:=Vector3.UP,seed:=1)->void:

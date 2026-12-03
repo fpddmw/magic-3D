@@ -18,6 +18,8 @@ const GRIT_RECENT_LIMIT := 48
 const PARTITIONER_PATH := "res://world_law/capabilities/shard_partitioner.gd"
 const SHARD_COLOR := Color(0.22, 0.08, 0.48, 1.0)
 
+signal spall_committed(event: Dictionary)
+
 var _book: Ledger
 var _world: Node3D
 var _queue: ChannelReceipt.TickQueue
@@ -142,6 +144,24 @@ func release(parent: Node3D = null) -> int:
 	return cancelled_mg
 
 
+## Physics consumers can read the current totals without materializing positions.
+func step_totals() -> Dictionary:
+	return _totals([], false)
+
+
+func _totals(positions: Array[Vector3], capture_positions: bool) -> Dictionary:
+	var active := 0
+	for id in _tracked:
+		var record := _book.world(id)
+		if _live(record) and record.components.has("comminution_parent"):
+			active += 1
+			if capture_positions:
+				positions.append((record.engine_binding as Node3D).global_position)
+	return {"active_shards":active, "total_in_flight_mg":_flight_mg,
+		"mean_stress_ratio":_stress_sum / maxf(1.0, _stress_samples)}
+
+
+## A detached snapshot of the current step, also used by physics diagnostics.
 func readout() -> Dictionary:
 	var packets: Array[Dictionary] = []
 	for packet in _packets:
@@ -149,18 +169,12 @@ func readout() -> Dictionary:
 			"position": packet.position, "velocity": packet.velocity, "temperature_K": packet.temperature_K,
 			"medium_profile": packet.medium_profile, "mass_mg": packet.mass_mg, "age_s": packet.age_s,
 			"flight_s": packet.flight_s})
-	var active_shards := 0
 	var shard_positions: Array[Vector3] = []
-	for id in _tracked:
-		var record := _book.world(id)
-		if _live(record) and record.components.has("comminution_parent"):
-			active_shards += 1
-			var body := record.engine_binding as Node3D
-			if is_instance_valid(body):
-				shard_positions.append(body.global_position)
-	return {"active_shards": active_shards, "shard_positions": shard_positions, "spall_events": _events.duplicate(true),
-		"ablation_packets": packets, "total_in_flight_mg": _flight_mg,
-		"mean_stress_ratio": _stress_sum / maxf(1.0, _stress_samples)}
+	var result := _totals(shard_positions, true)
+	result.shard_positions = shard_positions
+	result.spall_events = _events.duplicate(true)
+	result.ablation_packets = packets
+	return result
 
 
 func _live(record: Ledger.WorldRecord) -> bool:
@@ -182,7 +196,13 @@ func _track(record: Ledger.WorldRecord) -> Dictionary:
 	for child in body.get_children():
 		if child is CollisionShape3D and child.shape:
 			if span <= 0.0:
-				var shape_bounds: AABB = child.transform * child.shape.get_debug_mesh().get_aabb()
+				var shape: Shape3D = child.shape
+				var local_bounds: AABB
+				if shape.has_meta(&"_partition_collider_bounds"):
+					local_bounds = shape.get_meta(&"_partition_collider_bounds")
+				else:
+					local_bounds = shape.get_debug_mesh().get_aabb()
+				var shape_bounds: AABB = child.transform * local_bounds
 				bounds = shape_bounds if colliders.is_empty() else bounds.merge(shape_bounds)
 			colliders[child] = child.transform
 		elif child is Node3D and (child is MeshInstance3D or not child.find_children("*", "MeshInstance3D", true, false).is_empty()):
@@ -274,6 +294,8 @@ func _spall(record: Ledger.WorldRecord, mass_mg: int, direction: Vector3) -> Dic
 	_events.append(event)
 	_retire(record)
 	_publish(record.world_id, _source, "comminution_spall", "structure", event.position, event)
+	if spall_committed.has_connections():
+		spall_committed.emit(event.duplicate(true))
 	return event.duplicate(true)
 
 

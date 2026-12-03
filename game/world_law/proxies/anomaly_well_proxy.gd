@@ -1,12 +1,9 @@
 class_name AnomalyWellProxy
-extends Node3D
-## Owns the maintained field. The reactor owns the material and thermal balances.
-const Ledger = preload("res://world_law/world_ledger.gd")
+extends "res://world_law/proxies/pure_gravity_well_proxy.gd"
+## Optional compression and comminution around the shared radial gravity law.
 const Reactor = preload("res://world_law/capabilities/compression_reactor.gd")
 const Cascade = preload("res://world_law/capabilities/comminution_cascade.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
-const MAX_SPEED_M_S := 13.0
-const FORCE_SOFTENING_M := 1.25
 
 var capture_radius_m := 0.85
 var reactor: Reactor
@@ -14,11 +11,7 @@ var cascade: Cascade
 var comminution_readout: Dictionary:
 	get:
 		return cascade.readout() if cascade else {}
-var mana_account: Ledger.AccountRecord
-var mana_rate_micro_s := 0
-var mana_spent_micro := 0
 var work_J := 0.0
-var active := false
 var state: Dictionary:
 	get:
 		return reactor.state if reactor else {}
@@ -29,66 +22,50 @@ var compression_work_J: float:
 	get:
 		return reactor.compression_work_J if reactor else 0.0
 
-var _world: Node3D
-var _book: Ledger
-var _queue: ChannelReceipt.TickQueue
-var _center: Vector3
-var _radius_m: float
-var _swirl_ratio: float
-var _field_G: float
-var _mana_accrued_micro := 0.0
 var _tracks: Dictionary
 var _targets: Array
 var _torn: Dictionary
-var _outcome: Dictionary
 
 
-## A world may supply compression_bodies(center, radius_m). HallWorld's
-## world_body group is the default index, with custody checked against its ledger.
+## Compatibility entry point for existing compression callers.
 func attach(world: Node3D, well_id: String, center: Vector3, field_G: float, radius_m: float,
 		swirl_ratio: float, account: Ledger.AccountRecord, queue: ChannelReceipt.TickQueue,
-		detachable_targets: Array = [], thermal_receivers: Array = []) -> bool:
-	if reactor or not is_inside_tree() or not is_instance_valid(world) or not world.is_inside_tree():
+		detachable_targets: Array = [], thermal_receivers: Array = [], selector: Dictionary = {}) -> bool:
+	return attach_compression(world, well_id, center, field_G, radius_m, swirl_ratio, account, queue,
+		detachable_targets, thermal_receivers, selector)
+
+
+## Pure attraction uses the inherited attach_gravity port. This port also
+## creates ledger custody for compressed material and starts the cascade.
+func attach_compression(world: Node3D, well_id: String, center: Vector3, field_G: float, radius_m: float,
+		swirl_ratio: float, account: Ledger.AccountRecord, queue: ChannelReceipt.TickQueue,
+		detachable_targets: Array = [], thermal_receivers: Array = [], selector: Dictionary = {}) -> bool:
+	if not is_finite(capture_radius_m) or capture_radius_m <= 0.0 or radius_m <= capture_radius_m:
 		return false
-	if world.get_world_3d() != get_world_3d():
-		return false
-	var book := world.get("ledger") as Ledger
-	if not book or not account or book.account(account.account_id) != account or account.unit != "mana":
-		return false
-	if not is_finite(field_G) or field_G <= 0.0 or not is_finite(radius_m) or not is_finite(capture_radius_m):
-		return false
-	if capture_radius_m <= 0.0 or radius_m <= capture_radius_m or not is_finite(swirl_ratio):
-		return false
-	var rate := PhysicsScalesV04.gravity_mana_rate_micro_s(4.0 * PI * pow(radius_m, 3.0) / 3.0,
-		field_G * PhysicsScalesV04.G0_M_S2)
-	if rate <= 0:
+	if not _prepare_gravity(world, well_id, center, field_G, radius_m, swirl_ratio, account, queue, selector):
 		return false
 	var compression := Reactor.new()
-	if not compression.attach(book, well_id, center, field_G, radius_m, queue, thermal_receivers):
+	if not compression.attach(_book, well_id, center, field_G, radius_m, queue, thermal_receivers):
 		return false
 	reactor = compression
-	cascade = Cascade.new(book, world, queue, compression.core.world_id)
-	_world = world
-	_book = book
-	_queue = queue
-	_center = center
-	global_position = center
-	_radius_m = radius_m
-	_swirl_ratio = swirl_ratio
-	_field_G = field_G
-	mana_account = account
-	mana_rate_micro_s = rate
+	cascade = Cascade.new(_book, world, queue, compression.core.world_id)
 	_targets = detachable_targets.duplicate()
-	active = true
+	_start_gravity(compression.core.world_id)
 	return true
 
 
 func _physics_process(dt: float) -> void:
+	if not reactor:
+		super._physics_process(dt)
+		return
 	if not active or not _pay_upkeep(dt):
 		return
 	cascade.begin_step()
 	cascade.advance(dt, _center, reactor.ingest_ablation_mg)
 	var bodies := _bodies()
+	for id in _tracks.keys():
+		if not bodies.has(id):
+			_tracks.erase(id)
 	var core_state := reactor.state
 	var core_mass_kg := reactor.ingested_mass_mg / 1_000_000.0
 	for id in bodies:
@@ -126,9 +103,6 @@ func _physics_process(dt: float) -> void:
 		if record.engine_binding:
 			track.inner = track.inner or ablation > 0.0
 			_apply_swirl(body, inward, distance, dt, track)
-	for id in _tracks.keys():
-		if not is_instance_valid(_book.world(id).engine_binding):
-			_tracks.erase(id)
 	reactor.compress_in_well(dt)
 	reactor.evaluate()
 	_apply_tidal_loads(reactor.state)
@@ -140,24 +114,6 @@ func _new_track(distance: float) -> Dictionary:
 		"max_travel_m": 0.0, "inner": false}
 
 
-func _pay_upkeep(dt: float) -> bool:
-	if not is_instance_valid(_world) or not _world.is_inside_tree() or not mana_account 			or _book.account(mana_account.account_id) != mana_account or mana_account.available_micro <= 0:
-		release("depleted")
-		return false
-	_mana_accrued_micro += mana_rate_micro_s * dt
-	var due := roundi(_mana_accrued_micro) - mana_spent_micro
-	if due > 0:
-		var operation := "%s/upkeep/%d" % [reactor.core.world_id, Engine.get_physics_frames()]
-		if not mana_account.spend(operation, "mana", due):
-			release("depleted")
-			return false
-		mana_spent_micro += due
-		if mana_account.available_micro == 0:
-			release("depleted")
-			return false
-	return true
-
-
 func _bodies() -> Dictionary:
 	var pool: Array
 	if _world.has_method("compression_bodies"):
@@ -166,7 +122,8 @@ func _bodies() -> Dictionary:
 		pool = get_tree().get_nodes_in_group("world_body")
 	var by_id := {}
 	for item in pool:
-		if not is_instance_valid(item) or not item is RigidBody3D or not item.is_inside_tree() 				or item.get_world_3d() != get_world_3d():
+		if not is_instance_valid(item) or not item is RigidBody3D or not _selector.allows(_book, item) \
+				or item.get_world_3d() != get_world_3d():
 			continue
 		var id := ChannelReceipt.body_id(item)
 		var record := _book.world(id)
@@ -178,16 +135,13 @@ func _bodies() -> Dictionary:
 
 
 func _apply_swirl(body: RigidBody3D, inward: Vector3, distance: float, dt: float, track: Dictionary) -> void:
-	var softening_sq := FORCE_SOFTENING_M * FORCE_SOFTENING_M
-	var acceleration := _field_G * PhysicsScalesV04.G0_M_S2 * softening_sq / (softening_sq + distance * distance)
-	var tangent := inward.cross(Vector3.UP).normalized()
-	var radial_step := inward * acceleration * dt
+	var acceleration := _radial_acceleration(distance)
 	var velocity := body.linear_velocity
-	var desired := (velocity + radial_step + tangent * (acceleration * dt * _swirl_ratio)).limit_length(
-		maxf(MAX_SPEED_M_S, velocity.length()))
+	var desired := _radial_velocity(velocity, inward, acceleration, dt)
 	if track.inner:
 		# Abrasive drag dissipates the inbound speed into a tight, stable
 		# orbit so fragments continue moving while the frozen rate removes mass.
+		var tangent := inward.cross(Vector3.UP).normalized()
 		var orbit_m := capture_radius_m * 0.62
 		var approach_m_s := clampf((distance - orbit_m) * 6.0, -2.5, 5.0)
 		var orbit_velocity := inward * approach_m_s + tangent * minf(2.0, 0.8 + 3.0 * absf(_swirl_ratio))
@@ -207,6 +161,8 @@ func _apply_tidal_loads(observed: Dictionary) -> void:
 		var target: Node3D
 		if entry is Ledger.WorldRecord:
 			record = entry
+			if not is_instance_valid(record.engine_binding):
+				continue
 			target = record.engine_binding
 			if is_instance_valid(target) and not target.has_method("apply_structural_load"):
 				target = target.get_parent() as Node3D
@@ -218,8 +174,11 @@ func _apply_tidal_loads(observed: Dictionary) -> void:
 		if not record or _book.world(record.world_id) != record or not is_instance_valid(target) \
 				or not target.is_inside_tree() or not target.has_method("apply_structural_load") or _torn.has(record.world_id):
 			continue
-		var binding := record.engine_binding
-		var at := binding.global_position if is_instance_valid(binding) and binding.is_inside_tree() else target.global_position
+		var subject := record.engine_binding if is_instance_valid(record.engine_binding) \
+			and record.engine_binding.is_inside_tree() else target
+		if not _selector.allows(_book, subject, record):
+			continue
+		var at := subject.global_position
 		var distance := at.distance_to(_center)
 		if distance > _radius_m or is_zero_approx(distance):
 			continue
@@ -257,6 +216,8 @@ func _tensile_limit(record: Ledger.WorldRecord) -> float:
 
 
 func release(reason := "released") -> Dictionary:
+	if not reactor:
+		return super.release(reason)
 	if not active:
 		return _outcome.duplicate()
 	active = false

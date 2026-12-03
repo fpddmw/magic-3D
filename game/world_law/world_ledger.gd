@@ -179,6 +179,12 @@ func create_relation(
 		var target := endpoints[role]
 		if role.is_empty() or not (_worlds.has(target) or _effects.has(target)):
 			return null
+	# The older rigid-body control grant uses these two endpoints. It cannot
+	# install a competing controller while a v0.5 ticket owns that body.
+	var body_id: String = endpoints.get("body", "")
+	if channel == "mechanical" and endpoints.has("controller") and _control.has(body_id) \
+			and not control_ticket(body_id).is_empty():
+		return null
 	var relation := RelationRecord.new()
 	relation.relation_id = id
 	relation.endpoints = endpoints.duplicate()
@@ -223,6 +229,9 @@ func remove_relation(id: String) -> bool:
 		else:
 			_effects[endpoint].relations.erase(id)
 	_relations.erase(id)
+	var pin: RuntimeHandle = _handles.get("relation:" + id)
+	if pin:
+		_retire_runtime_handle(pin)
 	return true
 
 
@@ -237,3 +246,294 @@ func lot_balances() -> Dictionary:
 			result[lot].holders_mg[holder.world_id] = mg
 			result[lot].balance_mg += mg
 	return result
+
+
+# v0.5 runtime custody. These leases neither issue lots nor delete the records
+# that hold them. A generation pins identity, and a ticket pins current control.
+const HANDLE_TYPES := {"body_set": "BodySet", "field": "FieldHandle", "relation": "RelationHandle", "reserve": "ReserveHandle"}
+
+
+class RuntimeHandle:
+	var kind: String
+	var key: String
+	var generation: int
+	var controller: String
+	var members: Array[Dictionary]
+	var position: Variant
+	var signature: String
+	var backing: RefCounted
+	var active := true
+	var _references: Dictionary[String, int]
+	var _endpoint_pins: Array[Dictionary]
+
+
+var _body_versions: Dictionary
+var _control: Dictionary[String, Dictionary]
+var _handles: Dictionary[String, RuntimeHandle]
+var _knots: Dictionary[String, Dictionary]
+var _runtime_serial := 0
+var _casts: Dictionary[String, bool]
+
+
+func is_alive(id: String) -> bool:
+	var record := world(id)
+	return record != null and is_instance_valid(record.engine_binding) \
+		and record.engine_binding.is_inside_tree() and not record.engine_binding.is_queued_for_deletion()
+
+
+func world_address(id: String, view := "handle") -> Dictionary:
+	if not is_alive(id) or view not in ["handle", "position"]:
+		return {}
+	var instance := world(id).engine_binding.get_instance_id()
+	var version: Dictionary = _body_versions.get(id, {"instance": 0, "generation": 0})
+	if version.instance != instance:
+		version = {"instance": instance, "generation": int(version.generation) + 1}
+		_body_versions[id] = version
+		_control.erase(id)
+	return {"kind": "world", "key": id, "generation": version.generation, "view": view}
+
+
+func live_body(pin: Dictionary) -> Node3D:
+	var id: String = pin.get("key", "")
+	if pin.get("kind") != "world":
+		return null
+	var current := world_address(id)
+	if current.is_empty() or pin.get("generation") != current.generation:
+		return null
+	return world(id).engine_binding
+
+
+func control_ticket(id: String) -> Dictionary:
+	var pin := world_address(id)
+	if pin.is_empty():
+		return {}
+	if _control.has(id):
+		return _control[id].duplicate()
+	# Respect controllers vested through the older rigid-body grant port.
+	for grant_id in world(id).grants:
+		var grant := relation(grant_id)
+		if grant and not grant.suppressed and grant.endpoints.get("body") == id and not grant.controllers.is_empty():
+			return {"actor": grant.controllers[0], "holder": grant_id, "legacy": grant, "generation": pin.generation}
+	return {}
+
+
+## The expected ticket is empty for an unowned body. Preflight the entire set
+## before any handoff so a rejected member cannot leave half a set transferred.
+func transfer_control(expected: Dictionary, actor: String, holder: String, previous_actor := "") -> Dictionary:
+	if expected.is_empty() or actor.is_empty() or holder.is_empty():
+		return {}
+	var authorized_actor := actor if previous_actor.is_empty() else previous_actor
+	for id in expected:
+		if not is_alive(id):
+			return {}
+		var current := control_ticket(id)
+		if current != expected[id] or (not current.is_empty() and current.actor != authorized_actor):
+			return {}
+	var issued := {}
+	for id in expected:
+		var previous: Dictionary = expected[id]
+		if previous.has("legacy"):
+			remove_relation(previous.holder)
+		_runtime_serial += 1
+		var ticket := {"actor": actor, "holder": holder, "generation": world_address(id).generation,
+			"version": _runtime_serial}
+		_control[id] = ticket
+		issued[id] = ticket.duplicate()
+	return issued
+
+
+func revoke_control(id: String, ticket: Dictionary) -> bool:
+	if ticket.is_empty():
+		return false
+	if ticket.has("legacy"):
+		return control_ticket(id) == ticket and remove_relation(ticket.holder)
+	return _control.get(id) == ticket and _control.erase(id)
+
+
+func open_handle(kind: String, key: String, controller: String, members: Array = [],
+		position: Variant = null, signature := "") -> Dictionary:
+	if not HANDLE_TYPES.has(kind) or key.is_empty() or controller.is_empty():
+		return {}
+	var slot := kind + ":" + key
+	var previous: RuntimeHandle = _handles.get(slot)
+	if previous and (previous.active or not previous._references.is_empty()):
+		return {}
+	var backing: RefCounted
+	var endpoints: Array[Dictionary] = []
+	match kind:
+		"relation":
+			var link := relation(key)
+			if not link or link.suppressed or not link.supplied or controller not in link.controllers:
+				return {}
+			backing = link
+			signature = link.channel
+			for id in link.endpoints.values():
+				var endpoint := world(id)
+				if endpoint and endpoint.engine_binding != null:
+					var endpoint_pin := world_address(id)
+					if endpoint_pin.is_empty():
+						return {}
+					endpoints.append(endpoint_pin)
+		"reserve":
+			backing = account(key)
+			if not backing or not members.is_empty() or position != null:
+				return {}
+		"body_set":
+			if members.is_empty():
+				return {}
+		"field":
+			backing = world(key) if world(key) else effect(key)
+			if backing is WorldRecord:
+				var field_pin := world_address(key)
+				if field_pin.is_empty():
+					return {}
+				endpoints.append(field_pin)
+	for member in members:
+		if not member is Dictionary or member.get("view", "handle") != "handle" or not live_body(member) \
+				or control_ticket(member.key).get("actor") != controller:
+			return {}
+	if position != null and (not position is Vector3 or not position.is_finite()):
+		return {}
+	var handle := RuntimeHandle.new()
+	_runtime_serial += 1
+	handle.kind = kind
+	handle.key = key
+	handle.generation = _runtime_serial
+	handle.controller = controller
+	handle.members.assign(members.duplicate(true))
+	handle.position = position
+	handle.signature = signature
+	handle.backing = backing
+	handle._endpoint_pins = endpoints
+	_handles[slot] = handle
+	return {"kind": kind, "key": key, "generation": handle.generation, "view": "handle"}
+
+
+func _pinned_handle(pin: Dictionary) -> RuntimeHandle:
+	var key: String = pin.get("key", "")
+	var kind: String = pin.get("kind", "")
+	var handle: RuntimeHandle = _handles.get(kind + ":" + key)
+	return handle if handle and pin.get("generation") == handle.generation else null
+
+
+func live_handle(pin: Dictionary, actor: String) -> RuntimeHandle:
+	var handle := _pinned_handle(pin)
+	if not handle or not handle.active or handle.controller != actor:
+		return null
+	match handle.kind:
+		"relation":
+			var link := relation(handle.key)
+			if link != handle.backing or link.suppressed or not link.supplied or actor not in link.controllers:
+				return null
+			for endpoint in handle._endpoint_pins:
+				if not live_body(endpoint):
+					return null
+		"field":
+			if handle.backing is WorldRecord:
+				var provider := live_body(handle._endpoint_pins[0])
+				if not provider or provider.get("active") == false \
+						or not world(handle.key).components.get("gravity", {}).get("active", true):
+					return null
+			elif handle.backing is EffectRecord and handle.backing.remaining_micro <= 0:
+				return null
+		"reserve":
+			if account(handle.key) != handle.backing:
+				return null
+	for member in handle.members:
+		if not live_body(member) or control_ticket(member.key).get("actor") != actor:
+			return null
+	return handle
+
+
+func retain_handle(pin: Dictionary, actor: String, holder: String) -> bool:
+	var handle := live_handle(pin, actor)
+	if not handle or holder.is_empty():
+		return false
+	handle._references[holder] = handle._references.get(holder, 0) + 1
+	return true
+
+
+func release_handle(pin: Dictionary, holder: String) -> bool:
+	var handle := _pinned_handle(pin)
+	if not handle or not handle._references.has(holder):
+		return false
+	handle._references[holder] -= 1
+	if handle._references[holder] == 0:
+		handle._references.erase(holder)
+	if not handle.active and handle._references.is_empty():
+		_handles.erase(handle.kind + ":" + handle.key)
+	return true
+
+
+func handle_ref_count(pin: Dictionary) -> int:
+	var handle := _pinned_handle(pin)
+	var count := 0
+	if handle:
+		for holds in handle._references.values():
+			count += holds
+	return count
+
+
+func retire_handle(pin: Dictionary, actor: String) -> bool:
+	var handle := _pinned_handle(pin)
+	if not handle or not handle.active or handle.controller != actor:
+		return false
+	_retire_runtime_handle(handle)
+	return true
+
+
+func _retire_runtime_handle(handle: RuntimeHandle) -> void:
+	handle.active = false
+	if handle._references.is_empty():
+		_handles.erase(handle.kind + ":" + handle.key)
+
+
+## Knots are immutable pins. A destroyed endpoint stays stale, even if a new
+## engine node is later bound to the same world ID.
+func bind_knot(id: String, pin: Dictionary) -> bool:
+	if id.is_empty() or _knots.has(id):
+		return false
+	if pin.has("xyz"):
+		var xyz: Variant = pin.xyz
+		if not xyz is Vector3 or not xyz.is_finite():
+			return false
+	elif pin.get("kind") == "world":
+		if not live_body(pin):
+			return false
+	else:
+		var handle := _pinned_handle(pin)
+		if not handle or not live_handle(pin, handle.controller):
+			return false
+	_knots[id] = pin.duplicate()
+	return true
+
+
+func knot(id: String) -> Dictionary:
+	return _knots.get(id, {}).duplicate()
+
+
+func claim_cast(id: String) -> bool:
+	if id.is_empty() or _casts.has(id):
+		return false
+	_casts[id] = true
+	return true
+
+
+## Charge all accounts together. Existing AccountRecord operations retain their
+## original typed, idempotent contract.
+func spend_runtime_batch(operation: String, charges: Dictionary) -> bool:
+	if operation.is_empty():
+		return false
+	var ids := charges.keys()
+	ids.sort()
+	for id in ids:
+		var source := account(id)
+		if not source or not charges[id] is int or charges[id] <= 0 or charges[id] > source.available_micro \
+				or not source.transaction(operation).is_empty():
+			return false
+	# The ledger runs synchronously. AccountRecord emits no callbacks between
+	# preflight and commit, so no other consumer can interleave a withdrawal.
+	for id in ids:
+		var source := account(id)
+		source.spend(operation, source.unit, charges[id])
+	return true

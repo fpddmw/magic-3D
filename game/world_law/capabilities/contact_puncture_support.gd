@@ -63,13 +63,15 @@ func configure(book: Ledger, holder_id: String, size_m: Vector3, capacity_N: flo
 	return true
 
 
-func _contact_radius(body: RigidBody3D, shape_index: int, up: Vector3) -> float:
-	var record := _book.world(ChannelReceipt.body_id(body))
+static func contact_radius(book: Ledger, body: CollisionObject3D, shape_index: int, up: Vector3) -> float:
+	var record := book.world(ChannelReceipt.body_id(body))
 	if record and (not is_instance_valid(record.engine_binding) or record.engine_binding == body):
 		var radius: Variant = record.components.get("contact_radius_m")
 		if (radius is float or radius is int) and is_finite(radius) and radius > 0.:
 			return float(radius)
 	# Default to a circle with the same projected area as the contact shape's box.
+	if shape_index < 0 or body.get_shape_owners().is_empty():
+		return 0.0
 	var owner := body.shape_find_owner(shape_index)
 	for i in body.shape_owner_get_shape_count(owner):
 		if body.shape_owner_get_shape_index(owner, i) != shape_index:
@@ -88,7 +90,7 @@ func _contact_radius(body: RigidBody3D, shape_index: int, up: Vector3) -> float:
 func _sample(contacts: Dictionary, body: RigidBody3D, shape_index: int, point: Vector3, normal: Vector3) -> void:
 	var id := body.get_instance_id()
 	var weight := body.mass * Scales.G0_M_S2
-	var radius := _contact_radius(body, shape_index, _surface.global_basis.y.normalized())
+	var radius := contact_radius(_book, body, shape_index, _surface.global_basis.y.normalized())
 	var pressure := Scales.contact_pressure_Pa(weight, radius)
 	if not contacts.has(id) or pressure > contacts[id].pressure_Pa:
 		contacts[id] = {"receiver": ChannelReceipt.body_id(body), "point": point, "normal": normal, "shape": shape_index,

@@ -4,7 +4,7 @@ extends Node3D
 ## entering shapes receive the next integration step without Area signal lag.
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Counteract = preload("res://world_law/capabilities/gravity_counteract.gd")
-const QUERY_BATCH := 64
+const Gravity = preload("res://world_law/proxies/pure_gravity_well_proxy.gd")
 
 var volume_m3: float:
 	get: return _law.volume_m3
@@ -21,11 +21,14 @@ var active: bool:
 
 var _law := Counteract.new()
 var _region: Ledger.WorldRecord
+var _book: Ledger
+var _selector: Gravity.TargetSelector
 var _query := PhysicsShapeQueryParameters3D.new()
 
 
 func attach(book: Ledger, zone_id: String, center: Vector3, shape_size_m: Vector3,
-		delta_g_m_s2: Vector3, mana_account: Ledger.AccountRecord, queue: ChannelReceipt.TickQueue) -> bool:
+		delta_g_m_s2: Vector3, mana_account: Ledger.AccountRecord, queue: ChannelReceipt.TickQueue,
+		selector: Dictionary = {}) -> bool:
 	if _region or not is_inside_tree() or not book or not queue or zone_id.is_empty():
 		return false
 	if not mana_account or mana_account.unit != "mana" or book.account(mana_account.account_id) != mana_account:
@@ -35,12 +38,17 @@ func attach(book: Ledger, zone_id: String, center: Vector3, shape_size_m: Vector
 	var volume := shape_size_m.x * shape_size_m.y * shape_size_m.z
 	if not is_finite(volume) or volume <= 0. or not delta_g_m_s2.is_finite() or not is_finite(delta_g_m_s2.length()):
 		return false
+	var selection := Gravity.TargetSelector.parse(selector)
+	if not selection:
+		return false
 	_region = book.create_world(zone_id, "metered_gravity_region", self)
 	if not _region:
 		return false
 	_region.geometry = {"carrier": "Region", "center": center, "size_m": shape_size_m, "volume_m3": volume}
 	if not _law.configure(book, _region, volume, delta_g_m_s2, mana_account, queue):
 		return false
+	_book = book
+	_selector = selection
 	var box := BoxShape3D.new()
 	box.size = shape_size_m
 	_query.shape = box
@@ -57,19 +65,9 @@ func _physics_process(dt: float) -> void:
 	if not _law.fund_step(dt):
 		return
 	_query.transform = Transform3D(Basis.IDENTITY, global_position)
-	var space := get_world_3d().direct_space_state
-	var excluded: Array[RID] = []
-	_query.exclude = excluded
-	while true:
-		var hits := space.intersect_shape(_query, QUERY_BATCH)
-		for hit in hits:
-			_law.apply_to(hit.collider as PhysicsBody3D)
-		if hits.size() < QUERY_BATCH:
-			break
-		for hit in hits:
-			if hit.rid not in excluded:
-				excluded.append(hit.rid)
-		_query.exclude = excluded
+	for body in Gravity.overlapping_bodies(get_world_3d().direct_space_state, _query):
+		if _selector.allows(_book, body):
+			_law.apply_to(body)
 
 
 func release() -> void:

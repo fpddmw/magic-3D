@@ -23,8 +23,9 @@ func bind(body: RigidBody3D, profile: Dictionary) -> void:
 
 func _contact(hit: Dictionary, partition: bool) -> void:
 	var parent := get_parent_node_3d()
+	var locus: Vector3 = hit.get("cavity_locus", hit.position)
 	if partition:
-		MOUNT.at_contact(parent, {"scene": behavior.particles.burst}, hit.position, hit.normal)
+		MOUNT.at_contact(parent, {"scene": behavior.particles.burst}, locus, hit.normal)
 	var scrape: bool = not partition and hit.deflected and hit.tangent_m_s > .4
 	if scrape and behavior.particles.has("attach"):
 		var receiver := instance_from_id(hit.collider_instance) as Node3D
@@ -37,7 +38,7 @@ func _contact(hit: Dictionary, partition: bool) -> void:
 		voice.stream = behavior.audio[key]
 		voice.unit_size = 6.
 		parent.add_child(voice)
-		voice.global_position = hit.position
+		voice.global_position = locus
 		voice.finished.connect(voice.queue_free)
 		if DisplayServer.get_name() == "headless":
 			voice.queue_free()
