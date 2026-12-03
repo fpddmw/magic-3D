@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Deterministic validator for Magic 3D v2.0 atomic presentation blueprint, registry, and coverage."""
+"""Deterministic L1+L2 validator for Magic 3D v2.0 atomic presentation blueprint, registry, coverage, and roadmap."""
 
+import argparse
 import csv
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -37,11 +39,38 @@ VALID_DOMAINS = {
     "D_ACTOR_RIG",
     "D_SCENE_STAGE",
 }
+VALID_STATE_KINDS = {
+    "SolidState",
+    "RigidCustodyState",
+    "ArticulatedCustodyState",
+    "FlowState",
+    "FrontState",
+    "OpticalPerceptualState",
+    "ThermalFlameState",
+    "PhaseState",
+    "SeamBindingState",
+    "CompressionState",
+    "StoredAccountState",
+    "RelationState",
+    "ConductionState",
+    "PortalState",
+    "ActorState",
+    "ContactEvent",
+    "SceneEnvironmentState",
+}
 VALID_DEPS = {
     "verified_in_a6cd63a",
     "readout_extension",
+    "world_capability_gs1_solid",
     "world_capability_p2",
     "world_capability_p3",
+}
+VALID_STATUSES = {
+    "candidate",
+    "art_approved",
+    "world_integrated",
+    "production_ready",
+    "deprecated",
 }
 
 
@@ -50,71 +79,171 @@ def fail(msg: str) -> None:
     sys.exit(1)
 
 
+def parse_sub_atoms(raw: str, aid: str) -> dict[str, str]:
+    raw = raw.strip()
+    if raw == "-":
+        return {}
+    out: dict[str, str] = {}
+    for part in raw.split(";"):
+        part = part.strip()
+        m = re.match(rf"^(atom\.{re.escape(aid)}\.[a-z]+):.*?\((P[123])\)$", part)
+        if not m:
+            fail(f"{aid}: malformed sub_atom entry {part!r}")
+        out[m.group(1)] = m.group(2)
+    return out
+
+
+def check_l2_compatibility(
+    label: str,
+    assets: dict[str, dict[str, str]],
+    subatom_phases: dict[str, str],
+    ca: list[str],
+    ba: list[str],
+    cc: list[str],
+    fd: list[str],
+    de: list[str],
+    used_subs: list[str],
+    declared_phase: str,
+) -> None:
+    all_used = ca + ba + cc + fd + de
+    for field, prefix, items in (
+        ("carriers_A", "A", ca),
+        ("appearances_B", "B", ba),
+        ("operators_C", "C", cc),
+        ("feedback_D", "D", fd),
+        ("director_E", "E", de),
+    ):
+        if field == "operators_C" and not items:
+            fail(f"{label}: operators_C cannot be empty")
+        for aid in items:
+            if aid not in assets or not aid.startswith(prefix):
+                fail(f"{label}: invalid atom {aid!r} in {field}")
+
+    for aid in cc + fd:
+        row = assets[aid]
+        compat = {x.strip() for x in row["compatible_packs"].split(";") if x.strip()}
+        compat_a = {x for x in compat if x.startswith("A")}
+        compat_b = {x for x in compat if x.startswith("B")}
+        if compat_a and not (compat_a & set(ca)):
+            fail(f"{label}: {aid} ({row['name']}) requires A in {sorted(compat_a)}, plan has {ca}")
+        if compat_b and not (compat_b & set(ba)):
+            fail(f"{label}: {aid} ({row['name']}) requires B in {sorted(compat_b)}, plan has {ba}")
+
+    for sub_id in used_subs:
+        if sub_id not in subatom_phases:
+            fail(f"{label}: unknown sub_atom {sub_id!r}")
+        base_aid = sub_id.split(".")[1]
+        if base_aid not in all_used:
+            fail(f"{label}: sub_atom {sub_id!r} listed without base atom {base_aid!r}")
+
+    ranks = [PHASE_RANK[assets[a]["phase"]] for a in all_used]
+    ranks.extend(PHASE_RANK[subatom_phases[s]] for s in used_subs)
+    expected_rank = max(ranks)
+    expected_phase = next(p for p, r in PHASE_RANK.items() if r == expected_rank)
+    if declared_phase != expected_phase:
+        fail(f"{label}: declared target_phase {declared_phase} != computed max {expected_phase}")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--require-baseline-candidate",
+        action="store_true",
+        help="Enforce all 100 assets are still in initial 'candidate' status.",
+    )
+    args = parser.parse_args()
+
     reg_path = V2 / "registry_v2.csv"
     cov_path = V2 / "corpus_coverage_v2.json"
     bp_path = V2 / "atomic_presentation_blueprint.md"
     mx_path = V2 / "corpus_coverage_matrix.md"
     rm_path = V2 / "execution_roadmap.md"
+    rn_path = V2 / "p0a_revision_notes.md"
 
-    for p in (reg_path, cov_path, bp_path, mx_path, rm_path):
+    for p in (reg_path, cov_path, bp_path, mx_path, rm_path, rn_path):
         if not p.is_file():
             fail(f"Missing required artifact: {p}")
 
-    # 1. Validate registry_v2.csv
+    # 1. Validate registry_v2.csv (100 units + typed contract columns + status machine)
     with open(reg_path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
     if len(rows) != 100:
         fail(f"Expected 100 rows in registry_v2.csv, found {len(rows)}")
 
-    assets = {}
+    assets: dict[str, dict[str, str]] = {}
+    subatom_phases: dict[str, str] = {}
+
     for row in rows:
         aid = row["asset_id"].strip()
         if not aid or aid in assets:
             fail(f"Duplicate or empty asset_id: {aid!r}")
-        if row["library"] not in VALID_LIBS:
-            fail(f"{aid}: invalid library {row['library']}")
-        if not aid.startswith(row["library"]):
-            fail(f"{aid}: asset_id prefix mismatch with library {row['library']}")
+        if row["canonical_id"] != f"atom.{aid}":
+            fail(f"{aid}: canonical_id {row['canonical_id']!r} != 'atom.{aid}'")
+        if row["library"] not in VALID_LIBS or not aid.startswith(row["library"]):
+            fail(f"{aid}: library mismatch {row['library']!r}")
         if row["phase"] not in VALID_PHASES:
-            fail(f"{aid}: invalid phase {row['phase']}")
+            fail(f"{aid}: invalid phase {row['phase']!r}")
         if row["batch"] not in EXPECTED_BATCHES:
-            fail(f"{aid}: invalid batch {row['batch']}")
+            fail(f"{aid}: invalid batch {row['batch']!r}")
         if row["world_dependency"] not in VALID_DEPS:
-            fail(f"{aid}: invalid world_dependency {row['world_dependency']}")
-        if row["status"] != "candidate":
-            fail(f"{aid}: initial status must be 'candidate', got {row['status']!r}")
+            fail(f"{aid}: invalid world_dependency {row['world_dependency']!r}")
+
+        status = row["status"].strip()
+        if status not in VALID_STATUSES:
+            fail(f"{aid}: invalid status {status!r}")
+        if args.require_baseline_candidate and status != "candidate":
+            fail(f"{aid}: baseline status must be 'candidate', got {status!r}")
+        if status in ("world_integrated", "production_ready") and row["world_dependency"].startswith("world_capability_"):
+            fail(f"{aid}: cannot be {status!r} while world_dependency is still {row['world_dependency']!r}")
+        if status in ("art_approved", "production_ready") and not row["signoff_ref"].strip():
+            fail(f"{aid}: status {status!r} requires non-empty signoff_ref")
+
         domains = [d.strip() for d in row["spatial_domains"].split(";") if d.strip()]
         if not domains or not set(domains).issubset(VALID_DOMAINS):
             fail(f"{aid}: invalid spatial_domains {row['spatial_domains']!r}")
-        for col in ("name", "required_readouts", "compatible_packs", "implementation", "acceptance_and_counterfactual", "legacy_ref"):
+
+        state_kinds = [s.strip() for s in row["accepts_state_kind"].split(";") if s.strip()]
+        if not state_kinds or not set(state_kinds).issubset(VALID_STATE_KINDS):
+            fail(f"{aid}: invalid accepts_state_kind {row['accepts_state_kind']!r}")
+
+        for col in (
+            "name",
+            "produces_visual_kind",
+            "required_readouts",
+            "optional_readouts",
+            "conditional_readouts",
+            "visual_lanes",
+            "compatible_packs",
+            "implementation",
+            "acceptance_and_counterfactual",
+            "legacy_ref",
+        ):
             if not row[col].strip():
-                fail(f"{aid}: empty column {col}")
+                fail(f"{aid}: empty required column {col}")
+
+        parsed_subs = parse_sub_atoms(row["sub_atoms"], aid)
+        subatom_phases.update(parsed_subs)
         assets[aid] = row
 
     lib_cnt = Counter(r["library"] for r in rows)
     phase_cnt = Counter(r["phase"] for r in rows)
     batch_cnt = Counter(r["batch"] for r in rows)
 
-    expected_libs = {"A": 16, "B": 15, "C": 36, "D": 14, "E": 19}
-    expected_phases = {"P1": 45, "P2": 43, "P3": 12}
-    if dict(lib_cnt) != expected_libs:
-        fail(f"Library mismatch: {dict(lib_cnt)} != {expected_libs}")
-    if dict(phase_cnt) != expected_phases:
-        fail(f"Phase mismatch: {dict(phase_cnt)} != {expected_phases}")
+    if dict(lib_cnt) != {"A": 16, "B": 15, "C": 36, "D": 14, "E": 19}:
+        fail(f"Library count mismatch: {dict(lib_cnt)}")
+    if dict(phase_cnt) != {"P1": 45, "P2": 43, "P3": 12}:
+        fail(f"Phase count mismatch: {dict(phase_cnt)}")
     if dict(batch_cnt) != EXPECTED_BATCHES:
-        fail(f"Batch mismatch: {dict(batch_cnt)} != {EXPECTED_BATCHES}")
+        fail(f"Batch count mismatch: {dict(batch_cnt)}")
 
     print(
-        "REGISTRY_OK: 100 unique assets "
+        "REGISTRY_OK: 100 atom.* investment units "
         f"(A={lib_cnt['A']}, B={lib_cnt['B']}, C={lib_cnt['C']}, D={lib_cnt['D']}, E={lib_cnt['E']} | "
         f"P1={phase_cnt['P1']}, P2={phase_cnt['P2']}, P3={phase_cnt['P3']})"
     )
-    batch_str = ", ".join(f"{k}={batch_cnt[k]}" for k in EXPECTED_BATCHES)
-    print(f"BATCHES_OK: {batch_str}")
 
-    # 2. Validate 52 lexemes against lexicon_v1.json
+    # 2. Validate 52 lexemes
     cov = json.loads(cov_path.read_text(encoding="utf-8"))
     lex_src = json.loads((REPO / "game/data/magic_v0_5/language/lexicon_v1.json").read_text(encoding="utf-8"))
     expected_lex_ids = [x["id"] for x in lex_src["lexemes"]]
@@ -132,7 +261,7 @@ def main() -> None:
 
     print("LEXEMES_OK: 52/52 lexemes from lexicon_v1.json mapped")
 
-    # 3. Validate 47 spells against corpus_v1.json
+    # 3. Validate 47 corpus spells (L1 + L2 compatibility + sub-atoms + counterfactual fidelity)
     corp_src = json.loads((REPO / "game/data/magic_v0_5/language/corpus_v1.json").read_text(encoding="utf-8"))
     corp_spells = cov.get("corpus_spells", [])
     if [s["spell_id"] for s in corp_spells] != [e["id"] for e in corp_src["entries"]]:
@@ -142,64 +271,91 @@ def main() -> None:
         sid = sp["spell_id"]
         if sp["title"] != src["title"]:
             fail(f"{sid}: title mismatch")
-        src_lex = [n["lexeme"] for n in src["surface_graph"]["nodes"]]
-        if sp["lexemes"] != src_lex:
-            fail(f"{sid}: lexemes mismatch {sp['lexemes']} != {src_lex}")
-        used = []
-        for field, prefix in (("carriers_A", "A"), ("appearances_B", "B"), ("operators_C", "C"), ("feedback_D", "D"), ("director_E", "E")):
-            arr = sp[field]
-            if field == "operators_C" and not arr:
-                fail(f"{sid}: operators_C cannot be empty")
-            for aid in arr:
-                if aid not in assets or not aid.startswith(prefix):
-                    fail(f"{sid}: invalid atom {aid} in {field}")
-                used.append(aid)
-        expected_max_p = max((assets[a]["phase"] for a in used), key=lambda p: PHASE_RANK[p])
-        if sp["target_phase"] != expected_max_p:
-            fail(f"{sid}: target_phase {sp['target_phase']} != computed max {expected_max_p}")
-        if not sp["counterfactual_behavior"].strip():
-            fail(f"{sid}: empty counterfactual_behavior")
+        if sp["lexemes"] != [n["lexeme"] for n in src["surface_graph"]["nodes"]]:
+            fail(f"{sid}: lexemes mismatch")
+        if sp.get("coverage_tier") != "L2_contract_verified":
+            fail(f"{sid}: coverage_tier must be L2_contract_verified, got {sp.get('coverage_tier')!r}")
+        if sp.get("source_expected_outcome") != src["expected_outcome"]:
+            fail(f"{sid}: source_expected_outcome drifted from corpus_v1.json")
+        if sp.get("source_counterfactual_change") != src["counterfactual"]["change"]:
+            fail(f"{sid}: source_counterfactual_change drifted from corpus_v1.json")
+        if sp.get("source_counterfactual_outcome") != src["counterfactual"]["outcome"]:
+            fail(f"{sid}: source_counterfactual_outcome drifted from corpus_v1.json")
+        nv = sp.get("normal_visual_behavior", "").strip()
+        cv = sp.get("counterfactual_visual_behavior", "").strip()
+        if not nv or not cv or nv == cv:
+            fail(f"{sid}: normal_visual_behavior and counterfactual_visual_behavior must be non-empty and distinct")
 
-    print("CORPUS_OK: 47/47 spells from corpus_v1.json mapped with valid atoms, exact phase alignment, and counterfactuals")
+        check_l2_compatibility(
+            sid,
+            assets,
+            subatom_phases,
+            sp["carriers_A"],
+            sp["appearances_B"],
+            sp["operators_C"],
+            sp["feedback_D"],
+            sp["director_E"],
+            sp.get("sub_atoms", []),
+            sp["target_phase"],
+        )
 
-    # 4. Validate 21 admitted DAGs
+    print("CORPUS_L1_L2_OK: 47/47 spells pass L1+L2 compatibility, sub-atom phase checks, and verbatim counterfactual fidelity")
+
+    # 4. Validate 21 admitted DAGs (L2)
     dag_stems = sorted(p.stem for p in (REPO / "game/data/magic_v0_5/admitted_dags").glob("*.json"))
     dag_map = {d["dag_id"]: d for d in cov.get("admitted_dags", [])}
     if sorted(dag_map.keys()) != dag_stems or len(dag_stems) != 21:
-        fail(f"Admitted DAG mismatch: {sorted(dag_map.keys())} != {dag_stems}")
+        fail("Admitted DAG mismatch")
 
     for stem in dag_stems:
         d = dag_map[stem]
-        used = []
-        for field, prefix in (("carriers_A", "A"), ("appearances_B", "B"), ("operators_C", "C"), ("feedback_D", "D"), ("director_E", "E")):
-            for aid in d[field]:
-                if aid not in assets or not aid.startswith(prefix):
-                    fail(f"DAG {stem}: invalid atom {aid} in {field}")
-                used.append(aid)
-        expected_max_p = max((assets[a]["phase"] for a in used), key=lambda p: PHASE_RANK[p])
-        if d["target_phase"] != expected_max_p:
-            fail(f"DAG {stem}: target_phase {d['target_phase']} != {expected_max_p}")
+        if d.get("coverage_tier") != "L2_contract_verified":
+            fail(f"DAG {stem}: coverage_tier must be L2_contract_verified")
+        check_l2_compatibility(
+            f"DAG:{stem}",
+            assets,
+            subatom_phases,
+            d["carriers_A"],
+            d["appearances_B"],
+            d["operators_C"],
+            d["feedback_D"],
+            d["director_E"],
+            d.get("sub_atoms", []),
+            d["target_phase"],
+        )
 
-    # Validate unseen cases U01-U06 and N30-N32
+    print("ADMITTED_DAGS_L2_OK: 21/21 magic_dag_v0_5 JSONs pass L2 compatibility")
+
+    # 5. Validate 6 unseen cases (L2 + ontological guard against FlowState using rigid C16/C34)
     unseen = cov.get("unseen_emergent_cases", [])
     if len(unseen) != 6:
         fail(f"Expected 6 unseen cases, got {len(unseen)}")
     for u in unseen:
-        if any(a not in assets for a in u["atoms_used"]):
-            fail(f"Unseen case {u['case_id']} references invalid atom")
+        arr = u["atoms_used"]
+        ca = [x for x in arr if x.startswith("A")]
+        ba = [x for x in arr if x.startswith("B")]
+        cc = [x for x in arr if x.startswith("C")]
+        fd = [x for x in arr if x.startswith("D")]
+        de = [x for x in arr if x.startswith("E")]
+        check_l2_compatibility(f"UNSEEN:{u['case_id']}", assets, subatom_phases, ca, ba, cc, fd, de, [], u["target_phase"])
+        if u["case_id"] == "U01" and ({"C16", "C34"} & set(arr)):
+            fail("U01 mud case must not invoke rigid-only operators C16/C34")
+
     if len(cov.get("out_of_scope_boundaries", [])) != 3:
         fail("Expected 3 out_of_scope_boundaries (N30-N32)")
 
-    print("ADMITTED_DAGS_OK: 21/21 magic_dag_v0_5 JSONs mapped")
+    print("UNSEEN_CASES_L2_OK: 6/6 unseen cases pass L2 compatibility with 0 ontological violations")
 
-    # 5. Cross-check Markdown 1:1 presence against CSV & JSON
+    # 6. Markdown 1:1 sync & execution_roadmap.md P1_CORPUS_SPELLS + P0a-P0d + P0-T01..T09 sync
     bp_text = bp_path.read_text(encoding="utf-8")
     mx_text = mx_path.read_text(encoding="utf-8")
+    rm_text = rm_path.read_text(encoding="utf-8")
 
     for aid, row in assets.items():
-        token = f"| `{aid}` | `{row['phase']}` | `{row['batch']}` | **{row['name']}** |"
+        name_tok = f"**{row['name']}**" if row["sub_atoms"] == "-" else f"**{row['name']}**<br>子原子：`{row['sub_atoms']}`"
+        token = f"| `{aid}` (`{row['canonical_id']}`) | `{row['phase']}` / `{row['batch']}` | {name_tok} |"
         if token not in bp_text:
-            fail(f"atomic_presentation_blueprint.md missing or drifted row for {aid}: {token}")
+            fail(f"atomic_presentation_blueprint.md drifted or missing row for {aid}: {token}")
 
     for lid in expected_lex_ids:
         if f"| `{lid}` |" not in mx_text:
@@ -211,7 +367,19 @@ def main() -> None:
         if f"| `{d['dag_id']}` |" not in mx_text:
             fail(f"corpus_coverage_matrix.md missing DAG {d['dag_id']}")
 
-    print("MARKDOWN_SYNC_OK: blueprint & coverage matrix tables match CSV/JSON 1:1")
+    m = re.search(r"P1_CORPUS_SPELLS:\s*\[([^\]]+)\]", rm_text)
+    if not m:
+        fail("execution_roadmap.md missing P1_CORPUS_SPELLS marker")
+    rm_p1 = [x.strip() for x in m.group(1).split(",") if x.strip()]
+    expected_p1 = [s["spell_id"] for s in corp_spells if s["target_phase"] == "P1"]
+    if rm_p1 != expected_p1:
+        fail(f"execution_roadmap.md P1_CORPUS_SPELLS {rm_p1} != computed {expected_p1}")
+
+    for gate in ("P0a", "P0b", "P0c", "P0d", "GS1-WL") + tuple(f"P0-T0{i}" for i in range(1, 10)):
+        if gate not in rm_text:
+            fail(f"execution_roadmap.md missing required marker {gate}")
+
+    print("MARKDOWN_AND_ROADMAP_SYNC_OK: blueprint, matrix, P1_CORPUS_SPELLS, P0a-P0d, and P0-T01..P0-T09 synchronized")
 
 
 if __name__ == "__main__":

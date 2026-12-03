@@ -1,12 +1,19 @@
 {
-  "version": "blueprint_coverage_v2",
+  "version": "blueprint_coverage_v2_p0a",
+  "coverage_model": {
+    "L1": "名义覆盖（需求至候选资产编号映射存在）",
+    "L2": "契约覆盖（空间域、分型状态输入输出、A/B/C/D 相容性、子原子期别与原始反事实保真机检通过）",
+    "L3": "因果覆盖（WorldLaw 真实运行与正反事实验收通过）",
+    "L4": "审美覆盖（负责人于 Atomic Studio / 实机亲自审美签字通过）"
+  },
   "summary": {
     "total_assets": 100,
     "total_lexemes": 52,
     "total_corpus_spells": 47,
     "total_admitted_dags": 21,
     "total_unseen_cases": 6,
-    "total_out_of_scope": 3
+    "total_out_of_scope": 3,
+    "verified_level": "L1+L2（规划与契约覆盖；L3/L4 须随 P0b–P0d 与 GS1–GS4 实机关闭）"
   },
   "lexeme_mappings": {
     "rock": {
@@ -57,7 +64,7 @@
         "C20",
         "D06"
       ],
-      "notes": "寒冰半透吸收晶体、预切固块、原位冻结与冰裂反馈"
+      "notes": "寒冰半透吸收晶体、增量预切固块、原位冻结与冰裂反馈"
     },
     "fire": {
       "lexeme_id": "fire",
@@ -74,7 +81,7 @@
         "C15",
         "D10"
       ],
-      "notes": "火焰黑体层序、曼塔密度图集与择薪起燃/熄灭链"
+      "notes": "火焰黑体层序、曼塔/程序密度流与择薪起燃/熄灭链"
     },
     "mist": {
       "lexeme_id": "mist",
@@ -115,7 +122,7 @@
         "C33",
         "D10"
       ],
-      "notes": "草木纤维质感、木偶/木梁宿主、炭化焦痕与劈裂"
+      "notes": "草木纤维质感、木偶/木梁宿主、炭化焦痕与木纤劈裂"
     },
     "earth": {
       "lexeme_id": "earth",
@@ -199,7 +206,7 @@
         "A06",
         "E03"
       ],
-      "notes": "抗重力沉坠呼吸悬停与断控交还世界（C09）"
+      "notes": "C34.a 抗重力沉坠呼吸悬停与 C09 断控交还世界"
     },
     "project": {
       "lexeme_id": "project",
@@ -213,7 +220,7 @@
         "A15",
         "E04"
       ],
-      "notes": "蓄势后拉紧绷与脱手加速交接 Jolt 飞行 + 跨步前推动作"
+      "notes": "C34.c 蓄势后拉紧绷与脱手加速交接 Jolt 飞行 + E04 跨步前推动作"
     },
     "follow": {
       "lexeme_id": "follow",
@@ -227,7 +234,7 @@
         "A15",
         "E16"
       ],
-      "notes": "跟随现世锚珠 Knot 的惯性滞后转向 + 外术跟随脉冲"
+      "notes": "C34.b 跟随现世锚珠 Knot 的惯性滞后转向 + C29.b 外术跟随脉冲"
     },
     "flow": {
       "lexeme_id": "flow",
@@ -257,7 +264,7 @@
         "A15",
         "D13"
       ],
-      "notes": "迎面止势锁止来物动量 + 伴随吸纳/封存反馈"
+      "notes": "C34.a 迎面止势锁止来物动量 + 伴随吸纳/封存反馈"
     },
     "redirect": {
       "lexeme_id": "redirect",
@@ -297,7 +304,7 @@
         "B06",
         "D01"
       ],
-      "notes": "立式旋涡柱卷吸碎砾与撤法涡散（J07）"
+      "notes": "C04.b 立式旋涡柱卷吸碎砾与 C06 撤法涡散（J07）"
     },
     "animate": {
       "lexeme_id": "animate",
@@ -311,7 +318,7 @@
         "A15",
         "E19"
       ],
-      "notes": "赋予现存石像/木偶有质量感的驱策步态，断蓝即停"
+      "notes": "C34.d 赋予现存多关节石像/木偶有质量感的驱策步态，断蓝即停"
     },
     "heavy_press": {
       "lexeme_id": "heavy_press",
@@ -339,7 +346,7 @@
         "A12",
         "A15"
       ],
-      "notes": "抹平定域坠势的失重场透镜与轻浮物理微晃"
+      "notes": "抹平定域坠势的失重场透镜与 C34.a 轻浮物理微晃"
     },
     "join": {
       "lexeme_id": "join",
@@ -353,7 +360,7 @@
         "A11",
         "B15"
       ],
-      "notes": "真实对齐断面咬合联结（石桥/石盾）与韧网丝线固定（J11）"
+      "notes": "C35.a 真实对齐断面咬合联结（石桥/石盾）与 C35.b 韧网丝线固定（J11）"
     },
     "shape": {
       "lexeme_id": "shape",
@@ -518,7 +525,7 @@
         "A15",
         "B14"
       ],
-      "notes": "独立宿主寄托刻印与离身值守，宿主毁坏则同步消亡"
+      "notes": "C29.a 独立宿主寄托刻印与离身值守，宿主毁坏则 C30 同步消亡"
     },
     "relay": {
       "lexeme_id": "relay",
@@ -564,7 +571,7 @@
         "B01",
         "D06"
       ],
-      "notes": "原地抽热凝水成冰（C20）或沿前沿生长实体冰结构（C01）"
+      "notes": "原地抽热凝水成冰（C20）或消费 WorldLaw 增量固体事务生长冰结构（C01）"
     },
     "heat": {
       "lexeme_id": "heat",
@@ -637,7 +644,7 @@
         "B14",
         "E01"
       ],
-      "notes": "空气/地脉震动/水纹感应提示及传讯通道分裂控制"
+      "notes": "C29.c/d 空气/地脉震动/水纹感应提示及传讯通道分裂控制"
     },
     "conceal": {
       "lexeme_id": "conceal",
@@ -791,19 +798,29 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.a",
+        "atom.C34.c"
+      ],
       "feedback_D": [
         "D07"
       ],
       "director_E": [
         "E03",
         "E04",
+        "E07",
         "E08",
         "E17"
       ],
       "target_phase": "P1",
       "world_status": "verified_in_a6cd63a",
-      "composition_chain": "A15+B02+C16(E03,D07) → C34(悬侧蓄势) → C34+E04+C09(投射脱控) → D07/E17",
-      "counterfactual_behavior": "现场仅两块合规岩石时 C16 只绑定两枚实体 ID 并留空第三槽位，绝不凭空生成假石凑数。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B02+C16(E03,D07) → C34.a(身侧悬稳) → C34.c+E04+C09(掷向北阶) → D07/E17",
+      "source_expected_outcome": "若近处只有两块合格岩石，则按实数交付两块并承接进后续投射，绝不凭空凑满三块。",
+      "normal_visual_behavior": "在正常“至多三块”意向（min_count == 1）下，若现场只有两块合格岩石，C16 仅绑定两枚真实 WorldRecord 石块 ID 并保留第三空槽，随后如实悬浮投出两块，绝不刷假石凑数。",
+      "source_counterfactual_change": "将取材要求改为必须凑足三整块方准起势。",
+      "source_counterfactual_outcome": "当现场仅余两块岩石时，前期聚势即刻止步，不会借假石凑成三石圆阵。",
+      "counterfactual_visual_behavior": "当把约束改为“必须凑足三整块方准起势”（min_count == 3）而现场仅余两块岩石时，WorldLaw 前置准入与起势检查直接拒止（aborted），E07 收势止步、零石块进入 C16/C34 牵引，绝不借假石凑成三石圆阵。"
     },
     {
       "spell_id": "J02",
@@ -829,6 +846,9 @@
         "C32",
         "C25"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [
         "D11",
         "D13"
@@ -838,8 +858,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A06+B08+C34(多槽独立悬盾) → C24+C32(各自储备刻槽) → C25+D11(单面崩碎)",
-      "counterfactual_behavior": "重击落在迎门一面盾时仅该槽触发 D11→C25 退场，其余各面盾槽保持完整视觉与储备读数。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A06+B08+C34.a(多槽独立悬盾) → C24+C32(各自储备刻槽) → C25+D11(单面崩碎)",
+      "source_expected_outcome": "来袭冲撞落在哪一面盾上，便只从那一面盾自己的储备里扣减。",
+      "normal_visual_behavior": "多面悬盾各自持有独立世界账户与储备刻槽，正常挨打时仅对应受撞盾面耗减储量。",
+      "source_counterfactual_change": "迎门那一面盾在重击下崩碎失衡。",
+      "source_counterfactual_outcome": "仅破损的单槽退出守护，其余各面盾牌原有的位置与余力丝毫不减。",
+      "counterfactual_visual_behavior": "迎门一面盾在重击下触发 D11→C25 局部崩碎退场，其余各面盾槽原有的位置与余力读数丝毫不减。"
     },
     {
       "spell_id": "J03",
@@ -868,6 +893,9 @@
         "C05",
         "C06"
       ],
+      "sub_atoms": [
+        "atom.C04.a"
+      ],
       "feedback_D": [
         "D06"
       ],
@@ -876,9 +904,14 @@
         "E07"
       ],
       "target_phase": "P2",
-      "world_status": "readout_extension",
-      "composition_chain": "A15+B01+C01(E02 挥扫近身凝霜) → A03+B06+C04→C05(离锋寒浪) → E07/C06",
-      "counterfactual_behavior": "半途被重斩打断（E07）时，近身已凝成的霜痕与降温保留，尚未离锋的 A03+C05 绝不发出。"
+      "world_status": "world_capability_gs1_solid",
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B01+C01(E02 挥扫近身凝霜) → A03+B06+C04.a→C05(离锋寒浪) → E07/C06",
+      "source_expected_outcome": "近处挥扫带来的降温与离刃飞出的寒锋波前各自按时序与实距结算。",
+      "normal_visual_behavior": "先以 A15+B01+C01 结算近身挥扫降温霜痕，待剑锋甩出后再激发 A03+B06+C05 远距锋浪。",
+      "source_counterfactual_change": "在剑锋尚未甩出之前被骑士重斩打断收势。",
+      "source_counterfactual_outcome": "此前近身段已经抽走的温降如实保留，远处则不再有霜锋掠出。",
+      "counterfactual_visual_behavior": "在剑锋尚未甩出之前被骑士重斩打断（E07）时，此前近身段已经成交的温降与霜痕如实保留，远处尚未触发的 A03+C05 绝不再发出。"
     },
     {
       "spell_id": "J04",
@@ -905,6 +938,7 @@
         "C13",
         "C15"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D09",
         "D10"
@@ -915,8 +949,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
+      "coverage_tier": "L2_contract_verified",
       "composition_chain": "A09+B05+C14(E04,E11 缓行火团) → 命中判别：油木(C13+D10) / 湿石(D09+B09)",
-      "counterfactual_behavior": "落点换成湿冷青石时只触发表面 B09/D09 白气蒸腾，法术走完 C15 后石面干爽无焦痕不自燃。"
+      "source_expected_outcome": "可燃物得热引燃后靠自身薪料维持火头；无燃点之物只受一时炙烤。",
+      "normal_visual_behavior": "火团命中可燃油脂/枯木且得热达标后，经 C13+D10 建立可自行续燃的余火。",
+      "source_counterfactual_change": "将落点处的油浸木堆换成一块湿冷青石。",
+      "source_counterfactual_outcome": "青石仅表面微温并蒸去表层水汽，法术散去后绝不凭空自燃。",
+      "counterfactual_visual_behavior": "将落点换作湿冷青石时，青石无燃点，仅触发表面微温与 D09/B09 表层白气蒸腾，火法经 C15 散去后石面无焦痕、绝不凭空自燃。"
     },
     {
       "spell_id": "J05",
@@ -945,6 +984,7 @@
         "C12",
         "C30"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D06"
       ],
@@ -955,8 +995,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A12+B07+C19(E12,E14 幽暗场推进) ∥ B01+C01(局部抽热) ∥ B14+C30(外术压制) → C12(单轨撤除)",
-      "counterfactual_behavior": "仅撤除抽热降温轨时触发 C12 关闭冷霜通道，B07+C19 幽暗本影与 C30 外术压制轨继续照常推进。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A12+B07+C19(E12,E14 幽暗场推进) ∥ B01(周边抽热霜雾) ∥ B14+C30(外术压制) → C12(单轨撤除)",
+      "source_expected_outcome": "吸热降温、幽暗遮光与断绝外术三者各有自己的作用半径与退场轨迹。",
+      "normal_visual_behavior": "暗月三项职责（幽暗本影、抽热降温、断绝外术）各自按独立有效半径与通道演进。",
+      "source_counterfactual_change": "只撤掉其中的抽热降温一项。",
+      "source_counterfactual_outcome": "周遭温度停止下降，暗月自带的幽暗本影与外术压制照常运作。",
+      "counterfactual_visual_behavior": "只撤除抽热降温一项时，C12 仅关闭 B01 降温通道使周遭停止降温，B07+C19 幽暗本影与 B14+C30 外术压制照常运作。"
     },
     {
       "spell_id": "J06",
@@ -978,6 +1023,7 @@
       "operators_C": [
         "C28"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D14"
       ],
@@ -988,8 +1034,13 @@
       ],
       "target_phase": "P3",
       "world_status": "verified_in_a6cd63a",
+      "coverage_tier": "L2_contract_verified",
       "composition_chain": "A11+B13+C28(三阵眼主雷先后劈落 + 沿连通铜槽边 ID 推进脉冲) → D14(合法终点闪弧)",
-      "counterfactual_behavior": "抽走一段铜条留出干石缺口后，conduction_pulse.route 于断口截断，C28/D14 严格停在铜槽断头绝不跨空跳弧。"
+      "source_expected_outcome": "三次落雷各自落下后，电势严格沿真实连通的导电铜路传递。",
+      "normal_visual_behavior": "三次落雷先后劈落后，余电严格沿着真实连通的铜槽边 ID 序列奔涌并触发合法终点 D14。",
+      "source_counterfactual_change": "把第一道落点之后的铜条抽走一截，留出干石缺口。",
+      "source_counterfactual_outcome": "三记主落雷依然照落不误，但雷弧止于铜路断口，绝不凭空跨过干燥青石。",
+      "counterfactual_visual_behavior": "把第一道落点之后的铜条抽走一截留出干石缺口后，三记主落雷仍正常劈落，但 C28/D14 严格止步于铜槽断口，绝不凭空跨过干燥青石。"
     },
     {
       "spell_id": "J07",
@@ -1012,10 +1063,12 @@
       ],
       "operators_C": [
         "C04",
-        "C05",
         "C06",
         "C16",
         "C09"
+      ],
+      "sub_atoms": [
+        "atom.C04.b"
       ],
       "feedback_D": [
         "D01",
@@ -1027,8 +1080,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A10+B06+C04(E05,E13 旋涡立柱) ∥ A15+C16(卷起真碎砾) → C06+C09(松手平息脱控)",
-      "counterfactual_behavior": "反转旋向并撤去升力分量时 C04 即刻改平旋螺距，不再托举碎砾，空中实石立即经 C09 依惯性甩出坠地。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A10+B06+C04.b(E05,E13 旋涡立柱) ∥ A15+B02+C16(卷起真碎砾) → C06+C09(松手平息脱控)",
+      "source_expected_outcome": "旋涡同时保持绕轴切向卷力与向上升力，只带动能被风压推动的真实物块。",
+      "normal_visual_behavior": "旋涡同时维持切向卷吸（C04.b）与向上升力（A10），仅带动能被风压推动的真实碎石，松手则风消（C06）石落（C09）。",
+      "source_counterfactual_change": "在相同供养下反转旋向并撤掉向上的托举分量。",
+      "source_counterfactual_outcome": "风柱改为逆向盘旋且不再把碎石卷上高空，已在空中的石块按惯性甩出坠落。",
+      "counterfactual_visual_behavior": "在相同供养下反转旋向并撤掉向上托举分量时，C04.b 流线立改逆向平旋，不再把碎石卷上高空，已在空中的实石经 C09 按既有切向惯性甩出坠落。"
     },
     {
       "spell_id": "J08",
@@ -1056,6 +1114,7 @@
         "C24",
         "C09"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D03",
         "D06"
@@ -1065,9 +1124,14 @@
         "E06"
       ],
       "target_phase": "P1",
-      "world_status": "readout_extension",
-      "composition_chain": "A13+B03→C20(渠水原位冻结) → A04+B01+C01(冰柱向上生长遇顶即止) → E06+C09+C24(撤法承重)",
-      "counterfactual_behavior": "在半人高处横架石板时，C01 触顶瞬间停长并只锁定下方真实成立柱段碰撞体，按真实耗水量扣减渠水。"
+      "world_status": "world_capability_gs1_solid",
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A13+B03→C20(渠水原位冻结) → A04+B01+C01(冰柱增量成立遇顶即止) → E06+C09+C24(撤法归寻常实物承重)",
+      "source_expected_outcome": "结冰多少与高度受现场水量、热汇储备及上方实体净空三重制约，成冰后归入寻常实物承重。",
+      "normal_visual_behavior": "从浅渠真实水体抽热凝冰向上增量成立直到抵住拱门顶部停止，E06+C09 撤法后冰柱留在世界依 C24 承重。",
+      "source_counterfactual_change": "先在半人高处横架一块厚石板挡住上方去路。",
+      "source_counterfactual_outcome": "冰柱顶到石板底面即止步，只扣除已化作实体寒冰的那一份水量。",
+      "counterfactual_visual_behavior": "先在半人高处横架一块厚石板挡住上方去路时，WorldLaw 净空裁剪停止后续增量成立，C01 精确顶到石板底面即止，且仅扣除已化作实体冰柱的那一份水量。"
     },
     {
       "spell_id": "J09",
@@ -1094,6 +1158,9 @@
         "C35",
         "C24"
       ],
+      "sub_atoms": [
+        "atom.C35.a"
+      ],
       "feedback_D": [
         "D07",
         "D11"
@@ -1104,8 +1171,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A15+B02+C16(散石赴位排布) → A04+B15+C35(桥墩断面咬合联结) → C24+D11(踏桥承重传导)",
-      "counterfactual_behavior": "抽去对岸支撑桥墩时 C35 远端接缝失联，桥段在 C24 下瞬间随重力倾斜坍落而非悬空硬扛体重。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B02+C16(散石赴位排布) → A04+B15+C35.a(桥墩断面咬合联结) → C24+D11(踏桥承重传导)",
+      "source_expected_outcome": "只有桥体接缝实打实压稳在两侧桥墩上，行人重负才能传到岸基。",
+      "normal_visual_behavior": "散石排布塑成桥体后经 C35.a 与两岸支点咬合，实打实将行人荷载经 C24 传向岸基。",
+      "source_counterfactual_change": "抽去对岸支撑桥尾的石墩。",
+      "source_counterfactual_outcome": "失去远端承托的桥段随荷载倾覆坍落，不会悬空硬扛过桥之人的体重。",
+      "counterfactual_visual_behavior": "抽去对岸支撑桥尾的石墩后，远端接缝在 C35.a 中丧失岸基支反力，踏桥重负一压上即依 C24+C09 随重力倾覆坍落，绝不悬空硬扛体重。"
     },
     {
       "spell_id": "J10",
@@ -1130,18 +1202,24 @@
         "C02",
         "C07"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D02",
         "D03"
       ],
       "director_E": [
-        "E05",
+        "E03",
         "E06"
       ],
-      "target_phase": "P2",
+      "target_phase": "P1",
       "world_status": "readout_extension",
+      "coverage_tier": "L2_contract_verified",
       "composition_chain": "A05+B03+C02(流水向左右立壁涌升辟出干径 + A13/D03 湿渠底) → E06+C07+D02(撤法倒灌回渠)",
-      "counterfactual_behavior": "撤去维持供奉（E06）后，两侧高蓄水壁立即经 C07+D02 按实蓄水量倒灌回流淹没干径，总量守恒。"
+      "source_expected_outcome": "中央让出多少水体，两侧壁沿就实打实承接多少涌升的水位，总量半分不少。",
+      "normal_visual_behavior": "中央让出多少水体，左右 A05+B03+C02 分水立壁就实打实承接多少涌升水位，总水量 0 mg 守恒。",
+      "source_counterfactual_change": "撤去左右分水障壁的维持供奉。",
+      "source_counterfactual_outcome": "蓄在两侧高处的流水立刻依地势倒灌回流，中央干径随之淹没。",
+      "counterfactual_visual_behavior": "撤去左右分水障壁的维持供奉（E06）后，蓄在两侧高处的流水立即经 C07+D02 依地势倒灌回流，重新淹没中央干径。"
     },
     {
       "spell_id": "J11",
@@ -1159,13 +1237,17 @@
         "A15"
       ],
       "appearances_B": [
-        "B15"
+        "B15",
+        "B10"
       ],
       "operators_C": [
         "C35",
         "C24",
         "C25",
         "C09"
+      ],
+      "sub_atoms": [
+        "atom.C35.b"
       ],
       "feedback_D": [
         "D10",
@@ -1174,10 +1256,15 @@
       "director_E": [
         "E03"
       ],
-      "target_phase": "P2",
-      "world_status": "readout_extension",
-      "composition_chain": "A11+B15+C35(墙柱锚点结柔韧黏网) → C24+D11(挨到木箱受力张紧) → C25+D10+C09(烧断两主丝坠箱)",
-      "counterfactual_behavior": "举火烧断承重两主丝时仅对应 edge_id 触发 D10 焦断与 C25 回缩，木箱经 C09 坠地，其余未损网丝保持原锚点。"
+      "target_phase": "P3",
+      "world_status": "world_capability_p3",
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A11+B15+C35.b(墙柱锚点结柔韧黏网) → A15+B10+C24+D11(木箱受力张紧) → C25+D10+C09(烧断两主丝坠箱)",
+      "source_expected_outcome": "墙柱锚点、各段网丝与受困物体各自成账，单根网丝的张力有限。",
+      "normal_visual_behavior": "唯有网丝真实挨到的木箱或来物才由 C35.b 联结拽住，各锚点与各段网丝独立成账受力。",
+      "source_counterfactual_change": "举火烧断承托那只木箱重量的两根主丝。",
+      "source_counterfactual_outcome": "木箱因对应牵引断绝而坠地，其余未遭烧毁的网丝仍旧黏附在原本锚点上。",
+      "counterfactual_visual_behavior": "举火烧断承托木箱重量的两根主丝时，仅该两根 edge_id 触发 D10 焦断与 C25 回缩，木箱（B10）经 C09 坠地，其余未遭烧毁的网丝仍黏附在原锚点上。"
     },
     {
       "spell_id": "J12",
@@ -1201,6 +1288,9 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [
         "D12"
       ],
@@ -1209,8 +1299,13 @@
       ],
       "target_phase": "P3",
       "world_status": "verified_in_a6cd63a",
-      "composition_chain": "A15+B11+C16(仅锁定铁属器物向缝滑来) → D12(卡门槛摩擦火花与金属刮擦声)",
-      "counterfactual_behavior": "门后铁环换成尺寸相仿硬木环时选择器空选，B11/C16/D12 零响应，木环纹丝不动。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B11+C16(仅锁定铁属器物向门缝滑来) → D12(卡门槛摩擦火花与金属刮擦声)",
+      "source_expected_outcome": "只对具备铁性的金铁器物产生牵引，且实际移动严格受门板碰撞阻挡。",
+      "normal_visual_behavior": "只筛选并牵引具备铁性的铁环向门缝滑来，且严格受木门物理碰撞阻挡（若卡死不穿门）。",
+      "source_counterfactual_change": "把门后的铁环换成尺寸相仿的硬木环。",
+      "source_counterfactual_outcome": "吸铁选取落空，木环纹丝不动地留在门后。",
+      "counterfactual_visual_behavior": "把门后铁环换成尺寸相仿的硬木环时，吸铁选取过滤器空选，B11/C16/D12 零响应，硬木环纹丝不动地留在门后。"
     },
     {
       "spell_id": "J13",
@@ -1234,6 +1329,9 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.d"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -1243,8 +1341,13 @@
       ],
       "target_phase": "P3",
       "world_status": "world_capability_p3",
-      "composition_chain": "A15(石像 B02 ∥ 木偶 B10)+C34(各自独立驱策沿路径行进)",
-      "counterfactual_behavior": "砸断其中一尊木偶支撑腿后该木偶依 C09+C10 倾倒止步，另一件完好器物依然独自走完指定路径。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15(石像 B02 ∥ 木偶 B10)+C34.d(各自独立驱策关节步态行进)",
+      "source_expected_outcome": "每件器物保有自己的物理质量与独立路程，不会因为驱策而变成无敌傀儡。",
+      "normal_visual_behavior": "石像与木偶分别保有自身质量、碰撞与独立路径行止，不会因驱策变成无敌傀儡。",
+      "source_counterfactual_change": "砸断其中一尊木偶的支撑腿足。",
+      "source_counterfactual_outcome": "受损的一件倾倒止步，另一件完好的器物依然独自走到指定位置。",
+      "counterfactual_visual_behavior": "砸断其中一尊木偶的支撑腿足后，该受损木偶即刻经 C09 丧失平衡倾倒止步，另一件完好器物依然按各自路径独自走到指定位置。"
     },
     {
       "spell_id": "J14",
@@ -1269,6 +1372,9 @@
         "C29",
         "C30"
       ],
+      "sub_atoms": [
+        "atom.C29.a"
+      ],
       "feedback_D": [
         "D13"
       ],
@@ -1278,8 +1384,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A14+A15+B14+C29(南廊石柱刻文寄托 + 感应水位) → D13+E15(漫线单次鸣警) 或 C30(毁柱清零)",
-      "counterfactual_behavior": "水漫刻线前击碎南廊石柱时，C30 随宿主断裂瞬间清零刻文，此后水涨再高也不再触发 D13。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A14+A15+B14+C29.a(南廊石柱刻文寄托与水位感应) → D13+E15(漫线单次鸣警) 或 C30(毁柱清零)",
+      "source_expected_outcome": "哪怕施术者早已离开礼拜堂，石柱上的刻文仍凭预付的储备自行感应并只触发一回。",
+      "normal_visual_behavior": "哪怕施术者早已离开，南廊石柱上的刻文仍凭预付储备通过 C29.a 自行值守并在漫线时触发唯一一回 D13。",
+      "source_counterfactual_change": "在渠水尚未漫过刻线之前击碎那根南廊石柱。",
+      "source_counterfactual_outcome": "宿主一毁，寄托其上的刻文随之失效，事后水涨再高也不会凭空鸣警。",
+      "counterfactual_visual_behavior": "在渠水尚未漫过刻线之前击碎那根南廊石柱时，C30 随宿主世界 ID 毁灭同步清零寄托刻文，此后水涨再高也不再鸣响 D13。"
     },
     {
       "spell_id": "J15",
@@ -1294,17 +1405,20 @@
       ],
       "carriers_A": [
         "A12",
-        "A14"
+        "A14",
+        "A15"
       ],
       "appearances_B": [
         "B07",
-        "B14"
+        "B14",
+        "B02"
       ],
       "operators_C": [
         "C19",
         "C30",
         "C09"
       ],
+      "sub_atoms": [],
       "feedback_D": [],
       "director_E": [
         "E12",
@@ -1312,8 +1426,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A12+A14+B07+B14+C19(庭心沉默界域) → C30+C09(界内挂起外术关系，不抹去顽石寒冰)",
-      "counterfactual_behavior": "将尚有魔力维系的浮石推出界外时，C30 撤销抑制让未熄关系重新点亮托举；若已断尽则顺重力坠地。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A12+A14+B07+B14+C19(庭心沉默界域) → A15+B02+C30+C09(界内挂起外术关系，绝不抹去天然顽石/寒冰)",
+      "source_expected_outcome": "只干涉有权限中断的外来术法关系，绝不直接抹去天然存在的顽石或已经结实的寒冰。",
+      "normal_visual_behavior": "沉默界域只压暗挂起界内未经护持的外术悬浮或光幕关系，不抹去天然岩石与已成寒冰。",
+      "source_counterfactual_change": "把一块尚有魔力维系的浮石推出沉默界域之外。",
+      "source_counterfactual_outcome": "只要背后维系尚未耗尽，浮石出界后重获托举；若期间关系已断尽则继续坠地。",
+      "counterfactual_visual_behavior": "把尚有魔力维系的浮石推出沉默界域之外后，只要背后维系尚未耗尽，C30 撤销抑制让控制丝光重亮托举；若期间已断尽则由 C09 继续坠地。"
     },
     {
       "spell_id": "J16",
@@ -1341,6 +1460,9 @@
         "C31",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [
         "D13"
       ],
@@ -1350,8 +1472,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A15+B02+C34(半空迎面止势) → C32(实撞入账刻度) → E06+C31+D13(按余额解封放回)",
-      "counterfactual_behavior": "止势期间挪开飞石令其擦空而过，C32 余额维持 0 J，解封时 C31 只平顺转 C09 下落且 D13 保持静默。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B02+C34.a(半空迎面止势) → C32(实撞入账刻度) → E06+C31+D13(按余额解封放回)",
+      "source_expected_outcome": "若锁住期间未曾承受任何外物撞击，解封时便零力释放；只有真受撞击才按实录账目释放。",
+      "normal_visual_behavior": "锁住半空重物时仅在真实发生碰撞吸纳才给 C32 入账，解封时由 C31 照实录账目释放冲量。",
+      "source_counterfactual_change": "止势期间挪开原本飞来的滚石，使其从旁边擦空飞过。",
+      "source_counterfactual_outcome": "因无接触交付，储备账户余额为零，解封后重物只是平平落下。",
+      "counterfactual_visual_behavior": "止势期间挪开飞来滚石使其从旁擦空飞过，因无接触交付导致 C32 储备余额为 0 J，解封时 C31 只平顺转 C09 下落，D13 零冲击零声响。"
     },
     {
       "spell_id": "J17",
@@ -1377,6 +1504,9 @@
         "C29",
         "C12"
       ],
+      "sub_atoms": [
+        "atom.C29.d"
+      ],
       "feedback_D": [],
       "director_E": [
         "E12",
@@ -1384,8 +1514,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A12+B07+C11(钟架周围吸声遮蔽罩) ∥ A07+B14+C29(绕墙空气声纹传播)",
-      "counterfactual_behavior": "把古钟挪入所有声路必经遮蔽区的深龛后，E14 对绕行通道输出重重衰减后的微响提示，绝不透罩直达。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A12+B07+C11(钟架周围吸声遮蔽罩) ∥ A07+B14+C29.d(绕墙空气声纹传播)",
+      "source_expected_outcome": "穿过遮蔽区的声波如实衰减，绕开遮蔽区的合法传播路径仍能将有限声响送达耳畔。",
+      "normal_visual_behavior": "穿过遮蔽区的声波在 E14 中如实衰减，绕开遮蔽区的合法空气路径仍能借 C29.d 送达有限微响。",
+      "source_counterfactual_change": "把古钟挪至四面所有传声通道都必经遮蔽区的深龛内。",
+      "source_counterfactual_outcome": "守卫耳边只剩下经过重重遮掩后残存的微响，绝不穿透寂静圈直达。",
+      "counterfactual_visual_behavior": "把古钟挪入四面所有传声通道都必经遮蔽区的深龛后，E14 与 C29.d 只传出经过重重遮掩衰减的微响提示，绝不穿透寂静圈直达。"
     },
     {
       "spell_id": "J18",
@@ -1411,6 +1546,10 @@
         "C12",
         "C30"
       ],
+      "sub_atoms": [
+        "atom.C29.c",
+        "atom.C29.d"
+      ],
       "feedback_D": [],
       "director_E": [
         "E01",
@@ -1418,8 +1557,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A11+B14+C29(双通道中继：视象光丝 B08 ∥ 声息波纹 B14) → C12(单路遮断冻结末帧)",
-      "counterfactual_behavior": "远端落闸阻断视线时 C12 仅停掉视象光丝并定格末帧记忆，未受阻的声息轨继续由 C29+E14 回传。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A11+B14+C29.c(视象光丝) ∥ C29.d(声息波纹) → C12(单路遮断冻结末帧)",
+      "source_expected_outcome": "视线受墙体遮挡时，尚连通的声息依旧可读；全路中断则冻结于最后合法一刻的记忆。",
+      "normal_visual_behavior": "视象光丝（C29.c）与声息波纹（C29.d）各自走独立感知路径；哪一处中继断绝便只停掉那一份回音。",
+      "source_counterfactual_change": "在远端感应点正前方落下厚重铁闸阻断光线。",
+      "source_counterfactual_outcome": "远方视象随即止步，未受封堵的耳畔声息依旧继续移交回来，不伪造闸后画面。",
+      "counterfactual_visual_behavior": "在远端感应点正前方落下厚重铁闸阻断光线后，C12 仅停掉 C29.c 视象并冻结末帧记忆，未受封堵的 C29.d 声息轨继续由 E14 回传，不伪造闸后画面。"
     },
     {
       "spell_id": "J19",
@@ -1443,6 +1587,9 @@
         "C36",
         "C29"
       ],
+      "sub_atoms": [
+        "atom.C29.d"
+      ],
       "feedback_D": [],
       "director_E": [
         "E05",
@@ -1450,8 +1597,13 @@
       ],
       "target_phase": "P3",
       "world_status": "world_capability_p3",
-      "composition_chain": "A16+B14+C29(出口净空探查) → C36(对岸净空亮门 / 出口堵塞显阻断栅纹)",
-      "counterfactual_behavior": "用巨石把对岸门框堵死时，A16+C36 显示锁止阻断栅纹，来物被如实留在出发一侧绝不穿石或复制。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A16+B14+C29.d(出口净空探查) → C36(对岸净空亮门 / 出口堵塞显阻断栅纹)",
+      "source_expected_outcome": "门径仅改写空间跨越资格，实有物件必须等对岸出口空明无阻才能成行。",
+      "normal_visual_behavior": "门径仅改写跨门资格，实有物件必须经 C29.d+C36 确认对岸出口净空无阻后才能成行。",
+      "source_counterfactual_change": "用方正巨石把对岸门框严严实实堵死。",
+      "source_counterfactual_outcome": "试图踏入门框的器物会被原样留在出发一侧，绝不生出复制品或穿石挤出。",
+      "counterfactual_visual_behavior": "用方正巨石把对岸门框严严实实堵死后，A16+C36 明确显现锁止阻断栅纹，试图踏入门框的器物如实留在出发一侧，绝不穿石挤出或生出复制品。"
     },
     {
       "spell_id": "J20",
@@ -1468,7 +1620,8 @@
       "carriers_A": [
         "A11",
         "A15",
-        "A10"
+        "A10",
+        "A13"
       ],
       "appearances_B": [
         "B10",
@@ -1478,6 +1631,7 @@
         "C27",
         "C33"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D03"
       ],
@@ -1486,8 +1640,13 @@
       ],
       "target_phase": "P3",
       "world_status": "world_capability_p3",
+      "coverage_tier": "L2_contract_verified",
       "composition_chain": "A10+B03+C27(浅渠水浇灌脚下) → A11+A15+B10+C33(按真实供水抽发古藤新枝) + D03",
-      "counterfactual_behavior": "可用水份削减至两份余水时，C33 沿壁抽发两节嫩枝耗尽水量即刻停长，绝不凭空多长青叶。"
+      "source_expected_outcome": "唯有现存草木依靠真实供水与养分方能生长出新枝，耗尽水份便自然停长。",
+      "normal_visual_behavior": "唯有现存草木依靠 C27 实际汲取到的流水与养分方能经 C33 沿壁抽发新枝，水尽则自然停长。",
+      "source_counterfactual_change": "将可引流的水份削减到仅够滋长半臂长的两份余水。",
+      "source_counterfactual_outcome": "古藤抽发两节嫩枝耗尽水量后便不再延伸，没有多余凭空长出的青叶。",
+      "counterfactual_visual_behavior": "将可引流水份削减到仅够滋长半臂长的两份余水时，C33 抽发两节嫩枝耗尽水量即不再延伸，绝不凭空多长青叶。"
     },
     {
       "spell_id": "T01",
@@ -1511,6 +1670,9 @@
         "C24",
         "C25"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [
         "D11"
       ],
@@ -1519,8 +1681,13 @@
       ],
       "target_phase": "P2",
       "world_status": "verified_in_a6cd63a",
-      "composition_chain": "A06+B08+C34(多面分账浮盾) → 实际几何受撞面 C24+D11 吃撞损耗",
-      "counterfactual_behavior": "手动将左盾抽调往右时，左路飞石按真实几何可及范围落由邻盾补挡或直接穿透左路，绝不远距假挡。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A06+B08+C34.a(多面分账浮盾) → 实际几何受撞面 C24+D11 吃撞损耗",
+      "source_expected_outcome": "两路来石由实际几何接触到的盾面各自阻截，并单独分担损耗。",
+      "normal_visual_behavior": "两路来石由实际几何接触到的盾面各自触发 C24+D11 阻截并单独扣减该面储备。",
+      "source_counterfactual_change": "施术者手动将守护左路的盾面抽调至右侧。",
+      "source_counterfactual_outcome": "左路只得由余下仍在可及范围的邻盾试图补位；若鞭长莫及，来石便径直穿过左路。",
+      "counterfactual_visual_behavior": "手动将左路盾面抽调至右侧后，左路来石仅在剩余邻盾真正几何可及时被补挡；若鞭长莫及则径直穿过左路，绝不远距假挡。"
     },
     {
       "spell_id": "T02",
@@ -1548,6 +1715,10 @@
         "C35",
         "C24"
       ],
+      "sub_atoms": [
+        "atom.C34.b",
+        "atom.C35.a"
+      ],
       "feedback_D": [
         "D07",
         "D11"
@@ -1557,8 +1728,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A15+B02+C16(取材) → C34(排位悬停) → A04+B15+C35(接实联结成梁) → C24",
-      "counterfactual_behavior": "桥梢最后两块石尚未搭实桥墩时 C35 联结未成立，踩上去立即依 C24+C09 随重力沉陷。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B02+C16(取材) → C34.b(排位悬停) → A04+B15+C35.a(接实联结成梁) → C24",
+      "source_expected_outcome": "必须经历取材、排位与接实联结三步；石块尚在途中悬着时绝不能预先承受行人重压。",
+      "normal_visual_behavior": "经历取材、排位与 C35.a 接实联结三步；尚在半空悬停未咬合的石块绝不预先承受行人重压。",
+      "source_counterfactual_change": "让桥梢最后两块石头滞留半空、尚未搭实石墩。",
+      "source_counterfactual_outcome": "未接实的桥梢无法把载荷转给远端岸壁，踩上去立刻随重力沉陷。",
+      "counterfactual_visual_behavior": "让桥梢最后两块石头滞留半空、尚未搭实石墩时，C35.a 未成立，行人踏上瞬间依 C24+C09 随重力沉陷。"
     },
     {
       "spell_id": "T03",
@@ -1583,6 +1759,7 @@
         "C27",
         "C20"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D03",
         "D06"
@@ -1592,8 +1769,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
+      "coverage_tier": "L2_contract_verified",
       "composition_chain": "A10+B03+C27(水带奔流) + A13+B01+C20(仅选中靠门段原位冻结为冰桥)",
-      "counterfactual_behavior": "上游闸口截断来水后，已冻成的冰桥段（C20）依然稳固留在原地，下游水带随来水耗尽归于静止湿底（D03）。"
+      "source_expected_outcome": "同批水体仅在选中区段按热汇收支原位转相成冰，其余未冻结水流保留自身去向。",
+      "normal_visual_behavior": "同批水体仅在选中靠门区段按热汇收支由 C20 原位冻结，下游未冻水体仍沿 C27 保留各自去向。",
+      "source_counterfactual_change": "在上游闸口截断流水来源。",
+      "source_counterfactual_outcome": "已经凝成的冰段依然稳稳留在原地，下游不再有新的活水从干闸口冒出。",
+      "counterfactual_visual_behavior": "在上游闸口截断流水来源后，已凝成的冰桥（C20）依然稳固留在原地，下游不再有新的活水从干闸口冒出，仅余渐干湿底（D03）。"
     },
     {
       "spell_id": "T04",
@@ -1607,7 +1789,8 @@
         "arcane_relation"
       ],
       "carriers_A": [
-        "A15"
+        "A15",
+        "A04"
       ],
       "appearances_B": [
         "B02",
@@ -1619,6 +1802,10 @@
         "C29",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.b",
+        "atom.C29.b"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -1628,8 +1815,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A15+B02+C34(稳托石台) ∥ C29(随远端锚珠挪移) ∥ C24(独立承载乘员)",
-      "counterfactual_behavior": "行至半途乘员主动跳下石台时，C24 解除承载关系让乘员按重力落地，石台本身照常沿 C29+C34 追随锚珠。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A04+A15+B02+C34.b(稳托石台) ∥ B14+C29.b(随远端锚珠挪移) ∥ C24(独立承载乘员)",
+      "source_expected_outcome": "石台承载乘员的关系与追随锚珠的运动各自独立核算，乘员随时可纵身跃离。",
+      "normal_visual_behavior": "石台承载乘员的关系（C24）与追随移动锚珠的运动（C29.b+C34.b）各自独立核算，互不绑定死锁。",
+      "source_counterfactual_change": "行至半途时乘员主动翻身跳下石台。",
+      "source_counterfactual_outcome": "石台照常追随锚珠挪移，跃下的人脱离台面承载依重力坠向地面。",
+      "counterfactual_visual_behavior": "行至半途时乘员主动翻身跳下石台，C24 解除承载关系让乘员按真实重力坠向地面，石台本身照常经 C29.b+C34.b 追随锚珠挪移。"
     },
     {
       "spell_id": "T05",
@@ -1656,6 +1848,7 @@
         "C10",
         "C09"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D06",
         "D08"
@@ -1665,9 +1858,14 @@
         "E04"
       ],
       "target_phase": "P2",
-      "world_status": "readout_extension",
-      "composition_chain": "A01+B01+C01(铸宽阔锋刃) → C10+D08+D06(从刃尖实有份额拆离一枚独立飞片) → C34",
-      "counterfactual_behavior": "锋刃刚铸出一半急切下令拆片时，C10 仅按当下已成立体积拆出更小一枚碎锋并更新 D08 残缘。"
+      "world_status": "world_capability_gs1_solid",
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A01+B01+C01(增量铸锋) → C10+D08+D06(从刃尖实有份额拆离一枚独立飞片) → C09",
+      "source_expected_outcome": "拆离出去的碎片质量与尺度严格出自武器本体当下已凝成的真实份额。",
+      "normal_visual_behavior": "拆离出去的碎锋碎片质量与尺度严格出自武器本体当下经 WorldLaw 已经凝成的真实份额。",
+      "source_counterfactual_change": "锋刃刚铸出一半便急切下令从刃端拆片。",
+      "source_counterfactual_outcome": "仅能按当时实际成形量拆出更小的一枚碎锋，不会提前预支尚未长成的刃体。",
+      "counterfactual_visual_behavior": "锋刃刚铸出一半便急切下令从刃端拆片时，C10 仅按当下已成立体积拆出更小一枚碎锋并更新 D08 残缘，绝不提前预支尚未长成的刃体。"
     },
     {
       "spell_id": "T06",
@@ -1693,6 +1891,9 @@
         "C10",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C35.a"
+      ],
       "feedback_D": [
         "D07",
         "D08"
@@ -1703,8 +1904,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A04+A15+B02+B15+C35(多瓣石片拼盾留名) → C10+D08(单劈左侧接缝)",
-      "counterfactual_behavior": "挥刃仅劈断左侧一条接缝时，C10 只拆离左片并经 C09 脱落，右侧各片接缝咬合与控制权丝毫不动。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A04+A15+B02+B15+C35.a(多瓣石片拼盾留名) → C10+D08(单劈左侧接缝)",
+      "source_expected_outcome": "拼合与局部拆缝均保留每块原石的可追踪身份、质量份额与受控归属。",
+      "normal_visual_behavior": "拼合（C35.a）与局部拆缝（C10）均保留每块原石的可追踪 world_id、质量份额与受控归属。",
+      "source_counterfactual_change": "挥刃只劈断左侧一条接缝。",
+      "source_counterfactual_outcome": "仅左侧一片随之散落脱开，右边其余接缝的咬合与控制权保持不动。",
+      "counterfactual_visual_behavior": "挥刃只劈断左侧一条接缝时，仅左侧一片触发 C10+D08 散落并经 C09 脱落，右侧各片接缝咬合与控制权保持不动。"
     },
     {
       "spell_id": "T07",
@@ -1732,6 +1938,9 @@
         "C31",
         "C34"
       ],
+      "sub_atoms": [
+        "atom.C34.c"
+      ],
       "feedback_D": [
         "D11",
         "D13"
@@ -1742,8 +1951,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A06+B08+C24(悬盾迎撞) → C32(记入真实接触冲量) → C31+D13+C34+E04(反手投出)",
-      "counterfactual_behavior": "飞石蹭柱偏斜擦空飞过时，盾面未收任何接触冲量，C32 余额为零，后续无论怎么瞄准也放不出反震。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A06+B08+C24(悬盾迎撞) → C32(记入真实接触冲量) → C31+D13+C34.c+E04(反手投出)",
+      "source_expected_outcome": "吸纳到的储备严格以盾面真实吃到的接触冲量为准，未撞中便无力可回。",
+      "normal_visual_behavior": "吸纳到的反投储备严格以盾面真实吃到的接触冲量（C24→C32）为准，随后由 C31+E04 定向释放。",
+      "source_counterfactual_change": "来石半途蹭柱偏斜，从盾缘外面擦肩而过。",
+      "source_counterfactual_outcome": "盾面未曾收到任何接触冲击，后续无论指向哪里都放不出这记反震。",
+      "counterfactual_visual_behavior": "来石半途蹭柱偏斜从盾缘外面擦空飞过，盾面未收到任何接触冲击，C32 余额维持 0 J，后续无论指向哪里都放不出这记反震（C31/D13 静默）。"
     },
     {
       "spell_id": "T08",
@@ -1769,6 +1983,9 @@
         "C32",
         "C29"
       ],
+      "sub_atoms": [
+        "atom.C29.a"
+      ],
       "feedback_D": [],
       "director_E": [
         "E01",
@@ -1776,8 +1993,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A14+B14+C32(左水瓮 B03 ∥ 右热瓮 B05 独立刻槽封存并分头移交北坛)",
-      "counterfactual_behavior": "水瓮提前注至满溢拒收新水时，仅左槽满格停纳，旁侧热槽依然照常由 B05/C32 收受灼热并经 C29 移交。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A14+B14+C32(左水瓮 B03 ∥ 右热瓮 B05 独立刻槽封存并经 C29.a 移交北坛)",
+      "source_expected_outcome": "物质水份与非物质热能各自按单位记账与限额结算，彼此互不顶账。",
+      "normal_visual_behavior": "物质水份（B03）与非物质热能（B05）在并列封存槽中各自按独立单位与限额记账，互不顶账。",
+      "source_counterfactual_change": "提前把纳水的封存槽注至满溢。",
+      "source_counterfactual_outcome": "水槽不再准许新水入内，但旁边的热槽依然能照常收受灼热与移交。",
+      "counterfactual_visual_behavior": "提前把纳水的封存槽注至满溢后，仅水槽刻槽停在满额拒绝新水，旁边热槽依然照常由 B05/C32 收受灼热并移交。"
     },
     {
       "spell_id": "T09",
@@ -1806,6 +2028,7 @@
         "C20",
         "C28"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D06",
         "D14"
@@ -1815,8 +2038,13 @@
       ],
       "target_phase": "P3",
       "world_status": "readout_extension",
+      "coverage_tier": "L2_contract_verified",
       "composition_chain": "A10+B03+C27(水渠) → C20(局部结冰堵水) ∥ A11+B13+C28+D14(旁侧铜槽独立导电)",
-      "counterfactual_behavior": "砸断旁边导电铜条时，渠里冰段（C20）仍旧冻在原地不动，铜槽电弧（C28）精确中止于砸断缺口。"
+      "source_expected_outcome": "局部寒冰只堵住这一段水的流通，并行铺设的铜条传导路径丝毫不断。",
+      "normal_visual_behavior": "局部寒冰（C20）仅堵住这一段水的流通，并行铺设的导电铜路（C28+D14）按各自图拓扑继续传递。",
+      "source_counterfactual_change": "在冰段旁边顺手砸断那根导电铜条。",
+      "source_counterfactual_outcome": "渠里的坚冰仍旧冻在原地，而铜条上的传导立刻停止于砸断的缺口。",
+      "counterfactual_visual_behavior": "在冰段旁边顺手砸断那根导电铜条后，渠里的坚冰（C20）仍旧稳固冻在原地，铜条上的电弧与脉冲（C28/D14）精确止步于砸断缺口。"
     },
     {
       "spell_id": "T10",
@@ -1841,6 +2069,9 @@
         "C29",
         "C30"
       ],
+      "sub_atoms": [
+        "atom.C29.a"
+      ],
       "feedback_D": [
         "D13"
       ],
@@ -1850,8 +2081,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A14+A15+B14+C29(庭院石柱托印值守水位) → D13(漫阶鸣警) 或 C30(崩毁清零)",
-      "counterfactual_behavior": "水位未涨前石柱先遭重击塌毁时，C30 随宿主粉碎立即清零刻文，此后大水漫阶也零警示触发。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A14+A15+B14+C29.a(庭院石柱托印值守水位) → D13(漫阶鸣警) 或 C30(崩毁清零)",
+      "source_expected_outcome": "印记存续与石柱实体绑定；只要石柱尚在且预留储备未罄，就能感应水位并如约示警。",
+      "normal_visual_behavior": "印记存续与石柱实体 world_id 绑定；只要石柱尚在且预留储备未罄，就能感应水位如约发出 D13。",
+      "source_counterfactual_change": "水尚未涨到台阶时，这根承托刻文的石柱先遭重击塌毁。",
+      "source_counterfactual_outcome": "寄托随宿主坍毁而清零，此后纵使大水漫过石阶也再无半声警示。",
+      "counterfactual_visual_behavior": "水尚未涨到台阶时这根承托刻文的石柱先遭重击塌毁，C30 随宿主摧毁立即清零刻文，此后纵使大水漫过石阶也再无半声 D13 警示。"
     },
     {
       "spell_id": "T11",
@@ -1878,6 +2114,9 @@
         "C09",
         "C29"
       ],
+      "sub_atoms": [
+        "atom.C29.b"
+      ],
       "feedback_D": [],
       "director_E": [
         "E02",
@@ -1885,8 +2124,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A15+B14+C30(斩断他人悬浮维系) → C09(石头归重力坠落) → C29/C30(试探权属移交)",
-      "counterfactual_behavior": "目标带有他人看管封印时，C30 可成功断其悬浮让石坠落，随后权属核验失败触发拒绝闪烁，无法强行接管。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B02+B14+C30(斩断他人悬浮维系) → C09(石头归重力坠落) → C29.b/C30(试探权属移交)",
+      "source_expected_outcome": "解除他人的外术维持关系与合法获取这批物体的所有/控制权分属两道关卡判定。",
+      "normal_visual_behavior": "解除他人的外术维持关系（C30→C09）与合法获取这批物体的所有/控制权（C29.b）分属两道关卡判定。",
+      "source_counterfactual_change": "那批岩块本身带有明确归属他人的看管封印。",
+      "source_counterfactual_outcome": "即使成功断绝了悬浮法术让石头下落，后续强行接管移交依然被账本拒之门外。",
+      "counterfactual_visual_behavior": "目标岩块本身带有明确归属他人的看管封印时，C30 可成功断绝悬浮令石头经 C09 坠地，随后强行接管移交被账本拒之门外，C29.b 拒绝闪烁不越权抓取。"
     },
     {
       "spell_id": "T12",
@@ -1901,7 +2145,8 @@
       ],
       "carriers_A": [
         "A10",
-        "A13"
+        "A13",
+        "A05"
       ],
       "appearances_B": [
         "B03"
@@ -1910,6 +2155,7 @@
         "C27",
         "C07"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D02",
         "D03"
@@ -1919,8 +2165,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A10+B03+C27(西廊先行水股继续奔流) ∥ C27(岔口切换后发水流改向东廊)",
-      "counterfactual_behavior": "等到第一股流水已越过岔口后再扳动改道，先行水股在画面上稳步流向西岸，仅新涌出水流顺东廊支路前行。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A10+B03+C27(西廊先行水股继续奔流) ∥ A05/A10+C27(岔口切换后发水流改向东廊)",
+      "source_expected_outcome": "端口切换只制约尚未启程的后续水流，绝不隔空拽回已离手在途的前锋水体。",
+      "normal_visual_behavior": "岔口端口切换只制约尚未越过岔口的后续水流向东廊流去，绝不隔空拽回已离手在途的前锋水体。",
+      "source_counterfactual_change": "特意等到第一股流水已经跃过岔口之后再扳动改道。",
+      "source_counterfactual_outcome": "先行水势安稳抵达原先西岸，后来涌出的水股才折向东廊新路。",
+      "counterfactual_visual_behavior": "特意等到第一股流水已经跃过岔口后再扳动改道，先行水势安稳经 C27+D03 抵达西岸，仅后来涌出新水股顺东廊支路奔流。"
     },
     {
       "spell_id": "T13",
@@ -1948,6 +2199,9 @@
         "C29",
         "C12"
       ],
+      "sub_atoms": [
+        "atom.C29.d"
+      ],
       "feedback_D": [],
       "director_E": [
         "E12",
@@ -1955,8 +2209,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A12+B09+C11(浓雾双向遮蔽视线) ∥ A07+B14+C29(足下地脉震颤微弱方位波)",
-      "counterfactual_behavior": "雾中对手屏息驻足不再迈步时，A12+B09 浓雾视线遮蔽照常存在，C29 地脉方位震动波纹立刻归于沉寂。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A12+B09+C11(浓雾双向遮蔽视线) ∥ A07+B14+C29.d(足下地脉震颤微弱方位波)",
+      "source_expected_outcome": "视觉遮蔽对双方一视同仁地生效，粗粒度的震动感应则独立判断能不能摸清方位。",
+      "normal_visual_behavior": "视觉遮蔽（C11+B09）对双方一视同仁生效，足下地脉震动感应（C29.d）则按真实迈步震动独立判断。",
+      "source_counterfactual_change": "雾中站立的对手彻底屏息驻足、不再迈动半步。",
+      "source_counterfactual_outcome": "浓雾的视线遮蔽依然存在，而凭脚步获得的方位线索即刻归于沉寂。",
+      "counterfactual_visual_behavior": "雾中站立的对手彻底屏息驻足不再迈步后，浓雾视线遮蔽依旧存在，而凭脚步触发的 C29.d 方位震动波纹即刻归于沉寂。"
     },
     {
       "spell_id": "T14",
@@ -1981,14 +2240,22 @@
         "C34",
         "C12"
       ],
+      "sub_atoms": [
+        "atom.C34.b"
+      ],
       "feedback_D": [],
       "director_E": [
         "E12"
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A12+B08+C11+C34(无实影织光幻象随提灯缓行，严格关闭阴影投射)",
-      "counterfactual_behavior": "右侧哨兵与灯影间砌起隔墙时，墙后哨兵视角完全受阻无法目击“无影破绽”，不凭全局透视强行识破。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A12+B08+C11+C34.b(无实影织光幻象随提灯缓行，严格关闭阴影投射)",
+      "source_expected_outcome": "所有观者共享同一物理光路，但是否察觉矛盾各按各自亲眼观测所得独立结算。",
+      "normal_visual_behavior": "幻象与真实光路（强制关投实影）对所有观者统一物理公开，唯有亲眼观测到“不投实影”矛盾的哨兵才算握住破绽。",
+      "source_counterfactual_change": "在右侧哨兵与灯影之间砌起一堵隔墙挡住视线。",
+      "source_counterfactual_outcome": "墙后哨兵看不见幻象缺失影子的破绽，不能凭他人知情而强行识破。",
+      "counterfactual_visual_behavior": "在右侧哨兵与灯影之间砌起隔墙挡住视线后，墙后哨兵无法看到不投实影的破绽，绝不凭他人知情或全局透视强行识破。"
     },
     {
       "spell_id": "T15",
@@ -2006,23 +2273,32 @@
         "A15"
       ],
       "appearances_B": [
-        "B10"
+        "B10",
+        "B15"
       ],
       "operators_C": [
         "C34",
         "C24",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.d"
+      ],
       "feedback_D": [
-        "D07"
+        "D01"
       ],
       "director_E": [
         "E01"
       ],
       "target_phase": "P3",
       "world_status": "world_capability_p3",
-      "composition_chain": "A15+B10+C34(驱策木偶候齐抓起木匣) → C24(真实负重走路) → C09(断蓝僵停滑落)",
-      "counterfactual_behavior": "半途撤去维持法力时，木偶经 C09 原地僵停，怀中木匣照当下重心与真实速度滑落摔地。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B10+C34.d(驱策木偶候齐抓起木匣) → B15+C24(真实负重走路) → C09(断蓝僵停滑落)",
+      "source_expected_outcome": "等候契机、实际抓取负重与沿途行走各自受能源储备和物理碰撞支配。",
+      "normal_visual_behavior": "等候契机、实际抓起负重与沿途行走各自受能源储备和物理碰撞支配，与木偶真实质量一致。",
+      "source_counterfactual_change": "木偶走到长廊半途时撤去供给它的维持法力。",
+      "source_counterfactual_outcome": "木偶立刻僵停在半路，怀中木匣照当下重心滑落摔在地面上。",
+      "counterfactual_visual_behavior": "木偶走到长廊半途撤去维持法力时，木偶立即经 C09 原地僵停，怀中木匣照当下重心与真实速度滑落摔地（伴 D01 扬尘）。"
     },
     {
       "spell_id": "T16",
@@ -2047,6 +2323,9 @@
         "C16",
         "C35"
       ],
+      "sub_atoms": [
+        "atom.C35.a"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2055,8 +2334,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A15+B02+C16(拾取相容余石粉碎料) → B15+C35(仅对对齐接缝按实际料量填补)",
-      "counterfactual_behavior": "余料减至仅够第一道裂缝时，第一道裂口经 C35 严丝合缝补牢，第二、三道裂口因缺料仍旧裂开。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B02+C16(拾取相容余石粉碎料) → B15+C35.a(仅对对齐接缝按实际料量填补)",
+      "source_expected_outcome": "有多少相容材料和对齐接缝，就实实在在补上多少段，缺料则止。",
+      "normal_visual_behavior": "有多少相容石料和对齐接缝就在 C35.a 中实实在在补牢多少段，缺料即自然停止。",
+      "source_counterfactual_change": "将手头可用的相容余料减到只够补好第一道裂缝的份量。",
+      "source_counterfactual_outcome": "第一道对准的裂口严丝合缝补好，后面第二、三道裂口因缺料仍旧裂开。",
+      "counterfactual_visual_behavior": "将可用相容余料减到只够补好第一道裂缝的份量，第一道对齐裂口严丝合缝补牢，后面第二、三道裂口因缺料在画面与账本中均保持裂开。"
     },
     {
       "spell_id": "T17",
@@ -2071,7 +2355,8 @@
       ],
       "carriers_A": [
         "A16",
-        "A09"
+        "A09",
+        "A13"
       ],
       "appearances_B": [
         "B07",
@@ -2083,6 +2368,7 @@
         "C07",
         "C27"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D02",
         "D03"
@@ -2092,8 +2378,13 @@
       ],
       "target_phase": "P3",
       "world_status": "world_capability_p3",
-      "composition_chain": "A16+B07+C36(选择性水门：仅放行自由流水) → 整壶端过遭门膜硬挡；倾倒散水 C07/C27 穿门",
-      "counterfactual_behavior": "倾倒瓦壶让水流化作散流泼向门框时，水体顺畅经 C36 穿门而过并在对岸成湿膜 D03，空瓦壶仍被挡留门外。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A16+B07+C36(选择性水门：仅放行自由流水) → 整壶端过遭门膜硬挡；倾倒散水 A09+C07/C27 穿门→A13+D03",
+      "source_expected_outcome": "通行资格按当下是否处于自由流动状态判别，不把装在器皿里的水强行透壶吸出。",
+      "normal_visual_behavior": "门径仅放行当前处于自由流动状态的散水（FlowState），绝不透瓦壶强行吸出内部封闭水。",
+      "source_counterfactual_change": "站在门前把瓦壶倾倒，让壶中之水化作散流泼向门框。",
+      "source_counterfactual_outcome": "脱壶而出的自由流水顺畅穿门而过，握在手里的空瓦壶依旧被挡在门外。",
+      "counterfactual_visual_behavior": "站在门前把瓦壶倾倒让水流化作散流泼向门框，脱壶自由流水顺畅经 C36 穿门并在对岸形成 D03 湿膜，握在手里的空瓦壶依旧被挡在门外。"
     },
     {
       "spell_id": "T18",
@@ -2117,6 +2408,9 @@
         "C29",
         "C30"
       ],
+      "sub_atoms": [
+        "atom.C29.a"
+      ],
       "feedback_D": [
         "D13"
       ],
@@ -2126,8 +2420,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A14+B14+C32(局部时序钟盘走格积蓄) → 走满一轮触发 C29+D13 单次移交",
-      "counterfactual_behavior": "局部钟盘尚差数格时外在世界合同先到期，C30 即刻强制停表清零，未走完的那一轮移交永不触发。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A14+B14+C32(局部时序钟盘走格积蓄) → 走满一轮触发 C29.a+D13 单次移交",
+      "source_expected_outcome": "局部时序只控制本身内部节点的交付节奏，外头的真实世界时刻与时限照旧独立走表。",
+      "normal_visual_behavior": "局部时序钟盘（C32）只控制内部节点交付节奏，外部世界时刻与合同绝对时限照旧独立走表。",
+      "source_counterfactual_change": "在局部钟盘尚差几格走完时，外在世界合同的最大维持时限率先到期。",
+      "source_counterfactual_outcome": "合同按真实世界时限先行清算终止，这尚未走完的一轮移交不再发生。",
+      "counterfactual_visual_behavior": "在局部钟盘尚差几格走完时外在世界合同最大维持时限率先到期，C30 按世界时限强制停表清零，尚未走完的那一轮移交永不触发。"
     },
     {
       "spell_id": "A01",
@@ -2151,17 +2450,25 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.b"
+      ],
       "feedback_D": [
         "D07"
       ],
       "director_E": [
-        "E01",
-        "E03"
+        "E03",
+        "E07"
       ],
-      "target_phase": "P2",
+      "target_phase": "P1",
       "world_status": "verified_in_a6cd63a",
-      "composition_chain": "A15+B02+C16(仅指认单块顽石稳稳拉向掌心，邻近碎石丝毫不动)",
-      "counterfactual_behavior": "起手前瞬间目标石已被搬空时选择器落空，绝不擅自抓取旁侧石子顶替。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B02+C16(E03 仅指认单块顽石稳稳拉向掌心，邻近碎石丝毫不动)",
+      "source_expected_outcome": "唯有指认出的那一整块岩石缓缓向掌心靠拢，邻近碎石丝毫不动。",
+      "normal_visual_behavior": "唯有指认出的那一整块目标岩石受力向掌心靠拢，邻近其余碎石丝毫不动。",
+      "source_counterfactual_change": "起手前那一瞬间脚边的目标石头已被旁人搬空。",
+      "source_counterfactual_outcome": "指认对象缺席即干脆落空，绝不擅自抓起旁边的另一块石子顶替。",
+      "counterfactual_visual_behavior": "起手前那一瞬间脚边的目标石头已被旁人搬空时，指认对象缺席即干脆落空（E07 收势），绝不擅自抓起旁边另一块石子顶替。"
     },
     {
       "spell_id": "A02",
@@ -2184,6 +2491,9 @@
         "C16",
         "C34"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2192,8 +2502,13 @@
       ],
       "target_phase": "P1",
       "world_status": "verified_in_a6cd63a",
+      "coverage_tier": "L2_contract_verified",
       "composition_chain": "A15+B02+C16(严格带 only_media=rock / excluded_media=wood,metal 过滤器赴位)",
-      "counterfactual_behavior": "施法域内石料全换作等大铁块时筛选器空无一物，C16 零目标起拔、旁铁纹丝不动。"
+      "source_expected_outcome": "所指域内唯独符合石质的岩石受牵靠近，铁钉与木块不受任何直接牵引。",
+      "normal_visual_behavior": "所指域内唯独符合石质的岩石受 C16 牵引靠近，铁钉与木块不受任何直接牵引。",
+      "source_counterfactual_change": "把施法范围内的石料全换作大小相等的铁块。",
+      "source_counterfactual_outcome": "筛选器名下空无一物，不会偷换万有引力顺手把铁块一并拉走。",
+      "counterfactual_visual_behavior": "把施法范围内的石料全换作大小相等的铁块后，岩石筛选器名下空无一物，C16 零目标起拔、旁铁纹丝不动，绝不偷换万有引力顺手拉铁。"
     },
     {
       "spell_id": "A03",
@@ -2220,6 +2535,9 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.b"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2229,8 +2547,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A14+B14+C19(井沿界域) + A15+C16+C34(持续向心牵引) → C09(松手依惯性飞落)",
-      "counterfactual_behavior": "石块正飞在半空时提前收回手势停掉维持，E06+C09 瞬间卸力，岩石顺既有速度与重力砸地。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A14+B14+C19(井沿界域) + A15+C16+C34.b(持续向心牵引) → C09(松手依惯性飞落)",
+      "source_expected_outcome": "所有过筛进入界域的岩石持续朝井心聚拢，离开或撤法即恢复惯性与自然落地。",
+      "normal_visual_behavior": "所有过筛进入界域的岩石持续朝井心聚拢，出界或松手即经 C09 恢复惯性与自然落地。",
+      "source_counterfactual_change": "石块正飞到半空时提前收回手势停掉维持。",
+      "source_counterfactual_outcome": "牵引立即卸除，岩石顺着既有速度与真实重力飞落撞地。",
+      "counterfactual_visual_behavior": "石块正飞到半空时提前收回手势停掉维持（E06），牵引立即卸除，C09 交还 Jolt 令岩石顺既有速度与真实重力飞落撞地。"
     },
     {
       "spell_id": "A04",
@@ -2257,6 +2580,10 @@
         "C30",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C29.b",
+        "atom.C34.b"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2265,8 +2592,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A15+B14+C29(绑定游走 Knot 锚珠句柄) + B02+C34(岩石惯性滞后绕柱改向)",
-      "counterfactual_behavior": "石块半途变向时拔去并销毁指引锚珠，C30 句柄瞬间失效并转 C09 中止引导，绝不改追旁物。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B14+C29.b(绑定游走 Knot 锚珠句柄) + B02+C34.b(岩石惯性滞后绕柱改向)",
+      "source_expected_outcome": "只要锚珠尚存且句柄未失效，石块的受引方位逐帧追随锚珠实位更新。",
+      "normal_visual_behavior": "只要锚珠尚存且句柄未失效，石块的受引方位逐帧随锚珠实位在 C34.b 中惯性滞后更新。",
+      "source_counterfactual_change": "在石块半途变向时拔去并销毁指引用的锚珠。",
+      "source_counterfactual_outcome": "一旦锚珠参照句柄失效，后续引导优雅中止，绝不会改去追逐别的旁物。",
+      "counterfactual_visual_behavior": "在石块半途变向时拔去并销毁指引锚珠，一旦句柄失效，C30 立刻截断关系并经 C09 优雅中止引导，绝不改去追逐别的旁物。"
     },
     {
       "spell_id": "A05",
@@ -2291,6 +2623,10 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.a",
+        "atom.C34.c"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2303,8 +2639,13 @@
       ],
       "target_phase": "P1",
       "world_status": "verified_in_a6cd63a",
-      "composition_chain": "A15+B02+C16(西坡聚石) → C34(身侧悬稳蓄势) → E04+C34+C09(按序/齐投破敌 E17/E18)",
-      "counterfactual_behavior": "刚拉起准备悬停时耗尽剩余法力，E07+C30 上下游依赖断开，下游投射中止并经 C09 安全落回地面。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B02+C16(西坡聚石) → C34.a(身侧悬稳蓄势) → E04+C34.c+C09(按序/齐投破敌 E17/E18)",
+      "source_expected_outcome": "取得、悬浮与投射三步一脉相承，严格沿用前面实打实入账的那同一批石块。",
+      "normal_visual_behavior": "取得（C16）、悬浮（C34.a）与投射（C34.c）三步严格沿用前一步实打实入账的同一批石块 ID。",
+      "source_counterfactual_change": "刚把石头牵起来准备转入悬浮时耗尽剩余法力。",
+      "source_counterfactual_outcome": "上游交接未能成立，下游投射环节立刻安全中止并让石块落回地面。",
+      "counterfactual_visual_behavior": "刚把石头拉起来准备转入悬浮时耗尽剩余法力，上游交接未能成立，E07 中止下游 C34.c 投射并经 C09 让石块安全落回地面。"
     },
     {
       "spell_id": "A06",
@@ -2330,6 +2671,10 @@
         "C35",
         "C34"
       ],
+      "sub_atoms": [
+        "atom.C34.b",
+        "atom.C35.a"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2338,8 +2683,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A15+B02+C16(左右双巷依真实无遮挡几何通路向庭心聚拢) → B15+C35(到场石料联结)",
-      "counterfactual_behavior": "用巨型条石把右侧巷口整条封死后，右巷被碰撞阻断该路落空，左侧畅通路依然独自顺道聚心。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A15+B02+C16(左右双巷依真实无遮挡几何通路向庭心聚拢) → B15+C35.a(到场石料联结)",
+      "source_expected_outcome": "各石依真实几何通路向中心联结汇集，凡遭实体墙垣挡死者绝不穿墙强拉。",
+      "normal_visual_behavior": "各石依真实几何通路向中心联结汇集，凡遭实体墙垣挡死者绝不穿墙强拉。",
+      "source_counterfactual_change": "用巨型条石把右侧巷口整条封死。",
+      "source_counterfactual_outcome": "右巷受阻后该路落空，左侧尚畅通的一路仍独自顺道聚心。",
+      "counterfactual_visual_behavior": "用巨型条石把右侧巷口整条封死后，右巷受实体碰撞阻断该路落空，左侧尚畅通的一路仍经 C16 独自顺道聚心联结。"
     },
     {
       "spell_id": "A07",
@@ -2364,6 +2714,7 @@
         "C18",
         "C09"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D07"
       ],
@@ -2374,8 +2725,13 @@
       ],
       "target_phase": "P2",
       "world_status": "verified_in_a6cd63a",
+      "coverage_tier": "L2_contract_verified",
       "composition_chain": "A15+B02+C16(碎石确确实实碰作一团) → A08+B02+C18(仅按到场石料质量压实成核)",
-      "counterfactual_behavior": "外围一半碎石尚未赶到便提前切入凝聚阶段，迟到外石不入核账，仅靠先期到场的一半压实成小核。"
+      "source_expected_outcome": "必须先确认多少石料真实到场汇合，后续凝聚压实只按手头真实总质量结算。",
+      "normal_visual_behavior": "先确认多少石料真实到场汇合，后续 C18 凝聚压实只按手头真实到场总质量结算体量。",
+      "source_counterfactual_change": "外围一半碎石尚未赶到中心便提前切入凝聚阶段。",
+      "source_counterfactual_outcome": "迟到在外头的石料绝不计入石核质量，只靠先期到场的一半压实成核。",
+      "counterfactual_visual_behavior": "外围一半碎石尚未赶到中心便提前切入凝聚阶段，迟到在外头的石料绝不计入石核质量，仅靠先期到场的一半压实成更小石核（A08+C18）。"
     },
     {
       "spell_id": "A08",
@@ -2403,6 +2759,9 @@
         "C16",
         "C34"
       ],
+      "sub_atoms": [
+        "atom.C34.b"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2412,8 +2771,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
+      "coverage_tier": "L2_contract_verified",
       "composition_chain": "A12+B07+C19(内沉重压区 ∥ 外缓牵引区双域梯度) + A08+C18(核心) + E19(重压沉膝)",
-      "counterfactual_behavior": "把一块外圈碎石顺地推入内圈边界瞬间，该石才跨越阈值进入 C18 重压核区与沉重受压状态。"
+      "source_expected_outcome": "内圈与外圈分别按不同力场层级独立核算，外圈浮尘不会反客为主顶替核心。",
+      "normal_visual_behavior": "内圈与外圈分别按不同力场层级独立核算，外圈浮尘不会反客为主顶替核心。",
+      "source_counterfactual_change": "把一块外圈的碎石顺着地面推入内圈核心边界。",
+      "source_counterfactual_outcome": "该石唯有跨进内圈边界后，方才转入沉重重压的直接作用账目。",
+      "counterfactual_visual_behavior": "把一块外圈碎石顺着地面推入内圈核心边界后，该石唯有跨进内圈边界一瞬才跨入 C18 直接重压与 E19 受压账目。"
     },
     {
       "spell_id": "A09",
@@ -2441,6 +2805,9 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2449,8 +2816,13 @@
       ],
       "target_phase": "P2",
       "world_status": "readout_extension",
-      "composition_chain": "A14+B14+C19(严丝合缝界域线) + C16+C34(仅界域方圆内强牵引，界外纹丝不动)",
-      "counterfactual_behavior": "将界内边缘石块挪到界域线外半步瞬间即触发 C09 脱离牵引，仅当被界内飞出碎石实撞时才产生碰撞。"
+      "coverage_tier": "L2_contract_verified",
+      "composition_chain": "A14+B14+C19(严丝合缝界域线) + C16+C34.a(仅界域方圆内强牵引，界外纹丝不动)",
+      "source_expected_outcome": "强牵引作用与空间界域边界严丝合缝；界域外的一切只能受真实飞出碎片碰撞波及。",
+      "normal_visual_behavior": "强牵引作用与空间界域边界（A14+C19）严丝合缝；界域外的一切只能受真实飞出碎片碰撞波及。",
+      "source_counterfactual_change": "将界内边缘的一块石块挪到所画界域线外半步。",
+      "source_counterfactual_outcome": "出界一瞬即脱离牵引直接抓取，仅当它被界内飞来的碎石撞上时才产生间接碰撞。",
+      "counterfactual_visual_behavior": "将界内边缘石块挪到所画界域线外半步瞬间即触发 C09 脱离直接抓取，仅当它被界内飞来的碎石撞上时才产生间接碰撞。"
     }
   ],
   "admitted_dags": [
@@ -2467,6 +2839,9 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2475,7 +2850,8 @@
         "E06"
       ],
       "target_phase": "P1",
-      "plan_notes": "纯重力筛选仅拉岩石不碰铁木；C16 赴位后由 C34 接管悬停，断控按 C09 归 Jolt。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "纯重力筛选仅拉岩石不碰铁木；C16 赴位后由 C34.a 接管悬停，断控按 C09 归 Jolt。"
     },
     {
       "dag_id": "arc_frost_front",
@@ -2493,6 +2869,9 @@
         "C06",
         "C20"
       ],
+      "sub_atoms": [
+        "atom.C04.a"
+      ],
       "feedback_D": [
         "D01",
         "D06"
@@ -2503,23 +2882,29 @@
         "E13"
       ],
       "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "严格纠正旧版下游改色错位：上游飞行期始终是 A03+B06 空气前沿（至多带冷色预兆边，绝非固体冰刃），命中有水 impact_point 后下游才启动 A13+B01+C20 原位结冰。"
     },
     {
       "dag_id": "arc_heat_front",
       "carriers_A": [
         "A03",
-        "A13"
+        "A13",
+        "A15"
       ],
       "appearances_B": [
         "B06",
-        "B05"
+        "B05",
+        "B09"
       ],
       "operators_C": [
         "C04",
         "C05",
         "C06",
         "C13"
+      ],
+      "sub_atoms": [
+        "atom.C04.a"
       ],
       "feedback_D": [
         "D01",
@@ -2532,7 +2917,8 @@
         "E13"
       ],
       "target_phase": "P2",
-      "plan_notes": "上游飞行期始终是 A03+B06 空气前沿，命中可燃宿主后下游节点才按热结算触发 B05+C13/D09/D10，绝不在发射端冒充火刃。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "上游飞行期始终是 A03+B06 空气前沿，命中地面/宿主（A13/A15）后下游节点才按热结算触发 B05+C13 或 D09/D10，绝不在发射端冒充火刃。"
     },
     {
       "dag_id": "arc_pressure_front",
@@ -2547,6 +2933,9 @@
         "C05",
         "C06"
       ],
+      "sub_atoms": [
+        "atom.C04.a"
+      ],
       "feedback_D": [
         "D01"
       ],
@@ -2557,7 +2946,8 @@
         "E17"
       ],
       "target_phase": "P2",
-      "plan_notes": "聚势 C04 → 分段传播 C05 → 撞柱仅截断段经 C06 局部涡散+D01 扬尘，正中骑士触发 E17 滑退；空放自然涡散。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "聚势 C04.a → 分段传播 C05 → 撞柱仅截断段经 C06 局部涡散+D01 扬尘，正中骑士触发 E17 滑退；空放自然涡散。"
     },
     {
       "dag_id": "core_chain_follow",
@@ -2565,13 +2955,19 @@
         "A15"
       ],
       "appearances_B": [
-        "B02"
+        "B02",
+        "B14"
       ],
       "operators_C": [
         "C16",
         "C34",
         "C29",
         "C09"
+      ],
+      "sub_atoms": [
+        "atom.C34.b",
+        "atom.C34.c",
+        "atom.C29.b"
       ],
       "feedback_D": [
         "D07"
@@ -2582,7 +2978,8 @@
         "E16"
       ],
       "target_phase": "P2",
-      "plan_notes": "两级纯重力牵引→悬浮串联下游投射，持续跟随游走锚珠 Knot；移除锚珠瞬间 C09 脱控。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "两级纯重力牵引→悬浮串联下游投射，持续跟随游走锚珠 Knot（C29.b+B14）；移除锚珠瞬间 C09 脱控。"
     },
     {
       "dag_id": "freeze_water_surface",
@@ -2596,6 +2993,7 @@
       "operators_C": [
         "C20"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D03",
         "D06"
@@ -2605,6 +3003,7 @@
         "E15"
       ],
       "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "取代旧版水底升起方块，由 C20 从冷却接触点沿水渠表层辐射推进枝晶冰面，干地无水绝不假结冰。"
     },
     {
@@ -2620,6 +3019,9 @@
         "C05",
         "C06"
       ],
+      "sub_atoms": [
+        "atom.C04.a"
+      ],
       "feedback_D": [
         "D01"
       ],
@@ -2630,6 +3032,7 @@
         "E18"
       ],
       "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "高冲量气压弧刃撞击路障或石甲骑士，冲量达标触发真实撞击回执与 E18 破韧硬直。"
     },
     {
@@ -2654,6 +3057,7 @@
         "C31",
         "C09"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D07",
         "D13"
@@ -2669,6 +3073,7 @@
         "E19"
       ],
       "target_phase": "P3",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "T3 完整多轨仪式：地面/空域 C32+E10+E12+E14 → 引力透镜 C19+C16 → 五相压缩核演进 C18 → 卸载冲击 C31+D13+C09，多碎块进场预分配防尖峰。"
     },
     {
@@ -2685,6 +3090,10 @@
         "C10",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.b",
+        "atom.C34.c"
+      ],
       "feedback_D": [
         "D06",
         "D08"
@@ -2695,6 +3104,7 @@
         "E17"
       ],
       "target_phase": "P1",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "牵引现存冰块→惯性悬稳→齐射追随投出；低载擦碰不碎，高载真撞触发 C10+D06+D08。"
     },
     {
@@ -2711,6 +3121,10 @@
         "C10",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.b",
+        "atom.C34.c"
+      ],
       "feedback_D": [
         "D07",
         "D08"
@@ -2722,7 +3136,8 @@
         "E18"
       ],
       "target_phase": "P1",
-      "plan_notes": "牵引真石块（GS3 黄金样板核心流程），C34 负责离地沉坠回弹与甩出加速度感。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "牵引真石块（GS3 黄金样板核心流程），C34.a/b/c 负责离地沉坠回弹与甩出加速度感。"
     },
     {
       "dag_id": "guided_wood_volley",
@@ -2738,7 +3153,12 @@
         "C10",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.b",
+        "atom.C34.c"
+      ],
       "feedback_D": [
+        "D08",
         "D10"
       ],
       "director_E": [
@@ -2746,7 +3166,8 @@
         "E04"
       ],
       "target_phase": "P3",
-      "plan_notes": "与岩石/冰共用同一 C16→C34→C09 力学链，仅表现包 B10 与质量惯性响应差异（证明同构异质复用）。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "与岩石/冰共用同一 C16→C34→C09 力学链，仅表现包 B10（木纤劈裂断面 D08/D10）与质量惯性响应差异。"
     },
     {
       "dag_id": "heavy_g_crush",
@@ -2763,6 +3184,7 @@
         "C18",
         "C09"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D01",
         "D07"
@@ -2773,6 +3195,7 @@
         "E19"
       ],
       "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "高重力压迫域：E19 压迫骑士沉膝，域内脆物按真实压力阈值压缩坍缩。"
     },
     {
@@ -2789,6 +3212,10 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C29.b",
+        "atom.C34.c"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2798,6 +3225,7 @@
         "E16"
       ],
       "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "以场上活体关系句柄二次接力投射，句柄失效或断绝时零残留中止。"
     },
     {
@@ -2810,7 +3238,8 @@
       "appearances_B": [
         "B12",
         "B05",
-        "B07"
+        "B07",
+        "B14"
       ],
       "operators_C": [
         "C18",
@@ -2818,6 +3247,7 @@
         "C23",
         "C31"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D10",
         "D13"
@@ -2830,7 +3260,8 @@
         "E15"
       ],
       "target_phase": "P3",
-      "plan_notes": "P3 高阶熔岩压缩太阳多相态：B12+C22 冷壳与 C23 裂隙露芯严格受实际压缩热相变序参量驱动。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "P3 高阶熔岩压缩太阳多相态：B12+C22 冷壳与 C23 裂隙露芯严格受实际压缩热相变序参量驱动，释放响应 C31+D13。"
     },
     {
       "dag_id": "project_body",
@@ -2844,6 +3275,9 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.c"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2852,7 +3286,8 @@
         "E17"
       ],
       "target_phase": "P1",
-      "plan_notes": "直接将既入掌控的单一刚体沿所指方位蓄势甩出交还 Jolt 弹道。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "直接将既入掌控的单一刚体沿所指方位经 C34.c 蓄势甩出交还 Jolt 弹道。"
     },
     {
       "dag_id": "pure_gravity_gather",
@@ -2867,6 +3302,9 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [
         "D07"
       ],
@@ -2875,6 +3313,7 @@
         "E13"
       ],
       "target_phase": "P1",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "纯粹向心引力聚拢（不带压缩核），披风与浮尘经 E13 向心内卷。"
     },
     {
@@ -2889,6 +3328,7 @@
         "C05",
         "C06"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D01"
       ],
@@ -2898,6 +3338,7 @@
         "E17"
       ],
       "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "严格采用闭环专用的 A07+C05（不再拿开放弧 A03 硬凑闭环），遇柱段局部涡散 C06。"
     },
     {
@@ -2912,13 +3353,17 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [],
       "director_E": [
         "E03",
         "E06"
       ],
       "target_phase": "P1",
-      "plan_notes": "持续抗重力呼吸悬停，松手后通过 E06+C09 平顺交还自由落体。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "持续抗重力呼吸悬停（C34.a），松手后通过 E06+C09 平顺交还自由落体。"
     },
     {
       "dag_id": "thermal_warm_pulse",
@@ -2935,6 +3380,7 @@
         "C14",
         "C15"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D09",
         "D10"
@@ -2944,6 +3390,7 @@
         "E11"
       ],
       "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "局部热传递脉动：湿物蒸发 D09+B09，可燃物达温后转为自维持引燃 C13+D10。"
     },
     {
@@ -2961,6 +3408,7 @@
         "C25",
         "C26"
       ],
+      "sub_atoms": [],
       "feedback_D": [
         "D11"
       ],
@@ -2969,6 +3417,7 @@
         "E08"
       ],
       "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
       "plan_notes": "受载护持屏障：实时负载驱动 C24 挠曲与 D11 临界应力纹，局部击穿走 C25 穿孔而不毁全幕。"
     },
     {
@@ -2986,20 +3435,24 @@
         "C34",
         "C09"
       ],
+      "sub_atoms": [
+        "atom.C34.a"
+      ],
       "feedback_D": [],
       "director_E": [
         "E03",
         "E06"
       ],
       "target_phase": "P2",
-      "plan_notes": "抹平定域重力使重石轻漂悬浮，退出域或撤法瞬间经 C09 恢复正常重力坠落。"
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "抹平定域重力使重石轻漂悬浮（C34.a），退出域或撤法瞬间经 C09 恢复正常重力坠落。"
     }
   ],
   "unseen_emergent_cases": [
     {
       "case_id": "U01",
-      "title": "泥浆弧幕失稳塌陷、厚滩阻滞与再聚拢",
-      "intent": "先在身前塑成厚泥障壁，主动撤手令其沉重塌陷成阻滞泥滩，随后再将地上厚泥重新聚拢压成投射泥团。",
+      "title": "泥浆弧幕失稳塌陷、厚滩阻滞与连续团核重塑",
+      "intent": "先在身前塑成厚泥障壁，主动撤手令其沉重塌陷成阻滞泥滩，随后再将地上厚泥重新聚拱成连续流变泥团（A09）并向敌猛掷坍塌。",
       "atoms_used": [
         "A05",
         "A13",
@@ -3009,13 +3462,13 @@
         "C08",
         "D04",
         "D05",
-        "E19",
-        "C16",
-        "C34",
-        "E06"
+        "E03",
+        "E04",
+        "E06",
+        "E19"
       ],
       "target_phase": "P2",
-      "why_zero_code": "A05+B04+C03 成壁 → E06+C08+D04/D05 塌陷留下真实沉积厚度（触发骑士 E19 拔腿阻滞步态）→ 再聚拢时读取同一泥滩 lot 份额（D05 减薄）进入 A09+C16+C34，全程无专用剧本脚本。"
+      "why_zero_code": "全程严格遵守 FlowState 类型边界，零误用刚体原子 C16/C34：A05+B04+C03 成壁 → E06+C08+D04/D05 塌陷留下真实泥滩厚度（触发骑士 E19 拔腿阻滞步态）→ 再重聚时直接由 C03 消费同一泥滩 lot 份额（D05 同步减薄）拱起为连续浆体团核 A09 掷出并在落点 C08+D04/D05 坍粘。"
     },
     {
       "case_id": "U02",
@@ -3046,12 +3499,14 @@
     {
       "case_id": "U03",
       "title": "高温压缩熔岩弧结壳撞柱撕裂露芯",
-      "intent": "压缩碎石升温熔融并挥出高热熔岩弧，行进中表皮冷却结出暗壳，撞中石柱后硬壳撕裂迸出亮芯余热。",
+      "intent": "压缩碎石升温熔融并挥出高热熔岩弧，行进中表皮冷却结出暗壳，撞中石柱后硬壳撕裂迸出亮芯余热与焦痕。",
       "atoms_used": [
         "A08",
         "A02",
+        "A13",
         "B02",
         "B12",
+        "B05",
         "C18",
         "C22",
         "C23",
@@ -3060,7 +3515,7 @@
         "E11"
       ],
       "target_phase": "P3",
-      "why_zero_code": "由 compression_phase 与 phase_fraction 双状态驱动，冷却结壳用 C22，真实碰撞裂缝触发 C23 露芯与 D07 壳屑，严禁做成全身匀速发光球。"
+      "why_zero_code": "由 CompressionState 与 PhaseState 双状态驱动，冷却结壳用 C22，真实碰撞裂缝触发 C23 露芯、D07 壳屑与 A13+B05+D10 余热焦痕，严禁做成全身匀速发光球。"
     },
     {
       "case_id": "U04",
@@ -3085,7 +3540,7 @@
         "E18"
       ],
       "target_phase": "P2",
-      "why_zero_code": "C24+C32 按接触瞬间的实录动能入账，C31+C34+C29 将余额挂接飞石与锚珠句柄，最终命中由 E18 承重破韧收尾。"
+      "why_zero_code": "C24+C32 按接触瞬间的实录动能入账，C31+C34.c+C29.b 将余额挂接飞石与锚珠句柄，最终命中由 E18 承重破韧收尾。"
     },
     {
       "case_id": "U05",
@@ -3109,7 +3564,7 @@
         "E17"
       ],
       "target_phase": "P1",
-      "why_zero_code": "全套在 P1 即闭环！依托 P0 多现象舞台与 C01 离散块开启，55% 中断仅存已成立块，经 C09→C10 留下真实 Jolt 子冰块 ID，直接接入二次 C16→C34。"
+      "why_zero_code": "依托 GS1 增量固体成立事务 + P0b 多现象舞台，55% 中断仅存已成立部分（质量/质心一致），经 C09→C10 留下真实 Jolt 子冰块 world_id，直接接入二次 C16→C34.c。"
     },
     {
       "case_id": "U06",
@@ -3122,6 +3577,7 @@
         "B03",
         "B05",
         "B09",
+        "B07",
         "C32",
         "C29",
         "C11",
@@ -3130,7 +3586,7 @@
         "E12"
       ],
       "target_phase": "P2",
-      "why_zero_code": "T08 水火分瓮账目跨时间/空间在 C32+C29 保持独立，抵达北坛合并热交换触发 D09 并由 A12+B09+C11 建立有边界视线遮蔽。"
+      "why_zero_code": "T08 水火分瓮账目跨时间/空间在 C32+C29.a 保持独立，抵达北坛合并热交换触发 D09 并由 A12+B09/B07+C11 建立有边界视线遮蔽。"
     }
   ],
   "out_of_scope_boundaries": [
