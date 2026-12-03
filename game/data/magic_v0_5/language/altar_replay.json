@@ -1,0 +1,303 @@
+[
+  {
+    "request": {
+      "phase": "research",
+      "intent": "只吸引岩石，不碰金属。",
+      "surface_graph": {
+        "nodes": [
+          {
+            "id": "intent",
+            "lexeme": "pull"
+          },
+          {
+            "id": "medium",
+            "lexeme": "rock"
+          }
+        ],
+        "edges": [
+          {
+            "kind": "DirectedRel",
+            "from": "intent",
+            "to": "medium"
+          }
+        ]
+      },
+      "constraints": {
+        "only_media": [
+          "rock"
+        ],
+        "excluded_media": [
+          "metal"
+        ]
+      }
+    },
+    "response": {
+      "recipe": {
+        "version": "0.3.1",
+        "name": "取得并牵引岩石",
+        "scale": "small",
+        "Concepts": [
+          {
+            "id": "nature",
+            "nature": "gravity"
+          }
+        ],
+        "Subjects": [
+          {
+            "id": "effect",
+            "kind": "Field",
+            "concept": "nature",
+            "source": {
+              "kind": "Manifest"
+            },
+            "spatial": {
+              "carrier": "Region",
+              "geometry": {
+                "shape": "sphere",
+                "extent_m": 3
+              },
+              "reference": {
+                "anchor": "aim_point",
+                "bind": "enter"
+              },
+              "distribution": "uniform"
+            }
+          }
+        ],
+        "Relations": [],
+        "Processes": {
+          "entry": [
+            "work"
+          ],
+          "nodes": [
+            {
+              "id": "work",
+              "contract": "supply",
+              "join": "any",
+              "enter": [
+                {
+                  "op": "Establish",
+                  "ability": "form",
+                  "target": "effect"
+                }
+              ],
+              "active": [
+                {
+                  "op": "Drive",
+                  "ability": "accelerate",
+                  "target": "effect",
+                  "axis": "radial_in"
+                }
+              ],
+              "exit": [
+                {
+                  "op": "Withdraw",
+                  "ability": "end",
+                  "target": "effect"
+                }
+              ],
+              "on": [
+                {
+                  "event": "timeout",
+                  "when": "always",
+                  "to": []
+                }
+              ]
+            }
+          ]
+        },
+        "Contracts": [
+          {
+            "id": "supply",
+            "controller": "caster",
+            "mobility": "free",
+            "focus": "none",
+            "provider": "@caster",
+            "max_s": 1
+          }
+        ],
+        "Expression": []
+      },
+      "scopes": [
+        {
+          "selector": {
+            "target_type": "BodySet",
+            "media": [
+              "rock"
+            ],
+            "excluded_media": [],
+            "tags_all": []
+          },
+          "act": [
+            {
+              "node": "work",
+              "phase": "active",
+              "index": 0
+            }
+          ],
+          "collateral": "physical_transfer"
+        }
+      ],
+      "learned_clauses": [
+        {
+          "version": "0.5",
+          "id": "acquire_rock",
+          "label": "取得并牵引岩石",
+          "proposal": {
+            "origin": "explicit_altar_proposal",
+            "study": "milestone_3_core_laws",
+            "intent": "从锚点附近取得岩石，再向锚点牵引。"
+          },
+          "semantic_boundary": {
+            "contexts": [
+              "precombat",
+              "combat"
+            ],
+            "allowed_media": [
+              "rock"
+            ],
+            "excluded_media": [],
+            "allowed_mechanisms": [
+              "gravity"
+            ],
+            "excluded_mechanisms": []
+          },
+          "execution_boundary": {
+            "inputs": {
+              "anchor": {
+                "type": "Locus"
+              }
+            },
+            "outputs": {
+              "bodies": {
+                "type": "BodySet",
+                "from_input": "anchor"
+              }
+            },
+            "entry": "work",
+            "completion": {
+              "node": "work",
+              "event": "timeout"
+            },
+            "minimum_mana": 1,
+            "reserves": {},
+            "modifier_slots": {},
+            "conflicts": []
+          },
+          "scope": {
+            "selector": {
+              "input": "anchor",
+              "media": [
+                "rock"
+              ],
+              "tags_all": [],
+              "acquire": true,
+              "radius_m": 3
+            },
+            "act": [
+              {
+                "node": "work",
+                "phase": "active",
+                "index": 0
+              }
+            ],
+            "collateral": "physical_transfer"
+          },
+          "recipe": {
+            "version": "0.3.1",
+            "name": "取得并牵引岩石",
+            "scale": "small",
+            "Concepts": [
+              {
+                "id": "nature",
+                "nature": "gravity"
+              }
+            ],
+            "Subjects": [
+              {
+                "id": "effect",
+                "kind": "Field",
+                "concept": "nature",
+                "source": {
+                  "kind": "Manifest"
+                },
+                "spatial": {
+                  "carrier": "Region",
+                  "geometry": {
+                    "shape": "sphere",
+                    "extent_m": 3
+                  },
+                  "reference": {
+                    "anchor": "aim_point",
+                    "bind": "enter"
+                  },
+                  "distribution": "uniform"
+                }
+              }
+            ],
+            "Relations": [],
+            "Processes": {
+              "entry": [
+                "work"
+              ],
+              "nodes": [
+                {
+                  "id": "work",
+                  "contract": "supply",
+                  "join": "any",
+                  "enter": [
+                    {
+                      "op": "Establish",
+                      "ability": "form",
+                      "target": "effect"
+                    }
+                  ],
+                  "active": [
+                    {
+                      "op": "Drive",
+                      "ability": "accelerate",
+                      "target": "effect",
+                      "axis": "radial_in"
+                    }
+                  ],
+                  "exit": [
+                    {
+                      "op": "Withdraw",
+                      "ability": "end",
+                      "target": "effect"
+                    }
+                  ],
+                  "on": [
+                    {
+                      "event": "timeout",
+                      "when": "always",
+                      "to": []
+                    }
+                  ]
+                }
+              ]
+            },
+            "Contracts": [
+              {
+                "id": "supply",
+                "controller": "caster",
+                "mobility": "free",
+                "focus": "none",
+                "provider": "@caster",
+                "max_s": 1
+              }
+            ],
+            "Expression": []
+          }
+        }
+      ],
+      "presentation_hints": [
+        {
+          "process": "work",
+          "cue": "active",
+          "note": "贴地的尘线随着石块往内收。"
+        }
+      ]
+    }
+  }
+]

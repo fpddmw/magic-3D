@@ -1,0 +1,984 @@
+{
+  "version": "corpus_v1",
+  "entries": [
+    {
+      "id": "J01",
+      "title": "三石归掌",
+      "intent": "从庭院石堆中引来至多三块岩石聚到身侧，等石块确实入掌后再一齐掷向北阶。",
+      "expected_outcome": "若近处只有两块合格岩石，则按实数交付两块并承接进后续投射，绝不凭空凑满三块。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "rock"},
+          {"id": "n2", "lexeme": "project"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n0", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "将取材要求改为必须凑足三整块方准起势。",
+        "outcome": "当现场仅余两块岩石时，前期聚势即刻止步，不会借假石凑成三石圆阵。"
+      }
+    },
+    {
+      "id": "J02",
+      "title": "圆阵分守",
+      "intent": "在身周悬起一圈彼此独立的光盾，每面盾各守一隅并单独留存护持之力。",
+      "expected_outcome": "来袭冲撞落在哪一面盾上，便只从那一面盾自己的储备里扣减。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "hover"},
+          {"id": "n1", "lexeme": "shield"},
+          {"id": "n2", "lexeme": "store"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1", "n2"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "迎门那一面盾在重击下崩碎失衡。",
+        "outcome": "仅破损的单槽退出守护，其余各面盾牌原有的位置与余力丝毫不减。"
+      }
+    },
+    {
+      "id": "J03",
+      "title": "霜刃离锋",
+      "intent": "引动寒气凝于身前刃锋，挥扫时先令近身丈许骤冷结霜，锋刃离手后再将霜浪远远送出。",
+      "expected_outcome": "近处挥扫带来的降温与离刃飞出的寒锋波前各自按时序与实距结算。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "blade"},
+          {"id": "n1", "lexeme": "freeze"},
+          {"id": "n2", "lexeme": "project"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]},
+          {"kind": "CausalChain", "from": "n0", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "在剑锋尚未甩出之前被骑士重斩打断收势。",
+        "outcome": "此前近身段已经抽走的温降如实保留，远处则不再有霜锋掠出。"
+      }
+    },
+    {
+      "id": "J04",
+      "title": "迟火择薪",
+      "intent": "送出一团缓行的火焰向前，碰上油脂或枯木时留下一朵能够自行续燃的余火。",
+      "expected_outcome": "可燃物得热引燃后靠自身薪料维持火头；无燃点之物只受一时炙烤。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "fire"},
+          {"id": "n1", "lexeme": "project"},
+          {"id": "n2", "lexeme": "heat"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n1", "to": "n0"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "将落点处的油浸木堆换成一块湿冷青石。",
+        "outcome": "青石仅表面微温并蒸去表层水汽，法术散去后绝不凭空自燃。"
+      }
+    },
+    {
+      "id": "J05",
+      "title": "暗月偕行",
+      "intent": "悬起一轮幽暗黑月缓缓推进，同时散出寒意、吞没浮光并压住途经处的外术维系。",
+      "expected_outcome": "吸热降温、幽暗遮光与断绝外术三者各有自己的作用半径与退场轨迹。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "umbra"},
+          {"id": "n1", "lexeme": "freeze"},
+          {"id": "n2", "lexeme": "sever"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1", "n2"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "只撤掉其中的抽热降温一项。",
+        "outcome": "周遭温度停止下降，暗月自带的幽暗本影与外术压制照常运作。"
+      }
+    },
+    {
+      "id": "J06",
+      "title": "落雷循铜",
+      "intent": "唤三道雷霆先后劈落三处阵眼，再让余电顺着地砖缝里尚连通的铜槽奔涌开去。",
+      "expected_outcome": "三次落雷各自落下后，电势严格沿真实连通的导电铜路传递。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "thunder"},
+          {"id": "n1", "lexeme": "conduct"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "把第一道落点之后的铜条抽走一截，留出干石缺口。",
+        "outcome": "三记主落雷依然照落不误，但雷弧止于铜路断口，绝不凭空跨过干燥青石。"
+      }
+    },
+    {
+      "id": "J07",
+      "title": "长吟风柱",
+      "intent": "在庭院中央立起一道盘旋向上的旋涡风柱，随吟唱持续卷起沿途碎砾，松手便归于平静。",
+      "expected_outcome": "旋涡同时保持绕轴切向卷力与向上升力，只带动能被风压推动的真实物块。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "vortex"},
+          {"id": "n1", "lexeme": "flow"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "在相同供养下反转旋向并撤掉向上的托举分量。",
+        "outcome": "风柱改为逆向盘旋且不再把碎石卷上高空，已在空中的石块按惯性甩出坠落。"
+      }
+    },
+    {
+      "id": "J08",
+      "title": "借水立冰",
+      "intent": "抽取脚下浅渠的流水凝作立柱般的寒冰，向上生长直到抵住拱门顶部便停下，撤法后冰柱照旧立着让人踩。",
+      "expected_outcome": "结冰多少与高度受现场水量、热汇储备及上方实体净空三重制约，成冰后归入寻常实物承重。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "water"},
+          {"id": "n1", "lexeme": "freeze"},
+          {"id": "n2", "lexeme": "support"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "先在半人高处横架一块厚石板挡住上方去路。",
+        "outcome": "冰柱顶到石板底面即止步，只扣除已化作实体寒冰的那一份水量。"
+      }
+    },
+    {
+      "id": "J09",
+      "title": "叠石成桥",
+      "intent": "将散石排布塑成跨渠长桥，等两岸支点真正咬合联结、能够承托重负后再踏桥而过。",
+      "expected_outcome": "只有桥体接缝实打实压稳在两侧桥墩上，行人重负才能传到岸基。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "shape"},
+          {"id": "n1", "lexeme": "join"},
+          {"id": "n2", "lexeme": "support"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "抽去对岸支撑桥尾的石墩。",
+        "outcome": "失去远端承托的桥段随荷载倾覆坍落，不会悬空硬扛过桥之人的体重。"
+      }
+    },
+    {
+      "id": "J10",
+      "title": "分水辟径",
+      "intent": "将身前水渠里的流水分向左右两壁挡开，中间空出一条供行人立足通行的干爽路径。",
+      "expected_outcome": "中央让出多少水体，两侧壁沿就实打实承接多少涌升的水位，总量半分不少。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "water"},
+          {"id": "n1", "lexeme": "flow"},
+          {"id": "n2", "lexeme": "shield"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n2", "to": "n0"},
+          {"kind": "CoGroup", "members": ["n1", "n2"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "撤去左右分水障壁的维持供奉。",
+        "outcome": "蓄在两侧高处的流水立刻依地势倒灌回流，中央干径随之淹没。"
+      }
+    },
+    {
+      "id": "J11",
+      "title": "结网缚物",
+      "intent": "趁着墙柱之间结起一张柔韧黏网，唯有网丝真正挨到的箱匣或来物才会被它联结拽住。",
+      "expected_outcome": "墙柱锚点、各段网丝与受困物体各自成账，单根网丝的张力有限。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "join"},
+          {"id": "n1", "lexeme": "support"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "举火烧断承托那只木箱重量的两根主丝。",
+        "outcome": "木箱因对应牵引断绝而坠地，其余未遭烧毁的网丝仍旧黏附在原本锚点上。"
+      }
+    },
+    {
+      "id": "J12",
+      "title": "隔门吸铁",
+      "intent": "隔着厚木门扇的缝隙施展吸铁之术引出铁环，若铁环被门槛卡死就别令其穿墙硬过。",
+      "expected_outcome": "只对具备铁性的金铁器物产生牵引，且实际移动严格受门板碰撞阻挡。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "magnetism"},
+          {"id": "n1", "lexeme": "metal"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "把门后的铁环换成尺寸相仿的硬木环。",
+        "outcome": "吸铁选取落空，木环纹丝不动地留在门后。"
+      }
+    },
+    {
+      "id": "J13",
+      "title": "驱器分劳",
+      "intent": "分别驱策庭院里的两尊石像与木偶，令其循着各自指定的路径走去。",
+      "expected_outcome": "每件器物保有自己的物理质量与独立路程，不会因为驱策而变成无敌傀儡。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "animate"},
+          {"id": "n1", "lexeme": "follow"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "砸断其中一尊木偶的支撑腿足。",
+        "outcome": "受损的一件倾倒止步，另一件完好的器物依然独自走到指定位置。"
+      }
+    },
+    {
+      "id": "J14",
+      "title": "寄柱候水",
+      "intent": "将一道守望水位的印记连同法力一起寄托在南廊石柱上，待日后流水漫过刻线便向外示警一次。",
+      "expected_outcome": "哪怕施术者早已离开礼拜堂，石柱上的刻文仍凭预付的储备自行感应并只触发一回。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "entrust"},
+          {"id": "n1", "lexeme": "sense"},
+          {"id": "n2", "lexeme": "alarm"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "在渠水尚未漫过刻线之前击碎那根南廊石柱。",
+        "outcome": "宿主一毁，寄托其上的刻文随之失效，事后水涨再高也不会凭空鸣警。"
+      }
+    },
+    {
+      "id": "J15",
+      "title": "抑术空庭",
+      "intent": "在庭心划出一片沉默界域，凡未经护持的外术悬浮或光幕踏入其中便暂行断绝，走出界域后若供奉未熄再复归如初。",
+      "expected_outcome": "只干涉有权限中断的外来术法关系，绝不直接抹去天然存在的顽石或已经结实的寒冰。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "domain"},
+          {"id": "n1", "lexeme": "sever"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n1", "to": "n0"}
+        ]
+      },
+      "counterfactual": {
+        "change": "把一块尚有魔力维系的浮石推出沉默界域之外。",
+        "outcome": "只要背后维系尚未耗尽，浮石出界后重获托举；若期间关系已断尽则继续坠地。"
+      }
+    },
+    {
+      "id": "J16",
+      "title": "驻物蓄冲",
+      "intent": "将半空的重物迎面止势锁住，把真正撞上来并被吸纳的冲击封存起来，待解封时照原势放回。",
+      "expected_outcome": "若锁住期间未曾承受任何外物撞击，解封时便零力释放；只有真受撞击才按实录账目释放。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "hold_back"},
+          {"id": "n1", "lexeme": "absorb"},
+          {"id": "n2", "lexeme": "store"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "止势期间挪开原本飞来的滚石，使其从旁边擦空飞过。",
+        "outcome": "因无接触交付，储备账户余额为零，解封后重物只是平平落下。"
+      }
+    },
+    {
+      "id": "J17",
+      "title": "掩响试钟",
+      "intent": "把近旁钟架周围的声路遮蔽起来，探明远门外的守卫是否还能循着绕墙的微弱空气感应到钟响。",
+      "expected_outcome": "穿过遮蔽区的声波如实衰减，绕开遮蔽区的合法传播路径仍能将有限声响送达耳畔。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "conceal"},
+          {"id": "n1", "lexeme": "sense"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "把古钟挪至四面所有传声通道都必经遮蔽区的深龛内。",
+        "outcome": "守卫耳边只剩下经过重重遮掩后残存的微响，绝不穿透寂静圈直达。"
+      }
+    },
+    {
+      "id": "J18",
+      "title": "借目传讯",
+      "intent": "借远廊的感应印记同时回传视觉与声息线索，途中哪一处传讯中继断绝，便只停掉那一份回音。",
+      "expected_outcome": "视线受墙体遮挡时，尚连通的声息依旧可读；全路中断则冻结于最后合法一刻的记忆。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "sense"},
+          {"id": "n1", "lexeme": "relay"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "在远端感应点正前方落下厚重铁闸阻断光线。",
+        "outcome": "远方视象随即止步，未受封堵的耳畔声息依旧继续移交回来，不伪造闸后画面。"
+      }
+    },
+    {
+      "id": "J19",
+      "title": "对岸通门",
+      "intent": "在礼拜堂两岸之间开启双端门径，先察看对岸出口是否有落足净空，合规方可一步跨越。",
+      "expected_outcome": "门径仅改写空间跨越资格，实有物件必须等对岸出口空明无阻才能成行。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "gate"},
+          {"id": "n1", "lexeme": "sense"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n1", "to": "n0"}
+        ]
+      },
+      "counterfactual": {
+        "change": "用方正巨石把对岸门框严严实实堵死。",
+        "outcome": "试图踏入门框的器物会被原样留在出发一侧，绝不生出复制品或穿石挤出。"
+      }
+    },
+    {
+      "id": "J20",
+      "title": "润藤滋长",
+      "intent": "引浅渠流水浇灌石墙脚下的残存古藤，让藤蔓凭实际汲取的水份顺墙向下或向上滋长。",
+      "expected_outcome": "唯有现存草木依靠真实供水与养分方能生长出新枝，耗尽水份便自然停长。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "water"},
+          {"id": "n1", "lexeme": "flow"},
+          {"id": "n2", "lexeme": "grow"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "将可引流的水份削减到仅够滋长半臂长的两份余水。",
+        "outcome": "古藤抽发两节嫩枝耗尽水量后便不再延伸，没有多余凭空长出的青叶。"
+      }
+    },
+    {
+      "id": "T01",
+      "title": "群盾分御",
+      "intent": "悬列几面彼此分账的浮盾各自守望来路，哪面盾真能在半空挡下飞石，便由它去硬吃那一撞。",
+      "expected_outcome": "两路来石由实际几何接触到的盾面各自阻截，并单独分担损耗。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "hover"},
+          {"id": "n1", "lexeme": "shield"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "施术者手动将守护左路的盾面抽调至右侧。",
+        "outcome": "左路只得由余下仍在可及范围的邻盾试图补位；若鞭长莫及，来石便径直穿过左路。"
+      }
+    },
+    {
+      "id": "T02",
+      "title": "聚石成梁",
+      "intent": "先从碎石堆里牵来足够的大石，排布塑形成梁后再将接缝一一联结成桥。",
+      "expected_outcome": "必须经历取材、排位与接实联结三步；石块尚在途中悬着时绝不能预先承受行人重压。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "shape"},
+          {"id": "n2", "lexeme": "join"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "让桥梢最后两块石头滞留半空、尚未搭实石墩。",
+        "outcome": "未接实的桥梢无法把载荷转给远端岸壁，踩上去立刻随重力沉陷。"
+      }
+    },
+    {
+      "id": "T03",
+      "title": "中流截冰",
+      "intent": "引一条奔流的水带穿过庭院，只冻结靠门那一段凝作冰桥，放任下游未冻的活水继续流去。",
+      "expected_outcome": "同批水体仅在选中区段按热汇收支原位转相成冰，其余未冻结水流保留自身去向。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "flow"},
+          {"id": "n1", "lexeme": "freeze"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n1", "to": "n0"}
+        ]
+      },
+      "counterfactual": {
+        "change": "在上游闸口截断流水来源。",
+        "outcome": "已经凝成的冰段依然稳稳留在原地，下游不再有新的活水从干闸口冒出。"
+      }
+    },
+    {
+      "id": "T04",
+      "title": "踏台随珠",
+      "intent": "在空中托起一块平稳石台承载乘员，同时令整座石台追随远处移动的锚珠缓缓平移。",
+      "expected_outcome": "石台承载乘员的关系与追随锚珠的运动各自独立核算，乘员随时可纵身跃离。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "support"},
+          {"id": "n1", "lexeme": "follow"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "行至半途时乘员主动翻身跳下石台。",
+        "outcome": "石台照常追随锚珠挪移，跃下的人脱离台面承载依重力坠向地面。"
+      }
+    },
+    {
+      "id": "T05",
+      "title": "铸锋拆片",
+      "intent": "先循气与冰塑出一柄宽阔锋刃，再趁锋身成形后从刃尖拆离出一枚独立的碎锋飞片。",
+      "expected_outcome": "拆离出去的碎片质量与尺度严格出自武器本体当下已凝成的真实份额。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "shape"},
+          {"id": "n1", "lexeme": "blade"},
+          {"id": "n2", "lexeme": "detach"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "锋刃刚铸出一半便急切下令从刃端拆片。",
+        "outcome": "仅能按当时实际成形量拆出更小的一枚碎锋，不会提前预支尚未长成的刃体。"
+      }
+    },
+    {
+      "id": "T06",
+      "title": "合缝留名",
+      "intent": "将散落的几瓣石片拼合联结作整块盾板，事后单独拆离左侧一道接缝，其余各片仍旧各认旧主。",
+      "expected_outcome": "拼合与局部拆缝均保留每块原石的可追踪身份、质量份额与受控归属。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "join"},
+          {"id": "n1", "lexeme": "detach"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "挥刃只劈断左侧一条接缝。",
+        "outcome": "仅左侧一片随之散落脱开，右边其余接缝的咬合与控制权保持不动。"
+      }
+    },
+    {
+      "id": "T07",
+      "title": "借力反投",
+      "intent": "悬盾稳稳阻截迎面砸来的滚石，将碰撞瞬间吸纳的实打实劲道转作朝敌方反手投射的蓄势。",
+      "expected_outcome": "吸纳到的储备严格以盾面真实吃到的接触冲量为准，未撞中便无力可回。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "shield"},
+          {"id": "n1", "lexeme": "absorb"},
+          {"id": "n2", "lexeme": "project"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "来石半途蹭柱偏斜，从盾缘外面擦肩而过。",
+        "outcome": "盾面未曾收到任何接触冲击，后续无论指向哪里都放不出这记反震。"
+      }
+    },
+    {
+      "id": "T08",
+      "title": "水火分瓮",
+      "intent": "备下两口并列封存槽，一口单纳活水、一口单纳灼热，行至北坛后再各自分头移交给对应法阵。",
+      "expected_outcome": "物质水份与非物质热能各自按单位记账与限额结算，彼此互不顶账。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "store"},
+          {"id": "n1", "lexeme": "relay"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "提前把纳水的封存槽注至满溢。",
+        "outcome": "水槽不再准许新水入内，但旁边的热槽依然能照常收受灼热与移交。"
+      }
+    },
+    {
+      "id": "T09",
+      "title": "冰渠铜路",
+      "intent": "水渠中流水正急、铜槽里电势同步传导，趁此时只把渠中一截水段冻结，观察水路与铜路如何各自结算。",
+      "expected_outcome": "局部寒冰只堵住这一段水的流通，并行铺设的铜条传导路径丝毫不断。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "flow"},
+          {"id": "n1", "lexeme": "conduct"},
+          {"id": "n2", "lexeme": "freeze"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1", "n2"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "在冰段旁边顺手砸断那根导电铜条。",
+        "outcome": "渠里的坚冰仍旧冻在原地，而铜条上的传导立刻停止于砸断的缺口。"
+      }
+    },
+    {
+      "id": "T10",
+      "title": "托柱司晨",
+      "intent": "把感应门前水位的职守寄托于庭院石柱，叮嘱它在施术者走远后，一见水面漫阶即鸣响示警。",
+      "expected_outcome": "印记存续与石柱实体绑定；只要石柱尚在且预留储备未罄，就能感应水位并如约示警。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "entrust"},
+          {"id": "n1", "lexeme": "sense"},
+          {"id": "n2", "lexeme": "alarm"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "水尚未涨到台阶时，这根承托刻文的石柱先遭重击塌毁。",
+        "outcome": "寄托随宿主坍毁而清零，此后纵使大水漫过石阶也再无半声警示。"
+      }
+    },
+    {
+      "id": "T11",
+      "title": "断托辨主",
+      "intent": "先挥手断绝别人留在半空岩块上的悬浮维系，随后再试探自己是否有权将其移交接管过来。",
+      "expected_outcome": "解除他人的外术维持关系与合法获取这批物体的所有/控制权分属两道关卡判定。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "hover"},
+          {"id": "n1", "lexeme": "sever"},
+          {"id": "n2", "lexeme": "relay"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "那批岩块本身带有明确归属他人的看管封印。",
+        "outcome": "即使成功断绝了悬浮法术让石头下落，后续强行接管移交依然被账本拒之门外。"
+      }
+    },
+    {
+      "id": "T12",
+      "title": "过岔改道",
+      "intent": "令后发的水流在石槽岔口处改道流向东廊，已经越过岔口先行的那股流水继续赶往旧路。",
+      "expected_outcome": "端口切换只制约尚未启程的后续水流，绝不隔空拽回已离手在途的前锋水体。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "redirect"},
+          {"id": "n1", "lexeme": "flow"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "特意等到第一股流水已经跃过岔口之后再扳动改道。",
+        "outcome": "先行水势安稳抵达原先西岸，后来涌出的水股才折向东廊新路。"
+      }
+    },
+    {
+      "id": "T13",
+      "title": "雾锁闻步",
+      "intent": "唤起浓厚迷雾遮蔽双方眼目，令彼此俱不见人影，唯独借足下传来的地脉震颤感应大略去向。",
+      "expected_outcome": "视觉遮蔽对双方一视同仁地生效，粗粒度的震动感应则独立判断能不能摸清方位。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "mist"},
+          {"id": "n1", "lexeme": "conceal"},
+          {"id": "n2", "lexeme": "sense"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1", "n2"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "雾中站立的对手彻底屏息驻足、不再迈动半步。",
+        "outcome": "浓雾的视线遮蔽依然存在，而凭脚步获得的方位线索即刻归于沉寂。"
+      }
+    },
+    {
+      "id": "T14",
+      "title": "逐灯虚影",
+      "intent": "织出一具虚实难辨的幻象追随提灯巡夜人缓行，谁亲眼见着它不投实影，谁才算握住破绽。",
+      "expected_outcome": "所有观者共享同一物理光路，但是否察觉矛盾各按各自亲眼观测所得独立结算。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "illusion"},
+          {"id": "n1", "lexeme": "follow"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "在右侧哨兵与灯影之间砌起一堵隔墙挡住视线。",
+        "outcome": "墙后哨兵看不见幻象缺失影子的破绽，不能凭他人知情而强行识破。"
+      }
+    },
+    {
+      "id": "T15",
+      "title": "驱偶送匣",
+      "intent": "驱策木偶在台阶前候齐货物，稳稳承载托起木匣后再稳步移交给门口待命的守卫。",
+      "expected_outcome": "等候契机、实际抓取负重与沿途行走各自受能源储备和物理碰撞支配。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "animate"},
+          {"id": "n1", "lexeme": "support"},
+          {"id": "n2", "lexeme": "relay"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "木偶走到长廊半途时撤去供给它的维持法力。",
+        "outcome": "木偶立刻僵停在半路，怀中木匣照当下重心滑落摔在地面上。"
+      }
+    },
+    {
+      "id": "T16",
+      "title": "择料弥缝",
+      "intent": "拾取手边余下的合适石粉与碎料弥合残墙裂口，唯有材料对路且缝口对齐之处才算修补得牢。",
+      "expected_outcome": "有多少相容材料和对齐接缝，就实实在在补上多少段，缺料则止。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "repair"},
+          {"id": "n1", "lexeme": "join"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "将手头可用的相容余料减到只够补好第一道裂缝的份量。",
+        "outcome": "第一道对准的裂口严丝合缝补好，后面第二、三道裂口因缺料仍旧裂开。"
+      }
+    },
+    {
+      "id": "T17",
+      "title": "水门拒器",
+      "intent": "立起一道只放行自由流水的门径；若有人端着整壶水穿过，先将瓦壶与壶里装住的水一并挡下。",
+      "expected_outcome": "通行资格按当下是否处于自由流动状态判别，不把装在器皿里的水强行透壶吸出。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "gate"},
+          {"id": "n1", "lexeme": "water"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "站在门前把瓦壶倾倒，让壶中之水化作散流泼向门框。",
+        "outcome": "脱壶而出的自由流水顺畅穿门而过，握在手里的空瓦壶依旧被挡在门外。"
+      }
+    },
+    {
+      "id": "T18",
+      "title": "按序单交",
+      "intent": "将一段积蓄过程交给局部时序钟盘计数，等时钟走满一轮契机才准把蓄存之力移交出去，且仅交付这一遭。",
+      "expected_outcome": "局部时序只控制本身内部节点的交付节奏，外头的真实世界时刻与时限照旧独立走表。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "clock"},
+          {"id": "n1", "lexeme": "relay"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "在局部钟盘尚差几格走完时，外在世界合同的最大维持时限率先到期。",
+        "outcome": "合同按真实世界时限先行清算终止，这尚未走完的一轮移交不再发生。"
+      }
+    },
+    {
+      "id": "A01",
+      "title": "指石来掌",
+      "intent": "只瞄定脚边那一块指定顽石，稳稳将其向掌心方向牵引过来。",
+      "expected_outcome": "唯有指认出的那一整块岩石缓缓向掌心靠拢，邻近碎石丝毫不动。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "rock"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "起手前那一瞬间脚边的目标石头已被旁人搬空。",
+        "outcome": "指认对象缺席即干脆落空，绝不擅自抓起旁边的另一块石子顶替。"
+      }
+    },
+    {
+      "id": "A02",
+      "title": "择石弃铁",
+      "intent": "只吸引岩石，不碰旁边的草木碎枝与锈蚀金铁，让它们乖乖留在原地。",
+      "expected_outcome": "所指域内唯独符合石质的岩石受牵靠近，铁钉与木块不受任何直接牵引。",
+      "constraints": {
+        "only_media": ["rock"],
+        "excluded_media": ["wood", "metal"]
+      },
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "rock"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "把施法范围内的石料全换作大小相等的铁块。",
+        "outcome": "筛选器名下空无一物，不会偷换万有引力顺手把铁块一并拉走。"
+      }
+    },
+    {
+      "id": "A03",
+      "title": "定井续引",
+      "intent": "在井沿划出一片定域，持续向界域中心牵引途经的石块直到松手收回。",
+      "expected_outcome": "所有过筛进入界域的岩石持续朝井心聚拢，离开或撤法即恢复惯性与自然落地。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "domain"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "石块正飞到半空时提前收回手势停掉维持。",
+        "outcome": "牵引立即卸除，岩石顺着既有速度与真实重力飞落撞地。"
+      }
+    },
+    {
+      "id": "A04",
+      "title": "随珠引石",
+      "intent": "令牵引所汇的落点始终追随我手中游走的锚珠，石块随着锚珠轨迹绕柱改向。",
+      "expected_outcome": "只要锚珠尚存且句柄未失效，石块的受引方位逐帧追随锚珠实位更新。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "follow"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "在石块半途变向时拔去并销毁指引用的锚珠。",
+        "outcome": "一旦锚珠参照句柄失效，后续引导优雅中止，绝不会改去追逐别的旁物。"
+      }
+    },
+    {
+      "id": "A05",
+      "title": "起石悬投",
+      "intent": "先从西坡牵来几块岩石，在身侧稳稳悬浮蓄势，再按手指方向逐一或齐齐投射出去。",
+      "expected_outcome": "取得、悬浮与投射三步一脉相承，严格沿用前面实打实入账的那同一批石块。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "hover"},
+          {"id": "n2", "lexeme": "project"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"},
+          {"kind": "CausalChain", "from": "n1", "to": "n2"}
+        ]
+      },
+      "counterfactual": {
+        "change": "刚把石头牵起来准备转入悬浮时耗尽剩余法力。",
+        "outcome": "上游交接未能成立，下游投射环节立刻安全中止并让石块落回地面。"
+      }
+    },
+    {
+      "id": "A06",
+      "title": "双巷聚心",
+      "intent": "同时招引左右两条巷口里的碎石汇往庭心，而厚墙后面隔绝着的地方秋毫无犯。",
+      "expected_outcome": "各石依真实几何通路向中心联结汇集，凡遭实体墙垣挡死者绝不穿墙强拉。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "join"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "用巨型条石把右侧巷口整条封死。",
+        "outcome": "右巷受阻后该路落空，左侧尚畅通的一路仍独自顺道聚心。"
+      }
+    },
+    {
+      "id": "A07",
+      "title": "聚石凝核",
+      "intent": "先将四下碎石牵引到庭心确确实实碰作一团，再向心凝聚压实成一丸沉重石核。",
+      "expected_outcome": "必须先确认多少石料真实到场汇合，后续凝聚压实只按手头真实总质量结算。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "condense"}
+        ],
+        "edges": [
+          {"kind": "CausalChain", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "外围一半碎石尚未赶到中心便提前切入凝聚阶段。",
+        "outcome": "迟到在外头的石料绝不计入石核质量，只靠先期到场的一半压实成核。"
+      }
+    },
+    {
+      "id": "A08",
+      "title": "内沉外缓",
+      "intent": "令正中核心承受沉重向心重压，外圈碎砾只受微弱轻缓的牵引慢慢朝内聚拢。",
+      "expected_outcome": "内圈与外圈分别按不同力场层级独立核算，外圈浮尘不会反客为主顶替核心。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "heavy_press"},
+          {"id": "n1", "lexeme": "pull"}
+        ],
+        "edges": [
+          {"kind": "DirectedRel", "from": "n0", "to": "n1"}
+        ]
+      },
+      "counterfactual": {
+        "change": "把一块外圈的碎石顺着地面推入内圈核心边界。",
+        "outcome": "该石唯有跨进内圈边界后，方才转入沉重重压的直接作用账目。"
+      }
+    },
+    {
+      "id": "A09",
+      "title": "画界敛引",
+      "intent": "将至沉极强的向心牵引严格敛束在划定界域方圆之内，直到松手停阵，界域之外不得妄动。",
+      "expected_outcome": "强牵引作用与空间界域边界严丝合缝；界域外的一切只能受真实飞出碎片碰撞波及。",
+      "constraints": {},
+      "surface_graph": {
+        "nodes": [
+          {"id": "n0", "lexeme": "pull"},
+          {"id": "n1", "lexeme": "domain"}
+        ],
+        "edges": [
+          {"kind": "CoGroup", "members": ["n0", "n1"]}
+        ]
+      },
+      "counterfactual": {
+        "change": "将界内边缘的一块石块挪到所画界域线外半步。",
+        "outcome": "出界一瞬即脱离牵引直接抓取，仅当它被界内飞来的碎石撞上时才产生间接碰撞。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "version": "0.5",
+  "id": "sustain_hover",
+  "label": "维持物体悬浮",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "milestone_3_core_laws",
+    "intent": "以向上的持续重力作用维持所持物体悬浮。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "gravity"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "bodies": {
+        "type": "BodySet"
+      }
+    },
+    "outputs": {
+      "bodies": {
+        "type": "BodySet",
+        "from_input": "bodies"
+      }
+    },
+    "entry": "work",
+    "completion": {
+      "node": "work",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "target_media": {
+        "kind": "media_filter",
+        "choices": {
+          "rock": [
+            "rock"
+          ]
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "bodies",
+      "media": [],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "work",
+        "phase": "active",
+        "index": 0
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "维持物体悬浮",
+    "scale": "small",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "gravity"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "effect",
+        "kind": "Field",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "geometry": {
+            "shape": "sphere",
+            "extent_m": 2
+          },
+          "reference": {
+            "anchor": "target",
+            "bind": "enter"
+          },
+          "distribution": "uniform"
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "work"
+      ],
+      "nodes": [
+        {
+          "id": "work",
+          "contract": "supply",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "effect"
+            }
+          ],
+          "active": [
+            {
+              "op": "Drive",
+              "ability": "accelerate",
+              "target": "effect",
+              "axis": "up"
+            }
+          ],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "effect"
+            }
+          ],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "supply",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 1
+      }
+    ],
+    "Expression": []
+  }
+}

@@ -1,0 +1,536 @@
+{
+  "version": "lexicon_v1",
+  "scopes": [
+    {
+      "id": "materials",
+      "label": "名物与相态",
+      "description": "辨认现世可取用的物材，及其在冷热干湿中的相态流转。"
+    },
+    {
+      "id": "motion",
+      "label": "动势与导引",
+      "description": "记述物象往何处去、循何种轨迹、受何种引斥或止息。"
+    },
+    {
+      "id": "structure",
+      "label": "构筑与承托",
+      "description": "记述部件如何相接、成形、负重、阻挡，又如何崩解拆离。"
+    },
+    {
+      "id": "transfer",
+      "label": "吐纳与寄托",
+      "description": "记述力、热、寒与维持之责如何吸纳、封存、传导、移交或断绝。"
+    },
+    {
+      "id": "perception",
+      "label": "视听与遮蔽",
+      "description": "记述何种迹象可被察觉、遮掩、传讯，或以虚影惑人耳目。"
+    },
+    {
+      "id": "space_time",
+      "label": "界域与时序",
+      "description": "记述疆界内外的通行资格，以及诸事发作的契机与快慢节律。"
+    },
+    {
+      "id": "life",
+      "label": "生机与弥合",
+      "description": "记述现存草木活体的生发，以及受损器物在余料俱足时的修补。"
+    }
+  ],
+  "lexemes": [
+    {
+      "id": "rock",
+      "word": "岩石",
+      "tier": "base",
+      "scope": "materials",
+      "gloss": "天然沉实的石质物材",
+      "example": "只向掌心牵引散落的岩石，任凭锈铁留在砖缝里。"
+    },
+    {
+      "id": "water",
+      "word": "流水",
+      "tier": "base",
+      "scope": "materials",
+      "gloss": "顺势漫溢、就低而行的液态水体",
+      "example": "引一脉石渠中的流水漫过干涸的阶面。"
+    },
+    {
+      "id": "ice",
+      "word": "寒冰",
+      "tier": "base",
+      "scope": "materials",
+      "gloss": "水体散尽温热后凝成的坚硬晶质，可承重亦会崩裂",
+      "example": "待渠面结出厚实的寒冰，便可踏冰渡向北坛。"
+    },
+    {
+      "id": "fire",
+      "word": "火焰",
+      "tier": "base",
+      "scope": "materials",
+      "gloss": "依附薪柴或油脂升腾的光热之象",
+      "example": "石盆里的火焰只舔舐浸油的麻绳，点不着湿冷的青砖。"
+    },
+    {
+      "id": "mist",
+      "word": "迷雾",
+      "tier": "base",
+      "scope": "materials",
+      "gloss": "弥散空中的细微水汽，能掩去远近形迹",
+      "example": "让渐起的迷雾漫过残破柱廊，遮住来人的视线。"
+    },
+    {
+      "id": "metal",
+      "word": "金铁",
+      "tier": "base",
+      "scope": "materials",
+      "gloss": "经锻铸而成的金石器物，其中铁属可受吸铁牵动",
+      "example": "门后散落的金铁器物里，唯有铁环循势飞来。"
+    },
+    {
+      "id": "wood",
+      "word": "草木",
+      "tier": "base",
+      "scope": "materials",
+      "gloss": "枯枝、木梁与残存藤蔓等木属物材，受潮难燃而干透易焚",
+      "example": "先烘去草木表层的潮气，火头才能顺着横梁蔓开。"
+    },
+    {
+      "id": "earth",
+      "word": "尘土",
+      "tier": "base",
+      "scope": "materials",
+      "gloss": "碎砾、砂石与覆地浮灰",
+      "example": "气浪掠过庭院时，地上的尘土随风卷作一圈灰环。"
+    },
+    {
+      "id": "frost",
+      "word": "霜结",
+      "tier": "derived",
+      "derived_from": ["water", "ice"],
+      "scope": "materials",
+      "gloss": "薄水汽遇寒在器物或地表析出的细密冰霜",
+      "example": "寒气掠过干燥石砖时，只在表面留下一层浅浅的霜结。"
+    },
+    {
+      "id": "vapor",
+      "word": "蒸腾",
+      "tier": "derived",
+      "derived_from": ["water", "fire"],
+      "scope": "materials",
+      "gloss": "液水受灼化作白气升散",
+      "example": "炽焰扑入浅渠，渠水顿时蒸腾起大片白雾。"
+    },
+    {
+      "id": "thunder",
+      "word": "雷霆",
+      "tier": "derived",
+      "derived_from": ["metal", "water"],
+      "scope": "materials",
+      "gloss": "循湿径或金铁奔走的猛烈电弧",
+      "example": "落下的雷霆顺着浸水的铜槽一路奔涌，在断口处炸开余弧。"
+    },
+    {
+      "id": "pull",
+      "word": "牵引",
+      "tier": "base",
+      "scope": "motion",
+      "gloss": "使所选物象循势朝指认之处靠拢",
+      "example": "将西侧碎石堆里的石块向井沿牵引。"
+    },
+    {
+      "id": "hover",
+      "word": "悬浮",
+      "tier": "base",
+      "scope": "motion",
+      "gloss": "抵住下坠之势，使既有物象离地停驻空中",
+      "example": "让提起的三块顽石在火盆上方稳稳悬浮。"
+    },
+    {
+      "id": "project",
+      "word": "投射",
+      "tier": "base",
+      "scope": "motion",
+      "gloss": "将已入掌控的物象沿所指方位猛然送出",
+      "example": "待碎石聚拢停稳，再将其朝廊柱缺口投射出去。"
+    },
+    {
+      "id": "follow",
+      "word": "追随",
+      "tier": "base",
+      "scope": "motion",
+      "gloss": "使作用方位随仍在现世的参照物或锚珠不断改易",
+      "example": "令飞石的去向追随那枚移动的锚珠。"
+    },
+    {
+      "id": "flow",
+      "word": "奔流",
+      "tier": "base",
+      "scope": "motion",
+      "gloss": "流体或气劲顺着实有通道与地势延展推进",
+      "example": "引渠中积水顺着倾斜石槽向南口奔流。"
+    },
+    {
+      "id": "hold_back",
+      "word": "止势",
+      "tier": "base",
+      "scope": "motion",
+      "gloss": "抵消来物既有的冲势，令其迟滞或停驻",
+      "example": "在巨石撞断残柱之前迎面止势，卸去它大半冲力。"
+    },
+    {
+      "id": "redirect",
+      "word": "改道",
+      "tier": "derived",
+      "derived_from": ["flow", "follow"],
+      "scope": "motion",
+      "gloss": "拨转尚未交付之物象的去向，已离手者仍循旧路",
+      "example": "等前一股水流越过岔口，再令后续水势改道向东。"
+    },
+    {
+      "id": "spin",
+      "word": "盘旋",
+      "tier": "derived",
+      "derived_from": ["pull", "flow"],
+      "scope": "motion",
+      "gloss": "绕定轴回环卷动而不散逸",
+      "example": "长吟唤起的气流在庭心盘旋上升，卷起满地碎砾。"
+    },
+    {
+      "id": "vortex",
+      "word": "旋涡",
+      "tier": "derived",
+      "derived_from": ["spin", "pull"],
+      "scope": "motion",
+      "gloss": "内紧外缓、兼具卷吸与回环的柱状风流或水势",
+      "example": "庭院中央立起的旋涡将沿途碎冰尽数卷入风眼。"
+    },
+    {
+      "id": "animate",
+      "word": "驱策",
+      "tier": "derived",
+      "derived_from": ["follow", "project"],
+      "scope": "motion",
+      "gloss": "赋予现存器物有界的行止指令，使其循路代劳",
+      "example": "驱策廊下两具木偶分头拾取散落的灯盏。"
+    },
+    {
+      "id": "heavy_press",
+      "word": "重压",
+      "tier": "derived",
+      "derived_from": ["pull", "hold_back"],
+      "scope": "motion",
+      "gloss": "向下或向心施加沉重坠力，令来物低伏或步履维艰",
+      "example": "在拱门前降下重压，迫使冲来的石甲骑士沉膝缓行。"
+    },
+    {
+      "id": "weightless",
+      "word": "失重",
+      "tier": "derived",
+      "derived_from": ["hover"],
+      "scope": "motion",
+      "gloss": "抹平定域内的下坠之势，使重物一推即漂",
+      "example": "陷入失重的巨石只需一缕轻风便能缓缓横移。"
+    },
+    {
+      "id": "join",
+      "word": "联结",
+      "tier": "base",
+      "scope": "structure",
+      "gloss": "使真实贴合的断面建立稳固咬合或关联",
+      "example": "待两截断石对准严实，再将接缝牢牢联结。"
+    },
+    {
+      "id": "shape",
+      "word": "塑形",
+      "tier": "base",
+      "scope": "structure",
+      "gloss": "将在场物材排布、收束成所需形制",
+      "example": "把聚拢的碎石塑形为一道低矮的石阶。"
+    },
+    {
+      "id": "support",
+      "word": "承载",
+      "tier": "base",
+      "scope": "structure",
+      "gloss": "将上方重负实实在在传向支点或基底",
+      "example": "唯有两端搭稳岸沿，冰桥才能承载行人跨过水渠。"
+    },
+    {
+      "id": "detach",
+      "word": "拆离",
+      "tier": "base",
+      "scope": "structure",
+      "gloss": "令原本相接的器物部件或岩层沿接缝脱开",
+      "example": "借一道疾风将腐朽木栅从石槽里整片拆离。"
+    },
+    {
+      "id": "shield",
+      "word": "阻截",
+      "tier": "base",
+      "scope": "structure",
+      "gloss": "以有形障壁或护盾迎面挡下来物冲击",
+      "example": "令悬于身侧的圆盾各自阻截迎面飞来的石块。"
+    },
+    {
+      "id": "blade",
+      "word": "锋刃",
+      "tier": "derived",
+      "derived_from": ["shape", "project"],
+      "scope": "structure",
+      "gloss": "收束成弧或成矢的锐利前锋，遇柱则缺、着甲则震",
+      "example": "挥出的银青锋刃右翼撞柱溃散，左翼余势仍劈中骑士。"
+    },
+    {
+      "id": "cleave",
+      "word": "斩切",
+      "tier": "derived",
+      "derived_from": ["blade", "detach"],
+      "scope": "structure",
+      "gloss": "以锐利前锋破开阻挡或劈断连接",
+      "example": "贴地掠出的弧光斩切木栏，将其断作两截残木。"
+    },
+    {
+      "id": "pierce",
+      "word": "贯穿",
+      "tier": "derived",
+      "derived_from": ["blade", "project"],
+      "scope": "structure",
+      "gloss": "将冲力聚于一点，击穿薄幕或脆弱承面",
+      "example": "密实的石核先贯穿前方的光幕，余威再撞上后方重甲。"
+    },
+    {
+      "id": "condense",
+      "word": "凝聚",
+      "tier": "derived",
+      "derived_from": ["pull", "shape"],
+      "scope": "structure",
+      "gloss": "将多处散料向同一核心收拢压实",
+      "example": "待四下碎石尽数到场，再将其向心凝聚成一团沉重石核。"
+    },
+    {
+      "id": "absorb",
+      "word": "吸纳",
+      "tier": "base",
+      "scope": "transfer",
+      "gloss": "从真实发生的接触或交锋中收取可留存的力与热",
+      "example": "护盾先吸纳落石砸中时的那一记重击。"
+    },
+    {
+      "id": "store",
+      "word": "封存",
+      "tier": "base",
+      "scope": "transfer",
+      "gloss": "将收入的份额妥善留在尚未盈满的器皿或刻槽内",
+      "example": "把余热封存在厚壁石瓮之中，留待入夜取用。"
+    },
+    {
+      "id": "entrust",
+      "word": "寄托",
+      "tier": "base",
+      "scope": "transfer",
+      "gloss": "将维持作用或候机触发的职责托付给在场宿主独立看管",
+      "example": "把守夜的刻文寄托在门柱上，施术者离去后它仍自行值守。"
+    },
+    {
+      "id": "relay",
+      "word": "移交",
+      "tier": "base",
+      "scope": "transfer",
+      "gloss": "将已收妥的份额或控制权顺势渡引给下一处端点",
+      "example": "前槽蓄满之后，再将多余的流水移交给下级石渠。"
+    },
+    {
+      "id": "conduct",
+      "word": "传导",
+      "tier": "base",
+      "scope": "transfer",
+      "gloss": "令热力或雷弧顺着仍相连通的物材一路延展",
+      "example": "电光只能顺着未断的铜条向内庭传导。"
+    },
+    {
+      "id": "freeze",
+      "word": "冻结",
+      "tier": "derived",
+      "derived_from": ["water", "ice", "absorb"],
+      "scope": "transfer",
+      "gloss": "抽去水体热力，令其原位化作坚冰",
+      "example": "只冻结靠门那一段水带，留着上游活水继续流淌。"
+    },
+    {
+      "id": "heat",
+      "word": "灼热",
+      "tier": "derived",
+      "derived_from": ["fire", "conduct"],
+      "scope": "transfer",
+      "gloss": "将热力渡入所指物象，可烘干潮气或引燃油脂",
+      "example": "持续灼热浸水的木盾，水汽散尽后盾缘才起焦痕。"
+    },
+    {
+      "id": "melt",
+      "word": "融解",
+      "tier": "derived",
+      "derived_from": ["ice", "heat"],
+      "scope": "transfer",
+      "gloss": "以热力化开坚冰或凝块，使其重归流淌",
+      "example": "火盆移近之后，封门的冰柱便从底部渐渐融解成水。"
+    },
+    {
+      "id": "sever",
+      "word": "断绝",
+      "tier": "derived",
+      "derived_from": ["detach", "entrust"],
+      "scope": "transfer",
+      "gloss": "斩断外术维系的支撑、引导或寄托关系，而不凭空抹去天然实物",
+      "example": "挥手断绝敌方维持光幕的供奉，悬石随即顺着重力砸落。"
+    },
+    {
+      "id": "magnetism",
+      "word": "吸铁",
+      "tier": "derived",
+      "derived_from": ["metal", "pull"],
+      "scope": "transfer",
+      "gloss": "循铁属本性隔空引动金铁器物，对草木顽石丝毫不应",
+      "example": "隔着门缝施以吸铁之势，唯有门后的铁环应声滑来。"
+    },
+    {
+      "id": "sense",
+      "word": "感应",
+      "tier": "base",
+      "scope": "perception",
+      "gloss": "借空气、地面或水纹的微弱扰动，察觉有限的方位迹象",
+      "example": "隔着浓雾看不清人影，却能凭脚步震动感应来人的方位。"
+    },
+    {
+      "id": "conceal",
+      "word": "遮蔽",
+      "tier": "base",
+      "scope": "perception",
+      "gloss": "阻隔光线或声响的通路，使迹象难以抵达观察者",
+      "example": "借一重暗幕遮蔽甬道灯火，令远处的守卫莫辨虚实。"
+    },
+    {
+      "id": "alarm",
+      "word": "示警",
+      "tier": "derived",
+      "derived_from": ["sense", "entrust"],
+      "scope": "perception",
+      "gloss": "在既定征兆出现时，向有资格接收的一方发出明确警讯",
+      "example": "一旦渠水漫过刻痕，柱上印记便向守夜人示警。"
+    },
+    {
+      "id": "illusion",
+      "word": "幻象",
+      "tier": "derived",
+      "derived_from": ["conceal", "shape"],
+      "scope": "perception",
+      "gloss": "织出可被目击却无实体承托的光影表象，唯有看破破绽者知其虚妄",
+      "example": "令一尊提灯幻象沿长廊缓步前行，引开巡夜者的目光。"
+    },
+    {
+      "id": "umbra",
+      "word": "幽暗",
+      "tier": "derived",
+      "derived_from": ["conceal"],
+      "scope": "perception",
+      "gloss": "吞没周遭浮光、令场域沉入深影的暗蚀之象",
+      "example": "高悬的暗月投下幽暗本影，将破顶漏下的冷月光一并压暗。"
+    },
+    {
+      "id": "gate",
+      "word": "通行",
+      "tier": "base",
+      "scope": "space_time",
+      "gloss": "审验来物资格与出口净空，准许合规者跨越门径",
+      "example": "唯有对岸石阶净空无阻，这道门径才准许行人通行。"
+    },
+    {
+      "id": "clock",
+      "word": "时序",
+      "tier": "base",
+      "scope": "space_time",
+      "gloss": "标定诸般变化的前后节律与到期契机",
+      "example": "按既定时序先敛去浮光，待蓄势满盈再吐出锋芒。"
+    },
+    {
+      "id": "domain",
+      "word": "界域",
+      "tier": "derived",
+      "derived_from": ["gate", "shield"],
+      "scope": "space_time",
+      "gloss": "划定作用得以存续的明确疆界，界外秋毫无犯",
+      "example": "将最沉的牵引锁在方圆三步的界域之内，界外碎砾纹丝不动。"
+    },
+    {
+      "id": "grow",
+      "word": "滋长",
+      "tier": "base",
+      "scope": "life",
+      "gloss": "在水份与养料俱足时，令现存草木或活体生发新枝",
+      "example": "引活水润泽墙根残藤，藤蔓便顺着潮湿石缝向上滋长。"
+    },
+    {
+      "id": "repair",
+      "word": "弥合",
+      "tier": "base",
+      "scope": "life",
+      "gloss": "取相容的余料填补裂口，使受损器物或墙垣重归完好",
+      "example": "趁两瓣碎石断面尚且对齐，用石粉将裂痕重新弥合。"
+    }
+  ],
+  "relations": {
+    "CoGroup": {
+      "examples": [
+        {
+          "phrase": "将火焰与承载并置一处",
+          "meaning": "表示两者构成同一局势里的整体，可以共议高台承托火盆，或炎光护佑支架，仍需参酌上下文意向而定。"
+        },
+        {
+          "phrase": "将迷雾与感应并置一处",
+          "meaning": "提示迷雾虽会遮去视听，施术者仍可尝试借脚步扰动保留粗略感应，彼此独立结算。"
+        }
+      ],
+      "counterexamples": [
+        {
+          "phrase": "将火焰与流水并置一处",
+          "meaning": "仅凭并置关系不足以断定水会蒸腾还是两相并陈，不可擅自强行揉作单一法象。"
+        }
+      ]
+    },
+    "DirectedRel": {
+      "examples": [
+        {
+          "phrase": "以牵引指向岩石",
+          "meaning": "指明牵引的对象范围只落在岩石之上，其余金铁草木不入选取。"
+        },
+        {
+          "phrase": "以断绝指向悬浮",
+          "meaning": "指明这一记断绝专门针对外术维持的悬浮关系，而非抹去石块本身。"
+        }
+      ],
+      "counterexamples": [
+        {
+          "phrase": "把岩石与牵引颠倒指向",
+          "meaning": "关注方向一经颠倒，不能仍当成同样的对象限定来解释。"
+        }
+      ]
+    },
+    "CausalChain": {
+      "examples": [
+        {
+          "phrase": "先牵引岩石，再行投射",
+          "meaning": "表明后一步的投射依赖于前面确实到手的那批岩石；若上游落空，下游便无从发力。"
+        },
+        {
+          "phrase": "待流水漫过石阶，再行示警",
+          "meaning": "明确只有前一步的涨水征兆满足契机后，寄托的示警印记才允许触发。"
+        }
+      ],
+      "counterexamples": [
+        {
+          "phrase": "同时维系两道互不相涉的护盾",
+          "meaning": "两者只是同场并存，不能仅因前后书写次序就误判为必须等前盾碎裂才立后盾。"
+        }
+      ]
+    }
+  }
+}
