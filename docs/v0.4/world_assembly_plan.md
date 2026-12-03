@@ -1,8 +1,9 @@
 # Magic 3D · 共享世界、魔法构成与艺术兑现：收束工程实施计划（`world-assembly.0.1`）
 
 > [!IMPORTANT]
-> **当前阶段暂停声明（2026-11-30）**：`world-assembly.0.1` 已完成并封存 **Batch 0（`1a303ae`）、Batch 1（`70e52e0`）与 Batch 2（`6138755`）**。  
-> 在完成 [视觉风格与垂直切片规范 v0](visual_style_spec_v0.md) 规定的**明暗对照厚涂风格化 × 俯视 2.5D 礼拜堂中庭垂直切片**（含风格帧 Gate #1、环境/角色对齐、F03/B1/J08 分层重构与 60–90 秒可玩终验）之前，**Batch 3–4 与 `game/world_law/`、`tools/magic_dsl_v0_3/` 保持完全冻结**。
+> **阶段收束与路线接棒声明（2026-12-02）**：`world-assembly.0.1` 已完成并封存 **Batch 0（`1a303ae`）、Batch 1（`70e52e0`）与 Batch 2（`6138755`）**，当前实机切片基线锁定在 `@ 8dd974a`。  
+> 1. 礼拜堂中庭垂直切片的渲染风格、相机、资产与性能门禁继续执行 [视觉风格与垂直切片规范 v0](visual_style_spec_v0.md)；  
+> 2. 本计划原拟定之 Batch 3–4 与语言/编译器演进已收敛并升级至 [魔法语言学与可编译构筑规范（`v0.5`）](../v0.5/magic_language_and_compilation_spec.md)（包含对 `dsl_spell_adapter.gd` 与 `AnomalyWellProxy` 的债务清偿、DAG `ProcessRunner`、`LearnedClause + ClauseLinker` 与 `AltarService` Milestones 1–4）。
 
 > 历史基线状态：保留 `v0.3/0.3.1` 历史可回放基线。  
 > 核心目标：将 [魔法形而上学 v0.3](../v0.3/魔法形而上学.md)、[Magic DSL v0.3](../v0.3/Magic_DSL.md) 与 [原子资产族](../art_assets/README.md) 彻底缝合，建立**普通世界物体与魔法主体共享的极薄数据模型、可并发的介质/形态/能力生产架构、以及以 20 项经典奇幻意向为校准尺的 Batch 0 → Batch 4 分批门禁**。
