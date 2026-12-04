@@ -1,7 +1,7 @@
-# `v2.0 · P0a` 独立审阅修订对照说明（基线 `de9c113` → `P0a`）
+# `v2.0 · P0a-r2` 独立审阅与第一性原理彻查对照说明（基线 `0eab170` → `P0a-r2`）
 
-> 对应复审基线：`de9c1131f86627d7d2845dcd581fb1cd804dd52e`（`feat/world-assembly-0.1`）  
-> 本次仅修订设计文档、机读台账与校验脚本，**`game/` 运行代码与冻结 `v0.3` 目录保持 `0 diff`**，严格待复审确认后再启动 `P0b` 运行时改造。
+> 对应基线：`0eab1701b59bc3657c773041740169e1767cd2bd`（`feat/world-assembly-0.1`）  
+> 本次修订规范文档、机读台账、资产清点报告、校验护栏与仓库根规则，**冻结 `docs/v0.3/`、`tools/magic_dsl_v0_3/` 与 `game/` 运行代码保持 `0 diff`**。
 
 | 复审指出的设计债务 | P0a 精准修订落点与验证结果 |
 |---|---|
@@ -10,5 +10,6 @@
 | **3. `P0` 多现象改造遗漏其余 7 个单会话模块，未区分四种身份** | • 在 [blueprint §2.1](atomic_presentation_blueprint.md) 与 [execution_roadmap.md §2.1](execution_roadmap.md) 确立 **施法会话 `cast_id` / 现象 `phenomenon_id+generation` / 世界实体 `world_id+generation`（由世界表现绑定器托管）/ 视觉租约 `lease_id+lease_generation`** 四重正交身份。<br>• 将 `P0b` 扩展为横跨 `AdmittedSpellSession`、`DslSpellAdapter`、`SpellReadoutBus`、`SpellStage`、`SpellReadoutPresenter`、`FormCarrierPool`、`LifecycleEffectPool` 与共享导演令牌的**单一纵向任务**。 |
 | **4. `P0-5` 误把部分固体成立当 `SolidTemplate` 开关碰撞体** | • 在 [blueprint §2.2](atomic_presentation_blueprint.md) 与 [execution_roadmap.md §2.2](execution_roadmap.md) 明确拆工：`P0c` 仅测预切几何与艺术采样映射；新增 **`GS1-WL`（`rigid_proxy.gd` + `world_ledger.gd`）** 由 `WorldLaw` 权威同步提交扣料 `mg`、累计质量、质心重算、惯性、碰撞块与接缝，发布 `solid_establishment`，`atom.C01` 严格只读消费，不得凭动画自开碰撞。 |
 | **5. `P1` 泥浆循环依赖、`P1` 语料清单漂移、`status == candidate` 锁死校验器** | • 在 [blueprint §0.3](atomic_presentation_blueprint.md) 确立五态双轨签字状态机（`candidate → art_approved / world_integrated → production_ready / deprecated`），`GS4` 泥浆 5 项在 `P1` 合法取得 `art_approved` 后不卡死进入 `P2`，待 `P2B` 补齐代理后再升 `production_ready`。<br>• 同步路线图 `P1` 验收语料为精确机算的 6 题 `[J01, J08, J10, A01, A02, A05]`（并将 `C34.d` 多关节步态升入 `P2`）。<br>• 升级校验器默认支持状态机演进与不一致守卫（初始基线检查改用 `--require-baseline-candidate`）。 |
-| **6. 防程序员美术 SOP 过度排斥程序化艺术创作** | • 重写 [blueprint §4.1](atomic_presentation_blueprint.md) 与 `registry_v2.csv` 工艺描述：明确禁止的是**未打磨临时占位物与 `Idle_Loop` 机械骨架**，同时正式支持**经过人工审美签字的程序化艺术（晶体生长、枝干、电弧、断裂着色器）、离线烘焙及动捕/风格化手 K**。 |
-| **7. 重收束 `P0a–P0d` 范围并补足 `P0-T01 .. P0-T09` 底座验收** | • 拆细 `P0` 为 `P0a → P0b → P0c → P0d`（明确禁止在 `P0` 预写 100 项通用大框架）；新增 `P0-T01 .. P0-T09` 与 `new_expensive_resources_during_cast == 0` 精确性能口径。 |
+| **6. 防程序员美术 SOP 过度排斥程序化艺术创作** | • 重写 [blueprint §4.1](atomic_presentation_blueprint.md) 与 `registry_v2.csv` 工艺描述：明确禁止的是**未打磨临时占位物与 `Idle_Loop` 机械骨架**，同时正式支持**经过人工审美签字的程序化艺术（连续高度/厚度场网格、晶体生长、枝干、电弧、断裂着色器）、离线烘焙及动捕/风格化手 K**。 |
+| **7. 重收束 `P0a–P0d` 范围并补足 `P0-T01 .. P0-T10` 底座验收** | • 拆细 `P0` 为 `P0a → P0b → P0c → P0d`（明确禁止在 `P0` 预写 100 项通用大框架）；新增 `P0-T01 .. P0-T10` 与 `new_expensive_resources_during_cast == 0` 精确性能口径。 |
+| **8. `P0a-r2` 全库第一性原理彻查：全源复用、物质量守恒封顶与反拼图** | • **全源解耦**：剥离 `A14 / C04 / C06 / C07 / C15 / C26 / C32 / E10 / E15` 对 `cast_lifecycle` 的必选依赖，扩宽 `A11/A13/A15/B10/B11/E03/E14` 必选读数，实现主动施法、被动光环、地形机关与反常气候全共用。<br>• **严分转化/输运/创生**：原位转化（冰/泥/火/藤）严格受现场存量硬封顶；`solid_section_visibility` 收归 `C10` 断裂瞬间使用，全库清除静态块显隐与 `25%/55%/85%` 硬编码。<br>• **分立 `A01.a/A01.b` 用途锚点**，补全跨载体相容（`C10/D08/C13-C15/B05/C20/C21/C24/D03/D05`），新增 `U07–U08` 盲测与校验器硬护栏。 |

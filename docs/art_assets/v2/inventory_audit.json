@@ -1,0 +1,4943 @@
+{
+  "metadata": {
+    "auditor": "Track 1 (Asset-Inventory-Auditor)",
+    "repo_baseline": "feat/world-assembly-0.1 @ 0eab170",
+    "blender_version": "4.5.3 LTS (headless Cycles CPU)",
+    "registry_source": "docs/art_assets/v2/registry_v2.csv",
+    "registry_total_atoms": 100
+  },
+  "summary_counts": {
+    "total_inventory_units": 76,
+    "KEEP": 13,
+    "REFACTOR": 45,
+    "REBUILD": 18,
+    "by_category": {
+      "families": {
+        "total": 14,
+        "KEEP": 0,
+        "REFACTOR": 9,
+        "REBUILD": 5
+      },
+      "chunks": {
+        "total": 3,
+        "KEEP": 0,
+        "REFACTOR": 0,
+        "REBUILD": 3
+      },
+      "hosts_h01": {
+        "total": 12,
+        "KEEP": 0,
+        "REFACTOR": 6,
+        "REBUILD": 6
+      },
+      "atoms_v0_4": {
+        "total": 8,
+        "KEEP": 2,
+        "REFACTOR": 6,
+        "REBUILD": 0
+      },
+      "effects": {
+        "total": 9,
+        "KEEP": 0,
+        "REFACTOR": 7,
+        "REBUILD": 2
+      },
+      "media": {
+        "total": 10,
+        "KEEP": 4,
+        "REFACTOR": 6,
+        "REBUILD": 0
+      },
+      "props": {
+        "total": 6,
+        "KEEP": 0,
+        "REFACTOR": 5,
+        "REBUILD": 1
+      },
+      "spells": {
+        "total": 4,
+        "KEEP": 1,
+        "REFACTOR": 3,
+        "REBUILD": 0
+      },
+      "materials": {
+        "total": 1,
+        "KEEP": 1,
+        "REFACTOR": 0,
+        "REBUILD": 0
+      },
+      "lighting": {
+        "total": 1,
+        "KEEP": 0,
+        "REFACTOR": 1,
+        "REBUILD": 0
+      },
+      "actors": {
+        "total": 2,
+        "KEEP": 0,
+        "REFACTOR": 1,
+        "REBUILD": 1
+      },
+      "art_lab": {
+        "total": 6,
+        "KEEP": 5,
+        "REFACTOR": 1,
+        "REBUILD": 0
+      }
+    },
+    "registry_100_coverage": {
+      "NEEDS_REBUILD": 8,
+      "NET_NEW_GAP": 21,
+      "NEEDS_REFACTOR": 46,
+      "HAS_KEEP_BASE": 25
+    }
+  },
+  "evidence_boards": [
+    "docs/art_assets/evidence/v2_inventory/board_01_families_fronts_veils.png",
+    "docs/art_assets/evidence/v2_inventory/board_02_families_pillars_nets_sigils_v04.png",
+    "docs/art_assets/evidence/v2_inventory/board_03_chunks_exploded.png",
+    "docs/art_assets/evidence/v2_inventory/board_04_props_masonry.png",
+    "docs/art_assets/evidence/v2_inventory/board_05a_h01_hosts_architectural.png",
+    "docs/art_assets/evidence/v2_inventory/board_05b_h01_hosts_natural_timber.png",
+    "docs/art_assets/evidence/v2_inventory/board_06_fluid_flipbooks_and_masks.png",
+    "docs/art_assets/evidence/v2_inventory/board_07_media_and_prop_textures.png"
+  ],
+  "inventory_items": [
+    {
+      "id": "fam_F01_core",
+      "category": "families",
+      "path": "game/art_kit/families/F01_core/F01_core.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A08",
+        "atom.A12",
+        "atom.C18"
+      ],
+      "board": "board_01_families_fronts_veils.png",
+      "telemetry_key": "F01_core",
+      "visual_observation": "board_01: 52.5° 去色下呈完全光滑的台球感；线框显示 89,404 tris 高密经纬线 UV 球四层嵌套（Core/SoftCorona/Lens 极点明显收拢），4 槽池化即达 35.7 万面；PressureShell 虽切为 34 片但紧贴光滑球面，缺乏岩石体量切面。",
+      "issues": [
+        "光滑假球拓扑违反 A08 禁光滑球红线",
+        "89.4k 三角面极点过密严重超标",
+        "无顶点色且 0 预设材质槽",
+        "core.gd:L101 运行时动态 new OmniLight3D"
+      ],
+      "refactor_action": "废弃 F01_core.glb 几何；以 atoms_v0_4/compressed_matter_core/basalt.glb（3,441 tris 粗倒角多面体）替代 A08/C18 实体核，仅将 SoftCorona/Lens 降面重制为深度安全 A12 包络代理。",
+      "mesh_telemetry": {
+        "submesh_count": 4,
+        "total_verts": 47947,
+        "total_tris": 89404,
+        "bbox_m": [
+          2.42,
+          2.42,
+          2.42
+        ],
+        "min_thickness_m": 2.42,
+        "is_watertight": false,
+        "boundary_edges": 6412,
+        "material_slots_max": 0,
+        "has_uv2": true,
+        "has_vcol": false,
+        "shape_keys": [
+          "gather_inward",
+          "hover_breathe",
+          "compress_saturation",
+          "launch_stretch",
+          "implode_close",
+          "fracture_burst"
+        ]
+      }
+    },
+    {
+      "id": "fam_F03_narrow_edge",
+      "category": "families",
+      "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#narrow_edge",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A03",
+        "atom.C04",
+        "atom.C05",
+        "atom.C06"
+      ],
+      "board": "board_01_families_fronts_veils.png",
+      "telemetry_key": "F03_narrow_edge",
+      "visual_observation": "board_01: 2,660 tris，宽 2.0m、高 0.42m、仅 0.0915m 厚的弯曲开放薄壳（View 4 红边标出全周未封口）；52.5° 俯视呈锐利狭锋新月，含 UV2、VCol 及 4 个形变键。",
+      "issues": [
+        "未封口单槽开放薄壳，不可用于 A01 闭合厚固体或 A02 有厚度流体",
+        "arc_blade.gdshader:L102,115,135,153 硬编码 jade 青玉色与冷蓝发光",
+        "front_carrier.gd:L71-86 在退场时每段 new MeshInstance3D+ShaderMaterial"
+      ],
+      "refactor_action": "保留网格与分段地址 UV2.x（atom.A03 开放前沿）；剥离 shader 内写死的 jade/冷蓝自发光改由 B06/B07/B08 注入；拆除动态 new MeshInstance3D 改用池化残影。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 1524,
+        "total_tris": 2660,
+        "bbox_m": [
+          2.0,
+          0.419,
+          0.0915
+        ],
+        "min_thickness_m": 0.0915,
+        "is_watertight": false,
+        "boundary_edges": 384,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": true,
+        "shape_keys": [
+          "unfold_root_to_tip",
+          "arc_open",
+          "sweep_bend",
+          "edge_retract"
+        ]
+      }
+    },
+    {
+      "id": "fam_F03_wide_crescent",
+      "category": "families",
+      "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#wide_crescent",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A03",
+        "atom.C04",
+        "atom.C05",
+        "atom.C06"
+      ],
+      "board": "board_01_families_fronts_veils.png",
+      "telemetry_key": "F03_wide_crescent",
+      "visual_observation": "board_01: 2,660 tris，宽 2.0m、进深 0.63m、厚 0.0915m 的宽新月开放薄壳；52.5° 顶面波浪褶皱清晰可读，但侧面暴露双层空心薄壳本质（384 开放边界边，单材质槽）。",
+      "issues": [
+        "仅适合开放前沿 A03；曾被误切为 F03_arc_chunks 充当实体刃",
+        "同捆 arc_blade.gdshader 写死青玉色与全局 0.46s 缩放退场"
+      ],
+      "refactor_action": "专职 atom.A03 宽弧前沿与 C04.a/C05/C06 驱动；剥离硬编码颜色，禁止再用作固体 A01 母体。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 1524,
+        "total_tris": 2660,
+        "bbox_m": [
+          2.0,
+          0.6299,
+          0.0915
+        ],
+        "min_thickness_m": 0.0915,
+        "is_watertight": false,
+        "boundary_edges": 384,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": true,
+        "shape_keys": [
+          "unfold_root_to_tip",
+          "arc_open",
+          "sweep_bend",
+          "edge_retract"
+        ]
+      }
+    },
+    {
+      "id": "fam_F04_wave",
+      "category": "families",
+      "path": "game/art_kit/families/F04_wave/F04_wave.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A07",
+        "atom.C05",
+        "atom.C06",
+        "atom.C29"
+      ],
+      "board": "board_01_families_fronts_veils.png",
+      "telemetry_key": "F04_wave",
+      "visual_observation": "board_01: 3,200 tris，直径 2.04m、高 0.214m 闭合波浪环面，带 UV2、VCol 与 2 个形变键（compression/subsidence）；52.5° 环脊清楚，底缘开放（View 4 红圈），环上可见 1 条径向接缝。",
+      "issues": [
+        "共用 arc_blade.gdshader 导致默认含青玉硬编码",
+        "存在 1 条径向法线/UV 接缝需确认 0/2π wrap 无撕裂"
+      ],
+      "refactor_action": "剥离 arc_blade.gdshader 硬编码、分离闭合环遮挡采样（atom.A07）并修正 0/2π 接缝后，供气压环波与 C29.d 声息波纹复用。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 1771,
+        "total_tris": 3200,
+        "bbox_m": [
+          2.0411,
+          2.0366,
+          0.2138
+        ],
+        "min_thickness_m": 0.2138,
+        "is_watertight": false,
+        "boundary_edges": 340,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": true,
+        "shape_keys": [
+          "compression",
+          "subsidence"
+        ]
+      }
+    },
+    {
+      "id": "fam_F08_ArcVeil",
+      "category": "families",
+      "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#ArcVeil",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A06",
+        "atom.C11",
+        "atom.C12",
+        "atom.C24",
+        "atom.C25",
+        "atom.C26"
+      ],
+      "board": "board_01_families_fronts_veils.png",
+      "telemetry_key": "F08_ArcVeil",
+      "visual_observation": "board_01: 17,156 tris 闭合双面波浪布幔（6.0 × 3.28 × 1.22 m），5 个形变键（unfold/rise/load_bulge/fracture_open/retract），侧面厚度极薄如绸幕，52.5° 竖向褶皱光影可读。",
+      "issues": [
+        "面数偏高（单幕 1.7 万面）且无断面槽/VCol",
+        "veil.gd:L131-132 使用未初始化成员 progress=0 导致形变混合异常，依赖 0.46s 缩放退场"
+      ],
+      "refactor_action": "减面至 ~4–6k tris 并接入 B07/B08/B06；剥离 0.46s 退场，改由 C11/C12/C24/C25 五接口驱动，严禁冒充 A04 固体墙或 A05 有厚度流体幕。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 8584,
+        "total_tris": 17156,
+        "bbox_m": [
+          6.0,
+          1.2194,
+          3.2839
+        ],
+        "min_thickness_m": 1.2194,
+        "is_watertight": true,
+        "boundary_edges": 0,
+        "material_slots_max": 0,
+        "has_uv2": true,
+        "has_vcol": false,
+        "shape_keys": [
+          "unfold_from_line",
+          "rise_from_ground",
+          "load_bulge",
+          "fracture_open",
+          "retract_to_root"
+        ]
+      }
+    },
+    {
+      "id": "fam_F08_FlatVeil",
+      "category": "families",
+      "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#FlatVeil",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A06",
+        "atom.C11",
+        "atom.C12",
+        "atom.C24",
+        "atom.C25"
+      ],
+      "board": "board_01_families_fronts_veils.png",
+      "telemetry_key": "F08_FlatVeil",
+      "visual_observation": "board_01: 17,156 tris（6.0 × 3.28 × 0.60 m）近平面波浪薄幕；侧面看呈薄带状波纹（适合光盾/织幕），不含刚体厚度。",
+      "issues": [
+        "面数偏高（17.1k tris）",
+        "曾被 F11/FrozenPanel 与 F08_panel_chunks 直接照搬充当冰墙/固体板"
+      ],
+      "refactor_action": "减面优化后专职 atom.A06 平面薄层护盾/光幕（多槽实例化），禁止再转包为固体板 A04 或流体幕 A05。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 8584,
+        "total_tris": 17156,
+        "bbox_m": [
+          6.0,
+          0.5963,
+          3.2839
+        ],
+        "min_thickness_m": 0.5963,
+        "is_watertight": true,
+        "boundary_edges": 0,
+        "material_slots_max": 0,
+        "has_uv2": true,
+        "has_vcol": false,
+        "shape_keys": [
+          "unfold_from_line",
+          "rise_from_ground",
+          "load_bulge",
+          "fracture_open",
+          "retract_to_root"
+        ]
+      }
+    },
+    {
+      "id": "fam_F08_thermal_wicks",
+      "category": "families",
+      "path": "game/art_kit/families/F08_open_veil/thermal_wicks.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A06",
+        "atom.B05",
+        "atom.C13",
+        "atom.C14"
+      ],
+      "board": "board_01_families_fronts_veils.png",
+      "telemetry_key": "F08_thermal_wicks",
+      "visual_observation": "board_01: 144 tris 退化零面积顶点挂点（View 1-3 静止帧几乎不可见，View 4 仅见微弱散点），完全依赖 fire_veil.gdshader 在 vertex() 阶段沿 UV.y 拉伸火舌。",
+      "issues": [
+        "离线白模不可检视，必须依赖 fire_veil.gdshader 展开",
+        "veil.gd:L188-193 运行时动态加载实例化且内嵌 ThermalLight 破坏 E11 灯光仲裁"
+      ],
+      "refactor_action": "剥离独立光源改走 E11 令牌池，作为 B05 火焰帷幕辅助挂点层预热入池。",
+      "mesh_telemetry": {
+        "submesh_count": 2,
+        "total_verts": 288,
+        "total_tris": 144,
+        "bbox_m": [
+          5.5008,
+          0.8672,
+          2.6114
+        ],
+        "min_thickness_m": 0.8672,
+        "is_watertight": false,
+        "boundary_edges": 288,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": true,
+        "shape_keys": [
+          "unfold_from_line",
+          "rise_from_ground",
+          "load_bulge",
+          "fracture_open",
+          "retract_to_root"
+        ]
+      }
+    },
+    {
+      "id": "fam_F10_array",
+      "category": "families",
+      "path": "game/art_kit/families/F10_array/layout.gd",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.C34",
+        "atom.C16"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "纯算法布局脚本（无 GLB 几何）：提供 arc/ring/layers 阵列坐标偏移，在 form_carrier_pool.gd:L267 中仅用于摆布 TorusMesh 占位环。",
+      "issues": [
+        "无质量惯性滞后与朝向倾侧响应（缺 C34.a-c 物理手感）",
+        "layout 参数按均匀索引排布，未绑定真实刚体尺寸与障碍避让"
+      ],
+      "refactor_action": "保留环/弧位形数学函数，退居 C16/C34 底层目标槽位采样器，输出直接驱动真实 WorldRecord 刚体的 C34.a-c 弹簧阻尼姿态。"
+    },
+    {
+      "id": "fam_F11_Column",
+      "category": "families",
+      "path": "game/art_kit/families/F11_ice_pillar/F11_ice_pillar.glb#Column",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A04",
+        "atom.C01"
+      ],
+      "board": "board_02_families_pillars_nets_sigils_v04.png",
+      "telemetry_key": "F11_Column",
+      "visual_observation": "board_02: 224 tris（1.60 × 1.80 × 1.40 m）零倒角 90° 死直角原生方盒子（5×5 平面格子），无顶点色、无断面槽；正是 G04 严令禁止的“长方块”占位几何。",
+      "issues": [
+        "100% 零倒角原生方盒，去色后无任何晶体切面或结构块感",
+        "无 fracture 第二材质槽",
+        "pillar.gd 靠缩放 grow_from_base 驱动整体生长，无法对接 WorldLaw 增量固体成立事务"
+      ],
+      "refactor_action": "彻底推倒重做：按 atom.A04/A01 重制为 5–9 块粗倒角预切闭合晶柱（双材质槽 exterior+fracture），由 WorldLaw 逐块激活。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 610,
+        "total_tris": 224,
+        "bbox_m": [
+          1.6,
+          1.4,
+          1.8
+        ],
+        "min_thickness_m": 1.4,
+        "is_watertight": false,
+        "boundary_edges": 608,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": false,
+        "shape_keys": [
+          "grow_from_base",
+          "freeze_front"
+        ]
+      }
+    },
+    {
+      "id": "fam_F11_FrozenPanel",
+      "category": "families",
+      "path": "game/art_kit/families/F11_ice_pillar/F11_ice_pillar.glb#FrozenPanel",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A04",
+        "atom.C01"
+      ],
+      "board": "board_02_families_pillars_nets_sigils_v04.png",
+      "telemetry_key": "F11_FrozenPanel",
+      "visual_observation": "board_02: 16,868 tris（6.0 × 3.28 × 0.60 m），目视直接照搬 F08_FlatVeil 的波浪布片形态，仅单槽、边缘未封口、毫无固体冰墙厚度与晶棱切面。",
+      "issues": [
+        "错拿布幔几何充当固体冰墙，违反存在论与厚涂粗倒角要求",
+        "面数虚高（1.69 万面）且缺断面材质槽"
+      ],
+      "refactor_action": "彻底重做为闭合粗倒角冰墙/冰板分块套件（atom.A04），分离为独立块体并配 exterior/fracture 双槽。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 10227,
+        "total_tris": 16868,
+        "bbox_m": [
+          6.0,
+          0.5963,
+          3.2839
+        ],
+        "min_thickness_m": 0.5963,
+        "is_watertight": false,
+        "boundary_edges": 3398,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": false,
+        "shape_keys": [
+          "grow_from_base",
+          "freeze_front"
+        ]
+      }
+    },
+    {
+      "id": "fam_F11_ice_floe_code",
+      "category": "families",
+      "path": "game/art_kit/families/F11_ice_pillar/ice_floe.gd",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A13",
+        "atom.C20"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "程序化生成 5×3 八角晶板互联水线冰盖（参考尺寸 3.0 × 0.40 × 10.0 m，含 8 档 waterline_0..7 形变键、岸缘小晶簇与 COLOR.r 霜边权重），比 F11_Column 强得多。",
+      "issues": [
+        "pillar.gd:L103,122 将 sheet.position.y 从 waterline 插值上推，造成从水下升起的视觉残留",
+        "ice_floe.gd:L102 UV 映射未匹配世界米制平铺",
+        "全局静态 bake_count 绑定在单槽预热逻辑上"
+      ],
+      "refactor_action": "保留程序化八角冰盖母体作为 atom.A13/C20 底盘；改为固定顶面水位向下增厚生长（严禁从水底上浮），并支持任意不规则水渠分段裁剪。"
+    },
+    {
+      "id": "fam_F13_branch_net",
+      "category": "families",
+      "path": "game/art_kit/families/F13_branch_net/F13_branch_net.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A11",
+        "atom.C28",
+        "atom.C33",
+        "atom.C35"
+      ],
+      "board": "board_02_families_pillars_nets_sigils_v04.png",
+      "telemetry_key": "F13_branch_net",
+      "visual_observation": "board_02: 26,880 tris 静态 1 干 3 支绞合丝束（5.52 × 1.63 × 1.34 m），每条支路高达 6,720 tris；硬编码 4 边拓扑（stem/upper/middle/lower），无材质槽。",
+      "issues": [
+        "固定 1 干 3 支拓扑无法承载任意 (node_id, edge_id) 导电图/黏网/古藤",
+        "单组 2.69 万面过于笨重且 P18 贴图含高频摩尔条纹",
+        "form_carrier_pool.gd 中被完全绕开退化为 CylinderMesh"
+      ],
+      "refactor_action": "几何 REBUILD 为轻量程序化分段管束/韧丝/枝条实例池（atom.A11），同时 REFACTOR 复用 branch.gdshader 的断口回缩与 X_path_pulse 协议，重绘 P18 去除摩尔纹。",
+      "mesh_telemetry": {
+        "submesh_count": 4,
+        "total_verts": 15792,
+        "total_tris": 26880,
+        "bbox_m": [
+          5.5178,
+          1.3398,
+          1.6257
+        ],
+        "min_thickness_m": 1.3398,
+        "is_watertight": false,
+        "boundary_edges": 4656,
+        "material_slots_max": 0,
+        "has_uv2": true,
+        "has_vcol": false,
+        "shape_keys": [
+          "wide_cord",
+          "incised_line",
+          "tension"
+        ]
+      }
+    },
+    {
+      "id": "fam_F16_sigil",
+      "category": "families",
+      "path": "game/art_kit/families/F16_sigil/F16_sigil.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A14",
+        "atom.B14",
+        "atom.C29",
+        "atom.C32"
+      ],
+      "board": "board_02_families_pillars_nets_sigils_v04.png",
+      "telemetry_key": "F16_sigil",
+      "visual_observation": "board_02: 4,200 tris（1.08 × 1.54 × 0.009 m）7 笔凿刻金石符纹片，带 UV2 与 wrap_relic 抱柱形变键；配合 stroke_channels.png（R 遮罩/G 笔序/B 倒角）呈现庄严凿刻感，非廉价霓虹。",
+      "issues": [
+        "仅覆盖 7 笔竖向符纹，缺少 A14 所需的地面界域环线与钟盘刻度变体",
+        "sigil.gdshader:L31 在未传 motion_signature 时硬编码暖橙发光，与冷青/暗紫家族冲突"
+      ],
+      "refactor_action": "保留七笔刻纹与 wrap_relic 抱柱机制（atom.A14/C29.a），剥离默认暖橙硬编码，补充同心界域环与储量/时序刻度变体。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 8030,
+        "total_tris": 4200,
+        "bbox_m": [
+          1.0801,
+          0.009,
+          1.5363
+        ],
+        "min_thickness_m": 0.009,
+        "is_watertight": false,
+        "boundary_edges": 8030,
+        "material_slots_max": 0,
+        "has_uv2": true,
+        "has_vcol": false,
+        "shape_keys": [
+          "wrap_relic"
+        ]
+      }
+    },
+    {
+      "id": "fam_H07_anchor",
+      "category": "families",
+      "path": "game/art_kit/families/H07_anchor/H07_anchor.tscn",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.C29"
+      ],
+      "board": "board_07_media_and_prop_textures.png",
+      "telemetry_key": null,
+      "visual_observation": "无 3D 网格！场景仅挂 1 个默认隐藏的 Decal（6×0.8×6m）配 field_notches.png（Alpha 通道为圆周刻痕）；完全没有蓝图 A15 要求的独立金石质 Knot 锚珠实体网格。",
+      "issues": [
+        "缺失物理实体/视觉锚珠几何（仅剩地面投影贴花）",
+        "无跟随丝脉连接点与销毁状态表现"
+      ],
+      "refactor_action": "新制金石质粗倒角 Knot 锚珠 3D 实体网格（atom.A15）挂入场景，保留 field_notches.png Alpha 刻痕作为辅助地面投影。"
+    },
+    {
+      "id": "chk_F03_arc_chunks",
+      "category": "chunks",
+      "path": "game/art_kit/chunks/F03_arc_chunks/F03_arc_chunks.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A01",
+        "atom.C10"
+      ],
+      "board": "board_03_chunks_exploded.png",
+      "telemetry_key": "F03_arc_chunks",
+      "visual_observation": "board_03: 3,802 tris 分 7 块，带双材质槽（exterior+fracture，View 4 爆炸图红白分色清晰），但直接切自 0.0915m 薄壳 wide_crescent，侧面呈薄刀片且无粗倒角，两端 chunk_00/06 质量比仅 1.5%/2.2%。",
+      "issues": [
+        "继承薄壳厚度（0.09m），无闭合厚弧体量感",
+        "切分边缘锐利无粗倒角，52.5° 俯视不似坚硬厚冰刃"
+      ],
+      "refactor_action": "保留 manifest.json + 凸包注册管线规范，重制母体为闭合厚粗倒角弧刃（0.25–0.38m 厚）再离线切分 5–9 块 + 对应凸包。",
+      "mesh_telemetry": {
+        "submesh_count": 7,
+        "total_verts": 9728,
+        "total_tris": 3802,
+        "bbox_m": [
+          2.0,
+          0.6299,
+          0.0915
+        ],
+        "min_thickness_m": 0.0915,
+        "is_watertight": false,
+        "boundary_edges": 9736,
+        "material_slots_max": 2,
+        "has_uv2": false,
+        "has_vcol": false,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "chk_F08_panel_chunks",
+      "category": "chunks",
+      "path": "game/art_kit/chunks/F08_panel_chunks/F08_panel_chunks.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A04",
+        "atom.C10"
+      ],
+      "board": "board_03_chunks_exploded.png",
+      "telemetry_key": "F08_panel_chunks",
+      "visual_observation": "board_03: 21,064 tris 分 9 块，带双材质槽（exterior+fracture）；爆炸图暴露其切自零厚度波浪布幔 FlatVeil，9 块碎片呈薄纸片薯片状，高达 2.1 万面却毫无实体墙厚度。",
+      "issues": [
+        "纸片碎块完全无法满足 A04 闭合固体墙/桥板承重挡物要求",
+        "单件 21k tris 过重且缺粗倒角"
+      ],
+      "refactor_action": "推倒重做为闭合粗倒角板块分块（0.25–0.35m 实体厚度，双槽+凸包），仅保留 manifest.json adjacency 边表格式。",
+      "mesh_telemetry": {
+        "submesh_count": 9,
+        "total_verts": 56548,
+        "total_tris": 21064,
+        "bbox_m": [
+          6.0,
+          0.5963,
+          3.2839
+        ],
+        "min_thickness_m": 0.5963,
+        "is_watertight": false,
+        "boundary_edges": 56592,
+        "material_slots_max": 2,
+        "has_uv2": false,
+        "has_vcol": false,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "chk_H01_block_chunks",
+      "category": "chunks",
+      "path": "game/art_kit/chunks/H01_block_chunks/H01_block_chunks.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A04",
+        "atom.A08",
+        "atom.C10"
+      ],
+      "board": "board_03_chunks_exploded.png",
+      "telemetry_key": "H01_block_chunks",
+      "visual_observation": "board_03: 84 tris 分 5 块，切自 1×1×1m 零倒角原生正方体（View 3 线框为纯直角几何，View 4 爆炸块每块仅 12–20 tris），虽有 exterior+fracture 双槽但外观纯属未打磨原始方盒。",
+      "issues": [
+        "零倒角 90° 直角方块外形廉价",
+        "无顶点色磨损与斜切岩石体量节奏"
+      ],
+      "refactor_action": "保留 SolidTemplate/manifest.json/chunk_*.tres 注册流水线，将几何重制为粗倒角（0.06–0.10m）+ R/G/B 顶点色石/冰块切片套件。",
+      "mesh_telemetry": {
+        "submesh_count": 5,
+        "total_verts": 156,
+        "total_tris": 84,
+        "bbox_m": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "min_thickness_m": 1.0,
+        "is_watertight": false,
+        "boundary_edges": 156,
+        "material_slots_max": 2,
+        "has_uv2": false,
+        "has_vcol": false,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_cornice",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/cornice.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B02",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05a_h01_hosts_architectural.png",
+      "telemetry_key": "H01_cornice",
+      "visual_observation": "board_05a: 6,880 tris（1.09×0.56×0.70m），轮廓具有建筑檐口阶梯线脚与倒角感，52.5° 辨识度良好；但顶面线框呈 64 边放射极点蛛网，单材质槽且顶点色为 R≈0.86/G≈0.85/B≈0.82 暖白 AO。",
+      "issues": [
+        "顶底面极点放射布线导致面数虚高（6.88k tris）",
+        "仅单材质槽（缺 fracture 断面槽）",
+        "VCol G≈0.85 与 rock_stone_stylized.gdshader 湿苔通道冲突（导致整块石被染绿变滑）"
+      ],
+      "refactor_action": "重拓扑减面至 ~600–1,000 tris 去除极点蛛网，补充 fracture 断面槽与正确 R(磨损)/G(苔)/B(色差) 顶点色通道。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 3645,
+        "total_tris": 6880,
+        "bbox_m": [
+          1.0945,
+          0.6987,
+          0.5595
+        ],
+        "min_thickness_m": 0.5595,
+        "is_watertight": false,
+        "boundary_edges": 404,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_fluted_drum",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/fluted_drum.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B02",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05a_h01_hosts_architectural.png",
+      "telemetry_key": "H01_fluted_drum",
+      "visual_observation": "board_05a: 9,632 tris（0.83×0.85×0.83m），凹槽柱鼓建筑轮廓清晰、顶端带碎裂凹凸；但网格高达 9,632 tris 含密集环状细分与顶底放射极点，单槽且 VCol G≈0.85。",
+      "issues": [
+        "单块碎石 9.6k tris 远超性能预算",
+        "单材质槽缺断面",
+        "VCol G 通道污染导致着苔错误"
+      ],
+      "refactor_action": "减面重拓扑至 ~800–1,200 tris，分离柱身/断口双材质槽并修正顶点色通道。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 5085,
+        "total_tris": 9632,
+        "bbox_m": [
+          0.8308,
+          0.8308,
+          0.8526
+        ],
+        "min_thickness_m": 0.8308,
+        "is_watertight": false,
+        "boundary_edges": 532,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_leaf_capital",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/leaf_capital.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B02",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05a_h01_hosts_architectural.png",
+      "telemetry_key": "H01_leaf_capital",
+      "visual_observation": "board_05a: 9,632 tris（1.02×0.70×1.01m），科林斯/卷叶柱头雕琢剪影优秀、厚重感足；同 fluted_drum 存在 9.6k 高面数极点蛛网、单槽与 G≈0.85 VCol 冲突。",
+      "issues": [
+        "单块 9.6k tris 过高",
+        "单材质槽缺断面",
+        "VCol G≈0.85 与岩石着色器冲突"
+      ],
+      "refactor_action": "减面重拓扑至 ~900–1,400 tris，补断面槽与规范 VCol。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 5085,
+        "total_tris": 9632,
+        "bbox_m": [
+          1.0221,
+          1.0076,
+          0.7008
+        ],
+        "min_thickness_m": 0.7008,
+        "is_watertight": false,
+        "boundary_edges": 532,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_sill_fragment",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/sill_fragment.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B02",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05a_h01_hosts_architectural.png",
+      "telemetry_key": "H01_sill_fragment",
+      "visual_observation": "board_05a: 6,880 tris（1.64×0.41×0.56m），窗台滴水线断梁长条体块明确、倒角饱满；存在 6.88k 极点蛛网、单槽与 VCol G≈0.85 问题。",
+      "issues": [
+        "面数偏高（6.88k tris）且两端缺少真实斜劈断面槽",
+        "VCol G≈0.85 冲突"
+      ],
+      "refactor_action": "精简重拓扑至 ~500–800 tris，增加断口材质槽并重置 VCol。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 3645,
+        "total_tris": 6880,
+        "bbox_m": [
+          1.6376,
+          0.56,
+          0.4148
+        ],
+        "min_thickness_m": 0.4148,
+        "is_watertight": false,
+        "boundary_edges": 404,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_voussoir",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/voussoir.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.A04",
+        "atom.B02",
+        "atom.C16",
+        "atom.C35"
+      ],
+      "board": "board_05a_h01_hosts_architectural.png",
+      "telemetry_key": "H01_voussoir",
+      "visual_observation": "board_05a: 6,880 tris（0.92×0.60×0.73m），拱券楔石梯形体块非常契合 J09/T02 叠石成桥与碎石抓取；同样受困于 6.88k 极点密网、单槽与 VCol G≈0.85。",
+      "issues": [
+        "极点密网面数虚高",
+        "缺劈裂断面槽（无法直接用于 T06/C35 断面咬合区别）",
+        "VCol G≈0.85 冲突"
+      ],
+      "refactor_action": "精简至 ~400–600 tris 粗倒角多面体，补第二断面槽并校准 VCol（可直接复用为桥石构件）。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 3645,
+        "total_tris": 6880,
+        "bbox_m": [
+          0.9224,
+          0.7339,
+          0.6005
+        ],
+        "min_thickness_m": 0.6005,
+        "is_watertight": false,
+        "boundary_edges": 404,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_scarf_beam",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/scarf_beam.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B10",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05a_h01_hosts_architectural.png",
+      "telemetry_key": "H01_scarf_beam",
+      "visual_observation": "board_05a: 6,880 tris（2.11×0.38×0.30m）方木梁，断头呈辐射极点捏合的尖刺菊花状（View 2 侧面可见明显中心星形夹死法线），无木皮/劈裂双材质槽。",
+      "issues": [
+        "断口极点辐射尖刺严重穿帮失真",
+        "6.88k tris 单槽无法区分苍古树皮与 B10 纵向木刺断裂面",
+        "VCol G≈0.85 冲突"
+      ],
+      "refactor_action": "推倒重做为粗倒角方梁 + 独立纵向分层劈裂木刺端头（~600–900 tris，bark + fibrous_splint 双材质槽）。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 3645,
+        "total_tris": 6880,
+        "bbox_m": [
+          2.1065,
+          0.2966,
+          0.38
+        ],
+        "min_thickness_m": 0.2966,
+        "is_watertight": false,
+        "boundary_edges": 404,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_tenon_rail",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/tenon_rail.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B10",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05b_h01_hosts_natural_timber.png",
+      "telemetry_key": "H01_tenon_rail",
+      "visual_observation": "board_05b: 6,880 tris（1.62×0.34×0.41m），榫头端几何可辨，但另一端断口与 scarf_beam 同为极点星形撕裂尖刺，法线夹死且仅单材质槽。",
+      "issues": [
+        "断口星形极点拓扑破损",
+        "单材质槽无法响应 B10 木纤断面",
+        "VCol G≈0.85 冲突"
+      ],
+      "refactor_action": "推倒重做为干净榫头 + 真实分层劈裂木刺断面（双材质槽，~600–900 tris）。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 3645,
+        "total_tris": 6880,
+        "bbox_m": [
+          1.6188,
+          0.4118,
+          0.3399
+        ],
+        "min_thickness_m": 0.3399,
+        "is_watertight": false,
+        "boundary_edges": 404,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_granite_erratic",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/granite_erratic.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B02",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05b_h01_hosts_natural_timber.png",
+      "telemetry_key": "H01_granite_erratic",
+      "visual_observation": "board_05b: 4,960 tris（1.07×0.85×1.08m），线框图铁证为变形 UV 经纬球：顶部带同心圆靶心极点纹、侧面有一条红线标注的未缝合 UV 经线裂口，轮廓软塌如泥团，毫无岩石刚硬切面。",
+      "issues": [
+        "UV 球变形假石头，违背厚涂粗倒角棱面原则",
+        "单块 4.96k tris 远高于 cleavage_library 的 ~450 tris",
+        "单槽且 VCol G≈0.85 导致着苔变滑"
+      ],
+      "refactor_action": "彻底 REBUILD（或直接从 cleavage_library.glb 硬朗岩块提炼升级），控制 ~350–600 tris、粗倒角硬切面、双槽及干净 VCol。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 2592,
+        "total_tris": 4960,
+        "bbox_m": [
+          1.0739,
+          1.0844,
+          0.8548
+        ],
+        "min_thickness_m": 0.8548,
+        "is_watertight": false,
+        "boundary_edges": 222,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_limestone_spall",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/limestone_spall.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B02",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05b_h01_hosts_natural_timber.png",
+      "telemetry_key": "H01_limestone_spall",
+      "visual_observation": "board_05b: 4,960 tris（1.31×0.54×0.83m），与 granite_erratic 同模变形 UV 经纬球，顶部同心圆涟漪+经线红缝，缺少灰岩崩片应有的平直解理面与锐折倒角。",
+      "issues": [
+        "同质化变形 UV 球（4,960 tris / 2,592 verts 完全一致）",
+        "无解理切面与断面槽",
+        "VCol G≈0.85 冲突"
+      ],
+      "refactor_action": "推倒重做为真解理劈裂岩片（~350–550 tris，双槽+R 棱边磨损 VCol）。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 2592,
+        "total_tris": 4960,
+        "bbox_m": [
+          1.3083,
+          0.8302,
+          0.5413
+        ],
+        "min_thickness_m": 0.5413,
+        "is_watertight": false,
+        "boundary_edges": 222,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_shale_fan",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/shale_fan.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B02",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05b_h01_hosts_natural_timber.png",
+      "telemetry_key": "H01_shale_fan",
+      "visual_observation": "board_05b: 4,960 tris（1.42×0.35×0.99m），同为 2,592 verts 压扁 UV 经纬球，顶部靶心同心圆极点+经线裂缝极为明显，侧面呈软扁饼状。",
+      "issues": [
+        "压扁 UV 球冒充层状页岩扇，去色下呈软塌扁面包感",
+        "单槽且 VCol G≈0.85 冲突"
+      ],
+      "refactor_action": "推倒重做为真实阶梯叠层粗倒角页岩块（~400–600 tris，双槽）。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 2592,
+        "total_tris": 4960,
+        "bbox_m": [
+          1.4219,
+          0.9875,
+          0.3459
+        ],
+        "min_thickness_m": 0.3459,
+        "is_watertight": false,
+        "boundary_edges": 222,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_veined_flint",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/models/veined_flint.glb",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.B02",
+        "atom.C16",
+        "atom.C34"
+      ],
+      "board": "board_05b_h01_hosts_natural_timber.png",
+      "telemetry_key": "H01_veined_flint",
+      "visual_observation": "board_05b: 4,960 tris（0.97×0.60×0.80m），第四件同拓扑变形 UV 经纬球，顶部极点漩涡+经线缝合裂口清晰可见，毫无燧石贝壳状硬棱断面。",
+      "issues": [
+        "UV 球拓扑无锐棱，四件自然石造型同构",
+        "单槽且 VCol G≈0.85 冲突"
+      ],
+      "refactor_action": "推倒重做为硬朗多面体锐折燧石块（~350–550 tris，双槽）。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 2592,
+        "total_tris": 4960,
+        "bbox_m": [
+          0.9669,
+          0.7974,
+          0.6026
+        ],
+        "min_thickness_m": 0.6026,
+        "is_watertight": false,
+        "boundary_edges": 222,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "h01_host_script_shader",
+      "category": "hosts_h01",
+      "path": "game/art_kit/hosts/H01/host.gd + stress.gdshader",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.C09",
+        "atom.C10",
+        "atom.C34",
+        "atom.D07",
+        "atom.D11"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "host.gd 正确支持 RigidBody3D 真实碰撞、地面射线支撑痕迹及离地/高速碰撞回调；stress.gdshader 使用 erosion_mask 提供负载裂纹叠加。",
+      "issues": [
+        "host.gd:L30 直接绑定硬编码模型路径且单选 material_overlay",
+        "on_contact/handoff 内直接调用 MOUNT.at_contact 创建非池化粒子"
+      ],
+      "refactor_action": "解耦至 World Entity Presentation Binder，剥离非池化粒子挂载，改为只读响应 body_custody / support_pressure / structural_detach。"
+    },
+    {
+      "id": "v04_compressed_matter_core",
+      "category": "atoms_v0_4",
+      "path": "game/art_kit/atoms_v0_4/compressed_matter_core/",
+      "grade": "KEEP",
+      "mapped_atoms": [
+        "atom.A08",
+        "atom.B02",
+        "atom.B12",
+        "atom.C18"
+      ],
+      "board": "board_02_families_pillars_nets_sigils_v04.png",
+      "telemetry_key": "v04_basalt",
+      "visual_observation": "board_02: basalt.glb（3,441 tris，9 块粗倒角护壳 Plate_00..09 + 内核 Mantle）体块感硬朗，真正带多通道 VCol（R=0..0.85 棱角磨损）；五相 shader 完整驱动压实→熔核→简并→红移→视界。",
+      "issues": [
+        "compressed_matter_core.gd:L151-170 直接操作 S14 与全局 AudioServer LPF（多术共存冲突，待交 E14 令牌池）",
+        "basalt.glb 仅带单槽（内/外壳通过 mantle uniform 区分）"
+      ],
+      "refactor_action": "几何与五相核心材质直接 KEEP 晋升 atom.A08/C18；仅需剥离直接音频总线控制至 E14 仲裁，并套用 v2 五接口包装。",
+      "mesh_telemetry": {
+        "submesh_count": 10,
+        "total_verts": 9622,
+        "total_tris": 3441,
+        "bbox_m": [
+          2.0619,
+          1.8046,
+          1.6405
+        ],
+        "min_thickness_m": 1.6405,
+        "is_watertight": false,
+        "boundary_edges": 9623,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "v04_procedural_clipped_shards",
+      "category": "atoms_v0_4",
+      "path": "game/art_kit/atoms_v0_4/procedural_clipped_shards/",
+      "grade": "KEEP",
+      "mapped_atoms": [
+        "atom.C10",
+        "atom.D06",
+        "atom.D07"
+      ],
+      "board": "board_02_families_pillars_nets_sigils_v04.png",
+      "telemetry_key": "v04_cleavage_library",
+      "visual_observation": "board_02: cleavage_library.glb 含 16 件高质量切面母体（Stone_00..07, Timber_08..11, Ice_12..15，每块仅 252–684 tris），粗倒角与颜色属性完整，显著优于 H01 自然石；clipped_shards.gd 支持实时平面裁切封盖。",
+      "issues": [
+        "clipped_shards.gd:L133-140 在 configure() 时动态 new MeshInstance3D（须改为预热或池化）",
+        "缺少独立第二断面材质槽（目前靠 uniform lithology 与裁面着色区分）"
+      ],
+      "refactor_action": "KEEP cleavage_library.glb 作为碎块与宿主重拓扑样板；将运行时切块输出接入预热池并对接 WorldLaw structural_detach。",
+      "mesh_telemetry": {
+        "submesh_count": 16,
+        "total_verts": 18466,
+        "total_tris": 6736,
+        "bbox_m": [
+          6.5532,
+          5.3555,
+          1.3929
+        ],
+        "min_thickness_m": 1.3929,
+        "is_watertight": false,
+        "boundary_edges": 18468,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "v04_optical_field_lens",
+      "category": "atoms_v0_4",
+      "path": "game/art_kit/atoms_v0_4/optical_field_lens/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A12",
+        "atom.B07",
+        "atom.C19"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "基于 Godot CompositorEffect（field_pass.gd）的深度安全屏幕空间引力曲率/视界/压力前锋透镜，支持多前锋数组。",
+      "issues": [
+        "optical_field_lens.gd:L80-100 动态改写 camera.compositor 与新建 CompositorEffect",
+        "缺少独立可控 3D 体积网格代理用于极高俯仰或局部雾感包络（A12 内外双层可读性需与光学后效配合）"
+      ],
+      "refactor_action": "保持深度安全透镜 Pass，收敛至 FormCarrierPool 的预热 optical_lens 槽位并加 lease_generation 校验，补充 A12 几何包络边界。"
+    },
+    {
+      "id": "v04_irregular_fracture_cavity",
+      "category": "atoms_v0_4",
+      "path": "game/art_kit/atoms_v0_4/irregular_fracture_cavity/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.D08",
+        "atom.C10"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "cavity.gd 通过动态注入 receiver.gdshaderinc 挖除宿主表面并生成参差内凹碎石/木刺空腔网格，完美契合 D08「禁止平面贴图冒充缺口」原则。",
+      "issues": [
+        "cavity.gd:L56,72,197 运行时编译新 Shader/ShaderMaterial 并覆盖宿主材质",
+        "被 lifecycle_effect_pool.gd:L214 直接绕开退化为圆形 Decal"
+      ],
+      "refactor_action": "预编译 receiver 变体着色器以消除运行时编译卡顿，并替换 EffectPool 中的 Decal 降级逻辑。"
+    },
+    {
+      "id": "v04_structural_tear_puncture",
+      "category": "atoms_v0_4",
+      "path": "game/art_kit/atoms_v0_4/structural_tear_puncture/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.C25",
+        "atom.D08",
+        "atom.D11"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "通过 aperture.gdshaderinc 在承托幕面实时开出最多 8 个不规则破口并带撕裂发光边缘，附带 opening_radius() 与喷发碎屑及独立声效。",
+      "issues": [
+        "structural_tear_puncture.gd:L87-95 运行时字符串拼接编译 Shader",
+        "内置 AudioStreamPlayer3D 未走 E15 预热池，且不支持 C26 渐进愈合边界缩回"
+      ],
+      "refactor_action": "预编译开孔着色器、扩展 C26 孔径收缩参数并剥离内置 AudioStreamPlayer3D 交 E15 池化，同时严格隔离纯光学幕（G09）。"
+    },
+    {
+      "id": "v04_comminution_gravel_stream",
+      "category": "atoms_v0_4",
+      "path": "game/art_kit/atoms_v0_4/comminution_gravel_stream/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.C16",
+        "atom.C18",
+        "atom.D07"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "基于单个 640 实例 MultiMesh 的楔形碎石+拖尾流，带 14 帧世界空间历史锚点记录（父节点移动不瞬移），无运行时新建节点。",
+      "issues": [
+        "被 lifecycle_effect_pool.gd:L216 绕开退化为 1 块 QuadMesh 序列帧",
+        "未显式接入 C16 向心赴位真实刚体筛选与 lease_generation 隔离"
+      ],
+      "refactor_action": "恢复真实 MultiMesh 实例挂载，绑定 comminution_stream 只读快照并补 lease_generation 隔离。"
+    },
+    {
+      "id": "v04_energy_release_shock",
+      "category": "atoms_v0_4",
+      "path": "game/art_kit/atoms_v0_4/energy_release_shock/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.C31",
+        "atom.D13",
+        "atom.D10"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "根据真实 kinetic_J/thermal_J/curvature_J 驱动三模式喷发物（ejecta.gd）、地面冲击痕（mark.gd）、透镜冲击波（lens）与 S14 瞬态压低。",
+      "issues": [
+        "energy_release_shock.gd:L17-19,67 内建非池化 Lens、OmniLight3D、AudioStreamPlayer3D 与直接 S14.set_duck() 写操作",
+        "未与 stored_release == 0 J 强静音守卫做池化集成"
+      ],
+      "refactor_action": "拆出灯光与音频至 E11/E14/E15 令牌池，接入 event_id 防重发与 0 J 静默校验，恢复为 D13 专属载体。"
+    },
+    {
+      "id": "v04_interphase_byproducts",
+      "category": "atoms_v0_4",
+      "path": "game/art_kit/atoms_v0_4/interphase_byproducts/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.B09",
+        "atom.D09"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "56 实例 MultiMesh 读取导数速率与 vapor_mass_kg 驱动相变蒸汽与烟羽，明确以湿度 gating（干燥受热不出蒸汽）。",
+      "issues": [
+        "被 lifecycle_effect_pool.gd:L216 绕开降级为单个 QuadMesh 广告牌"
+      ],
+      "refactor_action": "接入 LifecycleEffectPool 预热实例与 lease_generation 管理，专责 D09/B09 相变蒸腾表达。"
+    },
+    {
+      "id": "fx_X01_X02_inflow_birth",
+      "category": "effects",
+      "path": "game/art_kit/effects/X01_X02_inflow_birth/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.C04",
+        "atom.C16",
+        "atom.D13",
+        "atom.E11",
+        "atom.E14"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "起势内吸微粒与压缩光针/波纹，EffectPool 中唯三被直接复用场景之一（birth），支持 implosion_snap / condense_lock / gentle_open 预设。",
+      "issues": [
+        "birth.gd:L31-32 直接写 S14.set_duck() 且内建 $D01 OmniLight3D",
+        "L48-60 若启用 ground_kick 会 raycast 并动态 instantiate 新子节点"
+      ],
+      "refactor_action": "移除内置灯与 S14 直写（交 E11/E14 仲裁），禁用动态 ground_kick 改为通过快照触发 D01。"
+    },
+    {
+      "id": "fx_X03_ground_fissure",
+      "category": "effects",
+      "path": "game/art_kit/effects/X03_ground_fissure/",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.D08",
+        "atom.D11"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "仅 8 行代码的自删平面 MeshInstance3D（_ready 等 0.92s 后用 tween 线性淡出并 queue_free），无真实深度感且违反持久留存原则。",
+      "issues": [
+        "固定秒表淡出 + queue_free() 自毁，严禁用于池化或持久裂纹",
+        "平面假裂纹在斜俯视下无体积"
+      ],
+      "refactor_action": "废弃并由 irregular_fracture_cavity（D08）与 X13_load_cracks（D11）替代。"
+    },
+    {
+      "id": "fx_X05_motion_wake",
+      "category": "effects",
+      "path": "game/art_kit/effects/X05_motion_wake/X05_motion_wake.tscn",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.D01",
+        "atom.D06"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "仅含 14 粒 GPUParticles3D，直接借用 X06_contact_spark/spark_chip.tres 火星贴片充当移动尾迹，介质区分度低且未停发保尾池化。",
+      "issues": [
+        "无介质语义区分（用同一火星片充当所有尾迹）",
+        "未纳入预热池租约（arc_blade.gd 各自生成并 queue_free）"
+      ],
+      "refactor_action": "拆解按 B01/B02/B06 各自专属尾迹发射器纳入池化（停发保尾）。"
+    },
+    {
+      "id": "fx_X06_contact_spark",
+      "category": "effects",
+      "path": "game/art_kit/effects/X06_contact_spark/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.D12",
+        "atom.D10"
+      ],
+      "board": "board_06_fluid_flipbooks_and_masks.png",
+      "telemetry_key": null,
+      "visual_observation": "board_06: accent_sparks.png（1024×1024）含清晰斜向锐利火花切片；但 contact.gd 自带 $Flash OmniLight3D、$Stone 音频及 _process() 自动 queue_free()。",
+      "issues": [
+        "自动 queue_free() 导致 EffectPool 不敢调用而将其降级为通用白棱锥 spark",
+        "未按 D12 切向摩擦冲量门限过滤（静止轻碰不应出火星）"
+      ],
+      "refactor_action": "剥离内置灯/声与自毁逻辑，预热入池专责 D12 金铁高速刮擦火星与 D10 灼热爆星。"
+    },
+    {
+      "id": "fx_X07_pressure_dust_ring",
+      "category": "effects",
+      "path": "game/art_kit/effects/X07_pressure_dust_ring/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.D01",
+        "atom.D13"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "EffectPool 唯三直接复用场景之一（dust_ring），含双 GPUParticles3D（$Dust + $Chips）并支持 follow_front 沿前沿分段跟进。",
+      "issues": [
+        "impact.gd:L26 free_on_finish 模式仍连 queue_free()",
+        "D01 与 D13 混用同一环未按干燥地表/湿度区分（空中或水面不应扬干尘）"
+      ],
+      "refactor_action": "接入接触表面材质过滤（湿面/空中禁扬干灰），剥离 free_on_finish 自毁并与 D13 冲击环解耦。"
+    },
+    {
+      "id": "fx_X13_load_cracks",
+      "category": "effects",
+      "path": "game/art_kit/effects/X13_load_cracks/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.D11",
+        "atom.C24"
+      ],
+      "board": "board_06_fluid_flipbooks_and_masks.png",
+      "telemetry_key": null,
+      "visual_observation": "board_06: load_crack_mask.png（1024×1024）为 crisp 放射状细应力纹；load_cracks.gd 通过 material_overlay 与 instance uniform 驱动受载挠曲与阻尼微震。",
+      "issues": [
+        "被 EffectPool 绕开退化为地面圆 Decal",
+        "presenter.gd:L241-243 无条件对所有 open_veil 触发，导致纯光学幕在 G09 报错"
+      ],
+      "refactor_action": "恢复 material_overlay 挂载专供承载实体（A04/A06-load/A15），严格以 support_pressure.load_ratio > 0.70 触发并排除纯光学/幻象幕。"
+    },
+    {
+      "id": "fx_X_infall_stream",
+      "category": "effects",
+      "path": "game/art_kit/effects/X_infall_stream/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.C16"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "专责离散石块向心赴位时的贴地离地尘线（FloorDust）与表面风蚀曳流（attach_sources() 绑定刚体三角形），贴合 C16“离地沉滞与贴地尘线”需求。",
+      "issues": [
+        "attach_sources():L28-38 运行时动态 duplicate GPUParticles3D 并设 _physics_process",
+        "被 EffectPool 降级为单个 QuadMesh"
+      ],
+      "refactor_action": "将粒子发射器池化固定容量并绑定真实过筛 RigidBody3D（严禁传入 FlowState），支持租约清理。"
+    },
+    {
+      "id": "fx_X_path_pulse",
+      "category": "effects",
+      "path": "game/art_kit/effects/X_path_pulse/",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A11",
+        "atom.A14",
+        "atom.C28",
+        "atom.C29"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "面向有向拓扑（path_channels / path_sample）的亮脉冲叠加器，支持阻塞截停取消（cancel）与最多 4 个并发脉冲头（heads Vec4）。",
+      "issues": [
+        "path_pulse.gd:L23-28 绑定时动态 new ShaderMaterial 覆写 material_overlay",
+        "目前仅耦合 F13/F16 特定接口，未对接 WorldReadout conduction_pulse / relation_custody"
+      ],
+      "refactor_action": "预热 overlay 材质并扩展为驱动 atom.A11/A14 脉冲缓冲的通用只读表现控制器。"
+    },
+    {
+      "id": "fx_dust_grains_and_solid_feedback",
+      "category": "effects",
+      "path": "game/art_kit/effects/dust/grains.tscn + solid_feedback.gd",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.D06",
+        "atom.D07",
+        "atom.C09",
+        "atom.C10"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "solid_feedback.gd 已实现按真实 Jolt 碰撞冲量/切向速度区分刮擦（scrape）与断裂（partition），完全符合 G03；grains.tscn 提供程序化噪声尘粒。",
+      "issues": [
+        "solid_feedback.gd:L33-45 每次刮擦/发声动态 instantiate 节点/AudioStreamPlayer3D 并 tween->queue_free()",
+        "grains.tscn 依赖运行时 NoiseTexture2D"
+      ],
+      "refactor_action": "保留 solid_feedback.gd 的真实物理门槛逻辑，将粒子与声源改由 LifecycleEffectPool + E15 16路音频池租赁。"
+    },
+    {
+      "id": "med_ice_pack",
+      "category": "media",
+      "path": "game/art_kit/media/ice/ (ice_surface_stylized.tres + ice_fracture.tres + textures + audio)",
+      "grade": "KEEP",
+      "mapped_atoms": [
+        "atom.B01",
+        "atom.D06"
+      ],
+      "board": "board_07_media_and_prop_textures.png",
+      "telemetry_key": null,
+      "visual_observation": "board_07: ice_body_stylized（阶梯层叠冷青白）、ice_normal_stylized（硬切面晶面）、ice_optics_stylized（锐利内裂纹）及 powder.png(A)（枝晶霜花）与厚涂风格高度契合；含 Beer-Lambert 吸收、视差内裂隙与 3 段实录冰声。",
+      "issues": [
+        "ice_surface.tres/ice_body.png 旧版较写实杂乱，而 stylized 版已达标",
+        "ice_optics.gdshaderinc 仅靠几何厚度估算（无真实双面深度缓冲时依赖 slab_thickness_m 参数）"
+      ],
+      "refactor_action": "直接 KEEP ice_surface_stylized.tres、ice_fracture.tres、stylized 贴图组及 audio/* 作为 atom.B01 与 D06 基础核心包（待 GS1 由总监最终签字）。"
+    },
+    {
+      "id": "med_ice_fx_scenes",
+      "category": "media",
+      "path": "game/art_kit/media/ice/{frost_attach,frost_trail,ice_shatter_burst}.tscn",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.D06"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "已有针对冰晶碎屑（ice_shatter_burst）、贴附霜花（frost_attach）与尾迹（frost_trail）的粒子配置。",
+      "issues": [
+        "EffectPool:L218 将 ice_shatter 等绕开降级为统一无光照 PrismMesh",
+        "frost_attach 由 solid_feedback 动态创建并 2.4s queue_free()"
+      ],
+      "refactor_action": "全部预热纳入 LifecycleEffectPool 固定槽位并加租约控制，停止新发保尾后归还。"
+    },
+    {
+      "id": "med_rock_pack",
+      "category": "media",
+      "path": "game/art_kit/media/rock/ (rock_stylized.tres + cleaved_stone + textures + audio)",
+      "grade": "KEEP",
+      "mapped_atoms": [
+        "atom.B02",
+        "atom.D07"
+      ],
+      "board": "board_07_media_and_prop_textures.png",
+      "telemetry_key": null,
+      "visual_observation": "board_07: slate_brush_stylized（冷青灰厚涂板岩，完美对齐 #1e2d30-#94b4bd）+ slate_relief_stylized + fresh_split（灰岩新劈断面）+ rock_{impact,scrape,fracture}.wav 实录声纹，质量扎实。",
+      "issues": [
+        "rock_stone_stylized.gdshader:L12 无条件以 COLOR.g 驱动湿苔（ROUGHNESS=0.16），遇到全白 AO 顶点色模型（如 H01）会集体错误变绿反光",
+        "granite_body.png 偏写实噪点（建议仅作备用）"
+      ],
+      "refactor_action": "KEEP rock_stylized.tres、fresh_split 与实录音频作为 atom.B02 基座；要求所有绑定此 shader 的岩石宿主校准 VCol G=苔（干石 G=0）。"
+    },
+    {
+      "id": "med_rock_chip_burst",
+      "category": "media",
+      "path": "game/art_kit/media/rock/rock_chip_burst.tscn + powder_card.tres",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.D07",
+        "atom.D01"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "已有岩屑飞溅与粉尘卡粒子配置，可与 D06 冰晶区分哑光质感。",
+      "issues": [
+        "在 medium_material_library.gd:L10 中 Mist 错用了 rock/powder_card.tres",
+        "在 EffectPool 中未独立预热，被降级为通用 PrismMesh spark"
+      ],
+      "refactor_action": "将 rock_chip_burst 预热入池服务 D07；解除 B09 迷雾对 rock/powder_card.tres 的误借用。"
+    },
+    {
+      "id": "med_water_pack",
+      "category": "media",
+      "path": "game/art_kit/media/water/ (water_surface_stylized.tres + wet_film + textures + audio)",
+      "grade": "KEEP",
+      "mapped_atoms": [
+        "atom.B03",
+        "atom.D03",
+        "atom.D02"
+      ],
+      "board": "board_07_media_and_prop_textures.png",
+      "telemetry_key": null,
+      "visual_observation": "board_07: water_surface.gdshader 具备深度安全折射、Beer-Lambert 暗青吸收（#0d2930）、岸边接触泡沫、焦散与平面反射窗；wet_albedo(A) 积水轮廓锐利且 wet_film.gdshader 将粗糙度压至 0.08-0.14；3 段水声齐备。",
+      "issues": [
+        "water_emitter_reflection.gd 仅支持平面水面镜像，且在 LookDev 中按单场景裁剪",
+        "wet_film.gdshader 依赖宿主材质置换且尚未对接 WorldLedger surface_deposit 实时水分额增量蒸发"
+      ],
+      "refactor_action": "KEEP 水面/湿膜着色器、贴图与音频作为 atom.B03 & D03 底座；补齐 A02/A05/A09 变形流面厚度参数与 D02 飞沫细丝。"
+    },
+    {
+      "id": "med_water_particles",
+      "category": "media",
+      "path": "game/art_kit/media/water/{foam_attach,melt_drip,water_pour_splash,ripple}.tscn + runoff_ribbon.tres",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.D02",
+        "atom.C07",
+        "atom.C21"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "已有水花（water_pour_splash）、融滴（melt_drip）、附着泡沫（foam_attach）、涟漪（ripple）及下落水带（runoff_ribbon），均未接入 SpellStage 主链路。",
+      "issues": [
+        "未纳入 LifecycleEffectPool 预热池，且缺真实体积守恒水体落点联动"
+      ],
+      "refactor_action": "预热入池供 C07/D02/C21 调用，严格受 ContactEvent 与 FlowState 驱动（未触地绝不预播）。"
+    },
+    {
+      "id": "med_pressure_pack",
+      "category": "media",
+      "path": "game/art_kit/media/pressure/ (dissipate.gdshader + refraction_ripples.png + pressure_release.wav)",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.B06",
+        "atom.C06"
+      ],
+      "board": "board_07_media_and_prop_textures.png",
+      "telemetry_key": null,
+      "visual_observation": "board_07: refraction_ripples.png（256×128）为连续 RG 折光斜率 + B 卷褶密度图；dissipate.gdshader 实现屏幕深度安全折光涡散且无青玉硬编码；含破空声纹。",
+      "issues": [
+        "pressure_dissipate.tscn 在 EffectPool:L216 中被降级为通用 fluid 灰阶面片，丢失了 RG 折光偏移能力",
+        "在 F03 主体上仍被 arc_blade.gdshader 的 jade 青玉覆盖"
+      ],
+      "refactor_action": "作为 atom.B06/C06 空气折光核心保留；接入池化局部涡散实例并彻底取代青玉着色。"
+    },
+    {
+      "id": "med_thermal_flipbooks_shaders",
+      "category": "media",
+      "path": "game/art_kit/media/thermal/ (brazier_fire_8x8 + steam_plume_8x8 + blackbody + freeze_front + audio)",
+      "grade": "KEEP",
+      "mapped_atoms": [
+        "atom.B05",
+        "atom.B09",
+        "atom.C13",
+        "atom.C14",
+        "atom.C20",
+        "atom.D09"
+      ],
+      "board": "board_06_fluid_flipbooks_and_masks.png",
+      "telemetry_key": null,
+      "visual_observation": "board_06 & 07: brazier_fire_8x8（2048×2048 RG 通道打包）与 steam_plume_8x8（2048×2048 法线+密度）品质极高；blackbody.gdshaderinc 辐射渐变自然；freeze_front.gdshader 正确沿 UV2.x 驱动结晶前沿；fire/scorch/steam.wav 齐备。",
+      "issues": [
+        "lookdev/fire_4x4.png 为预着色橙红火（不适合重着色，仅 lookdev 参考）",
+        "thermal/flame.png(256px) 与 scorch.png(512px) 为简易手工贴片，不可充当正式体积火焰/焦痕"
+      ],
+      "refactor_action": "KEEP 8×8 序列帧、blackbody、freeze_front 与 3 段实录音频；弃用 256px/512px 简陋单图。"
+    },
+    {
+      "id": "med_thermal_scenes",
+      "category": "media",
+      "path": "game/art_kit/media/thermal/{ThermalBrazier,ember_ignite,steam_evaporate,scorch,thermal_core,thermal_light}.tscn",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.B05",
+        "atom.C13",
+        "atom.C14",
+        "atom.C15",
+        "atom.D09",
+        "atom.D10",
+        "atom.E11"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "ThermalBrazier 在视觉上已有厚涂炭火与多火舌升腾；ember_ignite 支持干湿/炭化/自燃三态木材反馈；steam_evaporate 在 EffectPool 中为唯三直接复用场景（steam）。",
+      "issues": [
+        "ember_ignite.gd / thermal_light.gd 自建 OmniLight3D（绕开 E11 令牌池）",
+        "steam_evaporate 粒子发射停止控制与 scorch 贴花持久/回退机制未池化",
+        "lookdev/oak_color.png 偏写实木纹需对齐厚涂调性"
+      ],
+      "refactor_action": "剥离独立灯光至 E11 仲裁、将 ember_ignite/scorch 纳入池化且严格绑定宿主可燃热回执（J04 湿石绝不起火仅出 D09 蒸汽）。"
+    },
+    {
+      "id": "med_optical_pack",
+      "category": "media",
+      "path": "game/art_kit/media/optical/{behavior.json,profile.json} + materials/{optical_shell,swept_light}.gdshader",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.B07",
+        "atom.B08",
+        "atom.C11",
+        "atom.C12"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "media/optical 仅有 behavior.json/profile.json 契约无独立场景/贴图；optical_shell.gdshader（背面体积求交包络）与 swept_light.gdshader（样条流光丝）算法非常优秀，适合幽暗包络与视象中继。",
+      "issues": [
+        "optical_shell.gdshader:L35-36 硬编码冷蓝色彩，缺少 B07 深紫黑本影（#120b20）与 B08 淡金护光参数化",
+        "缺乏独立的静音微纹与无影幻象（cast_shadow=OFF）预设材质"
+      ],
+      "refactor_action": "参数化改造 optical_shell 与 swept_light 为 atom.B07/B08 标准包，补齐 B07 吞光吸收与 B08 禁投实影配置。"
+    },
+    {
+      "id": "prop_cistern",
+      "category": "props",
+      "path": "game/art_kit/props/cistern.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A04",
+        "atom.A13"
+      ],
+      "board": "board_04_props_masonry.png",
+      "telemetry_key": "prop_cistern",
+      "visual_observation": "board_04: 14,874 tris（2.46×0.70×4.16m），粗倒角石槽厚实严整，带 UV2 与精确 Bed/Waterline 接口，52.5° 灰模质量优秀；但绑定了暖棕写实贴图 rock_face_03_2k 且 VCol 为单通道灰度 AO。",
+      "issues": [
+        "rock_face_03_diff_2k.jpg 为 Poly Haven 暖棕写实照片纹理，严重违背中庭冷青灰厚涂风格",
+        "VCol R=G=B 灰度 AO，缺 R 磨损/G 苔通道"
+      ],
+      "refactor_action": "保留高质量粗倒角网格与 UV2，替换贴图为中庭厚涂 Trim/Slate 材质，校准 VCol 即可直接入驻 Studio 实景水渠台架。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 38807,
+        "total_tris": 14874,
+        "bbox_m": [
+          2.46,
+          4.16,
+          0.696
+        ],
+        "min_thickness_m": 0.696,
+        "is_watertight": false,
+        "boundary_edges": 38808,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "prop_cistern_wall",
+      "category": "props",
+      "path": "game/art_kit/props/cistern_wall.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A04"
+      ],
+      "board": "board_04_props_masonry.png",
+      "telemetry_key": "prop_cistern_wall",
+      "visual_observation": "board_04: 1,312 tris（0.47×0.695×1.23m），侧面断面造型紧凑扎实、粗倒角到位，带 UV2 与 WallIn/WallOut 拼装锚点；同受写实暖棕贴图与单通道 VCol 限制。",
+      "issues": [
+        "绑定 Poly Haven 暖棕写实纹理 rock_face_03",
+        "单材质槽，VCol 仅灰度 AO"
+      ],
+      "refactor_action": "保留网格与接口，换装厚涂灰蓝石材材质与 R/G/B 顶点色。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 3404,
+        "total_tris": 1312,
+        "bbox_m": [
+          0.47,
+          1.228,
+          0.695
+        ],
+        "min_thickness_m": 0.47,
+        "is_watertight": false,
+        "boundary_edges": 3404,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "prop_j09_bridge_panel",
+      "category": "props",
+      "path": "game/art_kit/props/j09_bridge_panel.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A04",
+        "atom.B02",
+        "atom.B15",
+        "atom.C24",
+        "atom.C35"
+      ],
+      "board": "board_04_props_masonry.png",
+      "telemetry_key": "prop_j09_bridge_panel",
+      "visual_observation": "board_04: 3,310 tris（2.46×0.435×2.48m），弧形四段砌筑石桥板，砖缝与 0.06m+ 粗倒角在 52.5° 俯视极可读，带 UV2 及 4 个独立凸碰撞体与 DeckIn/DeckOut 接口。",
+      "issues": [
+        "绑定暖棕写实纹理 rock_face_03",
+        "仅单材质槽（缺 B15 接缝灰浆咬合/新裂断面槽以区分 T02 悬空未咬合 vs J09 咬合）",
+        "VCol 仅单通道 AO"
+      ],
+      "refactor_action": "保留几何、UV2 与凸碰撞体系，换厚涂石材贴图并增补 B15 接缝咬合/断面槽，直接服务 P1_curtain_load 叠石成桥（J09/T02）。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 8052,
+        "total_tris": 3310,
+        "bbox_m": [
+          2.4634,
+          2.4763,
+          0.435
+        ],
+        "min_thickness_m": 0.435,
+        "is_watertight": false,
+        "boundary_edges": 8052,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "prop_j09_bridge_pier",
+      "category": "props",
+      "path": "game/art_kit/props/j09_bridge_pier.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A04",
+        "atom.A15"
+      ],
+      "board": "board_04_props_masonry.png",
+      "telemetry_key": "prop_j09_bridge_pier",
+      "visual_observation": "board_04: 2,126 tris（1.75×1.55×1.65m），厚重八角阶梯石墩，粗倒角与轮廓剪影俱佳，带 UV2 与 Foot/Bearing 锚点。",
+      "issues": [
+        "绑定暖棕写实纹理 rock_face_03",
+        "VCol 仅灰度 AO，缺断面槽"
+      ],
+      "refactor_action": "换装厚涂石材贴图并校准 VCol，用于 J09/T02 桥墩承重与破坏验证。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 5418,
+        "total_tris": 2126,
+        "bbox_m": [
+          1.75,
+          1.6488,
+          1.55
+        ],
+        "min_thickness_m": 1.55,
+        "is_watertight": false,
+        "boundary_edges": 5418,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "prop_plinth",
+      "category": "props",
+      "path": "game/art_kit/props/plinth.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.A15",
+        "atom.A14"
+      ],
+      "board": "board_04_props_masonry.png",
+      "telemetry_key": "prop_plinth",
+      "visual_observation": "board_04: 9,728 tris（2.10×0.795×2.10m），腰线雕纹石座厚实庄重，带 UV2 与 Seat/Foot 锚点；适合作为 Studio 标本基座与 A14/A15 寄托石台宿主。",
+      "issues": [
+        "绑定暖棕写实纹理 rock_face_03",
+        "雕刻腰线处三角面较密（9.7k tris）且 VCol 仅灰度 AO"
+      ],
+      "refactor_action": "换装中庭冷灰蓝厚涂石材贴图，可作为 Atomic Studio 标本台座与石台宿主直接挂载。",
+      "mesh_telemetry": {
+        "submesh_count": 1,
+        "total_verts": 19258,
+        "total_tris": 9728,
+        "bbox_m": [
+          2.1,
+          2.1,
+          0.795
+        ],
+        "min_thickness_m": 0.795,
+        "is_watertight": false,
+        "boundary_edges": 18216,
+        "material_slots_max": 1,
+        "has_uv2": true,
+        "has_vcol": true,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "prop_textures_rock_face_03",
+      "category": "props",
+      "path": "game/art_kit/props/textures/rock_face_03_{diff,nor_gl,arm}_2k.jpg",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.B02"
+      ],
+      "board": "board_07_media_and_prop_textures.png",
+      "telemetry_key": null,
+      "visual_observation": "board_07: 2048×2048 Poly Haven 实拍暖褐色碎岩照片贴图（含高饱和暖黄棕土色与照片级微凹凸），与 Gate #1 签字冷青灰厚涂风格帧格格不入。",
+      "issues": [
+        "写实摄影照片风格违反 visual_style_spec_v0 第一章明确禁令",
+        "暖棕色相与中庭 #1e2d30-#94b4bd 冷石板色板冲突"
+      ],
+      "refactor_action": "彻底替换为手绘厚涂 Trim/Slate 贴图（复用 architecture/textures/trim_albedo.png 或 media/rock/slate_brush_stylized.png）。"
+    },
+    {
+      "id": "spl_fluid_flipbooks",
+      "category": "spells",
+      "path": "game/art_kit/spells/textures/fluid_{ribbon,burst,chill,ring}_8x8.png",
+      "grade": "KEEP",
+      "mapped_atoms": [
+        "atom.B05",
+        "atom.B06",
+        "atom.B09",
+        "atom.D01",
+        "atom.D09"
+      ],
+      "board": "board_06_fluid_flipbooks_and_masks.png",
+      "telemetry_key": null,
+      "visual_observation": "board_06: 4 张 1024×1024 无色中性灰阶 Mantaflow+OpenVDB 8×8 序列帧（64 帧全不重复，compress/mode=2, mipmaps=true），ribbon 细丝、burst 爆团、chill 寒雾、ring 环形脉冲各具清晰动态轮廓。",
+      "issues": [
+        "单帧有效分辨率 128×128（56³ 投影），近景特写需配合 procedural advection 软化像素感"
+      ],
+      "refactor_action": "全套 KEEP，作为通用灰阶流体原语在 spell_fluid_volume.gdshader 中按家族色相+5 运动签名实时着色。"
+    },
+    {
+      "id": "spl_palette_and_audio",
+      "category": "spells",
+      "path": "game/art_kit/spells/{spell_palette.gd,spell_audio_player.gd}",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.E14",
+        "atom.E15"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "spell_palette.gd 精准锁定了 7 大家族 Hex 色板（含 #d2fafd / #120b20 / #6d5ce8）；spell_audio_player.gd 预分配 16 路固定 AudioStreamPlayer3D 与 S14 LPF 压场。",
+      "issues": [
+        "spell_palette.gd 缺少 mud/lava/wood 独立表现索引（wood 粗暴借用 earth）",
+        "spell_audio_player.gd:L57,139 按阶段 instance_id 而非 phenomenon_id 仲裁低通，且 16 路池缺少 lease_generation 校验（P0-T04）"
+      ],
+      "refactor_action": "保留色板与 16 路预热声池结构；增加 lease_generation 隔离、按 phenomenon_id 仲裁 S14 低通（E14）与 B 表现包分层声纹抽取（E15）。"
+    },
+    {
+      "id": "spl_shaders_core",
+      "category": "spells",
+      "path": "game/art_kit/spells/{spell_fluid_volume,spell_ground_decal,sigil_guides,umbra_projection,crescent_wash,curtain}.gdshader",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.B07",
+        "atom.B14",
+        "atom.D03",
+        "atom.D10",
+        "atom.E12"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "spell_fluid_volume.gdshader 深度软边消退+8×8混合插值质量稳定；umbra_projection.gdshader 实现贴地深紫黑天鹅绒本影与金银手绘丝边（非常契合镜 03）；spell_ground_decal.gdshader 通过深度反推贴合起伏地形。",
+      "issues": [
+        "spell_ground_decal.gdshader 依赖 5 档固定圆形 hash 噪点（mark_kind 0..4），不可用于厚泥滩 D05（缺厚度位移）或真实结构空腔 D08",
+        "sigil_guides.gdshader 用无光照简易正弦梳纹画圆环"
+      ],
+      "refactor_action": "保留流体与本影投影 shader；严禁拿 ground_decal 充当 D05 厚泥或 D08 碎腔；升级 sigil_guides 对接 A14 金石刻线。"
+    },
+    {
+      "id": "spl_runtime_pools_and_adapter",
+      "category": "spells",
+      "path": "game/art_kit/spells/{form_carrier_pool,lifecycle_effect_pool,dsl_spell_adapter,spell_readout_presenter,spell_stage,spell_readout_bus}.gd",
+      "grade": "REFACTOR",
+      "mapped_atoms": [],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "已建构预热池（Zero allocation）与不可变 ReadoutBus 基础骨架，但存在严重代码级退化：把 F13/H01 降级为 CylinderMesh/TorusMesh、把断裂/空腔/溪流降级为圆贴花/Quad/PrismMesh、强行 0.46s 缩没、以及单会话全局覆写锁死并发。",
+      "issues": [
+        "form_carrier_pool.gd:L70-92,132-145 用圆柱/圆环顶替 F13 与 H01 实体；L336-366 强行 0.46s 缩至 0.001",
+        "lifecycle_effect_pool.gd:L199-227 仅复用 3 场景，其余全降级为贴花/Quad/18粒PrismMesh",
+        "dsl_spell_adapter.gd:L160-180 _tint_impact_carriers() 偷染上游介质违反 G10",
+        "spell_readout_presenter.gd:L51,177,241,249,264,316 单 cast_id 锁、误关全场光、误触 G09/G12"
+      ],
+      "refactor_action": "按 execution_roadmap.md P0b–P0d 纵向打通四重身份（cast_id/phenomenon_id/world_id/lease_id），彻底删除 _tint_impact_carriers 与 0.46s 缩没，解除对既有高模/原子场景的降级绕开。"
+    },
+    {
+      "id": "mat_shared_shaders",
+      "category": "materials",
+      "path": "game/art_kit/materials/{cleaved_stone,swept_light,optical_shell,lunar_surface,field_folds,vestment}.gdshader",
+      "grade": "KEEP",
+      "mapped_atoms": [
+        "atom.B02",
+        "atom.B07",
+        "atom.B08",
+        "atom.B14",
+        "atom.A12",
+        "atom.C19",
+        "atom.C29"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "cleaved_stone.gdshader 提供三平面投影无缝岩纹与金石接缝微亮；swept_light.gdshader 提供 12 点三次样条带状光丝；optical_shell.gdshader 提供深度安全双层球壳散射。",
+      "issues": [
+        "optical_shell 与 swept_light 默认着色偏向冷银蓝，需扩展 B07/B08/B14 色板入口"
+      ],
+      "refactor_action": "KEEP 着色器内核，暴露色板参数后挂载至 B02/B07/B08/B14 与 A12/C29.c。"
+    },
+    {
+      "id": "lit_rigs",
+      "category": "lighting",
+      "path": "game/art_kit/lighting/{StyleLightRig,StyleCameraRig}.tscn + courtyard_style_env.tres",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.E09",
+        "atom.E10",
+        "atom.E11",
+        "atom.E12"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "已精准锁定 52.5°/FOV 30°/18m 透视机位、35° T3 抬镜、AgX(1.35 Glow)+深青间接光(#111e24)+2048 SOFT_MEDIUM 阴影与 4 槽反射上限。",
+      "issues": [
+        "StyleLightRig.begin_takeover()/end_takeover() 为单实例覆盖模式，缺少 phenomenon_id 令牌表，导致 P0-T02 施法 A 退场误灭施法 B 主光",
+        "StyleCameraRig 缺少多现象 E09/E10 令牌加权仲裁"
+      ],
+      "refactor_action": "保留机位/环境资源与阴影参数，将灯架与镜头架升级为 phenomenon_id 多令牌仲裁池。"
+    },
+    {
+      "id": "act_choreography_proxy",
+      "category": "actors",
+      "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd",
+      "grade": "REBUILD",
+      "mapped_atoms": [
+        "atom.E01",
+        "atom.E02",
+        "atom.E03",
+        "atom.E04",
+        "atom.E05",
+        "atom.E06",
+        "atom.E07",
+        "atom.E08",
+        "atom.E17",
+        "atom.E18"
+      ],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "poses.gd 为数组查表手搓 3 关键帧欧拉角；humanoid_proxy.gd 用 BoxMesh/CylinderMesh 拼人并手写 3–7 帧机械关键帧（cast/cleave/stagger）。",
+      "issues": [
+        "蓝图第 4.1 节与路线图 GS3 明确严禁再用方块拼人与手搓旋转角冒充发力/受击正式动作",
+        "缺少 E17 承受者定向受击倾侧滑退与 E18 重甲跪地硬直真实物理顿挫"
+      ],
+      "refactor_action": "保留 humanoid_rig_adapter.gd 骨骼节拍契约（BEATS/TIMINGS），动作资产（E01–E08, E17–E18）全部 REBUILD 为精修动捕/Cascadeur 动画。"
+    },
+    {
+      "id": "act_character_glbs",
+      "category": "actors",
+      "path": "game/assets/models/characters/{mage,stone_knight,mage_staff,stone_greatsword}.glb + astronomer.glb",
+      "grade": "REFACTOR",
+      "mapped_atoms": [
+        "atom.E01",
+        "atom.E02",
+        "atom.E03",
+        "atom.E04",
+        "atom.E13",
+        "atom.E16",
+        "atom.E17",
+        "atom.E18"
+      ],
+      "board": null,
+      "telemetry_key": "char_mage",
+      "visual_observation": "遥测显示 mage(9,874 tris)、stone_knight(9,968 tris)、mage_staff(1,800 tris)、stone_greatsword(2,100 tris) 面数完全合乎规格（10k–20k 上限内），尺寸分别为 1.80m 与 2.20m。",
+      "issues": [
+        "mage.glb、stone_knight.glb 与 astronomer.glb 内均残留 1 个 80 tris、直径 2.0m 的无材质球体 'Icosphere'",
+        "需配合 UAL/Cascadeur 重制动作集替换"
+      ],
+      "refactor_action": "清理导出文件中的残留 Icosphere 杂物节点，模型主体可直接服务 P1 垂直切片与 E 系列动作重制验证。",
+      "mesh_telemetry": {
+        "submesh_count": 2,
+        "total_verts": 8704,
+        "total_tris": 9954,
+        "bbox_m": [
+          1.9021,
+          2.0,
+          2.8
+        ],
+        "min_thickness_m": 1.9021,
+        "is_watertight": false,
+        "boundary_edges": 6360,
+        "material_slots_max": 1,
+        "has_uv2": false,
+        "has_vcol": false,
+        "shape_keys": []
+      }
+    },
+    {
+      "id": "lab_asset_viewer",
+      "category": "art_lab",
+      "path": "game/art_lab/asset_viewer/{AssetViewer.tscn,HostViewer.tscn}",
+      "grade": "KEEP",
+      "mapped_atoms": [],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "已具备状态切换、Gray/P01/P04/P15 切换、Play/Pause 滑杆、25%/55%/85% 瞬时打断（Cut）按钮、Front/Side/Back 三机位切换及 RGB8 同帧像素连续性校验（AB CUTS）。",
+      "issues": [
+        "目前硬编码绑定 F03/F04 两个家族，未泛化为五接口 Atomic 协议"
+      ],
+      "refactor_action": "作为 P0c Atomic Studio 检视外壳的交互逻辑与 25/55/85% RGB8 连续性门禁核心直接 KEEP 复用。"
+    },
+    {
+      "id": "lab_courtyard_workbench",
+      "category": "art_lab",
+      "path": "game/art_lab/asset_viewer/CourtyardWorkbench.tscn",
+      "grade": "KEEP",
+      "mapped_atoms": [],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "已接入 52.5°/18m 实景灯光/雾/Glow/相机俯角（35–55°）滑杆、预设 JSON 读写与实景施法试放。",
+      "issues": [
+        "缺少去色盲读开关（Grayscale）、关 Glow 一键开关与单原子样本/实景水印隔离"
+      ],
+      "refactor_action": "KEEP 作为 P0c/P1 实景光照校准外壳，补齐去色与关 Glow 一键对比开关。"
+    },
+    {
+      "id": "lab_atom_bench_v04",
+      "category": "art_lab",
+      "path": "game/art_lab/atom_bench_v0_4/AtomBenchV04.tscn",
+      "grade": "KEEP",
+      "mapped_atoms": [],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "已建成带水渠/火盆/石柱的 52.5° 标准校准庭院，支持 10 档（0..9）物理驱动读数演示、碎片标本矩阵与承重穿孔实景测试。",
+      "issues": [
+        "仅对接 atoms_v0_4 专属 API，未走 v2 五接口（bind/sample/capture_visual/transition/settle）"
+      ],
+      "refactor_action": "KEEP 其测试场景布局与物理驱动夹具，作为 P0c Atomic Studio「实景样本」底座复用。"
+    },
+    {
+      "id": "lab_medium_bench",
+      "category": "art_lab",
+      "path": "game/art_lab/medium_bench/MediumBench.tscn",
+      "grade": "KEEP",
+      "mapped_atoms": [],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "提供 0°/90° 双角度蓄水石槽（含水底深度阶梯与湿膜）、冰/板岩/玄武岩三联标本台与热铜指接触蒸发夹具，是校准介质对比的理想台架。",
+      "issues": [
+        "缺少 B04 高粘泥浆对比槽位（P1 GS4 急需）"
+      ],
+      "refactor_action": "KEEP 台架结构并直接扩展 1 个泥浆对比槽，服务 GS1 冰与 GS4 清水 vs 泥浆去色盲测。"
+    },
+    {
+      "id": "lab_actor_bench",
+      "category": "art_lab",
+      "path": "game/art_lab/actor_bench/ActorBench.tscn",
+      "grade": "KEEP",
+      "mapped_atoms": [],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "提供站立/行走/施法/重劈 4 模式切换、主镜与角色特写机位切换（R）、240Hz 披风风场验证及节拍触发/帧步检查。",
+      "issues": [
+        "_build_spell_core():L322-338 用 SphereMesh 高亮球临时占位法术核"
+      ],
+      "refactor_action": "KEEP 作为 E01–E18 角色动作与受击力学验收专用工坊。"
+    },
+    {
+      "id": "lab_lookdev_and_spell_bench",
+      "category": "art_lab",
+      "path": "game/art_lab/{lookdev/MaterialStudio.tscn,spell_bench/SpellBench.tscn,ab_atoms/atomic_bench.tscn}",
+      "grade": "REFACTOR",
+      "mapped_atoms": [],
+      "board": null,
+      "telemetry_key": null,
+      "visual_observation": "MaterialStudio 有 16 镜介质特写机位；SpellBench 已打通 DAGProcessRunner → WorldLedger → SpellStage 完整链路；atomic_bench 验证 H01/F03 接触回执与 25/55/85% 物理切分。",
+      "issues": [
+        "SpellBench 受困于 AdmittedSpellSession / SpellStage 单实例锁，且使用 H01 自然石 UV 球",
+        "MaterialStudio 与 atomic_bench 为离线快照脚本，交互性弱"
+      ],
+      "refactor_action": "将 SpellBench 的 WorldLaw 真实夹具与 MaterialStudio 的机位预设并入 Atomic Studio 实景模式。"
+    }
+  ],
+  "registry_v2_coverage": {
+    "atom.A01": {
+      "canonical_id": "atom.A01",
+      "phase": "P1",
+      "batch": "GS1_ice",
+      "name": "闭合固体弧面",
+      "coverage_status": "NEEDS_REBUILD",
+      "supporting_items": [
+        {
+          "id": "chk_F03_arc_chunks",
+          "grade": "REBUILD",
+          "path": "game/art_kit/chunks/F03_arc_chunks/F03_arc_chunks.glb"
+        }
+      ]
+    },
+    "atom.A02": {
+      "canonical_id": "atom.A02",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "有厚度的连续流体弧面",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.A03": {
+      "canonical_id": "atom.A03",
+      "phase": "P1",
+      "batch": "GS2_pressure",
+      "name": "开放传播前沿",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F03_narrow_edge",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#narrow_edge"
+        },
+        {
+          "id": "fam_F03_wide_crescent",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#wide_crescent"
+        }
+      ]
+    },
+    "atom.A04": {
+      "canonical_id": "atom.A04",
+      "phase": "P1",
+      "batch": "P1_curtain_load",
+      "name": "闭合固体板/桥/盾块母体",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F11_Column",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F11_ice_pillar/F11_ice_pillar.glb#Column"
+        },
+        {
+          "id": "fam_F11_FrozenPanel",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F11_ice_pillar/F11_ice_pillar.glb#FrozenPanel"
+        },
+        {
+          "id": "chk_F08_panel_chunks",
+          "grade": "REBUILD",
+          "path": "game/art_kit/chunks/F08_panel_chunks/F08_panel_chunks.glb"
+        },
+        {
+          "id": "chk_H01_block_chunks",
+          "grade": "REBUILD",
+          "path": "game/art_kit/chunks/H01_block_chunks/H01_block_chunks.glb"
+        },
+        {
+          "id": "h01_voussoir",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/voussoir.glb"
+        },
+        {
+          "id": "prop_cistern",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/cistern.glb"
+        },
+        {
+          "id": "prop_cistern_wall",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/cistern_wall.glb"
+        },
+        {
+          "id": "prop_j09_bridge_panel",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/j09_bridge_panel.glb"
+        },
+        {
+          "id": "prop_j09_bridge_pier",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/j09_bridge_pier.glb"
+        }
+      ]
+    },
+    "atom.A05": {
+      "canonical_id": "atom.A05",
+      "phase": "P1",
+      "batch": "P1_curtain_load",
+      "name": "连续流体幕/分水壁",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.A06": {
+      "canonical_id": "atom.A06",
+      "phase": "P1",
+      "batch": "P1_curtain_load",
+      "name": "开放薄层幕/护盾片",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F08_ArcVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#ArcVeil"
+        },
+        {
+          "id": "fam_F08_FlatVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#FlatVeil"
+        },
+        {
+          "id": "fam_F08_thermal_wicks",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/thermal_wicks.glb"
+        }
+      ]
+    },
+    "atom.A07": {
+      "canonical_id": "atom.A07",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "闭合环形前沿",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F04_wave",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F04_wave/F04_wave.glb"
+        }
+      ]
+    },
+    "atom.A08": {
+      "canonical_id": "atom.A08",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "闭合固体核/聚合块体",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fam_F01_core",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F01_core/F01_core.glb"
+        },
+        {
+          "id": "chk_H01_block_chunks",
+          "grade": "REBUILD",
+          "path": "game/art_kit/chunks/H01_block_chunks/H01_block_chunks.glb"
+        },
+        {
+          "id": "v04_compressed_matter_core",
+          "grade": "KEEP",
+          "path": "game/art_kit/atoms_v0_4/compressed_matter_core/"
+        }
+      ]
+    },
+    "atom.A09": {
+      "canonical_id": "atom.A09",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "连续流体/浆体团核",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.A10": {
+      "canonical_id": "atom.A10",
+      "phase": "P2",
+      "batch": "P2B_flow_join",
+      "name": "路径流带与旋柱母体",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.A11": {
+      "canonical_id": "atom.A11",
+      "phase": "P2",
+      "batch": "P2B_flow_join",
+      "name": "分支网络与韧网载体",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F13_branch_net",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F13_branch_net/F13_branch_net.glb"
+        },
+        {
+          "id": "fx_X_path_pulse",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X_path_pulse/"
+        }
+      ]
+    },
+    "atom.A12": {
+      "canonical_id": "atom.A12",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "有限空间包络与场域透镜",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fam_F01_core",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F01_core/F01_core.glb"
+        },
+        {
+          "id": "v04_optical_field_lens",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/optical_field_lens/"
+        },
+        {
+          "id": "mat_shared_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/materials/{cleaved_stone,swept_light,optical_shell,lunar_surface,field_folds,vestment}.gdshader"
+        }
+      ]
+    },
+    "atom.A13": {
+      "canonical_id": "atom.A13",
+      "phase": "P1",
+      "batch": "GS1_ice",
+      "name": "贴地接收面与水渠表层 Patch",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F11_ice_floe_code",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F11_ice_pillar/ice_floe.gd"
+        },
+        {
+          "id": "prop_cistern",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/cistern.glb"
+        }
+      ]
+    },
+    "atom.A14": {
+      "canonical_id": "atom.A14",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "地面与立面仪式刻纹载体",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F16_sigil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F16_sigil/F16_sigil.glb"
+        },
+        {
+          "id": "fx_X_path_pulse",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X_path_pulse/"
+        },
+        {
+          "id": "prop_plinth",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/plinth.glb"
+        }
+      ]
+    },
+    "atom.A15": {
+      "canonical_id": "atom.A15",
+      "phase": "P1",
+      "batch": "GS3_rock_actor",
+      "name": "现存刚体/器物宿主包覆与锚珠载体",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_H07_anchor",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/H07_anchor/H07_anchor.tscn"
+        },
+        {
+          "id": "h01_cornice",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/cornice.glb"
+        },
+        {
+          "id": "h01_fluted_drum",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/fluted_drum.glb"
+        },
+        {
+          "id": "h01_leaf_capital",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/leaf_capital.glb"
+        },
+        {
+          "id": "h01_sill_fragment",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/sill_fragment.glb"
+        },
+        {
+          "id": "h01_voussoir",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/voussoir.glb"
+        },
+        {
+          "id": "h01_scarf_beam",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/scarf_beam.glb"
+        },
+        {
+          "id": "h01_tenon_rail",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/tenon_rail.glb"
+        },
+        {
+          "id": "h01_granite_erratic",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/granite_erratic.glb"
+        },
+        {
+          "id": "h01_limestone_spall",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/limestone_spall.glb"
+        },
+        {
+          "id": "h01_shale_fan",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/shale_fan.glb"
+        },
+        {
+          "id": "h01_veined_flint",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/veined_flint.glb"
+        },
+        {
+          "id": "h01_host_script_shader",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/host.gd + stress.gdshader"
+        },
+        {
+          "id": "prop_j09_bridge_pier",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/j09_bridge_pier.glb"
+        },
+        {
+          "id": "prop_plinth",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/plinth.glb"
+        }
+      ]
+    },
+    "atom.A16": {
+      "canonical_id": "atom.A16",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "双端门框与净空截面载体",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.B01": {
+      "canonical_id": "atom.B01",
+      "phase": "P1",
+      "batch": "GS1_ice",
+      "name": "寒冰与霜结表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "med_ice_pack",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/ice/ (ice_surface_stylized.tres + ice_fracture.tres + textures + audio)"
+        }
+      ]
+    },
+    "atom.B02": {
+      "canonical_id": "atom.B02",
+      "phase": "P1",
+      "batch": "GS3_rock_actor",
+      "name": "岩石与砂砾表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "h01_cornice",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/cornice.glb"
+        },
+        {
+          "id": "h01_fluted_drum",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/fluted_drum.glb"
+        },
+        {
+          "id": "h01_leaf_capital",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/leaf_capital.glb"
+        },
+        {
+          "id": "h01_sill_fragment",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/sill_fragment.glb"
+        },
+        {
+          "id": "h01_voussoir",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/voussoir.glb"
+        },
+        {
+          "id": "h01_granite_erratic",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/granite_erratic.glb"
+        },
+        {
+          "id": "h01_limestone_spall",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/limestone_spall.glb"
+        },
+        {
+          "id": "h01_shale_fan",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/shale_fan.glb"
+        },
+        {
+          "id": "h01_veined_flint",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/veined_flint.glb"
+        },
+        {
+          "id": "v04_compressed_matter_core",
+          "grade": "KEEP",
+          "path": "game/art_kit/atoms_v0_4/compressed_matter_core/"
+        },
+        {
+          "id": "med_rock_pack",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/rock/ (rock_stylized.tres + cleaved_stone + textures + audio)"
+        },
+        {
+          "id": "prop_j09_bridge_panel",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/j09_bridge_panel.glb"
+        },
+        {
+          "id": "prop_textures_rock_face_03",
+          "grade": "REBUILD",
+          "path": "game/art_kit/props/textures/rock_face_03_{diff,nor_gl,arm}_2k.jpg"
+        },
+        {
+          "id": "mat_shared_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/materials/{cleaved_stone,swept_light,optical_shell,lunar_surface,field_folds,vestment}.gdshader"
+        }
+      ]
+    },
+    "atom.B03": {
+      "canonical_id": "atom.B03",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "清水表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "med_water_pack",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/water/ (water_surface_stylized.tres + wet_film + textures + audio)"
+        }
+      ]
+    },
+    "atom.B04": {
+      "canonical_id": "atom.B04",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "泥浆表现包（水土复合高粘相）",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.B05": {
+      "canonical_id": "atom.B05",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "火焰与炽热表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fam_F08_thermal_wicks",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/thermal_wicks.glb"
+        },
+        {
+          "id": "med_thermal_flipbooks_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/thermal/ (brazier_fire_8x8 + steam_plume_8x8 + blackbody + freeze_front + audio)"
+        },
+        {
+          "id": "med_thermal_scenes",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/thermal/{ThermalBrazier,ember_ignite,steam_evaporate,scorch,thermal_core,thermal_light}.tscn"
+        },
+        {
+          "id": "spl_fluid_flipbooks",
+          "grade": "KEEP",
+          "path": "game/art_kit/spells/textures/fluid_{ribbon,burst,chill,ring}_8x8.png"
+        }
+      ]
+    },
+    "atom.B06": {
+      "canonical_id": "atom.B06",
+      "phase": "P1",
+      "batch": "GS2_pressure",
+      "name": "空气压力与旋风表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "med_pressure_pack",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/pressure/ (dissipate.gdshader + refraction_ripples.png + pressure_release.wav)"
+        },
+        {
+          "id": "spl_fluid_flipbooks",
+          "grade": "KEEP",
+          "path": "game/art_kit/spells/textures/fluid_{ribbon,burst,chill,ring}_8x8.png"
+        }
+      ]
+    },
+    "atom.B07": {
+      "canonical_id": "atom.B07",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "折光、幽暗与寂静场表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "v04_optical_field_lens",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/optical_field_lens/"
+        },
+        {
+          "id": "med_optical_pack",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/optical/{behavior.json,profile.json} + materials/{optical_shell,swept_light}.gdshader"
+        },
+        {
+          "id": "spl_shaders_core",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/spells/{spell_fluid_volume,spell_ground_decal,sigil_guides,umbra_projection,crescent_wash,curtain}.gdshader"
+        },
+        {
+          "id": "mat_shared_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/materials/{cleaved_stone,swept_light,optical_shell,lunar_surface,field_folds,vestment}.gdshader"
+        }
+      ]
+    },
+    "atom.B08": {
+      "canonical_id": "atom.B08",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "辉光护持与虚影表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "med_optical_pack",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/optical/{behavior.json,profile.json} + materials/{optical_shell,swept_light}.gdshader"
+        },
+        {
+          "id": "mat_shared_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/materials/{cleaved_stone,swept_light,optical_shell,lunar_surface,field_folds,vestment}.gdshader"
+        }
+      ]
+    },
+    "atom.B09": {
+      "canonical_id": "atom.B09",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "迷雾与蒸腾水汽表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "v04_interphase_byproducts",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/interphase_byproducts/"
+        },
+        {
+          "id": "med_thermal_flipbooks_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/thermal/ (brazier_fire_8x8 + steam_plume_8x8 + blackbody + freeze_front + audio)"
+        },
+        {
+          "id": "spl_fluid_flipbooks",
+          "grade": "KEEP",
+          "path": "game/art_kit/spells/textures/fluid_{ribbon,burst,chill,ring}_8x8.png"
+        }
+      ]
+    },
+    "atom.B10": {
+      "canonical_id": "atom.B10",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "草木与生机藤蔓表现包",
+      "coverage_status": "NEEDS_REBUILD",
+      "supporting_items": [
+        {
+          "id": "h01_scarf_beam",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/scarf_beam.glb"
+        },
+        {
+          "id": "h01_tenon_rail",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/tenon_rail.glb"
+        }
+      ]
+    },
+    "atom.B11": {
+      "canonical_id": "atom.B11",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "金铁表现包",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.B12": {
+      "canonical_id": "atom.B12",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "熔岩与高温多相浆壳表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "v04_compressed_matter_core",
+          "grade": "KEEP",
+          "path": "game/art_kit/atoms_v0_4/compressed_matter_core/"
+        }
+      ]
+    },
+    "atom.B13": {
+      "canonical_id": "atom.B13",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "雷霆电弧表现包",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.B14": {
+      "canonical_id": "atom.B14",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "奥术契约、寄托与界域纹表现包",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fam_F16_sigil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F16_sigil/F16_sigil.glb"
+        },
+        {
+          "id": "spl_shaders_core",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/spells/{spell_fluid_volume,spell_ground_decal,sigil_guides,umbra_projection,crescent_wash,curtain}.gdshader"
+        },
+        {
+          "id": "mat_shared_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/materials/{cleaved_stone,swept_light,optical_shell,lunar_surface,field_folds,vestment}.gdshader"
+        }
+      ]
+    },
+    "atom.B15": {
+      "canonical_id": "atom.B15",
+      "phase": "P2",
+      "batch": "P2B_flow_join",
+      "name": "联结咬合与韧丝表现包",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "prop_j09_bridge_panel",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/j09_bridge_panel.glb"
+        }
+      ]
+    },
+    "atom.C01": {
+      "canonical_id": "atom.C01",
+      "phase": "P1",
+      "batch": "GS1_ice",
+      "name": "晶体沿前沿生长",
+      "coverage_status": "NEEDS_REBUILD",
+      "supporting_items": [
+        {
+          "id": "fam_F11_Column",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F11_ice_pillar/F11_ice_pillar.glb#Column"
+        },
+        {
+          "id": "fam_F11_FrozenPanel",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F11_ice_pillar/F11_ice_pillar.glb#FrozenPanel"
+        }
+      ]
+    },
+    "atom.C02": {
+      "canonical_id": "atom.C02",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "清水沿面汇入与涌生",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.C03": {
+      "canonical_id": "atom.C03",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "泥浆成团拱起与汇入（含泥滩重塑）",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.C04": {
+      "canonical_id": "atom.C04",
+      "phase": "P1",
+      "batch": "GS2_pressure",
+      "name": "压力聚势卷压与旋柱维持",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F03_narrow_edge",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#narrow_edge"
+        },
+        {
+          "id": "fam_F03_wide_crescent",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#wide_crescent"
+        },
+        {
+          "id": "fx_X01_X02_inflow_birth",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X01_X02_inflow_birth/"
+        }
+      ]
+    },
+    "atom.C05": {
+      "canonical_id": "atom.C05",
+      "phase": "P1",
+      "batch": "GS2_pressure",
+      "name": "分段前沿传播",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F03_narrow_edge",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#narrow_edge"
+        },
+        {
+          "id": "fam_F03_wide_crescent",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#wide_crescent"
+        },
+        {
+          "id": "fam_F04_wave",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F04_wave/F04_wave.glb"
+        }
+      ]
+    },
+    "atom.C06": {
+      "canonical_id": "atom.C06",
+      "phase": "P1",
+      "batch": "GS2_pressure",
+      "name": "压力局部涡散与衰减",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F03_narrow_edge",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#narrow_edge"
+        },
+        {
+          "id": "fam_F03_wide_crescent",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb#wide_crescent"
+        },
+        {
+          "id": "fam_F04_wave",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F04_wave/F04_wave.glb"
+        },
+        {
+          "id": "med_pressure_pack",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/pressure/ (dissipate.gdshader + refraction_ripples.png + pressure_release.wav)"
+        }
+      ]
+    },
+    "atom.C07": {
+      "canonical_id": "atom.C07",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "清水脱控破面坠流",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "med_water_particles",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/water/{foam_attach,melt_drip,water_pour_splash,ripple}.tscn + runoff_ribbon.tres"
+        }
+      ]
+    },
+    "atom.C08": {
+      "canonical_id": "atom.C08",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "泥浆脱控塌陷与粘附",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.C09": {
+      "canonical_id": "atom.C09",
+      "phase": "P1",
+      "batch": "GS1_ice",
+      "name": "真实刚体脱控交还世界",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "h01_host_script_shader",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/host.gd + stress.gdshader"
+        },
+        {
+          "id": "fx_dust_grains_and_solid_feedback",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/dust/grains.tscn + solid_feedback.gd"
+        }
+      ]
+    },
+    "atom.C10": {
+      "canonical_id": "atom.C10",
+      "phase": "P1",
+      "batch": "GS1_ice",
+      "name": "脆性与木纤局部裂解拆片揭面",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "chk_F03_arc_chunks",
+          "grade": "REBUILD",
+          "path": "game/art_kit/chunks/F03_arc_chunks/F03_arc_chunks.glb"
+        },
+        {
+          "id": "chk_F08_panel_chunks",
+          "grade": "REBUILD",
+          "path": "game/art_kit/chunks/F08_panel_chunks/F08_panel_chunks.glb"
+        },
+        {
+          "id": "chk_H01_block_chunks",
+          "grade": "REBUILD",
+          "path": "game/art_kit/chunks/H01_block_chunks/H01_block_chunks.glb"
+        },
+        {
+          "id": "h01_host_script_shader",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/host.gd + stress.gdshader"
+        },
+        {
+          "id": "v04_procedural_clipped_shards",
+          "grade": "KEEP",
+          "path": "game/art_kit/atoms_v0_4/procedural_clipped_shards/"
+        },
+        {
+          "id": "v04_irregular_fracture_cavity",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/irregular_fracture_cavity/"
+        },
+        {
+          "id": "fx_dust_grains_and_solid_feedback",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/dust/grains.tscn + solid_feedback.gd"
+        }
+      ]
+    },
+    "atom.C11": {
+      "canonical_id": "atom.C11",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "光学、幻象与遮蔽沿缘显形",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F08_ArcVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#ArcVeil"
+        },
+        {
+          "id": "fam_F08_FlatVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#FlatVeil"
+        },
+        {
+          "id": "med_optical_pack",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/optical/{behavior.json,profile.json} + materials/{optical_shell,swept_light}.gdshader"
+        }
+      ]
+    },
+    "atom.C12": {
+      "canonical_id": "atom.C12",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "光学与感知边界局部解除",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F08_ArcVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#ArcVeil"
+        },
+        {
+          "id": "fam_F08_FlatVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#FlatVeil"
+        },
+        {
+          "id": "med_optical_pack",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/optical/{behavior.json,profile.json} + materials/{optical_shell,swept_light}.gdshader"
+        }
+      ]
+    },
+    "atom.C13": {
+      "canonical_id": "atom.C13",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "火焰择薪聚生与引燃",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fam_F08_thermal_wicks",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/thermal_wicks.glb"
+        },
+        {
+          "id": "med_thermal_flipbooks_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/thermal/ (brazier_fire_8x8 + steam_plume_8x8 + blackbody + freeze_front + audio)"
+        },
+        {
+          "id": "med_thermal_scenes",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/thermal/{ThermalBrazier,ember_ignite,steam_evaporate,scorch,thermal_core,thermal_light}.tscn"
+        }
+      ]
+    },
+    "atom.C14": {
+      "canonical_id": "atom.C14",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "火焰持续翻卷与受风偏折",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fam_F08_thermal_wicks",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/thermal_wicks.glb"
+        },
+        {
+          "id": "med_thermal_flipbooks_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/thermal/ (brazier_fire_8x8 + steam_plume_8x8 + blackbody + freeze_front + audio)"
+        },
+        {
+          "id": "med_thermal_scenes",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/thermal/{ThermalBrazier,ember_ignite,steam_evaporate,scorch,thermal_core,thermal_light}.tscn"
+        }
+      ]
+    },
+    "atom.C15": {
+      "canonical_id": "atom.C15",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "火焰失供渐熄与余烟",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "med_thermal_scenes",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/thermal/{ThermalBrazier,ember_ignite,steam_evaporate,scorch,thermal_core,thermal_light}.tscn"
+        }
+      ]
+    },
+    "atom.C16": {
+      "canonical_id": "atom.C16",
+      "phase": "P1",
+      "batch": "GS3_rock_actor",
+      "name": "离散物料向心赴位",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F10_array",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F10_array/layout.gd"
+        },
+        {
+          "id": "h01_cornice",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/cornice.glb"
+        },
+        {
+          "id": "h01_fluted_drum",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/fluted_drum.glb"
+        },
+        {
+          "id": "h01_leaf_capital",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/leaf_capital.glb"
+        },
+        {
+          "id": "h01_sill_fragment",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/sill_fragment.glb"
+        },
+        {
+          "id": "h01_voussoir",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/voussoir.glb"
+        },
+        {
+          "id": "h01_scarf_beam",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/scarf_beam.glb"
+        },
+        {
+          "id": "h01_tenon_rail",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/tenon_rail.glb"
+        },
+        {
+          "id": "h01_granite_erratic",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/granite_erratic.glb"
+        },
+        {
+          "id": "h01_limestone_spall",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/limestone_spall.glb"
+        },
+        {
+          "id": "h01_shale_fan",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/shale_fan.glb"
+        },
+        {
+          "id": "h01_veined_flint",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/veined_flint.glb"
+        },
+        {
+          "id": "v04_comminution_gravel_stream",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/comminution_gravel_stream/"
+        },
+        {
+          "id": "fx_X01_X02_inflow_birth",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X01_X02_inflow_birth/"
+        },
+        {
+          "id": "fx_X_infall_stream",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X_infall_stream/"
+        }
+      ]
+    },
+    "atom.C17": {
+      "canonical_id": "atom.C17",
+      "phase": "P2",
+      "batch": "P2B_flow_join",
+      "name": "清水液团汇聚并合",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.C18": {
+      "canonical_id": "atom.C18",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "真实压缩核形态演进",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fam_F01_core",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F01_core/F01_core.glb"
+        },
+        {
+          "id": "v04_compressed_matter_core",
+          "grade": "KEEP",
+          "path": "game/art_kit/atoms_v0_4/compressed_matter_core/"
+        },
+        {
+          "id": "v04_comminution_gravel_stream",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/comminution_gravel_stream/"
+        }
+      ]
+    },
+    "atom.C19": {
+      "canonical_id": "atom.C19",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "场域透镜与界域梯度深化/恢复",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "v04_optical_field_lens",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/optical_field_lens/"
+        },
+        {
+          "id": "mat_shared_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/materials/{cleaved_stone,swept_light,optical_shell,lunar_surface,field_folds,vestment}.gdshader"
+        }
+      ]
+    },
+    "atom.C20": {
+      "canonical_id": "atom.C20",
+      "phase": "P1",
+      "batch": "GS1_ice",
+      "name": "液面与流段原位冻结推进",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fam_F11_ice_floe_code",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F11_ice_pillar/ice_floe.gd"
+        },
+        {
+          "id": "med_thermal_flipbooks_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/thermal/ (brazier_fire_8x8 + steam_plume_8x8 + blackbody + freeze_front + audio)"
+        }
+      ]
+    },
+    "atom.C21": {
+      "canonical_id": "atom.C21",
+      "phase": "P2",
+      "batch": "P2B_flow_join",
+      "name": "固体局部融流与排出",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "med_water_particles",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/water/{foam_attach,melt_drip,water_pour_splash,ripple}.tscn + runoff_ribbon.tres"
+        }
+      ]
+    },
+    "atom.C22": {
+      "canonical_id": "atom.C22",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "高温浆体表面结壳",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.C23": {
+      "canonical_id": "atom.C23",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "固壳局部撕裂露芯",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.C24": {
+      "canonical_id": "atom.C24",
+      "phase": "P1",
+      "batch": "P1_curtain_load",
+      "name": "结构受载挠曲与临界应力传导",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F08_ArcVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#ArcVeil"
+        },
+        {
+          "id": "fam_F08_FlatVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#FlatVeil"
+        },
+        {
+          "id": "fx_X13_load_cracks",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X13_load_cracks/"
+        },
+        {
+          "id": "prop_j09_bridge_panel",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/j09_bridge_panel.glb"
+        }
+      ]
+    },
+    "atom.C25": {
+      "canonical_id": "atom.C25",
+      "phase": "P2",
+      "batch": "P2B_flow_join",
+      "name": "薄幕与韧网局部穿孔/断丝",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F08_ArcVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#ArcVeil"
+        },
+        {
+          "id": "fam_F08_FlatVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#FlatVeil"
+        },
+        {
+          "id": "v04_structural_tear_puncture",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/structural_tear_puncture/"
+        }
+      ]
+    },
+    "atom.C26": {
+      "canonical_id": "atom.C26",
+      "phase": "P2",
+      "batch": "P2B_flow_join",
+      "name": "局部破口恢复与再接合",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F08_ArcVeil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F08_open_veil/F08_open_veil.glb#ArcVeil"
+        }
+      ]
+    },
+    "atom.C27": {
+      "canonical_id": "atom.C27",
+      "phase": "P2",
+      "batch": "P2B_flow_join",
+      "name": "流体沿合法路径奔流与岔口改道",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.C28": {
+      "canonical_id": "atom.C28",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "雷霆劈落与合法导电脉冲传播",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F13_branch_net",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F13_branch_net/F13_branch_net.glb"
+        },
+        {
+          "id": "fx_X_path_pulse",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X_path_pulse/"
+        }
+      ]
+    },
+    "atom.C29": {
+      "canonical_id": "atom.C29",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "寄托刻印、外术维系与感知中继族",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fam_F04_wave",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F04_wave/F04_wave.glb"
+        },
+        {
+          "id": "fam_F16_sigil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F16_sigil/F16_sigil.glb"
+        },
+        {
+          "id": "fam_H07_anchor",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/H07_anchor/H07_anchor.tscn"
+        },
+        {
+          "id": "fx_X_path_pulse",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X_path_pulse/"
+        },
+        {
+          "id": "mat_shared_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/materials/{cleaved_stone,swept_light,optical_shell,lunar_surface,field_folds,vestment}.gdshader"
+        }
+      ]
+    },
+    "atom.C30": {
+      "canonical_id": "atom.C30",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "外术关系断绝、压制与权属交接",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.C31": {
+      "canonical_id": "atom.C31",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "封存储备卸载与定向反投释放",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "v04_energy_release_shock",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/energy_release_shock/"
+        }
+      ]
+    },
+    "atom.C32": {
+      "canonical_id": "atom.C32",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "蓄力与封存账户刻度可见化",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F16_sigil",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F16_sigil/F16_sigil.glb"
+        }
+      ]
+    },
+    "atom.C33": {
+      "canonical_id": "atom.C33",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "草木顺势抽枝滋长",
+      "coverage_status": "NEEDS_REBUILD",
+      "supporting_items": [
+        {
+          "id": "fam_F13_branch_net",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F13_branch_net/F13_branch_net.glb"
+        }
+      ]
+    },
+    "atom.C34": {
+      "canonical_id": "atom.C34",
+      "phase": "P1",
+      "batch": "GS3_rock_actor",
+      "name": "受控实体动态表现族",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F10_array",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/families/F10_array/layout.gd"
+        },
+        {
+          "id": "h01_cornice",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/cornice.glb"
+        },
+        {
+          "id": "h01_fluted_drum",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/fluted_drum.glb"
+        },
+        {
+          "id": "h01_leaf_capital",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/leaf_capital.glb"
+        },
+        {
+          "id": "h01_sill_fragment",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/sill_fragment.glb"
+        },
+        {
+          "id": "h01_scarf_beam",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/scarf_beam.glb"
+        },
+        {
+          "id": "h01_tenon_rail",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/tenon_rail.glb"
+        },
+        {
+          "id": "h01_granite_erratic",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/granite_erratic.glb"
+        },
+        {
+          "id": "h01_limestone_spall",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/limestone_spall.glb"
+        },
+        {
+          "id": "h01_shale_fan",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/shale_fan.glb"
+        },
+        {
+          "id": "h01_veined_flint",
+          "grade": "REBUILD",
+          "path": "game/art_kit/hosts/H01/models/veined_flint.glb"
+        },
+        {
+          "id": "h01_host_script_shader",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/host.gd + stress.gdshader"
+        }
+      ]
+    },
+    "atom.C35": {
+      "canonical_id": "atom.C35",
+      "phase": "P2",
+      "batch": "P2B_flow_join",
+      "name": "断面咬合联结与择料弥缝",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fam_F13_branch_net",
+          "grade": "REBUILD",
+          "path": "game/art_kit/families/F13_branch_net/F13_branch_net.glb"
+        },
+        {
+          "id": "h01_voussoir",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/models/voussoir.glb"
+        },
+        {
+          "id": "prop_j09_bridge_panel",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/props/j09_bridge_panel.glb"
+        }
+      ]
+    },
+    "atom.C36": {
+      "canonical_id": "atom.C36",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "双端门径审验开启与选择性放行",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.D01": {
+      "canonical_id": "atom.D01",
+      "phase": "P1",
+      "batch": "GS2_pressure",
+      "name": "干燥接触与压力扬尘",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "fx_X05_motion_wake",
+          "grade": "REBUILD",
+          "path": "game/art_kit/effects/X05_motion_wake/X05_motion_wake.tscn"
+        },
+        {
+          "id": "fx_X07_pressure_dust_ring",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X07_pressure_dust_ring/"
+        },
+        {
+          "id": "med_rock_chip_burst",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/rock/rock_chip_burst.tscn + powder_card.tres"
+        },
+        {
+          "id": "spl_fluid_flipbooks",
+          "grade": "KEEP",
+          "path": "game/art_kit/spells/textures/fluid_{ribbon,burst,chill,ring}_8x8.png"
+        }
+      ]
+    },
+    "atom.D02": {
+      "canonical_id": "atom.D02",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "清水飞沫与细丝溅射",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "med_water_pack",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/water/ (water_surface_stylized.tres + wet_film + textures + audio)"
+        },
+        {
+          "id": "med_water_particles",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/water/{foam_attach,melt_drip,water_pour_splash,ripple}.tscn + runoff_ribbon.tres"
+        }
+      ]
+    },
+    "atom.D03": {
+      "canonical_id": "atom.D03",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "真实湿膜与薄水痕",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "med_water_pack",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/water/ (water_surface_stylized.tres + wet_film + textures + audio)"
+        },
+        {
+          "id": "spl_shaders_core",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/spells/{spell_fluid_volume,spell_ground_decal,sigil_guides,umbra_projection,crescent_wash,curtain}.gdshader"
+        }
+      ]
+    },
+    "atom.D04": {
+      "canonical_id": "atom.D04",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "泥点与厚团飞溅",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.D05": {
+      "canonical_id": "atom.D05",
+      "phase": "P1",
+      "batch": "GS4_water_mud",
+      "name": "泥滩与挂壁厚沉积",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.D06": {
+      "canonical_id": "atom.D06",
+      "phase": "P1",
+      "batch": "GS1_ice",
+      "name": "冰晶细屑与刮擦/冰裂声",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "v04_procedural_clipped_shards",
+          "grade": "KEEP",
+          "path": "game/art_kit/atoms_v0_4/procedural_clipped_shards/"
+        },
+        {
+          "id": "fx_X05_motion_wake",
+          "grade": "REBUILD",
+          "path": "game/art_kit/effects/X05_motion_wake/X05_motion_wake.tscn"
+        },
+        {
+          "id": "fx_dust_grains_and_solid_feedback",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/dust/grains.tscn + solid_feedback.gd"
+        },
+        {
+          "id": "med_ice_pack",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/ice/ (ice_surface_stylized.tres + ice_fracture.tres + textures + audio)"
+        },
+        {
+          "id": "med_ice_fx_scenes",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/ice/{frost_attach,frost_trail,ice_shatter_burst}.tscn"
+        }
+      ]
+    },
+    "atom.D07": {
+      "canonical_id": "atom.D07",
+      "phase": "P1",
+      "batch": "GS3_rock_actor",
+      "name": "岩屑石粉与沉闷断石/摩擦声",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "h01_host_script_shader",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/host.gd + stress.gdshader"
+        },
+        {
+          "id": "v04_procedural_clipped_shards",
+          "grade": "KEEP",
+          "path": "game/art_kit/atoms_v0_4/procedural_clipped_shards/"
+        },
+        {
+          "id": "v04_comminution_gravel_stream",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/comminution_gravel_stream/"
+        },
+        {
+          "id": "fx_dust_grains_and_solid_feedback",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/dust/grains.tscn + solid_feedback.gd"
+        },
+        {
+          "id": "med_rock_pack",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/rock/ (rock_stylized.tres + cleaved_stone + textures + audio)"
+        },
+        {
+          "id": "med_rock_chip_burst",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/rock/rock_chip_burst.tscn + powder_card.tres"
+        }
+      ]
+    },
+    "atom.D08": {
+      "canonical_id": "atom.D08",
+      "phase": "P1",
+      "batch": "GS1_ice",
+      "name": "断裂源残缘与局部空腔反馈",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "v04_irregular_fracture_cavity",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/irregular_fracture_cavity/"
+        },
+        {
+          "id": "v04_structural_tear_puncture",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/structural_tear_puncture/"
+        },
+        {
+          "id": "fx_X03_ground_fissure",
+          "grade": "REBUILD",
+          "path": "game/art_kit/effects/X03_ground_fissure/"
+        }
+      ]
+    },
+    "atom.D09": {
+      "canonical_id": "atom.D09",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "热交换白气蒸腾与相变副产物",
+      "coverage_status": "HAS_KEEP_BASE",
+      "supporting_items": [
+        {
+          "id": "v04_interphase_byproducts",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/interphase_byproducts/"
+        },
+        {
+          "id": "med_thermal_flipbooks_shaders",
+          "grade": "KEEP",
+          "path": "game/art_kit/media/thermal/ (brazier_fire_8x8 + steam_plume_8x8 + blackbody + freeze_front + audio)"
+        },
+        {
+          "id": "med_thermal_scenes",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/thermal/{ThermalBrazier,ember_ignite,steam_evaporate,scorch,thermal_core,thermal_light}.tscn"
+        },
+        {
+          "id": "spl_fluid_flipbooks",
+          "grade": "KEEP",
+          "path": "game/art_kit/spells/textures/fluid_{ribbon,burst,chill,ring}_8x8.png"
+        }
+      ]
+    },
+    "atom.D10": {
+      "canonical_id": "atom.D10",
+      "phase": "P2",
+      "batch": "P2A_optics_fire",
+      "name": "燃烧余烬与持久焦痕",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "v04_energy_release_shock",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/energy_release_shock/"
+        },
+        {
+          "id": "fx_X06_contact_spark",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X06_contact_spark/"
+        },
+        {
+          "id": "med_thermal_scenes",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/thermal/{ThermalBrazier,ember_ignite,steam_evaporate,scorch,thermal_core,thermal_light}.tscn"
+        },
+        {
+          "id": "spl_shaders_core",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/spells/{spell_fluid_volume,spell_ground_decal,sigil_guides,umbra_projection,crescent_wash,curtain}.gdshader"
+        }
+      ]
+    },
+    "atom.D11": {
+      "canonical_id": "atom.D11",
+      "phase": "P1",
+      "batch": "P1_curtain_load",
+      "name": "承载临界应力纹与呻吟声",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "h01_host_script_shader",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/hosts/H01/host.gd + stress.gdshader"
+        },
+        {
+          "id": "v04_structural_tear_puncture",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/structural_tear_puncture/"
+        },
+        {
+          "id": "fx_X03_ground_fissure",
+          "grade": "REBUILD",
+          "path": "game/art_kit/effects/X03_ground_fissure/"
+        },
+        {
+          "id": "fx_X13_load_cracks",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X13_load_cracks/"
+        }
+      ]
+    },
+    "atom.D12": {
+      "canonical_id": "atom.D12",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "金铁碰撞刮擦与受限火星",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fx_X06_contact_spark",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X06_contact_spark/"
+        }
+      ]
+    },
+    "atom.D13": {
+      "canonical_id": "atom.D13",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "实录能量释放冲击与示警鸣响脉冲",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "v04_energy_release_shock",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/atoms_v0_4/energy_release_shock/"
+        },
+        {
+          "id": "fx_X01_X02_inflow_birth",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X01_X02_inflow_birth/"
+        },
+        {
+          "id": "fx_X07_pressure_dust_ring",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X07_pressure_dust_ring/"
+        }
+      ]
+    },
+    "atom.D14": {
+      "canonical_id": "atom.D14",
+      "phase": "P3",
+      "batch": "P3_multiphase_net_gate",
+      "name": "合法导电接触亮核与余弧",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    },
+    "atom.E01": {
+      "canonical_id": "atom.E01",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "低幅度专注与微术手势",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        },
+        {
+          "id": "act_character_glbs",
+          "grade": "REFACTOR",
+          "path": "game/assets/models/characters/{mage,stone_knight,mage_staff,stone_greatsword}.glb + astronomer.glb"
+        }
+      ]
+    },
+    "atom.E02": {
+      "canonical_id": "atom.E02",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "横向挥斩与斜劈发力动作",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        },
+        {
+          "id": "act_character_glbs",
+          "grade": "REFACTOR",
+          "path": "game/assets/models/characters/{mage,stone_knight,mage_staff,stone_greatsword}.glb + astronomer.glb"
+        }
+      ]
+    },
+    "atom.E03": {
+      "canonical_id": "atom.E03",
+      "phase": "P1",
+      "batch": "GS3_rock_actor",
+      "name": "沉腰提拉与持续掌控动作",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        },
+        {
+          "id": "act_character_glbs",
+          "grade": "REFACTOR",
+          "path": "game/assets/models/characters/{mage,stone_knight,mage_staff,stone_greatsword}.glb + astronomer.glb"
+        }
+      ]
+    },
+    "atom.E04": {
+      "canonical_id": "atom.E04",
+      "phase": "P1",
+      "batch": "GS3_rock_actor",
+      "name": "跨步前推与定向投射动作",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        },
+        {
+          "id": "act_character_glbs",
+          "grade": "REFACTOR",
+          "path": "game/assets/models/characters/{mage,stone_knight,mage_staff,stone_greatsword}.glb + astronomer.glb"
+        }
+      ]
+    },
+    "atom.E05": {
+      "canonical_id": "atom.E05",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "扎根承载与高阶仪轨聚势动作",
+      "coverage_status": "NEEDS_REBUILD",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        }
+      ]
+    },
+    "atom.E06": {
+      "canonical_id": "atom.E06",
+      "phase": "P1",
+      "batch": "P1_curtain_load",
+      "name": "主动松手卸力动作",
+      "coverage_status": "NEEDS_REBUILD",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        }
+      ]
+    },
+    "atom.E07": {
+      "canonical_id": "atom.E07",
+      "phase": "P1",
+      "batch": "P1_curtain_load",
+      "name": "施法受击打断与失手衔接",
+      "coverage_status": "NEEDS_REBUILD",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        }
+      ]
+    },
+    "atom.E08": {
+      "canonical_id": "atom.E08",
+      "phase": "P1",
+      "batch": "P1_curtain_load",
+      "name": "收势回正与步态恢复",
+      "coverage_status": "NEEDS_REBUILD",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        }
+      ]
+    },
+    "atom.E09": {
+      "canonical_id": "atom.E09",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "局部命中镜头重感与受控微顿",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "lit_rigs",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/lighting/{StyleLightRig,StyleCameraRig}.tscn + courtyard_style_env.tres"
+        }
+      ]
+    },
+    "atom.E10": {
+      "canonical_id": "atom.E10",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "T3 宏大天象抬镜与平滑归镜",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "lit_rigs",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/lighting/{StyleLightRig,StyleCameraRig}.tscn + courtyard_style_env.tres"
+        }
+      ]
+    },
+    "atom.E11": {
+      "canonical_id": "atom.E11",
+      "phase": "P1",
+      "batch": "GS2_pressure",
+      "name": "魔法动态主光接管与回落仲裁",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fx_X01_X02_inflow_birth",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X01_X02_inflow_birth/"
+        },
+        {
+          "id": "med_thermal_scenes",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/media/thermal/{ThermalBrazier,ember_ignite,steam_evaporate,scorch,thermal_core,thermal_light}.tscn"
+        },
+        {
+          "id": "lit_rigs",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/lighting/{StyleLightRig,StyleCameraRig}.tscn + courtyard_style_env.tres"
+        }
+      ]
+    },
+    "atom.E12": {
+      "canonical_id": "atom.E12",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "环境压暗与幽暗本影预兆",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "spl_shaders_core",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/spells/{spell_fluid_volume,spell_ground_decal,sigil_guides,umbra_projection,crescent_wash,curtain}.gdshader"
+        },
+        {
+          "id": "lit_rigs",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/lighting/{StyleLightRig,StyleCameraRig}.tscn + courtyard_style_env.tres"
+        }
+      ]
+    },
+    "atom.E13": {
+      "canonical_id": "atom.E13",
+      "phase": "P1",
+      "batch": "GS2_pressure",
+      "name": "环境气尘与 240Hz 披风风场应和",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "act_character_glbs",
+          "grade": "REFACTOR",
+          "path": "game/assets/models/characters/{mage,stone_knight,mage_staff,stone_greatsword}.glb + astronomer.glb"
+        }
+      ]
+    },
+    "atom.E14": {
+      "canonical_id": "atom.E14",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "全局声场低通压低与寂静遮蔽混音仲裁",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "fx_X01_X02_inflow_birth",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/effects/X01_X02_inflow_birth/"
+        },
+        {
+          "id": "spl_palette_and_audio",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/spells/{spell_palette.gd,spell_audio_player.gd}"
+        }
+      ]
+    },
+    "atom.E15": {
+      "canonical_id": "atom.E15",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "仪式三段声学节律与余韵",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "spl_palette_and_audio",
+          "grade": "REFACTOR",
+          "path": "game/art_kit/spells/{spell_palette.gd,spell_audio_player.gd}"
+        }
+      ]
+    },
+    "atom.E16": {
+      "canonical_id": "atom.E16",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "移动中引导的上下半身分离动作",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "act_character_glbs",
+          "grade": "REFACTOR",
+          "path": "game/assets/models/characters/{mage,stone_knight,mage_staff,stone_greatsword}.glb + astronomer.glb"
+        }
+      ]
+    },
+    "atom.E17": {
+      "canonical_id": "atom.E17",
+      "phase": "P1",
+      "batch": "GS3_rock_actor",
+      "name": "承受者定向受击倾侧与滑退",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        },
+        {
+          "id": "act_character_glbs",
+          "grade": "REFACTOR",
+          "path": "game/assets/models/characters/{mage,stone_knight,mage_staff,stone_greatsword}.glb + astronomer.glb"
+        }
+      ]
+    },
+    "atom.E18": {
+      "canonical_id": "atom.E18",
+      "phase": "P1",
+      "batch": "GS3_rock_actor",
+      "name": "承受者高冲量韧性失衡与跪地硬直",
+      "coverage_status": "NEEDS_REFACTOR",
+      "supporting_items": [
+        {
+          "id": "act_choreography_proxy",
+          "grade": "REBUILD",
+          "path": "game/art_kit/choreography/poses.gd + runtime/courtyard_actors/humanoid_proxy.gd"
+        },
+        {
+          "id": "act_character_glbs",
+          "grade": "REFACTOR",
+          "path": "game/assets/models/characters/{mage,stone_knight,mage_staff,stone_greatsword}.glb + astronomer.glb"
+        }
+      ]
+    },
+    "atom.E19": {
+      "canonical_id": "atom.E19",
+      "phase": "P2",
+      "batch": "P2C_core_relation_director",
+      "name": "承受者重压、寒霜与厚泥阻滞步态",
+      "coverage_status": "NET_NEW_GAP",
+      "supporting_items": []
+    }
+  },
+  "code_degradations": [
+    {
+      "file": "game/art_kit/spells/form_carrier_pool.gd",
+      "lines": "L69-93, L132-145, L256-301",
+      "symbol": "_build_units / _build_slot / bodies / filament",
+      "severity": "critical",
+      "description": "使用程序原生 TorusMesh(unit_guide_ring) 与 6 边 CylinderMesh(unit_filament) + Unshaded 材质直接顶替真实世界物体控制框与 F13_branch_net 枝条拓扑，绕开了真实刚体宿主包覆（A15）与 F13 精细通道网格。",
+      "violated_gates": [
+        "atom.A11",
+        "atom.A15",
+        "atom.C16",
+        "atom.C34",
+        "G08"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/form_carrier_pool.gd",
+      "lines": "L120-128",
+      "symbol": "_build_slot (surface_sheet / core_orb)",
+      "severity": "major",
+      "description": "surface_sheet 写死绑定 Media.Ice 与 FrozenPanel；core_orb 强行注入固定紫白日食配色并置零内置灯能量，绕开了 atoms_v0_4/compressed_matter_core 五相演化系统。",
+      "violated_gates": [
+        "atom.A08",
+        "atom.A13",
+        "atom.C18",
+        "G16"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/form_carrier_pool.gd",
+      "lines": "L246-253",
+      "symbol": "front()",
+      "severity": "major",
+      "description": "直接将 F03 blade 的 unfold_root_to_tip 与 sweep_bend 清零并做均匀 Vector3.ONE * radius 缩放，抹杀了不同介质（晶体齿、旋涡卷压、光学透镜）在前摇期的轮廓区分。",
+      "violated_gates": [
+        "atom.A03",
+        "atom.C04",
+        "atom.C05"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/form_carrier_pool.gd",
+      "lines": "L336-367",
+      "symbol": "retire / advance",
+      "severity": "critical",
+      "description": "对除已冻结 surface_sheet 外的所有载体强制执行 0.46s 全局缩没（slot.root.scale -> 0.001），无视各 C 原子自身的涡散/收锋/破面/脱控退出语义；且缺乏 lease_generation 校验。",
+      "violated_gates": [
+        "P0-T04",
+        "G02",
+        "G06",
+        "G07",
+        "atom.C06",
+        "atom.C09"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/lifecycle_effect_pool.gd",
+      "lines": "L13, L37-82, L84-99",
+      "symbol": "REUSABLE_ATOMS / warmup",
+      "severity": "critical",
+      "description": "全库 22 个原子/特效场景中仅预热复用 3 个（birth/dust_ring/steam）；用 TorusMesh 替代 F16_sigil（guide），用单个 QuadMesh 替代全部流体体积，并预建 8 个独立 OmniLight3D 绕开 E11 仲裁。",
+      "violated_gates": [
+        "atom.A14",
+        "atom.B05",
+        "atom.B09",
+        "atom.E11"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/lifecycle_effect_pool.gd",
+      "lines": "L199-227",
+      "symbol": "atom()",
+      "severity": "critical",
+      "description": "系统性资产降级路由：fissure/scorch/load_cracks/irregular_cavity 被降级为圆形地面投影 Decal（mark()，违反 D08 禁平面假空腔原则）；infall_stream/pressure_dissipate/comminution/byproducts 被降级为单张 QuadMesh 序列帧广告牌；其余全部（含 ice_shatter、rock_chips、ember_ignite、frost_attach 等）一律退化为 18 粒 Unshaded 三棱锥 PrismMesh 碎屑。",
+      "violated_gates": [
+        "atom.C10",
+        "atom.C16",
+        "atom.D06",
+        "atom.D07",
+        "atom.D08",
+        "atom.D09",
+        "atom.D10",
+        "atom.D11"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/lifecycle_effect_pool.gd",
+      "lines": "L26-31, L124, L147-148, L241-245",
+      "symbol": "_epoch / _lease / begin_cast / retire",
+      "severity": "critical",
+      "description": "依靠单一全局递增 _epoch 隔离施法，无每槽 lease_generation；retire() 统一 0.45s 线性淡出，易导致多施法并发串线与持久痕迹误消。",
+      "violated_gates": [
+        "P0-T01",
+        "P0-T04",
+        "G11",
+        "G15"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/dsl_spell_adapter.gd",
+      "lines": "L15-19, L103-135",
+      "symbol": "cast_admitted / compile_presentation",
+      "severity": "critical",
+      "description": "runner.running 与 stage.can_begin_presentation() 强制单施法串行；compile_presentation() 将丰富能力坍缩为 7 种粗槽（freeze/solidify/melt 全硬映射为 surface_sheet + Media.appearance('ice')，把融化强行画成冰）。",
+      "violated_gates": [
+        "P0-T01",
+        "G11",
+        "atom.C21"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/dsl_spell_adapter.gd",
+      "lines": "L136, L160-180",
+      "symbol": "_tint_impact_carriers()",
+      "severity": "critical",
+      "description": "在编译期读取上游 impact_point 端口连接的下游介质（fire/ice），直接篡改上游气弧/环波外观，严重违反 G10「发射端绝不把空气波偷染成冰刀或火焰」。",
+      "violated_gates": [
+        "G10",
+        "atom.B06",
+        "atom.C05"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/spell_readout_presenter.gd",
+      "lines": "L51-70, L168-178, L333-336, L395-403",
+      "symbol": "begin / apply / _lifecycle / _restore_environment / retire",
+      "severity": "critical",
+      "description": "全局单一 _cast_id 与 _plan；单步或整术结束即调 _forms.retire() 触发 0.46s 缩没、调 _restore_environment() 关闭主光接管，误杀并行现象灯光（P0-T02）。",
+      "violated_gates": [
+        "P0-T01",
+        "P0-T02",
+        "P0-T03",
+        "G11"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/spell_readout_presenter.gd",
+      "lines": "L82-91, L241-252, L260-278, L316-324",
+      "symbol": "apply / _sample_form / _contact / _stored_release",
+      "severity": "major",
+      "description": "L83-85 将断裂绕开为贴花+棱锥；L241-243 open_veil 未区分承载幕与纯光学幕即出 load_cracks（违 G09）；L248-251 core_orb 靠线性 root.scale 缩放（违 C18）；L263-271 任何介质碰撞无条件出碎屑、流体与地面印记（违 G03 低速擦碰禁爆碎）；L318-322 stored_release 未检查能量余额 > 0 即放尘环与流体爆团（违 G12）。",
+      "violated_gates": [
+        "G03",
+        "G09",
+        "G12",
+        "atom.C10",
+        "atom.C18",
+        "atom.C31",
+        "atom.D13"
+      ]
+    },
+    {
+      "file": "game/art_kit/spells/spell_stage.gd & spell_readout_bus.gd & admitted_spell_session.gd",
+      "lines": "spell_stage.gd:L15,50-75; bus.gd:L24-44,61-64; session.gd:L58-60",
+      "symbol": "cast_active / publish / clear / start",
+      "severity": "critical",
+      "description": "cast_active 布尔锁与 _cast_context 单施法过滤阻断并发；begin_presentation() 调 readout_bus.clear() 清空总线；缺乏脱离 cast 存活的 world_id 实体表现绑定器（P0-T03）。",
+      "violated_gates": [
+        "P0-T01",
+        "P0-T03",
+        "G11"
+      ]
+    }
+  ],
+  "p0c_studio_mounts": [
+    {
+      "mount_group": "Studio Shell & Fixtures",
+      "source_path": "res://art_lab/asset_viewer/AssetViewer.tscn",
+      "role": "Atomic Studio 交互检视与连续性门禁内核",
+      "target_atoms": [
+        "atom.A03",
+        "atom.A07",
+        "atom.C05",
+        "atom.C06"
+      ],
+      "status": "KEEP",
+      "action": "提取 Play/Pause、时间滑杆、25/55/85% Cut 按钮、三机位切换及 AB CUTS RGB8 同帧校验接口，泛化为五接口适配器。"
+    },
+    {
+      "mount_group": "Studio Shell & Fixtures",
+      "source_path": "res://art_lab/asset_viewer/CourtyardWorkbench.tscn",
+      "role": "实景照明/相机校准外壳与 JSON 预设",
+      "target_atoms": [
+        "atom.E09",
+        "atom.E10",
+        "atom.E11",
+        "atom.E12"
+      ],
+      "status": "KEEP",
+      "action": "复用 52.5°/FOV 30° 相机与灯光/雾滑杆，补充「去色盲测」与「关 Glow」全局一键开关。"
+    },
+    {
+      "mount_group": "Studio Shell & Fixtures",
+      "source_path": "res://art_lab/medium_bench/MediumBench.tscn",
+      "role": "水/冰/岩/泥盲测水渠夹具",
+      "target_atoms": [
+        "atom.A13",
+        "atom.B01",
+        "atom.B02",
+        "atom.B03",
+        "atom.B04",
+        "atom.C20"
+      ],
+      "status": "KEEP",
+      "action": "直接挂载为 GS1 冰与 GS4 清水 vs 泥浆（含新增泥浆样槽）去色盲测夹具。"
+    },
+    {
+      "mount_group": "Studio Shell & Fixtures",
+      "source_path": "res://art_lab/atom_bench_v0_4/AtomBenchV04.tscn",
+      "role": "高阶物理读数与碎块/穿孔实景夹具",
+      "target_atoms": [
+        "atom.A08",
+        "atom.C18",
+        "atom.C24",
+        "atom.C25",
+        "atom.D08",
+        "atom.D13"
+      ],
+      "status": "KEEP",
+      "action": "复用庭院水渠+火盆+石柱场景及 0..9 物理滑杆逻辑。"
+    },
+    {
+      "mount_group": "Studio Shell & Fixtures",
+      "source_path": "res://art_lab/actor_bench/ActorBench.tscn",
+      "role": "施法者与石甲骑士动作/受击力学验货台",
+      "target_atoms": [
+        "atom.E01",
+        "atom.E02",
+        "atom.E03",
+        "atom.E04",
+        "atom.E13",
+        "atom.E17",
+        "atom.E18"
+      ],
+      "status": "KEEP",
+      "action": "直接复用为 GS3 动作与受击力学验收工作台（清除 _spell_core 占位球）。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/media/ice/ice_surface_stylized.tres + ice_fracture.tres",
+      "role": "GS1 寒冰双槽标准外观包",
+      "target_atoms": [
+        "atom.B01"
+      ],
+      "status": "KEEP",
+      "action": "直接挂入 Atomic Studio 材质槽（外表面用 ice_surface_stylized，断面槽用 ice_fracture）。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/media/rock/rock_stylized.tres + materials/cleaved_stone.gdshader",
+      "role": "GS3 岩石与断面标准外观包",
+      "target_atoms": [
+        "atom.B02"
+      ],
+      "status": "KEEP",
+      "action": "直接挂载；绑定前确保测试网格 VCol G(苔)=0。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/media/water/water_surface_stylized.tres + wet_film.tscn",
+      "role": "GS4 清水与持久湿膜标准包",
+      "target_atoms": [
+        "atom.B03",
+        "atom.D03"
+      ],
+      "status": "KEEP",
+      "action": "直接挂入 MediumBench 水槽与地形湿膜测试槽。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/spells/textures/fluid_{ribbon,burst,chill,ring}_8x8.png + media/thermal/textures/{brazier_fire_8x8,steam_plume_8x8}.png",
+      "role": "通用 Mantaflow 8×8 序列帧库",
+      "target_atoms": [
+        "atom.B05",
+        "atom.B06",
+        "atom.B09",
+        "atom.D01",
+        "atom.D09"
+      ],
+      "status": "KEEP",
+      "action": "直接作为中性流体与热烟体积原语挂入调参面板。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/atoms_v0_4/compressed_matter_core/CompressedMatterCore.tscn",
+      "role": "多面体压缩核与玄武碎壳参考体",
+      "target_atoms": [
+        "atom.A08",
+        "atom.C18"
+      ],
+      "status": "KEEP",
+      "action": "屏蔽直接操作 S14 音频总线代码后，挂入五相滑杆演示。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/atoms_v0_4/procedural_clipped_shards/cleavage_library.glb",
+      "role": "16 件高质量硬切面碎块样板库",
+      "target_atoms": [
+        "atom.A15",
+        "atom.C10",
+        "atom.D07"
+      ],
+      "status": "KEEP",
+      "action": "直接挂入作为岩/木/冰碎块与宿主重拓扑基准样板。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/families/F03_arc_blade/F03_arc_blade.tscn",
+      "role": "GS2 开放气压锋面主载体",
+      "target_atoms": [
+        "atom.A03",
+        "atom.C04",
+        "atom.C05",
+        "atom.C06"
+      ],
+      "status": "REFACTOR",
+      "action": "剥离 arc_blade.gdshader 中写死的 jade 青玉色与冷蓝发光，接入五接口与 B06 折光参数后立即挂载。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/families/F04_wave/F04_wave.tscn",
+      "role": "闭合环形气压/声息前沿载体",
+      "target_atoms": [
+        "atom.A07",
+        "atom.C05",
+        "atom.C06",
+        "atom.C29"
+      ],
+      "status": "REFACTOR",
+      "action": "同 F03 剥离青玉色并校验 0/2π 接缝遮罩。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/families/F08_open_veil/F08_open_veil.tscn",
+      "role": "开放薄层幕与可穿孔护盾载体",
+      "target_atoms": [
+        "atom.A06",
+        "atom.C11",
+        "atom.C12",
+        "atom.C24",
+        "atom.C25"
+      ],
+      "status": "REFACTOR",
+      "action": "修复 veil.gd:L131 progress 变量并接入 B07/B08/structural_tear_puncture（仅用于薄幕，禁充当固体墙）。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/families/F11_ice_pillar/ice_floe.gd",
+      "role": "水渠表层原位冻结板",
+      "target_atoms": [
+        "atom.A13",
+        "atom.C20"
+      ],
+      "status": "REFACTOR",
+      "action": "固定顶面水位向下增厚生长（移除 pillar.gd 水底上浮位移），挂入 MediumBench 验证 G04。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/families/F16_sigil/F16_sigil.tscn",
+      "role": "立面/地面金石刻纹载体",
+      "target_atoms": [
+        "atom.A14",
+        "atom.B14",
+        "atom.C29"
+      ],
+      "status": "REFACTOR",
+      "action": "去除 sigil.gdshader 默认暖橙自发光，挂入 plinth/柱面测试 wrap_relic 贴合。"
+    },
+    {
+      "mount_group": "Ready & Refactorable Assets",
+      "source_path": "res://art_kit/props/{plinth,cistern,cistern_wall,j09_bridge_panel,j09_bridge_pier}.glb",
+      "role": "Studio 石作台座与 J09 桥板测试道具",
+      "target_atoms": [
+        "atom.A04",
+        "atom.A15"
+      ],
+      "status": "REFACTOR",
+      "action": "剥离 Poly Haven 暖棕 rock_face_03 贴图，改绑 trim_albedo / rock_stylized 后直接挂作实景底座。"
+    }
+  ],
+  "character_glb_telemetry": {
+    "char_mage": {
+      "path": "game/assets/models/characters/mage.glb",
+      "submesh_count": 2,
+      "total_verts": 8704,
+      "total_tris": 9954,
+      "boundary_edges": 6360,
+      "non_manifold_edges": 6360,
+      "is_watertight": false,
+      "bbox_m": [
+        1.9021,
+        2.0,
+        2.8
+      ],
+      "min_thickness_m": 1.9021,
+      "max_span_m": 2.8,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "has_uv2": false,
+      "color_attributes": {},
+      "has_vcol": false,
+      "shape_keys": [],
+      "material_slots_max": 1,
+      "material_names": [
+        "mage_paint"
+      ],
+      "submeshes": [
+        {
+          "name": "mage_skin",
+          "verts": 8662,
+          "tris": 9874,
+          "boundary_edges": 6360,
+          "non_manifold_edges": 6360,
+          "material_slots": 1,
+          "material_names": [
+            "mage_paint"
+          ],
+          "uv_layers": [
+            "UVMap"
+          ],
+          "shape_keys": [],
+          "bbox_m": [
+            1.2524,
+            0.5385,
+            1.8
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "verts": 42,
+          "tris": 80,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "material_slots": 0,
+          "material_names": [],
+          "uv_layers": [
+            "UVMap"
+          ],
+          "shape_keys": [],
+          "bbox_m": [
+            1.9021,
+            2.0,
+            2.0
+          ]
+        }
+      ]
+    },
+    "char_stone_knight": {
+      "path": "game/assets/models/characters/stone_knight.glb",
+      "submesh_count": 2,
+      "total_verts": 9331,
+      "total_tris": 10048,
+      "boundary_edges": 7280,
+      "non_manifold_edges": 7280,
+      "is_watertight": false,
+      "bbox_m": [
+        1.9021,
+        2.0,
+        3.2
+      ],
+      "min_thickness_m": 1.9021,
+      "max_span_m": 3.2,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "has_uv2": false,
+      "color_attributes": {},
+      "has_vcol": false,
+      "shape_keys": [],
+      "material_slots_max": 1,
+      "material_names": [
+        "stone_knight_paint"
+      ],
+      "submeshes": [
+        {
+          "name": "stone_knight_skin",
+          "verts": 9289,
+          "tris": 9968,
+          "boundary_edges": 7280,
+          "non_manifold_edges": 7280,
+          "material_slots": 1,
+          "material_names": [
+            "stone_knight_paint"
+          ],
+          "uv_layers": [
+            "UVMap"
+          ],
+          "shape_keys": [],
+          "bbox_m": [
+            1.6584,
+            0.6213,
+            2.2
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "verts": 42,
+          "tris": 80,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "material_slots": 0,
+          "material_names": [],
+          "uv_layers": [
+            "UVMap"
+          ],
+          "shape_keys": [],
+          "bbox_m": [
+            1.9021,
+            2.0,
+            2.0
+          ]
+        }
+      ]
+    },
+    "char_mage_staff": {
+      "path": "game/assets/models/characters/mage_staff.glb",
+      "submesh_count": 1,
+      "total_verts": 1376,
+      "total_tris": 1800,
+      "boundary_edges": 878,
+      "non_manifold_edges": 878,
+      "is_watertight": false,
+      "bbox_m": [
+        0.2815,
+        0.0988,
+        1.75
+      ],
+      "min_thickness_m": 0.0988,
+      "max_span_m": 1.75,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "has_uv2": false,
+      "color_attributes": {},
+      "has_vcol": false,
+      "shape_keys": [],
+      "material_slots_max": 1,
+      "material_names": [
+        "mage_staff_paint"
+      ],
+      "submeshes": [
+        {
+          "name": "mage_staff_skin",
+          "verts": 1376,
+          "tris": 1800,
+          "boundary_edges": 878,
+          "non_manifold_edges": 878,
+          "material_slots": 1,
+          "material_names": [
+            "mage_staff_paint"
+          ],
+          "uv_layers": [
+            "UVMap"
+          ],
+          "shape_keys": [],
+          "bbox_m": [
+            0.2815,
+            0.0988,
+            1.75
+          ]
+        }
+      ]
+    },
+    "char_stone_greatsword": {
+      "path": "game/assets/models/characters/stone_greatsword.glb",
+      "submesh_count": 1,
+      "total_verts": 1516,
+      "total_tris": 2100,
+      "boundary_edges": 854,
+      "non_manifold_edges": 854,
+      "is_watertight": false,
+      "bbox_m": [
+        0.4054,
+        0.0818,
+        1.65
+      ],
+      "min_thickness_m": 0.0818,
+      "max_span_m": 1.65,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "has_uv2": false,
+      "color_attributes": {},
+      "has_vcol": false,
+      "shape_keys": [],
+      "material_slots_max": 1,
+      "material_names": [
+        "stone_greatsword_paint"
+      ],
+      "submeshes": [
+        {
+          "name": "stone_greatsword_skin",
+          "verts": 1516,
+          "tris": 2100,
+          "boundary_edges": 854,
+          "non_manifold_edges": 854,
+          "material_slots": 1,
+          "material_names": [
+            "stone_greatsword_paint"
+          ],
+          "uv_layers": [
+            "UVMap"
+          ],
+          "shape_keys": [],
+          "bbox_m": [
+            0.4054,
+            0.0818,
+            1.65
+          ]
+        }
+      ]
+    },
+    "char_astronomer": {
+      "path": "game/assets/models/astronomer.glb",
+      "submesh_count": 2,
+      "total_verts": 8338,
+      "total_tris": 11704,
+      "boundary_edges": 4852,
+      "non_manifold_edges": 4852,
+      "is_watertight": false,
+      "bbox_m": [
+        1.9021,
+        2.0,
+        3.1463
+      ],
+      "min_thickness_m": 1.9021,
+      "max_span_m": 3.1463,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "has_uv2": false,
+      "color_attributes": {},
+      "has_vcol": false,
+      "shape_keys": [],
+      "material_slots_max": 6,
+      "material_names": [
+        "Ash brocade",
+        "Midnight velvet",
+        "Old gilt",
+        "Gunmetal",
+        "Waxed leather",
+        "Moonstone"
+      ],
+      "submeshes": [
+        {
+          "name": "Astronomer",
+          "verts": 8296,
+          "tris": 11624,
+          "boundary_edges": 4852,
+          "non_manifold_edges": 4852,
+          "material_slots": 6,
+          "material_names": [
+            "Ash brocade",
+            "Midnight velvet",
+            "Old gilt",
+            "Gunmetal",
+            "Waxed leather",
+            "Moonstone"
+          ],
+          "uv_layers": [
+            "UVMap"
+          ],
+          "shape_keys": [],
+          "bbox_m": [
+            0.9443,
+            0.6446,
+            2.1113
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "verts": 42,
+          "tris": 80,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "material_slots": 0,
+          "material_names": [],
+          "uv_layers": [
+            "UVMap"
+          ],
+          "shape_keys": [],
+          "bbox_m": [
+            1.9021,
+            2.0,
+            2.0
+          ]
+        }
+      ]
+    }
+  },
+  "texture_telemetry_count": 60
+}

@@ -72,6 +72,8 @@ VALID_STATUSES = {
     "production_ready",
     "deprecated",
 }
+CASTER_ACTION_CLIPS = {"E01", "E02", "E03", "E04", "E05", "E06", "E07", "E08", "E16"}
+FORBIDDEN_PHASE_PERCENT_TOKENS = ("25%", "55%", "85%", "realized_sections")
 
 
 def fail(msg: str) -> None:
@@ -243,6 +245,31 @@ def main() -> None:
         f"P1={phase_cnt['P1']}, P2={phase_cnt['P2']}, P3={phase_cnt['P3']})"
     )
 
+    # 1b. Guard A & B: source-agnostic decoupling + anti-puzzle / anti-percentage continuity guards
+    for aid, row in assets.items():
+        req_ro = {x.strip() for x in row["required_readouts"].split(";") if x.strip()}
+        lanes = {x.strip() for x in row["visual_lanes"].split(";") if x.strip()}
+        if "cast_lifecycle" in req_ro and aid not in CASTER_ACTION_CLIPS:
+            fail(f"{aid}: non-caster atom must NOT require cast_lifecycle in required_readouts (breaks aura/climate/terrain reuse)")
+        if "solid_section_visibility" in lanes and aid != "C10":
+            fail(f"{aid}: solid_section_visibility is strictly restricted to atom.C10 fracture handoff")
+        row_blob = " ".join(row[col] for col in ("name", "visual_lanes", "implementation", "acceptance_and_counterfactual"))
+        for tok in FORBIDDEN_PHASE_PERCENT_TOKENS:
+            if tok in row_blob:
+                fail(f"{aid}: contains forbidden stage/chunk-popping token {tok!r}")
+
+    cov_raw = cov_path.read_text(encoding="utf-8")
+    for tok in FORBIDDEN_PHASE_PERCENT_TOKENS:
+        if tok in cov_raw:
+            fail(f"corpus_coverage_v2.json contains forbidden stage/chunk-popping token {tok!r}")
+
+    for aid in ("C01", "C02", "C03", "C13", "C15", "C20", "C21", "C22", "C33"):
+        impl_text = assets[aid]["implementation"]
+        if not any(kw in impl_text for kw in ("封顶", "守恒", "耗尽", "冰尽", "水尽")):
+            fail(f"{aid}: phase/growth/mud/burn atom must declare explicit mass/fuel cap in implementation")
+
+    print("SOURCE_AGNOSTIC_AND_CONTINUITY_GUARDS_OK: 91 non-caster atoms decoupled from cast_lifecycle; mass caps enforced; zero chunk-popping/percentage tokens")
+
     # 2. Validate 52 lexemes
     cov = json.loads(cov_path.read_text(encoding="utf-8"))
     lex_src = json.loads((REPO / "game/data/magic_v0_5/language/lexicon_v1.json").read_text(encoding="utf-8"))
@@ -326,10 +353,10 @@ def main() -> None:
 
     print("ADMITTED_DAGS_L2_OK: 21/21 magic_dag_v0_5 JSONs pass L2 compatibility")
 
-    # 5. Validate 6 unseen cases (L2 + ontological guard against FlowState using rigid C16/C34)
+    # 5. Validate 8 unseen cases (L2 + sub-atoms + ontological guard against FlowState using rigid C16/C34)
     unseen = cov.get("unseen_emergent_cases", [])
-    if len(unseen) != 6:
-        fail(f"Expected 6 unseen cases, got {len(unseen)}")
+    if len(unseen) != 8:
+        fail(f"Expected 8 unseen cases (U01-U08), got {len(unseen)}")
     for u in unseen:
         arr = u["atoms_used"]
         ca = [x for x in arr if x.startswith("A")]
@@ -337,25 +364,45 @@ def main() -> None:
         cc = [x for x in arr if x.startswith("C")]
         fd = [x for x in arr if x.startswith("D")]
         de = [x for x in arr if x.startswith("E")]
-        check_l2_compatibility(f"UNSEEN:{u['case_id']}", assets, subatom_phases, ca, ba, cc, fd, de, [], u["target_phase"])
+        check_l2_compatibility(
+            f"UNSEEN:{u['case_id']}",
+            assets,
+            subatom_phases,
+            ca,
+            ba,
+            cc,
+            fd,
+            de,
+            u.get("sub_atoms", []),
+            u["target_phase"],
+        )
         if u["case_id"] == "U01" and ({"C16", "C34"} & set(arr)):
             fail("U01 mud case must not invoke rigid-only operators C16/C34")
 
     if len(cov.get("out_of_scope_boundaries", [])) != 3:
         fail("Expected 3 out_of_scope_boundaries (N30-N32)")
 
-    print("UNSEEN_CASES_L2_OK: 6/6 unseen cases pass L2 compatibility with 0 ontological violations")
+    print("UNSEEN_CASES_L2_OK: 8/8 unseen cases pass L2 compatibility (including sub-atoms) with 0 ontological violations")
 
-    # 6. Markdown 1:1 sync & execution_roadmap.md P1_CORPUS_SPELLS + P0a-P0d + P0-T01..T09 sync
+    # 6. Markdown 1:1 full-column sync & execution_roadmap.md P1_CORPUS_SPELLS + P0a-P0d + P0-T01..T10 + AGENTS.md check
     bp_text = bp_path.read_text(encoding="utf-8")
     mx_text = mx_path.read_text(encoding="utf-8")
     rm_text = rm_path.read_text(encoding="utf-8")
+    agents_path = REPO / "AGENTS.md"
+    if not agents_path.is_file() or "docs/art_assets/v2/README.md" not in agents_path.read_text(encoding="utf-8"):
+        fail("AGENTS.md missing authoritative docs/art_assets/v2/README.md entrypoint")
 
     for aid, row in assets.items():
         name_tok = f"**{row['name']}**" if row["sub_atoms"] == "-" else f"**{row['name']}**<br>子原子：`{row['sub_atoms']}`"
-        token = f"| `{aid}` (`{row['canonical_id']}`) | `{row['phase']}` / `{row['batch']}` | {name_tok} |"
-        if token not in bp_text:
-            fail(f"atomic_presentation_blueprint.md drifted or missing row for {aid}: {token}")
+        io_tok = f"`{row['accepts_state_kind']}` → `{row['produces_visual_kind']}`"
+        ro_tok = f"必:`{row['required_readouts']}`<br>选:`{row['optional_readouts']}`<br>条:`{row['conditional_readouts']}`"
+        expected_line = (
+            f"| `{aid}` (`{row['canonical_id']}`) | `{row['phase']}` / `{row['batch']}` | {name_tok} | "
+            f"`{row['spatial_domains']}` | {io_tok} | {ro_tok} | `{row['visual_lanes']}` | `{row['compatible_packs']}` | "
+            f"{row['implementation'].replace('|', chr(92) + '|')} | {row['acceptance_and_counterfactual'].replace('|', chr(92) + '|')} |"
+        )
+        if expected_line not in bp_text:
+            fail(f"atomic_presentation_blueprint.md full-row mismatch for {aid}")
 
     for lid in expected_lex_ids:
         if f"| `{lid}` |" not in mx_text:
@@ -366,6 +413,9 @@ def main() -> None:
     for d in cov["admitted_dags"]:
         if f"| `{d['dag_id']}` |" not in mx_text:
             fail(f"corpus_coverage_matrix.md missing DAG {d['dag_id']}")
+    for u in unseen:
+        if f"| `{u['case_id']}` |" not in mx_text:
+            fail(f"corpus_coverage_matrix.md missing unseen case {u['case_id']}")
 
     m = re.search(r"P1_CORPUS_SPELLS:\s*\[([^\]]+)\]", rm_text)
     if not m:
@@ -375,11 +425,11 @@ def main() -> None:
     if rm_p1 != expected_p1:
         fail(f"execution_roadmap.md P1_CORPUS_SPELLS {rm_p1} != computed {expected_p1}")
 
-    for gate in ("P0a", "P0b", "P0c", "P0d", "GS1-WL") + tuple(f"P0-T0{i}" for i in range(1, 10)):
+    for gate in ("P0a", "P0b", "P0c", "P0d", "GS1-WL") + tuple(f"P0-T{i:02d}" for i in range(1, 11)):
         if gate not in rm_text:
             fail(f"execution_roadmap.md missing required marker {gate}")
 
-    print("MARKDOWN_AND_ROADMAP_SYNC_OK: blueprint, matrix, P1_CORPUS_SPELLS, P0a-P0d, and P0-T01..P0-T09 synchronized")
+    print("MARKDOWN_AND_ROADMAP_SYNC_OK: blueprint (full-row 100/100), matrix, AGENTS.md, P1_CORPUS_SPELLS, P0a-P0d, and P0-T01..P0-T10 synchronized")
 
 
 if __name__ == "__main__":

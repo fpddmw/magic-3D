@@ -1,6 +1,6 @@
 # 原子资产族与薄编排契约总览
 
-> **【已升级至 v2.0 第一性原理原子演出体系 · 2026-12-03】**：本目录下方 `v1.1` 双账目录（[catalog.md](catalog.md)、[ledger.csv](ledger.csv)、[thin_contract.md](thin_contract.md)、[pilot_F03_arc_blade.md](pilot_F03_arc_blade.md)）已收束并归档为历史迁移索引；**后续所有演出资产定义、52 词 × 47 题全覆蓋证明、`Atomic Studio` 验收与分期施工请唯一以 [v2 原子演出总入口（v2/README.md）](v2/README.md) 为准。**
+> **【已升级至 v2.0 · P0a-r2 第一性原理原子演出体系 · 2026-12-03】**：本目录下方 `v1.1` 双账目录（[catalog.md](catalog.md)、[ledger.csv](ledger.csv)、[thin_contract.md](thin_contract.md)、[pilot_F03_arc_blade.md](pilot_F03_arc_blade.md)）已收束并归档为历史迁移索引；**后续所有演出资产定义、52 词 × 47 题 × 21 DAG × 8 盲测（`U01–U08`）全覆盖证明、全源解耦与存量守恒规则、`Atomic Studio` 验收与分期施工请唯一以 [v2 原子演出总入口（v2/README.md）](v2/README.md) 为准。**
 >
 > 当前历史文档状态：**研究基线（v1.1 校准版）**。本目录资产与管线尚未经过实机批量验证，任何标注为「待设计/制作」的条目均不得宣告为已成立能力。
 
