@@ -1,0 +1,154 @@
+{
+  "version": "0.5",
+  "id": "project_ice_body",
+  "label": "定向投射冰簇",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "courtyard_v0_5_unified",
+    "intent": "将已选中的真实ice碎块高速投向准星目标。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "ice"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "material"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "bodies": {
+        "type": "BodySet"
+      },
+      "aim": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {
+      "bodies": {
+        "type": "BodySet",
+        "from_input": "bodies"
+      }
+    },
+    "entry": "work",
+    "completion": {
+      "node": "work",
+      "event": "timeout"
+    },
+    "minimum_mana": 2,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "bodies",
+      "media": [
+        "ice"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "work",
+        "phase": "enter",
+        "index": 1,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "定向投射冰簇",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "earth"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "effect",
+        "kind": "Material",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Body",
+          "geometry": {
+            "shape": "mass",
+            "extent_m": 0.75,
+            "bodies": 6
+          },
+          "reference": {
+            "anchor": "target",
+            "bind": "live"
+          },
+          "distribution": "uniform"
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "work"
+      ],
+      "nodes": [
+        {
+          "id": "work",
+          "contract": "supply",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "effect"
+            },
+            {
+              "op": "Drive",
+              "ability": "project",
+              "target": "effect",
+              "axis": "aim"
+            }
+          ],
+          "active": [],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "effect"
+            }
+          ],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "supply",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 0.6
+      }
+    ],
+    "Expression": []
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "actor": "adventurer",
+  "budget": {
+    "external_reserve": [],
+    "mana": {
+      "mana_per_s": 47.936,
+      "max_paid_mana": 221.704,
+      "rates": {
+        "c0_d4": 47.936
+      },
+      "reserve_capacity": 0,
+      "tariff_version": "tariff-0.3.1",
+      "total_impulse_budget": 0,
+      "upfront_mana": 29.96
+    },
+    "minimum_mana": 221.704,
+    "minimum_start_mana": 221.704,
+    "physics": {
+      "bodies": 0,
+      "edges": 0,
+      "field_target_checks_per_step": 0,
+      "nodes": 0,
+      "quads": 0,
+      "sustained_force_ceiling_n": 0
+    },
+    "rates": {
+      "c0_d4": 47.936
+    },
+    "render": {
+      "layers": 0,
+      "tracks": 0
+    },
+    "reserve_obligations": [],
+    "tariff_version": "tariff-0.3.1",
+    "upfront_mana": 29.96
+  },
+  "cast_profile": {
+    "max_channel_s": 4.0,
+    "min_commit_s": 0.25,
+    "sustain_mode": "sustained_channel",
+    "tier": 3
+  },
+  "concepts": [
+    {
+      "id": "c0_d1",
+      "nature": "gravity"
+    }
+  ],
+  "contracts": [
+    {
+      "controller": "caster",
+      "focus": "none",
+      "id": "c0_d3",
+      "max_s": 4.0,
+      "mobility": "free",
+      "provider": "@caster"
+    }
+  ],
+  "edges": [
+    {
+      "event": "release",
+      "from": "c0_d4",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "from": {
+        "kind": "knot",
+        "name": "aim",
+        "pin": {
+          "generation": "1",
+          "id": "courtyard_aim",
+          "kind": "world_handle",
+          "namespace": "world",
+          "view": "position"
+        }
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d4",
+        "port": "aim",
+        "rule": "gather_ice"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "kind": "locus",
+        "xyz_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d4",
+        "port": "anchor",
+        "rule": "gather_ice"
+      },
+      "type": "Locus"
+    }
+  ],
+  "entry": [
+    "c0_d4"
+  ],
+  "expression": [],
+  "format": "magic_dag_v0_5",
+  "id": "gather_ice_sustain",
+  "nodes": [
+    {
+      "active": [
+        {
+          "ability": "accelerate",
+          "axis": "up",
+          "op": "Drive",
+          "target": "c0_d0"
+        },
+        {
+          "ability": "accelerate",
+          "axis": "aim",
+          "op": "Drive",
+          "target": "c0_d2"
+        }
+      ],
+      "contract": "c0_d3",
+      "enter": [
+        {
+          "ability": "form",
+          "op": "Establish",
+          "target": "c0_d0"
+        },
+        {
+          "ability": "form",
+          "op": "Establish",
+          "target": "c0_d2"
+        }
+      ],
+      "exit": [
+        {
+          "ability": "end",
+          "op": "Withdraw",
+          "target": "c0_d0"
+        },
+        {
+          "ability": "end",
+          "op": "Withdraw",
+          "target": "c0_d2"
+        }
+      ],
+      "id": "c0_d4",
+      "join": "any"
+    }
+  ],
+  "port_types": [
+    "Locus",
+    "BodySet",
+    "FieldHandle",
+    "RelationHandle",
+    "ReserveHandle"
+  ],
+  "ports": {
+    "gather_ice": {
+      "completion": {
+        "event": "release",
+        "node": "c0_d4"
+      },
+      "entry": "c0_d4",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        },
+        "anchor": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {
+        "held_ice": {
+          "from_input": "anchor",
+          "type": "BodySet",
+          "value": "filtered"
+        }
+      },
+      "processes": [
+        "c0_d4"
+      ]
+    }
+  },
+  "recipe_version": "0.3.1",
+  "relations": [],
+  "scale": "large",
+  "scope": {
+    "gather_ice": {
+      "act": [
+        {
+          "aim_binding": null,
+          "aim_port": null,
+          "external_alias": null,
+          "filter_input": "anchor",
+          "index": 0,
+          "node": "c0_d4",
+          "phase": "active"
+        },
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "anchor",
+          "index": 1,
+          "node": "c0_d4",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "claimable",
+        "excluded_media": [],
+        "input": "anchor",
+        "media": [
+          "ice"
+        ],
+        "mode": "acquire",
+        "radius_m": 4.5,
+        "tags_all": [],
+        "target_type": "BodySet"
+      },
+      "mechanisms": [
+        "gravity"
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "concept": "c0_d1",
+      "id": "c0_d0",
+      "kind": "Field",
+      "source": {
+        "kind": "Manifest"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "distribution": "uniform",
+        "geometry": {
+          "extent_m": 4.5,
+          "shape": "sphere"
+        },
+        "reference": {
+          "anchor": "target",
+          "bind": "enter"
+        }
+      }
+    },
+    {
+      "concept": "c0_d1",
+      "id": "c0_d2",
+      "kind": "Field",
+      "source": {
+        "kind": "Manifest"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "distribution": "uniform",
+        "geometry": {
+          "extent_m": 4.5,
+          "shape": "sphere"
+        },
+        "reference": {
+          "anchor": "aim_point",
+          "bind": "live"
+        }
+      }
+    }
+  ],
+  "version": "0.5"
+}

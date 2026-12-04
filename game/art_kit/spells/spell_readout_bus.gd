@@ -451,6 +451,10 @@ static func pack(kind: StringName, data: Dictionary) -> Dictionary:
 			packet = {"fraction": clampf(data.fraction, 0.0, 1.0), "bed": data.bed, "footprint": data.footprint}
 			if data.get("waterline_y") is float or data.get("waterline_y") is int:
 				packet.waterline_y = float(data.waterline_y)
+			if data.get("subgrid_spatial") is bool:
+				packet.subgrid_spatial = data.subgrid_spatial
+			if data.get("locus") is Vector3:
+				packet.locus = data.locus
 			if data.get("grid_dims") is Vector2i:
 				packet.grid_dims = data.grid_dims
 			if data.get("h_ice_field") is Array:
@@ -546,6 +550,8 @@ static func pack(kind: StringName, data: Dictionary) -> Dictionary:
 				"remaining_stock_mg": int(data.get("remaining_stock_mg", 0)),
 				"area_m2": float(data.get("area_m2", 1.0)),
 			}
+			if data.get("position") is Vector3:
+				packet.position = data.position
 		&"joint_seam_state":
 			if not _strings(data, ["world_id", "seam_id"]) or not data.get("locked") is bool:
 				return {}

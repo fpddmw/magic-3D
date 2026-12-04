@@ -178,6 +178,14 @@ func release_when_ready(seconds := 0.0, target_cast_id := "") -> void:
 				release_after = due
 
 
+func release_active_channels(why := "handoff") -> void:
+	for entry: Dictionary in cast_sessions.values():
+		var r: DAG = entry.get("runner")
+		var prof: Dictionary = entry.get("profile", {})
+		if is_instance_valid(r) and r.running and prof.get("sustain_mode") == "sustained_channel":
+			r.request_release(why)
+
+
 func advance(dt: float) -> void:
 	var finished_ids: Array[String] = []
 	for key: String in cast_sessions.keys():

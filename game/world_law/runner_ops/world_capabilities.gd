@@ -12,6 +12,10 @@ const Grant = preload("res://world_law/capabilities/arcane_grant.gd")
 const Guide = preload("res://world_law/proxies/constraint_proxy.gd")
 const Contact = preload("res://world_law/capabilities/world_contact.gd")
 const ThermalOps = preload("res://world_law/runner_ops/thermal_operations.gd")
+const Rigid = preload("res://world_law/proxies/rigid_proxy.gd")
+const Pool = preload("res://world_law/proxies/water_pool_proxy.gd")
+const Flow = preload("res://world_law/capabilities/material_flow.gd")
+const Media = preload("res://art_kit/spells/medium_material_library.gd")
 const Scales = preload("res://world_law/physics_scales_v0_4.gd")
 const MICRO := 1_000_000.0
 const CONTACT_WATCH := &"admitted_contact_watch"
@@ -65,7 +69,11 @@ func apply(node: Dictionary, rule: Dictionary, job: Dictionary, dt: float) -> St
 			return project(node, rule, job, where, id)
 		"impulse", "sustain_force":
 			return pressure(node, rule, job, where, radius, id, dt)
-		"freeze", "solidify", "melt", "warm":
+		"solidify":
+			if String(op.subject.get("spatial", {}).get("carrier", "")) == "Body":
+				return solidify(node, rule, job, where, radius, id)
+			_heat.apply(self, node, rule, job, where, radius, id, dt)
+		"freeze", "melt", "warm":
 			_heat.apply(self, node, rule, job, where, radius, id, dt)
 		"bear_load":
 			return bear(node, rule, op, where, radius, id)
@@ -167,9 +175,11 @@ func accelerate(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vect
 		else:
 			var well := provider as Gravity
 			var r := float(rule.radius) if rule.radius != null else radius
-			succeeded = well.attach_gravity(world, id, where, acceleration / Scales.G0_M_S2, r,
+			var pull_center: Vector3 = (Vector3(job.aim) + Vector3.UP * 0.75) if (op.axis == "aim" and job.aim is Vector3) else where
+			succeeded = well.attach_gravity(world, id, pull_center, acceleration / Scales.G0_M_S2, r,
 				0.0, account, queue, selector)
 			well.constant_acceleration = rule.radius != null
+			well.settle_radius = 0.75 if (op.axis == "aim" and rule.selection_type == "BodySet") else 0.0
 			well.use_admitted_members = rule.selection_type in ["BodySet", "FieldHandle"]
 			for pin in bodies:
 				well.admitted_members.append(book.live_body(pin))
@@ -189,6 +199,11 @@ func accelerate(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vect
 	if active is Zone:
 		_advance_gravity_zone(active, node, dt)
 	else:
+		if active is Gravity and op.axis == "aim":
+			var current_aim: Vector3 = Vector3(job.aim) if job.aim is Vector3 else where
+			var pull_center := current_aim + Vector3.UP * 0.75
+			active._center = pull_center
+			active.global_position = pull_center
 		active._physics_process(dt)
 		if active is Compression:
 			var state: Dictionary = active.state
@@ -347,14 +362,31 @@ func _radial_pressure(rule: Dictionary, geometry: Dictionary, where: Vector3, ra
 		var body := _collider(record.engine_binding)
 		if not body or body == runner._bindings.get("caster_node") or not _allows(body, rule):
 			continue
-		var delta := body.global_position - where
+		var target_pos := body.global_position
+		if body is RigidBody3D and body.freeze and body.has_method("local_failure_load_at_world"):
+			var fp: Vector2 = record.geometry.get("footprint_m", Vector2.ONE)
+			var local_c := body.to_local(where)
+			local_c.x = clampf(local_c.x, -fp.x * 0.5, fp.x * 0.5)
+			local_c.z = clampf(local_c.z, -fp.y * 0.5, fp.y * 0.5)
+			local_c.y = body.waterline_y_local() if body.has_method("waterline_y_local") else 0.0
+			target_pos = body.to_global(local_c)
+		elif body is Rigid and body.freeze and record.geometry.has("size_m"):
+			var sz: Vector3 = record.geometry.size_m
+			var half := sz * 0.5
+			var com := (body as Rigid).center_of_mass
+			var local_r := body.to_local(where)
+			local_r.x = clampf(local_r.x, com.x - half.x, com.x + half.x)
+			local_r.y = clampf(local_r.y, com.y - half.y, com.y + half.y)
+			local_r.z = clampf(local_r.z, com.z - half.z, com.z + half.z)
+			target_pos = body.to_global(local_r)
+		var delta := target_pos - where
 		var distance := Vector2(delta.x, delta.z).length() if height > 0 else delta.length()
-		if distance > radius or (height > 0 and (delta.y < 0.0 or delta.y > height)):
+		if distance > radius or (height > 0 and (delta.y < -0.5 or delta.y > height)):
 			continue
 		var weight := maxf(0.0, 1.0 - distance / radius)
 		if weight <= 0.0:
 			continue
-		recipients.append({"body": body, "id": record.world_id, "delta": delta, "weight": weight, "distance": distance})
+		recipients.append({"body": body, "id": record.world_id, "delta": delta, "weight": weight, "distance": distance, "point": target_pos})
 	recipients.sort_custom(func(a, b): return a.distance < b.distance if a.distance != b.distance else a.id < b.id)
 	recipients = recipients.slice(0, runner._limits.targets)
 	for site in recipients:
@@ -374,7 +406,7 @@ func _radial_pressure(rule: Dictionary, geometry: Dictionary, where: Vector3, ra
 			"tangential": axis = Vector3.UP.cross(axis)
 		var body: PhysicsBody3D = site.body
 		var j: Vector3 = axis * impulse * site.weight / weight_sum
-		var point := body.global_position
+		var point: Vector3 = site.point
 		if Contact.settle(book, queue, body, j, point, .25, id, str(_serial), mode):
 			emit(id, site.id, "impulse_delivery", "mechanical", point, {}, {"applied_impulse_Ns": j}, runner._mana_id)
 
@@ -422,6 +454,92 @@ func bear(node: Dictionary, rule: Dictionary, op: Dictionary, where: Vector3, ra
 	if not relation_pin.is_empty():
 		node.providers[provider_key(op)].relation_pin = relation_pin
 
+	return ""
+
+
+func solidify(node: Dictionary, _rule: Dictionary, job: Dictionary, where: Vector3, radius: float, id: String) -> String:
+	var op: Dictionary = job.op
+	if node.providers.has(provider_key(op)):
+		return ""
+	var search_r := maxf(radius * 2.5, 3.8)
+	var sources: Array[Dictionary] = []
+	var pool_rids: Array[RID] = []
+	for rec in book.bound_worlds():
+		var body := rec.engine_binding
+		if not is_instance_valid(body) or body.is_queued_for_deletion() or not (body is Pool):
+			continue
+		if bool(rec.components.get("water_cell", {}).get("partitioned_section", false)):
+			continue
+		pool_rids.append((body as PhysicsBody3D).get_rid())
+		var pool := body as Pool
+		if pool.total_liquid_mg() <= 0:
+			continue
+		var d := ThermalOps._receiver_distance(rec, pool, where)
+		if d <= search_r:
+			sources.append({"id": rec.world_id, "dist": d})
+	sources.sort_custom(func(a: Dictionary, b: Dictionary): return a.dist < b.dist if a.dist != b.dist else a.id < b.id)
+	var source_ids: Array[String] = []
+	for item: Dictionary in sources:
+		source_ids.append(String(item.id))
+	if source_ids.is_empty():
+		emit(id, id, "dry_phase", "material", where, {"reason": "no_connected_water"}, {"mass_mg": 0})
+		runner.publish_readout("contact_settlement", {"step_id": node.id, "process": node.id,
+			"position": where, "normal": Vector3.UP, "actor_hit": false, "medium": "ice",
+			"event": "dry_phase", "impulse_Ns": 0.0})
+		return "empty_selection"
+	var world := host()
+	var ground_pos := where
+	if world.is_inside_tree() and world.get_world_3d() != null:
+		var ray := PhysicsRayQueryParameters3D.create(where + Vector3.UP * 1.2, where + Vector3.DOWN * 3.0)
+		ray.exclude = pool_rids
+		var hit := world.get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit.is_empty() and hit.position is Vector3:
+			ground_pos = hit.position
+	var proxy := Rigid.new()
+	proxy.name = "IceBarrier_%d" % _serial
+	_serial += 1
+	world.add_child(proxy)
+	proxy.global_position = ground_pos
+	proxy.fracture_capacity_N = 320.0
+	var cross := Vector2(1.30, 0.30)
+	var max_len := 1.10
+	var target_mg := roundi(cross.x * cross.y * max_len * Rigid.default_density_mg_m3("ice"))
+	var barrier_id := id + "/ice_barrier"
+	while book.world(barrier_id):
+		_serial += 1
+		barrier_id = "%s/ice_barrier_%d" % [id, _serial]
+	var cfg := {
+		"provenance_mode": "advected_gather",
+		"anchor_mode": "ground_rooted",
+		"growth_axis_local": Vector3.UP,
+		"cross_section_m": cross,
+		"max_length_m": max_len,
+		"source_ids": source_ids,
+		"flow_helper": Flow.new(book, queue),
+		"material_override": Media.Ice,
+	}
+	if not proxy.begin_continuous_establishment(book, barrier_id, "admitted_solidify", "ice", cfg):
+		dispose(proxy)
+		return "solidify_capability_gap"
+	var readout_meta := {
+		"step_id": node.id,
+		"process": node.id,
+		"cast_id": runner._cast,
+		"phenomenon_id": runner._phenomenon_id,
+		"phenomenon_generation": runner._phenomenon_generation,
+	}
+	proxy.step_continuous_establishment(roundi(float(target_mg) * 0.12), "enter", runner.readout_bus, readout_meta)
+	if proxy.established_mass_mg() <= 0:
+		proxy.finish_continuous_establishment(true, Vector3.ZERO, runner.readout_bus, readout_meta)
+		dispose(proxy)
+		return "empty_selection"
+	node.providers[provider_key(op)] = {
+		"kind": "solidify",
+		"proxy": proxy,
+		"target_mg": target_mg,
+		"duration": maxf(0.25, float(node.duration)),
+		"process_id": node.id,
+	}
 	return ""
 
 
@@ -573,6 +691,24 @@ func advance(node: Dictionary, dt: float) -> bool:
 				if provider.node is Pressure:
 					data.max_pressure_ratio = provider.node.max_pressure_ratio
 				runner.publish_readout("support_pressure", data)
+			"solidify":
+				var proxy: Rigid = provider.get("proxy")
+				if is_instance_valid(proxy) and not proxy._establishment.is_empty() and bool(proxy._establishment.get("active", false)):
+					var slice_mg := maxi(1, roundi(float(provider.target_mg) * (dt / maxf(0.05, float(provider.duration)))))
+					var meta := {
+						"step_id": node.id,
+						"process": node.id,
+						"cast_id": runner._cast,
+						"phenomenon_id": runner._phenomenon_id,
+						"phenomenon_generation": runner._phenomenon_generation,
+					}
+					var snap := proxy.step_continuous_establishment(slice_mg, "step", runner.readout_bus, meta)
+					if bool(snap.get("source_exhausted", false)) or bool(snap.get("headroom_blocked", false)) \
+							or float(snap.get("length_m", 0.0)) >= float(snap.get("max_length_m", 1.1)) - 1.0e-4:
+						proxy.finish_continuous_establishment(false, Vector3.ZERO, runner.readout_bus, meta)
+						finished = true
+				else:
+					finished = true
 	return finished
 
 
@@ -629,6 +765,17 @@ func release_provider(provider: Dictionary) -> void:
 				entry.grant.sever_relation("cast_released")
 				dispose(entry.guide)
 				dispose(entry.grant)
+		"solidify":
+			var proxy: Rigid = provider.get("proxy")
+			if is_instance_valid(proxy) and not proxy._establishment.is_empty() and bool(proxy._establishment.get("active", false)):
+				var meta := {
+					"step_id": String(provider.get("process_id", "")),
+					"process": String(provider.get("process_id", "")),
+					"cast_id": runner._cast if runner else "",
+					"phenomenon_id": runner._phenomenon_id if runner else "",
+					"phenomenon_generation": runner._phenomenon_generation if runner else 0,
+				}
+				proxy.finish_continuous_establishment(false, Vector3.ZERO, runner.readout_bus if runner else null, meta)
 
 
 func dispose(node: Node) -> void:

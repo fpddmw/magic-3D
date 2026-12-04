@@ -344,6 +344,7 @@ func sample_lease(token: Dictionary, readout_kind: StringName, packet: Dictionar
 					waterline_h = maxf(0.001, float(packet.waterline_y) - float(packet.bed.y))
 				slot.body.install_waterline_sheet(packet.footprint, waterline_h)
 				slot.body.set_phase_fraction(packet.fraction)
+				slot.body.visible = not bool(packet.get("subgrid_spatial", false))
 		&"body_cluster":
 			bodies(slot, packet, String(extra.get("layout", "arc")), float(extra.get("width_m", 1.5)))
 		&"open_veil":
@@ -682,6 +683,7 @@ func _release(slot: Slot) -> void:
 	if slot.pass_effect:
 		slot.pass_effect.enabled = false
 	if slot.kind == &"surface_sheet":
+		slot.body.visible = true
 		slot.body.reset_waterline_sheet()
 	for emitter in slot.particles:
 		if is_instance_valid(emitter):

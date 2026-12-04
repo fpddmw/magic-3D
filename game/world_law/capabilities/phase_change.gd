@@ -35,9 +35,10 @@ static func apply_thermal_flux(flow: Flow, target_id: String, account_id: String
 		var res := pool.apply_cooling_flux(-signed_micro_J, account_id, operation, locus_world, radius_m, diagnostic) \
 			if signed_micro_J < 0 else pool.apply_warming_flux(signed_micro_J, account_id, operation, locus_world, radius_m, diagnostic)
 		var delta_mg: int = int(res.get("frozen_delta_mg", 0)) if signed_micro_J < 0 else -int(res.get("melted_delta_mg", 0))
-		if is_instance_valid(readout_bus) and readout_bus.has_method("publish"):
+		if (delta_mg != 0 or pool.total_ice_mg() > 0) and is_instance_valid(readout_bus) and readout_bus.has_method("publish"):
 			var snap := pool.phase_field_snapshot()
 			snap.merge(readout_meta, true)
+			_freeze_readout(snap)
 			readout_bus.publish(&"phase_fraction", snap)
 		res.delta_ice_mg = delta_mg
 		return res
@@ -85,6 +86,7 @@ static func apply_thermal_flux(flow: Flow, target_id: String, account_id: String
 				"capped_cells": 1 if wet_total > 0 else 0,
 			}
 			capped_pkt.merge(readout_meta, true)
+			_freeze_readout(capped_pkt)
 			readout_bus.publish(&"phase_fraction", capped_pkt)
 			var dep_pkt := {
 				"world_id": target_id,
@@ -95,6 +97,7 @@ static func apply_thermal_flux(flow: Flow, target_id: String, account_id: String
 				"area_m2": area,
 			}
 			dep_pkt.merge(readout_meta, true)
+			_freeze_readout(dep_pkt)
 			readout_bus.publish(&"surface_deposit", dep_pkt)
 		return {
 			"status": "stock_capped" if wet_total > 0 else "dry_surface_frost_only",
@@ -127,6 +130,7 @@ static func apply_thermal_flux(flow: Flow, target_id: String, account_id: String
 			"capped_cells": 1 if new_frost >= wet_total else 0,
 		}
 		pkt.merge(readout_meta, true)
+		_freeze_readout(pkt)
 		readout_bus.publish(&"phase_fraction", pkt)
 		var dep := {
 			"world_id": target_id,
@@ -137,6 +141,7 @@ static func apply_thermal_flux(flow: Flow, target_id: String, account_id: String
 			"area_m2": area,
 		}
 		dep.merge(readout_meta, true)
+		_freeze_readout(dep)
 		readout_bus.publish(&"surface_deposit", dep)
 	return {
 		"status": "committed",
@@ -146,6 +151,17 @@ static func apply_thermal_flux(flow: Flow, target_id: String, account_id: String
 		"spent_micro_J": cost_uJ,
 		"stock_capped": new_frost >= wet_total,
 	}
+
+
+static func _freeze_readout(value: Variant) -> void:
+	if value is Dictionary:
+		for v in value.values():
+			_freeze_readout(v)
+		value.make_read_only()
+	elif value is Array:
+		for v in value:
+			_freeze_readout(v)
+		value.make_read_only()
 
 
 static func _convert(cell: Pool, lot: String, mg: int, account_id: String, operation: String,

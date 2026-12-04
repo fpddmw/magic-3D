@@ -887,7 +887,7 @@ func _canonical_catalog() -> void:
 			count += 1
 		world.queue_free()
 		await _ticks(2)
-	_check("catalog/all_21_exported_dags_parse", count == 21)
+	_check("catalog/all_24_exported_dags_parse", count == 24)
 	_metrics.canonical_dags = count
 
 

@@ -333,6 +333,7 @@ var _body_versions: Dictionary
 var _control: Dictionary[String, Dictionary]
 var _handles: Dictionary[String, RuntimeHandle]
 var _knots: Dictionary[String, Dictionary]
+var _mutable_knots: Dictionary[String, bool]
 var _runtime_serial := 0
 var _casts: Dictionary[String, bool]
 
@@ -572,6 +573,35 @@ func bind_knot(id: String, pin: Dictionary) -> bool:
 
 func knot(id: String) -> Dictionary:
 	return _knots.get(id, {}).duplicate()
+
+
+## Rebind a session-mutable positional/custody knot (e.g. held_ice centroid).
+func rebind_knot(id: String, pin: Dictionary) -> bool:
+	if id.is_empty():
+		return false
+	if pin.has("xyz"):
+		var xyz: Variant = pin.xyz
+		if not xyz is Vector3 or not xyz.is_finite():
+			return false
+	elif pin.get("kind") == "world":
+		if not live_body(pin):
+			return false
+	else:
+		var handle := _pinned_handle(pin)
+		if not handle or not live_handle(pin, handle.controller):
+			return false
+	_knots[id] = pin.duplicate()
+	_mutable_knots[id] = true
+	return true
+
+
+func is_mutable_knot(id: String) -> bool:
+	return _mutable_knots.get(id, false)
+
+
+func clear_knot(id: String) -> void:
+	_knots.erase(id)
+	_mutable_knots.erase(id)
 
 
 func claim_cast(id: String) -> bool:

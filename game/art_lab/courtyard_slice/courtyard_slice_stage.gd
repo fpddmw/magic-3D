@@ -10,6 +10,9 @@ const Warmup = preload("courtyard_spell_warmup.gd")
 const ARSENAL := [&"f03", &"b1", &"j08", &"gravity_horizon_ritual", &"molten_reactor_sun",
 	&"zero_g_lift", &"heavy_g_crush", &"gale_pry_barricade"]
 const ARSENAL_LABELS := ["F03 弧刃", "B1 牵石", "J08 冰桥", "T3 引力", "熔岩炉", "失重域", "超重域", "风撬"]
+const ICE_ARSENAL := [&"gather_ice_sustain", &"project_ice_volley", &"raise_ice_barrier", &"thermal_warm_pulse"]
+const ICE_ARSENAL_KEYS := [KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
+const ICE_ARSENAL_LABELS := ["择冰悬停", "碎冰齐射", "借水冰障", "温脉融蒸"]
 const POISE_BREAK_LIMIT := 3
 const CLEAVE_IMPULSE_NS := 270.0
 const Reflection = preload("res://art_kit/media/water/water_emitter_reflection.gd")
@@ -447,11 +450,26 @@ func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF, held := false
 
 func default_aim(id: StringName) -> Vector3:
 	match id:
-		&"freeze_water_surface": return water.global_position
+		&"freeze_water_surface", &"j08", &"gather_ice_sustain", &"raise_ice_barrier", &"thermal_warm_pulse":
+			return water.global_position
 		&"gravity_horizon_ritual", &"molten_reactor_sun", &"pure_gravity_gather": return Vector3(-4.4, 0, -2.7)
 		&"zero_g_lift": return props.stock.global_position
 		&"gale_pry_barricade": return Vector3(-6.35, .55, 1.40)
+		&"project_ice_volley", &"guided_ice_volley":
+			return knight.global_position + Vector3.UP
 	return knight.global_position + Vector3.UP
+
+
+func switch_or_start_spell(id: StringName, aim: Vector3 = Vector3.INF, held := false) -> bool:
+	if channel_live():
+		session.release_active_channels("handoff")
+		_channel_key = 0
+		_channel_mouse = false
+		if is_instance_valid(runner) and runner.running:
+			runner._physics_process(1.0 / 60.0)
+		if mage._action in [&"channel_loop", &"channel_start", &"channel_end"]:
+			mage._action = &""
+	return start_spell(id, aim, held)
 
 
 func cast_dsl(path: String, aim: Vector3) -> bool:
@@ -627,11 +645,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_E:
 			props.push_ballast(_cursor_aim(get_viewport().get_mouse_position()))
 		_:
-			if code < KEY_1 or code > KEY_8:
-				return
-			var id: StringName = ARSENAL[code - KEY_1]
+			var id := &""
+			if code >= KEY_1 and code <= KEY_8:
+				id = ARSENAL[code - KEY_1]
+			else:
+				var ice_slot := ICE_ARSENAL_KEYS.find(code)
+				if ice_slot < 0:
+					return
+				id = ICE_ARSENAL[ice_slot]
 			preview_recipe = String(id)
-			if start_spell(id, _cursor_aim(get_viewport().get_mouse_position()), true) and channel_live():
+			if switch_or_start_spell(id, _cursor_aim(get_viewport().get_mouse_position()), true) and channel_live():
 				_channel_key = code
 	get_viewport().set_input_as_handled()
 
@@ -665,7 +688,7 @@ func _build_hud() -> void:
 	_hud_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	labels.add_child(_hud_status)
 	var keys := Label.new()
-	keys.text = "1 弧刃  2 牵石  3 冰桥  4 引力  5 熔岩炉  6 失重  7 超重  8 风撬\nWASD 移动 · 空格 翻滚 · 长按 4–7 / 右键维持 · E 轻推 · P 目标盾 · Esc 中断 · R 重置 · H 隐藏"
+	keys.text = "1 弧刃  2 牵石  3 冰桥  4 引力  5 熔岩炉  6 失重  7 超重  8 风撬  9 择冰  0 碎冰  - 冰障  = 温脉\nWASD 移动 · 空格 翻滚 · 长按 3/4–7/9/- / 右键维持 · E 轻推 · P 目标盾 · Esc 中断 · R 重置 · H 隐藏"
 	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	keys.add_theme_font_size_override(&"font_size", 14)
 	labels.add_child(keys)
@@ -685,6 +708,13 @@ func _physics_process(dt: float) -> void:
 	moon_batches.set_interior(fixed_moon and eye != null and moon_batches.EYE_REGION.has_point(eye.global_position))
 	var was_running: bool = runner.running
 	stage.light_scale = spell_light_scale
+	if playable_mode and is_instance_valid(session) and is_instance_valid(session.aim_node):
+		var live_aim := _cursor_aim(get_viewport().get_mouse_position())
+		if live_aim.is_finite():
+			session.aim_node.global_position = live_aim
+			if channel_live():
+				cast_aim = live_aim
+				mage._cast_aim = live_aim
 	session.advance(dt)
 	if not runner.running and mage._action == &"channel_loop":
 		mage.end_channel()
@@ -708,7 +738,8 @@ func _physics_process(dt: float) -> void:
 			_hud.visible = hud_visible
 			var condition := "已让步" if knight_defeated else str(knight.state)
 			var slot := ARSENAL.find(StringName(preview_recipe))
-			var ritual: String = ARSENAL_LABELS[slot] if slot >= 0 else preview_recipe.to_upper()
+			var ice_slot := ICE_ARSENAL.find(StringName(preview_recipe))
+			var ritual: String = ARSENAL_LABELS[slot] if slot >= 0 else (ICE_ARSENAL_LABELS[ice_slot] if ice_slot >= 0 else preview_recipe.to_upper())
 			ritual += "  ·  魔力 %.1f%%" % (100. * world.ledger.account(Props.MANA_ID).available_micro / Props.MANA_MICRO)
 			if props.screen_enabled:
 				ritual += "  ·  目标盾已开"

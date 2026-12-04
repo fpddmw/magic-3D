@@ -215,6 +215,17 @@ func apply(kind: StringName, packet: Dictionary) -> StringName:
 			if String(packet.get("channel", "")) == "audio" and _audio:
 				var atten := (1.0 - float(packet.get("transmission", 1.0)))
 				_audio.acquire_quench_token(track.phenomenon_id, atten * 0.75, track.generation, -18.0 * atten)
+		&"surface_deposit":
+			if not world_handled and String(packet.get("medium", "")) == "steam" and int(packet.get("mass_mg", 0)) > 0:
+				var steam_mark := StringName(String(source) + "/steam")
+				if not track.contact_marks.has(steam_mark):
+					track.contact_marks[steam_mark] = true
+					var s_pos: Vector3 = packet.get("position", _origin(track, source, &"locus"))
+					var s_size := clampf(float(packet.get("thickness_m", 1.8)) * 0.75, 0.9, 2.4)
+					var steam_med: Dictionary = _contact_media.get(Media.key_for("water"), medium)
+					_effects.atom(&"steam", s_pos, Vector3.UP, steam_med, s_size, track.phenomenon_id, track.generation)
+					_effects.fluid(s_pos + Vector3.UP * 0.18, s_size * 0.85, steam_med, Spec.Motion.DISPERSE, 0.88,
+						track.phenomenon_id, track.generation)
 
 	if track.plan:
 		for form in track.plan.carrier_forms:
@@ -312,10 +323,11 @@ func _apply_world_entity_binder(kind: StringName, packet: Dictionary, track: Phe
 						wl_h = maxf(0.001, float(packet.waterline_y) - float(packet.bed.y))
 					sheet_slot.body.install_waterline_sheet(packet.footprint, wl_h)
 					sheet_slot.body.set_phase_fraction(packet.fraction)
+					sheet_slot.body.visible = not bool(packet.get("subgrid_spatial", false))
 					entry.carrier_lease = sheet_slot.lease_token()
 					entry.carrier_kind = &"surface_sheet"
 					if first and packet.fraction > 0.0:
-						var wl: Vector3 = packet.bed + Vector3.UP * wl_h
+						var wl: Vector3 = Vector3(packet.locus.x, float(packet.bed.y) + wl_h, packet.locus.z) if packet.get("locus") is Vector3 else (packet.bed + Vector3.UP * wl_h)
 						_effects.fluid(wl, packet.footprint.x, medium, Spec.Motion.HOLD, 1.15, owner_phen, owner_gen)
 						_effects.mark(wl, packet.footprint.x, medium, .72, owner_phen, owner_gen)
 				if packet.fraction <= 0.0:
@@ -400,7 +412,11 @@ func _apply_world_entity_binder(kind: StringName, packet: Dictionary, track: Phe
 			_world_bound_entities[wid] = entry
 			if not has_plan and packet.mass_mg > 0:
 				var pos: Vector3 = packet.get("position", Vector3.ZERO)
-				_effects.mark(pos, sqrt(maxf(0.1, float(packet.area_m2))), medium, clampf(float(packet.thickness_m) * 120.0, 0.25, 0.95))
+				if String(packet.get("medium", "")) == "steam":
+					var steam_med: Dictionary = _contact_media.get(Media.key_for("water"), medium)
+					_effects.atom(&"steam", pos, Vector3.UP, steam_med, clampf(float(packet.thickness_m) * 0.75, 0.9, 2.4))
+				else:
+					_effects.mark(pos, sqrt(maxf(0.1, float(packet.area_m2))), medium, clampf(float(packet.thickness_m) * 120.0, 0.25, 0.95))
 				return true
 			return false
 
@@ -585,11 +601,12 @@ func _sample_form(track: PhenomenonTrack, form: Dictionary, kind: StringName,
 				wl_h = maxf(0.001, float(packet.waterline_y) - float(packet.bed.y))
 			slot.body.install_waterline_sheet(packet.footprint, wl_h)
 			slot.body.set_phase_fraction(packet.fraction)
+			slot.body.visible = not bool(packet.get("subgrid_spatial", false))
 			if not w_id.is_empty() and _world_bound_entities.has(w_id):
 				_world_bound_entities[w_id].carrier_lease = slot.lease_token()
 				_world_bound_entities[w_id].carrier_kind = &"surface_sheet"
 			if first and packet.fraction > 0.0:
-				var waterline: Vector3 = packet.bed + Vector3.UP * wl_h
+				var waterline: Vector3 = Vector3(packet.locus.x, float(packet.bed.y) + wl_h, packet.locus.z) if packet.get("locus") is Vector3 else (packet.bed + Vector3.UP * wl_h)
 				_effects.fluid(waterline, packet.footprint.x, medium, Spec.Motion.HOLD, 1.15, track.phenomenon_id, track.generation)
 				_effects.mark(waterline, packet.footprint.x, medium, .72, track.phenomenon_id, track.generation)
 		&"body_cluster":

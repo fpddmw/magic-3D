@@ -10,7 +10,7 @@
     "total_assets": 100,
     "total_lexemes": 52,
     "total_corpus_spells": 47,
-    "total_admitted_dags": 21,
+    "total_admitted_dags": 24,
     "total_unseen_cases": 8,
     "total_out_of_scope": 3,
     "verified_level": "L1+L2（规划与契约覆盖；L3/L4 须随 P0b–P0d 与 GS1–GS4 实机关闭）"
@@ -3038,6 +3038,36 @@
       "plan_notes": "高冲量气压弧刃撞击路障或石甲骑士，冲量达标触发真实撞击回执与 E18 破韧硬直。"
     },
     {
+      "dag_id": "gather_ice_sustain",
+      "carriers_A": [
+        "A15"
+      ],
+      "appearances_B": [
+        "B01",
+        "B14"
+      ],
+      "operators_C": [
+        "C16",
+        "C34",
+        "C29",
+        "C09"
+      ],
+      "sub_atoms": [
+        "atom.C34.a",
+        "atom.C29.b"
+      ],
+      "feedback_D": [
+        "D06"
+      ],
+      "director_E": [
+        "E03",
+        "E06"
+      ],
+      "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "择冰牵引并随准星持续悬停（C16+C34.a），实时同步 held_ice 锚珠（C29.b+B14）；松手经 E06+C09 交还世界坠落留作实体冰障，无冰时干净拒止绝不刷假冰。"
+    },
+    {
       "dag_id": "gravity_horizon_ritual",
       "carriers_A": [
         "A12",
@@ -3292,6 +3322,37 @@
       "plan_notes": "直接将既入掌控的单一刚体沿所指方位经 C34.c 蓄势甩出交还 Jolt 弹道。"
     },
     {
+      "dag_id": "project_ice_volley",
+      "carriers_A": [
+        "A15"
+      ],
+      "appearances_B": [
+        "B01"
+      ],
+      "operators_C": [
+        "C16",
+        "C34",
+        "C10",
+        "C09"
+      ],
+      "sub_atoms": [
+        "atom.C34.b",
+        "atom.C34.c"
+      ],
+      "feedback_D": [
+        "D06",
+        "D08"
+      ],
+      "director_E": [
+        "E03",
+        "E04",
+        "E17"
+      ],
+      "target_phase": "P1",
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "读取 held_ice 句柄或邻近真实碎冰经 C34.c 定向高速投射，真实碰撞击退石甲骑士（E17）并在高载下触发 C10+D06+D08。"
+    },
+    {
       "dag_id": "pure_gravity_gather",
       "carriers_A": [
         "A15"
@@ -3342,6 +3403,38 @@
       "target_phase": "P2",
       "coverage_tier": "L2_contract_verified",
       "plan_notes": "严格采用闭环专用的 A07+C05（不再拿开放弧 A03 硬凑闭环），遇柱段局部涡散 C06。"
+    },
+    {
+      "dag_id": "raise_ice_barrier",
+      "carriers_A": [
+        "A04",
+        "A01",
+        "A13"
+      ],
+      "appearances_B": [
+        "B01",
+        "B03"
+      ],
+      "operators_C": [
+        "C01",
+        "C24",
+        "C10"
+      ],
+      "sub_atoms": [
+        "atom.A01.b"
+      ],
+      "feedback_D": [
+        "D03",
+        "D06",
+        "D08"
+      ],
+      "director_E": [
+        "E03",
+        "E06"
+      ],
+      "target_phase": "P1",
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "从连通水渠等毫克借水输运连续凝立贴地冰障（A01.b+A04+C01），水尽或遇顶板即停，松手后留驻承重掩体（C24），超限重击下经 C10 拆分为真实碎冰。"
     },
     {
       "dag_id": "sustain_hover",

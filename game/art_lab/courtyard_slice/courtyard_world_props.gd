@@ -13,6 +13,9 @@ const MANA_MICRO := 64_000_000_000
 var queue := ChannelReceipt.TickQueue.new()
 var world: Hall
 var pool: Pool
+var shoal_pool: Pool
+var wet_bank: StaticBody3D
+var dry_bank: StaticBody3D
 var stock: RigidBody3D
 var screen: Screen
 var screen_enabled := false
@@ -33,8 +36,12 @@ func configure(hall: Hall, water: MeshInstance3D, dimensions: Vector3, knight: C
 	world.shard_surface_hook = _finish_shard
 	queue.committed_receipt.connect(_observe)
 	world.ledger.open_account(MANA_ID, "mana", MANA_MICRO)
-	pool = add_pool(world, queue, water.get_parent_node_3d().global_position, dimensions)
+	pool = add_pool(world, queue, water.get_parent_node_3d().global_position, dimensions, Vector2i(8, 28))
 	supply_mg = pool.record.components.water_cell.capacity_mg
+	var shoal_size := Vector3(1.2, 0.03, 1.2)
+	shoal_pool = add_pool(world, queue, Vector3(1.0, -shoal_size.y, 7.5), shoal_size, Vector2i(4, 4), "courtyard_shoal")
+	wet_bank = _install_surface_slab("courtyard_wet_stone", Vector3(-3.0, -0.03, 7.5), Vector3(1.4, 0.06, 1.4), true)
+	dry_bank = _install_surface_slab("courtyard_dry_stone", Vector3(-5.0, -0.03, -6.5), Vector3(1.4, 0.06, 1.4), false)
 	var paving := Finish.template(Finish.PAVING)
 	var timber := Finish.template(Finish.TIMBER)
 	_install_piece("west_fence_south", "timber_light", Vector3(-6.35,.58,1.76), Vector3(.21,1.16,.67), 3_500_000, "wood", timber)
@@ -57,14 +64,50 @@ func configure(hall: Hall, water: MeshInstance3D, dimensions: Vector3, knight: C
 	world.ledger.bind_knot("rubble", {"xyz":Vector3(-6.40, .45, -.35)})
 
 
-static func add_pool(hall: Hall, events: ChannelReceipt.TickQueue, bed: Vector3, size: Vector3) -> Pool:
+static func add_pool(hall: Hall, events: ChannelReceipt.TickQueue, bed: Vector3, size: Vector3,
+		subgrid := Vector2i.ZERO, pool_id := "pool") -> Pool:
 	var cell := Pool.new()
 	hall.add_child(cell)
 	cell.global_position = bed
 	var mass_mg := roundi(size.x * size.y * size.z * Pool.ICE_DENSITY_MG_M3)
-	cell.configure(Flow.new(hall.ledger, events), "pool", mass_mg, Vector2(size.x, size.z))
-	hall.ledger.issue_lot("pool", "spring_water", "water", mass_mg)
+	cell.configure(Flow.new(hall.ledger, events), pool_id, mass_mg, Vector2(size.x, size.z))
+	hall.ledger.issue_lot(pool_id, pool_id + "/spring_water" if pool_id != "pool" else "spring_water", "water", mass_mg)
+	if subgrid.x > 0 and subgrid.y > 0:
+		cell.configure_subgrid(subgrid.x, subgrid.y)
+		cell.set_ice_material(preload("res://art_kit/spells/medium_material_library.gd").Ice)
+		cell.warmup_subgrid()
 	return cell
+
+
+func _install_surface_slab(id: String, at: Vector3, size: Vector3, wet: bool) -> StaticBody3D:
+	var slab := StaticBody3D.new()
+	slab.name = id.capitalize().replace("_", "")
+	slab.set_meta("world_id", id)
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	col.shape = box
+	slab.add_child(col)
+	var vis := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	vis.mesh = mesh
+	Finish.apply(vis, Finish.FLAGSTONE)
+	slab.add_child(vis)
+	add_child(slab)
+	slab.global_position = at
+	var rec := world.ledger.create_world(id, "courtyard", slab)
+	if rec:
+		var area := size.x * size.z
+		var surface: Dictionary = rec.components.get_or_add("surface", {})
+		surface.area_m2 = area
+		var film_cap := roundi(0.002 * area * 998.0 * Flow.MG_PER_KG)
+		Flow.set_film_capacity(rec, film_cap)
+		if wet:
+			var lot_id := id + "/water"
+			world.ledger.issue_lot(id, lot_id, "water", film_cap)
+			Flow.adjust_film(rec, {lot_id: film_cap}, 1)
+	return slab
 
 
 func _install_piece(id: String, tier: String, at: Vector3, size: Vector3, mg: int, medium: String, mesh: Mesh) -> void:

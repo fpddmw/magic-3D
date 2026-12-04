@@ -26,6 +26,7 @@ var _preimpact_spin := Vector3.ZERO
 var _fracture_serial := 0
 var _bearing := {}
 var _establishment := {}
+var _last_partition_pieces: Array[RigidBody3D] = []
 var pre_cut_visibility_toggles := 0
 
 
@@ -515,6 +516,7 @@ func _partition(hit: Dictionary, parent_frame: Transform3D, center: Vector3, vel
 		collision_layer = 0
 		collision_mask = 0
 		hide()
+	_last_partition_pieces = pieces
 	for piece in pieces:
 		get_parent().add_child(piece)
 		preload("res://world_law/capabilities/shard_surface.gd").apply(piece)
@@ -870,3 +872,32 @@ func detach_established(locus_world: Vector3, stress_axis_world := Vector3.DOWN,
 	_partition_pending = true
 	_partition(hit, global_transform, to_global(center_of_mass), linear_velocity, angular_velocity)
 	return record.engine_binding == null or not record.components.structure.broken_edges.is_empty()
+
+
+## Direct external structural load port (e.g. heavy impact or pressure wave hitting
+## a ground-rooted ice barrier). Fractures via ShardPartitioner ONLY at real overload.
+func apply_structural_load(force_vec: Vector3, _mode: String, _radius: float, _source: String, point: Vector3) -> Dictionary:
+	if not freeze or not record or not is_inside_tree() or _partition_pending or not force_vec.is_finite():
+		return {"broken": false, "shard_ids": []}
+	var force_mag := force_vec.length()
+	var step_s := 1.0 / float(Engine.physics_ticks_per_second)
+	var cap := float(_load_limits(step_s).load)
+	if not _can_fracture or force_mag <= cap:
+		return {"broken": false, "applied_load": force_mag, "capacity": cap, "shard_ids": []}
+	_last_partition_pieces.clear()
+	var axis := force_vec.normalized() if force_mag > 1.0e-4 else Vector3.DOWN
+	var hit_pt := point if point.is_finite() else global_position
+	var ok := detach_established(hit_pt, axis, 3)
+	var shard_ids: Array[String] = []
+	for piece: RigidBody3D in _last_partition_pieces:
+		if not is_instance_valid(piece):
+			continue
+		piece.freeze = false
+		piece.contact_monitor = true
+		piece.max_contacts_reported = maxi(8, piece.max_contacts_reported)
+		piece.continuous_cd = true
+		var impulse_dir := (axis * 0.30 + Vector3.UP * 0.25).normalized()
+		piece.apply_central_impulse(impulse_dir * piece.mass * 2.4)
+		shard_ids.append(String(piece.get_meta("world_id", "")))
+	return {"broken": ok and not shard_ids.is_empty(), "applied_load": force_mag,
+		"capacity": cap, "shard_ids": shard_ids}

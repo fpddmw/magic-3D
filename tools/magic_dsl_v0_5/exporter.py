@@ -64,6 +64,8 @@ def _cast_profile(cast, nodes, contracts):
     charge_contract = None
     has_sustained_active = False
     for node in nodes:
+        if any(op.get("ability") == "solidify" for op in node.get("enter", [])):
+            has_sustained_active = True
         for op in node.get("active", []):
             ability = op.get("ability")
             if ability == "charge":
@@ -193,7 +195,7 @@ def fixture_casts():
          Body(wood.key, wood.generation, "wood", Locus((0, 0, 1)), controller=actor),
          Body(aim.key, aim.generation, "metal", Locus((0, 0, 8)))],
         {("relation", relay.key): LiveHandle(PortType.RELATION, 5, actor, (rock,), signature="mechanical")},
-        {"rubble": Knot(locus), "retained_stone": Knot(relay), "aim": Knot(aim)},
+        {"rubble": Knot(locus), "retained_stone": Knot(relay), "aim": Knot(aim), "held_ice": Knot(locus)},
     )
     library = ClauseLibrary()
     for name in ("acquire_rock", "sustain_hover", "project_body"):
@@ -253,6 +255,16 @@ def fixture_casts():
                                                      {"anchor": OutputRef("front", "impact_point")})),
             "arc_frost_front": cast(front, ClauseUse("frost", "freeze_water_surface",
                                                       {"anchor": OutputRef("front", "impact_point")})),
+            "gather_ice_sustain": cast(ClauseUse("gather_ice", "gather_ice_sustain",
+                                                 {"anchor": locus,
+                                                  "aim": WorldAddress("knot", "aim")})),
+            "project_ice_volley": cast(ClauseUse("get_ice", "acquire_ice_wide",
+                                                 {"anchor": WorldAddress("knot", "held_ice")}),
+                                       ClauseUse("throw", "project_ice_body",
+                                                 {"bodies": OutputRef("get_ice", "bodies"),
+                                                  "aim": WorldAddress("knot", "aim")})),
+            "raise_ice_barrier": cast(ClauseUse("solidify_ice", "raise_ice_barrier",
+                                                {"anchor": locus})),
         })
     return cases
 

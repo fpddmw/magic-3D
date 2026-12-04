@@ -1,0 +1,155 @@
+{
+  "version": "0.5",
+  "id": "raise_ice_barrier",
+  "label": "借水连续立冰障",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "courtyard_v0_5_unified",
+    "intent": "从连通活水按实有水量借水输运连续凝立为实体冰障掩体。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "material"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "anchor": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "work",
+    "completion": {
+      "node": "work",
+      "event": "release"
+    },
+    "minimum_mana": 3,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "anchor",
+      "media": [],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "work",
+        "phase": "enter",
+        "index": 1
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "借水连续立冰障",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "water"
+      },
+      {
+        "id": "stream_nature",
+        "nature": "site"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "field",
+        "kind": "Material",
+        "concept": "nature",
+        "source": {
+          "kind": "Borrow",
+          "ref": "stream"
+        },
+        "spatial": {
+          "carrier": "Body",
+          "geometry": {
+            "shape": "mass",
+            "extent_m": 1.5,
+            "bodies": 1
+          },
+          "reference": {
+            "anchor": "source",
+            "bind": "enter"
+          },
+          "distribution": "uniform"
+        },
+        "initial_phase": "liquid"
+      },
+      {
+        "id": "stream",
+        "kind": "WorldRef",
+        "concept": "stream_nature",
+        "source": {
+          "kind": "Reference",
+          "slot": "spring"
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "work"
+      ],
+      "nodes": [
+        {
+          "id": "work",
+          "contract": "sustain",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "field"
+            },
+            {
+              "op": "Transform",
+              "ability": "solidify",
+              "target": "field"
+            }
+          ],
+          "active": [],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "field"
+            }
+          ],
+          "on": [
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "sustain",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 1.4
+      }
+    ],
+    "Expression": []
+  }
+}

@@ -85,6 +85,7 @@ var admitted_members: Array[RigidBody3D]
 var use_admitted_members := false
 var extra_filter: Callable
 var constant_acceleration := false
+var settle_radius := 0.0
 
 var _world: Node3D
 var _book: Ledger
@@ -197,8 +198,14 @@ func _physics_process(dt: float) -> void:
 			var rigid := body as RigidBody3D
 			if not rigid.freeze:
 				var velocity := rigid.linear_velocity
-				var change := _radial_velocity(velocity, inward, acceleration, dt) - velocity
-				rigid.apply_central_impulse(change * rigid.mass)
+				if settle_radius > 0.0:
+					var scaled_acc := acceleration * clampf(distance / settle_radius, 0.0, 1.0)
+					var desired_vel := inward * minf(MAX_SPEED_M_S, distance * 3.8)
+					var dv := (desired_vel - velocity) * clampf(6.5 * dt, 0.0, 0.85) + inward * (scaled_acc * dt * 0.25)
+					rigid.apply_central_impulse(dv * rigid.mass)
+				else:
+					var change := _radial_velocity(velocity, inward, acceleration, dt) - velocity
+					rigid.apply_central_impulse(change * rigid.mass)
 		elif body is CharacterBody3D:
 			var actor := body as CharacterBody3D
 			actor.velocity = _radial_velocity(actor.velocity, inward, acceleration, dt)

@@ -378,6 +378,7 @@ func _bind_live(rule: Dictionary, charges: Dictionary) -> String:
 	if bound.has("pin"):
 		rule.selected.pin = bound.pin
 	rule.occupied = true
+	_sync_output_knots(rule)
 	publish_body_custody(rule.entry, rule, "acquire")
 	return ""
 
@@ -461,6 +462,7 @@ func _step(node: Dictionary, dt: float) -> void:
 		_abort(node, "reserve_depleted")
 		return
 	node.elapsed = elapsed
+	_sync_output_knots(rule)
 	if not _apply(node, rule, actions.jobs, step_dt):
 		return
 	if _ops.advance(node, step_dt) and _has_event(node, "release"):
@@ -761,6 +763,7 @@ func _complete(node: Dictionary, rule: Dictionary, event: String) -> void:
 		_ops.emit(_cast + "/" + node.id + "/stored_charge", _cast, "stored_release", "arcane",
 			rule.selected.get("position", Vector3.ZERO), release, {"reserve_closed": true}, _mana_id)
 		publish_readout("stored_release", release)
+	if event == "release":
 		_release_requested = ""
 	if not node.routes.any(func(e): return e.event == event and e.when in ["always", guard]):
 		_abort(node, "undeclared_transition")
@@ -853,6 +856,7 @@ func _drop_fields(node: Dictionary) -> void:
 
 func _release_rule(rule: Dictionary) -> void:
 	if rule.occupied and not rule.selected.get("bodies", []).is_empty():
+		_sync_output_knots(rule)
 		publish_body_custody(rule.entry, rule, "release")
 	for id in rule.tickets:
 		_book.revoke_control(id, rule.tickets[id])
@@ -863,9 +867,49 @@ func _release_rule(rule: Dictionary) -> void:
 	rule.occupied = false
 
 
+func _sync_output_knots(rule: Dictionary) -> void:
+	var bodies: Array = rule.selected.get("bodies", [])
+	if bodies.is_empty():
+		return
+	var has_named_knot := false
+	for out_port: String in rule.outputs:
+		if out_port != "bodies" and rule.outputs[out_port].get("type") == "BodySet":
+			has_named_knot = true
+			break
+	if not has_named_knot:
+		return
+	var centroid := Vector3.ZERO
+	var count := 0
+	for pin in bodies:
+		var body := _book.live_body(pin)
+		if body:
+			centroid += body.global_position
+			count += 1
+	if count <= 0:
+		return
+	centroid /= float(count)
+	for out_port: String in rule.outputs:
+		if out_port != "bodies" and rule.outputs[out_port].get("type") == "BodySet":
+			_book.rebind_knot(out_port, {"xyz": centroid})
+
+
 func _finish() -> void:
+	var projected_mutable_knots: Array[String] = []
 	for rule in _rules.values():
+		var has_project := false
+		for nid: String in rule.members:
+			var n: Dictionary = _nodes[nid]
+			for ops_arr: Array in n.operations.values():
+				for op: Dictionary in ops_arr:
+					if op.get("ability") == "project":
+						has_project = true
+		if has_project:
+			for b in rule.bindings.values():
+				if b.get("kind") == "knot" and _book.is_mutable_knot(String(b.get("key", ""))):
+					projected_mutable_knots.append(String(b.key))
 		_release_rule(rule)
+	for k in projected_mutable_knots:
+		_book.clear_knot(k)
 	for pin in _owned_handles:
 		_book.retire_handle(pin, _actor)
 	if _queue.committed_receipt.is_connected(_observe_receipt):

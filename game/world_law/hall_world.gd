@@ -267,6 +267,20 @@ func remove_support(surface: StaticBody3D) -> void:
 var optical: Dictionary = {}
 
 
+func register_steam_occlusion(id: String, center: Vector3, radius: float, transmission_val: float, ttl_s := 3.5) -> void:
+	if id.is_empty() or not center.is_finite():
+		return
+	optical[id] = {
+		"center": center,
+		"normal": Vector3.UP,
+		"radius": maxf(0.35, radius),
+		"transmission": clampf(transmission_val, 0.05, 1.0),
+		"light_level": 0.0,
+		"volumetric": true,
+		"ttl_s": maxf(0.1, ttl_s),
+	}
+
+
 func transmission(from: Vector3, to: Vector3, source_layer := "") -> float:
 	var ray = to - from
 	var value = 1.
@@ -274,6 +288,12 @@ func transmission(from: Vector3, to: Vector3, source_layer := "") -> float:
 		if id == source_layer:
 			continue
 		var layer: Dictionary = optical[id]
+		if bool(layer.get("volumetric", false)):
+			var len_sq: float = ray.length_squared()
+			var u: float = 0.0 if len_sq <= 1.0e-8 else clampf((layer.center - from).dot(ray) / len_sq, 0.0, 1.0)
+			if (from + ray * u).distance_to(layer.center) <= float(layer.radius):
+				value *= float(layer.transmission)
+			continue
 		var crossing = ray.dot(layer.normal)
 		if absf(crossing) < .00001:
 			continue
@@ -314,6 +334,14 @@ func optical_illumination(point: Vector3, exclude: Array[RID] = []) -> float:
 
 
 func _physics_process(dt: float) -> void:
+	for opt_id: String in optical.keys():
+		var layer: Dictionary = optical[opt_id]
+		if layer.has("ttl_s"):
+			var rem: float = float(layer.ttl_s) - dt
+			if rem <= 0.0:
+				optical.erase(opt_id)
+			else:
+				layer.ttl_s = rem
 	# Paired transfers conserve heat; mass supplies finite heat capacity.
 	for edge in edges:
 		if edge.kind != "thermal" or not edge.intact:

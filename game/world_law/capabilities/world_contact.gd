@@ -22,7 +22,8 @@ static func settle(book: Ledger, queue: ChannelReceipt.TickQueue, body: PhysicsB
 			if parent is Node3D and parent.has_method("apply_structural_load"):
 				binding = parent
 	var changes := {}
-	if is_instance_valid(binding) and binding.has_method("apply_structural_load"):
+	var can_fracture := not binding is RigidBody3D or (binding as RigidBody3D).freeze
+	if is_instance_valid(binding) and can_fracture and binding.has_method("apply_structural_load"):
 		var step := dt if dt > 0.0 else 1.0 / Engine.physics_ticks_per_second
 		var result: Variant = binding.apply_structural_load(impulse / step, mode, radius, source, point)
 		changes = {"structural_load_N": impulse / step, "result": result}

@@ -3,11 +3,13 @@ extends "readout_verifier.gd"
 const Bench = preload("SpellBench.tscn")
 const DSL = preload("res://art_kit/spells/dsl_spell_adapter.gd")
 const Ice = preload("res://art_kit/families/F11_ice_pillar/ice_floe.gd")
+const Thermal = preload("res://world_law/capabilities/thermal_exchange.gd")
 const Cases := [
 	["arc_pressure_front", "air", "arc_front", "realized_extent"],
-	["arc_heat_front", "fire", "arc_front", "realized_extent"],
-	["arc_frost_front", "ice", "arc_front", "realized_extent"],
+	["arc_heat_front", "air", "arc_front", "realized_extent"],
+	["arc_frost_front", "air", "arc_front", "realized_extent"],
 	["radial_pressure_wave", "air", "radial_wave", "realized_extent"],
+	["thermal_warm_pulse", "fire", "radial_wave", "realized_extent"],
 	["guided_rock_volley", "rock", "body_cluster", "body_custody"],
 	["guided_ice_volley", "ice", "body_cluster", "body_custody"],
 	["guided_wood_volley", "wood", "body_cluster", "body_custody"],
@@ -40,6 +42,8 @@ func _run() -> void:
 		body.position.z += ["rock", "ice", "wood"].find(entry[1]) * .55
 		var record = bench.world.ledger.create_world(entry[0], "fixture", body)
 		record.components.medium_profile = entry[1]
+		if entry[1] == "wood":
+			Thermal.configure(record, 290.0, 1200.0)
 		bench.world.ledger.issue_lot(entry[0], entry[0] + "/lot", entry[1], 4_000_000)
 	bench.stage.readout_bus.published.connect(_on_packet)
 	var runner_id: int = bench.runner.get_instance_id()
@@ -69,7 +73,7 @@ func _run() -> void:
 		for frame in 410:
 			if not bench.runner.running:
 				break
-			if (row[2] in ["open_veil", "core_orb", "optical_lens", "surface_sheet"]) and frame == 80:
+			if (row[2] in ["open_veil", "core_orb", "optical_lens", "surface_sheet"] or name == "thermal_warm_pulse") and frame == 80:
 				bench.runner.request_release()
 			await physics_frame
 		var samples: Array = _lanes.get(StringName(row[3]), [])
@@ -103,7 +107,7 @@ func _on_packet(kind: StringName, packet: Dictionary) -> void:
 		_lanes[kind] = []
 	_lanes[kind].append(packet)
 	for slot in _bench.stage.form_pool.slots:
-		if slot.leased and not slot.settled and slot.tail_s < 0.0:
+		if slot.leased and not slot.settled and slot.atom_state != &"transitioning":
 			_mounted[slot.kind] = true
 
 

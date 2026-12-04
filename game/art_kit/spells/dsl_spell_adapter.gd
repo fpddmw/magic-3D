@@ -132,6 +132,9 @@ static func compile_presentation(dag: Dictionary) -> Spec:
 						if not action.get("propagation", {}).is_empty():
 							_add_form(forms, media, source, target, &"radial_wave", [&"phase_fraction"], extent,
 								appearance, action, geometry)
+					"warm":
+						_add_form(forms, media, source, target, &"radial_wave", [&"realized_extent"], extent,
+							appearance, action, geometry)
 					"project", "guide":
 						_add_form(forms, media, source, target, &"body_cluster", [&"body_custody"], extent,
 							_custody_appearance(rule, appearance), action, geometry)

@@ -335,10 +335,11 @@ def main() -> None:
 
     print("CORPUS_L1_L2_OK: 47/47 spells pass L1+L2 compatibility, sub-atom phase checks, and verbatim counterfactual fidelity")
 
-    # 4. Validate 21 admitted DAGs (L2)
+    # 4. Validate admitted DAGs (L2)
+    expected_dags = cov["summary"]["total_admitted_dags"]
     dag_stems = sorted(p.stem for p in (REPO / "game/data/magic_v0_5/admitted_dags").glob("*.json"))
     dag_map = {d["dag_id"]: d for d in cov.get("admitted_dags", [])}
-    if sorted(dag_map.keys()) != dag_stems or len(dag_stems) != 21:
+    if sorted(dag_map.keys()) != dag_stems or len(dag_stems) != expected_dags:
         fail("Admitted DAG mismatch")
 
     for stem in dag_stems:
@@ -358,7 +359,7 @@ def main() -> None:
             d["target_phase"],
         )
 
-    print("ADMITTED_DAGS_L2_OK: 21/21 magic_dag_v0_5 JSONs pass L2 compatibility")
+    print(f"ADMITTED_DAGS_L2_OK: {len(dag_stems)}/{len(dag_stems)} magic_dag_v0_5 JSONs pass L2 compatibility")
 
     # 5. Validate 8 unseen cases (L2 + sub-atoms + ontological guard against FlowState using rigid C16/C34)
     unseen = cov.get("unseen_emergent_cases", [])
