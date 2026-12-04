@@ -1,14 +1,16 @@
 extends RefCounted
 ## Compile visual axes from the canonical exported DAG. WorldLaw receives the
 ## original graph, including its admission budget and runtime binding envelope.
+## Binds (cast_id, phenomenon_id, phenomenon_generation) per invocation and
+## never tints upstream pressure carriers from downstream impact media (G10).
 const Spec = preload("spell_presentation_spec.gd")
 const Bus = preload("spell_readout_bus.gd")
 const Media = preload("medium_material_library.gd")
 const PHASES := ["enter", "active", "repeat", "exit"]
 const FIELD_ABILITIES := ["accelerate", "sustain_force", "gravity_counteract"]
 const EXPRESSION_STAGES := {
-	"enter":"windup", "active":"active", "impact":"impact", "exit":"tail",
-	"release":"release", "windup":"windup", "omen":"omen", "tail":"tail",
+	"enter": "windup", "active": "active", "impact": "impact", "exit": "tail",
+	"release": "release", "windup": "windup", "omen": "omen", "tail": "tail",
 }
 
 
@@ -23,24 +25,39 @@ static func cast_admitted(runner, stage, dag: Dictionary, runtime_bindings := {}
 	if book == null or queue == null or cast_id.is_empty():
 		return false
 	var plan := compile_presentation(dag)
-	if not plan or not stage.begin_presentation(plan, StringName(cast_id)):
+	var phen_hint := StringName(String(runtime_bindings.get("phenomenon_id", "")))
+	if not plan or not stage.begin_presentation(plan, StringName(cast_id), phen_hint):
 		return false
+	var allocated_phen: StringName = stage.last_phenomenon_id
+	var allocated_gen: int = stage.last_phenomenon_generation
+	var scoped_bindings := runtime_bindings.duplicate(true)
+	scoped_bindings.phenomenon_id = String(allocated_phen)
+	scoped_bindings.phenomenon_generation = allocated_gen
+
 	var prior_bus = runner.readout_bus
 	runner.readout_bus = stage.readout_bus
-	stage.readout_bus.set_cast_context(runtime_bindings)
-	var caster: Variant = runtime_bindings.get("caster_origin")
-	var aim: Variant = runtime_bindings.get("aim_ground")
+	stage.readout_bus.register_phenomenon_context(allocated_phen, scoped_bindings, allocated_gen)
+
+	var caster: Variant = scoped_bindings.get("caster_origin")
+	var aim: Variant = scoped_bindings.get("aim_ground")
 	if caster is Vector3 and aim is Vector3:
-		var heading: Variant = runtime_bindings.get("heading", caster.direction_to(aim))
+		var heading: Variant = scoped_bindings.get("heading", caster.direction_to(aim))
 		if not heading is Vector3 or not heading.is_finite() or heading.is_zero_approx():
 			heading = Vector3.FORWARD
-		stage.readout_bus.publish(&"anchor_pose", {"step_id":Bus.CAST_SCOPE, "cast_id":cast_id,
-			"caster":caster, "aim_ground":aim, "locus":runtime_bindings.get("locus", aim),
-			"heading":heading})
-	if runner.start(book, cast_id, actor, dag, mana_account, queue, runtime_bindings):
+		stage.readout_bus.publish(&"anchor_pose", {
+			"step_id": Bus.CAST_SCOPE,
+			"cast_id": cast_id,
+			"phenomenon_id": String(allocated_phen),
+			"phenomenon_generation": allocated_gen,
+			"caster": caster,
+			"aim_ground": aim,
+			"locus": scoped_bindings.get("locus", aim),
+			"heading": heading,
+		})
+	if runner.start(book, cast_id, actor, dag, mana_account, queue, scoped_bindings):
 		return true
 	runner.readout_bus = prior_bus
-	stage.discard_presentation()
+	stage.discard_presentation(allocated_phen)
 	return false
 
 
@@ -73,8 +90,8 @@ static func compile_presentation(dag: Dictionary) -> Spec:
 		if not node.get("id") is String or node.id.is_empty() or cues.has(StringName(node.id)):
 			return null
 		var source := StringName(node.id)
-		var cue := {"audio":{}, "camera":{}, "light":{}, "motion":Spec.Motion.HOLD,
-			"guide_width":2.4, "shake":0.0, "preview_steps":[]}
+		var cue := {"audio": {}, "camera": {}, "light": {}, "motion": Spec.Motion.HOLD,
+			"guide_width": 2.4, "shake": 0.0, "preview_steps": []}
 		cues[source] = cue
 		var rule: Dictionary = scopes.get(node.id, {})
 		for phase in PHASES:
@@ -95,8 +112,10 @@ static func compile_presentation(dag: Dictionary) -> Spec:
 				var extent := clampf(float(geometry.get("extent_m", 1.0)), .25, 16.0)
 				var medium: String = subject.get("medium", nature)
 				var appearance := Media.appearance(medium)
-				if not media.has(source): media[source] = appearance
-				if primary.is_empty(): primary = appearance
+				if not media.has(source):
+					media[source] = appearance
+				if primary.is_empty():
+					primary = appearance
 				cue.motion = _motion(action.get("axis", ""), ability)
 				cue.guide_width = minf(4.5, extent)
 				var shape: String = geometry.get("shape", "")
@@ -107,6 +126,9 @@ static func compile_presentation(dag: Dictionary) -> Spec:
 					"freeze", "solidify", "melt":
 						_add_form(forms, media, source, target, &"surface_sheet", [&"phase_fraction"], extent,
 							Media.appearance("ice"), action, geometry)
+						if ability == "solidify":
+							_add_form(forms, media, source, target, &"solid_accretion", [&"solid_establishment"], extent,
+								Media.appearance("ice"), action, geometry)
 						if not action.get("propagation", {}).is_empty():
 							_add_form(forms, media, source, target, &"radial_wave", [&"phase_fraction"], extent,
 								appearance, action, geometry)
@@ -133,51 +155,26 @@ static func compile_presentation(dag: Dictionary) -> Spec:
 						if "compression_collapse" in rule.get("mechanisms", []):
 							_add_form(forms, media, source, target, &"core_orb", [&"compression_phase"], extent,
 								appearance, action, geometry)
-	_tint_impact_carriers(dag.edges, forms, media)
 	media[Bus.CAST_SCOPE] = media.get(forms.front().id, primary) if not forms.is_empty() else primary
 	if media[Bus.CAST_SCOPE].is_empty():
 		media[Bus.CAST_SCOPE] = Media.appearance("air")
-	cues[Bus.CAST_SCOPE] = {"audio":{}, "camera":{}, "light":{}, "motion":Spec.Motion.HOLD,
-		"guide_width":2.4, "shake":0.0, "preview_steps":[]}
+	cues[Bus.CAST_SCOPE] = {"audio": {}, "camera": {}, "light": {}, "motion": Spec.Motion.HOLD,
+		"guide_width": 2.4, "shake": 0.0, "preview_steps": []}
 	for edge in dag.edges:
 		if edge.get("kind") == "dependency" and edge.get("event") == "release" and edge.get("to") is String:
 			var source := StringName(edge.from)
 			var target := StringName(edge.to)
 			if cues.has(source) and cues.has(target):
 				cues[source].preview_steps.append(target)
-				if not media.has(source) and media.has(target): media[source] = media[target]
+				if not media.has(source) and media.has(target):
+					media[source] = media[target]
 	for expression in dag.expression:
 		_bind_expression(cues, expression)
 	var raw: Dictionary = dag.cast_profile
-	var profile := {"sustain_mode":raw.get("sustain_mode", ""), "tier":int(raw.get("tier", 2)),
-		"min_commit_s":float(raw.get("min_commit_s", -1.0)), "max_channel_s":float(raw.get("max_channel_s", -1.0))}
+	var profile := {"sustain_mode": raw.get("sustain_mode", ""), "tier": int(raw.get("tier", 2)),
+		"min_commit_s": float(raw.get("min_commit_s", -1.0)), "max_channel_s": float(raw.get("max_channel_s", -1.0))}
 	var plan := Spec.create(StringName(dag.id), media, forms, cues, profile, field_focus)
 	return plan if plan.valid() else null
-
-
-## A paid carrier can deliver a separate thermal action at its impact port.
-## Tint that carrier from the downstream visual medium without changing its shape.
-static func _tint_impact_carriers(edges: Array, forms: Array[Dictionary], media: Dictionary) -> void:
-	for edge in edges:
-		if edge.get("kind") != "port_binding":
-			continue
-		var upstream: Dictionary = edge.get("from", {})
-		var downstream: Dictionary = edge.get("to", {})
-		if upstream.get("kind") != "output" or upstream.get("port") != "impact_point":
-			continue
-		var receiver := StringName(downstream.get("node", ""))
-		var appearance: Dictionary = media.get(receiver, {})
-		for form in forms:
-			if form.step_id == receiver and form.kind == &"surface_sheet":
-				appearance = media[form.id]
-				break
-		if appearance.get("medium") not in ["fire", "ice"]:
-			continue
-		var producer := StringName(upstream.node)
-		for form in forms:
-			if form.step_id == producer and form.kind in [&"arc_front", &"radial_wave"]:
-				media[form.id] = appearance
-				media[producer] = appearance
 
 
 static func _index(rows: Array) -> Dictionary:
@@ -203,8 +200,8 @@ static func _add_form(forms: Array[Dictionary], media: Dictionary, source: Strin
 	media[id] = appearance
 	var layout := "ring" if geometry.get("shape") in ["sphere", "ring"] else ("layers" if int(geometry.get("bodies", 0)) > 6 else "arc")
 	var span := 2.0 * float(geometry.get("half_angle_deg", 63.0))
-	forms.append({"id":id, "step_id":source, "kind":kind, "readouts":readouts, "width_m":extent,
-		"arc_mix":inverse_lerp(45.0, 160.0, clampf(span, 45.0, 160.0)), "layout":layout, "axis":action.get("axis", "")})
+	forms.append({"id": id, "step_id": source, "kind": kind, "readouts": readouts, "width_m": extent,
+		"arc_mix": inverse_lerp(45.0, 160.0, clampf(span, 45.0, 160.0)), "layout": layout, "axis": action.get("axis", "")})
 
 
 static func _motion(axis: String, ability: String) -> int:

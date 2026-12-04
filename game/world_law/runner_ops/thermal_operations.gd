@@ -183,12 +183,6 @@ func change_phase(ops, node_id: String, state: Dictionary, id: String, due: int,
 			if status == "committed":
 				allotment -= amount * Phase.FUSION_UJ_PER_MG
 		remaining -= before - int(state.account.available_micro)
-		var frozen := Flow.total_mg(record.components.water_cell.ice_lots)
-		var total := Flow.total_mg(record.content.lot)
-		var xz: Vector2 = record.geometry.get("footprint_m", Vector2(2.0, 2.0))
-		var capacity_mg := maxi(1, int(record.components.water_cell.get("capacity_mg", total)))
-		var depth := float(capacity_mg) / maxf(1.0, Pool.ICE_DENSITY_MG_M3 * xz.x * xz.y)
-		ops.runner.publish_readout("phase_fraction", {"step_id": node_id, "process": node_id,
-			"world_id": record.world_id, "ice_mass_mg": frozen, "total_mass_mg": total,
-			"fraction": float(frozen) / maxi(1, total), "bed": pool.global_position,
-			"footprint": Vector3(xz.x, depth, xz.y)})
+		var snap := pool.phase_field_snapshot()
+		snap.merge({"step_id": node_id, "process": node_id}, true)
+		ops.runner.publish_readout("phase_fraction", snap)

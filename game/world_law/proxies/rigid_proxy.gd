@@ -25,6 +25,43 @@ var _can_fracture := true
 var _preimpact_spin := Vector3.ZERO
 var _fracture_serial := 0
 var _bearing := {}
+var _establishment := {}
+var pre_cut_visibility_toggles := 0
+
+
+static func default_density_mg_m3(medium: String) -> float:
+	match medium:
+		"ice": return 917_000_000.0
+		"wood": return 700_000_000.0
+		"metal": return 7_800_000_000.0
+	return 2_600_000_000.0
+
+
+static func _axis_basis(axis: Vector3) -> Basis:
+	var up := axis.normalized()
+	if up.is_zero_approx():
+		up = Vector3.UP
+	var ref := Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.92 else Vector3.RIGHT
+	var x_axis := up.cross(ref).normalized()
+	var z_axis := x_axis.cross(up).normalized()
+	return Basis(x_axis, up, z_axis)
+
+
+static func _compute_box_inertia(mass_kg: float, size_m: Vector3, part_basis: Basis) -> Vector3:
+	if mass_kg <= 0.0:
+		return Vector3(1.0e-6, 1.0e-6, 1.0e-6)
+	var ix := (1.0 / 12.0) * mass_kg * (size_m.y * size_m.y + size_m.z * size_m.z)
+	var iy := (1.0 / 12.0) * mass_kg * (size_m.x * size_m.x + size_m.z * size_m.z)
+	var iz := (1.0 / 12.0) * mass_kg * (size_m.x * size_m.x + size_m.y * size_m.y)
+	var diag := Vector3(maxf(1.0e-6, ix), maxf(1.0e-6, iy), maxf(1.0e-6, iz))
+	var bx := part_basis.x.abs()
+	var by := part_basis.y.abs()
+	var bz := part_basis.z.abs()
+	return Vector3(
+		bx.x * bx.x * diag.x + by.x * by.x * diag.y + bz.x * bz.x * diag.z,
+		bx.y * bx.y * diag.x + by.y * by.y * diag.y + bz.y * bz.y * diag.z,
+		bx.z * bx.z * diag.x + by.z * by.z * diag.y + bz.z * bz.z * diag.z
+	)
 
 
 static func box_part(size: Vector3, frame: Transform3D) -> Dictionary:
@@ -515,3 +552,321 @@ func _unmount_part(part: Dictionary) -> void:
 		if is_instance_valid(node):
 			remove_child(node)
 			node.queue_free()
+
+
+## Begin a continuous solid accretion envelope (GS1-WL).
+## Never pre-slices hidden chunks: maintains a single continuous convex/box hull
+## whose mass, center_of_mass, inertia, and collider update synchronously each step.
+func begin_continuous_establishment(book: Ledger, id: String, origin: String, medium: String,
+		config: Dictionary) -> bool:
+	if record or not book or id.is_empty() or origin.is_empty() or medium.is_empty():
+		return false
+	var provenance: String = config.get("provenance_mode", "advected_gather")
+	if provenance not in ["advected_gather", "arcane_creation"]:
+		return false
+	var anchor_mode: String = config.get("anchor_mode", "ground_rooted")
+	if anchor_mode not in ["ground_rooted", "airborne_custody"]:
+		return false
+	var cross: Vector2 = config.get("cross_section_m", Vector2(0.36, 0.36))
+	var max_len := float(config.get("max_length_m", 2.0))
+	var axis: Vector3 = config.get("growth_axis_local", Vector3.UP)
+	if not cross.is_finite() or cross.x <= 0.0 or cross.y <= 0.0 or not is_finite(max_len) or max_len <= 0.0 \
+			or not axis.is_finite() or axis.is_zero_approx():
+		return false
+	var holder := book.create_world(id, origin, self)
+	if not holder:
+		return false
+	var axis_norm := axis.normalized()
+	var part_basis := _axis_basis(axis_norm)
+	var init_size := Vector3(cross.x, 0.001, cross.y)
+	var single := box_part(init_size, Transform3D(part_basis, Vector3.ZERO))
+	if config.get("material_override") is Material:
+		single.material_override = config.material_override
+		single.fragment_material = config.material_override
+	_seams.clear()
+	var cuts: Array[Dictionary] = [single]
+	_bind(book, holder, cuts, 1, int(config.get("grade", 1)), medium)
+	_parts[0].collider.disabled = true
+	if is_instance_valid(_parts[0].get("visual")):
+		_parts[0].visual.hide()
+	freeze = true
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3.ZERO
+	inertia = Vector3(1.0e-6, 1.0e-6, 1.0e-6)
+	_establishment = {
+		"active": true,
+		"provenance_mode": provenance,
+		"anchor_mode": anchor_mode,
+		"growth_axis_local": axis_norm,
+		"part_basis": part_basis,
+		"cross_section_m": cross,
+		"max_length_m": max_len,
+		"current_length_m": 0.0,
+		"density_mg_m3": float(config.get("density_mg_m3", default_density_mg_m3(medium))),
+		"established_mass_mg": 0,
+		"source_deducted_mg": 0,
+		"source_ids": Array(config.get("source_ids", [])),
+		"flow_helper": config.get("flow_helper"),
+		"creation_account_id": String(config.get("creation_account_id", "")),
+		"micro_per_mg": maxi(1, int(config.get("micro_per_mg", 1))),
+		"headroom_blocked": false,
+		"source_exhausted": false,
+		"blocker_id": "",
+		"step_serial": 0,
+	}
+	record.geometry.merge({
+		"continuous_establishment": true,
+		"provenance_mode": provenance,
+		"anchor_mode": anchor_mode,
+		"cross_section_m": cross,
+		"max_length_m": max_len,
+	}, true)
+	return true
+
+
+func established_mass_mg() -> int:
+	if not _establishment.is_empty():
+		return int(_establishment.get("established_mass_mg", 0))
+	return Flow.total_mg(record.content.lot) if record else 0
+
+
+func establishment_snapshot() -> Dictionary:
+	if not record or _establishment.is_empty():
+		return {}
+	var length_m := float(_establishment.current_length_m)
+	var cross: Vector2 = _establishment.cross_section_m
+	var axis: Vector3 = _establishment.growth_axis_local
+	var size_m := Vector3(cross.x, length_m, cross.y)
+	var env_aabb := collider_local_aabb()
+	return {
+		"world_id": record.world_id,
+		"world_generation": ledger.current_world_generation(record.world_id) if ledger else 1,
+		"medium": String(record.components.get("medium_profile", "ice")),
+		"provenance_mode": String(_establishment.provenance_mode),
+		"anchor_mode": String(_establishment.anchor_mode),
+		"active": bool(_establishment.active),
+		"mass_mg": int(_establishment.established_mass_mg),
+		"source_deducted_mg": int(_establishment.source_deducted_mg),
+		"length_m": length_m,
+		"max_length_m": float(_establishment.max_length_m),
+		"size_m": size_m,
+		"growth_axis": (global_basis * axis).normalized() if is_inside_tree() else axis,
+		"base_position": global_position if is_inside_tree() else position,
+		"pose": global_transform if is_inside_tree() else transform,
+		"envelope_min": env_aabb.position,
+		"envelope_max": env_aabb.end,
+		"center_of_mass": center_of_mass,
+		"inertia": inertia,
+		"headroom_blocked": bool(_establishment.headroom_blocked),
+		"source_exhausted": bool(_establishment.source_exhausted),
+		"blocker_id": String(_establishment.blocker_id),
+		"pre_cut_visibility_toggles": pre_cut_visibility_toggles,
+		"part_count": _parts.size(),
+	}
+
+
+func collider_local_aabb() -> AABB:
+	if _parts.is_empty() or _establishment.get("established_mass_mg", 1) <= 0:
+		return AABB(Vector3.ZERO, Vector3.ZERO)
+	var shape_box := _parts[0].shape as BoxShape3D
+	if not shape_box:
+		return _extent(_parts[0].shape)
+	var frame: Transform3D = _parts[0].frame
+	var half := shape_box.size * 0.5
+	var first := true
+	var bounds := AABB()
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				var pt := frame * Vector3(half.x * sx, half.y * sy, half.z * sz)
+				if first:
+					bounds = AABB(pt, Vector3.ZERO)
+					first = false
+				else:
+					bounds = bounds.expand(pt)
+	return bounds
+
+
+## Advance continuous establishment by up to requested_mg, enforcing overhead/forward
+## headroom clearance (J08) and exact source-pool or paid-creation caps.
+func step_continuous_establishment(requested_mg: int, operation_prefix := "",
+		readout_bus: Object = null, readout_meta: Dictionary = {}) -> Dictionary:
+	if not record or _establishment.is_empty() or not _establishment.get("active", false) or requested_mg <= 0:
+		return establishment_snapshot()
+	_establishment.step_serial = int(_establishment.step_serial) + 1
+	var cross: Vector2 = _establishment.cross_section_m
+	var area := cross.x * cross.y
+	var rho := float(_establishment.density_mg_m3)
+	var cur_mg := int(_establishment.established_mass_mg)
+	var cur_len := float(_establishment.current_length_m)
+	var max_len := float(_establishment.max_length_m)
+	var target_len := minf(max_len, float(cur_mg + requested_mg) / (rho * area))
+
+	# Headroom / obstacle clearance check along growth_axis (e.g. J08 overhead stone slab).
+	var axis_local: Vector3 = _establishment.growth_axis_local
+	var part_basis: Basis = _establishment.part_basis
+	if is_inside_tree() and get_world_3d() and target_len > cur_len + 1.0e-6:
+		var space := get_world_3d().direct_space_state
+		var excluded: Array[RID] = [get_rid()]
+		for src_id in _establishment.source_ids:
+			var src_rec := ledger.world(String(src_id))
+			if src_rec and is_instance_valid(src_rec.engine_binding) and src_rec.engine_binding is CollisionObject3D:
+				excluded.append((src_rec.engine_binding as CollisionObject3D).get_rid())
+		var offsets := [
+			Vector3.ZERO,
+			part_basis.x * (cross.x * 0.42) + part_basis.z * (cross.y * 0.42),
+			-part_basis.x * (cross.x * 0.42) + part_basis.z * (cross.y * 0.42),
+			part_basis.x * (cross.x * 0.42) - part_basis.z * (cross.y * 0.42),
+			-part_basis.x * (cross.x * 0.42) - part_basis.z * (cross.y * 0.42),
+		]
+		var start_along := maxf(0.002, cur_len - 0.002)
+		var allowed_len := target_len
+		var hit_blocker := ""
+		for lateral: Vector3 in offsets:
+			var from_w := to_global(lateral + axis_local * start_along)
+			var to_w := to_global(lateral + axis_local * target_len)
+			var ray := PhysicsRayQueryParameters3D.create(from_w, to_w)
+			ray.exclude = excluded
+			var hit := space.intersect_ray(ray)
+			if not hit.is_empty():
+				var hit_local := to_local(hit.position)
+				var clear_d := clampf(hit_local.dot(axis_local), cur_len, target_len)
+				if clear_d < allowed_len:
+					allowed_len = clear_d
+					hit_blocker = ChannelReceipt.body_id(hit.collider)
+		if allowed_len < target_len - 1.0e-5:
+			_establishment.headroom_blocked = true
+			_establishment.blocker_id = hit_blocker
+			target_len = allowed_len
+
+	var max_total_mg := roundi(target_len * area * rho)
+	var allowed_delta_mg := mini(requested_mg, maxi(0, max_total_mg - cur_mg))
+	var actual_mg := 0
+	var op_id := "%s/est/%s/%d" % [record.world_id, operation_prefix if not operation_prefix.is_empty() else "step", int(_establishment.step_serial)]
+
+	if allowed_delta_mg > 0:
+		if _establishment.provenance_mode == "advected_gather":
+			var gather := ledger.commit_advected_gather(_establishment.source_ids, record.world_id,
+				allowed_delta_mg, _establishment.get("flow_helper"))
+			actual_mg = int(gather.transferred_mg)
+			_establishment.source_deducted_mg = int(_establishment.source_deducted_mg) + actual_mg
+			if gather.source_exhausted:
+				_establishment.source_exhausted = true
+		else:
+			var create := ledger.commit_arcane_creation(_establishment.creation_account_id, op_id,
+				record.world_id, record.world_id + "/lot", String(record.components.medium_profile),
+				allowed_delta_mg, int(_establishment.micro_per_mg))
+			actual_mg = int(create.created_mg)
+			_establishment.source_deducted_mg = int(_establishment.source_deducted_mg) + actual_mg
+			if create.quota_exhausted:
+				_establishment.source_exhausted = true
+
+	var new_total_mg := cur_mg + actual_mg
+	_establishment.established_mass_mg = new_total_mg
+	var new_len := float(new_total_mg) / (rho * area)
+	_establishment.current_length_m = new_len
+
+	var part := _parts[0]
+	if new_total_mg > 0:
+		var size_m := Vector3(cross.x, maxf(0.0005, new_len), cross.y)
+		var com_local := axis_local * (new_len * 0.5)
+		(part.shape as BoxShape3D).size = size_m
+		if part.get("mesh") is BoxMesh:
+			(part.mesh as BoxMesh).size = size_m
+		part.frame = Transform3D(part_basis, com_local)
+		part.weight = float(new_total_mg)
+		part.radius_m = size_m.length() * 0.5
+		part.collider.transform = part.frame
+		part.collider.disabled = false
+		if is_instance_valid(part.get("visual")):
+			part.visual.transform = part.frame
+			if not part.visual.visible:
+				part.visual.show()
+		var mass_kg := float(new_total_mg) / 1_000_000.0
+		mass = mass_kg
+		center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+		center_of_mass = com_local
+		inertia = _compute_box_inertia(mass_kg, size_m, part_basis)
+		record.geometry.size_m = size_m
+		record.geometry.established_length_m = new_len
+
+	var snap := establishment_snapshot()
+	var receipt := ChannelReceipt.committed(op_id, record.world_id, record.world_id,
+		"solid_establishment", "material",
+		{"region_key": record.world_id, "position": global_position if is_inside_tree() else position},
+		{"provenance_mode": _establishment.provenance_mode, "anchor_mode": _establishment.anchor_mode,
+			"requested_mg": requested_mg},
+		{"added_mass_mg": actual_mg, "mass_mg": new_total_mg, "length_m": new_len,
+			"center_of_mass": center_of_mass, "inertia": inertia,
+			"headroom_blocked": _establishment.headroom_blocked,
+			"source_exhausted": _establishment.source_exhausted})
+	receipts.enqueue(receipt)
+	if is_instance_valid(readout_bus) and readout_bus.has_method("publish"):
+		var pkt := snap.duplicate(true)
+		pkt.merge(readout_meta, true)
+		readout_bus.publish(&"solid_establishment", pkt)
+	return snap
+
+
+func finish_continuous_establishment(interrupted := false, launch_impulse := Vector3.ZERO,
+		readout_bus: Object = null, readout_meta: Dictionary = {}) -> Dictionary:
+	if not record or _establishment.is_empty():
+		return {}
+	_establishment.active = false
+	if _establishment.anchor_mode == "ground_rooted":
+		freeze = true
+	elif _establishment.anchor_mode == "airborne_custody":
+		release_control()
+		if _establishment.established_mass_mg > 0:
+			freeze = false
+			if not interrupted and not launch_impulse.is_zero_approx():
+				apply_central_impulse(launch_impulse)
+	var snap := establishment_snapshot()
+	snap.interrupted = interrupted
+	if is_instance_valid(readout_bus) and readout_bus.has_method("publish"):
+		var pkt := snap.duplicate(true)
+		pkt.merge(readout_meta, true)
+		readout_bus.publish(&"solid_establishment", pkt)
+	return snap
+
+
+## Explicit fracture/detach entry point (atom.C10 / T05).
+## Calls ShardPartitioner ONLY at the real fracture/detach instant against the
+## currently established mass and envelope.
+func detach_established(locus_world: Vector3, stress_axis_world := Vector3.DOWN, shard_count := 2) -> bool:
+	if not record or not is_inside_tree() or is_queued_for_deletion() or _partition_pending:
+		return false
+	var total := Flow.total_mg(record.content.lot)
+	if total < maxi(2, shard_count):
+		return false
+	if not _establishment.is_empty():
+		_establishment.active = false
+	var axis := stress_axis_world.normalized()
+	if axis.is_zero_approx():
+		axis = Vector3.DOWN
+	var limits := _load_limits(1.0 / float(Engine.physics_ticks_per_second))
+	var hit := {
+		"collider_id": record.world_id,
+		"position": locus_world,
+		"normal": -axis,
+		"stress_axis": axis,
+		"fracture_mode": "collapse",
+		"section_index": 0,
+		"contact_radius_m": 0.12,
+		"v_n": 0.0,
+		"tangent_m_s": 0.0,
+		"estimated_normal_impulse_Ns": 0.0,
+		"incident_linear_velocity": linear_velocity,
+		"stiffness_grades": [get_meta("stiffness_grade", 1), 1],
+		"load_score": failure_threshold,
+		"threshold": failure_threshold,
+		"pressure_Pa": limits.pressure,
+		"puncture_limit_Pa": limits.pressure,
+		"capacity_N": limits.load,
+		"combined_load_N": limits.load * 1.1,
+		"combined_moment_Nm": 0.0,
+		"deflected": false,
+	}
+	_partition_pending = true
+	_partition(hit, global_transform, to_global(center_of_mass), linear_velocity, angular_velocity)
+	return record.engine_binding == null or not record.components.structure.broken_edges.is_empty()

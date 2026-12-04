@@ -268,7 +268,14 @@ def main() -> None:
         if not any(kw in impl_text for kw in ("封顶", "守恒", "耗尽", "冰尽", "水尽")):
             fail(f"{aid}: phase/growth/mud/burn atom must declare explicit mass/fuel cap in implementation")
 
-    print("SOURCE_AGNOSTIC_AND_CONTINUITY_GUARDS_OK: 91 non-caster atoms decoupled from cast_lifecycle; mass caps enforced; zero chunk-popping/percentage tokens")
+    b03_impl = assets["B03"]["implementation"] + " " + assets["B03"]["acceptance_and_counterfactual"]
+    if not all(kw in b03_impl for kw in ("E13", "浅水", "镜面")) or "严禁写死 TIME" not in b03_impl:
+        fail("B03: must enforce FlowState + E13 wind + shallow-water motion wave coupling and forbid hardcoded TIME scrolling")
+    e13_impl = assets["E13"]["implementation"] + " " + assets["E13"]["visual_lanes"]
+    if "water_wind_shear" not in e13_impl or "B03" not in e13_impl:
+        fail("E13: must declare water_wind_shear and B03 coupling so wind drives both cloth/dust and water ripples")
+
+    print("SOURCE_AGNOSTIC_AND_CONTINUITY_GUARDS_OK: 91 non-caster atoms decoupled from cast_lifecycle; mass caps + wind/motion water-wave coupling enforced")
 
     # 2. Validate 52 lexemes
     cov = json.loads(cov_path.read_text(encoding="utf-8"))

@@ -33,6 +33,12 @@ var running := false
 var _book: Ledger
 var _queue: ChannelReceipt.TickQueue
 var _cast := ""
+var _phenomenon_id := ""
+var _phenomenon_generation := 0
+var phenomenon_id: String:
+	get: return _phenomenon_id
+var phenomenon_generation: int:
+	get: return _phenomenon_generation
 var _actor: String
 var _mana_id: String
 var _upfront: int
@@ -68,6 +74,8 @@ func start(book: Ledger, cast_id: String, actor: String, admitted: Dictionary,
 	if not book.claim_cast(cast_id):
 		return _fail("duplicate_cast")
 	_cast = cast_id
+	_phenomenon_id = String(_bindings.get("phenomenon_id", ""))
+	_phenomenon_generation = int(_bindings.get("phenomenon_generation", 0))
 	last_compression_release = {}
 	_ops = Operators.new(self)
 	_started = not bool(_bindings.get("wait_for_beat", false))
@@ -82,6 +90,8 @@ func reset() -> void:
 	if running:
 		cancel("reset")
 	_cast = ""
+	_phenomenon_id = ""
+	_phenomenon_generation = 0
 	_graph = null
 	_ops = null
 	_nodes = {}
@@ -926,6 +936,10 @@ func publish_readout(kind: String, data: Dictionary) -> void:
 	if has_readout():
 		var snapshot := data.duplicate(true)
 		snapshot.cast_id = _cast
+		if not _phenomenon_id.is_empty():
+			snapshot.phenomenon_id = _phenomenon_id
+		if _phenomenon_generation > 0:
+			snapshot.phenomenon_generation = _phenomenon_generation
 		_read_only(snapshot)
 		readout_bus.publish(kind, snapshot)
 
@@ -951,5 +965,8 @@ func _observe_receipt(receipt: ChannelReceipt) -> void:
 		"structural_detachment": kind = "structural_detach"
 		"impulse_delivery", "front_propagation", "world_contact": kind = "contact_settlement"
 	if not kind.is_empty():
-		publish_readout(kind, {"source": receipt.source, "receivers": receipt.receivers,
-			"locality": receipt.locality, "facts": receipt.facts, "changes": receipt.changes})
+		var payload := {"source": receipt.source, "receivers": receipt.receivers,
+			"locality": receipt.locality, "facts": receipt.facts, "changes": receipt.changes}
+		if kind in ["structural_detach", "contact_settlement"]:
+			payload.event_id = receipt.receipt_id
+		publish_readout(kind, payload)

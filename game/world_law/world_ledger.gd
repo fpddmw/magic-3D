@@ -581,6 +581,86 @@ func claim_cast(id: String) -> bool:
 	return true
 
 
+func current_world_generation(id: String) -> int:
+	var pin := world_address(id)
+	return int(pin.get("generation", 0)) if not pin.is_empty() else int(_body_versions.get(id, {}).get("generation", 0))
+
+
+## Deducts real liquid water shares from connected source world records into target_id
+## without creating or losing a single milligram. Stops immediately when sources run dry.
+func commit_advected_gather(sources: Array, target_id: String, requested_mg: int,
+		flow_helper: Object = null) -> Dictionary:
+	if requested_mg <= 0 or not _worlds.has(target_id) or sources.is_empty():
+		return {"transferred_mg": 0, "lots": {}, "per_source_mg": {}, "source_exhausted": requested_mg > 0}
+	var remaining := requested_mg
+	var moved_lots := {}
+	var per_source := {}
+	for raw_id in sources:
+		if remaining <= 0:
+			break
+		var src_id := String(raw_id)
+		if src_id.is_empty() or src_id == target_id or not _worlds.has(src_id):
+			continue
+		var src := _worlds[src_id]
+		var lot_keys := src._lots.keys()
+		lot_keys.sort()
+		var deducted_from_src := 0
+		for lot_id: String in lot_keys:
+			if remaining <= 0:
+				break
+			var avail := 0
+			if flow_helper and flow_helper.has_method("liquid_mg"):
+				avail = int(flow_helper.liquid_mg(src, lot_id))
+			elif _issued.get(lot_id, {}).get("medium_profile") == "water":
+				var frozen: int = src.components.get("water_cell", {}).get("ice_lots", {}).get(lot_id, 0)
+				var film: int = src.components.get("surface", {}).get("layers", {}).get("water", {}).get("lot", {}).get(lot_id, 0)
+				avail = maxi(0, int(src._lots.get(lot_id, 0)) - frozen - film)
+			var take := mini(remaining, avail)
+			if take > 0 and split_lot(src_id, target_id, lot_id, take):
+				moved_lots[lot_id] = int(moved_lots.get(lot_id, 0)) + take
+				deducted_from_src += take
+				remaining -= take
+		if deducted_from_src > 0:
+			per_source[src_id] = deducted_from_src
+			if is_instance_valid(src.engine_binding) and src.engine_binding.has_method("on_advected_water_deducted"):
+				src.engine_binding.on_advected_water_deducted(deducted_from_src)
+			elif flow_helper and flow_helper.has_method("refresh_profile"):
+				flow_helper.refresh_profile(src)
+	var actual := requested_mg - remaining
+	return {"transferred_mg": actual, "lots": moved_lots, "per_source_mg": per_source,
+		"source_exhausted": actual < requested_mg}
+
+
+## Explicitly creates paid material shares up to the available creation budget.
+## 0 mg can ever be issued beyond what account_id pays for.
+func commit_arcane_creation(account_id: String, operation: String, target_id: String,
+		lot_id: String, medium_profile: String, requested_mg: int, micro_per_mg: int = 1) -> Dictionary:
+	if requested_mg <= 0 or micro_per_mg <= 0 or operation.is_empty() or lot_id.is_empty() \
+			or medium_profile.is_empty() or not _worlds.has(target_id):
+		return {"created_mg": 0, "lot_id": lot_id, "spent_micro": 0, "quota_exhausted": true}
+	var source := account(account_id)
+	if not source or source.unit not in ["material_kg", "mana"] or not source.transaction(operation).is_empty():
+		return {"created_mg": 0, "lot_id": lot_id, "spent_micro": 0, "quota_exhausted": true}
+	if _issued.has(lot_id):
+		var meta: Dictionary = _issued[lot_id]
+		if meta.get("medium_profile") != medium_profile or meta.get("source") != target_id:
+			return {"created_mg": 0, "lot_id": lot_id, "spent_micro": 0, "quota_exhausted": true}
+	@warning_ignore("integer_division")
+	var affordable := source.available_micro / micro_per_mg
+	var actual := mini(requested_mg, affordable)
+	if actual <= 0:
+		return {"created_mg": 0, "lot_id": lot_id, "spent_micro": 0, "quota_exhausted": true}
+	var cost := actual * micro_per_mg
+	if not source.spend(operation, source.unit, cost):
+		return {"created_mg": 0, "lot_id": lot_id, "spent_micro": 0, "quota_exhausted": true}
+	if not _issued.has(lot_id):
+		_issued[lot_id] = {"source": target_id, "medium_profile": medium_profile, "issued_mg": actual}
+	else:
+		_issued[lot_id].issued_mg += actual
+	_worlds[target_id]._lots[lot_id] = int(_worlds[target_id]._lots.get(lot_id, 0)) + actual
+	return {"created_mg": actual, "lot_id": lot_id, "spent_micro": cost, "quota_exhausted": actual < requested_mg}
+
+
 ## Charge all accounts together. Existing AccountRecord operations retain their
 ## original typed, idempotent contract.
 func spend_runtime_batch(operation: String, charges: Dictionary) -> bool:

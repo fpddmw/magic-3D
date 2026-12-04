@@ -34,6 +34,23 @@ static func configure(holder: Ledger.WorldRecord, temperature_K: float, heat_cap
 	return true
 
 
+## Attach a finite combustible fuel stock (m_fuel_mg). Once m_fuel_mg burns to 0 mg char,
+## burning extinguishes strictly even inside a permanent heat aura.
+static func configure_fuel(holder: Ledger.WorldRecord, fuel_mg: int, burn_mg_per_MJ: int = 50_000) -> bool:
+	if not holder or not holder.components.has("thermal") or fuel_mg < 0 or burn_mg_per_MJ <= 0:
+		return false
+	var thermal: Dictionary = holder.components.thermal
+	if not thermal.get("combustible", false):
+		return false
+	thermal.has_finite_fuel = true
+	thermal.fuel_mass_mg = fuel_mg
+	thermal.char_mass_mg = 0
+	thermal.burn_mg_per_MJ = burn_mg_per_MJ
+	if fuel_mg == 0:
+		thermal.burning = false
+	return true
+
+
 static func budget_status(account: Ledger.AccountRecord, operation: String, micro_J: int) -> String:
 	if not account or account.unit != "thermal_J":
 		return "missing_source"
@@ -104,12 +121,31 @@ func exchange(id: String, account_id: String, operation: String, signed_micro_J:
 	var previous_K: float = thermal.temperature_K
 	add_sensible(thermal, sensible)
 	var previously_burning: bool = thermal.burning
+	var burned_mg := 0
 	if thermal.combustible:
-		thermal.burning = thermal.temperature_K >= thermal.ignition_K and Flow.wet_mass_mg(holder) == 0
+		var dry_ignited: bool = thermal.temperature_K >= thermal.ignition_K and Flow.wet_mass_mg(holder) == 0
+		if thermal.get("has_finite_fuel", false):
+			var remaining_fuel: int = int(thermal.get("fuel_mass_mg", 0))
+			if dry_ignited and remaining_fuel > 0 and sensible > 0:
+				var rate: int = int(thermal.get("burn_mg_per_MJ", 50_000))
+				@warning_ignore("integer_division")
+				var demand := maxi(1, (sensible * rate) / 1_000_000_000_000)
+				burned_mg = mini(remaining_fuel, demand)
+				remaining_fuel -= burned_mg
+				thermal.fuel_mass_mg = remaining_fuel
+				thermal.char_mass_mg = int(thermal.get("char_mass_mg", 0)) + burned_mg
+			thermal.burning = dry_ignited and int(thermal.get("fuel_mass_mg", 0)) > 0
+		else:
+			thermal.burning = dry_ignited
 	if sensible > 0:
 		thermal.trace_until_tick = Engine.get_physics_frames() + HEAT_TRACE_TICKS
 	var changes := {"sensible_micro_J": sensible, "latent_micro_J": latent, "temperature_K": thermal.temperature_K,
 		"steam_mg": evaporated, "ignited": thermal.burning and not previously_burning, "burning": thermal.burning}
+	if thermal.get("has_finite_fuel", false):
+		changes.burned_fuel_mg = burned_mg
+		changes.remaining_fuel_mg = int(thermal.get("fuel_mass_mg", 0))
+		changes.char_mass_mg = int(thermal.get("char_mass_mg", 0))
+		changes.fuel_exhausted = int(thermal.get("fuel_mass_mg", 0)) == 0
 	flow.publish(account_id, id, "thermal_exchange", "thermal", locality,
 		{"operation": operation, "before_K": previous_K, "exchange_micro_J": signed_micro_J}, changes, account_id)
 	return "committed"

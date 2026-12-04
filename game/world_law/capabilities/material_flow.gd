@@ -33,6 +33,22 @@ static func wet_mass_mg(holder: Ledger.WorldRecord) -> int:
 	return holder.components.get("surface", {}).get("wet_mass_mg", 0)
 
 
+static func frost_mass_mg(holder: Ledger.WorldRecord) -> int:
+	return holder.components.get("surface", {}).get("frost_mass_mg", 0)
+
+
+static func liquid_film_mg(holder: Ledger.WorldRecord) -> int:
+	return maxi(0, wet_mass_mg(holder) - frost_mass_mg(holder))
+
+
+static func loose_earth_mg(holder: Ledger.WorldRecord) -> int:
+	return holder.components.get("surface", {}).get("loose_earth_mg", 0)
+
+
+static func mud_mass_mg(holder: Ledger.WorldRecord) -> int:
+	return holder.components.get("surface", {}).get("mud_mass_mg", 0)
+
+
 static func total_mg(lots: Dictionary) -> int:
 	var total := 0
 	for mg: int in lots.values():
@@ -170,6 +186,55 @@ static func adjust_film(holder: Ledger.WorldRecord, shares: Dictionary, sign_of_
 			film.lot[lot] = mg
 	surface.wet_mass_mg = total_mg(film.lot)
 	film.amount_kg = float(surface.wet_mass_mg) / MG_PER_KG
+
+
+## Configure loose earth stock on a terrain/surface record. Clean flagstones have 0 mg earth.
+static func configure_surface_earth(holder: Ledger.WorldRecord, loose_mg: int, area_m2: float = 1.0) -> bool:
+	if not holder or loose_mg < 0 or not is_finite(area_m2) or area_m2 <= 0.0:
+		return false
+	var surface: Dictionary = holder.components.get_or_add("surface", {})
+	surface.loose_earth_mg = loose_mg
+	surface.mud_mass_mg = int(surface.get("mud_mass_mg", 0))
+	surface.area_m2 = area_m2
+	return true
+
+
+## Source-agnostic rain/water-on-surface mud conversion (in_situ_transform).
+## Strictly capped by both available loose earth m_earth and available water m_water:
+## clean flagstone (m_earth == 0) produces 0 mg mud and 0 m mud thickness under any deluge.
+func settle_surface_mud_transform(water_source_id: String, surface_id: String, offered_water_mg: int,
+		operation := "") -> Dictionary:
+	var source := ledger.world(water_source_id)
+	var target := ledger.world(surface_id)
+	if not source or not target or offered_water_mg <= 0:
+		return {"mud_delta_mg": 0, "mud_mass_mg": mud_mass_mg(target) if target else 0,
+			"mud_thickness_m": 0.0, "wet_delta_mg": 0, "earth_remaining_mg": loose_earth_mg(target) if target else 0}
+	var surface: Dictionary = target.components.get_or_add("surface", {})
+	var area := maxf(1.0e-4, float(surface.get("area_m2", 1.0)))
+	if not surface.has("film_capacity_mg"):
+		set_film_capacity(target, roundi(0.002 * area * 998.0 * MG_PER_KG))
+	var locality := {"region_key": surface_id, "position": target.engine_binding.global_position if is_instance_valid(target.engine_binding) else Vector3.ZERO}
+	var wet_added := _transfer_liquid(source, target, offered_water_mg, true, locality)
+	var avail_earth := loose_earth_mg(target)
+	var avail_water := liquid_film_mg(target)
+	# 1:1 earth-to-water mass pairing cap; if m_earth == 0, mud_earth_used == 0 strictly.
+	var mud_pair_mg := mini(avail_earth, avail_water)
+	var mud_delta := 0
+	if mud_pair_mg > 0:
+		surface.loose_earth_mg = avail_earth - mud_pair_mg
+		mud_delta = mud_pair_mg * 2
+		surface.mud_mass_mg = int(surface.get("mud_mass_mg", 0)) + mud_delta
+		var mud_density_mg_m3 := 1_650.0 * MG_PER_KG
+		surface.mud_thickness_m = float(surface.mud_mass_mg) / (mud_density_mg_m3 * area)
+		publish(water_source_id, surface_id, "surface_mud_transform", "material", locality,
+			{"operation": operation, "provenance_mode": "in_situ_transform"},
+			{"mud_delta_mg": mud_delta, "mud_mass_mg": surface.mud_mass_mg,
+				"mud_thickness_m": surface.mud_thickness_m, "earth_remaining_mg": surface.loose_earth_mg})
+	else:
+		surface.mud_thickness_m = float(surface.get("mud_mass_mg", 0)) / (1_650.0 * MG_PER_KG * area)
+	return {"mud_delta_mg": mud_delta, "mud_mass_mg": int(surface.get("mud_mass_mg", 0)),
+		"mud_thickness_m": float(surface.get("mud_thickness_m", 0.0)), "wet_delta_mg": wet_added,
+		"earth_remaining_mg": int(surface.get("loose_earth_mg", 0))}
 
 
 func publish(source: String, receiver: String, capability: String, channel: String,
