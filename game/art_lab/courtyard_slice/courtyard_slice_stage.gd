@@ -1,9 +1,9 @@
 extends Node3D
 ## Assembly and preview ports. The shared animation clock and funded effects own the action.
-const Batch = preload("res://art_lab/kit_bench/baked_masonry.gd")
+const Batch = preload("res://art_kit/architecture/baked_masonry.gd")
 const Rig = preload("res://runtime/courtyard_actors/humanoid_rig_adapter.gd")
 const World = preload("res://world_law/hall_world.gd")
-const SpellStage = preload("res://art_kit/spells/spell_stage.gd")
+const SpellStage = preload("res://art_kit/stage/spell_stage.gd")
 const Session = preload("res://art_lab/admitted_spell_session.gd")
 const Props = preload("courtyard_world_props.gd")
 const Warmup = preload("courtyard_spell_warmup.gd")
@@ -15,9 +15,9 @@ const ICE_ARSENAL_KEYS := [KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
 const ICE_ARSENAL_LABELS := ["择冰悬停", "碎冰齐射", "借水冰障", "温脉融蒸"]
 const POISE_BREAK_LIMIT := 3
 const CLEAVE_IMPULSE_NS := 270.0
-const Reflection = preload("res://art_kit/media/water/water_emitter_reflection.gd")
+const Reflection = preload("res://art_kit/B_media/water/water_emitter_reflection.gd")
 const Spalls = preload("res://art_kit/architecture/meshes/balustrade_rubble_kit.glb")
-const Stone = preload("res://art_kit/media/rock/rock_stylized.tres")
+const Stone = preload("res://art_kit/B_media/rock/rock_stylized.tres")
 const BAKE = "res://art_lab/courtyard_slice/lightmaps/courtyard_slice.lmbake"
 const POOL_DIMENSIONS = Vector3(2.8,.40,11.0)
 const DUST_RADII = Vector3(3.7,2.3,3.0)
@@ -97,7 +97,7 @@ func _ready() -> void:
 	set_playable(playable_mode)
 	# The kit's furnace preset emits HDR cinders. This quiet chapel uses the
 	# same cinder mesh/material with a lower local radiance for glowing coals.
-	var cinder:=preload("res://art_kit/media/thermal/coal_mesh.tres").duplicate(true) as PrismMesh
+	var cinder:=preload("res://art_kit/B_media/thermal/coal_mesh.tres").duplicate(true) as PrismMesh
 	var cinder_finish:=cinder.material as StandardMaterial3D
 	cinder_finish.emission_energy_multiplier=.22
 	cinder_finish.metallic_specular=0.0
@@ -131,6 +131,8 @@ func _mount_session() -> void:
 	world.add_child(session)
 	lens.camera.make_current()
 	Warmup.prepare(stage, lights, lens)
+	stage.configure_surface_bounds(_compute_walkable_rects(), 0.0)
+	props.bind_spell_stage(stage)
 	session.mount(world, stage, props.queue, Props.MANA_ID)
 	shadow_lights.clear()
 	for light: Light3D in find_children("*", "Light3D", true, false):
@@ -240,25 +242,57 @@ func _bind_lightmap() -> void:
 	grouped.set_meta("bake_source", BAKE)
 	gi.light_data = grouped
 
+func _compute_walkable_rects() -> Array[Vector4]:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for module: Node3D in masonry.get_children():
+		if not String(module.name).begins_with("floor_flagstone"):
+			continue
+		for part in _meshes(module):
+			var box := part.global_transform * part.get_aabb()
+			if box.end.y < -0.20:
+				continue
+			lo = lo.min(Vector2(box.position.x, box.position.z))
+			hi = hi.max(Vector2(box.end.x, box.end.z))
+	if not lo.is_finite() or not hi.is_finite():
+		lo = Vector2(-10.0, -10.0)
+		hi = Vector2(10.0, 12.0)
+	var pool_pos: Vector3 = water.get_parent_node_3d().global_position
+	var px0 := pool_pos.x - POOL_DIMENSIONS.x * 0.5
+	var px1 := pool_pos.x + POOL_DIMENSIONS.x * 0.5
+	var pz0 := pool_pos.z - POOL_DIMENSIONS.z * 0.5
+	var pz1 := pool_pos.z + POOL_DIMENSIONS.z * 0.5
+	var rects: Array[Vector4] = []
+	if px0 > lo.x:
+		rects.append(Vector4(lo.x, lo.y, px0, hi.y))
+	if hi.x > px1:
+		rects.append(Vector4(px1, lo.y, hi.x, hi.y))
+	if pz0 > lo.y:
+		rects.append(Vector4(px0, lo.y, px1, pz0))
+	if hi.y > pz1:
+		rects.append(Vector4(px0, pz1, px1, hi.y))
+	return rects
+
+
 func _light_chapel() -> void:
 	lights.moonlight.rotation=Vector3(-.964,2.635,0)
 	lights.moonlight.light_bake_mode=Light3D.BAKE_DYNAMIC
 	lights.moonlight.light_color=Color(.72,.87,.92)
-	lights.moonlight.light_energy=2.50
-	lights.moonlight.light_indirect_energy=1.24
+	lights.moonlight.light_energy=1.95
+	lights.moonlight.light_indirect_energy=1.10
 	# The polished water Fresnel lobe is very narrow. Limit direct lunar glints;
 	# its probe and the real planar fire/spell reflections still supply radiance.
 	lights.moonlight.light_specular=.0012
 	lights.moonlight.light_angular_distance=0.0
 	lights.moonlight.shadow_blur=2.8
-	lights.moonlight.light_volumetric_fog_energy=7.1
+	lights.moonlight.light_volumetric_fog_energy=2.2
 	var env:Environment=lights.world_environment.environment
 	env.ambient_light_color=Color("#535c5c")
-	env.ambient_light_energy=.85
-	env.volumetric_fog_density=.011
+	env.ambient_light_energy=.52
+	env.volumetric_fog_density=.0075
 	env.volumetric_fog_emission=Color("#101315")
 	env.volumetric_fog_albedo=Color("#495256")
-	env.volumetric_fog_ambient_inject=.28
+	env.volumetric_fog_ambient_inject=.14
 	env.fog_light_color=Color("#434c50")
 	env.adjustment_enabled=true
 	env.adjustment_saturation=.65
@@ -317,7 +351,7 @@ func _channel_wisps() -> void:
 	ramp.gradient=fade
 	drift.color_ramp=ramp
 	pool.process_material=drift
-	var sheet:=preload("res://art_kit/media/thermal/brazier_smoke.tres").duplicate() as QuadMesh
+	var sheet:=preload("res://art_kit/B_media/thermal/brazier_smoke.tres").duplicate() as QuadMesh
 	sheet.size=Vector2(1.05,.65)
 	sheet.center_offset=Vector3(0,.09,0)
 	pool.draw_pass_1=sheet
@@ -406,15 +440,14 @@ func _field_camera_translation(aim: Vector3) -> Vector3:
 
 
 func _bind_water_reflection() -> void:
+	var canal_surf: MeshInstance3D = stage.canal_surface(&"pool")
+	if not is_instance_valid(canal_surf):
+		return
 	if not is_instance_valid(reflection):
 		reflection = ChannelReflection.new()
 		reflection.name = "WaterEmitterReflection"
 		add_child(reflection)
-		reflection.bind([water], lens.camera, visible_fire)
-		reflection.shared.set_shader_parameter("rectangular_pool_size_m", (water.mesh as PlaneMesh).size)
-		reflection.shared.set_shader_parameter("short_wave_strength", .12)
-		reflection.shared.set_shader_parameter("pool_absorption", 4.0)
-		reflection.shared.set_shader_parameter("pool_tint", Color("#092028"))
+		reflection.bind([canal_surf], lens.camera, visible_fire)
 	reflection.radiance_age = 1.0
 
 
@@ -430,7 +463,7 @@ func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF, held := false
 	for piece in props.structures.values():
 		detached.append(piece)
 	var options := {"caster_node":mage, "detach_targets":detached, "thermal_records":props.thermal_records,
-		"override_loci":{"origin":origin, "well/anchor":point + Vector3.UP * 2.15,
+		"override_loci":{"origin":origin, "condense/anchor":origin, "well/anchor":point + Vector3.UP * 2.15,
 			"reactor/anchor":point + Vector3.UP * 1.4}}
 	if not session.start(dag, origin, point, options, true):
 		return false
@@ -450,12 +483,12 @@ func start_spell(id: StringName = &"", aim: Vector3 = Vector3.INF, held := false
 
 func default_aim(id: StringName) -> Vector3:
 	match id:
-		&"freeze_water_surface", &"j08", &"gather_ice_sustain", &"raise_ice_barrier", &"thermal_warm_pulse":
+		&"freeze_water_surface", &"j08", &"gather_ice_sustain", &"raise_ice_barrier", &"raise_ice_pillar", &"thermal_warm_pulse":
 			return water.global_position
 		&"gravity_horizon_ritual", &"molten_reactor_sun", &"pure_gravity_gather": return Vector3(-4.4, 0, -2.7)
-		&"zero_g_lift": return props.stock.global_position
+		&"zero_g_lift": return props.stock.global_position if is_instance_valid(props.stock) else Vector3(-4.15, 0.34, 5.75)
 		&"gale_pry_barricade": return Vector3(-6.35, .55, 1.40)
-		&"project_ice_volley", &"guided_ice_volley":
+		&"project_ice_volley", &"guided_ice_volley", &"condense_ice_lance":
 			return knight.global_position + Vector3.UP
 	return knight.global_position + Vector3.UP
 
@@ -487,11 +520,11 @@ func channel_live() -> bool:
 	return is_instance_valid(runner) and runner.running and mage._action == &"channel_loop"
 
 
-func end_channel(_reason := "released") -> void:
+func end_channel(reason := "released") -> void:
 	_channel_key = 0
 	_channel_mouse = false
 	if channel_live():
-		session.release_when_ready()
+		session.release_when_ready(0.0, "", reason)
 		mage.end_channel()
 
 
@@ -622,7 +655,10 @@ func reset_courtyard() -> void:
 	lens.set_omen_active(false, 0.0)
 	lens._set_pitch(home_pitch_degrees)
 	lens.camera.v_offset = 0.0
-	water.show()
+	water.hide()
+	if is_instance_valid(reflection):
+		reflection.free()
+		reflection = null
 	_bind_water_reflection()
 	set_playable(playable_mode)
 	_update_view()
@@ -721,7 +757,8 @@ func _physics_process(dt: float) -> void:
 	if was_running or stage.cast_active:
 		mage.apply_external_wind(stage.active_field_wind(mage.global_position))
 	if is_instance_valid(reflection):
-		if not water.visible:
+		var canal_surf: MeshInstance3D = stage.canal_surface(&"pool")
+		if not is_instance_valid(canal_surf) or not canal_surf.visible:
 			reflection.process_mode = Node.PROCESS_MODE_DISABLED
 			reflection.reflected_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		elif reflection.process_mode == Node.PROCESS_MODE_DISABLED:
@@ -792,7 +829,8 @@ class ChannelReflection extends Reflection:
 		var bounds := projected_box(source_eye, surface.global_transform * surface.get_aabb())
 		if bounds.has_area():
 			var extent := source_eye.get_viewport().get_visible_rect().size
-			var slope := sqrt(2.) * (.48 + float(shared.get_shader_parameter("short_wave_strength")))
+			var strength: Variant = shared.get_shader_parameter("short_wave_strength")
+			var slope := sqrt(2.) * (.48 + (float(strength) if strength != null else 0.12))
 			var bend := .13 * sqrt(2. - 2./sqrt(1. + slope*slope))
 			var safe := bounds.grow(extent.y * bend + 4.0).intersection(Rect2(Vector2.ZERO, extent))
 			if safe.has_area():

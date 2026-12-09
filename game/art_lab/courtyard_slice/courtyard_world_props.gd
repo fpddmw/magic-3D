@@ -7,13 +7,13 @@ const Piece = preload("res://world_law/proxies/detachable_piece_proxy.gd")
 const Screen = preload("res://world_law/capabilities/contact_puncture_support.gd")
 const Thermal = preload("res://world_law/capabilities/thermal_exchange.gd")
 const Finish = preload("courtyard_surface_finish.gd")
+const Registry = preload("res://world_law/capabilities/medium_physics_registry.gd")
 const MANA_ID := "courtyard/caster/mana"
 const MANA_MICRO := 64_000_000_000
 
 var queue := ChannelReceipt.TickQueue.new()
 var world: Hall
 var pool: Pool
-var shoal_pool: Pool
 var wet_bank: StaticBody3D
 var dry_bank: StaticBody3D
 var stock: RigidBody3D
@@ -30,6 +30,7 @@ var _knight: CharacterBody3D
 
 
 func configure(hall: Hall, water: MeshInstance3D, dimensions: Vector3, knight: CharacterBody3D) -> void:
+	Registry.warmup_materials()
 	world = hall
 	_water = water
 	_knight = knight
@@ -38,16 +39,9 @@ func configure(hall: Hall, water: MeshInstance3D, dimensions: Vector3, knight: C
 	world.ledger.open_account(MANA_ID, "mana", MANA_MICRO)
 	pool = add_pool(world, queue, water.get_parent_node_3d().global_position, dimensions, Vector2i(8, 28))
 	supply_mg = pool.record.components.water_cell.capacity_mg
-	var shoal_size := Vector3(1.2, 0.03, 1.2)
-	shoal_pool = add_pool(world, queue, Vector3(1.0, -shoal_size.y, 7.5), shoal_size, Vector2i(4, 4), "courtyard_shoal")
 	wet_bank = _install_surface_slab("courtyard_wet_stone", Vector3(-3.0, -0.03, 7.5), Vector3(1.4, 0.06, 1.4), true)
 	dry_bank = _install_surface_slab("courtyard_dry_stone", Vector3(-5.0, -0.03, -6.5), Vector3(1.4, 0.06, 1.4), false)
 	var paving := Finish.template(Finish.PAVING)
-	var timber := Finish.template(Finish.TIMBER)
-	_install_piece("west_fence_south", "timber_light", Vector3(-6.35,.58,1.76), Vector3(.21,1.16,.67), 3_500_000, "wood", timber)
-	_install_piece("west_fence_north", "timber_light", Vector3(-6.35,.53,1.06), Vector3(.21,1.06,.69), 3_200_000, "wood", timber)
-	_install_piece("west_tile_a", "mortared_stone", Vector3(-6.37,.035,-4.4), Vector3(.65,.07,.61), 12_000_000, "rock", paving)
-	_install_piece("west_tile_b", "mortared_stone", Vector3(-6.40,.035,-5.14), Vector3(.58,.07,.62), 11_000_000, "rock", paving)
 	screen = Screen.new()
 	add_child(screen)
 	screen.global_position = Vector3(-2.47, 1.12, -3.05)
@@ -57,11 +51,14 @@ func configure(hall: Hall, water: MeshInstance3D, dimensions: Vector3, knight: C
 		holder.engine_binding = screen.surface
 		Finish.mounted(paving, Finish.FLAGSTONE, size, Vector3.DOWN * size.y * .5, screen.surface)
 		set_screen_enabled(false)
-	stock = _load("courtyard_ballast", Vector3(-4.15,.34,5.75), Vector3(.66,.62,.61), 450.0, "ballast")
-	_load("west_rubble_feed_a", Vector3(-5.02,.16,-3.15), Vector3(.32,.31,.34), 24.0, "rock")
-	_load("west_rubble_feed_b", Vector3(-3.59,.17,-3.58), Vector3(.31,.29,.36), 23.0, "rock")
 	# The three loose western-edge spalls fit within the admitted volley radius.
 	world.ledger.bind_knot("rubble", {"xyz":Vector3(-6.40, .45, -.35)})
+
+
+func bind_spell_stage(stage_node: Node3D) -> void:
+	world.readout_bus = stage_node.readout_bus
+	pool.publish_phase_readout()
+	_water.hide()
 
 
 static func add_pool(hall: Hall, events: ChannelReceipt.TickQueue, bed: Vector3, size: Vector3,
@@ -74,7 +71,6 @@ static func add_pool(hall: Hall, events: ChannelReceipt.TickQueue, bed: Vector3,
 	hall.ledger.issue_lot(pool_id, pool_id + "/spring_water" if pool_id != "pool" else "spring_water", "water", mass_mg)
 	if subgrid.x > 0 and subgrid.y > 0:
 		cell.configure_subgrid(subgrid.x, subgrid.y)
-		cell.set_ice_material(preload("res://art_kit/spells/medium_material_library.gd").Ice)
 		cell.warmup_subgrid()
 	return cell
 
@@ -88,25 +84,19 @@ func _install_surface_slab(id: String, at: Vector3, size: Vector3, wet: bool) ->
 	box.size = size
 	col.shape = box
 	slab.add_child(col)
-	var vis := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	vis.mesh = mesh
-	Finish.apply(vis, Finish.FLAGSTONE)
-	slab.add_child(vis)
 	add_child(slab)
 	slab.global_position = at
 	var rec := world.ledger.create_world(id, "courtyard", slab)
 	if rec:
 		var area := size.x * size.z
-		var surface: Dictionary = rec.components.get_or_add("surface", {})
-		surface.area_m2 = area
+		world.configure_surface(rec)
+		rec.components.surface.area_m2 = area
 		var film_cap := roundi(0.002 * area * 998.0 * Flow.MG_PER_KG)
 		Flow.set_film_capacity(rec, film_cap)
 		if wet:
 			var lot_id := id + "/water"
 			world.ledger.issue_lot(id, lot_id, "water", film_cap)
-			Flow.adjust_film(rec, {lot_id: film_cap}, 1)
+			Flow.adjust_film(rec, {lot_id: film_cap}, 1, world.ledger)
 	return slab
 
 
@@ -129,6 +119,10 @@ func _install_piece(id: String, tier: String, at: Vector3, size: Vector3, mg: in
 
 func _load(id: String, at: Vector3, size: Vector3, kg: float, medium: String) -> RigidBody3D:
 	var body := world.make_body(id, world.to_local(at), kg, size, Finish.STONE, {"world_id":id})
+	var profile := Registry.profile(medium)
+	body.physics_material_override = Registry.physics_material(medium)
+	body.linear_damp = profile.linear_damp
+	body.angular_damp = profile.angular_damp
 	body.continuous_cd = true
 	var record := world.ledger.create_world(id, "courtyard", body)
 	record.geometry.comminution_span_m = size[size.max_axis_index()]
@@ -164,7 +158,7 @@ func ice_mass_mg() -> int:
 
 func _observe(receipt: ChannelReceipt) -> void:
 	receipts[receipt.capability] = int(receipts.get(receipt.capability, 0)) + 1
-	if "pool" in receipt.receivers and receipt.capability == "phase_change":
+	if not is_instance_valid(world.readout_bus) and "pool" in receipt.receivers and receipt.capability == "phase_change":
 		_water.visible = ice_mass_mg() < supply_mg
 	if "knight" in receipt.receivers and receipt.channel == "mechanical":
 		_observe_knight(receipt)
@@ -193,6 +187,9 @@ func _finish_shard(body: RigidBody3D) -> void:
 	var record := world.ledger.world(ChannelReceipt.body_id(body))
 	if not record:
 		return
+	var medium: String = record.components.get("medium_profile", "")
+	if medium == "ice" or (medium == "rock" and record.geometry.has("fracture_geometry")):
+		return
 	var finish := Finish.STONE
 	if record.components.get("medium_profile") == "wood":
 		finish = Finish.WALNUT
@@ -200,7 +197,11 @@ func _finish_shard(body: RigidBody3D) -> void:
 		finish = Finish.FLAGSTONE
 	var collider := body.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	for view: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		Finish.cut_surface(view, finish, collider)
+		if record.components.get("structural_relay_shard", false) or record.components.get("structure", {}).get("retained_mass_mg", 0) > 0:
+			# The partition already carries cut-surface attributes. Reuse the warmed finish.
+			view.material_override = finish
+		else:
+			Finish.cut_surface(view, finish, collider)
 		dressed_shards += 1
 
 

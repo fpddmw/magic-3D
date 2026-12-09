@@ -3,19 +3,18 @@
   "budget": {
     "external_reserve": [],
     "mana": {
-      "mana_per_s": 10.792,
-      "max_paid_mana": 39.9304,
+      "mana_per_s": 0.0,
+      "max_paid_mana": 17.4,
       "rates": {
-        "c0_d3": 10.792,
-        "c1_d3": 0
+        "c0_d3": 0
       },
       "reserve_capacity": 0,
       "tariff_version": "tariff-0.3.1",
       "total_impulse_budget": 0,
-      "upfront_mana": 37.772
+      "upfront_mana": 17.4
     },
-    "minimum_mana": 39.9304,
-    "minimum_start_mana": 39.9304,
+    "minimum_mana": 17.4,
+    "minimum_start_mana": 17.4,
     "physics": {
       "bodies": 6,
       "edges": 0,
@@ -25,8 +24,7 @@
       "sustained_force_ceiling_n": 0
     },
     "rates": {
-      "c0_d3": 10.792,
-      "c1_d3": 0
+      "c0_d3": 0
     },
     "render": {
       "layers": 0,
@@ -34,21 +32,17 @@
     },
     "reserve_obligations": [],
     "tariff_version": "tariff-0.3.1",
-    "upfront_mana": 37.772
+    "upfront_mana": 17.4
   },
   "cast_profile": {
     "max_channel_s": 0.6,
     "min_commit_s": 0.25,
-    "sustain_mode": "sustained_channel",
+    "sustain_mode": "instant",
     "tier": 2
   },
   "concepts": [
     {
       "id": "c0_d1",
-      "nature": "gravity"
-    },
-    {
-      "id": "c1_d1",
       "nature": "earth"
     }
   ],
@@ -57,14 +51,6 @@
       "controller": "caster",
       "focus": "none",
       "id": "c0_d2",
-      "max_s": 0.2,
-      "mobility": "free",
-      "provider": "@caster"
-    },
-    {
-      "controller": "caster",
-      "focus": "none",
-      "id": "c1_d2",
       "max_s": 0.6,
       "mobility": "free",
       "provider": "@caster"
@@ -76,32 +62,8 @@
       "from": "c0_d3",
       "handoff": [],
       "kind": "dependency",
-      "to": "c1_d3",
-      "when": "always"
-    },
-    {
-      "event": "timeout",
-      "from": "c1_d3",
-      "handoff": [],
-      "kind": "dependency",
       "to": null,
       "when": "always"
-    },
-    {
-      "from": {
-        "event": "timeout",
-        "kind": "output",
-        "node": "c0_d3",
-        "port": "bodies",
-        "rule": "get_ice"
-      },
-      "kind": "port_binding",
-      "to": {
-        "node": "c1_d3",
-        "port": "bodies",
-        "rule": "throw"
-      },
-      "type": "BodySet"
     },
     {
       "from": {
@@ -117,7 +79,7 @@
       },
       "kind": "port_binding",
       "to": {
-        "node": "c1_d3",
+        "node": "c0_d3",
         "port": "aim",
         "rule": "throw"
       },
@@ -128,21 +90,20 @@
         "kind": "knot",
         "name": "held_ice",
         "pin": {
-          "kind": "locus",
-          "xyz_m": [
-            0,
-            0,
-            0
-          ]
+          "generation": "1",
+          "id": "held_ice",
+          "kind": "world_handle",
+          "namespace": "body_set",
+          "view": "members"
         }
       },
       "kind": "port_binding",
       "to": {
         "node": "c0_d3",
-        "port": "anchor",
-        "rule": "get_ice"
+        "port": "bodies",
+        "rule": "throw"
       },
-      "type": "Locus"
+      "type": "BodySet"
     }
   ],
   "entry": [
@@ -153,19 +114,18 @@
   "id": "project_ice_volley",
   "nodes": [
     {
-      "active": [
-        {
-          "ability": "accelerate",
-          "axis": "radial_in",
-          "op": "Drive",
-          "target": "c0_d0"
-        }
-      ],
+      "active": [],
       "contract": "c0_d2",
       "enter": [
         {
           "ability": "form",
           "op": "Establish",
+          "target": "c0_d0"
+        },
+        {
+          "ability": "project",
+          "axis": "aim",
+          "op": "Drive",
           "target": "c0_d0"
         }
       ],
@@ -178,32 +138,6 @@
       ],
       "id": "c0_d3",
       "join": "any"
-    },
-    {
-      "active": [],
-      "contract": "c1_d2",
-      "enter": [
-        {
-          "ability": "form",
-          "op": "Establish",
-          "target": "c1_d0"
-        },
-        {
-          "ability": "project",
-          "axis": "aim",
-          "op": "Drive",
-          "target": "c1_d0"
-        }
-      ],
-      "exit": [
-        {
-          "ability": "end",
-          "op": "Withdraw",
-          "target": "c1_d0"
-        }
-      ],
-      "id": "c1_d3",
-      "join": "all"
     }
   ],
   "port_types": [
@@ -214,34 +148,12 @@
     "ReserveHandle"
   ],
   "ports": {
-    "get_ice": {
+    "throw": {
       "completion": {
         "event": "timeout",
         "node": "c0_d3"
       },
       "entry": "c0_d3",
-      "inputs": {
-        "anchor": {
-          "type": "Locus"
-        }
-      },
-      "outputs": {
-        "bodies": {
-          "from_input": "anchor",
-          "type": "BodySet",
-          "value": "filtered"
-        }
-      },
-      "processes": [
-        "c0_d3"
-      ]
-    },
-    "throw": {
-      "completion": {
-        "event": "timeout",
-        "node": "c1_d3"
-      },
-      "entry": "c1_d3",
       "inputs": {
         "aim": {
           "type": "Locus"
@@ -258,7 +170,7 @@
         }
       },
       "processes": [
-        "c1_d3"
+        "c0_d3"
       ]
     }
   },
@@ -266,38 +178,6 @@
   "relations": [],
   "scale": "medium",
   "scope": {
-    "get_ice": {
-      "act": [
-        {
-          "aim_binding": null,
-          "aim_port": null,
-          "external_alias": null,
-          "filter_input": "anchor",
-          "index": 0,
-          "node": "c0_d3",
-          "phase": "active"
-        }
-      ],
-      "collateral": {
-        "direct_targets": false,
-        "mode": "physical_transfer"
-      },
-      "filter": {
-        "control": "claimable",
-        "excluded_media": [],
-        "input": "anchor",
-        "media": [
-          "ice"
-        ],
-        "mode": "acquire",
-        "radius_m": 4.5,
-        "tags_all": [],
-        "target_type": "BodySet"
-      },
-      "mechanisms": [
-        "gravity"
-      ]
-    },
     "throw": {
       "act": [
         {
@@ -308,11 +188,11 @@
             "endpoints": {},
             "form": "bind_existing",
             "port": "bodies",
-            "symbol": "c1_d0"
+            "symbol": "c0_d0"
           },
           "filter_input": "bodies",
           "index": 1,
-          "node": "c1_d3",
+          "node": "c0_d3",
           "phase": "enter"
         }
       ],
@@ -341,26 +221,6 @@
     {
       "concept": "c0_d1",
       "id": "c0_d0",
-      "kind": "Field",
-      "source": {
-        "kind": "Manifest"
-      },
-      "spatial": {
-        "carrier": "Region",
-        "distribution": "uniform",
-        "geometry": {
-          "extent_m": 4.5,
-          "shape": "sphere"
-        },
-        "reference": {
-          "anchor": "aim_point",
-          "bind": "enter"
-        }
-      }
-    },
-    {
-      "concept": "c1_d1",
-      "id": "c1_d0",
       "kind": "Material",
       "source": {
         "kind": "Manifest"

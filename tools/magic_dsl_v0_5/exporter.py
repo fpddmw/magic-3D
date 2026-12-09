@@ -128,10 +128,10 @@ def export_dag(cast, dag_id=None):
             edges.append({"kind": "port_binding", "type": target.type.value,
                           "from": _binding(source, target, rules),
                           "to": {"rule": rule.key, "node": rule.entry, "port": port}})
+        output_types = dict(rule.output_types)
         for port, origin in rule.outputs:
             filtered = origin == rule.selector.input
-            target = rule.selected if filtered else targets[origin]
-            outputs[port] = {"type": target.type.value, "from_input": origin,
+            outputs[port] = {"type": output_types[port], "from_input": origin,
                              "value": "filtered" if filtered else "input"}
         ports[rule.key] = {"entry": rule.entry, "processes": list(rule.processes),
                            "completion": {"node": rule.completion[0], "event": rule.completion[1]},
@@ -188,14 +188,16 @@ def fixture_casts():
     wood = WorldAddress("world", "courtyard_fence", 1)
     aim = WorldAddress("world", "courtyard_aim", 1, "position")
     relay = WorldAddress("relation", "courtyard_suspension", 5, "members")
+    held_ice = WorldAddress("body_set", "held_ice", 1, "members")
     locus = Locus((0, 0, 0))
     world = WorldSnapshot(
         [Body(rock.key, rock.generation, "rock", Locus((1, 0, 0)), controller=actor),
          Body(ice.key, ice.generation, "ice", Locus((1, 0, 1)), controller=actor),
          Body(wood.key, wood.generation, "wood", Locus((0, 0, 1)), controller=actor),
          Body(aim.key, aim.generation, "metal", Locus((0, 0, 8)))],
-        {("relation", relay.key): LiveHandle(PortType.RELATION, 5, actor, (rock,), signature="mechanical")},
-        {"rubble": Knot(locus), "retained_stone": Knot(relay), "aim": Knot(aim), "held_ice": Knot(locus)},
+        {("relation", relay.key): LiveHandle(PortType.RELATION, 5, actor, (rock,), signature="mechanical"),
+         ("body_set", held_ice.key): LiveHandle(PortType.BODY_SET, 1, actor, (ice,))},
+        {"rubble": Knot(locus), "retained_stone": Knot(relay), "aim": Knot(aim), "held_ice": Knot(held_ice)},
     )
     library = ClauseLibrary()
     for name in ("acquire_rock", "sustain_hover", "project_body"):
@@ -212,9 +214,9 @@ def fixture_casts():
     def hold(source):
         return ClauseUse("hold", "sustain_hover", {"bodies": source})
 
-    def throw(source, key="throw"):
+    def throw(source, key="throw", modifiers=None):
         return ClauseUse(key, "project_body", {"bodies": source, "aim": WorldAddress("knot", "aim")},
-                         {"tracking": "follow"})
+                         modifiers or {"tracking": "follow"})
 
     get = ClauseUse("get", "acquire_rock", {"anchor": WorldAddress("knot", "rubble")})
     cases = {
@@ -258,14 +260,35 @@ def fixture_casts():
             "gather_ice_sustain": cast(ClauseUse("gather_ice", "gather_ice_sustain",
                                                  {"anchor": locus,
                                                   "aim": WorldAddress("knot", "aim")})),
-            "project_ice_volley": cast(ClauseUse("get_ice", "acquire_ice_wide",
-                                                 {"anchor": WorldAddress("knot", "held_ice")}),
-                                       ClauseUse("throw", "project_ice_body",
-                                                 {"bodies": OutputRef("get_ice", "bodies"),
+            "project_ice_volley": cast(ClauseUse("throw", "project_ice_body",
+                                                 {"bodies": WorldAddress("knot", "held_ice"),
                                                   "aim": WorldAddress("knot", "aim")})),
             "raise_ice_barrier": cast(ClauseUse("solidify_ice", "raise_ice_barrier",
                                                 {"anchor": locus})),
+            "raise_ice_pillar": cast(ClauseUse("solidify_pillar", "raise_ice_pillar",
+                                               {"anchor": locus})),
+            "condense_ice_lance": cast(ClauseUse("condense", "condense_ice_lance",
+                                                 {"anchor": locus}),
+                                       ClauseUse("throw", "project_ice_body",
+                                                 {"bodies": OutputRef("condense", "bodies"),
+                                                  "aim": WorldAddress("knot", "aim")})),
         })
+    def counter(guard, media=None):
+        modifiers = {"tracking": "follow", "scale": "medium"}
+        if media is not None:
+            modifiers["target_media"] = media
+        return cast(ClauseUse("guard", guard, {"anchor": locus}),
+                    ClauseUse("throw", "project_body", {"bodies": OutputRef("guard", "shards"),
+                                                       "aim": WorldAddress("knot", "aim")}, modifiers))
+
+    cases.update({
+        "guard_ice_counter_volley": counter("guard_ice_barrier_shards"),
+        "guard_rock_counter_volley": counter("guard_rock_barrier_shards", "rock"),
+        "condense_lance_split_volley": cast(
+            ClauseUse("condense", "condense_ice_lance", {"anchor": locus}),
+            ClauseUse("detach", "detach_solid_shards", {"bodies": OutputRef("condense", "bodies")}),
+            throw(OutputRef("detach", "shards"), modifiers={"tracking": "follow", "scale": "medium"})),
+    })
     return cases
 
 

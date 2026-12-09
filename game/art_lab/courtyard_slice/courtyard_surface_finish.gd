@@ -1,6 +1,6 @@
 extends RefCounted
 ## A visual finish for native bodies and their generated cut faces.
-const STONE = preload("res://art_kit/media/rock/rock_stylized.tres")
+const STONE = preload("res://art_kit/B_media/rock/rock_stylized.tres")
 const FLAGSTONE = preload("res://art_kit/architecture/flagstone.tres")
 const WALNUT = preload("courtyard_walnut.tres")
 const RIM = preload("courtyard_fracture_rim.tres")

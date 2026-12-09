@@ -9,6 +9,7 @@ const Partitioner = preload("res://world_law/capabilities/shard_partitioner.gd")
 const Thermal = preload("res://world_law/capabilities/thermal_exchange.gd")
 const FUSION_UJ_PER_MG := 334_000
 const MELTING_K := 273.15
+const Snow = preload("res://world_law/capabilities/snow_field.gd")
 const ICE_DENSITY_MG_M3 := 917_000_000.0
 const ICE_FLEXURAL_K_N_M2 := 480_000.0
 const NUCLEATION_SKIN_M := 0.0015
@@ -18,11 +19,8 @@ var flow: Flow
 var record: Ledger.WorldRecord
 var _ice_shape: CollisionShape3D
 var _primary_box: BoxShape3D
-var _primary_mesh: BoxMesh
 var _footprint: Vector2
-var _cut: Dictionary
-var _skin: MeshInstance3D
-var _ice_material: Material
+var _cut_shape: ConvexPolygonShape3D
 var _residual: Array[Dictionary]
 var _residual_nodes: Array[Node]
 var _residual_mg := 0
@@ -47,10 +45,10 @@ var _cell_dry_mask := PackedByteArray()
 var _cell_broken_mask := PackedByteArray()
 var _subgrid_spatial_mode := false
 var _subgrid_warmed := false
+var _last_phase_readout := 0
+var _last_surface_velocity := Vector3.ZERO
 var _subcell_colliders: Array[CollisionShape3D] = []
 var _subcell_boxes: Array[BoxShape3D] = []
-var _subcell_visuals: Array[MeshInstance3D] = []
-var _subcell_meshes: Array[BoxMesh] = []
 
 
 func configure(provider: Flow, id: String, capacity_mg: int, footprint_m: Vector2,
@@ -86,7 +84,6 @@ func configure(provider: Flow, id: String, capacity_mg: int, footprint_m: Vector
 	set_meta("mechanical_support", self)
 	freeze = true
 	_primary_box = BoxShape3D.new()
-	_primary_mesh = BoxMesh.new()
 	_ice_shape = CollisionShape3D.new()
 	add_child(_ice_shape)
 	_reconcile_subgrid_totals()
@@ -189,14 +186,8 @@ func _rebuild_subcell_nodes() -> void:
 		if is_instance_valid(node):
 			remove_child(node)
 			node.free()
-	for node in _subcell_visuals:
-		if is_instance_valid(node):
-			remove_child(node)
-			node.free()
 	_subcell_colliders.clear()
 	_subcell_boxes.clear()
-	_subcell_visuals.clear()
-	_subcell_meshes.clear()
 	var count := _grid_nx * _grid_nz
 	for i in count:
 		var box := BoxShape3D.new()
@@ -208,16 +199,6 @@ func _rebuild_subcell_nodes() -> void:
 		add_child(col)
 		_subcell_boxes.append(box)
 		_subcell_colliders.append(col)
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.01, 0.01, 0.01)
-		var vis := MeshInstance3D.new()
-		vis.name = "SubIceVis_%d" % i
-		vis.mesh = mesh
-		vis.material_override = _ice_material
-		vis.hide()
-		add_child(vis)
-		_subcell_meshes.append(mesh)
-		_subcell_visuals.append(vis)
 
 
 func grid_dimensions() -> Vector2i:
@@ -359,7 +340,7 @@ func ice_thickness_m(ix: int, iz: int) -> float:
 	var idx := iz * _grid_nx + ix
 	if _cell_dry_mask[idx] != 0 or _cell_ice_mg[idx] <= 0:
 		return 0.0
-	return float(_cell_ice_mg[idx]) / (ICE_DENSITY_MG_M3 * cell_area_m2())
+	return float(_cell_ice_mg[idx]) / (_ice_density() * cell_area_m2())
 
 
 func water_depth_m(ix: int, iz: int) -> float:
@@ -377,17 +358,143 @@ func waterline_y_local(ix := -1, iz := -1) -> float:
 		var idx := iz * _grid_nx + ix
 		if _cell_dry_mask[idx] != 0:
 			return _cell_bed_y[idx]
-		return _cell_bed_y[idx] + float(_cell_water_mg[idx] + _cell_ice_mg[idx]) / (ICE_DENSITY_MG_M3 * cell_area_m2())
+		return _cell_bed_y[idx] + (float(_cell_water_mg[idx]) / ICE_DENSITY_MG_M3 + float(_cell_ice_mg[idx]) / _ice_density()) / cell_area_m2()
 	var wet_area := 0.0
-	var total_mg_val := 0
+	var water_mg := 0
+	var ice_mg := 0
 	var area := cell_area_m2()
 	for i in _grid_nx * _grid_nz:
 		if _cell_dry_mask[i] == 0:
 			wet_area += area
-			total_mg_val += _cell_water_mg[i] + _cell_ice_mg[i]
+			water_mg += _cell_water_mg[i]
+			ice_mg += _cell_ice_mg[i]
 	if wet_area <= 0.0:
 		return 0.0
-	return float(total_mg_val) / (ICE_DENSITY_MG_M3 * wet_area)
+	return (float(water_mg) / ICE_DENSITY_MG_M3 + float(ice_mg) / _ice_density()) / wet_area
+
+
+## Keep the world waterline horizontal even when the footprint is yawed.
+func nearest_liquid_surface_point(world_target: Vector3) -> Vector3:
+	var frame := global_transform if is_inside_tree() else transform
+	var local := frame.affine_inverse() * world_target
+	var half := _footprint * 0.5
+	var y := frame.origin.y + waterline_y_local()
+	var nearest := frame * Vector3(clampf(local.x, -half.x, half.x), 0.0,
+		clampf(local.z, -half.y, half.y))
+	nearest.y = y
+	if not _subgrid_spatial_mode:
+		return nearest
+
+	var half_cell := cell_size_xz() * 0.5
+	# Inset a shared cell edge so world_to_cell cannot round it into a dry neighbor.
+	var inset := Vector2(minf(half_cell.x, 0.00001), minf(half_cell.y, 0.00001))
+	var best_dist := INF
+	for iz in _grid_nz:
+		for ix in _grid_nx:
+			var idx := iz * _grid_nx + ix
+			if _cell_dry_mask[idx] != 0 or _cell_water_mg[idx] <= 0:
+				continue
+			var center := cell_center_local(ix, iz)
+			var lo := center - half_cell + inset
+			var hi := center + half_cell - inset
+			var candidate := frame * Vector3(clampf(local.x, lo.x, hi.x), 0.0, clampf(local.z, lo.y, hi.y))
+			candidate.y = y
+			var dist := candidate.distance_squared_to(world_target)
+			if dist < best_dist:
+				nearest = candidate
+				best_dist = dist
+	return nearest
+
+
+func _readout_bus() -> Object:
+	var parent := get_parent()
+	return parent.readout_bus if is_instance_valid(parent) and "readout_bus" in parent else null
+
+
+func publish_suction(world_point: Vector3, drawn_mg: int, dt: float) -> void:
+	var bus := _readout_bus()
+	if not is_instance_valid(bus) or drawn_mg <= 0 or dt <= 0.0:
+		return
+	bus.publish(&"flow_transfer", {
+		"world_id": record.world_id, "medium": "water", "transferred_mg": drawn_mg,
+		"suction_sinks": [{"world_pt": world_point, "flux_mg_s": float(drawn_mg) / dt, "dt_s": dt}],
+	})
+
+
+func _publish_surface_motion(transfers: Dictionary, dt: float) -> void:
+	var bus := _readout_bus()
+	if not is_instance_valid(bus) or record.components.water_cell.get("partitioned_section", false):
+		return
+	var moved_mg := int(transfers.get("moved_mg", 0))
+	var velocity := Vector3.ZERO
+	if moved_mg > 0:
+		var cross_section := _footprint.x * waterline_y_local()
+		velocity = transfers.direction.normalized() * float(moved_mg) / maxf(dt * cross_section * ICE_DENSITY_MG_M3, 1.0)
+	var impacts: Array[Dictionary] = []
+	if total_liquid_mg() > 0:
+		for candidate in get_tree().get_nodes_in_group("world_body"):
+			var body := candidate as RigidBody3D
+			if not is_instance_valid(body) or body == self or body.freeze:
+				continue
+			var speed := body.linear_velocity.length()
+			if speed <= 0.45:
+				continue
+			var point := body.global_position
+			var cell := world_to_cell(point)
+			if cell.x < 0 or water_depth_m(cell.x, cell.y) <= 0.0025 or ice_thickness_m(cell.x, cell.y) >= 0.025:
+				continue
+			if absf(point.y - global_position.y - waterline_y_local(cell.x, cell.y)) <= 0.32:
+				impacts.append({"position": point, "speed_m_s": speed})
+	if not impacts.is_empty() or velocity != _last_surface_velocity:
+		_last_surface_velocity = velocity
+		bus.publish(&"flow_transfer", {"world_id": record.world_id, "medium": "water",
+			"transferred_mg": moved_mg, "surface_velocity": velocity, "surface_impacts": impacts})
+
+
+func publish_phase_readout() -> void:
+	var bus := _readout_bus()
+	if not is_instance_valid(bus) or record.components.water_cell.get("partitioned_section", false):
+		return
+	var signature := hash([_cell_water_mg, _cell_ice_mg, _cell_dry_mask, _cell_broken_mask, global_position])
+	if signature == _last_phase_readout:
+		return
+	_last_phase_readout = signature
+	bus.publish(&"phase_fraction", phase_field_snapshot())
+
+
+func phase_event_snapshot() -> Dictionary:
+	var event := phase_field_snapshot()
+	event.mode = event.get("mode", "pool_phase")
+	return event
+
+
+func _fracture_geometry(shards: Array[Dictionary], ids: Array[String]) -> Dictionary:
+	var geometry := {}
+	for i in shards.size():
+		var arrays: Array = shards[i].mesh.surface_get_arrays(0)
+		var tags := PackedInt32Array()
+		for color: Color in arrays[Mesh.ARRAY_COLOR]:
+			tags.append(int(color.r < 0.5))
+		geometry[ids[i]] = {"vertices": arrays[Mesh.ARRAY_VERTEX], "tags": Array(tags)}
+	return geometry
+
+
+func _publish_fracture_readout(site: Dictionary, released: int, remaining: int, geometry: Dictionary) -> void:
+	var bus := _readout_bus()
+	if not is_instance_valid(bus):
+		return
+	var mounts := {}
+	for shard: RigidBody3D in _last_spawned_shards:
+		mounts[String(shard.get_meta("world_id"))] = shard.get_instance_id()
+	bus.publish(&"structural_detach", {
+		"event_id": "%s/ice_break/%d" % [record.world_id, _fracture_serial],
+		"world_id": record.world_id, "tier": "crystalline_ice",
+		"position": site.position, "normal": site.normal, "size_m": _footprint.length(),
+		"weakening_factor": 1.0, "medium_profile": "ice", "fracture_mode": site.fracture_mode,
+		"released_mass_mg": released, "retained_mass_mg": remaining,
+		"shard_ids": mounts.keys(), "shard_mounts": mounts, "shard_geometry": geometry, "pool_partition": true,
+	})
+	publish_phase_readout()
 
 
 func ice_thickness_at_world(world_pos: Vector3) -> float:
@@ -430,9 +537,14 @@ func subcell_state(ix: int, iz: int) -> Dictionary:
 	}
 
 
+func _ice_density() -> float:
+	return Snow.density(float(record.components.get("porosity_air", 0.0)))
+
+
 func phase_field_snapshot() -> Dictionary:
 	_reconcile_subgrid_totals()
 	var h_field: Array[float] = []
+	var water_field: Array[float] = []
 	var max_h := 0.0
 	var sum_h := 0.0
 	var wet_cells := 0
@@ -442,6 +554,7 @@ func phase_field_snapshot() -> Dictionary:
 			var idx := iz * _grid_nx + ix
 			var h := ice_thickness_m(ix, iz)
 			h_field.append(h)
+			water_field.append(water_depth_m(ix, iz))
 			if _cell_dry_mask[idx] == 0:
 				wet_cells += 1
 				sum_h += h
@@ -457,6 +570,7 @@ func phase_field_snapshot() -> Dictionary:
 		"world_id": record.world_id,
 		"world_generation": flow.ledger.current_world_generation(record.world_id),
 		"ice_mass_mg": tot_ice,
+		"porosity_air": float(record.components.get("porosity_air", 0.0)),
 		"total_mass_mg": tot_all,
 		"fraction": clampf(float(tot_ice) / float(maxi(1, tot_all)), 0.0, 1.0),
 		"bed": global_position,
@@ -464,12 +578,20 @@ func phase_field_snapshot() -> Dictionary:
 		"waterline_y": global_position.y + waterline,
 		"grid_dims": Vector2i(_grid_nx, _grid_nz),
 		"h_ice_field": h_field,
+		"h_water_field": water_field,
+		"dry_cells": Array(_cell_dry_mask),
+		"broken_cells": Array(_cell_broken_mask),
+		"subgrid_spatial": _subgrid_spatial_mode,
 		"max_h_ice_m": max_h,
 		"mean_h_ice_m": mean_h,
 		"capped_cells": capped_cells,
-		"subgrid_spatial": _subgrid_spatial_mode and _ice_material != null,
 		"bearing_capacity_N": float(record.components.get("structure", {}).get("failure_load_N", 0.0)),
 	}
+	if record.components.water_cell.get("partitioned_section", false):
+		var capacity := int(record.components.water_cell.capacity_mg)
+		snap_dict.mode = "partition_melt"
+		snap_dict.body_mount = get_instance_id()
+		snap_dict.partition_mass_fraction = clampf(float(tot_ice) / float(capacity), 0.0, 1.0)
 	if _last_flux_locus.is_finite():
 		snap_dict["locus"] = _last_flux_locus
 	return snap_dict
@@ -479,7 +601,7 @@ func phase_field_snapshot() -> Dictionary:
 ## Works identically for active casts, castless passive frost auras, terrain cold
 ## springs, and anomalous cold snaps. Strictly capped by m_water(x,z) per subcell.
 func apply_cooling_flux(cooling_micro_J: int, account_id: String, operation: String,
-		locus_world := Vector3.INF, contact_radius_m := INF, diagnostic: Dictionary = {}) -> Dictionary:
+		locus_world := Vector3.INF, contact_radius_m := INF, diagnostic: Dictionary = {}, porosity_air := 0.0) -> Dictionary:
 	diagnostic.clear()
 	if cooling_micro_J <= 0 or operation.is_empty():
 		return {"status": "invalid_request", "frozen_delta_mg": 0, "spent_micro_J": 0}
@@ -529,7 +651,7 @@ func apply_cooling_flux(cooling_micro_J: int, account_id: String, operation: Str
 	var localized := locus_world.is_finite() and is_finite(contact_radius_m)
 	if locus_world.is_finite():
 		_last_flux_locus = locus_world
-	if localized and not is_detached and _cut.is_empty():
+	if localized and not is_detached and not is_instance_valid(_cut_shape):
 		_subgrid_spatial_mode = true
 	var reachable := _connected_cooling_cells(locus_world, contact_radius_m, localized)
 	if reachable.is_empty():
@@ -595,6 +717,10 @@ func apply_cooling_flux(cooling_micro_J: int, account_id: String, operation: Str
 		Thermal.add_sensible(thermal, sensible)
 
 	# Commit exact mg to ledger ice_lots and subgrid cells.
+	if total_delta_mg > 0:
+		var existing_mg := total_ice_mg()
+		record.components.porosity_air = Snow.mixed_porosity(existing_mg,
+			float(record.components.get("porosity_air", 0.0)), total_delta_mg, porosity_air)
 	var to_earmark := total_delta_mg
 	var lot_keys: Array = record.content.lot.keys()
 	lot_keys.sort()
@@ -663,21 +789,27 @@ func apply_warming_flux(warming_micro_J: int, account_id: String, operation: Str
 	if locus_world.is_finite():
 		_last_flux_locus = locus_world
 	var is_detached := bool(record.components.water_cell.get("partitioned_section", false))
-	if localized and not is_detached and _cut.is_empty():
+	if localized and not is_detached and not is_instance_valid(_cut_shape):
 		_subgrid_spatial_mode = true
 	var local_locus := to_local(locus_world) if localized else Vector3.ZERO
 	var candidates: Array[Dictionary] = []
 	var w_sum := 0.0
+	var half_c := cell_size_xz() * 0.5
+	var locus_xz := Vector2(local_locus.x, local_locus.z)
 	for iz in _grid_nz:
 		for ix in _grid_nx:
 			var idx := iz * _grid_nx + ix
 			if _cell_ice_mg[idx] <= 0:
 				continue
 			var c_pos := cell_center_local(ix, iz)
-			var dist := c_pos.distance_to(Vector2(local_locus.x, local_locus.z))
-			if localized and dist > contact_radius_m:
+			var clamped_xz := Vector2(
+				clampf(locus_xz.x, c_pos.x - half_c.x, c_pos.x + half_c.x),
+				clampf(locus_xz.y, c_pos.y - half_c.y, c_pos.y + half_c.y)
+			)
+			if localized and clamped_xz.distance_to(locus_xz) > contact_radius_m:
 				continue
-			var w := 1.0 / (1.0 + dist * 2.0) if localized else 1.0
+			var center_dist := c_pos.distance_to(locus_xz)
+			var w := 1.0 / ((1.0 + center_dist * 2.5) * (1.0 + center_dist * 2.5)) if localized else 1.0
 			candidates.append({"idx": idx, "weight": w})
 			w_sum += w
 	if candidates.is_empty():
@@ -686,17 +818,35 @@ func apply_warming_flux(warming_micro_J: int, account_id: String, operation: Str
 	var cell_deltas := PackedInt64Array()
 	cell_deltas.resize(_grid_nx * _grid_nz)
 	cell_deltas.fill(0)
-	var used_w := 0.0
-	for k in candidates.size():
+	for _pass in 6:
 		if remaining <= 0:
 			break
-		var idx: int = candidates[k].idx
-		var w: float = candidates[k].weight
-		var share := remaining if k == candidates.size() - 1 else maxi(1, roundi(float(remaining) * (w / maxf(1.0e-6, w_sum - used_w))))
-		var take := mini(_cell_ice_mg[idx], mini(remaining, share))
-		cell_deltas[idx] = take
-		remaining -= take
-		used_w += w
+		var active_w_sum := 0.0
+		for entry: Dictionary in candidates:
+			var c_idx := int(entry.idx)
+			if _cell_ice_mg[c_idx] - cell_deltas[c_idx] > 0:
+				active_w_sum += float(entry.weight)
+		if active_w_sum <= 0.0:
+			break
+		var used_w := 0.0
+		var pass_melted := 0
+		for k in candidates.size():
+			if remaining <= 0:
+				break
+			var idx: int = candidates[k].idx
+			var avail_cell: int = _cell_ice_mg[idx] - cell_deltas[idx]
+			if avail_cell <= 0:
+				continue
+			var w: float = candidates[k].weight
+			var denom := maxf(1.0e-6, active_w_sum - used_w)
+			var share := remaining if w >= denom - 1e-6 else maxi(1, roundi(float(remaining) * (w / denom)))
+			var take := mini(avail_cell, mini(remaining, share))
+			cell_deltas[idx] += take
+			remaining -= take
+			pass_melted += take
+			used_w += w
+		if pass_melted <= 0:
+			break
 	var melted_mg := _sum_array(cell_deltas)
 	if melted_mg <= 0:
 		return {"status": "no_ice", "melted_delta_mg": 0, "spent_micro_J": 0}
@@ -972,11 +1122,13 @@ func add_outlet(destination_id: String, mg_per_tick: int, from_local := Vector3.
 func _physics_process(_delta: float) -> void:
 	if record:
 		var before_liq := total_liquid_mg()
-		flow.advance(record)
+		var transfers := flow.advance(record)
 		if total_liquid_mg() != before_liq:
 			_reconcile_subgrid_totals()
 			if total_ice_mg() > 0:
 				refresh_ice()
+		publish_phase_readout()
+		_publish_surface_motion(transfers, _delta)
 		if not _ankle_pins.is_empty():
 			_sync_ankle_pins(_delta)
 		if freeze and not _fracture_pending and "brittle_response" in record.natural_capabilities:
@@ -1065,6 +1217,7 @@ func _clear_ankle_pin(actor_id: String, reason: String) -> void:
 	if not _ankle_pins.has(actor_id):
 		return
 	var pin: Dictionary = _ankle_pins[actor_id]
+	var idx := int(pin.get("idx", -1))
 	var rel_id: String = String(pin.get("relation_id", ""))
 	if flow and flow.ledger and not rel_id.is_empty() and flow.ledger.relation(rel_id) != null:
 		flow.ledger.remove_relation(rel_id)
@@ -1072,9 +1225,10 @@ func _clear_ankle_pin(actor_id: String, reason: String) -> void:
 	if rec and is_instance_valid(rec.engine_binding):
 		if rec.engine_binding.has_meta("ice_ankle_pin_id"):
 			rec.engine_binding.remove_meta("ice_ankle_pin_id")
-		if rec.engine_binding is PhysicsBody3D and _wading_exemptions.has(actor_id):
+		if rec.engine_binding is PhysicsBody3D and _wading_exemptions.has(actor_id) \
+				and (idx < 0 or idx >= _cell_ice_mg.size() or _cell_ice_mg[idx] <= 0):
 			(rec.engine_binding as PhysicsBody3D).remove_collision_exception_with(self)
-	_wading_exemptions.erase(actor_id)
+			_wading_exemptions.erase(actor_id)
 	_ankle_pins.erase(actor_id)
 	if flow and record and rec:
 		flow.publish(record.world_id, actor_id, "ice_ankle_pin", "mechanical",
@@ -1147,7 +1301,7 @@ func _sync_ankle_pins(dt := 0.0) -> void:
 
 
 func _is_uniform_sheet() -> bool:
-	if _subgrid_spatial_mode or not _cut.is_empty():
+	if _subgrid_spatial_mode or is_instance_valid(_cut_shape):
 		return false
 	var count := _grid_nx * _grid_nz
 	if count <= 1:
@@ -1174,11 +1328,7 @@ func refresh_ice() -> void:
 		_ice_shape.disabled = true
 		for col in _subcell_colliders:
 			col.disabled = true
-		for vis in _subcell_visuals:
-			vis.hide()
 		max_contacts_reported = 0
-		if _skin:
-			_skin.hide()
 		freeze = true
 		for ability in ["rigid_structure", "rigid_contact", "brittle_response"]:
 			record.natural_capabilities.erase(ability)
@@ -1186,9 +1336,9 @@ func refresh_ice() -> void:
 		return
 
 	var cap_mg := maxi(1, int(cell.capacity_mg))
-	if not _cut.is_empty() and _residual.is_empty():
+	if is_instance_valid(_cut_shape) and _residual.is_empty():
 		var fraction := pow(float(ice_mg) / float(cap_mg), 1.0 / 3.0)
-		var hull: ConvexPolygonShape3D = _cut.shape.duplicate()
+		var hull: ConvexPolygonShape3D = _cut_shape.duplicate()
 		var points := hull.points
 		for i in points.size():
 			points[i] *= fraction
@@ -1196,10 +1346,7 @@ func refresh_ice() -> void:
 		_ice_shape.disabled = false
 		_ice_shape.shape = hull
 		_ice_shape.position = Vector3.ZERO
-		if _skin:
-			_skin.basis = _cut.mesh_basis.scaled(Vector3.ONE * fraction)
-			_skin.show()
-		var eq_h := pow(float(ice_mg) / ICE_DENSITY_MG_M3, 1.0 / 3.0)
+		var eq_h := pow(float(ice_mg) / _ice_density(), 1.0 / 3.0)
 		_finalize_ice_capabilities(ice_mg, ICE_FLEXURAL_K_N_M2 * eq_h * eq_h)
 		return
 
@@ -1207,10 +1354,8 @@ func refresh_ice() -> void:
 		_ice_shape.disabled = true
 		for col in _subcell_colliders:
 			col.disabled = true
-		for vis in _subcell_visuals:
-			vis.hide()
 		_mount_residual(pow(float(ice_mg) / float(maxi(1, _residual_mg)), 1.0 / 3.0))
-		var eff_h := float(ice_mg) / (ICE_DENSITY_MG_M3 * _footprint.x * _footprint.y)
+		var eff_h := float(ice_mg) / (_ice_density() * _footprint.x * _footprint.y)
 		var span_scale := clampf(minf(_footprint.x, _footprint.y) / maxf(_footprint.x, _footprint.y) * 1.45, 0.65, 1.35)
 		_finalize_ice_capabilities(ice_mg, ICE_FLEXURAL_K_N_M2 * eff_h * eff_h * span_scale)
 		return
@@ -1218,36 +1363,23 @@ func refresh_ice() -> void:
 	if _is_uniform_sheet():
 		for col in _subcell_colliders:
 			col.disabled = true
-		for vis in _subcell_visuals:
-			vis.hide()
-		var h_ice := float(ice_mg) / (ICE_DENSITY_MG_M3 * _footprint.x * _footprint.y)
+		var h_ice := float(ice_mg) / (_ice_density() * _footprint.x * _footprint.y)
 		var y_top := waterline_y_local()
 		_primary_box.size = Vector3(_footprint.x, maxf(0.0005, h_ice), _footprint.y)
 		_ice_shape.shape = _primary_box
 		_ice_shape.position = Vector3(0.0, y_top - h_ice * 0.5, 0.0)
 		_ice_shape.disabled = false
-		if _ice_material:
-			if not _skin:
-				_skin = MeshInstance3D.new()
-				add_child(_skin)
-			_primary_mesh.size = _primary_box.size
-			_skin.mesh = _primary_mesh
-			_skin.position = _ice_shape.position
-			_skin.material_override = _ice_material
-			_skin.show()
 		var span_scale := clampf(minf(_footprint.x, _footprint.y) / maxf(_footprint.x, _footprint.y) * 1.45, 0.65, 1.35)
 		_finalize_ice_capabilities(ice_mg, ICE_FLEXURAL_K_N_M2 * h_ice * h_ice * span_scale)
 	else:
 		if _subcell_colliders.size() != _grid_nx * _grid_nz:
 			_rebuild_subcell_nodes()
 			_subgrid_warmed = true
-		var eff_h := float(ice_mg) / (ICE_DENSITY_MG_M3 * _footprint.x * _footprint.y)
+		var eff_h := float(ice_mg) / (_ice_density() * _footprint.x * _footprint.y)
 		_primary_box.size = Vector3(_footprint.x, maxf(0.0005, eff_h), _footprint.y)
 		_ice_shape.shape = _primary_box
 		_ice_shape.position = Vector3(0.0, waterline_y_local() - eff_h * 0.5, 0.0)
 		_ice_shape.disabled = true
-		if _skin:
-			_skin.hide()
 		var step := cell_size_xz()
 		var peak_cap := 0.0
 		var sum_cap := 0.0
@@ -1256,10 +1388,8 @@ func refresh_ice() -> void:
 			for ix in _grid_nx:
 				var idx := iz * _grid_nx + ix
 				var col := _subcell_colliders[idx]
-				var vis := _subcell_visuals[idx]
 				if _cell_dry_mask[idx] != 0 or _cell_ice_mg[idx] <= 0:
 					col.disabled = true
-					vis.hide()
 					continue
 				var h_c := ice_thickness_m(ix, iz)
 				var y_top := waterline_y_local(ix, iz)
@@ -1269,13 +1399,6 @@ func refresh_ice() -> void:
 				_subcell_boxes[idx].size = size3
 				col.position = pos3
 				col.disabled = false
-				if _ice_material:
-					_subcell_meshes[idx].size = size3
-					vis.position = pos3
-					vis.material_override = _ice_material
-					vis.show()
-				else:
-					vis.hide()
 				var c_cap := ICE_FLEXURAL_K_N_M2 * h_c * h_c
 				peak_cap = maxf(peak_cap, c_cap)
 				sum_cap += c_cap
@@ -1299,19 +1422,6 @@ func _finalize_ice_capabilities(ice_mg: int, span_failure_load_N: float) -> void
 		"failure_load_N": span_failure_load_N,
 		"max_h_ice_m": phase_field_snapshot().max_h_ice_m,
 	}
-
-
-func set_ice_material(material: Material) -> void:
-	_ice_material = material
-	if _skin:
-		_skin.material_override = material
-	for vis in _subcell_visuals:
-		vis.material_override = material
-	for node in _residual_nodes:
-		if node is MeshInstance3D:
-			node.material_override = material
-	if record and not record.components.water_cell.ice_lots.is_empty():
-		refresh_ice()
 
 
 ## A real character floor contact can be supplied by an existing motion adapter.
@@ -1533,7 +1643,6 @@ func _settle_subgrid_breakthrough(site: Dictionary, template: Dictionary) -> boo
 	if remaining_frozen > 0:
 		lot_masses.append(remaining_frozen)
 	var transfers := Partitioner.apportion_lots(frozen, lot_masses, total_frozen)
-	var material := _ice_material
 	_last_spawned_shards.clear()
 	for i in shards.size():
 		var shard := shards[i]
@@ -1546,18 +1655,12 @@ func _settle_subgrid_breakthrough(site: Dictionary, template: Dictionary) -> boo
 		piece.contact_monitor = true
 		piece.max_contacts_reported = 8
 		piece.continuous_cd = true
-		piece._cut = {"shape": shard.shape, "mesh_basis": Basis.IDENTITY}
-		piece._ice_material = material
-		piece._skin = MeshInstance3D.new()
-		piece._skin.mesh = shard.mesh
-		piece._skin.material_override = material
-		piece.add_child(piece._skin)
+		piece._cut_shape = shard.shape
 		piece.transform = transform.translated_local(shard.offset_local)
 		piece.collision_layer = collision_layer
 		piece.collision_mask = collision_mask
 		get_parent().add_child(piece)
 		piece.add_to_group("world_body")
-		preload("res://world_law/capabilities/shard_surface.gd").apply(piece)
 		for lot: String in transfers[i]:
 			var share: int = transfers[i][lot]
 			flow.ledger.split_lot(record.world_id, id, lot, share)
@@ -1581,6 +1684,7 @@ func _settle_subgrid_breakthrough(site: Dictionary, template: Dictionary) -> boo
 	refresh_ice()
 	_sync_ankle_pins(0.0)
 	_fracture_serial += 1
+	var geometry := _fracture_geometry(shards, ids)
 	flow.publish(record.world_id, record.world_id, "brittle_response", "structure",
 		{"position": site.position, "normal": site.normal, "cell": cell_ij},
 		{"load_N": site.combined_load_N, "moment_Nm": site.combined_moment_Nm, "capacity_N": local_cap,
@@ -1589,7 +1693,8 @@ func _settle_subgrid_breakthrough(site: Dictionary, template: Dictionary) -> boo
 		{"partitioned": ids, "shard_ids": ids, "seams": template.get("seams", []), "cavity_locus": site.position,
 			"stress_axis": stress, "irregular_seed": seed, "medium_profile": "ice",
 			"fracture_mode": "puncture", "punctured": true, "support_collapsed": false,
-			"released_mass_mg": released, "retained_mass_mg": remaining_frozen})
+			"released_mass_mg": released, "retained_mass_mg": remaining_frozen, "shard_geometry": geometry})
+	_publish_fracture_readout(site, released, remaining_frozen, geometry)
 	return true
 
 
@@ -1643,12 +1748,6 @@ func _settle_ice(site: Dictionary, template: Dictionary) -> bool:
 			shard.offset_local += domain.offset_local
 			shards.append(shard)
 	var capacity: float = site.get("local_capacity_N", record.components.structure.failure_load_N)
-	var material := _ice_material
-	var cuts: Array = template.get("cuts", [])
-	if not material and _skin and _skin.mesh and _skin.mesh.get_surface_count() > 0:
-		material = _skin.get_active_material(0)
-	if not material and not cuts.is_empty() and cuts[0].get("mesh") is Mesh and cuts[0].mesh.get_surface_count() > 0:
-		material = cuts[0].mesh.surface_get_material(0)
 	var ids: Array[String] = []
 	var masses: Array[int] = []
 	var released := 0
@@ -1671,18 +1770,12 @@ func _settle_ice(site: Dictionary, template: Dictionary) -> bool:
 		piece.contact_monitor = true
 		piece.max_contacts_reported = 8
 		piece.continuous_cd = true
-		piece._cut = {"shape": shard.shape, "mesh_basis": Basis.IDENTITY}
-		piece._ice_material = material
-		piece._skin = MeshInstance3D.new()
-		piece._skin.mesh = shard.mesh
-		piece._skin.material_override = material
-		piece.add_child(piece._skin)
+		piece._cut_shape = shard.shape
 		piece.transform = transform.translated_local(shard.offset_local)
 		piece.collision_layer = collision_layer
 		piece.collision_mask = collision_mask
 		get_parent().add_child(piece)
 		piece.add_to_group("world_body")
-		preload("res://world_law/capabilities/shard_surface.gd").apply(piece)
 		for lot: String in transfers[i]:
 			var share: int = transfers[i][lot]
 			flow.ledger.split_lot(record.world_id, id, lot, share)
@@ -1701,13 +1794,13 @@ func _settle_ice(site: Dictionary, template: Dictionary) -> bool:
 		ids.append(id)
 	_residual = residual
 	_residual_mg = remaining
-	_ice_material = material
 	if partial and site.has("body_instance"):
 		_pierced[site.body_instance] = true
 	_reconcile_subgrid_totals()
 	refresh_ice()
 	_sync_ankle_pins(0.0)
 	_fracture_serial += 1
+	var geometry := _fracture_geometry(shards, ids)
 	flow.publish(record.world_id, record.world_id, "brittle_response", "structure",
 		{"position": site.position, "normal": site.normal},
 		{"load_N": site.combined_load_N, "moment_Nm": site.combined_moment_Nm, "capacity_N": capacity,
@@ -1716,7 +1809,8 @@ func _settle_ice(site: Dictionary, template: Dictionary) -> bool:
 		{"partitioned": ids, "shard_ids": ids, "seams": template.get("seams", []), "cavity_locus": site.position,
 			"stress_axis": site.stress_axis, "irregular_seed": seed, "medium_profile": "ice",
 			"fracture_mode": site.fracture_mode, "punctured": partial, "support_collapsed": not partial,
-			"released_mass_mg": released, "retained_mass_mg": remaining})
+			"released_mass_mg": released, "retained_mass_mg": remaining, "shard_geometry": geometry})
+	_publish_fracture_readout(site, released, remaining, geometry)
 	return true
 
 
@@ -1789,18 +1883,9 @@ func _clear_residual_nodes() -> void:
 
 func _mount_residual(fraction: float) -> void:
 	_clear_residual_nodes()
-	if _skin:
-		_skin.hide()
 	for domain in _residual:
 		var collision := CollisionShape3D.new()
 		collision.shape = _scale_hull(domain.shape, fraction)
 		collision.position = domain.offset_local
 		add_child(collision)
 		_residual_nodes.append(collision)
-		var visual := MeshInstance3D.new()
-		visual.mesh = domain.mesh
-		visual.material_override = _ice_material
-		visual.position = domain.offset_local
-		visual.scale = Vector3.ONE * fraction
-		add_child(visual)
-		_residual_nodes.append(visual)

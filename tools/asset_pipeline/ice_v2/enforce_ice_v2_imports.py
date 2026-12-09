@@ -8,7 +8,7 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[3]
-ICE_DIR = ROOT / "game/art_kit/atoms_v2/ice"
+ICE_DIR = ROOT / "game/art_kit/B_media/ice"
 
 
 def main() -> None:
@@ -26,6 +26,8 @@ def main() -> None:
             flags=re.M,
         )
         new_txt = re.sub(r"^mipmaps/generate=.*$", "mipmaps/generate=true", new_txt, flags=re.M)
+        if "packed" in imp.name.lower():
+            new_txt = re.sub(r"^process/fix_alpha_border=.*$", "process/fix_alpha_border=false", new_txt, flags=re.M)
         if new_txt != txt:
             imp.write_text(new_txt, encoding="utf-8")
             updated += 1

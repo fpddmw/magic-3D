@@ -69,6 +69,43 @@ class ExportTests(unittest.TestCase):
                 self.assertEqual(wire["budget"]["mana"], cast.quote)
                 self.assertEqual(wire["budget"]["minimum_start_mana"], cast.minimum_start_mana)
 
+    def test_fracture_fixtures_export_scoped_routes_and_typed_shards(self):
+        for name in ("guard_ice_counter_volley", "guard_rock_counter_volley"):
+            with self.subTest(name=name):
+                graph = export_dag(self.casts[name])
+                guard = graph["ports"]["guard"]
+                routes = [e for e in graph["edges"] if e["kind"] == "dependency" and e["from"] == guard["entry"]]
+                transfers = [e for e in routes if e["to"] == guard["completion"]["node"]]
+                self.assertEqual({e["event"] for e in transfers}, {"contact", "release"})
+                self.assertEqual(len(transfers[0]["handoff"]), 1)
+                self.assertEqual(transfers[0]["handoff"], transfers[1]["handoff"])
+                self.assertEqual({e["event"] for e in routes if e["to"] is None}, {"timeout", "interrupt"})
+                self.assertEqual(guard["outputs"]["shards"]["type"], "BodySet")
+                self.assertEqual(graph["scope"]["throw"]["act"][0]["aim_binding"], "live")
+        graph = export_dag(self.casts["condense_lance_split_volley"])
+        self.assertEqual(graph["ports"]["detach"]["outputs"]["shards"]["type"], "BodySet")
+        self.assertEqual(graph["scope"]["detach"]["act"][0]["external_alias"]["port"], "bodies")
+
+    def test_ice_fracture_guarantee_refuses_rock_projection(self):
+        library = ClauseLibrary()
+        for path in (DATA / "clauses/guard_ice_barrier_shards.json", DATA / "project_body.json"):
+            library.register(LearnedClause.load(path))
+        here = Locus((0, 0, 0))
+        guard = ClauseUse("guard", "guard_ice_barrier_shards", {"anchor": here})
+        shot = ClauseUse("shot", "project_body", {"bodies": OutputRef("guard", "shards"), "aim": here},
+                         {"scale": "medium", "target_media": "rock", "tracking": "follow"})
+        with self.assertRaises(Diagnostic) as error:
+            ClauseLinker(library).compose([guard, shot], world=WorldSnapshot([]), actor="mage", mana_budget=300)
+        self.assertEqual(error.exception.report["code"], "SELECTOR_MISMATCH")
+
+    def test_contact_completion_must_be_a_declared_terminal(self):
+        data = read(DATA / "clauses/detach_solid_shards.json")
+        data["execution_boundary"]["completion"]["event"] = "contact"
+        with self.assertRaises(Diagnostic):
+            LearnedClause.from_dict(data)
+        data["recipe"]["Processes"]["nodes"][0]["on"][0]["event"] = "contact"
+        LearnedClause.from_dict(data)
+
     def test_chain_ports_follow_selector_and_terminal_routes(self):
         graph = export_dag(self.casts["core_chain_follow"])
         ports = graph["ports"]

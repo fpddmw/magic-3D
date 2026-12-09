@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" load_steps=9 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/B_media/ice/ice_canal_field_v2.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/ice/textures/ice_v2_frost_fissure_packed.png" id="2"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/ice/textures/ice_v2_facet_normal.png" id="3"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/textures/flagstone_albedo.png" id="4"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/rock/textures/slate_relief_stylized.png" id="5"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/water/textures/wave_normal.png" id="6"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/ice/textures/ice_interior_cracks_v2_3.png" id="7"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/ice/textures/ice_frost_scatter_cracks_v2_6.png" id="8"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/frost_fissure_tex = ExtResource("2")
+shader_parameter/facet_normal_tex = ExtResource("3")
+shader_parameter/bed_stone_tex = ExtResource("4")
+shader_parameter/bed_relief_tex = ExtResource("5")
+shader_parameter/water_wave_tex = ExtResource("6")
+shader_parameter/interior_cracks_tex = ExtResource("7")
+shader_parameter/frost_scatter_tex = ExtResource("8")
+shader_parameter/wind_dir_xz = Vector2(1, 0)
+shader_parameter/wind_speed_mps = 0.0
+shader_parameter/flow_speed_mps = 0.0
+shader_parameter/porosity_air = 0.0
+shader_parameter/freeze_front_progress = 1.0

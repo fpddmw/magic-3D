@@ -5,8 +5,11 @@ const Pool = preload("res://world_law/proxies/water_pool_proxy.gd")
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
 const Thermal = preload("res://world_law/capabilities/thermal_exchange.gd")
-const FUSION_UJ_PER_MG := 334_000
+const Snow = preload("res://world_law/capabilities/snow_field.gd")
+const FUSION_UJ_PER_MG := Snow.FUSION_UJ_PER_MG
 const MELTING_K := 273.15
+const SUBLIMATION_UJ_PER_MG := FUSION_UJ_PER_MG + Thermal.VAPORIZATION_UJ_PER_MG
+const ICE_DENSITY_MG_M3 := 917_000_000.0
 
 
 static func freeze(cell: Pool, lot: String, mg: int, sink_id: String, operation: String, diagnostic: Dictionary = {}) -> String:
@@ -26,131 +29,182 @@ static func apply_thermal_flux(flow: Flow, target_id: String, account_id: String
 	diagnostic.clear()
 	if not flow or signed_micro_J == 0 or operation.is_empty():
 		return {"status": "invalid_request", "delta_ice_mg": 0, "spent_micro_J": 0}
+	var interval := float(readout_meta.get("phase_dt_s", 0.0))
 	var holder := flow.ledger.world(target_id)
 	if not holder:
 		diagnostic.reason = "missing_world_record"
 		return {"status": "missing_source", "delta_ice_mg": 0, "spent_micro_J": 0}
 	if is_instance_valid(holder.engine_binding) and holder.engine_binding is Pool:
 		var pool := holder.engine_binding as Pool
-		var res := pool.apply_cooling_flux(-signed_micro_J, account_id, operation, locus_world, radius_m, diagnostic) \
+		var res := pool.apply_cooling_flux(-signed_micro_J, account_id, operation, locus_world, radius_m, diagnostic, float(readout_meta.get("freeze_porosity_air", 0.0))) \
 			if signed_micro_J < 0 else pool.apply_warming_flux(signed_micro_J, account_id, operation, locus_world, radius_m, diagnostic)
 		var delta_mg: int = int(res.get("frozen_delta_mg", 0)) if signed_micro_J < 0 else -int(res.get("melted_delta_mg", 0))
 		if (delta_mg != 0 or pool.total_ice_mg() > 0) and is_instance_valid(readout_bus) and readout_bus.has_method("publish"):
 			var snap := pool.phase_field_snapshot()
 			snap.merge(readout_meta, true)
+			snap.melted_delta_mg = maxi(0, -delta_mg)
+			snap.latent_flux_w = float(absi(delta_mg) * FUSION_UJ_PER_MG) / (1_000_000.0 * interval) if interval > 0.0 else 0.0
 			_freeze_readout(snap)
 			readout_bus.publish(&"phase_fraction", snap)
 		res.delta_ice_mg = delta_mg
 		return res
 
-	# Surface film / dry flagstone path (in_situ_transform strictly capped at surface wet_mass_mg).
 	var account := flow.ledger.account(account_id)
-	if not account or account.unit != "thermal_J":
-		diagnostic.reason = "missing_thermal_account"
-		return {"status": "missing_source", "delta_ice_mg": 0, "spent_micro_J": 0}
+	if not account or account.unit != "thermal_J" or not holder.components.has("surface"):
+		return {"status": "missing_thermal_surface", "delta_ice_mg": 0, "spent_micro_J": 0}
 	if not account.transaction(operation).is_empty():
 		return {"status": "already_settled", "delta_ice_mg": 0, "spent_micro_J": 0}
-	var surface: Dictionary = holder.components.get_or_add("surface", {})
-	var area := maxf(1.0e-4, float(surface.get("area_m2", 1.0)))
-	var wet_total := Flow.wet_mass_mg(holder)
-	var frost_cur := Flow.frost_mass_mg(holder)
-	var liq_film := maxi(0, wet_total - frost_cur)
+	var surface: Dictionary = holder.components.surface
+	var area := maxf(0.25, float(surface.get("area_m2", 4.0)))
+	surface.area_m2 = area
+	var position := locus_world if locus_world.is_finite() else (
+		holder.engine_binding.global_position if is_instance_valid(holder.engine_binding) else Vector3.ZERO)
+	var reach := radius_m if is_finite(radius_m) else clampf(sqrt(area) * 0.5, 0.8, 3.2)
 	var budget := mini(absi(signed_micro_J), account.available_micro)
+	var delta := 0
+	var spent := 0
+	var mode := "glaze_freeze" if signed_micro_J < 0 else "glaze_melt"
+	var coverage := float(surface.get("dry_frost_coverage", 0.0))
 	@warning_ignore("integer_division")
 	var max_mg := budget / FUSION_UJ_PER_MG
 	if max_mg <= 0:
 		return {"status": "insufficient_flux_for_mg", "delta_ice_mg": 0, "spent_micro_J": 0}
 
-	var delta_frost := 0
+	var cur_wet := Flow.wet_mass_mg(holder)
+	var cur_frost := Flow.frost_mass_mg(holder)
+	var cur_rime := int(surface.get("host_frost_mass_mg", 0))
+	var cur_glaze := maxi(0, cur_frost - cur_rime)
+	var cur_liquid := maxi(0, cur_wet - cur_glaze)
+
 	if signed_micro_J < 0:
-		delta_frost = mini(liq_film, max_mg)
+		var freeze_mg := mini(max_mg, cur_liquid)
+		if freeze_mg > 0:
+			var cost := freeze_mg * FUSION_UJ_PER_MG
+			if account.spend(operation, "thermal_J", cost):
+				delta = freeze_mg
+				spent = cost
+				cur_glaze += freeze_mg
+				surface.frost_mass_mg = cur_glaze + cur_rime
+				surface.frost_thickness_m = float(surface.frost_mass_mg) / (ICE_DENSITY_MG_M3 * area)
+		else:
+			# Zero liquid film on dry stone -> 0 mg trace desublimation frost (Law 2: 0 mg water created!)
+			mode = "desublimation"
+			var increment := clampf(float(budget) / (150_000.0 * float(FUSION_UJ_PER_MG)), 0.04, 1.0)
+			var cost := mini(budget, maxi(1, roundi((minf(increment, 1.0 - coverage) + 0.02) * 50_000.0 * FUSION_UJ_PER_MG)))
+			if account.spend(operation, "thermal_J", cost):
+				coverage = clampf(coverage + increment, 0.0, 1.0)
+				surface.dry_frost_coverage = coverage
+				_record_dry_frost_zone(surface, position, reach, coverage)
+				spent = cost
 	else:
-		delta_frost = -mini(frost_cur, max_mg)
+		var melt_mg := mini(max_mg, cur_glaze)
+		if melt_mg > 0:
+			var cost := melt_mg * FUSION_UJ_PER_MG
+			if account.spend(operation, "thermal_J", cost):
+				delta = -melt_mg
+				spent = cost
+				cur_glaze -= melt_mg
+				surface.frost_mass_mg = cur_glaze + cur_rime
+				surface.frost_thickness_m = float(surface.frost_mass_mg) / (ICE_DENSITY_MG_M3 * area)
+		elif cur_rime > 0:
+			@warning_ignore("integer_division")
+			var sub_mg := mini(cur_rime, budget / SUBLIMATION_UJ_PER_MG)
+			if sub_mg > 0:
+				var cost := sub_mg * SUBLIMATION_UJ_PER_MG
+				if account.spend(operation, "thermal_J", cost):
+					mode = "sublimation"
+					spent = cost
+					var vapor_id := "vapor/" + holder.world_id
+					var vapor_rec := flow.ledger.world(vapor_id)
+					if not vapor_rec:
+						vapor_rec = flow.ledger.create_world(vapor_id, "sublimation:" + holder.world_id)
+						if vapor_rec:
+							vapor_rec.components.medium_profile = "water_vapor"
+							vapor_rec.components.condense_target = holder.world_id
+					var rime_lots: Dictionary = surface.get("rime_lots", {})
+					var rem_sub := sub_mg
+					for lot_id: String in rime_lots.keys():
+						if rem_sub <= 0:
+							break
+						var take := mini(rem_sub, mini(int(rime_lots[lot_id]), int(holder.content.lot.get(lot_id, 0))))
+						if take > 0 and vapor_rec and flow.ledger.split_lot(holder.world_id, vapor_id, lot_id, take):
+							rime_lots[lot_id] = int(rime_lots[lot_id]) - take
+							if rime_lots[lot_id] <= 0:
+								rime_lots.erase(lot_id)
+							rem_sub -= take
+					var actually_sub := sub_mg - rem_sub
+					cur_rime = maxi(0, cur_rime - actually_sub)
+					surface.host_frost_mass_mg = cur_rime
+					surface.frost_mass_mg = cur_glaze + cur_rime
+					surface.frost_thickness_m = float(surface.frost_mass_mg) / (ICE_DENSITY_MG_M3 * area)
+		if delta == 0 and spent == 0 and coverage > 0.0:
+			mode = "sublimation"
+			var reduction := clampf(float(budget) / (120_000.0 * float(FUSION_UJ_PER_MG)), 0.08, 1.0)
+			var cost := mini(budget, maxi(1, roundi((minf(coverage, reduction) + 0.02) * 50_000.0 * FUSION_UJ_PER_MG)))
+			if account.spend(operation, "thermal_J", cost):
+				coverage = clampf(coverage - reduction, 0.0, 1.0)
+				surface.dry_frost_coverage = coverage
+				_sublimate_dry_frost_zones(surface, position, reach, reduction)
+				spent = cost
 
-	var new_frost := frost_cur + delta_frost
-	var h_frost := float(new_frost) / (Pool.ICE_DENSITY_MG_M3 * area)
-	var pos := holder.engine_binding.global_position if is_instance_valid(holder.engine_binding) else (locus_world if locus_world.is_finite() else Vector3.ZERO)
-
-	if delta_frost == 0:
-		surface.frost_thickness_m = h_frost
-		if is_instance_valid(readout_bus) and readout_bus.has_method("publish"):
-			var capped_pkt := {
-				"world_id": target_id,
-				"world_generation": flow.ledger.current_world_generation(target_id),
-				"fraction": 1.0 if wet_total > 0 and new_frost >= wet_total else 0.0,
-				"bed": pos,
-				"footprint": Vector3(sqrt(area), maxf(0.0001, h_frost), sqrt(area)),
-				"waterline_y": pos.y + h_frost,
-				"max_h_ice_m": h_frost,
-				"mean_h_ice_m": h_frost,
-				"capped_cells": 1 if wet_total > 0 else 0,
-			}
-			capped_pkt.merge(readout_meta, true)
-			_freeze_readout(capped_pkt)
-			readout_bus.publish(&"phase_fraction", capped_pkt)
-			var dep_pkt := {
-				"world_id": target_id,
-				"medium": "ice" if new_frost > 0 else "frost",
-				"thickness_m": h_frost,
-				"mass_mg": new_frost,
-				"remaining_stock_mg": maxi(0, wet_total - new_frost),
-				"area_m2": area,
-			}
-			dep_pkt.merge(readout_meta, true)
-			_freeze_readout(dep_pkt)
-			readout_bus.publish(&"surface_deposit", dep_pkt)
-		return {
-			"status": "stock_capped" if wet_total > 0 else "dry_surface_frost_only",
-			"delta_ice_mg": 0,
-			"frost_mass_mg": new_frost,
-			"frost_thickness_m": h_frost,
-			"spent_micro_J": 0,
-		}
-
-	var cost_uJ := absi(delta_frost) * FUSION_UJ_PER_MG
-	if not account.spend(operation, "thermal_J", cost_uJ):
-		return {"status": "capacity_exceeded", "delta_ice_mg": 0, "spent_micro_J": 0}
-
-	surface.frost_mass_mg = new_frost
-	surface.frost_thickness_m = h_frost
-	flow.publish(account_id, target_id, "phase_change", "thermal", {"region_key": target_id, "position": pos},
-		{"operation": operation, "mass_mg": absi(delta_frost), "provenance_mode": "in_situ_transform"},
-		{"medium_profile": "ice" if delta_frost > 0 else "water", "ice_delta_mg": delta_frost,
-			"frost_thickness_m": h_frost, "latent_micro_J": -cost_uJ if delta_frost > 0 else cost_uJ}, account_id)
+	var liquid := maxi(0, Flow.wet_mass_mg(holder) - cur_glaze)
+	var frozen := int(surface.get("frost_mass_mg", 0))
+	var h_frost := float(surface.get("frost_thickness_m", 0.0))
+	if delta != 0:
+		flow.publish(account_id, target_id, "phase_change", "thermal", {"region_key": target_id, "position": position},
+			{"operation": operation, "mass_mg": absi(delta), "provenance_mode": "in_situ_transform"},
+			{"medium_profile": "ice" if delta > 0 else "water", "ice_delta_mg": delta,
+				"frost_thickness_m": h_frost, "latent_micro_J": -spent if delta > 0 else spent}, account_id)
 	if is_instance_valid(readout_bus) and readout_bus.has_method("publish"):
-		var pkt := {
-			"world_id": target_id,
-			"world_generation": flow.ledger.current_world_generation(target_id),
-			"fraction": clampf(float(new_frost) / float(maxi(1, wet_total)), 0.0, 1.0),
-			"bed": pos,
-			"footprint": Vector3(sqrt(area), maxf(0.0001, h_frost), sqrt(area)),
-			"waterline_y": pos.y + h_frost,
-			"max_h_ice_m": h_frost,
-			"mean_h_ice_m": h_frost,
-			"capped_cells": 1 if new_frost >= wet_total else 0,
-		}
-		pkt.merge(readout_meta, true)
-		_freeze_readout(pkt)
-		readout_bus.publish(&"phase_fraction", pkt)
-		var dep := {
-			"world_id": target_id,
-			"medium": "ice" if new_frost > 0 else "water",
-			"thickness_m": h_frost,
-			"mass_mg": new_frost,
-			"remaining_stock_mg": maxi(0, wet_total - new_frost),
-			"area_m2": area,
-		}
-		dep.merge(readout_meta, true)
-		_freeze_readout(dep)
-		readout_bus.publish(&"surface_deposit", dep)
+		var flux := float(spent) / (1_000_000.0 * interval) if interval > 0.0 else 0.0
+		if mode in ["glaze_freeze", "glaze_melt"]:
+			var phase := {
+				"mode": "surface_film", "world_id": target_id, "world_generation": flow.ledger.current_world_generation(target_id),
+				"fraction": float(frozen) / float(maxi(1, frozen + liquid)),
+				"bed": position, "footprint": Vector3(reach * 2.0, h_frost, reach * 2.0),
+				"ice_mass_mg": frozen, "max_h_ice_m": h_frost, "mean_h_ice_m": h_frost,
+				"latent_flux_w": flux, "capped_cells": int(frozen > 0 and liquid == 0),
+			}
+			phase.merge(readout_meta, false)
+			readout_bus.publish(&"phase_fraction", phase)
+		if spent > 0:
+			var trace := mode in ["desublimation", "sublimation"]
+			var deposit := {
+				"world_id": target_id, "world_generation": flow.ledger.current_world_generation(target_id),
+				"medium": "frost" if trace else ("ice" if delta > 0 else "water"), "mode": mode,
+				"frost_coverage": coverage, "thickness_m": 0.0 if trace else h_frost,
+				"mass_mg": 0 if trace else frozen, "remaining_stock_mg": liquid, "area_m2": area,
+				"position": position, "radius_m": reach, "latent_flux_w": flux,
+				"porosity_air": 0.65 if trace else float(readout_meta.get("freeze_porosity_air", 0.0)),
+			}
+			deposit.merge(readout_meta, false)
+			readout_bus.publish(&"surface_deposit", deposit)
 	return {
-		"status": "committed",
-		"delta_ice_mg": delta_frost,
-		"frost_mass_mg": new_frost,
-		"frost_thickness_m": h_frost,
-		"spent_micro_J": cost_uJ,
-		"stock_capped": new_frost >= wet_total,
+		"status": "committed" if spent > 0 else ("stock_capped" if frozen > 0 else "no_local_phase_stock"),
+		"mode": mode, "delta_ice_mg": delta, "frost_mass_mg": frozen, "frost_thickness_m": h_frost,
+		"dry_frost_coverage": float(surface.get("dry_frost_coverage", 0.0)), "spent_micro_J": spent,
+		"stock_capped": liquid == 0,
 	}
+
+
+static func _record_dry_frost_zone(surface: Dictionary, pos: Vector3, radius: float, cov: float) -> void:
+	var zones: Array = surface.get_or_add("dry_frost_zones", [])
+	for z: Dictionary in zones:
+		if (z.position as Vector3).distance_squared_to(pos) <= 0.36:
+			z.radius_m = maxf(float(z.radius_m), radius)
+			z.coverage = maxf(float(z.coverage), cov)
+			return
+	zones.append({"position": pos, "radius_m": radius, "coverage": cov})
+
+
+static func _sublimate_dry_frost_zones(surface: Dictionary, pos: Vector3, radius: float, reduction: float) -> void:
+	var zones: Array = surface.get("dry_frost_zones", [])
+	for i in range(zones.size() - 1, -1, -1):
+		var z: Dictionary = zones[i]
+		if (z.position as Vector3).distance_to(pos) <= radius + float(z.radius_m):
+			z.coverage = clampf(float(z.coverage) - reduction, 0.0, 1.0)
+			if float(z.coverage) <= 0.001:
+				zones.remove_at(i)
 
 
 static func _freeze_readout(value: Variant) -> void:

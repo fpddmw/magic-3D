@@ -148,7 +148,7 @@ func _contact(i: int, hit: Dictionary, body: PhysicsBody3D, direction: Vector3, 
 		section.normal = hit.normal
 	var receipt := ChannelReceipt.committed("%s/%d/%s" % [_source, i, receiver], _source, receiver,
 		"front_propagation" if blocked else "impulse_delivery", "mechanical", where,
-		{"contact": true, "distance_m": at}, changes)
+		{"contact": true, "distance_m": at, "actor_hit": body is CharacterBody3D}, changes)
 	if not funding_account_id.is_empty():
 		receipt.account_refs.append(funding_account_id)
 	_queue.enqueue(receipt)

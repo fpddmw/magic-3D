@@ -1,5 +1,13 @@
 extends RefCounted
 ## Adapts admitted operations to the shared physics providers.
+# Ratio of longitudinal extent to diameter; the selection volume is a mass budget.
+const ASPECT_COLUMN := 5.0
+const ASPECT_LANCE := 9.0
+const SHEET_HEIGHT_RATIO := 6.0
+const SOLID_SELECTION_FILL := 0.013
+
+const Snow = preload("res://world_law/capabilities/snow_field.gd")
+const Hall = preload("res://world_law/hall_world.gd")
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Gravity = preload("res://world_law/proxies/pure_gravity_well_proxy.gd")
 const Compression = preload("res://world_law/proxies/anomaly_well_proxy.gd")
@@ -12,13 +20,17 @@ const Grant = preload("res://world_law/capabilities/arcane_grant.gd")
 const Guide = preload("res://world_law/proxies/constraint_proxy.gd")
 const Contact = preload("res://world_law/capabilities/world_contact.gd")
 const ThermalOps = preload("res://world_law/runner_ops/thermal_operations.gd")
+const Partitioner = preload("res://world_law/capabilities/shard_partitioner.gd")
 const Rigid = preload("res://world_law/proxies/rigid_proxy.gd")
+const Registry = preload("res://world_law/capabilities/medium_physics_registry.gd")
 const Pool = preload("res://world_law/proxies/water_pool_proxy.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
-const Media = preload("res://art_kit/spells/medium_material_library.gd")
+const Gather = preload("res://world_law/capabilities/advected_gather_stream.gd")
 const Scales = preload("res://world_law/physics_scales_v0_4.gd")
 const MICRO := 1_000_000.0
 const CONTACT_WATCH := &"admitted_contact_watch"
+const PROJECTION_PULLBACK_S := 0.12
+const GUARD_GROWTH_WINDOW_S := 0.8
 
 var _owner: WeakRef
 var _heat: ThermalOps
@@ -69,6 +81,8 @@ func apply(node: Dictionary, rule: Dictionary, job: Dictionary, dt: float) -> St
 			return project(node, rule, job, where, id)
 		"impulse", "sustain_force":
 			return pressure(node, rule, job, where, radius, id, dt)
+		"fracture":
+			return fracture(node, rule, job)
 		"solidify":
 			if String(op.subject.get("spatial", {}).get("carrier", "")) == "Body":
 				return solidify(node, rule, job, where, radius, id)
@@ -261,37 +275,143 @@ func project(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vector3
 	var op: Dictionary = job.op
 	if node.providers.has(provider_key(op)):
 		return ""
-	var entries: Array[Dictionary] = []
-	node.providers[provider_key(op)] = {"kind": "projection", "entries": entries, "rule": rule,
-		"op": op, "locus": where}
+	var delayed: Array[Dictionary] = []
+	var provider := {"kind": "projection", "entries": [], "delayed": delayed, "elapsed": 0.0,
+		"rule": rule, "op": op, "locus": where, "id": id}
+	var launch_unit := float(runner._units.project_impulse) * float(runner._scale)
 	for pin in rule.selected.bodies:
 		var body := book.live_body(pin) as RigidBody3D
-		var impulse: Vector3 = heading(body.global_position, job.aim) * float(runner._units.project_impulse) * runner._scale
-		body.apply_central_impulse(impulse)
-		emit(id, pin.key, "project", "mechanical", body.global_position,
-			{"process": node.id, "collateral": rule.collateral}, {"applied_impulse_Ns": impulse}, runner._mana_id)
-		if op.scope.aim_binding == "live":
-			var source: String = runner._cast + "/supplier"
-			if not book.world(source):
-				book.create_world(source, "admitted_cast", runner)
-			var guide_id: String = id + "/" + pin.key
-			var capacity := impulse.length() / .18
-			var reserve := book.open_account(guide_id + "/capacity", "support_capacity", roundi(capacity * MICRO))
-			var grant := Grant.new()
-			var guide := Guide.new()
-			var world := host()
-			world.add_child(grant)
-			world.add_child(guide)
-			entries.append({"guide": guide, "grant": grant})
-			guide.global_position = job.aim
-			guide.admitted_flight = true
-			if not grant.grant_capability(book, guide_id, source, pin.key, "guided_motion", capacity, reserve, 0, queue) \
-					or not guide.attach(grant, impulse.length() / body.mass):
-				return "guide_capability_gap"
-			guide.set_physics_process(false)
+		if not body:
+			return "entity_destroyed"
+		if book.world(pin.key).components.get("structural_relay_shard", false):
+			delayed.append(pin)
+	if not delayed.is_empty() and float(node.duration) < PROJECTION_PULLBACK_S:
+		return "projection_window_too_short"
+	node.providers[provider_key(op)] = provider
+	for pin in rule.selected.bodies:
+		var body := book.live_body(pin) as RigidBody3D
+		if pin in delayed:
+			var caster_pos: Vector3 = runner._bindings.get("caster_origin", where)
+			var pull := body.global_position.direction_to(caster_pos).slide(Vector3.UP)
+			var arrest_velocity := pull.normalized() * 0.45 + Vector3.UP * 0.45
+			body.apply_central_impulse((arrest_velocity - body.linear_velocity) * body.mass)
+		else:
+			var issue := _launch_projectile(node, provider, pin, body, job.aim, launch_unit)
+			if not issue.is_empty():
+				return issue
 	watch_contacts(node, rule.selected.bodies)
-	runner.publish_body_custody(node.id, rule, "project", where, job.aim)
+	if delayed.is_empty():
+		runner.publish_body_custody(node.id, rule, "project", where, job.aim)
+	else:
+		_publish_projection_custody(node, provider, "pullback", job.aim)
 	return ""
+
+
+func _launch_projectile(node: Dictionary, provider: Dictionary, pin: Dictionary, body: RigidBody3D,
+		aim: Vector3, impulse_Ns: float) -> String:
+	var impulse := heading(body.global_position, aim) * impulse_Ns
+	if provider.op.scope.aim_binding == "live":
+		var source: String = runner._cast + "/supplier"
+		if not book.world(source):
+			book.create_world(source, "admitted_cast", runner)
+		var guide_id: String = provider.id + "/" + pin.key
+		var capacity := impulse.length() / .18
+		var reserve := book.open_account(guide_id + "/capacity", "support_capacity", roundi(capacity * MICRO))
+		var grant := Grant.new()
+		var guide := Guide.new()
+		var world := host()
+		world.add_child(grant)
+		world.add_child(guide)
+		provider.entries.append({"guide": guide, "grant": grant})
+		guide.global_position = aim
+		guide.admitted_flight = true
+		if not grant.grant_capability(book, guide_id, source, pin.key, "guided_motion", capacity, reserve, 0, queue) \
+				or not guide.attach(grant, impulse.length() / body.mass):
+			return "guide_capability_gap"
+		guide.set_physics_process(false)
+	body.apply_central_impulse(impulse)
+	emit(provider.id, pin.key, "project", "mechanical", body.global_position,
+		{"process": node.id, "collateral": provider.rule.collateral}, {"applied_impulse_Ns": impulse}, runner._mana_id)
+	return ""
+
+
+func _publish_projection_custody(node: Dictionary, provider: Dictionary, subphase: String,
+		aim: Vector3, direction := Vector3.ZERO) -> void:
+	if not runner.has_readout():
+		return
+	var positions: Array[Vector3] = []
+	var velocities: Array[Vector3] = []
+	var masses: Array[float] = []
+	var medium := "rock"
+	for pin in provider.delayed:
+		var body := book.live_body(pin) as RigidBody3D
+		if not body:
+			continue
+		positions.append(body.global_position)
+		velocities.append(body.linear_velocity)
+		masses.append(body.mass)
+		medium = String(book.world(pin.key).components.get("medium_profile", medium))
+	var payload := {"step_id": node.id, "process": node.id, "medium": medium,
+		"phase": "project", "custody_subphase": subphase, "locus": provider.locus,
+		"aim": aim, "bodies": positions, "velocities": velocities, "masses_kg": masses}
+	if subphase == "launch":
+		payload.launch_impulse_dir = direction
+	runner.publish_readout("body_custody", payload)
+
+
+func _publish_launch_front(node: Dictionary, origin: Vector3, direction: Vector3) -> void:
+	if not runner.has_readout():
+		return
+	const RADIUS_M := 2.6
+	var basis := orientation(direction)
+	var sections: Array[Dictionary] = []
+	for i in 9:
+		var axis := direction.rotated(basis.y, deg_to_rad(lerpf(-52.0, 52.0, float(i) / 8.0)))
+		sections.append({"alive": true, "disturbed": 0.0,
+			"position": origin + axis * RADIUS_M, "normal": axis})
+	runner.publish_readout("realized_extent", {"step_id": node.id, "process": node.id, "position": origin,
+		"radius_m": RADIUS_M, "distance_m": RADIUS_M, "pose": Transform3D(basis, origin),
+		"center": origin, "arc_mix": 0.52, "wind": direction * 11.0,
+		"sections": sections, "segment_states": sections})
+
+
+func _advance_projection(node: Dictionary, provider: Dictionary, dt: float) -> void:
+	var op: Dictionary = provider.op
+	var rule: Dictionary = provider.rule
+	var aim: Dictionary = runner._aim(rule, op.scope.aim_input, op.scope.aim_binding)
+	if not provider.delayed.is_empty():
+		provider.elapsed += dt
+		if float(provider.elapsed) + 1e-9 < PROJECTION_PULLBACK_S or aim.is_empty():
+			return
+		var origin := Vector3.ZERO
+		var momentum := Vector3.ZERO
+		var count := 0
+		var launch_unit := float(runner._units.project_impulse) * float(runner._scale)
+		for pin in provider.delayed:
+			var body := book.live_body(pin) as RigidBody3D
+			if not body:
+				continue
+			var issue := _launch_projectile(node, provider, pin, body, aim.position, launch_unit * body.mass)
+			if not issue.is_empty():
+				runner._abort(node, issue)
+				return
+			origin += body.global_position
+			count += 1
+			momentum += heading(body.global_position, aim.position) * launch_unit * body.mass
+		if count > 0:
+			origin /= float(count)
+			var launch_dir := momentum.normalized() if not momentum.is_zero_approx() else heading(origin, aim.position)
+			_publish_projection_custody(node, provider, "launch", aim.position, launch_dir)
+			_publish_launch_front(node, origin, launch_dir)
+		provider.delayed.clear()
+		return
+	if not aim.is_empty():
+		for entry in provider.entries:
+			entry.guide.global_position = aim.position
+			entry.guide._physics_process(dt)
+	var where: Vector3 = provider.locus
+	runner.publish_body_custody(node.id, rule, "guide", where, aim.get("position", where))
+	sample_contacts(node, rule.selected.bodies, dt)
 
 
 func pressure(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vector3, radius: float,
@@ -345,6 +465,13 @@ func pressure(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vector
 		node.impact_port = op.scope.get("aim_input")
 	else:
 		_radial_pressure(rule, geometry, where, radius, direction, impulse, id, mode, op)
+		var world_p := host()
+		if world_p is Hall:
+			var is_vortex := (String(op.get("axis", "")) == "tangential")
+			var swirl_v := clampf(impulse / 22.0, 2.5, 9.0) if is_vortex else 0.0
+			var wind_v := direction * clampf(impulse / 18.0, 2.0, 11.0)
+			var spray_d := 0.85 if is_vortex else clampf(impulse / 95.0, 0.0, 0.75)
+			(world_p as Hall).register_aero_field(id + "/aero", where, maxf(radius, 1.5), wind_v, swirl_v, spray_d, 1.2)
 		if paid:
 			node.providers[provider_key(op)] = {"kind": "pulse"}
 	if paid:
@@ -408,7 +535,7 @@ func _radial_pressure(rule: Dictionary, geometry: Dictionary, where: Vector3, ra
 		var j: Vector3 = axis * impulse * site.weight / weight_sum
 		var point: Vector3 = site.point
 		if Contact.settle(book, queue, body, j, point, .25, id, str(_serial), mode):
-			emit(id, site.id, "impulse_delivery", "mechanical", point, {}, {"applied_impulse_Ns": j}, runner._mana_id)
+			emit(id, site.id, "impulse_delivery", "mechanical", point, {"actor_hit": body is CharacterBody3D}, {"applied_impulse_Ns": j}, runner._mana_id)
 
 
 func _collider(binding: Node3D) -> PhysicsBody3D:
@@ -422,6 +549,13 @@ func _collider(binding: Node3D) -> PhysicsBody3D:
 
 func bear(node: Dictionary, rule: Dictionary, op: Dictionary, where: Vector3, radius: float, id: String) -> String:
 	if node.providers.has(provider_key(op)):
+		return ""
+	var relation: Dictionary = op.get("relation", {})
+	var solid: Dictionary = node.providers.get(String(relation.get("from", "")) + "/solidify", {})
+	if not solid.is_empty():
+		var proxy := solid.proxy as Rigid if is_instance_valid(solid.get("proxy")) else null
+		if is_instance_valid(proxy):
+			proxy.reports_established_load = true
 		return ""
 	var capacity: float = float(runner._units.load_capacity) * runner._scale * Scales.G0_M_S2
 	var tab := Vector3(radius, 0.08, radius)
@@ -457,68 +591,309 @@ func bear(node: Dictionary, rule: Dictionary, op: Dictionary, where: Vector3, ra
 	return ""
 
 
-func solidify(node: Dictionary, _rule: Dictionary, job: Dictionary, where: Vector3, radius: float, id: String) -> String:
+func fracture(node: Dictionary, rule: Dictionary, job: Dictionary) -> String:
+	var op: Dictionary = job.op
+	var limit := mini(int(op.subject.spatial.geometry.get("bodies", 0)), int(runner._limits.targets))
+	var solid: Dictionary = node.providers.get(String(op.target) + "/solidify", {})
+	var parents: Array = rule.selected.bodies if solid.is_empty() else []
+	if not solid.is_empty() and solid.get("spawned_shard_pins", []).is_empty():
+		var proxy := solid.proxy as Rigid if is_instance_valid(solid.get("proxy")) else null
+		if is_instance_valid(proxy):
+			var pin := book.world_address(proxy.record.world_id)
+			if not pin.is_empty():
+				parents = [pin]
+	if parents.size() * 2 > limit:
+		return "unpriced_fracture"
+	var children: Array = solid.get("spawned_shard_pins", []).duplicate(true)
+	var direction: Variant = runner._bindings.get("aim_ground")
+	for i in parents.size():
+		var pin: Dictionary = parents[i]
+		var body := book.live_body(pin) as RigidBody3D
+		if not body:
+			continue
+		var count := mini(3, limit - children.size() - 2 * (parents.size() - i - 1))
+		var axis := heading(body.global_position, direction)
+		var ids: Array = []
+		if body is Rigid:
+			_flush_gather(solid)
+			if Flow.total_mg(body.record.content.lot) < count:
+				continue
+			var locus := body.to_global(body.center_of_mass)
+			runner.publish_readout("support_pressure", {"step_id": node.id, "process": node.id,
+				"world_id": body.record.world_id, "load_ratio": 1.0, "pressure_ratio": 1.0,
+				"active": true, "punctured": false, "contact_point": locus, "normal": axis})
+			var snap: Dictionary = body.establishment_snapshot()
+			if snap.is_empty():
+				var bounds: AABB = body.collider_local_aabb()
+				snap = {"world_id": body.record.world_id, "provenance_mode": "in_situ_transform",
+					"medium": body.record.components.get("medium_profile", "rock"),
+					"mass_mg": Flow.total_mg(body.record.content.lot), "base_position": body.global_position,
+					"center_of_mass": body.center_of_mass, "pose": body.global_transform,
+					"envelope_min": bounds.position, "envelope_max": bounds.end}
+			snap.merge({"step_id": node.id, "process": node.id, "load_stress_ratio": 1.0}, true)
+			runner.publish_readout("solid_establishment", snap)
+			if body.detach_established(locus, axis, count):
+				ids = body.last_spawned_shard_ids
+		else:
+			var source_id: String = runner.cast_id + "/" + node.id
+			var record := book.world(pin.key)
+			var outcome := Partitioner.shatter_body(book, queue, record, axis, body.global_position, count,
+				hash([pin.key, runner.cast_id]), {"mount_immediately": true, "impulse_Ns": Vector3.ZERO,
+					"source_id": source_id, "capability": "structural_detachment",
+					"changes": {"retained_mass_mg": 0, "released_mass_mg": Flow.total_mg(record.content.lot),
+						"cavity_locus": body.global_position, "medium_profile": record.components.get("medium_profile", ""), "punctured": false}})
+			ids = outcome.get("shard_ids", [])
+		children.append_array(_shard_pins(ids))
+	if children.is_empty():
+		return "empty_selection"
+	if children.size() > limit:
+		return "unpriced_fracture"
+	var expected := {}
+	var center := Vector3.ZERO
+	for pin in children:
+		var shard := book.live_body(pin) as RigidBody3D
+		if not shard or shard.freeze or not book.control_ticket(pin.key).is_empty() or expected.has(pin.key):
+			return "control_required"
+		book.world(pin.key).components.structural_relay_shard = true
+		expected[pin.key] = {}
+		center += shard.global_position
+	var tickets := book.transfer_control(expected, runner._actor, runner._holder(rule))
+	if tickets.size() != children.size():
+		return "control_required"
+	for id in rule.tickets:
+		book.revoke_control(id, rule.tickets[id])
+	rule.tickets = tickets
+	rule.fracture_input_consumed = true
+	rule.selected = {"type": "BodySet", "bodies": children, "tickets": tickets.duplicate(true),
+		"position": center / children.size()}
+	runner.publish_body_custody(node.id, rule, "acquire")
+	return ""
+
+
+func _shard_pins(ids: Array) -> Array[Dictionary]:
+	var pins: Array[Dictionary] = []
+	for id in ids:
+		var pin := book.world_address(id)
+		var body := book.live_body(pin) as RigidBody3D
+		if body and not body.freeze:
+			pins.append(pin)
+	return pins
+
+
+func _wake_fracture(hit: Dictionary, node: Dictionary, key: String) -> void:
+	if node.state != "active" or not node.event.is_empty():
+		return
+	var pins := _shard_pins(hit.get("shard_ids", []))
+	if pins.is_empty():
+		return
+	_flush_gather(node.providers[key])
+	node.providers[key].spawned_shard_pins = pins
+	node.event = "contact"
+
+
+func solidify(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vector3, radius: float, id: String) -> String:
 	var op: Dictionary = job.op
 	if node.providers.has(provider_key(op)):
 		return ""
-	var search_r := maxf(radius * 2.5, 3.8)
-	var sources: Array[Dictionary] = []
+	var subj: Dictionary = op.subject
+	var sp: Dictionary = subj.get("spatial", {})
+	var geom: Dictionary = sp.get("geometry", {})
+	var ref_anchor := String(sp.get("reference", {}).get("anchor", "source"))
+	var op_axis := String(op.get("axis", ""))
+	var nature := String(op.get("signature", "water"))
+	var medium := String(subj.get("medium", ""))
+	if medium.is_empty():
+		match nature:
+			"water":
+				medium = "ice"
+			"earth":
+				medium = "rock"
+			"wood":
+				medium = "wood"
+			_:
+				medium = "ice"
+	var src_kind := String(subj.get("source", {}).get("kind", "Borrow"))
+	var provenance_mode := "advected_gather" if src_kind in ["Borrow", "Derived"] else "arcane_creation"
+	var is_airborne := (op_axis == "aim" or ref_anchor == "caster")
+	var anchor_mode := "airborne_locus" if is_airborne else "ground_rooted"
+	var growth_axis := Vector3.FORWARD if is_airborne else Vector3.UP
+	var extent := maxf(0.25, radius)
+
+	var shape := String(geom.get("shape", ""))
+	var distribution: Variant = sp.get("distribution", "uniform")
+	var vertical: bool = shape == "column" or op_axis == "up" or (not is_airborne
+		and (distribution is Dictionary or distribution == "linear_falloff"))
+	var aspect := ASPECT_LANCE if is_airborne and not vertical else ASPECT_COLUMN
+	if vertical:
+		is_airborne = false
+		anchor_mode = "ground_rooted"
+		growth_axis = Vector3.UP
+
+	# A resolved in-flight water source keeps its existing shape, momentum and lots.
+	if medium == "ice" and provenance_mode == "advected_gather":
+		for stream in Gather.find_freezable_streams(book, where, radius):
+			if stream.overlaps_live_spine(where, radius):
+				return _solidify_stream(node, rule, op, id, stream, where, radius)
+	var source_ids: Array[String] = []
 	var pool_rids: Array[RID] = []
+	var search_origins: Array[Vector3] = [where]
+	if is_airborne and runner._bindings.has("aim_ground") and runner._bindings.aim_ground is Vector3:
+		search_origins.append(runner._bindings.aim_ground)
+	var search_r := maxf(extent * 3.2, 5.5)
+	var sources: Array[Dictionary] = []
 	for rec in book.bound_worlds():
 		var body := rec.engine_binding
-		if not is_instance_valid(body) or body.is_queued_for_deletion() or not (body is Pool):
+		if not is_instance_valid(body) or body.is_queued_for_deletion():
+			continue
+		if body is Pool or body == runner._bindings.get("caster_node"):
+			if body is CollisionObject3D:
+				pool_rids.append((body as CollisionObject3D).get_rid())
+		if provenance_mode != "advected_gather" or not (body is Pool):
 			continue
 		if bool(rec.components.get("water_cell", {}).get("partitioned_section", false)):
 			continue
-		pool_rids.append((body as PhysicsBody3D).get_rid())
 		var pool := body as Pool
 		if pool.total_liquid_mg() <= 0:
 			continue
-		var d := ThermalOps._receiver_distance(rec, pool, where)
+		var d := INF
+		for org in search_origins:
+			d = minf(d, ThermalOps._receiver_distance(rec, pool, org))
 		if d <= search_r:
 			sources.append({"id": rec.world_id, "dist": d})
 	sources.sort_custom(func(a: Dictionary, b: Dictionary): return a.dist < b.dist if a.dist != b.dist else a.id < b.id)
-	var source_ids: Array[String] = []
 	for item: Dictionary in sources:
 		source_ids.append(String(item.id))
-	if source_ids.is_empty():
+	if provenance_mode == "advected_gather" and source_ids.is_empty():
 		emit(id, id, "dry_phase", "material", where, {"reason": "no_connected_water"}, {"mass_mg": 0})
 		runner.publish_readout("contact_settlement", {"step_id": node.id, "process": node.id,
-			"position": where, "normal": Vector3.UP, "actor_hit": false, "medium": "ice",
+			"position": where, "normal": Vector3.UP, "actor_hit": false, "medium": medium,
 			"event": "dry_phase", "impulse_Ns": 0.0})
 		return "empty_selection"
+
 	var world := host()
-	var ground_pos := where
+	var spawn_ref := where
+	var aim_goal: Variant = job.aim if job.aim is Vector3 else runner._bindings.get("aim_ground")
+	var aim_fwd := heading(spawn_ref, aim_goal)
+	var source_pool: Pool
+	if provenance_mode == "advected_gather":
+		source_pool = book.world(source_ids[0]).engine_binding as Pool
+	if is_airborne:
+		var offset := aim_fwd.slide(Vector3.UP).normalized() * 0.55
+		if source_pool:
+			# Form borrowed material on the source-facing side of the same
+			# casting pocket. Aim still governs the carrier's flight axis.
+			var intake := source_pool.nearest_liquid_surface_point(where)
+			offset = (intake - where).slide(Vector3.UP).limit_length(0.55)
+		spawn_ref += offset
+	var ground_pos := spawn_ref
+	var ground_hit := {}
 	if world.is_inside_tree() and world.get_world_3d() != null:
-		var ray := PhysicsRayQueryParameters3D.create(where + Vector3.UP * 1.2, where + Vector3.DOWN * 3.0)
+		var start_height := 1.2 if is_airborne else 0.08
+		var ray := PhysicsRayQueryParameters3D.create(spawn_ref + Vector3.UP * start_height, spawn_ref + Vector3.DOWN * 3.0)
 		ray.exclude = pool_rids
-		var hit := world.get_world_3d().direct_space_state.intersect_ray(ray)
-		if not hit.is_empty() and hit.position is Vector3:
-			ground_pos = hit.position
+		ground_hit = world.get_world_3d().direct_space_state.intersect_ray(ray)
+		if not ground_hit.is_empty() and ground_hit.position is Vector3:
+			ground_pos = ground_hit.position
+
+	var awaits_fracture: bool = node.routes.any(func(edge):
+		return edge.event == "contact" and op.target in edge.handoff)
+	var has_body_output := false
+	for out_spec: Dictionary in rule.outputs.values():
+		if out_spec.get("type") == "BodySet" and not awaits_fracture:
+			has_body_output = true
+			break
+
 	var proxy := Rigid.new()
-	proxy.name = "IceBarrier_%d" % _serial
+	proxy.receipts = queue
+	proxy.name = "%sSolid_%d" % [medium.capitalize(), _serial]
 	_serial += 1
 	world.add_child(proxy)
-	proxy.global_position = ground_pos
-	proxy.fracture_capacity_N = 320.0
-	var cross := Vector2(1.30, 0.30)
-	var max_len := 1.10
-	var target_mg := roundi(cross.x * cross.y * max_len * Rigid.default_density_mg_m3("ice"))
-	var barrier_id := id + "/ice_barrier"
-	while book.world(barrier_id):
+	if is_airborne:
+		proxy.global_position = Vector3(spawn_ref.x, maxf(spawn_ref.y, ground_pos.y + 1.05), spawn_ref.z)
+		var flight_dir := heading(proxy.global_position, aim_goal)
+		proxy.global_basis = orientation(flight_dir)
+	else:
+		proxy.global_position = ground_pos
+		var caster_org: Variant = runner._bindings.get("caster_origin")
+		var flat_fwd := ((ground_pos - Vector3(caster_org)) if caster_org is Vector3 else aim_fwd).slide(Vector3.UP).normalized()
+		if not flat_fwd.is_zero_approx():
+			proxy.global_basis = orientation(flat_fwd)
+
+	var profile := Registry.profile(medium)
+	var aero_ctx := (world as Hall).sample_aerodynamic_context(proxy.global_position, maxf(radius, 1.5)) if world is Hall else {}
+	var phi := Snow.phase_porosity(op, op.get("scope", {}), aero_ctx) if medium == "ice" else 0.0
+	var density := Snow.density(phi) if phi > 0.0 else float(profile.density_mg_m3)
+	var target_mg := maxi(1, roundi(density * SOLID_SELECTION_FILL * pow(extent, 3.0)))
+	var draw_budget_mg := target_mg
+	var available := target_mg
+	if provenance_mode == "advected_gather":
+		available = 0
+		for source_id in source_ids:
+			available += (book.world(source_id).engine_binding as Pool).total_liquid_mg()
+		target_mg = mini(target_mg, available)
+	var diameter := pow(float(target_mg) / (density * aspect), 1.0 / 3.0)
+	var max_len := diameter * aspect
+	var cross := Vector2.ONE * diameter
+	proxy.fracture_capacity_N = clampf(cross.x * cross.y * float(profile.strength_factor_N_m2), 95.0, 900.0)
+	var solid_id := "%s/%s_solid" % [id, medium]
+	while book.world(solid_id):
 		_serial += 1
-		barrier_id = "%s/ice_barrier_%d" % [id, _serial]
+		solid_id = "%s/%s_solid_%d" % [id, medium, _serial]
+	var gather: Gather
+	var surge_direction := aim_fwd
+	var flow_helper: Object
+	if provenance_mode == "advected_gather":
+		var caster := runner._bindings.get("caster_node") as CollisionObject3D
+		var source_pt := source_pool.nearest_liquid_surface_point(proxy.global_position)
+		var footing := RID()
+		if not ground_hit.is_empty() and ground_hit.normal.dot(Vector3.UP) > 0.95 \
+				and source_pt.y < ground_pos.y - 0.18:
+			# The receiving slab can extend beneath a shallow source. It is the
+			# landing surface rather than a wall on the path.
+			footing = ground_hit.rid
+		gather = Gather.new()
+		if not gather.configure(source_pool, proxy.global_position, solid_id, caster, proxy, footing):
+			dispose(proxy)
+			return "solidify_capability_gap"
+		var fallback_pools: Array[Pool] = []
+		for i in range(1, source_ids.size()):
+			var alt_rec := book.world(source_ids[i])
+			if alt_rec and alt_rec.engine_binding is Pool:
+				fallback_pools.append(alt_rec.engine_binding as Pool)
+		gather.set_fallback_pools(fallback_pools)
+		if not ground_hit.is_empty() and ground_hit.collider is StaticBody3D:
+			gather.landing_surface = book.record_for_body(ground_hit.collider)
+		if gather.path_blocked:
+			gather.try_advance_fallback_source()
+		if gather.path_blocked:
+			gather.publish_step(runner.readout_bus, {"step_id": node.id, "process": node.id,
+				"cast_id": runner._cast, "phenomenon_id": runner._phenomenon_id,
+				"phenomenon_generation": runner._phenomenon_generation})
+			dispose(proxy)
+			return "blocked_water_path"
+		if gather.source_point.distance_to(gather.target_point) > Gather.DIRECT_M:
+			var surge := (gather.target_point - gather.source_point).slide(Vector3.UP)
+			if not surge.is_zero_approx():
+				surge_direction = surge.normalized()
+		flow_helper = gather.flow_helper
+		source_ids.push_front(gather.transit_id)
 	var cfg := {
-		"provenance_mode": "advected_gather",
-		"anchor_mode": "ground_rooted",
-		"growth_axis_local": Vector3.UP,
+		"provenance_mode": provenance_mode,
+		"anchor_mode": anchor_mode,
+		"unfreeze_during_establishment": has_body_output,
+		"growth_axis_local": growth_axis,
+		"root_supported": not ground_hit.is_empty() and (ground_hit.normal as Vector3).dot(Vector3.UP) > 0.0,
+		"porosity_air": phi,
 		"cross_section_m": cross,
 		"max_length_m": max_len,
+		"mass_limit_mg": target_mg,
 		"source_ids": source_ids,
-		"flow_helper": Flow.new(book, queue),
-		"material_override": Media.Ice,
+		"creation_account_id": runner._mana_id if provenance_mode == "arcane_creation" else "",
+		"micro_per_mg": 2,
+		"flow_helper": flow_helper,
+		"surge_direction": surge_direction,
 	}
-	if not proxy.begin_continuous_establishment(book, barrier_id, "admitted_solidify", "ice", cfg):
+	if not proxy.begin_continuous_establishment(book, solid_id, "admitted_solidify", medium, cfg):
 		dispose(proxy)
 		return "solidify_capability_gap"
 	var readout_meta := {
@@ -527,19 +902,96 @@ func solidify(node: Dictionary, _rule: Dictionary, job: Dictionary, where: Vecto
 		"cast_id": runner._cast,
 		"phenomenon_id": runner._phenomenon_id,
 		"phenomenon_generation": runner._phenomenon_generation,
+		"surge_direction": surge_direction,
+		"landing_point": ground_pos,
+		"target_medium": medium,
+		"porosity_air": phi,
 	}
-	proxy.step_continuous_establishment(roundi(float(target_mg) * 0.12), "enter", runner.readout_bus, readout_meta)
-	if proxy.established_mass_mg() <= 0:
+	var seed_mg := roundi(float(target_mg) * 0.12)
+	if gather:
+		gather.advance_step(seed_mg, 0.0)
+		gather.publish_step(runner.readout_bus, readout_meta)
+		seed_mg = gather.ready_mg()
+	proxy.step_continuous_establishment(seed_mg, "enter", runner.readout_bus, readout_meta)
+	if proxy.established_mass_mg() <= 0 and (not gather or gather.in_flight_mg == 0):
+		_flush_gather({"gather": gather, "readout_meta": readout_meta})
 		proxy.finish_continuous_establishment(true, Vector3.ZERO, runner.readout_bus, readout_meta)
 		dispose(proxy)
 		return "empty_selection"
-	node.providers[provider_key(op)] = {
+	if has_body_output:
+		var pin := book.world_address(solid_id)
+		if pin.is_empty():
+			_flush_gather({"gather": gather, "readout_meta": readout_meta})
+			proxy.finish_continuous_establishment(true, Vector3.ZERO, runner.readout_bus, readout_meta)
+			dispose(proxy)
+			return "solidify_capability_gap"
+		var issued := book.transfer_control({solid_id: {}}, runner._actor, runner._holder(rule))
+		if issued.is_empty():
+			_flush_gather({"gather": gather, "readout_meta": readout_meta})
+			proxy.finish_continuous_establishment(true, Vector3.ZERO, runner.readout_bus, readout_meta)
+			dispose(proxy)
+			return "control_required"
+		rule.tickets.merge(issued, true)
+		rule.selected = {
+			"type": "BodySet",
+			"bodies": [pin],
+			"tickets": rule.tickets.duplicate(true),
+			"position": proxy.global_position,
+		}
+	var provider := {
 		"kind": "solidify",
+		"awaits_fracture": awaits_fracture,
 		"proxy": proxy,
 		"target_mg": target_mg,
-		"duration": maxf(0.25, float(node.duration)),
-		"process_id": node.id,
+		"draw_budget_mg": draw_budget_mg,
+		# Contact relays retain a separate materialized guard window after the draw.
+		"duration": maxf(0.25, minf(float(node.duration), GUARD_GROWTH_WINDOW_S) if gather and awaits_fracture else float(node.duration)),
+		"gather": gather,
+		"readout_meta": readout_meta,
 	}
+	node.providers[provider_key(op)] = provider
+	if awaits_fracture:
+		var witness := _wake_fracture.bind(node, provider_key(op))
+		provider.fracture_witness = witness
+		proxy.fracture_committed.connect(witness, CONNECT_ONE_SHOT)
+	return ""
+
+
+func _solidify_stream(node: Dictionary, rule: Dictionary, op: Dictionary, id: String,
+		stream: Gather, where: Vector3, radius: float) -> String:
+	var world := host()
+	var local_air := (world as Hall).sample_aerodynamic_context(where, radius) if world is Hall else {}
+	var phi := Snow.phase_porosity(op, op.get("scope", {}), local_air)
+	var budget_mg := roundi(float(runner._units.phase_mass) * runner._scale * 15_000_000.0)
+	var thermal := book.open_account(id + "/thermal", "thermal_J", budget_mg * Gather.FUSION_UJ_PER_MG)
+	if not thermal or thermal.available_micro < stream.in_flight_mg * Gather.FUSION_UJ_PER_MG:
+		return "insufficient_phase_budget"
+	var meta := {"step_id": node.id, "process": node.id, "cast_id": runner._cast,
+		"phenomenon_id": runner._phenomenon_id, "phenomenon_generation": runner._phenomenon_generation}
+	var proxy := stream.freeze_in_flight_to_rigid(world, thermal, id, where, radius, phi, runner.readout_bus, meta, queue)
+	if not proxy:
+		return "empty_selection"
+	var waits_for_contact: bool = node.routes.any(func(edge): return edge.event == "contact" and op.target in edge.handoff)
+	var provider := {"kind": "solidify", "awaits_fracture": waits_for_contact,
+		"proxy": proxy, "gather": null, "readout_meta": meta}
+	node.providers[provider_key(op)] = provider
+	if waits_for_contact:
+		var witness := _wake_fracture.bind(node, provider_key(op))
+		provider.fracture_witness = witness
+		proxy.fracture_committed.connect(witness, CONNECT_ONE_SHOT)
+	else:
+		for spec: Dictionary in rule.outputs.values():
+			if spec.get("type") != "BodySet":
+				continue
+			var world_id: String = proxy.record.world_id
+			var pin := book.world_address(world_id)
+			var issued := book.transfer_control({world_id: {}}, runner._actor, runner._holder(rule))
+			if pin.is_empty() or issued.is_empty():
+				return "control_required"
+			rule.tickets.merge(issued, true)
+			rule.selected = {"type": "BodySet", "bodies": [pin], "tickets": rule.tickets.duplicate(true),
+				"position": proxy.global_position}
+			break
 	return ""
 
 
@@ -621,9 +1073,10 @@ func watch_contacts(node: Dictionary, pins: Array) -> void:
 		var body := book.live_body(pin) as RigidBody3D
 		if body:
 			observers[pin.key] = {"instance": body.get_instance_id(), "touching": {}}
-			var watch: Dictionary = body.get_meta(CONTACT_WATCH, {"count": 0, "reported": body.max_contacts_reported})
+			var watch: Dictionary = body.get_meta(CONTACT_WATCH, {"count": 0, "reported": body.max_contacts_reported, "monitor": body.contact_monitor})
 			watch.count += 1
 			body.set_meta(CONTACT_WATCH, watch)
+			body.contact_monitor = true
 			body.max_contacts_reported = maxi(8, body.max_contacts_reported)
 
 
@@ -658,7 +1111,8 @@ func sample_contacts(node: Dictionary, pins: Array, dt: float) -> void:
 
 
 func propagating(node: Dictionary) -> bool:
-	return node.providers.values().any(func(provider): return provider.kind in ["front", "pulse"])
+	return node.providers.values().any(func(provider):
+		return provider.kind in ["front", "pulse"] or (provider.kind == "projection" and not provider.delayed.is_empty()))
 
 
 func advance(node: Dictionary, dt: float) -> bool:
@@ -670,46 +1124,65 @@ func advance(node: Dictionary, dt: float) -> bool:
 				finished = not front.advance_sections(dt).is_empty()
 				node.impact = front.last_contact if front.last_contact is Vector3 else front.pose.origin
 				if runner.has_readout():
+					var w_vec: Vector3 = -front.pose.basis.z * 1.35
+					var h_world := host()
+					if h_world is Hall:
+						(h_world as Hall).register_aero_field("front/" + node.id, front.pose.origin, maxf(front.distance, 1.8), -front.pose.basis.z * 6.5, 0.0, 0.35, 0.45)
 					runner.publish_readout("realized_extent", {"process": node.id, "position": front.pose.origin,
 						"distance_m": front.distance, "sections": front.segment_states(), "pose": front.pose,
-						"arc_mix": front.arc_mix, "wind": -front.pose.basis.z * 1.35})
+						"arc_mix": front.arc_mix, "wind": w_vec})
 			"pulse":
 				finished = true
 			"projection":
-				var op: Dictionary = provider.op
-				var rule: Dictionary = provider.rule
-				var aim: Dictionary = runner._aim(rule, op.scope.aim_input, op.scope.aim_binding)
-				if not aim.is_empty():
-					for entry in provider.entries:
-						entry.guide.global_position = aim.position
-						entry.guide._physics_process(dt)
-				var where: Vector3 = provider.locus
-				runner.publish_body_custody(node.id, rule, "guide", where, aim.get("position", where))
-				sample_contacts(node, rule.selected.bodies, dt)
+				_advance_projection(node, provider, dt)
+				if node.state == "aborted":
+					return false
 			"support":
 				var data := {"process": node.id, "load_ratio": provider.node.load_ratio}
 				if provider.node is Pressure:
 					data.max_pressure_ratio = provider.node.max_pressure_ratio
 				runner.publish_readout("support_pressure", data)
 			"solidify":
-				var proxy: Rigid = provider.get("proxy")
-				if is_instance_valid(proxy) and not proxy._establishment.is_empty() and bool(proxy._establishment.get("active", false)):
-					var slice_mg := maxi(1, roundi(float(provider.target_mg) * (dt / maxf(0.05, float(provider.duration)))))
-					var meta := {
-						"step_id": node.id,
-						"process": node.id,
-						"cast_id": runner._cast,
-						"phenomenon_id": runner._phenomenon_id,
-						"phenomenon_generation": runner._phenomenon_generation,
-					}
-					var snap := proxy.step_continuous_establishment(slice_mg, "step", runner.readout_bus, meta)
-					if bool(snap.get("source_exhausted", false)) or bool(snap.get("headroom_blocked", false)) \
-							or float(snap.get("length_m", 0.0)) >= float(snap.get("max_length_m", 1.1)) - 1.0e-4:
-						proxy.finish_continuous_establishment(false, Vector3.ZERO, runner.readout_bus, meta)
-						finished = true
-				else:
-					finished = true
+				finished = _advance_solidify(provider, dt) or finished
 	return finished
+
+
+func _advance_solidify(provider: Dictionary, dt: float) -> bool:
+	var proxy := provider.proxy as Rigid if is_instance_valid(provider.get("proxy")) else null
+	if not is_instance_valid(proxy) or not proxy._establishment.get("active", false):
+		_flush_gather(provider)
+		return not provider.awaits_fracture
+	var gather: Gather = provider.gather
+	var meta: Dictionary = provider.readout_meta
+	var phase_meta := meta.duplicate()
+	phase_meta.phase_dt_s = dt
+	var slice_mg := roundi(float(provider.draw_budget_mg) * dt / float(provider.duration))
+	var drained := false
+	if gather:
+		var available := maxi(0, int(provider.target_mg) - gather.total_drawn_mg)
+		gather.advance_step(mini(slice_mg, available), dt)
+		slice_mg = gather.ready_mg()
+		drained = gather.in_flight_mg == 0 and (gather.source_exhausted() or gather.path_blocked or available == 0)
+	var snap := proxy.step_continuous_establishment(slice_mg, "step", runner.readout_bus, phase_meta)
+	if gather:
+		phase_meta.latent_flux_w = float(snap.get("latent_flux_w", 0.0))
+		gather.publish_step(runner.readout_bus, phase_meta)
+	if drained or bool(snap.get("source_exhausted", false)) or bool(snap.get("headroom_blocked", false)) \
+			or int(snap.get("mass_mg", 0)) >= int(provider.target_mg):
+		_flush_gather(provider)
+		_finish_solid(proxy, meta)
+		return not provider.awaits_fracture
+	return false
+
+
+func _flush_gather(provider: Dictionary) -> void:
+	var gather: Gather = provider.get("gather")
+	if gather and runner:
+		gather.flush_on_abort(book, queue, runner.readout_bus, provider.readout_meta)
+
+
+func _finish_solid(proxy: Rigid, meta: Dictionary) -> void:
+	proxy.finish_continuous_establishment(false, Vector3.ZERO, runner.readout_bus if is_instance_valid(runner) else null, meta)
 
 
 func cleanup(node: Dictionary) -> void:
@@ -720,6 +1193,7 @@ func cleanup(node: Dictionary) -> void:
 			watch.count -= 1
 			if watch.count == 0:
 				body.max_contacts_reported = watch.reported
+				body.contact_monitor = bool(watch.get("monitor", false))
 				body.remove_meta(CONTACT_WATCH)
 	node.erase("contact_observers")
 	for provider in node.providers.values():
@@ -766,16 +1240,16 @@ func release_provider(provider: Dictionary) -> void:
 				dispose(entry.guide)
 				dispose(entry.grant)
 		"solidify":
-			var proxy: Rigid = provider.get("proxy")
-			if is_instance_valid(proxy) and not proxy._establishment.is_empty() and bool(proxy._establishment.get("active", false)):
-				var meta := {
-					"step_id": String(provider.get("process_id", "")),
-					"process": String(provider.get("process_id", "")),
-					"cast_id": runner._cast if runner else "",
-					"phenomenon_id": runner._phenomenon_id if runner else "",
-					"phenomenon_generation": runner._phenomenon_generation if runner else 0,
-				}
-				proxy.finish_continuous_establishment(false, Vector3.ZERO, runner.readout_bus if runner else null, meta)
+			_flush_gather(provider)
+			var proxy := provider.proxy as Rigid if is_instance_valid(provider.get("proxy")) else null
+			var witness: Callable = provider.get("fracture_witness", Callable())
+			if is_instance_valid(proxy) and witness.is_valid() and proxy.fracture_committed.is_connected(witness):
+				proxy.fracture_committed.disconnect(witness)
+			provider.erase("fracture_witness")
+			if is_instance_valid(proxy) and bool(proxy._establishment.get("active", false)):
+				_finish_solid(proxy, provider.readout_meta)
+			if is_instance_valid(proxy) and proxy._establishment.get("established_mass_mg", -1) == 0:
+				dispose(proxy)
 
 
 func dispose(node: Node) -> void:

@@ -2,7 +2,7 @@ extends RefCounted
 ## Courtyard-only shadow batches. The native bake and camera draws keep their
 ## original UVs and materials. Only submit faces visible from the light,
 ## the interior camera path, or the native room reflection probe.
-const KitBatch = preload("res://art_lab/kit_bench/baked_masonry.gd")
+const KitBatch = preload("res://art_kit/architecture/baked_masonry.gd")
 
 # Encloses every eye on the continuous 52.5–35 degree camera move.
 const EYE_REGION := AABB(Vector3(.8, 10., 8.), Vector3(3., 6.5, 4.4))

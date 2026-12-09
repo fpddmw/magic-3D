@@ -4,6 +4,7 @@ extends RefCounted
 const GRADE_FACTORS := [.65, 1., 1.35]
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Pressure = preload("res://world_law/capabilities/contact_puncture_support.gd")
+const MediumRegistry = preload("res://world_law/capabilities/medium_physics_registry.gd")
 
 
 static func observe(state: PhysicsDirectBodyState3D, index: int, own_grade: int,
@@ -37,8 +38,7 @@ static func observe(state: PhysicsDirectBodyState3D, index: int, own_grade: int,
 
 
 static func puncture_limit(medium: String) -> float:
-	var tier := "loose" if medium == "ice" else ("timber_light" if medium == "wood" else "mortared_stone")
-	return PhysicsScalesV04.structural_tier(tier).puncture_limit_Pa
+	return float(MediumRegistry.profile(medium).puncture_limit_Pa)
 
 
 ## A frozen rigid body is reported as static by Jolt. Consume the manifold

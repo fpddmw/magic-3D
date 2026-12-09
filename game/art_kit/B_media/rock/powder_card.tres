@@ -1,0 +1,16 @@
+[gd_resource type="QuadMesh" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://art_kit/B_media/rock/textures/powder.png" id="powder"]
+
+[sub_resource type="StandardMaterial3D" id="veil"]
+transparency = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("powder")
+billboard_mode = 3
+billboard_keep_scale = true
+roughness = 1.0
+
+[resource]
+material = SubResource("veil")
+size = Vector2(0.31, 0.2666)

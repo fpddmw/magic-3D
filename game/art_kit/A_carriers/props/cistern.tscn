@@ -1,0 +1,44 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/props/cistern.glb" id="art"]
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(0.45, 0.7, 4.16)
+
+[sub_resource type="BoxShape3D" id="shape1"]
+size = Vector3(1.54, 0.7, 0.45)
+
+[sub_resource type="BoxShape3D" id="shape2"]
+size = Vector3(0.45, 0.7, 4.16)
+
+[sub_resource type="BoxShape3D" id="shape3"]
+size = Vector3(1.54, 0.7, 0.45)
+
+[sub_resource type="BoxShape3D" id="shape4"]
+size = Vector3(1.56, 0.15, 3.25)
+
+[node name="cistern" type="Node3D"]
+
+[node name="Visual" parent="." instance=ExtResource("art")]
+
+[node name="MasonryBody" type="StaticBody3D" parent="."]
+
+[node name="Stone0" type="CollisionShape3D" parent="MasonryBody"]
+position = Vector3(-0.995, 0.35, 0)
+shape = SubResource("shape0")
+
+[node name="Stone1" type="CollisionShape3D" parent="MasonryBody"]
+position = Vector3(0, 0.35, 1.845)
+shape = SubResource("shape1")
+
+[node name="Stone2" type="CollisionShape3D" parent="MasonryBody"]
+position = Vector3(0.995, 0.35, 0)
+shape = SubResource("shape2")
+
+[node name="Stone3" type="CollisionShape3D" parent="MasonryBody"]
+position = Vector3(0, 0.35, -1.845)
+shape = SubResource("shape3")
+
+[node name="Stone4" type="CollisionShape3D" parent="MasonryBody"]
+position = Vector3(0, 0.08, 0)
+shape = SubResource("shape4")

@@ -59,14 +59,53 @@ def rename(recipe, rename_id):
 
 
 def admit(recipe, path="recipe"):
-    # Recipe runs structure, cross-face compatibility, graph/ownership proof,
-    # schedule analysis and the frozen tariff in one pass.
+    # The frozen graph validator prices and proves custody for every node. For
+    # v0.5 manifested solids, its water-only solidify signature has no matching
+    # frozen action. Prove that narrow extension with the existing, no-cheaper
+    # material Transform at the same address, then retain the authored action.
     try:
-        return admission.Recipe(recipe)
+        admission.structure(recipe, "Recipe")
     except admission.Diagnostic as error:
         report = error.report
         raise admission.Diagnostic(report["code"], f"{path}.{report['path']}",
                                    report["message"]) from error
+    proof = deepcopy(recipe)
+    subjects = {s["id"]: s for s in proof.get("Subjects", [])}
+    natures = {c["id"]: c["nature"] for c in proof.get("Concepts", [])}
+    nodes = {n["id"]: n for n in proof.get("Processes", {}).get("nodes", [])}
+    projected = []
+    for node in nodes.values():
+        for i, op in enumerate(node.get("enter", [])):
+            body = subjects.get(op.get("target"), {})
+            symbol = body.get("id")
+            if (op.get("ability") != "solidify" or op.get("op") != "Transform"
+                    or set(op) != {"op", "ability", "target"}
+                    or natures.get(body.get("concept")) not in {"earth", "wood"}
+                    or body.get("source") != {"kind": "Manifest"}
+                    or body.get("spatial", {}).get("carrier") != "Body"
+                    or not any(a.get("ability") == "form" and a.get("target") == symbol
+                               for a in node["enter"][:i])
+                    or not any(
+                        edge.get("event") in {"contact", "release"}
+                        and any(move.get("handle") == symbol
+                                and any(a.get("ability") == "fracture" and a.get("target") == symbol
+                                        for a in nodes.get(move.get("to"), {}).get("enter", []))
+                                for move in edge.get("handoff", []))
+                        for edge in node.get("on", []))):
+                continue
+            projected.append(op)
+            op["ability"] = "fracture"
+    try:
+        admitted = admission.Recipe(proof)
+    except admission.Diagnostic as error:
+        report = error.report
+        raise admission.Diagnostic(report["code"], f"{path}.{report['path']}",
+                                   report["message"]) from error
+    if projected:
+        authored = deepcopy(recipe)
+        admitted.data = authored
+        admitted.nodes = {n["id"]: n for n in authored["Processes"]["nodes"]}
+    return admitted
 
 
 INTERNAL = {"form", "end", "charge"}

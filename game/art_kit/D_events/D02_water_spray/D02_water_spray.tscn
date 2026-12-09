@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://art_kit/D_events/D02_water_spray/water_spray_atom.gd" id="1"]
+
+[node name="D02_water_spray" type="Node3D"]
+script = ExtResource("1")
+
+[node name="SprayParticles" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 42
+lifetime = 0.85
+preprocess = 1.2
+local_coords = true
+visibility_aabb = AABB(-3, -2, -3, 6, 5, 6)

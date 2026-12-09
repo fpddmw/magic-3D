@@ -1,0 +1,75 @@
+{
+  "asset_id": "F08",
+  "name": "开放幕面",
+  "status": "isolated_lab_capture_pending_human_review",
+  "scale_tiers": [
+    "T2"
+  ],
+  "scene": "F08_open_veil.tscn",
+  "carrier": "F08_open_veil.glb",
+  "axis": {
+    "units": "m",
+    "up": "+Y",
+    "forward": "-Z",
+    "origin": "ground centre"
+  },
+  "configurations": [
+    "ArcVeil",
+    "FlatVeil"
+  ],
+  "uv0": "Warped thread and fray coordinates",
+  "uv1": {
+    "x": "left-to-right selvage 0..1",
+    "y": "root-to-crown height 0..1"
+  },
+  "shape_keys": [
+    "unfold_from_line",
+    "rise_from_ground",
+    "load_bulge",
+    "fracture_open",
+    "retract_to_root"
+  ],
+  "animations": {
+    "F08-01": "沿线展开",
+    "F08-02": "地面升幕",
+    "F08-04": "持续持幕与经纬张力",
+    "F08-05": "局部裂解",
+    "F08-06": "收帷交接"
+  },
+  "appearance_packs": [
+    "P19",
+    "P04",
+    "P03"
+  ],
+  "art_clock": "Visual seconds independent of animation seeking",
+  "suitable_for": [
+    "有限开放屏障",
+    "承重或遮蔽的视觉对照",
+    "根线接地升降"
+  ],
+  "reviewed_input_range": {
+    "width_m": 6.0,
+    "load_ratio": [
+      0.0,
+      0.7
+    ],
+    "configuration": [
+      "P19/ArcVeil",
+      "P04/ArcVeil",
+      "P03/ArcVeil",
+      "P19/FlatVeil"
+    ]
+  },
+  "world_feedback_hooks": [
+    "可选宿主表面位移输入，默认位移为零",
+    "thermal/fire_veil 从 thermal_wicks.glb 的同形变挂点沿世界 +Y 生长。水平铺设时保留炭火承托面。切换介质及收幕会释放暖光灯额。",
+    "set_medium_visual(surface, flow_speed) 从介质 behavior.materials.veil 读取独立实例材质。传 null 恢复织物外观。flow_speed 以基准流速的倍数累计流相。",
+    "set_support_state(support_active, load_ratio) 将独立承托读数用于幕面鼓起、冠缘下垂及边缘显色。撤去承托时即时清零。",
+    "set_pour_fraction(0..1) 从已倾泻水量占本次释放总量的比例驱动幕面退水；倾泻事件由世界持有者在出口挂 particles.burst。"
+  ],
+  "lab_contract": "幕面只读姿态和材质输入。碰撞体、接触回执和伴随原子由外部组合装配。",
+  "formation_curves": [
+    "res://art_kit/C_dynamics/curves/C_edge_tear.tres",
+    "res://art_kit/C_dynamics/curves/C_ground_surge.tres"
+  ]
+}

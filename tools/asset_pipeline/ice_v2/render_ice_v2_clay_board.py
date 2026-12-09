@@ -160,13 +160,14 @@ def add_ground_reference(z_ground: float, radius: float) -> bpy.types.Object:
     return plane_obj
 
 
-def render_board(out_path: Path, tile_px: int = 360) -> None:
+def render_board(out_path: Path, tile_px: int = 360, assets_override: list[tuple[str, bool]] | None = None) -> None:
     pad = 8
     rows_img: list[np.ndarray] = []
+    asset_list = assets_override if assets_override is not None else ASSETS
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
-        for r_idx, (fname, explode_shards) in enumerate(ASSETS):
+        for r_idx, (fname, explode_shards) in enumerate(asset_list):
             cam = setup_base_scene(tile_px)
             before = set(bpy.data.objects)
             bpy.ops.import_scene.gltf(filepath=str(MESH_DIR / fname))
@@ -181,7 +182,7 @@ def render_board(out_path: Path, tile_px: int = 360) -> None:
                 bpy.context.view_layer.update()
 
             ground_ref = None
-            if "A01b_ground" in fname:
+            if "A01b_ground" in fname or "A04_glacial" in fname or "A05_surging" in fname:
                 # Show exact y=0 (Blender z=0) ground plane in View 1 & View 2 to verify root weld & subterranean skirt!
                 _, rad0 = compute_bounds(meshes)
                 ground_ref = add_ground_reference(0.0, rad0)
@@ -276,9 +277,17 @@ def render_board(out_path: Path, tile_px: int = 360) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=str(EVIDENCE_DIR / "blender_clay_audit_round1.png"))
+    parser.add_argument("--step1-serac", action="store_true")
+    parser.add_argument("--tile-px", type=int, default=420)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
     args = parser.parse_args(argv)
-    render_board(Path(args.out))
+    assets_list = None
+    if args.step1_serac:
+        assets_list = [
+            ("A04_glacial_serac_wall_v2.glb", False),
+            ("A05_surging_water_curtain_v2.glb", False),
+        ]
+    render_board(Path(args.out), tile_px=args.tile_px, assets_override=assets_list)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ var _graph: Graph
 var _ops: Operators
 var _bindings: Dictionary
 var _release_requested := ""
+var _exit_reason := ""
 var _started := false
 var _spent_mana_micro := 0
 var _budget_cap_micro := 0
@@ -55,6 +56,7 @@ var units: Dictionary:
 	get: return _units
 var optical: Dictionary
 var _owned_handles: Array[Dictionary]
+var _reserved_handoff_knots: Array[String] = []
 
 
 func start(book: Ledger, cast_id: String, actor: String, admitted: Dictionary,
@@ -79,6 +81,16 @@ func start(book: Ledger, cast_id: String, actor: String, admitted: Dictionary,
 	last_compression_release = {}
 	_ops = Operators.new(self)
 	_started = not bool(_bindings.get("wait_for_beat", false))
+	_reserved_handoff_knots.clear()
+	if not _started:
+		for rule: Dictionary in _rules.values():
+			for binding: Dictionary in rule.bindings.values():
+				if binding.get("kind") == "knot":
+					var k_id := String(binding.get("key", ""))
+					if _book.reserve_handoff_windup(k_id, _actor, 0.90) and k_id not in _reserved_handoff_knots:
+						_reserved_handoff_knots.append(k_id)
+	_release_requested = ""
+	_exit_reason = ""
 	error = ""
 	running = true
 	_subscribe_readout()
@@ -99,11 +111,13 @@ func reset() -> void:
 	_order = []
 	_field_pins = {}
 	_owned_handles = []
+	_reserved_handoff_knots.clear()
 	_spent_mana_micro = 0
 	_budget_cap_micro = 0
 	_paid_upfront = false
 	_operation = 0
 	_release_requested = ""
+	_exit_reason = ""
 	_started = false
 	error = ""
 	last_compression_release = {}
@@ -137,7 +151,7 @@ func field_address(declaration: String) -> Dictionary:
 
 ## Animation or input may signal a declared event. Physics steps settle it.
 func notify(node_id: String, event: String) -> bool:
-	if not running or state(node_id) != "active" or event in ["timeout", "interrupt"] \
+	if not running or state(node_id) != "active" or event in ["timeout", "interrupt", "contact"] \
 			or not _has_event(_nodes[node_id], event) or not _nodes[node_id].event.is_empty():
 		return false
 	_nodes[node_id].event = event
@@ -164,11 +178,17 @@ func notify_beat(beat: StringName, payload := {}) -> void:
 func request_release(why := "released") -> void:
 	if running and _release_requested.is_empty():
 		_release_requested = why
+		_exit_reason = why
 
 
 func cancel(why := "interrupted") -> void:
 	if not running:
 		return
+	_exit_reason = why
+	for k: String in _reserved_handoff_knots:
+		if _book:
+			_book.clear_knot(k)
+	_reserved_handoff_knots.clear()
 	for id in _order:
 		if state(id) in ["pending", "active"]:
 			_abort(_nodes[id], why)
@@ -297,9 +317,12 @@ func _bind_live(rule: Dictionary, charges: Dictionary) -> String:
 			target = _resolve_port(rule, port)
 		if target.get("type") != typ:
 			return "stale_or_uncontrolled_input"
-		# A live Knot must still resolve the generation priced by the compiler.
+		# A live Knot must still resolve the generation priced by the compiler,
+		# except live mutable handoff knots which bind verified member handles.
 		var admitted_pin: Variant = rule.targets[port].get("address")
-		if not binding.has("clause") and admitted_pin != null and not _same_pin(target.get("pin"), admitted_pin):
+		var is_mut_knot: bool = binding.get("kind") == "knot" and _book.is_mutable_knot(String(binding.get("key", "")))
+		if not binding.has("clause") and admitted_pin != null and not is_mut_knot \
+				and not _same_pin(target.get("pin"), admitted_pin):
 			return "stale_input_generation"
 		rule.inputs_live[port] = target
 		var pin: Dictionary = target.get("pin", {})
@@ -372,6 +395,12 @@ func _bind_live(rule: Dictionary, charges: Dictionary) -> String:
 		rule.tickets = _book.transfer_control(expected, _actor, _holder(rule))
 		if rule.tickets.is_empty():
 			return "control_required"
+	for b: Dictionary in rule.bindings.values():
+		if b.get("kind") == "knot":
+			var k_id := String(b.get("key", ""))
+			if _book.is_mutable_knot(k_id):
+				_book.consume_handoff_lease(k_id, _actor)
+				_reserved_handoff_knots.erase(k_id)
 	rule.selected = {"type": rule.selection_type, "bodies": selected, "tickets": rule.tickets.duplicate(true)}
 	if bound.has("position"):
 		rule.selected.position = bound.position
@@ -388,6 +417,8 @@ func publish_body_custody(process_id: String, rule: Dictionary, phase: String,
 	if not has_readout():
 		return
 	var positions: Array[Vector3] = []
+	var velocities: Array[Vector3] = []
+	var masses_kg: Array[float] = []
 	var medium := ""
 	for pin in rule.selected.bodies:
 		var body := _book.live_body(pin) as RigidBody3D
@@ -396,6 +427,8 @@ func publish_body_custody(process_id: String, rule: Dictionary, phase: String,
 		if positions.is_empty():
 			medium = _book.world(pin.key).components.get("medium_profile", "")
 		positions.append(body.global_position)
+		velocities.append(body.linear_velocity)
+		masses_kg.append(body.mass)
 	if positions.is_empty() and phase != "release":
 		return
 	if medium.is_empty():
@@ -407,7 +440,8 @@ func publish_body_custody(process_id: String, rule: Dictionary, phase: String,
 	var target: Variant = aim_override if aim_override is Vector3 else _bindings.get("aim_ground", locus)
 	var aim: Vector3 = target if target is Vector3 else locus
 	publish_readout("body_custody", {"step_id": process_id, "process": process_id, "medium": medium,
-		"phase": phase, "locus": locus, "aim": aim, "bodies": positions})
+		"phase": phase, "locus": locus, "aim": aim, "bodies": positions,
+		"velocities": velocities, "masses_kg": masses_kg})
 
 
 func _acquire(rule: Dictionary, center: Vector3) -> Array:
@@ -479,7 +513,10 @@ func _step(node: Dictionary, dt: float) -> void:
 func _guard(rule: Dictionary) -> String:
 	if not rule.occupied:
 		return "rule_inactive"
-	for target in rule.inputs_live.values():
+	for port in rule.inputs_live:
+		if port == rule.input and rule.get("fracture_input_consumed", false):
+			continue
+		var target: Dictionary = rule.inputs_live[port]
 		if target.type == "Locus":
 			continue  # Aim binding controls when its locus is sampled.
 		var pin: Dictionary = target.get("pin", {})
@@ -570,11 +607,16 @@ func _resolve(binding: Dictionary, expected: String) -> Dictionary:
 		return {"type": "Locus", "position": xyz} if expected == "Locus" and xyz is Vector3 and xyz.is_finite() else {}
 	var pin := binding
 	if pin.get("kind") == "knot":
-		pin = _book.knot(binding.key)
+		var knot_name := String(binding.get("key", ""))
+		var is_mut := _book.is_mutable_knot(knot_name)
+		pin = _book.knot(knot_name)
 		if binding.pin.has("xyz"):
 			# Without a scene override or live knot, the admitted locus is fixed.
 			return _resolve(binding.pin if pin.is_empty() else pin, expected)
-		if not _same_pin(pin, binding.pin):
+		if is_mut:
+			if pin.is_empty() or pin.get("kind") != binding.pin.get("kind") or pin.get("view") != binding.pin.get("view"):
+				return {}
+		elif not _same_pin(pin, binding.pin):
 			return {}
 	if not _name(pin.get("key")) or not _generation(pin.get("generation")) \
 			or (pin.get("kind") != "world" and not Ledger.HANDLE_TYPES.has(pin.get("kind"))) \
@@ -855,12 +897,31 @@ func _drop_fields(node: Dictionary) -> void:
 
 
 func _release_rule(rule: Dictionary) -> void:
-	if rule.occupied and not rule.selected.get("bodies", []).is_empty():
-		_sync_output_knots(rule)
+	var knot_handles: Variant = rule.get("knot_handles", {})
+	if knot_handles is Dictionary:
+		for h_pin: Dictionary in (knot_handles as Dictionary).values():
+			_book.retire_handle(h_pin, _actor)
+		(knot_handles as Dictionary).clear()
+	var named_body_knots: Array[String] = []
+	for out_port: String in rule.outputs:
+		if out_port != "bodies" and rule.outputs[out_port].get("type") == "BodySet":
+			named_body_knots.append(out_port)
+	var bodies: Array = rule.selected.get("bodies", [])
+	var staged_handoff := false
+	if rule.occupied and not bodies.is_empty():
 		publish_body_custody(rule.entry, rule, "release")
-	for id in rule.tickets:
-		_book.revoke_control(id, rule.tickets[id])
-	rule.tickets.clear()
+		if _exit_reason == "handoff" and not named_body_knots.is_empty():
+			for knot_id in named_body_knots:
+				if not _book.stage_body_set_handoff(knot_id, _actor, bodies, 0.45, rule.tickets).is_empty():
+					staged_handoff = true
+	if staged_handoff:
+		rule.tickets.clear()
+	else:
+		for id in rule.tickets:
+			_book.revoke_control(id, rule.tickets[id])
+		rule.tickets.clear()
+		for knot_id in named_body_knots:
+			_book.clear_knot(knot_id)
 	for pin in rule.references:
 		_book.release_handle(pin, _holder(rule))
 	rule.references.clear()
@@ -871,26 +932,20 @@ func _sync_output_knots(rule: Dictionary) -> void:
 	var bodies: Array = rule.selected.get("bodies", [])
 	if bodies.is_empty():
 		return
-	var has_named_knot := false
 	for out_port: String in rule.outputs:
-		if out_port != "bodies" and rule.outputs[out_port].get("type") == "BodySet":
-			has_named_knot = true
-			break
-	if not has_named_knot:
-		return
-	var centroid := Vector3.ZERO
-	var count := 0
-	for pin in bodies:
-		var body := _book.live_body(pin)
-		if body:
-			centroid += body.global_position
-			count += 1
-	if count <= 0:
-		return
-	centroid /= float(count)
-	for out_port: String in rule.outputs:
-		if out_port != "bodies" and rule.outputs[out_port].get("type") == "BodySet":
-			_book.rebind_knot(out_port, {"xyz": centroid})
+		if out_port == "bodies" or rule.outputs[out_port].get("type") != "BodySet":
+			continue
+		var handles: Dictionary = rule.get_or_add("knot_handles", {})
+		var existing: Dictionary = handles.get(out_port, {})
+		if not existing.is_empty() and _book.live_handle(existing, _actor) != null:
+			continue
+		var handle_key := "%s/out/%s/%d" % [_cast, out_port, handles.size() + 1]
+		var h_pin := _book.open_handle("body_set", handle_key, _actor, bodies)
+		if h_pin.is_empty():
+			continue
+		h_pin.view = "members"
+		handles[out_port] = h_pin
+		_book.rebind_knot(out_port, h_pin)
 
 
 func _finish() -> void:
@@ -912,6 +967,7 @@ func _finish() -> void:
 		_book.clear_knot(k)
 	for pin in _owned_handles:
 		_book.retire_handle(pin, _actor)
+	_reserved_handoff_knots.clear()
 	if _queue.committed_receipt.is_connected(_observe_receipt):
 		_queue.committed_receipt.disconnect(_observe_receipt)
 	running = false
@@ -1000,6 +1056,8 @@ static func _read_only(data: Variant) -> void:
 
 
 func _observe_receipt(receipt: ChannelReceipt) -> void:
+	if receipt.facts.get("world_readout", false):
+		return
 	if receipt.source != _cast and not receipt.source.begins_with(_cast + "/") \
 			and not receipt.receipt_id.begins_with(_cast + "/"):
 		return
@@ -1007,10 +1065,29 @@ func _observe_receipt(receipt: ChannelReceipt) -> void:
 	match receipt.capability:
 		"mechanical_support", "contact_puncture", "structural_puncture": kind = "support_pressure"
 		"structural_detachment": kind = "structural_detach"
+		"surface_deposit": kind = "surface_deposit"
+		"rigid_contact": kind = "contact_settlement"
 		"impulse_delivery", "front_propagation", "world_contact": kind = "contact_settlement"
+	if kind == "surface_deposit":
+		var sample := receipt.changes.duplicate()
+		sample.event_id = receipt.receipt_id
+		publish_readout(kind, sample)
+		return
 	if not kind.is_empty():
 		var payload := {"source": receipt.source, "receivers": receipt.receivers,
 			"locality": receipt.locality, "facts": receipt.facts, "changes": receipt.changes}
 		if kind in ["structural_detach", "contact_settlement"]:
 			payload.event_id = receipt.receipt_id
+		if kind == "structural_detach" or receipt.facts.has("load_ratio"):
+			payload.world_id = receipt.receivers[0]
+			payload.position = receipt.locality.get("position", Vector3.ZERO)
+			payload.normal = receipt.locality.get("normal", Vector3.UP)
+			payload.merge(receipt.facts)
+			payload.merge(receipt.changes)
+			payload.medium = payload.get("medium_profile", "rock")
+			if kind == "contact_settlement":
+				payload.actor_hit = false
+			var source_parts := receipt.source.split("/")
+			if source_parts.size() > 1:
+				payload.step_id = source_parts[1]
 		publish_readout(kind, payload)

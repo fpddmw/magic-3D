@@ -8,7 +8,7 @@ from tools.magic_dsl_v0_3.schema import REG
 
 from . import legacy
 from .schema import PortType, amount, identifier, require
-from .world import Target
+from .world import Body, Locus, Target
 
 
 @dataclass(frozen=True)
@@ -89,6 +89,7 @@ class RulePlan:
     reserves: tuple
     processes: tuple = ()
     mechanisms: tuple = ()
+    output_types: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -120,7 +121,7 @@ def _effective_selector(data, modifiers, restrictions):
         if group:
             allowed = frozenset(group) if allowed is None else allowed & frozenset(group)
     excluded = frozenset(semantic["excluded_media"]) | restrictions.excluded_media
-    mode = None
+    mode = scale = None
     slots = data["execution_boundary"]["modifier_slots"]
     require(type(modifiers) is dict and all(isinstance(name, str) for name in modifiers),
             "modifiers", "expected named modifier attachments", "INVALID_MODIFIER")
@@ -131,6 +132,9 @@ def _effective_selector(data, modifiers, restrictions):
         effect = slot["choices"][choice]
         if slot["kind"] == "media_filter":
             allowed = frozenset(effect) if allowed is None else allowed & frozenset(effect)
+        elif slot["kind"] == "recipe_scale":
+            require(scale is None or scale == effect, name, "conflicting scale modifiers", "INVALID_MODIFIER")
+            scale = effect
         else:
             require(mode is None or mode == effect, name, "conflicting aim binding modifiers",
                     "INVALID_MODIFIER")
@@ -140,7 +144,7 @@ def _effective_selector(data, modifiers, restrictions):
         require(allowed, source["input"], "selector and restrictions admit no common media",
                 "SEMANTIC_CONFLICT")
     return Selection(source["input"], allowed, excluded, frozenset(source["tags_all"]),
-                     source.get("radius_m")), mode
+                     source.get("radius_m")), mode, scale
 
 
 def _forbidden_mechanisms(data, restrictions):
@@ -245,7 +249,10 @@ class ClauseLinker:
                         self.library.matches(by_key[prior].clause, exe["conflicts"])):
                     require(False, key, "clauses have a declared execution conflict", "CLAUSE_CONFLICT")
 
-            selection, aim_mode = _effective_selector(data, use.modifiers if use.modifiers is not None else {}, constraints)
+            selection, aim_mode, scale = _effective_selector(
+                data, use.modifiers if use.modifiers is not None else {}, constraints)
+            if scale is not None:
+                parts[key]["scale"] = scale
             targets = {}
             guarantees = {}
             for port, spec in sorted(exe["inputs"].items()):
@@ -338,21 +345,67 @@ class ClauseLinker:
                             "active relation channel differs from the admitted target", "HANDLE_SIGNATURE_MISMATCH")
                     alias = op["target"]
                     endpoints = tuple((role, relation[role]) for role in ("from", "to"))
-                if op["ability"] == "project":
+                if op["ability"] == "project" or (op["ability"] == "fracture" and selected.type == PortType.BODY_SET):
                     alias = op["target"]
                     limit = subj["spatial"]["geometry"].get("bodies", 0)
                     require(len(selected.bodies) <= limit, key, "selected bodies exceed priced capacity",
                             "OVER_BUDGET")
                 acts.append(Act(node, phase, index, selection.input, scoped_act.get("aim"), bind, alias, endpoints))
 
+            fracture_limit = next((
+                subjects[op["target"]]["spatial"]["geometry"]["bodies"]
+                for _, op in legacy.delivery_ops(part) if op["ability"] == "fracture"
+            ), 0)
             completion = (id_map[exe["completion"]["node"]], exe["completion"]["event"])
+            emitted_solid_medium = None
+            if source.type == PortType.LOCUS and selection.radius_m is None and any(
+                spec["from_input"] == selection.input and spec["type"] == PortType.BODY_SET.value
+                for spec in exe["outputs"].values()
+            ):
+                for _, op in legacy.delivery_ops(part):
+                    subj = subjects.get(op["target"], {})
+                    if op.get("ability") == "solidify" and subj.get("spatial", {}).get("carrier") == "Body":
+                        nature = concepts.get(subj.get("concept", ""), "water")
+                        emitted_solid_medium = {"water": "ice", "earth": "rock", "wood": "wood"}.get(nature, nature)
+                        break
+            solid_target = None
+            if emitted_solid_medium is not None:
+                count = fracture_limit or 1
+                symbolic_bodies = tuple(
+                    Body(f"{key}_solid_{i}" if fracture_limit else f"{key}_solid", 1, emitted_solid_medium,
+                         source.position or Locus((0, 0, 0)), controller=actor)
+                    for i in range(count)
+                )
+                solid_target = Target(PortType.BODY_SET, symbolic_bodies, source.position, source.address)
+            elif fracture_limit and selected.type == PortType.BODY_SET:
+                require(len(selected.bodies) * 2 <= fracture_limit, key,
+                        "fracture cannot return at least two pieces per controlled body", "OVER_BUDGET")
+                # These placeholders are used only to price downstream capacity.
+                symbolic_bodies = tuple(
+                    Body(f"{key}_piece_{i}", 1, selected.bodies[i % len(selected.bodies)].medium,
+                         selected.bodies[i % len(selected.bodies)].position, controller=actor)
+                    for i in range(fracture_limit)
+                )
+                solid_target = Target(PortType.BODY_SET, symbolic_bodies, selected.position, selected.address)
             output_ports = []
             for port, spec in sorted(exe["outputs"].items()):
                 input_port = spec["from_input"]
-                target = selected if input_port == selection.input else targets[input_port]
+                if solid_target is not None and input_port == selection.input and spec["type"] == PortType.BODY_SET.value:
+                    target = solid_target
+                else:
+                    target = selected if input_port == selection.input else targets[input_port]
                 guarantee = guarantees.get(input_port)
                 if guarantee is None and input_port == selection.input and target.type == PortType.BODY_SET:
-                    guarantee = selection
+                    if emitted_solid_medium is not None:
+                        guarantee = Selection(
+                            selection.input,
+                            frozenset({emitted_solid_medium}),
+                            frozenset(),
+                            frozenset(),
+                            None,
+                        )
+                    else:
+                        guarantee = selection
                 produced[key, port] = target, guarantee
                 output_ports.append((port, input_port))
             plans[key] = RulePlan(key, id_map[exe["entry"]], completion,
@@ -360,7 +413,8 @@ class ClauseLinker:
                                   selection, selected, tuple(acts), data["scope"]["collateral"],
                                   tuple(output_ports), tuple(obligations),
                                   tuple(node["id"] for node in part["Processes"]["nodes"]),
-                                  tuple(sorted(data["semantic_boundary"]["allowed_mechanisms"])))
+                                  tuple(sorted(data["semantic_boundary"]["allowed_mechanisms"])),
+                                  tuple((port, produced[key, port][0].type.value) for port, _ in output_ports))
 
         recipe = _merge(parts, order, links)
         admitted = legacy.admit(recipe, "composed")

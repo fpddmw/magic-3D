@@ -4,8 +4,8 @@ extends Node
 ## Nodes at cast time (P0-T01, P0-T09), and cast completion releases ONLY that
 ## cast_id's session slot without killing active phenomena or world entities.
 const DAG = preload("res://world_law/dag_process_runner.gd")
-const DSL = preload("res://art_kit/spells/dsl_spell_adapter.gd")
-const Stage = preload("res://art_kit/spells/spell_stage.gd")
+const DSL = preload("res://art_kit/stage/dsl_spell_adapter.gd")
+const Stage = preload("res://art_kit/stage/spell_stage.gd")
 const Hall = preload("res://world_law/hall_world.gd")
 const DAG_DIR := "res://data/magic_v0_5/admitted_dags/"
 const ALIASES := {
@@ -165,7 +165,7 @@ func notify_beat(beat: StringName, target_cast_id := "") -> void:
 		runner.notify_beat(beat)
 
 
-func release_when_ready(seconds := 0.0, target_cast_id := "") -> void:
+func release_when_ready(seconds := 0.0, target_cast_id := "", reason := "released") -> void:
 	var key := target_cast_id if not target_cast_id.is_empty() else cast_id
 	if cast_sessions.has(key):
 		var entry: Dictionary = cast_sessions[key]
@@ -174,6 +174,7 @@ func release_when_ready(seconds := 0.0, target_cast_id := "") -> void:
 			var minimum: float = entry.profile.get("min_commit_s", 0.0)
 			var due := maxf(seconds, minimum + 1.0 / Engine.physics_ticks_per_second)
 			entry.release_after = due
+			entry.release_reason = reason
 			if key == cast_id:
 				release_after = due
 
@@ -197,7 +198,7 @@ func advance(dt: float) -> void:
 		entry.elapsed = float(entry.elapsed) + dt
 		var rel := float(entry.release_after)
 		if rel >= 0.0 and float(entry.elapsed) >= rel:
-			r.request_release()
+			r.request_release(String(entry.get("release_reason", "released")))
 			entry.release_after = -1.0
 		if key == cast_id:
 			elapsed = float(entry.elapsed)

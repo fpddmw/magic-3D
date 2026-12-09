@@ -10,7 +10,7 @@
     "total_assets": 100,
     "total_lexemes": 52,
     "total_corpus_spells": 47,
-    "total_admitted_dags": 24,
+    "total_admitted_dags": 29,
     "total_unseen_cases": 8,
     "total_out_of_scope": 3,
     "verified_level": "L1+L2（规划与契约覆盖；L3/L4 须随 P0b–P0d 与 GS1–GS4 实机关闭）"
@@ -2829,6 +2829,41 @@
   ],
   "admitted_dags": [
     {
+      "dag_id": "condense_ice_lance",
+      "carriers_A": [
+        "A01",
+        "A13",
+        "A15"
+      ],
+      "appearances_B": [
+        "B01",
+        "B03"
+      ],
+      "operators_C": [
+        "C01",
+        "C34",
+        "C10",
+        "C09"
+      ],
+      "sub_atoms": [
+        "atom.A01.a",
+        "atom.C34.c"
+      ],
+      "feedback_D": [
+        "D03",
+        "D06",
+        "D08"
+      ],
+      "director_E": [
+        "E03",
+        "E04",
+        "E17"
+      ],
+      "target_phase": "P1",
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "借水凝铸离手细长冰矛（atom.A01.a + C01）并通过 BodySet 输出因果接力下游投射（C34.c + C09），撞击碎裂触发 C10+D06+D08。"
+    },
+    {
       "dag_id": "acquire_rock",
       "carriers_A": [
         "A15"
@@ -3437,6 +3472,38 @@
       "plan_notes": "从连通水渠等毫克借水输运连续凝立贴地冰障（A01.b+A04+C01），水尽或遇顶板即停，松手后留驻承重掩体（C24），超限重击下经 C10 拆分为真实碎冰。"
     },
     {
+      "dag_id": "raise_ice_pillar",
+      "carriers_A": [
+        "A04",
+        "A01",
+        "A13"
+      ],
+      "appearances_B": [
+        "B01",
+        "B03"
+      ],
+      "operators_C": [
+        "C01",
+        "C24",
+        "C10"
+      ],
+      "sub_atoms": [
+        "atom.A01.b"
+      ],
+      "feedback_D": [
+        "D03",
+        "D06",
+        "D08"
+      ],
+      "director_E": [
+        "E03",
+        "E06"
+      ],
+      "target_phase": "P1",
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "借水连续拔立细高贴地冰柱（linear_falloff 分布驱动窄柱高包络），复用同一 solidify 能力。"
+    },
+    {
       "dag_id": "sustain_hover",
       "carriers_A": [
         "A15"
@@ -3541,6 +3608,117 @@
       "target_phase": "P2",
       "coverage_tier": "L2_contract_verified",
       "plan_notes": "抹平定域重力使重石轻漂悬浮（C34.a），退出域或撤法瞬间经 C09 恢复正常重力坠落。"
+    },
+    {
+      "dag_id": "guard_ice_counter_volley",
+      "carriers_A": [
+        "A01",
+        "A15"
+      ],
+      "appearances_B": [
+        "B01",
+        "B14"
+      ],
+      "operators_C": [
+        "C01",
+        "C10",
+        "C29",
+        "C34",
+        "C09",
+        "C24"
+      ],
+      "sub_atoms": [
+        "atom.A01.b",
+        "atom.C29.b",
+        "atom.C34.b",
+        "atom.C34.c"
+      ],
+      "feedback_D": [
+        "D06",
+        "D08",
+        "D11"
+      ],
+      "director_E": [
+        "E03",
+        "E04",
+        "E17"
+      ],
+      "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "有限渠水立障，受载后仅把新生碎冰经 contact 或 release 移交追踪投射。"
+    },
+    {
+      "dag_id": "condense_lance_split_volley",
+      "carriers_A": [
+        "A01",
+        "A15"
+      ],
+      "appearances_B": [
+        "B01",
+        "B14"
+      ],
+      "operators_C": [
+        "C01",
+        "C10",
+        "C29",
+        "C34",
+        "C09"
+      ],
+      "sub_atoms": [
+        "atom.A01.a",
+        "atom.C29.b",
+        "atom.C34.b",
+        "atom.C34.c"
+      ],
+      "feedback_D": [
+        "D06",
+        "D08"
+      ],
+      "director_E": [
+        "E03",
+        "E04",
+        "E17"
+      ],
+      "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "凝铸冰矛按已成立份额拆片，子碎冰继承控制并追踪投射。"
+    },
+    {
+      "dag_id": "guard_rock_counter_volley",
+      "carriers_A": [
+        "A01",
+        "A15"
+      ],
+      "appearances_B": [
+        "B02",
+        "B14"
+      ],
+      "operators_C": [
+        "C10",
+        "C29",
+        "C34",
+        "C09",
+        "C24"
+      ],
+      "sub_atoms": [
+        "atom.A01.b",
+        "atom.C29.b",
+        "atom.C34.b",
+        "atom.C34.c"
+      ],
+      "feedback_D": [
+        "D07",
+        "D08",
+        "D11"
+      ],
+      "director_E": [
+        "E03",
+        "E04",
+        "E17"
+      ],
+      "target_phase": "P2",
+      "coverage_tier": "L2_contract_verified",
+      "plan_notes": "有限岩障使用同一接触、残桩与岩片接力；岩石筛选保持严格。"
     }
   ],
   "unseen_emergent_cases": [

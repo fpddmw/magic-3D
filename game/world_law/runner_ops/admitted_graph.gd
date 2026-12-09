@@ -4,9 +4,9 @@ const Gravity = preload("res://world_law/proxies/pure_gravity_well_proxy.gd")
 const PORTS := ["Locus", "BodySet", "FieldHandle", "RelationHandle", "ReserveHandle"]
 const PHASES := ["enter", "active", "repeat", "exit"]
 const ABILITIES := ["form", "end", "handoff_world", "charge", "impulse", "sustain_force",
-	"accelerate", "project", "freeze", "solidify", "melt", "bear_load", "warm",
+	"accelerate", "project", "freeze", "solidify", "fracture", "melt", "bear_load", "warm",
 	"attenuate", "illuminate", "notify", "conduct"]
-const EVENTS := ["timeout", "ready", "release", "interrupt", "complete"]
+const EVENTS := ["timeout", "ready", "release", "interrupt", "complete", "contact"]
 const AXES := ["up", "down", "radial_in", "radial_out", "tangential", "aim"]
 const TARIFF := preload("res://data/magic_v0_3/tariff.json")
 const REGISTRY := preload("res://data/magic_v0_3/registry.json")
@@ -254,14 +254,22 @@ func parse_rule(key: String, port: Dictionary, scope: Dictionary) -> bool:
 				reachable[edge.to] = true
 	if reachable.size() != members.size():
 		return fail("unreachable_rule_member")
+	var solidifies_body := false
+	for ops_list: Array in nodes[port.entry].operations.values():
+		for op: Dictionary in ops_list:
+			if op.get("ability") == "solidify" and op.get("subject", {}).get("spatial", {}).get("carrier") == "Body":
+				solidifies_body = true
+				break
 	var outputs := {}
 	for output in port.outputs:
 		var spec: Variant = port.outputs[output]
 		if not spec is Dictionary or not targets.has(spec.get("from_input")) or spec.get("value") not in ["filtered", "input"]:
 			return fail("invalid_output")
 		var filtered: bool = spec.value == "filtered"
-		if (filtered and spec.from_input != selector.input) or spec.get("type") != (
-				selection_type if filtered else targets[spec.from_input].type):
+		var expected_out: String = selection_type if filtered else String(targets[spec.from_input].type)
+		if filtered and solidifies_body and spec.get("type") == "BodySet":
+			expected_out = "BodySet"
+		if (filtered and spec.from_input != selector.input) or spec.get("type") != expected_out:
 			return fail("invalid_output_type")
 		outputs[output] = spec
 	var rule := {"key": key, "entry": port.entry, "completion": [completion.node, completion.event], "members": members,
@@ -296,6 +304,19 @@ func bind_act(rule: Dictionary, act: Variant) -> bool:
 		return fail("invalid_alias")
 	if op.ability == "project" and (rule.selection_type != "BodySet" or alias == null or op.subject.get("kind") != "Material"):
 		return fail("unpriced_projection")
+	if op.ability == "fracture":
+		if op.subject.get("kind") != "Material" or op.subject.get("spatial", {}).get("carrier") != "Body":
+			return fail("invalid_fracture_subject")
+		if alias == null:
+			var handed_off: bool = nodes[act.node].parents.any(func(edge):
+				if edge.event not in ["contact", "release"] or op.target not in edge.handoff:
+					return false
+				return nodes[edge.from].operations.enter.any(func(source):
+					return source.ability == "solidify" and source.target == op.target))
+			if rule.selection_type != "Locus" or not handed_off:
+				return fail("invalid_fracture_handoff")
+		elif rule.selection_type != "BodySet":
+			return fail("invalid_fracture_selection")
 	if rule.selection_type == "FieldHandle" and op.ability == "accelerate" and alias == null:
 		return fail("invalid_field_alias")
 	if rule.radius != null and op.ability == "accelerate":

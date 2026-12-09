@@ -113,7 +113,7 @@ func exchange(id: String, account_id: String, operation: String, signed_micro_J:
 	for lot: String in shares:
 		flow.ledger.split_lot(id, vapor.world_id, lot, shares[lot])
 	if evaporated > 0:
-		Flow.adjust_film(holder, shares, -1)
+		Flow.adjust_film(holder, shares, -1, flow.ledger, locality.get("position", Vector3.INF), INF, true)
 		flow.publish(id, vapor.world_id, "thermal_exchange", "material", locality,
 			{"operation": operation}, {"vaporized_mg": evaporated, "lot": shares, "wet_delta_mg": -evaporated}, account_id)
 

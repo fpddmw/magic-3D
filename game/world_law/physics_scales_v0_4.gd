@@ -10,6 +10,7 @@ const STRUCTURAL_TIERS := {
 	"timber_light": {"tensile_limit_N": 850.0, "shear_limit_N": 620.0, "puncture_limit_Pa": 48000.0},
 	"mortared_stone": {"tensile_limit_N": 3400.0, "shear_limit_N": 2800.0, "puncture_limit_Pa": 185000.0},
 	"monolith_armor": {"tensile_limit_N": 9200.0, "shear_limit_N": 7600.0, "puncture_limit_Pa": 520000.0},
+	"crystalline_ice": {"tensile_limit_N": 1150.0, "shear_limit_N": 920.0, "puncture_limit_Pa": 92000.0},
 }
 
 

@@ -69,27 +69,36 @@ func refresh_profile(holder: Ledger.WorldRecord) -> void:
 		holder.components.medium_profile = "ice"
 
 
-func advance(record: Ledger.WorldRecord) -> void:
+func advance(record: Ledger.WorldRecord) -> Dictionary:
 	if not record or ledger.world(record.world_id) != record or not record.components.has("water_cell"):
-		return
+		return {}
 	var cell: Dictionary = record.components.water_cell
 	var support: Ledger.RelationRecord = cell.get("support")
 	if support:
 		if ledger.relation(support.relation_id) != support:
 			cell.erase("support")
 		elif support.capacity_micro > 0 and support.supplied and not support.suppressed:
-			return
+			return {}
 	var tick := Engine.get_physics_frames()
 	if cell.outlets.is_empty() or cell.get("last_flow_tick", -1) == tick:
-		return
+		return {}
 	cell.last_flow_tick = tick
 	var available := 0
 	for lot: String in record.content.lot:
 		available += liquid_mg(record, lot)
+	var moved_mg := 0
+	var direction := Vector3.ZERO
 	for edge: Dictionary in cell.outlets:
 		if available <= 0:
 			break
-		available -= _drain_edge(record, edge, mini(available, edge.rate))
+		var moved := _drain_edge(record, edge, mini(available, edge.rate))
+		if moved > 0:
+			var other := ledger.world(edge.to)
+			var offset: Vector3 = other.engine_binding.to_global(edge.end) - record.engine_binding.to_global(edge.start)
+			direction += offset.slide(Vector3.UP).normalized() * float(moved)
+			moved_mg += moved
+			available -= moved
+	return {"moved_mg": moved_mg, "direction": direction}
 
 
 func _drain_edge(record: Ledger.WorldRecord, edge: Dictionary, budget: int) -> int:
@@ -155,7 +164,7 @@ func _transfer_liquid(source: Ledger.WorldRecord, target: Ledger.WorldRecord, li
 	if amount > 0:
 		var changes := {"lot": moved, "transferred_mg": amount}
 		if as_film:
-			adjust_film(target, moved, 1)
+			adjust_film(target, moved, 1, ledger, locality.position)
 			target.components.surface.layers.water.contact_local = target.engine_binding.to_local(locality.position)
 			changes.wet_delta_mg = amount
 		refresh_profile(source)
@@ -174,7 +183,8 @@ static func set_film_capacity(holder: Ledger.WorldRecord, capacity_mg: int) -> b
 	return true
 
 
-static func adjust_film(holder: Ledger.WorldRecord, shares: Dictionary, sign_of_delta: int) -> void:
+static func adjust_film(holder: Ledger.WorldRecord, shares: Dictionary, sign_of_delta: int,
+		_book: Ledger = null, _at := Vector3.INF, _radius := INF, _boiled := false) -> void:
 	var surface: Dictionary = holder.components.surface
 	var layers: Dictionary = surface.get_or_add("layers", {})
 	var film: Dictionary = layers.get_or_add("water", {"lot": {}})

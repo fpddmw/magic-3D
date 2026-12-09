@@ -849,8 +849,8 @@ def stage_import():
             for rel in re.findall(r'res://([^"\s]+)',path.read_text()):
                 target=GAME/rel
                 if target.is_file():dependency(target)
-    dependency(GAME/"art_kit/media/thermal/ThermalBrazier.tscn")
-    family=GAME/"art_kit/families/F16_sigil"
+    dependency(GAME/"art_kit/B_media/thermal/ThermalBrazier.tscn")
+    family=GAME/"art_kit/A_carriers/F16_sigil"
     for source in family.iterdir():
         if source.suffix in (".gd",".gdshader",".png",".tscn",".glb"):dependency(source)
     # Reuse read-only copies of the shared import output for exactly these sources.

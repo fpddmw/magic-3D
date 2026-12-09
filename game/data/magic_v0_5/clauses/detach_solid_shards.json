@@ -1,0 +1,145 @@
+{
+  "version": "0.5",
+  "id": "detach_solid_shards",
+  "label": "拆离受控固体",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "milestone_3_core_laws",
+    "intent": "将当前受控的有限固体拆分为不规则子碎片并移交其控制权。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "material"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "bodies": {
+        "type": "BodySet"
+      }
+    },
+    "outputs": {
+      "shards": {
+        "type": "BodySet",
+        "from_input": "bodies"
+      }
+    },
+    "entry": "work",
+    "completion": {
+      "node": "work",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "bodies",
+      "media": [],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "work",
+        "phase": "enter",
+        "index": 1
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "拆离受控固体",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "earth"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "effect",
+        "kind": "Material",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Body",
+          "geometry": {
+            "shape": "mass",
+            "extent_m": 0.75,
+            "bodies": 4
+          },
+          "reference": {
+            "anchor": "target",
+            "bind": "enter"
+          },
+          "distribution": "uniform"
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "work"
+      ],
+      "nodes": [
+        {
+          "id": "work",
+          "contract": "supply",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "effect"
+            },
+            {
+              "op": "Transform",
+              "ability": "fracture",
+              "target": "effect"
+            }
+          ],
+          "active": [],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "effect"
+            }
+          ],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "supply",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 0.2
+      }
+    ],
+    "Expression": []
+  }
+}

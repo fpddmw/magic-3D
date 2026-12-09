@@ -334,6 +334,7 @@ var _control: Dictionary[String, Dictionary]
 var _handles: Dictionary[String, RuntimeHandle]
 var _knots: Dictionary[String, Dictionary]
 var _mutable_knots: Dictionary[String, bool]
+var _handoff_leases: Dictionary[String, Dictionary]
 var _runtime_serial := 0
 var _casts: Dictionary[String, bool]
 
@@ -599,7 +600,121 @@ func is_mutable_knot(id: String) -> bool:
 	return _mutable_knots.get(id, false)
 
 
+## Stage an exact BodySet custody handoff (e.g. held_ice) with a bounded TTL lease.
+## Never fakes entity identity with a centroid Locus.
+func stage_body_set_handoff(knot_id: String, actor: String, body_pins: Array,
+		ttl_s := 0.45, existing_tickets: Dictionary = {}) -> Dictionary:
+	if knot_id.is_empty() or actor.is_empty():
+		return {}
+	clear_knot(knot_id)
+	var live_pins: Array[Dictionary] = []
+	var expected := {}
+	for raw_pin in body_pins:
+		if not raw_pin is Dictionary or not live_body(raw_pin):
+			continue
+		var body_id := String(raw_pin.get("key", ""))
+		var ticket: Dictionary = existing_tickets[body_id] if existing_tickets.has(body_id) else control_ticket(body_id)
+		if ticket.is_empty() or ticket.get("actor") != actor:
+			continue
+		var norm_pin: Dictionary = (raw_pin as Dictionary).duplicate(true)
+		norm_pin.view = "handle"
+		live_pins.append(norm_pin)
+		expected[body_id] = ticket.duplicate()
+	if live_pins.is_empty():
+		return {}
+	var issued := transfer_control(expected, actor, "handoff:" + knot_id)
+	if issued.is_empty():
+		return {}
+	_runtime_serial += 1
+	var handle_key := "handoff/%s/%d" % [knot_id, _runtime_serial]
+	var h_pin := open_handle("body_set", handle_key, actor, live_pins)
+	if h_pin.is_empty():
+		for body_id: String in issued:
+			revoke_control(body_id, issued[body_id])
+		return {}
+	h_pin.view = "members"
+	_knots[knot_id] = h_pin.duplicate()
+	_mutable_knots[knot_id] = true
+	var stasis := {}
+	for pin: Dictionary in live_pins:
+		var bid := String(pin.get("key", ""))
+		var body := live_body(pin) as RigidBody3D
+		if is_instance_valid(body):
+			stasis[bid] = body.gravity_scale
+			body.gravity_scale = 0.0
+			body.linear_velocity *= 0.15
+	_handoff_leases[knot_id] = {
+		"actor": actor,
+		"pin": h_pin.duplicate(),
+		"tickets": issued,
+		"ttl_s": maxf(0.05, ttl_s),
+		"stasis": stasis,
+	}
+	return h_pin
+
+
+func _restore_handoff_stasis(lease: Dictionary) -> void:
+	var saved: Dictionary = lease.get("stasis", {})
+	for body_id: String in saved:
+		var rec := world(body_id)
+		if rec and is_instance_valid(rec.engine_binding) and rec.engine_binding is RigidBody3D:
+			(rec.engine_binding as RigidBody3D).gravity_scale = float(saved[body_id])
+
+
+func reserve_handoff_windup(knot_id: String, actor: String, min_ttl_s := 0.90) -> bool:
+	if not _handoff_leases.has(knot_id):
+		return false
+	var lease: Dictionary = _handoff_leases[knot_id]
+	if String(lease.get("actor", "")) != actor or float(lease.get("ttl_s", 0.0)) <= 0.0:
+		return false
+	lease.ttl_s = maxf(float(lease.get("ttl_s", 0.0)), min_ttl_s)
+	return true
+
+
+func consume_handoff_lease(knot_id: String, actor: String) -> bool:
+	if not _handoff_leases.has(knot_id):
+		return false
+	var lease: Dictionary = _handoff_leases[knot_id]
+	if String(lease.get("actor", "")) != actor:
+		return false
+	_restore_handoff_stasis(lease)
+	_handoff_leases.erase(knot_id)
+	return true
+
+
+func advance_handoff_leases(dt: float) -> void:
+	if dt <= 0.0 or _handoff_leases.is_empty():
+		return
+	for knot_id: String in _handoff_leases.keys():
+		var lease: Dictionary = _handoff_leases[knot_id]
+		var rem := float(lease.get("ttl_s", 0.0)) - dt
+		lease.ttl_s = rem
+		if rem > 0.0:
+			continue
+		_restore_handoff_stasis(lease)
+		var tickets: Dictionary = lease.get("tickets", {})
+		for body_id: String in tickets:
+			revoke_control(body_id, tickets[body_id])
+		var h_pin: Dictionary = lease.get("pin", {})
+		if not h_pin.is_empty():
+			retire_handle(h_pin, String(lease.get("actor", "")))
+		if _knots.get(knot_id) == h_pin:
+			_knots.erase(knot_id)
+			_mutable_knots.erase(knot_id)
+		_handoff_leases.erase(knot_id)
+
+
 func clear_knot(id: String) -> void:
+	if _handoff_leases.has(id):
+		var lease: Dictionary = _handoff_leases[id]
+		_restore_handoff_stasis(lease)
+		var tickets: Dictionary = lease.get("tickets", {})
+		for body_id: String in tickets:
+			revoke_control(body_id, tickets[body_id])
+		var h_pin: Dictionary = lease.get("pin", {})
+		if not h_pin.is_empty():
+			retire_handle(h_pin, String(lease.get("actor", "")))
+		_handoff_leases.erase(id)
 	_knots.erase(id)
 	_mutable_knots.erase(id)
 

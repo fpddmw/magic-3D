@@ -1,0 +1,261 @@
+{
+  "version": "0.5",
+  "id": "guard_rock_barrier_shards",
+  "label": "借石立岩障与拆离",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "courtyard_v0_5_unified",
+    "intent": "由显式付费创生的有限岩石建立屏障，超载或主动松手后接力其动态碎块。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "material",
+      "contact"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "anchor": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {
+      "shards": {
+        "type": "BodySet",
+        "from_input": "anchor"
+      }
+    },
+    "entry": "guard",
+    "completion": {
+      "node": "detach",
+      "event": "timeout"
+    },
+    "minimum_mana": 3,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "anchor",
+      "media": [],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "guard",
+        "phase": "enter",
+        "index": 1
+      },
+      {
+        "node": "guard",
+        "phase": "active",
+        "index": 0
+      },
+      {
+        "node": "detach",
+        "phase": "enter",
+        "index": 0
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "借石立岩障与拆离",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "earth"
+      },
+      {
+        "id": "stream_nature",
+        "nature": "site"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "wall",
+        "kind": "Material",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Body",
+          "geometry": {
+            "shape": "mass",
+            "extent_m": 1.0,
+            "bodies": 4
+          },
+          "reference": {
+            "anchor": "aim_point",
+            "bind": "enter"
+          },
+          "distribution": "uniform"
+        },
+        "properties": [
+          {
+            "aspect": "bearing",
+            "via": "ward_rel"
+          }
+        ]
+      },
+      {
+        "id": "stream",
+        "kind": "WorldRef",
+        "concept": "stream_nature",
+        "source": {
+          "kind": "Reference",
+          "slot": "rubble"
+        }
+      }
+    ],
+    "Relations": [
+      {
+        "id": "ward_rel",
+        "from": "wall",
+        "to": "stream",
+        "channel": "mechanical",
+        "validity": "contact",
+        "basis": "aether"
+      }
+    ],
+    "Processes": {
+      "entry": [
+        "guard"
+      ],
+      "nodes": [
+        {
+          "id": "guard",
+          "contract": "sustain",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "wall"
+            },
+            {
+              "op": "Transform",
+              "ability": "solidify",
+              "target": "wall"
+            },
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "ward_rel"
+            }
+          ],
+          "active": [
+            {
+              "op": "Constrain",
+              "ability": "bear_load",
+              "target": "ward_rel"
+            }
+          ],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "ward_rel"
+            }
+          ],
+          "on": [
+            {
+              "event": "contact",
+              "when": "always",
+              "to": [
+                "detach"
+              ],
+              "handoff": [
+                {
+                  "handle": "wall",
+                  "to": "detach"
+                }
+              ]
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": [
+                "detach"
+              ],
+              "handoff": [
+                {
+                  "handle": "wall",
+                  "to": "detach"
+                }
+              ]
+            },
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "interrupt",
+              "when": "always",
+              "to": []
+            }
+          ]
+        },
+        {
+          "id": "detach",
+          "contract": "separation",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Transform",
+              "ability": "fracture",
+              "target": "wall"
+            }
+          ],
+          "active": [],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "wall"
+            }
+          ],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "sustain",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 1.4
+      },
+      {
+        "id": "separation",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 0.2
+      }
+    ],
+    "Expression": []
+  }
+}

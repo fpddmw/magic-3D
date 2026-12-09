@@ -5,6 +5,7 @@ extends RefCounted
 
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
+const ConvexFaces = preload("res://geometry/convex_faces.gd")
 const EPS := 0.00001
 const HULL_BOUNDS := &"_partition_collider_bounds"
 # ConvexHullInternal::compute/get_coordinates, Godot 4.5. Other versions use
@@ -23,6 +24,41 @@ static func partition(size_m: Vector3, total_mass_mg: int, locus_local: Vector3,
 static func _box_planes() -> Array[Plane]:
 	return [Plane(Vector3.RIGHT, 0.5), Plane(Vector3.LEFT, 0.5), Plane(Vector3.UP, 0.5),
 		Plane(Vector3.DOWN, 0.5), Plane(Vector3.BACK, 0.5), Plane(Vector3.FORWARD, 0.5)]
+
+
+## Clip in the caller's box-local frame. A count of one describes the whole
+## clipped cell (used for each convex shoulder of a compound stump).
+static func clip_box_planes(size: Vector3, cuts: Array[Plane], mass_mg: int,
+		locus: Vector3, stress: Vector3, count: int, seed: int, medium: String) -> Array[Dictionary]:
+	var box := BoxShape3D.new()
+	box.size = size
+	return clip_shape_planes(box, cuts, mass_mg, locus, stress, count, seed, medium)
+
+
+static func clip_shape_planes(shape: Shape3D, cuts: Array[Plane], mass_mg: int,
+		locus: Vector3, stress: Vector3, count: int, seed: int, medium: String) -> Array[Dictionary]:
+	var domain := _shape_domain(shape, [])
+	if domain.is_empty() or mass_mg < count:
+		return []
+	var size: Vector3 = domain.size
+	var center: Vector3 = domain.center
+	var exterior: Array[Plane] = domain.planes
+	var planes := exterior.duplicate()
+	for cut in cuts:
+		var normal := cut.normal * size
+		planes.append(Plane(normal.normalized(), (cut.d - cut.normal.dot(center)) / normal.length()))
+	if count == 1:
+		var cell := _cell(planes)
+		if cell.is_empty():
+			return []
+		var piece := _describe(cell, size, center, exterior)
+		piece.mass_mg = mass_mg
+		return [piece]
+	return _partition_domain(size, center, planes, mass_mg, locus, stress, count, seed, medium, [], exterior)
+
+
+static func _aspect(extent: Vector3) -> float:
+	return extent[extent.max_axis_index()] / maxf(EPS, extent[extent.min_axis_index()])
 
 
 static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: Array[Plane],
@@ -50,6 +86,12 @@ static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: A
 	if source.is_empty():
 		return []
 	var cells: Array[Dictionary] = [source]
+	var aspect_limit := 3.8 if medium == "ice" else (2.0 if medium == "rock" else INF)
+	var source_aspect := _aspect(source.extent * size_m)
+	if medium != "ice" and source_aspect > 4.0:
+		aspect_limit = INF
+	elif source_aspect > aspect_limit:
+		aspect_limit = source_aspect * 1.001
 	var quota_mg := total_mg
 	while cells.size() < count:
 		var index := 0
@@ -60,10 +102,11 @@ static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: A
 			index = cells.size() - 1
 		var parent := cells[index]
 		var accepted := false
-		for attempt in 32:
-			var normal := _cut_normal(rng, stress, size_m, medium)
+		for attempt in (128 if medium == "ice" else 64):
+			var metric_extent: Vector3 = parent.extent * size_m
+			var normal := _cut_normal(rng, stress_axis if medium == "ice" else stress, size_m, metric_extent, medium, attempt)
 			var axial := normal.abs()
-			if normal.is_zero_approx() or axial[axial.max_axis_index()] > 0.999:
+			if normal.is_zero_approx() or (medium != "ice" and axial[axial.max_axis_index()] > 0.999):
 				continue
 			var low := INF
 			var high := -INF
@@ -87,6 +130,8 @@ static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: A
 			var a := _cut(parent.planes, cut)
 			var b := _cut(parent.planes, -cut)
 			if a.is_empty() or b.is_empty() or (quotas.is_empty() and minf(a.volume, b.volume) < parent.volume * 0.12):
+				continue
+			if maxf(_aspect(a.extent * size_m), _aspect(b.extent * size_m)) > aspect_limit:
 				continue
 			if not _distinct_extents(a, b, cells, index):
 				continue
@@ -123,9 +168,36 @@ static func _partition_domain(size_m: Vector3, domain_center: Vector3, planes: A
 	return shards
 
 
-static func _cut_normal(rng: RandomNumberGenerator, stress: Vector3, size: Vector3, medium: String) -> Vector3:
+static func _cut_normal(rng: RandomNumberGenerator, stress: Vector3, size: Vector3,
+		extent: Vector3, medium: String, attempt: int) -> Vector3:
+	if medium == "ice":
+		# Generate the hexagonal cleavage cone in metres, before the domain
+		# is rescaled to a unit box. Test the actual Jolt plane's inclination.
+		var reference := Vector3.UP if absf(stress.y) < 0.8 else Vector3.RIGHT
+		var spoke := stress.cross(reference).normalized()
+		var azimuth := float(attempt % 6) * TAU / 6.0 + rng.randf_range(-PI / 6.0, PI / 6.0)
+		var opening := PI / 3.0
+		var inclined := (spoke.rotated(stress, azimuth) * sin(opening) + stress * cos(opening)).normalized()
+		var axes := inclined.abs()
+		if axes[axes.max_axis_index()] > 0.88 or (absf(stress.y) < 0.72 and (axes.y < 0.24 or axes.y > 0.82)):
+			return Vector3.ZERO
+		return (inclined * size).normalized()
 	var jitter := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized()
-	var normal := stress * rng.randf_range(0.40, 0.95) + jitter
+	if size[size.max_axis_index()] / maxf(EPS, size[size.min_axis_index()]) > 4.0:
+		var slab_normal := stress * rng.randf_range(0.40, 0.95) + jitter
+		if medium == "wood":
+			slab_normal[size.max_axis_index()] *= 0.20
+		return slab_normal.normalized()
+	var reference := Vector3.UP if absf(stress.y) < 0.8 else Vector3.RIGHT
+	var radial := stress.cross(reference).normalized().rotated(stress, rng.randf_range(-PI, PI))
+	var longest := Vector3.ZERO
+	longest[extent.max_axis_index()] = 1.0
+	var cross_cut := (longest * size).normalized()
+	var normal := radial + stress * rng.randf_range(0.18, 0.65) + jitter * 0.45
+	if attempt % 2 == 1:
+		if normal.dot(cross_cut) < 0.0:
+			cross_cut = -cross_cut
+		normal = normal.lerp(cross_cut, 0.56)
 	if medium == "wood":
 		var grain := size.max_axis_index()
 		normal[grain] *= 0.20
@@ -181,7 +253,7 @@ static func _cell(planes: Array[Plane]) -> Dictionary:
 	var volume := 0.0
 	var centroid := Vector3.ZERO
 	for plane in planes:
-		var face := _face(points, plane)
+		var face := ConvexFaces.face(points, plane)
 		if face.size() < 3:
 			continue
 		faces.append(face)
@@ -203,23 +275,6 @@ static func _has_point(points: PackedVector3Array, candidate: Vector3) -> bool:
 	return false
 
 
-static func _face(points: PackedVector3Array, plane: Plane) -> PackedVector3Array:
-	var face: Array[Vector3] = []
-	var center := Vector3.ZERO
-	for point in points:
-		if absf(plane.distance_to(point)) <= EPS:
-			face.append(point)
-			center += point
-	if face.size() < 3:
-		return PackedVector3Array()
-	center /= face.size()
-	var u := (face[0] - center).normalized()
-	var v := plane.normal.cross(u)
-	face.sort_custom(func(a: Vector3, b: Vector3) -> bool:
-		return atan2((a - center).dot(v), (a - center).dot(u)) < atan2((b - center).dot(v), (b - center).dot(u)))
-	return PackedVector3Array(face)
-
-
 static func _describe(cell: Dictionary, size_m: Vector3, domain_center: Vector3, exterior: Array[Plane]) -> Dictionary:
 	var center: Vector3 = cell.centroid
 	var points := PackedVector3Array()
@@ -231,6 +286,8 @@ static func _describe(cell: Dictionary, size_m: Vector3, domain_center: Vector3,
 	var tangents := PackedFloat32Array()
 	var colors := PackedColorArray()
 	var clip_planes: Array[Plane] = []
+	var domain_planes: Array[Plane] = []
+	var split_planes: Array[Plane] = []
 	for i in cell.faces.size():
 		var plane: Plane = cell.planes[i]
 		var scaled_normal := plane.normal / size_m
@@ -244,6 +301,10 @@ static func _describe(cell: Dictionary, size_m: Vector3, domain_center: Vector3,
 		var handedness := 1.0 if normal.cross(tangent).dot(v) >= 0.0 else -1.0
 		var color := Color(0.44, 0.45, 0.47) if not exterior.has(plane) else Color.WHITE
 		clip_planes.append(Plane(normal, (plane.d - plane.normal.dot(center)) / scaled_normal.length()))
+		var domain_plane := Plane(normal, plane.d / scaled_normal.length() + normal.dot(domain_center))
+		domain_planes.append(domain_plane)
+		if not exterior.has(plane):
+			split_planes.append(domain_plane)
 		var face: PackedVector3Array = cell.faces[i]
 		for j in range(1, face.size() - 1):
 			# ArrayMesh uses clockwise front faces.
@@ -266,6 +327,7 @@ static func _describe(cell: Dictionary, size_m: Vector3, domain_center: Vector3,
 	var shape := ConvexPolygonShape3D.new()
 	shape.points = points
 	return {"mesh": mesh, "shape": shape, "vertices": points, "clip_planes": clip_planes,
+		"cut_planes_domain_local": domain_planes, "split_planes_domain_local": split_planes,
 		"offset_local": domain_center + center * size_m, "size_m": mesh.get_aabb().size,
 		"volume_m3": float(cell.volume) * size_m.x * size_m.y * size_m.z}
 
@@ -313,6 +375,20 @@ static func shatter_body(ledger: Ledger, queue: ChannelReceipt.TickQueue, source
 		masses.append(piece.mass_mg)
 	var transfers := apportion_lots(lots, masses, total_mg)
 	var thermal: Dictionary = source_record.components.get("thermal", {})
+	var planes_by_id := {}
+	var centers_by_id := {}
+	var first: Vector3 = pieces[0].vertices[0] + pieces[0].offset_local
+	var envelope := AABB(first, Vector3.ZERO)
+	for i in pieces.size():
+		var piece := pieces[i]
+		planes_by_id[ids[i]] = piece.cut_planes_domain_local
+		centers_by_id[ids[i]] = piece.offset_local
+		for point: Vector3 in piece.vertices:
+			envelope = envelope.expand(point + piece.offset_local)
+	var fracture_geometry := {"parent_world_id": source_record.world_id, "parent_pose": frame,
+		"parent_envelope_min": envelope.position, "parent_envelope_max": envelope.end,
+		"medium_profile": medium, "shard_ids": ids, "shard_cut_planes": planes_by_id,
+		"shard_centroids_local": centers_by_id, "anchor_mode": source_record.geometry.get("anchor_mode", "")}
 	var bodies: Array[RigidBody3D] = []
 	var source_material := _material(source)
 	var mass_cursor := 0
@@ -322,7 +398,8 @@ static func shatter_body(ledger: Ledger, queue: ChannelReceipt.TickQueue, source
 		bodies.append(body)
 		var shard_record := ledger.create_world(ids[i], ability, body)
 		shard_record.geometry = {"carrier": "Body", "size_m": piece.size_m, "clip_planes": piece.clip_planes,
-			"volume_m3": piece.volume_m3, "offset_local": piece.offset_local, "source_body": source_record.world_id}
+			"volume_m3": piece.volume_m3, "offset_local": piece.offset_local, "source_body": source_record.world_id,
+			"fracture_geometry": fracture_geometry}
 		shard_record.components = {"motion": "jolt", "medium_profile": medium}
 		shard_record.natural_capabilities = ["rigid_contact"]
 		for lot: String in transfers[i]:
@@ -336,6 +413,7 @@ static func shatter_body(ledger: Ledger, queue: ChannelReceipt.TickQueue, source
 	var changes: Dictionary = context.get("changes", {}).duplicate(true)
 	changes.merge({"original_mass_mg": total_mg, "shard_ids": ids, "shard_masses_mg": masses,
 		"impulse_Ns": impulse, "stress_axis": force_vec.normalized(), "irregular_seed": seed_val}, true)
+	changes.merge(fracture_geometry)
 	var receipt := ChannelReceipt.committed(ability + "/" + source_record.world_id, provider,
 		source_record.world_id, ability, "mechanical", {"position": frame.origin, "contact_locus": locus_world},
 		context.get("facts", {}), changes)
@@ -345,7 +423,7 @@ static func shatter_body(ledger: Ledger, queue: ChannelReceipt.TickQueue, source
 	if context.has("shard_parent"):
 		root = context.shard_parent
 	var commands := _motion(source, bodies, masses, total_mg, impulse)
-	if Engine.is_in_physics_frame():
+	if Engine.is_in_physics_frame() and not context.get("mount_immediately", false):
 		_activate.call_deferred(source, collider, root, bodies, commands, queue, receipt, after_retire)
 	else:
 		_activate(source, collider, root, bodies, commands, queue, receipt, after_retire)
@@ -393,69 +471,12 @@ static func _shape_domain(shape: Shape3D, clip_planes: Array) -> Dictionary:
 	if clip_planes.is_empty():
 		for i in points.size():
 			points[i] = (points[i] - center) / bounds.size
-		planes = _hull_planes(points)
+		planes = ConvexFaces.hull_planes(points)
 	else:
 		for plane: Plane in clip_planes:
 			var normal := plane.normal * bounds.size
 			planes.append(Plane(normal.normalized(), (plane.d - plane.normal.dot(center)) / normal.length()))
 	return {"size": bounds.size, "center": center, "planes": planes} if planes.size() >= 4 else {}
-
-
-static func _hull_planes(points: PackedVector3Array) -> Array[Plane]:
-	var b := 1
-	for i in range(2, points.size()):
-		if points[0].distance_squared_to(points[i]) > points[0].distance_squared_to(points[b]):
-			b = i
-	var c := -1
-	var best := EPS * EPS
-	for i in range(1, points.size()):
-		var area := (points[b] - points[0]).cross(points[i] - points[0]).length_squared()
-		if area > best:
-			best = area
-			c = i
-	if c < 0:
-		return []
-	var base := Plane(points[0], points[b], points[c])
-	var d := -1
-	best = EPS
-	for i in range(1, points.size()):
-		var distance := absf(base.distance_to(points[i]))
-		if distance > best:
-			best = distance
-			d = i
-	if d < 0:
-		return []
-	var inside := (points[0] + points[b] + points[c] + points[d]) * 0.25
-	var faces: Array[Vector3i] = [Vector3i(0, b, c), Vector3i(0, b, d), Vector3i(0, c, d), Vector3i(b, c, d)]
-	for i in range(1, points.size()):
-		if i in [b, c, d]:
-			continue
-		var kept: Array[Vector3i] = []
-		var horizon := {}
-		for face in faces:
-			if _outward_plane(points, face, inside).distance_to(points[i]) <= EPS:
-				kept.append(face)
-				continue
-			for edge in [Vector2i(face.x, face.y), Vector2i(face.y, face.z), Vector2i(face.z, face.x)]:
-				var key := Vector2i(mini(edge.x, edge.y), maxi(edge.x, edge.y))
-				if not horizon.erase(key):
-					horizon[key] = true
-		for edge: Vector2i in horizon:
-			kept.append(Vector3i(edge.x, edge.y, i))
-		faces = kept
-	var planes: Array[Plane] = []
-	for face in faces:
-		var plane := _outward_plane(points, face, inside)
-		if plane.normal.is_zero_approx() or planes.any(func(old: Plane):
-			return old.normal.distance_squared_to(plane.normal) < EPS * EPS and absf(old.d - plane.d) < EPS):
-			continue
-		planes.append(plane)
-	return planes
-
-
-static func _outward_plane(points: PackedVector3Array, face: Vector3i, inside: Vector3) -> Plane:
-	var plane := Plane(points[face.x], points[face.y], points[face.z])
-	return -plane if plane.distance_to(inside) > 0.0 else plane
 
 
 ## Remove a through-going, oblique cell. The disjoint outside cells remain
@@ -661,11 +682,13 @@ static func _activate(source: PhysicsBody3D, collider: CollisionShape3D, parent:
 			body.free()
 			continue
 		parent.add_child(body, true)
-		preload("res://world_law/capabilities/shard_surface.gd").apply(body)
 		body.add_to_group("world_body")
 		body.linear_velocity = commands[i].velocity
 		body.angular_velocity = commands[i].spin
 		body.apply_central_impulse(commands[i].impulse)
+	for body in bodies:
+		if is_instance_valid(body):
+			preload("res://world_law/capabilities/shard_surface.gd").apply(body)
 	receipt.commit_tick = Engine.get_physics_frames()
 	if not queue.enqueue(receipt):
 		push_error("Rejected committed shatter receipt: " + receipt.receipt_id)

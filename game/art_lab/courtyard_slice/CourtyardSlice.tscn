@@ -1,19 +1,19 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://art_lab/courtyard_slice/courtyard_slice_stage.gd" id="stage"]
 [ext_resource type="PackedScene" path="res://art_lab/courtyard_slice/CourtyardMasonry.tscn" id="stone"]
-[ext_resource type="PackedScene" path="res://art_kit/lighting/StyleLightRig.tscn" id="light"]
-[ext_resource type="PackedScene" path="res://art_kit/lighting/StyleCameraRig.tscn" id="lens"]
-[ext_resource type="PackedScene" path="res://art_kit/media/thermal/ThermalBrazier.tscn" id="brazier"]
-[ext_resource type="ShaderMaterial" path="res://art_kit/media/water/water_surface_stylized.tres" id="water"]
+[ext_resource type="PackedScene" path="res://art_kit/E_director/lighting/StyleLightRig.tscn" id="light"]
+[ext_resource type="PackedScene" path="res://art_kit/E_director/lighting/StyleCameraRig.tscn" id="lens"]
+[ext_resource type="PackedScene" path="res://art_kit/B_media/thermal/ThermalBrazier.tscn" id="brazier"]
+[ext_resource type="ShaderMaterial" path="res://art_kit/B_media/water/water_surface_stylized.tres" id="water"]
 [ext_resource type="PackedScene" path="res://runtime/courtyard_actors/CourtyardMage.tscn" id="mage"]
 [ext_resource type="PackedScene" path="res://runtime/courtyard_actors/StoneKnight.tscn" id="knight"]
-[ext_resource type="Script" path="res://art_kit/spells/spell_stage.gd" id="spell"]
-[ext_resource type="Shader" path="res://art_lab/kit_bench/vault_dust.gdshader" id="dust"]
+[ext_resource type="Script" path="res://art_kit/stage/spell_stage.gd" id="spell"]
+[ext_resource type="Shader" path="res://art_kit/E_director/environment/vault_dust.gdshader" id="dust"]
 [sub_resource type="ShaderMaterial" id="vault"]
 shader = ExtResource("dust")
 shader_parameter/radii = Vector3(3.7, 2.3, 3.0)
-shader_parameter/density = 0.125
-shader_parameter/dust_color = Color(0.63, 0.70, 0.72, 1)
+shader_parameter/density = 0.045
+shader_parameter/dust_color = Color(0.42, 0.50, 0.54, 1)
 [sub_resource type="PlaneMesh" id="surface"]
 size = Vector2(2.8,11.0)
 [node name="CourtyardSlice" type="Node3D"]

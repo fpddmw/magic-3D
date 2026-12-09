@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from pilot_glb import Model
 
-OUT = Path(__file__).resolve().parents[2] / "game/art_kit/families/F04_wave"
+OUT = Path(__file__).resolve().parents[2] / "game/art_kit/A_carriers/F04_wave"
 # Outside lip curls upward and back over the trailing lamina. Coordinates are radius and height.
 SECTION = [
     (1.00, 0.010),

@@ -1,0 +1,218 @@
+{
+  "actor": "adventurer",
+  "budget": {
+    "external_reserve": [],
+    "mana": {
+      "mana_per_s": 0.0,
+      "max_paid_mana": 12.760001,
+      "rates": {
+        "c0_d5": 0
+      },
+      "reserve_capacity": 0,
+      "tariff_version": "tariff-0.3.1",
+      "total_impulse_budget": 0,
+      "upfront_mana": 12.760001
+    },
+    "minimum_mana": 12.760001,
+    "minimum_start_mana": 12.760001,
+    "physics": {
+      "bodies": 1,
+      "edges": 0,
+      "field_target_checks_per_step": 0,
+      "nodes": 0,
+      "quads": 0,
+      "sustained_force_ceiling_n": 0
+    },
+    "rates": {
+      "c0_d5": 0
+    },
+    "render": {
+      "layers": 0,
+      "tracks": 0
+    },
+    "reserve_obligations": [],
+    "tariff_version": "tariff-0.3.1",
+    "upfront_mana": 12.760001
+  },
+  "cast_profile": {
+    "max_channel_s": 1.4,
+    "min_commit_s": 0.25,
+    "sustain_mode": "sustained_channel",
+    "tier": 2
+  },
+  "concepts": [
+    {
+      "id": "c0_d1",
+      "nature": "water"
+    },
+    {
+      "id": "c0_d3",
+      "nature": "site"
+    }
+  ],
+  "contracts": [
+    {
+      "controller": "caster",
+      "focus": "none",
+      "id": "c0_d4",
+      "max_s": 1.4,
+      "mobility": "free",
+      "provider": "@caster"
+    }
+  ],
+  "edges": [
+    {
+      "event": "release",
+      "from": "c0_d5",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "from": {
+        "kind": "locus",
+        "xyz_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d5",
+        "port": "anchor",
+        "rule": "solidify_pillar"
+      },
+      "type": "Locus"
+    }
+  ],
+  "entry": [
+    "c0_d5"
+  ],
+  "expression": [],
+  "format": "magic_dag_v0_5",
+  "id": "raise_ice_pillar",
+  "nodes": [
+    {
+      "active": [],
+      "contract": "c0_d4",
+      "enter": [
+        {
+          "ability": "form",
+          "op": "Establish",
+          "target": "c0_d0"
+        },
+        {
+          "ability": "solidify",
+          "op": "Transform",
+          "target": "c0_d0"
+        }
+      ],
+      "exit": [
+        {
+          "ability": "end",
+          "op": "Withdraw",
+          "target": "c0_d0"
+        }
+      ],
+      "id": "c0_d5",
+      "join": "any"
+    }
+  ],
+  "port_types": [
+    "Locus",
+    "BodySet",
+    "FieldHandle",
+    "RelationHandle",
+    "ReserveHandle"
+  ],
+  "ports": {
+    "solidify_pillar": {
+      "completion": {
+        "event": "release",
+        "node": "c0_d5"
+      },
+      "entry": "c0_d5",
+      "inputs": {
+        "anchor": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c0_d5"
+      ]
+    }
+  },
+  "recipe_version": "0.3.1",
+  "relations": [],
+  "scale": "medium",
+  "scope": {
+    "solidify_pillar": {
+      "act": [
+        {
+          "aim_binding": null,
+          "aim_port": null,
+          "external_alias": null,
+          "filter_input": "anchor",
+          "index": 1,
+          "node": "c0_d5",
+          "phase": "enter"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "anchor",
+        "media": null,
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "Locus"
+      },
+      "mechanisms": [
+        "material"
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "concept": "c0_d1",
+      "id": "c0_d0",
+      "initial_phase": "liquid",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "c0_d2"
+      },
+      "spatial": {
+        "carrier": "Body",
+        "distribution": "linear_falloff",
+        "geometry": {
+          "bodies": 1,
+          "extent_m": 1.8,
+          "shape": "mass"
+        },
+        "reference": {
+          "anchor": "aim_point",
+          "bind": "enter"
+        }
+      }
+    },
+    {
+      "concept": "c0_d3",
+      "id": "c0_d2",
+      "kind": "WorldRef",
+      "source": {
+        "kind": "Reference",
+        "slot": "spring"
+      }
+    }
+  ],
+  "version": "0.5"
+}

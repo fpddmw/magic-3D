@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-OUT = Path(__file__).resolve().parents[2] / "game/art_kit/families/F03_arc_blade/F03_arc_blade.glb"
+OUT = Path(__file__).resolve().parents[2] / "game/art_kit/A_carriers/F03_arc_blade/F03_arc_blade.glb"
 STEPS = 96
 BANDS = np.array([0, .038, .09, .20, .38, .60, .80, 1.])
 KEYS = ["unfold_root_to_tip", "arc_open", "sweep_bend", "edge_retract"]

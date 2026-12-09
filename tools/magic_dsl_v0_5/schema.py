@@ -119,7 +119,7 @@ def validate_clause(data):
     amount(exe["minimum_mana"], "minimum_mana")
     labels(exe["conflicts"], "conflicts")
     fields(exe["completion"], "completion", ("node", "event"))
-    require(exe["completion"]["event"] in ("timeout", "release", "ready"),
+    require(exe["completion"]["event"] in ("timeout", "release", "ready", "contact"),
             "completion.event", "completion requires a declared delivery event")
     require(type(exe["reserves"]) is dict, "reserves", "expected named reserve obligations")
     reserve_inputs = {p for p, spec in exe["inputs"].items() if spec["type"] == PortType.RESERVE}
@@ -163,8 +163,6 @@ def validate_clause(data):
     for port, spec in exe["outputs"].items():
         upstream = spec["from_input"]
         require(isinstance(upstream, str) and upstream in inputs, port, "output has no declared source")
-        expected = typ if upstream == source else inputs[upstream]["type"]
-        require(expected == spec["type"], port, "output type differs from its source")
     require(scope["collateral"] in ("none", "physical_transfer"), "collateral",
             "collateral must follow physical transfer or be absent")
 
@@ -179,12 +177,25 @@ def validate_clause(data):
             "completion", "completion must be an exposed terminal event")
 
     require(type(scope["act"]) is list and scope["act"], "act", "expected explicit scoped operations")
+    delivery = dict(legacy.delivery_ops(recipe))
+    solidifies_body = typ == PortType.LOCUS and not selector["acquire"] and any(
+        isinstance(act, dict)
+        and (op := delivery.get((act.get("node"), act.get("phase"), act.get("index")))) is not None
+        and op.get("ability") == "solidify"
+        and admitted.subjects.get(op["target"], {}).get("spatial", {}).get("carrier") == "Body"
+        for act in scope["act"]
+    )
+    for port, spec in exe["outputs"].items():
+        upstream = spec["from_input"]
+        expected = typ if upstream == source else inputs[upstream]["type"]
+        if upstream == source and solidifies_body and spec["type"] == PortType.BODY_SET:
+            expected = PortType.BODY_SET
+        require(expected == spec["type"], port, "output type differs from its source")
     scoped_ops = {}
     aliased_bodies = set()
     scoped_materials = set()
     relayed_relations = set()
     acted_relations = set()
-    delivery = dict(legacy.delivery_ops(recipe))
     for act in scope["act"]:
         fields(act, "act", ("node", "phase", "index"), ("aim",))
         identifier(act["node"], "act.node")
@@ -200,13 +211,28 @@ def validate_clause(data):
                     and op.get("axis") == "aim", "act.aim", "aim must be an explicit Locus for an aimed act")
         else:
             require(op.get("axis") != "aim", "act.aim", "aimed act requires an explicit Locus")
-        if op["ability"] == "project":
+        if op["ability"] == "project" or (op["ability"] == "fracture" and typ == PortType.BODY_SET):
             aliased_bodies.add(op["target"])
-            require(typ == PortType.BODY_SET, "act", "projection needs an explicit controlled BodySet")
-            require(all(other["ability"] in ("form", "end", "project")
+            require(typ == PortType.BODY_SET, "act", "material relay needs a controlled BodySet")
+            subject = admitted.subjects.get(op["target"], {})
+            require(subject.get("kind") == "Material" and subject.get("spatial", {}).get("carrier") == "Body",
+                    "act", "material relay must bind a priced Material Body")
+            require(all(other["ability"] in ("form", "end", op["ability"])
                         for process in admitted.nodes.values()
                         for _, _, other in legacy.operations(process) if other["target"] == op["target"]),
-                    "act", "an aliased projection subject cannot carry independent world effects")
+                    "act", "an aliased material subject cannot carry independent world effects")
+        elif op["ability"] == "fracture":
+            subject = admitted.subjects.get(op["target"], {})
+            require(typ == PortType.LOCUS and not selector["acquire"]
+                    and subject.get("spatial", {}).get("carrier") == "Body"
+                    and any(
+                        any(action["ability"] == "solidify" and action["target"] == op["target"]
+                            for action in source["enter"])
+                        and any(edge["event"] in ("contact", "release")
+                                and {"handle": op["target"], "to": act["node"]} in edge.get("handoff", [])
+                                for edge in source["on"])
+                        for source in admitted.nodes.values()
+                    ), "act", "local fracture needs an established Body handoff")
         if op["ability"] in ("freeze", "solidify", "melt", "fracture", "grow"):
             scoped_materials.add(op["target"])
         if op["target"] in admitted.relations:
@@ -248,7 +274,7 @@ def validate_clause(data):
     for name, spec in slots.items():
         identifier(name, "modifier_slots")
         fields(spec, name, ("kind", "choices"))
-        require(spec["kind"] in ("media_filter", "aim_binding"), name, "unsupported modifier kind")
+        require(spec["kind"] in ("media_filter", "aim_binding", "recipe_scale"), name, "unsupported modifier kind")
         choices = spec["choices"]
         require(type(choices) is dict and choices, name, "expected named choices")
         for choice, effect in choices.items():
@@ -256,6 +282,9 @@ def validate_clause(data):
             if spec["kind"] == "media_filter":
                 require(typ == PortType.BODY_SET, name, "media modifier requires body targeting")
                 labels(effect, name, nonempty=True)
+            elif spec["kind"] == "recipe_scale":
+                require(effect in ("small", "medium", "large") and typ == PortType.BODY_SET,
+                        name, "scale choices require a controlled BodySet")
             else:
                 require(effect in ("cast", "enter", "live") and all(
                     "aim" in act and delivery[key]["target"] in admitted.subjects

@@ -2,7 +2,7 @@ extends RefCounted
 const Solid = preload("res://world_law/proxies/rigid_proxy.gd")
 var controller_id := ""
 var solid_grants := {}
-const LAYOUT = preload("res://art_kit/families/F10_array/layout.gd")
+const LAYOUT = preload("res://world_law/host_array_layout.gd")
 var cfg: Dictionary
 var slots: Array = []
 var order: Array = []

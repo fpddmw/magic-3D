@@ -18,6 +18,8 @@ const CLEAVE_RANGE := 2.30
 @onready var poise := max_poise
 
 var state: StringName = &"idle"
+var snow_stride_scale := 1.0
+var _snow_hall: WeakRef
 var _drive := Vector3.ZERO
 var _kick := Vector3.ZERO
 var _poise_recovery_delay := 0.0
@@ -79,6 +81,7 @@ func _physics_process(delta: float) -> void:
 	_poise_recovery_delay = maxf(0.0, _poise_recovery_delay - delta)
 	if state != &"staggered" and _poise_recovery_delay <= 0.0:
 		poise = minf(max_poise, poise + 30.0 * delta)
+	snow_stride_scale = 1.0 / (1.0 + _snow_drag())
 	var desired := Vector3.ZERO
 	var offset := Vector3.ZERO
 	if is_instance_valid(target):
@@ -90,7 +93,7 @@ func _physics_process(delta: float) -> void:
 			elif offset.length() > CLEAVE_RANGE:
 				_set_locomotion(&"approach")
 				_turn(offset, delta * 4.0)
-				desired = offset.normalized() * 1.95
+				desired = offset.normalized() * (1.95 * snow_stride_scale)
 			else:
 				_turn(offset, delta * 4.0)
 				_set_state(&"windup")
@@ -107,7 +110,31 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	CharacterSupport.after_slide(self, mass)
 	_kick = _kick.move_toward(Vector3.ZERO, 6.8 * delta)
-	rig.step(delta)
+	rig.step(delta * snow_stride_scale if state == &"approach" else delta)
+
+
+func _snow_drag() -> float:
+	if not is_on_floor() or get_slide_collision_count() == 0:
+		return 0.0
+	var footing: PhysicsBody3D
+	for i in get_slide_collision_count():
+		var contact := get_slide_collision(i)
+		if contact.get_normal().dot(up_direction) >= cos(floor_max_angle):
+			footing = contact.get_collider() as PhysicsBody3D
+			break
+	if not footing:
+		return 0.0
+	var hall: Node = _snow_hall.get_ref() if _snow_hall else null
+	if not is_instance_valid(hall):
+		hall = footing
+		while hall and not hall.has_method("snow_drag_coefficient"):
+			hall = hall.get_parent()
+		# The courtyard can keep static architecture beside its HallWorld.
+		if not hall:
+			hall = get_tree().get_first_node_in_group(&"world_law_hall")
+		if hall:
+			_snow_hall = weakref(hall)
+	return hall.snow_drag_coefficient(global_position, footing) if hall else 0.0
 
 
 func _turn(offset: Vector3, max_angle: float) -> void:
