@@ -8,6 +8,18 @@ GODOT=.local/godot/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless --path game --import
 ```
 
+## 开阔 3D 废城俯瞰场景（方案 A · 第三人称自由视角）
+
+[施工与验收台账](../docs/art_assets/v2/overlook_world_plan.md) · [白模对照](../docs/art_assets/evidence/overlook_world/clay_vs_lit.jpg) · [360° 四宫格](../docs/art_assets/evidence/overlook_world/vista_360_board.jpg)
+
+```sh
+"$GODOT" --path game --rendering-method forward_plus --resolution 1920x1080 \
+    res://art_lab/overlook_world/OverlookWorld.tscn
+```
+
+- **移动与环视**：`WASD` 沿镜头水平方向行走、`Shift` 奔跑；左/右鼠标拖拽（或方向键、`Q`/`E`）360° 自由环视，鼠标滚轮缩放距离（`2.4–12.0 m`）。
+- **视角与检视**：`0` 切回第三人称自由跟随、`1–5` 切换主视野 / 上廊俯瞰 / 悬崖深谷 / 180° 反向 / 近景水池特写；`C` 一键切换 `PURE_CLAY` 全局白模；`H` 开关左上角帧时 HUD。
+
 ## 借雨与造雨 · F10 降雨检视
 
 [连续录像](../docs/art_assets/evidence/flow_precipitation/rain.mp4) · [两组对照](../docs/art_assets/evidence/flow_precipitation/pair.mp4) · [逐步复现](../docs/art_assets/evidence/flow_precipitation/README.md) · [液体总交接](../docs/art_assets/v2/liquid_handoff.md)

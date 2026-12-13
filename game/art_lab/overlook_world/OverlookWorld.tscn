@@ -1,0 +1,910 @@
+[gd_scene load_steps=72 format=3]
+
+[ext_resource type="Script" path="res://art_lab/overlook_world/overlook_world.gd" id="world_script"]
+[ext_resource type="Script" path="res://art_lab/overlook_world/third_person_free_cam.gd" id="player_script"]
+[ext_resource type="Script" path="res://art_kit/architecture/valley/roost.gd" id="roost_script"]
+[ext_resource type="Shader" path="res://art_kit/architecture/overlook/shaders/sky_open_world.gdshader" id="sky_shader"]
+[ext_resource type="Shader" path="res://art_kit/architecture/valley/pennon.gdshader" id="pennon_shader"]
+[ext_resource type="ShaderMaterial" path="res://art_kit/B_media/water/water_surface_stylized.tres" id="water_mat"]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_flagstone_cluster_a.glb" id="slab_a"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_flagstone_cluster_b.glb" id="slab_b"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_step_threshold.glb" id="step_thresh"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/arch_doorway_ruined.glb" id="arch_door"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/pillar_ruined_tall.glb" id="pillar_tall"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/pillar_ruined_broken.glb" id="pillar_broken"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/wall_masonry_breached.glb" id="wall_breached"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/wall_masonry_intact.glb" id="wall_intact"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/balustrade_rubble_kit.glb" id="balustrade"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/lancet.glb" id="lancet"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/lantern.glb" id="lantern"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/pennon.glb" id="pennon"]
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/props/cistern.tscn" id="cistern"]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/terrace_steps.glb" id="terrace_steps"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/cliff_retaining_wall.glb" id="retaining_wall"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/cliff_overhang_slab.glb" id="overhang_slab"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/overhead_aqueduct_arch.glb" id="aqueduct_arch"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/gargoyle_spout.glb" id="gargoyle_spout"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/tall_brazier.glb" id="tall_brazier"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/waymarker_stele.glb" id="waymarker_stele"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/rubble_cluster.glb" id="rubble_cluster"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/gnarled_cypress.glb" id="gnarled_cypress"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/near/cliff_tuft.glb" id="cliff_tuft"]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/viaduct.glb" id="viaduct"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/citadel.glb" id="citadel"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/escarpment.glb" id="escarpment"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/crags.glb" id="crags"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/swift.glb" id="swift"]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/mid/viaduct_broken_end.glb" id="viaduct_broken"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/mid/sunken_ward_a.glb" id="sunken_ward_a"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/mid/sunken_ward_b.glb" id="sunken_ward_b"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/mid/basalt_cliff_wall.glb" id="basalt_cliff"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/mid/canyon_buttress.glb" id="canyon_buttress"]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/far/collapsed_cathedral_spire.glb" id="cathedral_spire"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/far/horizon_mountain_ring.glb" id="mountain_ring"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/overlook/far/valley_cloud_sea.glb" id="cloud_sea_mesh"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("sky_shader")
+
+[sub_resource type="Sky" id="overlook_sky"]
+sky_material = SubResource("sky_mat")
+radiance_size = 2
+
+[sub_resource type="Environment" id="scheme_a_env"]
+background_mode = 2
+sky = SubResource("overlook_sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.27, 0.44, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.50
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.06
+ssao_enabled = true
+ssao_radius = 0.72
+ssao_intensity = 1.55
+ssao_power = 1.4
+glow_enabled = true
+glow_intensity = 0.24
+glow_blend_mode = 0
+glow_hdr_threshold = 1.15
+fog_enabled = true
+fog_light_color = Color(0.055, 0.085, 0.145, 1)
+fog_density = 0.0022
+fog_sky_affect = 0.08
+fog_height = -20.0
+fog_height_density = 0.055
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.003
+volumetric_fog_albedo = Color(0.36, 0.46, 0.64, 1)
+volumetric_fog_length = 42.0
+volumetric_fog_anisotropy = 0.52
+
+[sub_resource type="ShaderMaterial" id="pennon_mat"]
+shader = ExtResource("pennon_shader")
+shader_parameter/drift_m = 0.0
+shader_parameter/wind_m_s = 2.1
+
+[sub_resource type="PlaneMesh" id="cistern_water_plane"]
+size = Vector2(1.56, 3.26)
+subdivide_width = 12
+subdivide_depth = 24
+
+[sub_resource type="CapsuleShape3D" id="player_capsule"]
+radius = 0.31
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="col_lower_plaza"]
+size = Vector3(20.0, 0.5, 16.0)
+
+[sub_resource type="BoxShape3D" id="col_overhang_deck"]
+size = Vector3(4.5, 0.5, 4.5)
+
+[sub_resource type="BoxShape3D" id="col_upper_portico"]
+size = Vector3(20.0, 0.6, 8.0)
+
+[sub_resource type="BoxShape3D" id="col_steps_ramp"]
+size = Vector3(4.8, 0.3, 4.55)
+
+[sub_resource type="BoxShape3D" id="col_steps_parapet"]
+size = Vector3(0.65, 2.2, 4.3)
+
+[sub_resource type="BoxShape3D" id="col_overhang_front_rim"]
+size = Vector3(4.6, 2.4, 0.25)
+
+[sub_resource type="BoxShape3D" id="col_overhang_side_rim"]
+size = Vector3(0.25, 2.4, 4.6)
+
+[sub_resource type="BoxShape3D" id="col_plaza_front_wing"]
+size = Vector3(7.8, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="col_plaza_side_rim"]
+size = Vector3(0.4, 3.2, 16.4)
+
+[sub_resource type="BoxShape3D" id="col_portico_drop_wall"]
+size = Vector3(7.2, 2.4, 0.45)
+
+[sub_resource type="BoxShape3D" id="col_portico_side_rim"]
+size = Vector3(0.45, 3.6, 8.2)
+
+[sub_resource type="BoxShape3D" id="col_portico_rear_wall"]
+size = Vector3(20.0, 4.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="col_aqueduct_pier"]
+size = Vector3(1.25, 3.8, 1.8)
+
+[sub_resource type="BoxShape3D" id="col_stele_box"]
+size = Vector3(1.15, 2.4, 1.15)
+
+[sub_resource type="BoxShape3D" id="col_brazier_box"]
+size = Vector3(0.9, 2.5, 0.9)
+
+[sub_resource type="BoxShape3D" id="col_rubble_box"]
+size = Vector3(2.8, 1.3, 2.4)
+
+[sub_resource type="BoxShape3D" id="col_spout_pillar"]
+size = Vector3(1.25, 2.2, 1.25)
+
+[sub_resource type="StyleBoxFlat" id="hud_panel_style"]
+bg_color = Color(0.04, 0.06, 0.1, 0.68)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.26, 0.38, 0.54, 0.55)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="OverlookWorld" type="Node3D"]
+script = ExtResource("world_script")
+pennon_material = SubResource("pennon_mat")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("scheme_a_env")
+
+[node name="MoonKey" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.948683, -0.094868, -0.301511, 0.0, 0.953939, -0.300000, 0.316228, 0.284605, 0.904961, 0.0, 14.0, 0.0)
+light_color = Color(0.76, 0.88, 1.0, 1)
+light_energy = 2.05
+light_volumetric_fog_energy = 1.25
+shadow_enabled = true
+shadow_bias = 0.032
+shadow_normal_bias = 0.6
+shadow_blur = 1.8
+directional_shadow_max_distance = 45.0
+
+[node name="TwilightRim" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.9600, -0.0112, 0.2797, 0.0, 0.9992, 0.0400, -0.2800, 0.0384, -0.9592, 0.0, 8.0, 0.0)
+light_color = Color(0.96, 0.56, 0.28, 1)
+light_energy = 0.06
+light_volumetric_fog_energy = 0.20
+
+[node name="PlayerRigHost" type="CharacterBody3D" parent="."]
+position = Vector3(0.6, 0.0, 1.8)
+floor_max_angle = 0.907571
+floor_snap_length = 0.35
+script = ExtResource("player_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlayerRigHost"]
+position = Vector3(0.0, 0.9, 0.0)
+shape = SubResource("player_capsule")
+
+[node name="CameraRig" type="Node3D" parent="PlayerRigHost"]
+position = Vector3(0.0, 1.55, 0.0)
+
+[node name="PitchPivot" type="Node3D" parent="PlayerRigHost/CameraRig"]
+rotation = Vector3(-0.07, 0.0, 0.0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="PlayerRigHost/CameraRig/PitchPivot"]
+position = Vector3(0.45, 0.0, 0.0)
+spring_length = 4.6
+margin = 0.25
+
+[node name="Camera3D" type="Camera3D" parent="PlayerRigHost/CameraRig/PitchPivot/SpringArm3D"]
+current = true
+fov = 45.0
+far = 1200.0
+
+[node name="InspectionCameras" type="Node3D" parent="."]
+
+[node name="Cam1_HeroOverlook" type="Camera3D" parent="InspectionCameras"]
+position = Vector3(0.6, 2.45, 5.6)
+rotation_degrees = Vector3(3.5, -11.5, 0.0)
+fov = 44.0
+far = 1200.0
+
+[node name="Cam2_UpperPortico" type="Camera3D" parent="InspectionCameras"]
+transform = Transform3D(0.99127, -0.02015, 0.13032, 0.0, 0.98826, 0.15279, -0.13187, -0.15145, 0.97963, 2.4, 3.6, 13.8)
+fov = 40.0
+far = 1200.0
+
+[node name="Cam3_CliffPlunge" type="Camera3D" parent="InspectionCameras"]
+position = Vector3(-1.0, 4.2, -12.0)
+rotation_degrees = Vector3(-24.0, -14.0, 0.0)
+fov = 46.0
+far = 1200.0
+
+[node name="Cam4_ReverseView" type="Camera3D" parent="InspectionCameras"]
+position = Vector3(0.2, 2.55, -8.8)
+rotation_degrees = Vector3(2.0, 178.0, 0.0)
+fov = 44.0
+far = 1200.0
+
+[node name="Cam5_NearCraft" type="Camera3D" parent="InspectionCameras"]
+position = Vector3(-0.6, 2.5, 2.2)
+rotation_degrees = Vector3(-10.0, 42.0, 0.0)
+fov = 42.0
+far = 1200.0
+
+[node name="NearColliders" type="StaticBody3D" parent="."]
+
+[node name="LowerPlazaFloor" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(0.0, -0.25, 0.0)
+shape = SubResource("col_lower_plaza")
+
+[node name="OverhangDeckFloor" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(0.0, -0.25, -10.25)
+shape = SubResource("col_overhang_deck")
+
+[node name="UpperPorticoFloor" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(0.0, 1.3, 14.2)
+shape = SubResource("col_upper_portico")
+
+[node name="TerraceStepsRamp" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(0.0, 0.66, 8.1)
+rotation = Vector3(-0.3639, 0.0, 0.0)
+shape = SubResource("col_steps_ramp")
+
+[node name="StepsParapetWest" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-2.7, 1.1, 8.1)
+shape = SubResource("col_steps_parapet")
+
+[node name="StepsParapetEast" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(2.7, 1.1, 8.1)
+shape = SubResource("col_steps_parapet")
+
+[node name="OverhangFrontRim" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(0.0, 1.1, -12.45)
+shape = SubResource("col_overhang_front_rim")
+
+[node name="OverhangWestRim" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-2.3, 1.1, -10.25)
+shape = SubResource("col_overhang_side_rim")
+
+[node name="OverhangEastRim" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(2.3, 1.1, -10.25)
+shape = SubResource("col_overhang_side_rim")
+
+[node name="PlazaFrontWestRim" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-6.1, 1.1, -8.05)
+shape = SubResource("col_plaza_front_wing")
+
+[node name="PlazaFrontEastRim" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(6.1, 1.1, -8.05)
+shape = SubResource("col_plaza_front_wing")
+
+[node name="PlazaWestRim" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-9.85, 1.4, 0.0)
+shape = SubResource("col_plaza_side_rim")
+
+[node name="PlazaEastRim" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(9.85, 1.4, 0.0)
+shape = SubResource("col_plaza_side_rim")
+
+[node name="PorticoDropWest" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-6.4, 1.2, 10.1)
+shape = SubResource("col_portico_drop_wall")
+
+[node name="PorticoDropEast" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(6.4, 1.2, 10.1)
+shape = SubResource("col_portico_drop_wall")
+
+[node name="PorticoWestRim" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-9.85, 3.0, 14.2)
+shape = SubResource("col_portico_side_rim")
+
+[node name="PorticoEastRim" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(9.85, 3.0, 14.2)
+shape = SubResource("col_portico_side_rim")
+
+[node name="PorticoRearWall" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(0.0, 3.2, 17.6)
+shape = SubResource("col_portico_rear_wall")
+
+[node name="AqueductPierWest" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-8.42, 1.9, -0.39)
+rotation = Vector3(0.0, 0.558505, 0.0)
+shape = SubResource("col_aqueduct_pier")
+
+[node name="AqueductPierEast" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-1.98, 1.9, -4.41)
+rotation = Vector3(0.0, 0.558505, 0.0)
+shape = SubResource("col_aqueduct_pier")
+
+[node name="SpoutPillar" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-5.0, 1.1, -4.15)
+shape = SubResource("col_spout_pillar")
+
+[node name="WaymarkerSteleCol" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(5.6, 1.2, -4.2)
+shape = SubResource("col_stele_box")
+
+[node name="BrazierSWCol" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-4.2, 1.2, 5.4)
+shape = SubResource("col_brazier_box")
+
+[node name="BrazierSECol" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(4.2, 1.2, 5.4)
+shape = SubResource("col_brazier_box")
+
+[node name="BrazierNWCol" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-2.5, 1.2, -7.2)
+shape = SubResource("col_brazier_box")
+
+[node name="BrazierNECol" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(2.5, 1.2, -7.2)
+shape = SubResource("col_brazier_box")
+
+[node name="RubbleEastCol" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(6.4, 0.65, 2.8)
+shape = SubResource("col_rubble_box")
+
+[node name="RubbleWestCol" type="CollisionShape3D" parent="NearColliders"]
+position = Vector3(-6.8, 0.65, 3.6)
+shape = SubResource("col_rubble_box")
+
+[node name="NearKit" type="Node3D" parent="."]
+
+[node name="LowerPlaza" type="Node3D" parent="NearKit"]
+
+[node name="Tile_0_0" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(-8.0, 0.0, -6.0)
+
+[node name="Tile_1_0" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(-4.0, 0.0, -6.0)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="Tile_2_0" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(0.0, 0.0, -6.0)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="Tile_3_0" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(4.0, 0.0, -6.0)
+rotation_degrees = Vector3(0.0, 270.0, 0.0)
+
+[node name="Tile_4_0" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(8.0, 0.0, -6.0)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="Tile_0_1" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(-8.0, 0.0, -2.0)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="Tile_1_1" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(-4.0, 0.0, -2.0)
+
+[node name="Tile_2_1" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(0.0, 0.0, -2.0)
+rotation_degrees = Vector3(0.0, 270.0, 0.0)
+
+[node name="Tile_3_1" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(4.0, 0.0, -2.0)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="Tile_4_1" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(8.0, 0.0, -2.0)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="Tile_0_2" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(-8.0, 0.0, 2.0)
+rotation_degrees = Vector3(0.0, 270.0, 0.0)
+
+[node name="Tile_1_2" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(-4.0, 0.0, 2.0)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="Tile_2_2" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(0.0, 0.0, 2.0)
+
+[node name="Tile_3_2" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(4.0, 0.0, 2.0)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="Tile_4_2" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(8.0, 0.0, 2.0)
+rotation_degrees = Vector3(0.0, 270.0, 0.0)
+
+[node name="Tile_0_3" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(-8.0, 0.0, 6.0)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="Tile_1_3" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(-4.0, 0.0, 6.0)
+rotation_degrees = Vector3(0.0, 270.0, 0.0)
+
+[node name="Tile_2_3" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(0.0, 0.0, 6.0)
+
+[node name="Tile_3_3" parent="NearKit/LowerPlaza" instance=ExtResource("slab_a")]
+position = Vector3(4.0, 0.0, 6.0)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="Tile_4_3" parent="NearKit/LowerPlaza" instance=ExtResource("slab_b")]
+position = Vector3(8.0, 0.0, 6.0)
+
+[node name="CliffOverhangSlab" parent="NearKit" instance=ExtResource("overhang_slab")]
+position = Vector3(0.0, 0.0, -10.25)
+
+[node name="TerraceSteps" parent="NearKit" instance=ExtResource("terrace_steps")]
+position = Vector3(0.0, 0.0, 8.1)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="StepThreshold" parent="NearKit" instance=ExtResource("step_thresh")]
+position = Vector3(0.0, 0.0, 5.85)
+
+[node name="UpperPortico" type="Node3D" parent="NearKit"]
+
+[node name="Portico_0_0" parent="NearKit/UpperPortico" instance=ExtResource("slab_a")]
+position = Vector3(-8.0, 1.6, 12.2)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="Portico_1_0" parent="NearKit/UpperPortico" instance=ExtResource("slab_b")]
+position = Vector3(-4.0, 1.6, 12.2)
+
+[node name="Portico_2_0" parent="NearKit/UpperPortico" instance=ExtResource("slab_a")]
+position = Vector3(0.0, 1.6, 12.2)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="Portico_3_0" parent="NearKit/UpperPortico" instance=ExtResource("slab_b")]
+position = Vector3(4.0, 1.6, 12.2)
+rotation_degrees = Vector3(0.0, 270.0, 0.0)
+
+[node name="Portico_4_0" parent="NearKit/UpperPortico" instance=ExtResource("slab_a")]
+position = Vector3(8.0, 1.6, 12.2)
+
+[node name="Portico_0_1" parent="NearKit/UpperPortico" instance=ExtResource("slab_b")]
+position = Vector3(-8.0, 1.6, 16.2)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="Portico_1_1" parent="NearKit/UpperPortico" instance=ExtResource("slab_a")]
+position = Vector3(-4.0, 1.6, 16.2)
+rotation_degrees = Vector3(0.0, 270.0, 0.0)
+
+[node name="Portico_2_1" parent="NearKit/UpperPortico" instance=ExtResource("slab_b")]
+position = Vector3(0.0, 1.6, 16.2)
+
+[node name="Portico_3_1" parent="NearKit/UpperPortico" instance=ExtResource("slab_a")]
+position = Vector3(4.0, 1.6, 16.2)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="Portico_4_1" parent="NearKit/UpperPortico" instance=ExtResource("slab_b")]
+position = Vector3(8.0, 1.6, 16.2)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="RetainingWalls" type="Node3D" parent="NearKit"]
+
+[node name="CliffFront_0" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(-9.0, 0.0, -8.2)
+
+[node name="CliffFront_1" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(-3.0, 0.0, -8.2)
+
+[node name="CliffFront_2" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(3.0, 0.0, -8.2)
+
+[node name="CliffFront_3" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(9.0, 0.0, -8.2)
+
+[node name="CliffWest_0" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(-10.6, 0.0, -4.0)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="CliffWest_1" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(-10.6, 0.0, 2.0)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="CliffWest_2" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(-10.6, 1.6, 12.0)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="CliffEast_0" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(10.6, 0.0, -4.0)
+rotation_degrees = Vector3(0.0, -90.0, 0.0)
+
+[node name="CliffEast_1" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(10.6, 0.0, 2.0)
+rotation_degrees = Vector3(0.0, -90.0, 0.0)
+
+[node name="CliffEast_2" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(10.6, 1.6, 12.0)
+rotation_degrees = Vector3(0.0, -90.0, 0.0)
+
+[node name="PorticoDropWest" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(-6.2, 1.6, 10.8)
+
+[node name="PorticoDropEast" parent="NearKit/RetainingWalls" instance=ExtResource("retaining_wall")]
+position = Vector3(6.2, 1.6, 10.8)
+
+[node name="RuinedChapel" type="Node3D" parent="NearKit"]
+
+[node name="ArchDoorway" parent="NearKit/RuinedChapel" instance=ExtResource("arch_door")]
+position = Vector3(0.0, 1.6, 16.0)
+scale = Vector3(1.35, 1.35, 1.35)
+
+[node name="WallRearW1" parent="NearKit/RuinedChapel" instance=ExtResource("wall_intact")]
+position = Vector3(-4.5, 1.6, 16.2)
+
+[node name="WallRearW2" parent="NearKit/RuinedChapel" instance=ExtResource("wall_breached")]
+position = Vector3(-8.4, 1.6, 16.2)
+
+[node name="WallRearE1" parent="NearKit/RuinedChapel" instance=ExtResource("wall_breached")]
+position = Vector3(4.5, 1.6, 16.2)
+
+[node name="WallRearE2" parent="NearKit/RuinedChapel" instance=ExtResource("wall_intact")]
+position = Vector3(8.4, 1.6, 16.2)
+
+[node name="WallSideW" parent="NearKit/RuinedChapel" instance=ExtResource("wall_breached")]
+position = Vector3(-9.6, 1.6, 13.6)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="WallSideE" parent="NearKit/RuinedChapel" instance=ExtResource("wall_intact")]
+position = Vector3(9.6, 1.6, 13.6)
+rotation_degrees = Vector3(0.0, -90.0, 0.0)
+
+[node name="PillarTallWest" parent="NearKit/RuinedChapel" instance=ExtResource("pillar_tall")]
+position = Vector3(-3.6, 1.6, 11.2)
+
+[node name="PillarTallEast" parent="NearKit/RuinedChapel" instance=ExtResource("pillar_tall")]
+position = Vector3(3.6, 1.6, 11.2)
+
+[node name="PillarBrokenWest" parent="NearKit/RuinedChapel" instance=ExtResource("pillar_broken")]
+position = Vector3(-7.6, 1.6, 11.2)
+
+[node name="PillarBrokenEast" parent="NearKit/RuinedChapel" instance=ExtResource("pillar_broken")]
+position = Vector3(7.6, 1.6, 11.2)
+
+[node name="LancetWest" parent="NearKit/RuinedChapel" instance=ExtResource("lancet")]
+position = Vector3(-5.8, 1.6, 15.6)
+
+[node name="LancetEast" parent="NearKit/RuinedChapel" instance=ExtResource("lancet")]
+position = Vector3(5.8, 1.6, 15.6)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="LanternWest" parent="NearKit/RuinedChapel" instance=ExtResource("lantern")]
+position = Vector3(-2.7, 1.6, 10.2)
+
+[node name="LanternEast" parent="NearKit/RuinedChapel" instance=ExtResource("lantern")]
+position = Vector3(2.7, 1.6, 10.2)
+
+[node name="PlazaParapets" type="Node3D" parent="NearKit"]
+
+[node name="BalustradeFrontW1" parent="NearKit/PlazaParapets" instance=ExtResource("balustrade")]
+position = Vector3(-7.6, 0.0, -7.8)
+
+[node name="BalustradeFrontW2" parent="NearKit/PlazaParapets" instance=ExtResource("balustrade")]
+position = Vector3(-4.5, 0.0, -7.8)
+
+[node name="BalustradeFrontE1" parent="NearKit/PlazaParapets" instance=ExtResource("balustrade")]
+position = Vector3(4.5, 0.0, -7.8)
+
+[node name="BalustradeFrontE2" parent="NearKit/PlazaParapets" instance=ExtResource("balustrade")]
+position = Vector3(7.6, 0.0, -7.8)
+
+[node name="BalustradeWest" parent="NearKit/PlazaParapets" instance=ExtResource("balustrade")]
+position = Vector3(-9.6, 0.0, -1.5)
+rotation_degrees = Vector3(0.0, 90.0, 0.0)
+
+[node name="BalustradeEast" parent="NearKit/PlazaParapets" instance=ExtResource("balustrade")]
+position = Vector3(9.6, 0.0, -1.5)
+rotation_degrees = Vector3(0.0, -90.0, 0.0)
+
+[node name="AqueductAndCistern" type="Node3D" parent="NearKit"]
+
+[node name="OverheadAqueductArch" parent="NearKit/AqueductAndCistern" instance=ExtResource("aqueduct_arch")]
+position = Vector3(-5.2, 0.0, -2.4)
+rotation_degrees = Vector3(0.0, 32.0, 0.0)
+
+[node name="Cistern" parent="NearKit/AqueductAndCistern" instance=ExtResource("cistern")]
+position = Vector3(-5.0, 0.0, -1.6)
+
+[node name="CisternWater" type="MeshInstance3D" parent="NearKit/AqueductAndCistern/Cistern"]
+position = Vector3(0.0, 0.56, 0.0)
+mesh = SubResource("cistern_water_plane")
+material_override = ExtResource("water_mat")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="SpoutPillar" parent="NearKit/AqueductAndCistern" instance=ExtResource("pillar_broken")]
+position = Vector3(-5.0, 0.0, -4.15)
+
+[node name="GargoyleSpout" parent="NearKit/AqueductAndCistern" instance=ExtResource("gargoyle_spout")]
+position = Vector3(-5.0, 1.35, -3.95)
+
+[node name="Props" type="Node3D" parent="NearKit"]
+
+[node name="WaymarkerStele" parent="NearKit/Props" instance=ExtResource("waymarker_stele")]
+position = Vector3(5.6, 0.0, -4.2)
+rotation_degrees = Vector3(0.0, -32.0, 0.0)
+
+[node name="RubbleEast" parent="NearKit/Props" instance=ExtResource("rubble_cluster")]
+position = Vector3(6.4, 0.0, 2.8)
+rotation_degrees = Vector3(0.0, 40.0, 0.0)
+
+[node name="RubbleWest" parent="NearKit/Props" instance=ExtResource("rubble_cluster")]
+position = Vector3(-6.8, 0.0, 3.6)
+rotation_degrees = Vector3(0.0, -65.0, 0.0)
+
+[node name="Braziers" type="Node3D" parent="NearKit"]
+
+[node name="BrazierSW" parent="NearKit/Braziers" instance=ExtResource("tall_brazier")]
+position = Vector3(-4.2, 0.0, 5.4)
+
+[node name="FlameSW" type="OmniLight3D" parent="NearKit/Braziers/BrazierSW"]
+position = Vector3(0.0, 2.35, 0.0)
+light_color = Color(1.0, 0.56, 0.2, 1)
+light_energy = 1.35
+light_volumetric_fog_energy = 0.6
+omni_range = 4.6
+omni_attenuation = 1.65
+
+[node name="BrazierSE" parent="NearKit/Braziers" instance=ExtResource("tall_brazier")]
+position = Vector3(4.2, 0.0, 5.4)
+rotation_degrees = Vector3(0.0, 120.0, 0.0)
+
+[node name="FlameSE" type="OmniLight3D" parent="NearKit/Braziers/BrazierSE"]
+position = Vector3(0.0, 2.35, 0.0)
+light_color = Color(1.0, 0.56, 0.2, 1)
+light_energy = 1.30
+light_volumetric_fog_energy = 0.6
+omni_range = 4.6
+omni_attenuation = 1.65
+
+[node name="BrazierNW" parent="NearKit/Braziers" instance=ExtResource("tall_brazier")]
+position = Vector3(-2.5, 0.0, -7.2)
+rotation_degrees = Vector3(0.0, 45.0, 0.0)
+
+[node name="FlameNW" type="OmniLight3D" parent="NearKit/Braziers/BrazierNW"]
+position = Vector3(0.0, 2.35, 0.0)
+light_color = Color(1.0, 0.56, 0.2, 1)
+light_energy = 1.35
+light_volumetric_fog_energy = 0.6
+omni_range = 4.6
+omni_attenuation = 1.65
+
+[node name="BrazierNE" parent="NearKit/Braziers" instance=ExtResource("tall_brazier")]
+position = Vector3(2.5, 0.0, -7.2)
+rotation_degrees = Vector3(0.0, -60.0, 0.0)
+
+[node name="FlameNE" type="OmniLight3D" parent="NearKit/Braziers/BrazierNE"]
+position = Vector3(0.0, 2.35, 0.0)
+light_color = Color(1.0, 0.56, 0.2, 1)
+light_energy = 1.30
+light_volumetric_fog_energy = 0.6
+omni_range = 4.6
+omni_attenuation = 1.65
+
+[node name="Banners" type="Node3D" parent="NearKit"]
+
+[node name="PennonWest" parent="NearKit/Banners" instance=ExtResource("pennon")]
+position = Vector3(-3.5, 5.4, 11.2)
+rotation_degrees = Vector3(0.0, 18.0, 0.0)
+
+[node name="PennonEast" parent="NearKit/Banners" instance=ExtResource("pennon")]
+position = Vector3(3.5, 5.4, 11.2)
+rotation_degrees = Vector3(0.0, 162.0, 0.0)
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="CypressWest" parent="Foliage" instance=ExtResource("gnarled_cypress")]
+position = Vector3(-8.4, 0.0, -6.2)
+rotation_degrees = Vector3(0.0, -18.0, 0.0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="CypressEast" parent="Foliage" instance=ExtResource("gnarled_cypress")]
+position = Vector3(8.2, 0.0, -5.8)
+rotation_degrees = Vector3(0.0, 24.0, 0.0)
+scale = Vector3(0.92, 0.96, 0.92)
+
+[node name="CypressUpper" parent="Foliage" instance=ExtResource("gnarled_cypress")]
+position = Vector3(-7.4, 1.6, 12.6)
+rotation_degrees = Vector3(0.0, 12.0, 0.0)
+scale = Vector3(1.12, 1.08, 1.12)
+
+[node name="Tuft_0" parent="Foliage" instance=ExtResource("cliff_tuft")]
+position = Vector3(-2.9, 0.0, 6.2)
+rotation_degrees = Vector3(0.0, 15.0, 0.0)
+
+[node name="Tuft_1" parent="Foliage" instance=ExtResource("cliff_tuft")]
+position = Vector3(3.0, 0.0, 6.1)
+rotation_degrees = Vector3(0.0, -35.0, 0.0)
+
+[node name="Tuft_2" parent="Foliage" instance=ExtResource("cliff_tuft")]
+position = Vector3(-5.8, 0.0, -7.7)
+rotation_degrees = Vector3(0.0, 42.0, 0.0)
+
+[node name="Tuft_3" parent="Foliage" instance=ExtResource("cliff_tuft")]
+position = Vector3(5.4, 0.0, -7.6)
+rotation_degrees = Vector3(0.0, -18.0, 0.0)
+
+[node name="Tuft_4" parent="Foliage" instance=ExtResource("cliff_tuft")]
+position = Vector3(-7.8, 0.0, -2.8)
+rotation_degrees = Vector3(0.0, 82.0, 0.0)
+
+[node name="Tuft_5" parent="Foliage" instance=ExtResource("cliff_tuft")]
+position = Vector3(6.8, 0.0, 1.8)
+rotation_degrees = Vector3(0.0, -70.0, 0.0)
+
+[node name="Tuft_6" parent="Foliage" instance=ExtResource("cliff_tuft")]
+position = Vector3(-3.8, 1.6, 10.6)
+rotation_degrees = Vector3(0.0, 28.0, 0.0)
+
+[node name="MidVista" type="Node3D" parent="."]
+
+[node name="OverlookButtressMain" parent="MidVista" instance=ExtResource("canyon_buttress")]
+position = Vector3(0.0, -1.2, -1.0)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+
+[node name="EastViaductButtress" parent="MidVista" instance=ExtResource("canyon_buttress")]
+position = Vector3(14.5, -7.2, -15.5)
+rotation_degrees = Vector3(0.0, 118.0, 0.0)
+
+[node name="Viaduct_0" parent="MidVista" instance=ExtResource("viaduct")]
+position = Vector3(14.5, -5.5, -15.5)
+rotation_degrees = Vector3(0.0, 42.0, 0.0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Viaduct_1" parent="MidVista" instance=ExtResource("viaduct")]
+position = Vector3(20.07, -5.5, -20.52)
+rotation_degrees = Vector3(0.0, 42.0, 0.0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Viaduct_2" parent="MidVista" instance=ExtResource("viaduct")]
+position = Vector3(25.65, -5.5, -25.54)
+rotation_degrees = Vector3(0.0, 42.0, 0.0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Viaduct_3" parent="MidVista" instance=ExtResource("viaduct")]
+position = Vector3(31.22, -5.5, -30.55)
+rotation_degrees = Vector3(0.0, 42.0, 0.0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="ViaductBrokenEnd" parent="MidVista" instance=ExtResource("viaduct_broken")]
+position = Vector3(36.79, -5.5, -35.57)
+rotation_degrees = Vector3(0.0, 42.0, 0.0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="BasaltWestFront" parent="MidVista" instance=ExtResource("basalt_cliff")]
+position = Vector3(-36.0, -21.0, -18.0)
+rotation_degrees = Vector3(0.0, -58.0, 0.0)
+scale = Vector3(1.3, 1.15, 1.3)
+
+[node name="BasaltWestFlank" parent="MidVista" instance=ExtResource("basalt_cliff")]
+position = Vector3(-48.0, -17.0, 18.0)
+rotation_degrees = Vector3(0.0, -110.0, 0.0)
+scale = Vector3(1.5, 1.25, 1.5)
+
+[node name="BasaltEastFlank" parent="MidVista" instance=ExtResource("basalt_cliff")]
+position = Vector3(34.0, -17.0, -4.0)
+rotation_degrees = Vector3(0.0, 68.0, 0.0)
+scale = Vector3(1.3, 1.2, 1.3)
+
+[node name="BasaltRearCenter" parent="MidVista" instance=ExtResource("basalt_cliff")]
+position = Vector3(0.0, -14.0, 74.0)
+rotation_degrees = Vector3(0.0, 180.0, 0.0)
+scale = Vector3(1.9, 1.4, 1.6)
+
+[node name="BasaltRearWest" parent="MidVista" instance=ExtResource("basalt_cliff")]
+position = Vector3(-42.0, -15.0, 68.0)
+rotation_degrees = Vector3(0.0, 148.0, 0.0)
+scale = Vector3(1.8, 1.3, 1.5)
+
+[node name="BasaltRearEast" parent="MidVista" instance=ExtResource("basalt_cliff")]
+position = Vector3(42.0, -15.0, 68.0)
+rotation_degrees = Vector3(0.0, -148.0, 0.0)
+scale = Vector3(1.8, 1.3, 1.5)
+
+[node name="EscarpmentWest" parent="MidVista" instance=ExtResource("canyon_buttress")]
+position = Vector3(-44.0, -14.0, -34.0)
+rotation_degrees = Vector3(0.0, -35.0, 0.0)
+scale = Vector3(1.8, 1.5, 1.8)
+
+[node name="EscarpmentEast" parent="MidVista" instance=ExtResource("canyon_buttress")]
+position = Vector3(56.0, -16.0, -44.0)
+rotation_degrees = Vector3(0.0, 42.0, 0.0)
+scale = Vector3(1.9, 1.6, 1.9)
+
+[node name="CragsRearWest" parent="MidVista" instance=ExtResource("canyon_buttress")]
+position = Vector3(-54.0, -12.0, 58.0)
+rotation_degrees = Vector3(0.0, 135.0, 0.0)
+scale = Vector3(1.9, 1.6, 1.9)
+
+[node name="CragsRearEast" parent="MidVista" instance=ExtResource("canyon_buttress")]
+position = Vector3(54.0, -12.0, 58.0)
+rotation_degrees = Vector3(0.0, -135.0, 0.0)
+scale = Vector3(1.9, 1.6, 1.9)
+
+[node name="SunkenWardA_Main" parent="MidVista" instance=ExtResource("sunken_ward_a")]
+position = Vector3(-24.0, -30.0, -68.0)
+rotation_degrees = Vector3(0.0, 22.0, 0.0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="SunkenWardB_Main" parent="MidVista" instance=ExtResource("sunken_ward_b")]
+position = Vector3(14.0, -31.0, -96.0)
+rotation_degrees = Vector3(0.0, -16.0, 0.0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="SunkenWardA_Deep" parent="MidVista" instance=ExtResource("sunken_ward_a")]
+position = Vector3(-42.0, -32.0, -118.0)
+rotation_degrees = Vector3(0.0, 48.0, 0.0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="CitadelValleyW" parent="MidVista" instance=ExtResource("citadel")]
+position = Vector3(-10.0, -33.0, -52.0)
+rotation_degrees = Vector3(0.0, 18.0, 0.0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="CitadelValleyE" parent="MidVista" instance=ExtResource("citadel")]
+position = Vector3(38.0, -33.0, -74.0)
+rotation_degrees = Vector3(0.0, -28.0, 0.0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="FarVista" type="Node3D" parent="."]
+
+[node name="CathedralRidgeCrags" parent="FarVista" instance=ExtResource("crags")]
+position = Vector3(58.0, -28.0, -210.0)
+rotation_degrees = Vector3(0.0, -16.0, 0.0)
+scale = Vector3(2.6, 2.4, 2.6)
+
+[node name="CollapsedCathedralSpire" parent="FarVista" instance=ExtResource("cathedral_spire")]
+position = Vector3(58.0, -8.0, -205.0)
+rotation_degrees = Vector3(0.0, -16.0, 0.0)
+
+[node name="Swifts" type="MultiMeshInstance3D" parent="FarVista"]
+position = Vector3(58.0, 42.0, -203.0)
+script = ExtResource("roost_script")
+shape = ExtResource("swift")
+count = 14
+orbit_radius = 24.0
+air_speed = 4.2
+
+[node name="HorizonMountainRing" parent="FarVista" instance=ExtResource("mountain_ring")]
+position = Vector3(0.0, -24.0, 0.0)
+
+[node name="CloudSea" type="Node3D" parent="."]
+
+[node name="ValleyCloudSea" parent="CloudSea" instance=ExtResource("cloud_sea_mesh")]
+position = Vector3(0.0, -35.0, 0.0)
+
+[node name="ValleyCloudSeaUpper" parent="CloudSea" instance=ExtResource("cloud_sea_mesh")]
+position = Vector3(14.0, -28.5, -24.0)
+rotation_degrees = Vector3(0.0, 37.0, 0.0)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 420.0
+offset_bottom = 96.0
+theme_override_styles/panel = SubResource("hud_panel_style")
+
+[node name="Margin" type="MarginContainer" parent="HUD/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="InfoLabel" type="Label" parent="HUD/Panel/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.96, 1)
+theme_override_font_sizes/font_size = 13
+text = "FPS: --"

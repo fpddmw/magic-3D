@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/architecture/overlook/shaders/distance_layered.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/textures/flagstone_albedo.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/stone = ExtResource("2")
+shader_parameter/haze_start = 135.0
+shader_parameter/haze_rate = 0.0045
+shader_parameter/haze_max = 0.82
+shader_parameter/fog_low_y = -40.0
+shader_parameter/fog_high_y = 24.0
+shader_parameter/height_fog_strength = 0.65
+shader_parameter/grain_strength = 0.18
+shader_parameter/rim_strength = 0.72
+shader_parameter/window_boost = 3.0
+shader_parameter/fog_low_color = Color(0.025, 0.045, 0.088, 1)
+shader_parameter/fog_high_color = Color(0.078, 0.082, 0.145, 1)
