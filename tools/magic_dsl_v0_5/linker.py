@@ -6,8 +6,8 @@ from graphlib import CycleError, TopologicalSorter
 
 from tools.magic_dsl_v0_3.schema import REG
 
-from . import legacy
-from .schema import PortType, amount, identifier, require
+from . import flow, legacy
+from .schema import PortType, amount, identifier, port_type, require
 from .world import Body, Locus, Target
 
 
@@ -232,6 +232,7 @@ class ClauseLinker:
         produced = {}
         links = []
         writes = {}
+        intakes = set()
         reserve_key = None
         spent = 0
         reserve_users = set()
@@ -257,7 +258,7 @@ class ClauseLinker:
             guarantees = {}
             for port, spec in sorted(exe["inputs"].items()):
                 binding = use.inputs[port]
-                kind = PortType(spec["type"])
+                kind = port_type(spec["type"])
                 if isinstance(binding, OutputRef):
                     endpoint = (binding.clause, binding.port)
                     require(endpoint in produced, port, "upstream output is unavailable", "UNBOUND_PORT")
@@ -289,13 +290,32 @@ class ClauseLinker:
                 require(len(bodies) <= REG["limits"]["targets"], key,
                         "selection exceeds the frozen target ceiling", "OVER_BUDGET")
                 selected = Target(PortType.BODY_SET, bodies, selected.position, selected.address)
+            elif selected.type == flow.FLOW:
+                require(selected.right == "act" and selected.signature in (selection.media or ()),
+                        key, "flow selection is not controlled or is out of scope", "CONTROL_REQUIRED")
+                for _, op in legacy.delivery_ops(data["recipe"]):
+                    if op["ability"] not in flow.SUPPLIES:
+                        continue
+                    inlet = targets[op["supply"]]
+                    require(inlet.right == flow.SUPPLIES[op["ability"]] and inlet.signature == selected.signature
+                            and inlet.lot == selected.lot and inlet.address != selected.address,
+                            key, "incompatible liquid supply", "HANDLE_SIGNATURE_MISMATCH")
+                    if op["ability"] == flow.CREATE:
+                        mouth = targets[op["outlet"]].address
+                        require(mouth and mouth.kind == "world" and mouth.view == "position"
+                                and mouth in inlet.outlets, key, "outlet outside issuance grant", "CONTROL_REQUIRED")
+                    require(inlet.address not in intakes and selected.address not in intakes, key,
+                            "two parallel intakes share a material endpoint", "PARALLEL_HANDLE_CONFLICT")
+                    intakes.update((inlet.address, selected.address))
             elif selection.media is not None or constraints.excluded_media:
                 require(False, key, "material restrictions need an inspectable body selection",
                         "SEMANTIC_CONFLICT")
 
             resources = {("world", body.key, body.generation) for body in selected.bodies}
             address = selected.address
-            if address and selected.type != PortType.LOCUS and selection.radius_m is None:
+            # Flow acts only submit bounded contributions to one solver. Its
+            # single inlet owns the actual write and is checked above.
+            if address and selected.type not in (PortType.LOCUS, flow.FLOW) and selection.radius_m is None:
                 resources.add((address.kind, address.key, address.generation))
             for prior, claimed in writes.items():
                 require(prior in ancestors[key] or not resources & claimed, key,

@@ -730,10 +730,28 @@ func _run_job(index: int, tasks: int) -> void:
 	_jobs[tasks - 1 - index].run()
 
 
+## Clip the intact curved skin, once per partition, with the same planes
+## that separated the convex colliders. Never fit a generic block to the arc.
+func dress_cut_surface(surface: MeshInstance3D, shards: Array[RigidBody3D], packet: Dictionary) -> bool:
+	var views: Array[MeshInstance3D] = [surface]
+	var source := _normalized_meshes_source(views)
+	if source.is_empty() or shards.is_empty():
+		return false
+	var bounds := surface.transform * surface.get_aabb()
+	var local := packet.duplicate()
+	local.parent_envelope_min = bounds.position
+	local.parent_envelope_max = bounds.end
+	for shard in shards:
+		var id := String(shard.get_meta("world_id", ""))
+		if not dress_shard_from_planes(shard, local, id, false, source):
+			dress_collider(shard, String(packet.get("medium", "")))
+	return true
+
+
 func dress_shard_from_planes(body: RigidBody3D, packet: Dictionary, shard_id: String,
-		stump := false) -> bool:
+		stump := false, source: Dictionary = {}) -> bool:
 	_target_bodies.clear()
-	if not _prepare_jobs(body, packet, shard_id, stump):
+	if not _prepare_jobs(body, packet, shard_id, stump, source):
 		return false
 	for i in _target_bodies.size():
 		var job := _jobs[i * BATCH_WIDTH]
@@ -745,7 +763,8 @@ func dress_shard_from_planes(body: RigidBody3D, packet: Dictionary, shard_id: St
 	return _mount(body, packet.get("medium_profile", packet.get("medium", "ice")), stump, _jobs[0], packet.get("modulation", {}))
 
 
-func _prepare_jobs(body: RigidBody3D, packet: Dictionary, shard_id: String, stump: bool) -> bool:
+func _prepare_jobs(body: RigidBody3D, packet: Dictionary, shard_id: String, stump: bool,
+		source: Dictionary = {}) -> bool:
 	if _meshes.is_empty() or not is_instance_valid(body):
 		return false
 	var medium: String = packet.get("medium_profile", packet.get("medium", "ice"))
@@ -756,8 +775,8 @@ func _prepare_jobs(body: RigidBody3D, packet: Dictionary, shard_id: String, stum
 	if size[size.min_axis_index()] <= EPS:
 		return false
 	var anchor_mode: String = packet.get("anchor_mode", "ground_rooted")
-	var key := source_key(anchor_mode, medium, size)
-	var source: Dictionary = _sources.get(key, _sources.rock)
+	if source.is_empty():
+		source = _sources.get(source_key(anchor_mode, medium, size), _sources.rock)
 	var source_frame := solid_source_frame(first, first + size, anchor_mode, medium)
 	var source_bounds := AABB(Vector3.ZERO, Vector3.ONE)
 	var centroid: Vector3 = packet.get("shard_centroids_local", {}).get(shard_id, Vector3.ZERO)

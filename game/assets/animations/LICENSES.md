@@ -33,3 +33,16 @@ Run after importing the two bodies and their weapons.
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .local/char3d/venv/bin/python tools/asset_pipeline/retarget_character_motions.py
 ```
+
+## Optional sustaining gestures
+
+The [E03/E06 library](../../art_kit/E_director/channel/mage_channel.tres) uses
+the same pinned UAL1 calibration and idle residual. The interruption also
+uses the `Hit_Chest` residual. The [gesture authoring pass](../../../tools/asset_pipeline/channel_actions.py)
+keys the pelvis, planted stance, clavicles, elbows and wrists for sustained
+hold, deliberate release and interruption. It preserves the original library
+and beat markers. The [free-hand skin](../models/characters/free_hand/mage.glb)
+is a weight revision of the existing mage, with the same geometry, UVs,
+skeleton and texture files. The [skin pass](../../../tools/asset_pipeline/free_hand_skin.py)
+removes stray leg and hip influence on the distal free arm. Both are currently
+bound only to the AtomicStudio gallery.

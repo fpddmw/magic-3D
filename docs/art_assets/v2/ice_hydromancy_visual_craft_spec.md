@@ -5,13 +5,26 @@
 
 ---
 
-## 第一章 · 现有资产盘点、Batch 2B 首轮退回病根淘汰清单与业界成熟管线参照
+## 现行技术入口 · 2026-12-12
+
+物质演化和美术工艺继续沿用下文的约束。A–E 归位后，旧目录、整包控制器、测试脚本和派工记录只用于追溯。遇到旧路径时从下表进入。当前任务见[水冰研究稿](side_view_water_ice_study.md)。
+
+| 世界发生的事 | 现在从何处核对 |
+|---|---|
+| 水离开原有水体，沿途结壳 | [输运与结算](../../../game/world_law/capabilities/advected_gather_stream.gd) → [读数处理](../../../game/art_kit/stage/spell_readout_presenter.gd) → [载体池](../../../game/art_kit/A_carriers/form_carrier_pool.gd) → [体积水流](../../../game/art_kit/A_carriers/water_volumetric_stream_v2.gd) |
+| 水渠与地面改变 | [水渠原子](../../../game/art_kit/A_carriers/ice/canal_phase_field_atom.gd) 与 [地表原子](../../../game/art_kit/A_carriers/ice/terrain_phase_overlay_atom.gd) 分开消费。旧场地总控已撤下 |
+| 水体凝成实体，随后融蚀与断裂 | [母件库](../../../game/art_kit/C_dynamics/ice_kit_mesh_library_v2.gd)、[固体着色器](../../../game/art_kit/B_media/ice/ice_stylized_solid_v2.gdshader) 与 [断裂呈现](../../../game/art_kit/C_dynamics/medium_fracture_presenter.gd) |
+| 溅射、薄雾、碎屑和残缘 | [事件池](../../../game/art_kit/D_events/lifecycle_effect_pool.gd) 分发 D02、D03、D06、D08，单独审查，不要求恢复 `IceSpectacleFxV2` 或 `IceWorldPresentationBridgeV2` |
+
+**现行验收**　[工坊](../../../game/README.md) 单件先审白模。世界接入后再核对同一事件只有一个消费者、运行期资源预热、源断开、退场和回执守恒。第五章关于旧节点精确个数和旧脚本名的断言已退役，保留其防止重复出图的目的。
+
+## 第一章 · 历史资产盘点、Batch 2B 首轮退回病根淘汰清单与业界成熟管线参照
 
 ### 1.1 盘点结论：保留复用 vs 明确淘汰（Batch 2B 首轮退回病根）
 | 类别 | 工程路径 / 模块 | 处置决定 | 依据与设计界定 |
 | :--- | :--- | :--- | :--- |
-| **保留复用（Batch 1）** | `tools/asset_pipeline/ice_v2/build_ice_kit_v2_3.py`<br>`game/art_kit/atoms_v2/ice/meshes/kit/{kit_spire_primary,kit_buttress_chunk,kit_crest_blade,kit_arc_segment,kit_bolus_core}.glb`<br>`game/art_kit/atoms_v2/ice/textures/{kit_ice_normal_v2_3,kit_ice_masks_v2_3,ice_interior_cracks_v2_3}.png` | **保留复用** | 离线 Blender 高模雕刻与 Cycles 烘焙母件库，以及无头边车缓存 `kit_melt_deltas_v2_3.json`；`ice_interior_cracks_v2_3.png` 仅用于真正受力或封闭胀裂后的内部/表面裂纹，禁止挪作他用 |
-| **保留并扩展（Batch 1–2）** | `game/art_kit/atoms_v2/ice/shaders/ice_stylized_solid_v2.gdshader`<br>`game/art_kit/atoms_v2/ice/ice_natural_cleaver_v2.gd`<br>`game/art_kit/atoms_v2/ice/ice_kit_mesh_library_v2.gd`<br>`game/art_kit/atoms_v2/ice/shaders/ice_canal_field_v2.gdshader` | **按定律 2–4 升级** | 移除无视光照的死白 `ALBEDO` 粗框描边，接入迎风三维霜壳层外胀、`porosity_air` 高孔隙焊接钝化及应力比 `load_stress_ratio` 唯一开裂门控 |
+| **保留复用（Batch 1）** | `tools/asset_pipeline/ice_v2/build_ice_kit_v2_3.py`<br>`game/art_kit/A_carriers/ice/kit/{kit_spire_primary,kit_buttress_chunk,kit_crest_blade,kit_arc_segment,kit_bolus_core}.glb`<br>`game/art_kit/B_media/ice/textures/{kit_ice_normal_v2_3,kit_ice_masks_v2_3,ice_interior_cracks_v2_3}.png` | **保留复用** | 离线 Blender 高模雕刻与 Cycles 烘焙母件库，以及无头边车缓存 `kit_melt_deltas_v2_3.json`；`ice_interior_cracks_v2_3.png` 仅用于真正受力或封闭胀裂后的内部/表面裂纹，禁止挪作他用 |
+| **保留并扩展（Batch 1–2）** | `game/art_kit/B_media/ice/ice_stylized_solid_v2.gdshader`<br>`game/art_kit/atoms_v2/ice/ice_natural_cleaver_v2.gd`<br>`game/art_kit/atoms_v2/ice/ice_kit_mesh_library_v2.gd`<br>`game/art_kit/atoms_v2/ice/shaders/ice_canal_field_v2.gdshader` | **按定律 2–4 升级** | 移除无视光照的死白 `ALBEDO` 粗框描边，接入迎风三维霜壳层外胀、`porosity_air` 高孔隙焊接钝化及应力比 `load_stress_ratio` 唯一开裂门控 |
 | **明确淘汰 ①（浓雾爆弹与假旋风）** | `thermal_operations.gd` / `ice_world_presentation_bridge_v2.gd` 固定低透射雾区覆盖、`capture_batch2b_multiphase_triggers.gd` 用 `update_vapor_cloud` 冒充旋风 | **彻底废除** | 禁止只要 `evaporated_mg > 0` 就写死固定高遮蔽雾球；禁止拿白蒸汽团充当空气旋风（旋风严格走 `B06 + E13` 非发光折光流丝与卷尘/雪沫） |
 | **明确淘汰 ②（`unshaded` 死白雾与双叠发射器）** | `ice_spectacle_mist_v2.gdshader` 气雾分支的 `render_mode unshaded` 纯白叠片、`ice_courtyard_phase_field_v2.gd` 独立叠放地面蒸汽发射器 | **彻底废除** | 气雾必须接入场景主月光前向米氏散射与环境天光阴影（保留活跃气雾时关灯黑场检查必须 `0.000`），且单源避免双发射器重复叠糊 |
 | **明确淘汰 ③（万物套裂纹贴图做贴纸）** | `ice_terrain_phase_v2.gdshader` 无承载滑冰皮画裂纹、雪面借裂纹图算假法线、无高程遮蔽平涂死白雪块、`ice_stylized_solid_v2.gdshader` 借裂纹贴图混白斑充当雾凇 | **彻底废除** | 新增专用微晶/雪坡图集 `ice_snow_rime_grain_v2_5.png`；地表积雪/干霜/湿雪泥统一按石砖真实高程场做物理填缝掩埋 + Contact AO；雾凇做迎风三维壳层顶点外胀 + 霜针法线破边 |
@@ -47,7 +60,7 @@
      $$T = \exp\!\left(-\kappa_{\text{vapor}} \cdot \frac{m_{\text{vapor}}}{V} \cdot L\right)$$
    - **边界不变量**：$m_{\text{vapor}} = 0 \implies T \equiv 1.0$；薄湿膜微蒸发时 $m_{\text{vapor}}$ 极微、$\rho_v$ 极低，$T$ 紧贴 `1.0`（绝不建立重度遮蔽）；持续沸腾积累大量水汽时，$T$ 随 $m_{\text{vapor}}$ 连续下滑并激活视线遮蔽；降温凝华降雪或自然凝露消耗 $m_{\text{vapor}}$ 时，$T$ 沿同一公式平滑回升至 `1.0`；
    - `thermal_operations.gd` 与 `hall_world.gd` 在 `surface_deposit (medium="steam")` 及 `perceptual_channel (channel="steam_sight")` 中如实发布该 `transmission`、`vapor_mass_mg` 与 `radius_m`；`IceWorldPresentationBridgeV2` 严禁覆盖硬编码低透射率。
-2. **受光体积雾着色与隔离（[ice_spectacle_mist_v2.gdshader](../../../game/art_kit/atoms_v2/ice/shaders/ice_spectacle_mist_v2.gdshader)、[ice_spectacle_fx_v2.gd](../../../game/art_kit/atoms_v2/ice/ice_spectacle_fx_v2.gd)、[ice_courtyard_phase_field_v2.gd](../../../game/art_kit/atoms_v2/ice/ice_courtyard_phase_field_v2.gd)）**：
+2. **受光体积雾着色与隔离（[ice_spectacle_mist_v2.gdshader](../../../game/art_kit/D_events/D03_lit_vapor_mist/ice_spectacle_mist_v2.gdshader)、`ice_spectacle_fx_v2.gd`（历史）、`ice_courtyard_phase_field_v2.gd`（历史））**：
    - **删除 `IceCourtyardPhaseFieldV2` 独立叠加的地面白色蒸汽粒发射器**，消除双层过曝白片叠糊；
    - **废除 `ice_spectacle_mist_v2.gdshader` 气雾分支的 `unshaded` 自发光白雾**：拆除 `unshaded` 开关（改由场景真实光照驱动 `DIFFUSE_LIGHT` / 光照采样或仅保留 `fx_mode == 1` 短瞬折射闪烁与受控逻辑，且气雾分支在 `light()` 阶段严格接入主光源方向、前向 Henyey-Greenstein 米氏散射与环境天光阴影），实现**迎月光顶缘柔亮、背光腹底与贴地暗石面沉入冷青灰阴影**的厚涂立体云团；暴露旋钮：`mie_forward_g`、`lit_scatter_tint`、`shadow_ambient_tint`、`extinction_gain`、`density_knee_bias`；
    - `IceSpectacleFxV2` 按实时 $(1 - T)$ 单调映射颗粒透明度、体积浓度与消散，使得低浓度微量热蒸发只升起**贴面袅袅稀疏、不挡石砖的受光薄汽丝**；
@@ -56,16 +69,16 @@
 
 #### 定律 2 · 统一固相层高程掩埋与孔隙液水光学律（`atom.B01` 单一正交状态空间）
 1. **新建专用离线微晶与风积颗粒贴图管线**：
-   - 脚本：`tools/asset_pipeline/ice_v2/build_ice_snow_rime_textures_v2_5.py` → 产出 `game/art_kit/atoms_v2/ice/textures/ice_snow_rime_grain_v2_5.png`（必须写入 `.import` 并通过 `enforce_ice_v2_imports.py` 与 `audit_slice_imports.py` 强制 VRAM 压缩 + Mipmap）；
+   - 脚本：`tools/asset_pipeline/ice_v2/build_ice_snow_rime_textures_v2_5.py` → 产出 `game/art_kit/B_media/ice/textures/ice_snow_rime_grain_v2_5.png`（必须写入 `.import` 并通过 `enforce_ice_v2_imports.py` 与 `audit_slice_imports.py` 强制 VRAM 压缩 + Mipmap）；
    - 通道分配：`R` = 非周期柔和风积雪坡低频起伏高度，`G/B` = 簇状霜针与细晶颗粒切线微法线（用于三维雾凇破边与雪面微观受光颗感），`A` = 团聚孔隙高低遮罩。**严禁再借 `ice_interior_cracks_v2_3.png` 充当雾凇白斑、薄冰裂痕或雪法线**。
-2. **地表高程掩埋、局部干霜与径向融蚀（[phase_change.gd](../../../game/world_law/capabilities/phase_change.gd)、[snow_field.gd](../../../game/world_law/capabilities/snow_field.gd)、[ice_courtyard_phase_field_v2.gd](../../../game/art_kit/atoms_v2/ice/ice_courtyard_phase_field_v2.gd)、[ice_terrain_phase_v2.gdshader](../../../game/art_kit/atoms_v2/ice/shaders/ice_terrain_phase_v2.gdshader)）**：
+2. **地表高程掩埋、局部干霜与径向融蚀（[phase_change.gd](../../../game/world_law/capabilities/phase_change.gd)、[snow_field.gd](../../../game/world_law/capabilities/snow_field.gd)、`ice_courtyard_phase_field_v2.gd`（历史）、[ice_terrain_phase_v2.gdshader](../../../game/art_kit/B_media/ice/ice_terrain_phase_v2.gdshader)）**：
    - **`WorldLaw` 空间局部干霜追踪（`phase_change.gd`）**：表面干霜由单一全局标量升级为轻量空间子区覆盖表（`dry_frost_zones`），无论降温与加热以何种路径扫过长片干石，每个受热区都能精确发出对应空间域的 `sublimation` 回执，保证热扫后全区干霜 `100%` 归零且留下 `0 mg` 液水；
    - **`SnowField.melt()` 径向连续融蚀（`snow_field.gd`）**：废除按 `cells` 数组行序从头剃到尾导致半融切出直边悬崖的做法；改为计算热源范围内各活跃单元距热心 `center` 的权重，按归一化比例同步削减各格质量（余数逐毫克保真分配），保证全过程中雪堆外缘收缩、高度柔和沉降，**零直线阶梯切割**；
    - **平滑核积分上传（`ice_courtyard_phase_field_v2.gd`）**：`sync_snow_deposit` 改用连续径向核加权混合积累高度与孔隙含水度，彻底消除离散 `maxf` 方格纹与固定饱和阈值导致的平顶雪饼；
    - **高程掩埋 Shader（`ice_terrain_phase_v2.gdshader`）**：
      - 由 `flagstone_normal.png`（`tool.a`）与 `flagstone_albedo.png`（`paint.a`）恢复真实青石砖凹凸高程 $h_{\text{stone}}(\mathbf{x})$；
      - 同一高程掩埋比较 $H_{\text{eff}} - h_{\text{stone}}$ 统一管住四态：① 干微霜仅在低洼砖缝率先析出；② 薄雪率先填平低洼砂浆沟缝（高凸砖面自然裸露）；③ 厚雪没过砖面后按低频滤波后的砖面枕状起伏 + `ice_snow_rime_grain_v2_5.png` 柔和坡面法线抬升（带厚度梯度 Contact AO 与主月光坡面冷亮/冷蓝灰明暗立体感）；④ 受热融化成湿雪泥时，$h_{\text{eff}}$ 随坍塌降低且孔隙液水 $w_{\text{liq}}$ 升高、孔隙散射衰减，**高凸石砖脊按同一高程方程自然重新透出湿雪泥**，同时渗出融水顺低洼砖缝向外浸润。
-3. **立体冰与迎风三维雾凇体积（[ice_stylized_solid_v2.gdshader](../../../game/art_kit/atoms_v2/ice/shaders/ice_stylized_solid_v2.gdshader)、[ice_world_presentation_bridge_v2.gd](../../../game/art_kit/atoms_v2/ice/ice_world_presentation_bridge_v2.gd)）**：
+3. **立体冰与迎风三维雾凇体积（[ice_stylized_solid_v2.gdshader](../../../game/art_kit/B_media/ice/ice_stylized_solid_v2.gdshader)、`ice_world_presentation_bridge_v2.gd`（历史））**：
    - **去除死白 `ALBEDO` 油漆描框线**：收束并替换为由烘焙窄倒角法线 `kit_normal_tex` 与主方向光/薄刃透射驱动的受光锋棱高光，恢复体积感；
    - **真三维迎风雾凇壳层（基于 `B01` 统一固相参数，删除表面裂纹白斑）**：根据雾内固体/冰柱从 `WorldLaw` 接收到的雾凇沉积面密度（等价有效层厚与孔隙率）及迎风向角因子：
      - 在 `vertex()` 中对迎风面与凸棱区域沿法向推开三维微壳层，并用 `ice_snow_rime_grain_v2_5.png` 簇状霜针起伏打破原本光滑笔直的轮廓剪影；
@@ -128,7 +141,7 @@
    - `game/world_law/capabilities/advected_gather_stream.gd`（`AdvectedGatherStream`）当前仅维护标量 `in_flight_mg`，`freeze_in_flight_to_rigid` 产出均质矩形段 `FrozenCurvedArch` 并硬置 `linear_velocity = Vector3.ZERO`、`angular_velocity = Vector3.ZERO`，既无法表现局部冰塞阻断上游来水与下游泄流，也导致半空悬停、不沿抛物线惯性甩出坠落。
    - `game/world_law/runner_ops/thermal_operations.gd` 中的 `_melt_ice_rigid_proxy` 当前按 `record.content.lot` 整块均匀扣减质量，局部火源或热锋面无法把冰拱/冰柱特定区段烧细熔断并触发上段失稳坍塌。
 2. **明确复用、替换与业界参照**：
-   - **保留复用**：`game/world_law/capabilities/advected_gather_stream.gd` 对外既有接口、`game/world_law/proxies/rigid_proxy.gd`、`game/world_law/runner_ops/thermal_operations.gd`、`game/art_kit/atoms_v2/ice/shaders/ice_stylized_solid_v2.gdshader`、`game/art_kit/atoms_v2/ice/ice_world_presentation_bridge_v2.gd` 与 courtyard 2D 相场接收管线（`D02` 溅射、`D03` 融水滴落、`D06` 碎屑、`D08` 刚体断裂冲击、`D09` 热蒸气、`C07` 表面沉积、`C10` 断裂）。
+   - **保留复用**：`game/world_law/capabilities/advected_gather_stream.gd` 对外既有接口、`game/world_law/proxies/rigid_proxy.gd`、`game/world_law/runner_ops/thermal_operations.gd`、`game/art_kit/B_media/ice/ice_stylized_solid_v2.gdshader`、`game/art_kit/atoms_v2/ice/ice_world_presentation_bridge_v2.gd` 与 courtyard 2D 相场接收管线（`D02` 溅射、`D03` 融水滴落、`D06` 碎屑、`D08` 刚体断裂冲击、`D09` 热蒸气、`C07` 表面沉积、`C10` 断裂）。
    - **替代废除**：Batch 2C 新建真三维闭合管状载体 `WaterVolumetricStreamV2`（替代 `batch2_03` 中的片状 `WaterRibbonCarrier + kit_arc_segment` 拼贴假冻结）；流股表面波纹严格由 `WorldLaw` 积分流动相位与湍流度驱动，**严禁**片状条带或写死 `TIME * const` 滑行。
    - **成熟业界管线参照**：采用 **Bishop 旋转最小化标架（Rotation Minimizing Frame, RMF）闭合参数管网格 + 一维有限体积平流/冻结守恒槽 + 截面抗弯容量失稳判据（Euler-Bernoulli 临界屈曲/剪切喉道）**，确保物理账本轻量化、零网格扭转折痕、视觉与碰撞几何同源。
    - **语义 AI 严格隔离**：研究期语义转译与六面 DSL **严禁**暴露或指定 `turbulence`、冷却竞争分支、管道半径系数、冰塞位置或熔断阈值；一律由 `WorldLaw` 根据流场速度散度/雷诺数尺度特征、环境/法术冷源热通量比与结构几何受力自动裁决并单向发布至 `SpellReadoutBus`。
@@ -231,9 +244,9 @@
 
 ---
 
-## 第五章 · Stage R1 工程规范：呈现层单消费者收敛、固相冰着色大一统、宿主相场解绑与伪物理底座退场
+## 第五章 · Stage R1 原设计记录：呈现层单消费者收敛、固相冰着色大一统、宿主相场解绑与伪物理底座退场
 
-### 5.1 现存代码与 `SpellReadoutBus` 订阅全量盘点及业界参照（四必须 ①）
+### 5.1 当时的代码与 `SpellReadoutBus` 订阅全量盘点及业界参照（四必须 ①）
 
 1. **`SpellReadoutBus` 当前全量订阅与分裂病根盘点**：
    - **`flow_transfer` 双消费者冲突**：实机场景同时挂载 `SpellStage`（内含 `FormCarrierPool`）与 `IceWorldPresentationBridgeV2`；此前 `FormCarrierPool` 对 `&"fluid_arch"` 渲染旧扁平双面条带 `WaterRibbonCarrier`，而 `IceWorldPresentationBridgeV2` 旁路维护 `_volumetric_streams` 消费同一条 `flow_transfer` 回执，造成两套流体网格同台叠画。
@@ -251,7 +264,7 @@
 
 ### 5.2 模块路径、顶点/贴图通道与预热内存契约（四必须 ②）
 
-1. **统一固相冰着色器（[ice_stylized_solid_v2.gdshader](../../../game/art_kit/atoms_v2/ice/shaders/ice_stylized_solid_v2.gdshader)）与材质工厂**：
+1. **统一固相冰着色器（[ice_stylized_solid_v2.gdshader](../../../game/art_kit/B_media/ice/ice_stylized_solid_v2.gdshader)）与材质工厂**：
    - 新增开关与五参数调制契约统一口：
      - `uniform bool has_baked_kit_uv = true;`
      - `uniform float sigma_impulse : hint_range(0.0, 1.0) = 0.0;`
@@ -259,12 +272,12 @@
    - **双模态表面数据源映射**：
      - 当 `has_baked_kit_uv == true`（由 `IceKitMeshLibraryV2.create_kit_material(...)` 为 `kit_*.glb` 装配）：从 UV1 图集采样 `kit_masks_tex`（`R` 局部厚度、`G` 棱脊凸度、`B` 腔体遮蔽、`A` 根部梯度）与 `kit_normal_tex`，并支持 `CUSTOM0 / CUSTOM1` 焊接丸化顶点通道；
      - 当 `has_baked_kit_uv == false`（由 `MediumMaterialLibrary.build_stylized_ice_material(is_cleavage, false)` 统一供给 `solid_pair("ice")`、`FormCarrierPool` `solid_accretion`、`MediumFracturePresenter` 实时平面投影断面及 `IceSpectacleFxV2`）：由顶点颜色 `COLOR`（`A01a/A01b` 写入锐度与根部权重，白顶点默认为中性薄厚分布）与局部法线/高度导出厚度、棱凸度与根部梯度，并以局部空间三平面投影采样 `cleavage_normal_tex`（`ice_v2_facet_normal.png`）与 `snow_rime_grain_tex`，确保实时布尔裁剪断面与程序包络体**绝不**出现 UV 图集错位缝，同时在 `freeze_front_progress < 1` 时沿根部梯度平滑裁切揭示。
-   - **材质消费者收敛**：[medium_material_library.gd](../../../game/art_kit/spells/medium_material_library.gd)（`solid_pair("ice")`）、[form_carrier_pool.gd](../../../game/art_kit/spells/form_carrier_pool.gd)、[medium_fracture_presenter.gd](../../../game/art_kit/spells/medium_fracture_presenter.gd)、[ice_kit_mesh_library_v2.gd](../../../game/art_kit/atoms_v2/ice/ice_kit_mesh_library_v2.gd) 与 [ice_spectacle_fx_v2.gd](../../../game/art_kit/atoms_v2/ice/ice_spectacle_fx_v2.gd) 全部通过同一入口构建 `ice_stylized_solid_v2` 材质。
-2. **唯一 `flow_transfer` 体积管流消费者（[water_volumetric_stream_v2.gd](../../../game/art_kit/atoms_v2/ice/water_volumetric_stream_v2.gd) + [form_carrier_pool.gd](../../../game/art_kit/spells/form_carrier_pool.gd)）**：
+   - **材质消费者收敛**：[medium_material_library.gd](../../../game/art_kit/B_media/medium_material_library.gd)（`solid_pair("ice")`）、[form_carrier_pool.gd](../../../game/art_kit/A_carriers/form_carrier_pool.gd)、[medium_fracture_presenter.gd](../../../game/art_kit/C_dynamics/medium_fracture_presenter.gd)、[ice_kit_mesh_library_v2.gd](../../../game/art_kit/C_dynamics/ice_kit_mesh_library_v2.gd) 与 `ice_spectacle_fx_v2.gd`（历史） 全部通过同一入口构建 `ice_stylized_solid_v2` 材质。
+2. **唯一 `flow_transfer` 体积管流消费者（[water_volumetric_stream_v2.gd](../../../game/art_kit/A_carriers/water_volumetric_stream_v2.gd) + [form_carrier_pool.gd](../../../game/art_kit/A_carriers/form_carrier_pool.gd)）**：
    - `WaterVolumetricStreamV2` 提供显式 `warmup()` 阶段，在 `FormCarrierPool._build_slot(&"fluid_arch")` 预热期一次性分配 `MeshInstance3D`、`ArrayMesh`、`ShaderMaterial`（`water_ice_stream_phase_v2.gdshader`）及两张 `RGBAF` 1D 状态 `Image / ImageTexture`；施法运行期 `apply_flow_packet(...)` **严禁**新建任何 `Image`、`ImageTexture` 或 `ShaderMaterial`，仅调用原地像素写入与 `ImageTexture.update(...)`，保障 `new_expensive_resources_during_cast == 0`。
    - 状态通道契约：`StateTexA = (R_m, shell_ice_ratio, frazil_slush_ratio, core_lock_ratio)`；`StateTexB = (turbulence, integrated_flow_phase, stress_ratio, alive_mask)`。同时兼容完整轴向槽数据包与基础 `flow_transfer` 快照（缺省轴向数组时由 `thickness_m` 与 `progress` 确定性推导局部半径与存活门控，并由 `FormCarrierPool` 在 `rate_mg_s > 0` 时积分推进 `flow_phase`，`rate_mg_s == 0` 时零相位漂移）。
    - `water_ice_stream_phase_v2.gdshader` 补充标准五调制 uniform（`sigma_mass / sigma_flux / sigma_impulse / porosity_air / freeze_front_progress`），零 `TIME` 词法出现。
-3. **宿主相场场地解绑（[ice_courtyard_phase_field_v2.gd](../../../game/art_kit/atoms_v2/ice/ice_courtyard_phase_field_v2.gd) + [ice_world_presentation_bridge_v2.gd](../../../game/art_kit/atoms_v2/ice/ice_world_presentation_bridge_v2.gd)）**：
+3. **宿主相场场地解绑（`ice_courtyard_phase_field_v2.gd`（历史） + `ice_world_presentation_bridge_v2.gd`（历史））**：
    - `IceCourtyardPhaseFieldV2.configure_from_world_surfaces(hall_world, ...)` 扫描任意 `HallWorld` 的 `WorldLedger` `"surface"` 记录自适应计算空间包络与贴图分辨率，脱离礼拜堂硬编码坐标；
    - `IceWorldPresentationBridgeV2.configure_for_world(hall_world, pools)` 自动收集现场 `WaterPoolProxy` 与地面场，并通过 `bind_spell_stage(stage_node)` 与 `SpellStage` 共享同一个 `IceSpectacleFxV2` 实例及开启 `external_surface_phase_field_active`。
 
@@ -286,7 +299,7 @@
    - 全库固相冰材质（`MediumMaterialLibrary` / `FormCarrierPool` / `MediumFracturePresenter` / `IceSpectacleFxV2`）着色器路径严格收敛至 `ice_stylized_solid_v2.gdshader`；
    - `new_expensive_resources_during_cast == 0`、`verify_readout_pools.gd`、`test_unified_medium_fracture.gd`、`v0_5_dag_runner.gd` 及现有 Batch 1–2C 回归门禁全过；`audit_slice_imports.py --scope game` 零违规；`validate_atomic_blueprint_v2.py` 同步校验通过。
 2. **两级零编排实机证据包（Metal 真机）**：
-   - **一级 · 单原子正交裸测矩阵（[verify_stage_r1_single_consumer.gd](../../../game/art_lab/courtyard_slice/verify_stage_r1_single_consumer.gd) Level A）**：仅挂载裸 `SpellStage` + 中性石面与单向月光（零 `Bridge`、零外挂粒子/道具/补光），通过标准 `SpellReadoutBus` 输入对比「全零静默基线」、「致密/高孔隙 `B01` `solid_accretion`」与「层流/湍流 `A02` 体积管流（仅由 `FormCarrierPool` 唯一渲染）」。
+   - **一级 · 单原子正交裸测矩阵（`verify_stage_r1_single_consumer.gd`（历史） Level A）**：仅挂载裸 `SpellStage` + 中性石面与单向月光（零 `Bridge`、零外挂粒子/道具/补光），通过标准 `SpellReadoutBus` 输入对比「全零静默基线」、「致密/高孔隙 `B01` `solid_accretion`」与「层流/湍流 `A02` 体积管流（仅由 `FormCarrierPool` 唯一渲染）」。
    - **二级 · `CourtyardSliceStage` 全栈无干预 `AdmittedRecipe` 盲测（Level B）**：直接实例化真 `CourtyardSliceStage.tscn`（`HallWorld + DAGProcessRunner + SpellStage + CourtyardWorldProps`），保持常态俯视游戏机位，经真实 `AdmittedRecipe` 触发施法后零人工干预连续等物理步抽帧并合成连续 GIF。
 3. **Stage R1 一票否决红线**：
    - ① 场景中仍存在双消费者叠画（两条重叠流股、两个 `IceSpectacleFxV2` 或双层叠加雪片）；

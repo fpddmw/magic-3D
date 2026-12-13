@@ -122,6 +122,10 @@ static func compile_presentation(dag: Dictionary) -> Spec:
 				cue.motion = _motion(action.get("axis", ""), ability)
 				cue.guide_width = minf(4.5, extent)
 				var shape: String = geometry.get("shape", "")
+				# Fluid ownership and appearance outlive a cast. The domain
+				# publishes liquid_samples. Never create a second field shell.
+				if rule.get("filter", {}).get("target_type") == "FlowHandle":
+					continue
 				match ability:
 					"impulse":
 						_add_form(forms, media, source, target, &"arc_front" if shape in ["cone", "arc"] else &"radial_wave",

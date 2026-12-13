@@ -43,6 +43,8 @@ static func apply_thermal_flux(flow: Flow, target_id: String, account_id: String
 			var snap := pool.phase_field_snapshot()
 			snap.merge(readout_meta, true)
 			snap.melted_delta_mg = maxi(0, -delta_mg)
+			snap.delta_ice_mg = delta_mg
+			snap.dt_s = maxf(0., interval)
 			snap.latent_flux_w = float(absi(delta_mg) * FUSION_UJ_PER_MG) / (1_000_000.0 * interval) if interval > 0.0 else 0.0
 			_freeze_readout(snap)
 			readout_bus.publish(&"phase_fraction", snap)
@@ -226,16 +228,25 @@ static func _convert(cell: Pool, lot: String, mg: int, account_id: String, opera
 	if not is_instance_valid(cell) or not cell.record:
 		diagnostic.reason = "missing_water_cell"
 		return "missing_source"
-	var holder := cell.record
+	return convert_share(cell.flow, cell.record, lot, mg, account_id, operation, freezing, diagnostic)
+
+
+## Equilibrium conversion of an identified lot, also for a non-planar volume.
+## 2-D pool fields continue to use apply_thermal_flux for local distribution.
+static func convert_share(flow: Flow, holder: Ledger.WorldRecord, lot: String, mg: int,
+		account_id: String, operation: String, freezing: bool, diagnostic: Dictionary = {}) -> String:
+	if not flow or not holder or flow.ledger.world(holder.world_id) != holder \
+			or not holder.components.has("water_cell") or mg <= 0 or operation.is_empty():
+		return "invalid_request"
 	var frozen: Dictionary = holder.components.water_cell.ice_lots
 	var ice_mg: int = frozen.get(lot, 0)
-	var account := cell.flow.ledger.account(account_id)
+	var account := flow.ledger.account(account_id)
 	if account and account.unit == "thermal_J" and not account.transaction(operation).is_empty():
 		return "already_settled"
 	var held_mg: int = holder.content.lot.get(lot, 0)
 	if ice_mg > held_mg - int(Flow.film_lots(holder).get(lot, 0)):
 		return "missing_source"
-	var available := cell.flow.liquid_mg(holder, lot) if freezing else ice_mg
+	var available := flow.liquid_mg(holder, lot) if freezing else ice_mg
 	if available < mg:
 		diagnostic.reason = "insufficient_liquid_lot" if freezing else "insufficient_ice_lot"
 		return "missing_source"
@@ -271,8 +282,11 @@ static func _convert(cell: Pool, lot: String, mg: int, account_id: String, opera
 		frozen[lot] = ice_mg + ice_delta
 	if sensible != 0:
 		Thermal.add_sensible(thermal, sensible)
-	cell.refresh_ice()
-	cell.flow.publish(account_id, holder.world_id, "phase_change", "thermal", {"region_key": holder.world_id},
+	if holder.engine_binding is Pool:
+		holder.engine_binding.refresh_ice()
+	else:
+		flow.refresh_profile(holder)
+	flow.publish(account_id, holder.world_id, "phase_change", "thermal", {"region_key": holder.world_id},
 		{"operation": operation, "lot": lot, "mass_mg": mg},
 		{"medium_profile": "ice" if freezing else "water", "ice_delta_mg": ice_delta,
 			"sensible_micro_J": sensible, "latent_micro_J": -latent if freezing else latent}, account_id)

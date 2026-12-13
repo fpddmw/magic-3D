@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from . import flow
 from .linker import AdmittedCast, ClauseLinker, ClauseUse, OutputRef
 from .schema import ClauseLibrary, LearnedClause, PortType
 from .world import Body, Knot, LiveHandle, Locus, WorldAddress, WorldSnapshot
@@ -68,6 +69,8 @@ def _cast_profile(cast, nodes, contracts):
             has_sustained_active = True
         for op in node.get("active", []):
             ability = op.get("ability")
+            if ability in flow.OPERATIONS:
+                has_sustained_active = True
             if ability == "charge":
                 charge_contract = by_id[node["contract"]]
             elif ability in ("accelerate", "freeze", "bear_load", "warm", "attenuate", "illuminate", "notify"):
@@ -125,6 +128,8 @@ def export_dag(cast, dag_id=None):
         for port, source in rule.bindings:
             target = targets[port]
             inputs[port] = {"type": target.type.value}
+            if target.type == flow.FLOW:
+                inputs[port].update(medium=target.signature, right=target.right, lot=target.lot)
             edges.append({"kind": "port_binding", "type": target.type.value,
                           "from": _binding(source, target, rules),
                           "to": {"rule": rule.key, "node": rule.entry, "port": port}})
@@ -150,7 +155,7 @@ def export_dag(cast, dag_id=None):
         "entry": sorted(processes["entry"]),
         "nodes": nodes,
         "edges": sorted(edges, key=_compact_json),
-        "port_types": [kind.value for kind in PortType],
+        "port_types": [kind.value for kind in PortType] + ([flow.FLOW.value] if recipe["version"] == flow.EDITION else []),
         "ports": ports,
         "scope": scopes,
         "concepts": sorted(recipe["Concepts"], key=lambda row: row["id"]),
@@ -292,16 +297,93 @@ def fixture_casts():
     return cases
 
 
+def _flow_snapshot(settings, outlet):
+    """One motion domain, one lot. An outlet names a world pin, never a position supplied by a recipe."""
+    actor = settings["actor"]
+    rows = dict(settings["handles"])
+    sites = {"aim": settings["aim"]}
+    if outlet == "weather":
+        weather = settings["weather"]
+        sites["collection"] = weather["collection"]
+        rows["source"] = weather["source"]
+        rows["water"] = dict(rows["water"], lot=rows["source"]["lot"])
+    elif outlet is not None:
+        grant = settings["creation"]
+        sites["outlet"] = grant["outlets"][outlet]
+        rows["source"] = grant["source"]
+        rows["water"] = dict(rows["water"], lot=rows["source"]["lot"])
+    pins = {port: WorldAddress("world", site["id"], site["generation"], "position")
+            for port, site in sites.items()}
+    bodies = [Body(pin.key, pin.generation, "site", Locus((0, 0, 0))) for pin in pins.values()]
+    handles = {}
+    for port, row in rows.items():
+        pins[port] = WorldAddress("flow", row["id"], row["generation"])
+        handles["flow", row["id"]] = LiveHandle(flow.FLOW, row["generation"], actor,
+            signature=row["medium"], lot=row["lot"], right=row["right"],
+            outlets=(pins["outlet"],) if row["right"] == "create" else ())
+    return WorldSnapshot(bodies, handles), pins
+
+
+def flow_casts(programs=None, *, outlet=None):
+    """Bind manual studies to a live-world snapshot using the regular linker."""
+    settings = flow.read(flow.DATA / "assemblies.json")
+    actor = settings["actor"]
+    library = ClauseLibrary()
+    for path in sorted((flow.DATA / "clauses").glob("*.json")):
+        library.register(LearnedClause.load(path))
+    linker = ClauseLinker(library)
+    result = {}
+    fixtures = programs is None
+    for name, parts in (settings["programs"] if fixtures else programs).items():
+        selected = settings["bindings"].get(name) if fixtures else outlet
+        world, pins = _flow_snapshot(settings, selected)
+        uses = []
+        for key, clause in parts.items():
+            inputs = library[clause].data["execution_boundary"]["inputs"]
+            if "collection" in inputs and "collection" not in pins:
+                raise ValueError("bind an existing stream with --weather")
+            if "outlet" in inputs and "outlet" not in pins:
+                raise ValueError("bind a creation outlet explicitly with --outlet")
+            uses.append(ClauseUse(key, clause, {k: pins[k] for k in inputs}))
+        result[name] = linker.compose(uses, world=world, actor=actor, mana_budget=300)
+    return result
+
+
 def main():
     import argparse
+    import sys
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare checked-in fixtures")
+    parser.add_argument("--flow", action="store_true", help="export the scoped fluid studies")
+    sources = parser.add_mutually_exclusive_group()
+    sources.add_argument("--weather", action="store_true", help="bind to falling material already in the world")
+    sources.add_argument("--outlet", choices=sorted(flow.read(flow.DATA / "assemblies.json")["creation"]["outlets"]),
+                        help="bind a study to an authorized creation outlet and its material domain")
+    parser.add_argument("--study", nargs="+", metavar="RULE=CLAUSE",
+                        help="with --flow, link a fresh study to the lab endpoints and emit only its DAG to stdout")
     args = parser.parse_args()
-    output = DATA / "admitted_dags"
+    if (args.outlet or args.weather) and not args.study:
+        parser.error("selecting a flow source requires --flow --study")
+    if args.study:
+        if not args.flow or args.check:
+            parser.error("--study requires --flow and cannot update or check fixtures")
+        parts = {}
+        for text in args.study:
+            key, _, clause = text.partition("=")
+            if not key or not clause or key in parts:
+                parser.error("give each studied clause a distinct rule key as RULE=CLAUSE")
+            parts[key] = clause
+        try:
+            study = flow_casts({"study": parts}, outlet="weather" if args.weather else args.outlet)["study"]
+        except (ValueError, KeyError) as exc:
+            parser.error(str(exc))
+        sys.stdout.buffer.write(dag_bytes(study, dag_id="study"))
+        return
+    output = flow.DATA / "admitted" if args.flow else DATA / "admitted_dags"
     if not args.check:
         output.mkdir(exist_ok=True)
-    cases = fixture_casts()
+    cases = flow_casts() if args.flow else fixture_casts()
     for name, cast in cases.items():
         path = output / f"{name}.json"
         payload = dag_bytes(cast, dag_id=name)

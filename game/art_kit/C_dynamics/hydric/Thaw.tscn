@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://art_kit/A_carriers/hydric/terrace.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/hydric/shelf.glb" id="2"]
+[ext_resource type="Material" path="res://art_kit/C_dynamics/hydric/Thaw.tres" id="3"]
+
+[node name="Thaw" type="Node3D"]
+script = ExtResource("1")
+carrier = ExtResource("2")
+surface = ExtResource("3")
+layer = 3

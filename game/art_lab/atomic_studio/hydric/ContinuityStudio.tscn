@@ -1,0 +1,145 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://art_lab/atomic_studio/hydric/continuity_studio.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/water/LiquidSkin.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/hydric/shelf.glb" id="3"]
+[ext_resource type="Shader" path="res://art_lab/atomic_studio/hydric/reference_bed.gdshader" id="4"]
+[ext_resource type="Shader" path="res://art_lab/atomic_studio/hydric/scrim.gdshader" id="5"]
+
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/props/cistern.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_flagstone_cluster_a.glb" id="cover"]
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/hydric/Surface.tscn" id="7"]
+
+[ext_resource type="Material" path="res://art_kit/B_media/water/Reservoir.tres" id="8"]
+
+[ext_resource type="Script" path="res://art_kit/D_events/D02_water_spray/impact_drops.gd" id="spray"]
+[ext_resource type="PackedScene" path="res://art_kit/D_events/D02_water_spray/spray_seed.glb" id="drop"]
+[ext_resource type="PackedScene" path="res://art_kit/D_events/D03_surface_film/WetContact.tscn" id="film"]
+
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/optical/GildedEdge.tscn" id="GildedEdge"]
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/optical/Lens.tscn" id="Lens"]
+[ext_resource type="PackedScene" path="res://art_kit/C_dynamics/optical/Glints.tscn" id="Glints"]
+[ext_resource type="PackedScene" path="res://art_kit/E_director/lighting/OutletLight.tscn" id="OutletLight"]
+
+[ext_resource type="PackedScene" path="res://art_kit/C_dynamics/droplets/Shower.tscn" id="Shower"]
+[ext_resource type="PackedScene" path="res://art_kit/C_dynamics/droplets/Beads.tscn" id="Beads"]
+[ext_resource type="PackedScene" path="res://art_kit/C_dynamics/droplets/Streaks.tscn" id="Streaks"]
+
+[sub_resource type="ShaderMaterial" id="backdrop"]
+shader = ExtResource("5")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("backdrop")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.58, 0.73, 1)
+ambient_light_energy = 0.52
+reflected_light_source = 1
+
+[sub_resource type="ShaderMaterial" id="bed"]
+shader = ExtResource("4")
+resource_local_to_scene = true
+
+[node name="ContinuityStudio" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Spring" type="Marker3D" parent="."]
+position = Vector3(-0.41, 1.41, -0.21)
+rotation = Vector3(1.5707963, 0, 0)
+
+[node name="Canopy" type="Marker3D" parent="."]
+position = Vector3(0, 4.8, 0)
+rotation = Vector3(-1.5707963, 0, 0)
+
+[node name="Mobile" type="Marker3D" parent="."]
+transform = Transform3D(0.9992001, 0, 0.03998933, 0.03998933, 0, -0.9992001, 0, 1, 0, 0.72, 0.91, 0.02)
+
+[node name="Cistern" parent="." instance=ExtResource("6")]
+
+[node name="Cover" parent="." instance=ExtResource("cover")]
+visible = false
+position = Vector3(-1.93, 0.855, -1.246)
+scale = Vector3(0.52, 0.64, 0.43)
+
+[node name="Pool" parent="." instance=ExtResource("7")]
+subject = "cistern"
+surface = ExtResource("8")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-56, -42, 0)
+light_color = Color(1, 0.929, 0.83, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 20.0
+
+[node name="Liquid" parent="." instance=ExtResource("2")]
+subject = "suspension"
+
+[node name="Bed" parent="." instance=ExtResource("3")]
+
+[node name="Floor" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Camera" type="Camera3D" parent="."]
+projection = 1
+size = 4.46
+
+[node name="Optics" type="Node3D" parent="."]
+
+[node name="GildedEdge" type="Node3D" parent="Optics"]
+
+[node name="Atom" parent="Optics/GildedEdge" instance=ExtResource("GildedEdge")]
+subject = "issuance"
+
+[node name="Lens" type="Node3D" parent="Optics"]
+
+[node name="Atom" parent="Optics/Lens" instance=ExtResource("Lens")]
+subject = "issuance"
+
+[node name="Glints" type="Node3D" parent="Optics"]
+
+[node name="Atom" parent="Optics/Glints" instance=ExtResource("Glints")]
+subject = "issuance"
+
+[node name="OutletLight" type="Node3D" parent="Optics"]
+
+[node name="Atom" parent="Optics/OutletLight" instance=ExtResource("OutletLight")]
+subject = "issuance"
+
+[node name="Air" type="Node3D" parent="."]
+
+[node name="Shower" parent="Air" instance=ExtResource("Shower")]
+
+[node name="Beads" parent="Air" instance=ExtResource("Beads")]
+
+[node name="Streaks" parent="Air" instance=ExtResource("Streaks")]
+
+[node name="Impacts" type="Node3D" parent="."]
+
+[node name="Return" type="MultiMeshInstance3D" parent="Impacts"]
+script = ExtResource("spray")
+seed_mesh = ExtResource("drop")
+receiver_id = "cistern"
+spread = 0.76
+impulse_per_drop = 19.0
+limit = 380
+
+[node name="Stone" type="MultiMeshInstance3D" parent="Impacts"]
+script = ExtResource("spray")
+seed_mesh = ExtResource("drop")
+receiver_id = "stone"
+other_receivers = PackedStringArray("masonry")
+spread = 0.86
+impulse_per_drop = 27.0
+limit = 510
+
+[node name="Film" parent="." instance=ExtResource("film")]
+receiver_id = "stone"
+other_receivers = PackedStringArray("masonry")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[connection signal="ready" from="Bed" to="." method="_mount_bed" binds=[SubResource("bed")]]

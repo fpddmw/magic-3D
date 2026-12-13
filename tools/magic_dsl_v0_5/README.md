@@ -2,6 +2,30 @@
 
 Run from the repository root. The compiler uses the Python runtime and pinned dependency from `tools/magic_dsl_v0_3/requirements.txt`.
 
+## Liquid sources and motion in AtomicStudio
+
+The opt-in `0.5.flow.1` edition adds `FlowPort.HANDLE` only to fluid graphs.
+Use `--flow --check` to check the eleven scoped exports. The original
+`--check` still addresses the 29 older DAGs. One-off assemblies go to stdout
+and never modify the fixtures. Every right-hand name must be a registered
+clause. Keys on the left can be renamed.
+
+```sh
+python3 -B -m tools.magic_dsl_v0_5.exporter --flow --study \
+    channel=draw_liquid ceiling=keep_inside anchor=draw_near buoyancy=balance_weight
+python3 -B -m tools.magic_dsl_v0_5.exporter --flow --weather --study \
+    intake=receive_fall ceiling=keep_inside anchor=align_inward buoyancy=balance_weight
+python3 -B -m tools.magic_dsl_v0_5.exporter --flow --outlet overhead --study \
+    intake=scatter ceiling=keep_inside anchor=align_inward buoyancy=balance_weight
+```
+
+The [lab snapshot](../../game/data/magic_v0_5/flow/assemblies.json)
+supplies the live addresses used at link time. The ledger checks the
+principal, generation, lot, medium and role again at execution. See the
+[contract and launch example](../../docs/v0.5/flow_contract.md) to load
+the result with `--flow-study`. This edition only supports independent
+sustained contributions on one controlled lot, with up to one source of pond water, incident liquid or authorized creation.
+
 ```python
 from pathlib import Path
 from tools.magic_dsl_v0_5 import (

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Decodes the exported wire format into typed runtime nodes and rule scopes.
 const Gravity = preload("res://world_law/proxies/pure_gravity_well_proxy.gd")
+const FlowAdmission = preload("res://world_law/runner_ops/flow_admission.gd")
+var fluid: FlowAdmission
 const PORTS := ["Locus", "BodySet", "FieldHandle", "RelationHandle", "ReserveHandle"]
 const PHASES := ["enter", "active", "repeat", "exit"]
 const ABILITIES := ["form", "end", "handoff_world", "charge", "impulse", "sustain_force",
@@ -33,6 +35,11 @@ func decode(dag: Dictionary) -> bool:
 		if not dag.get(key) is Dictionary:
 			return fail("invalid_graph")
 	var tariff: Dictionary = TARIFF.data
+	var edition: Variant = dag.get("recipe_version")
+	var version: String = tariff.get("edition_versions", {}).get(edition, tariff.get("version"))
+	if edition == FlowAdmission.TARIFF.data.edition:
+		fluid = FlowAdmission.new()
+		version = fluid.tariff.version
 	limits = REGISTRY.data.limits
 	units = tariff.world_units
 	scale = tariff.scale.get(dag.get("scale"), 0)
@@ -49,7 +56,7 @@ func decode(dag: Dictionary) -> bool:
 	physics = dag.budget.get("physics", {})
 	if not amount(physics.get("sustained_force_ceiling_n", 0), 1e9):
 		return fail("invalid_physics_budget")
-	if scale <= 0 or mana.get("tariff_version") != tariff.get("edition_versions", {}).get(dag.get("recipe_version"), tariff.get("version")) \
+	if scale <= 0 or mana.get("tariff_version") != version \
 			or not mana.get("rates") is Dictionary or not amount(mana.get("upfront_mana"), limits.mana_upfront) \
 			or not amount(mana.get("max_paid_mana"), 1e6) or mana.max_paid_mana < mana.upfront_mana \
 			or not amount(mana.get("reserve_capacity", 0), limits.mana_upfront) \
@@ -61,6 +68,8 @@ func decode(dag: Dictionary) -> bool:
 	var concepts := index(dag.concepts)
 	var relations := index(dag.relations)
 	var contracts := index(dag.contracts)
+	if fluid and not fluid.audit(dag, limits, subjects, concepts, contracts):
+		return fail("invalid_flow_contract")
 	for row in dag.nodes:
 		if not row is Dictionary or not name_valid(row.get("id")) or nodes.has(row.id) \
 				or not contracts.has(row.get("contract")) or row.get("join") not in ["all", "any"]:
@@ -69,7 +78,11 @@ func decode(dag: Dictionary) -> bool:
 			return false
 	if not parse_edges(dag.edges) or not topology(dag.entry):
 		return false
-	return parse_rules(dag.ports, dag.scope, dag.edges, dag.budget.reserve_obligations)
+	if not parse_rules(dag.ports, dag.scope, dag.edges, dag.budget.reserve_obligations):
+		return false
+	if fluid and not fluid.scopes(rules, nodes):
+		return fail("invalid_flow_scope")
+	return true
 
 
 func parse_node(row: Dictionary, contract: Dictionary, subjects: Dictionary,
@@ -95,7 +108,7 @@ func parse_node(row: Dictionary, contract: Dictionary, subjects: Dictionary,
 			return fail("invalid_operation")
 		operations[phase] = []
 		for op in ops:
-			if not op is Dictionary or op.get("ability") not in ABILITIES or not name_valid(op.get("target")):
+			if not op is Dictionary or (op.get("ability") not in ABILITIES and not (fluid and op.get("ability") in FlowAdmission.EXTRA)) or not name_valid(op.get("target")):
 				return fail("unsupported_operation")
 			if op.ability in ["accelerate", "project", "impulse", "sustain_force"] and op.get("axis") not in AXES:
 				return fail("invalid_drive")
@@ -210,10 +223,12 @@ func parse_rule(key: String, port: Dictionary, scope: Dictionary) -> bool:
 			or not scope.mechanisms.all(name_valid) or not collateral is Dictionary or collateral.get("direct_targets") != false \
 			or collateral.get("mode") not in ["none", "physical_transfer"] or not scope.get("act") is Array:
 		return fail("invalid_rule_scope")
-	var targets: Dictionary = port.inputs
+	var targets: Dictionary = port.inputs.duplicate(true)
 	for input in targets.values():
-		if not input is Dictionary or input.get("type") not in PORTS:
+		if not input is Dictionary or (input.get("type") not in PORTS and not (fluid and input.get("type") == "FlowHandle")):
 			return fail("invalid_port_type")
+		if fluid and ((input.type == "FlowHandle" and input.size() != 4) or (input.type == "Locus" and input.size() != 1)):
+			return fail("invalid_flow_signature")
 	var bound_type: String = targets[selector.input].type
 	var radius: Variant = selector.get("radius_m")
 	var selection_type: String = selector.get("target_type", "")
@@ -366,6 +381,8 @@ func bind_port(edge: Dictionary) -> bool:
 
 
 static func _address_type(pin: Dictionary) -> String:
+	if pin.get("kind") == "flow":
+		return "FlowHandle" if pin.get("view") == "handle" else ""
 	if pin.has("xyz") or pin.get("view") == "position":
 		return "Locus" if pin.get("kind") != "reserve" else ""
 	if pin.get("view") == "members":
@@ -391,7 +408,7 @@ static func address(source: Variant) -> Dictionary:
 		if xyz is Array and xyz.size() == 3 and xyz.all(func(v): return typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(v)):
 			return {"xyz": Vector3(xyz[0], xyz[1], xyz[2])}
 		return {}
-	if source.get("kind") == "world_handle" and source.get("namespace") in ["world", "body_set", "field", "relation", "reserve"] \
+	if source.get("kind") == "world_handle" and source.get("namespace") in ["world", "body_set", "field", "relation", "reserve", "flow"] \
 			and name_valid(source.get("id")) and source.get("view") in ["position", "members", "handle"]:
 		var value: Variant = source.get("generation")
 		if value is String and value.is_valid_int() and int(value) > 0 and str(int(value)) == value:

@@ -6,7 +6,8 @@ from pathlib import Path
 import bpy
 from mathutils import Matrix, Vector, noise
 
-OUT = Path(__file__).resolve().parents[2] / "game/art_kit/atoms_v0_4/compressed_matter_core/basalt.glb"
+KIT = Path(__file__).resolve().parents[2] / "game/art_kit"
+OUT = KIT / "A_carriers/atoms_v0_4/compressed_matter_core/basalt.glb"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -118,7 +119,7 @@ for index in range(16):
         axis = Vector(tuple(n[i]/stretch[i] for i in range(3)))
         scaled.append((axis.normalized(), d/axis.length))
     solid(f"{kind}_{index:02d}",scaled,(.035+.015*rng.random()) * min(stretch))
-dest = OUT.parent.parent / "procedural_clipped_shards" / "cleavage_library.glb"
+dest = KIT / "C_dynamics/atoms_v0_4/procedural_clipped_shards/cleavage_library.glb"
 bpy.ops.export_scene.gltf(filepath=str(dest), export_format="GLB", export_vertex_color="ACTIVE", export_tangents=True)
 
 

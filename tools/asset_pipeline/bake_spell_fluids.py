@@ -15,7 +15,7 @@ import openvdb
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRATCH = ROOT / ".local/spell_build"
-TEXTURES = ROOT / "game/art_kit/spells/textures"
+TEXTURES = ROOT / "game/art_kit/B_media/fluid_textures"
 FRAMES = 64
 RESOLUTION = 56
 CELL = 128

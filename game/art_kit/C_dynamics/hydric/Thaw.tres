@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/B_media/hydric/terrace.gdshader" id="1"]
+
+[ext_resource type="Texture2D" path="res://art_kit/B_media/water/textures/current.png" id="2"]
+
+[ext_resource type="Texture2D" path="res://art_kit/B_media/ice/textures/ice_frost_scatter_cracks_v2_6.png" id="3"]
+
+[ext_resource type="Texture2D" path="res://art_kit/B_media/ice/textures/ice_v2_frost_fissure_packed.png" id="4"]
+
+[resource]
+render_priority = 2
+shader = ExtResource("1")
+shader_parameter/layer = 3
+shader_parameter/strokes = ExtResource("2")
+shader_parameter/scatter = ExtResource("3")
+shader_parameter/veins = ExtResource("4")

@@ -3,6 +3,8 @@
 from copy import deepcopy
 
 from tools.magic_dsl_v0_3 import admission
+
+from .flow import EDITION, FlowAdmission
 from tools.magic_dsl_v0_3.schema import REG
 
 FACES = ("Concepts", "Subjects", "Relations", "Contracts")
@@ -59,6 +61,8 @@ def rename(recipe, rename_id):
 
 
 def admit(recipe, path="recipe"):
+    if type(recipe) is dict and recipe.get("version") == EDITION:
+        return FlowAdmission(recipe, path)
     # The frozen graph validator prices and proves custody for every node. For
     # v0.5 manifested solids, its water-only solidify signature has no matching
     # frozen action. Prove that narrow extension with the existing, no-cheaper
@@ -119,4 +123,6 @@ def delivery_ops(recipe):
 
 
 def mechanism(op):
+    if op["ability"] == "accelerate" and "distribution" in op:
+        return "flow_drive"
     return REG["delivery"].get(op["ability"], op["ability"])

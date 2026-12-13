@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://art_lab/atomic_studio/hydric/ContinuityStudio.tscn" id="1"]
+[ext_resource type="JSON" path="res://data/magic_v0_5/flow/admitted/jet.json" id="2"]
+
+[node name="OutletStudy" instance=ExtResource("1")]
+start_in_gallery = true
+study = ExtResource("2")
+start_with_pool = false
+capacity_l = 64.0

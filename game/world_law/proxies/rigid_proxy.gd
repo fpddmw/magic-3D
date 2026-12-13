@@ -1180,6 +1180,25 @@ func _partition(hit: Dictionary, parent_frame: Transform3D, center: Vector3, vel
 		changes.shard_mounts[String(piece.get_meta("world_id"))] = piece.get_instance_id()
 	if partial:
 		changes.stump_mount = get_instance_id()
+	if record.geometry.has("volumetric_stream_tube"):
+		changes.body_mount = get_instance_id()
+		changes.shard_cut_planes = shard_planes
+		changes.shard_centroids_local = shard_centers
+		changes.shard_bases_parent_local = shard_bases
+	if partial and record.geometry.has("volumetric_stream_tube"):
+		# Preserve sample addresses and publish the occupancy of the retained
+		# sections. The renderer can then clip the original skin in parent space.
+		var tube: Dictionary = record.geometry.volumetric_stream_tube.duplicate()
+		var occupied := PackedFloat32Array()
+		occupied.resize(tube.spine_points.size())
+		for part: Dictionary in _parts:
+			if part.has("axial_samples"):
+				for index in range(part.axial_samples.x, part.axial_samples.y + 1):
+					occupied[index] = 1.0
+		if occupied.has(1.0):
+			tube.bin_alive_mask = occupied
+			record.geometry.volumetric_stream_tube = tube
+			changes.stump_tube = tube
 	if hit.has("shard_count"):
 		changes.merge(fracture_geometry, true)
 	if hit.has("shard_count") or _bound_readout_bus() != null:

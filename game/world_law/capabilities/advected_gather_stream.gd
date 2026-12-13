@@ -44,7 +44,11 @@ class FlowHelperProxy extends RefCounted:
 		return stream._book.commit_advected_gather([stream.transit_id], target_id, requested_mg, self)
 
 
+# Optional imposed current. A zero current holds the mobile column on its
+# path. An unset drive retains the legacy free-flight launch and momentum.
+var _drive_m_s := -1.0
 var source_pool: Pool
+var catchment: Pool # Optional finite pool below an open span.
 var _fallback_pools: Array[Pool] = []
 var source_id := ""
 var target_id := ""
@@ -110,9 +114,20 @@ var _landing_support := RID()
 var _deposited_step_mg := 0
 var _severed_break_u := -1.0
 var _next_drain_chain_id := 1
+# With a fixed transverse constraint the shell stays at rest in the
+# constraint frame. Each mobile cell is one ordinary lot-bearing parcel.
+# The pore retains its geometry even when its last water drains away.
+var _section_capacity := PackedInt64Array()
+var _section_length := PackedFloat32Array()
+var _confined_origin := Vector3.ZERO
+var _rise_m := 0.0
+var core_radius_m := PackedFloat32Array()
+var core_fill := PackedFloat32Array()
+var axial_speed_m_s := PackedFloat32Array()
 var _active_drain_chain_id := 0
 var _splash_seq := 0
 var _last_step_dt := 0.0166667
+var _pool_impacts: Array[Dictionary] = []
 var _pending_plug_splash_events: Array[Dictionary] = []
 var _pending_drain_deposits: Array[Dictionary] = []
 var _last_aero_ctx: Dictionary = {}
@@ -181,10 +196,12 @@ func configure(pool: Pool, target_world: Vector3, destination: String,
 func _update_path() -> void:
 	if is_instance_valid(_target) and _target.is_inside_tree():
 		target_point = _target.global_position
-	source_point = source_pool.nearest_liquid_surface_point(target_point)
+	source_point = source_pool.nearest_liquid_surface_point(target_point) if _section_capacity.is_empty() else _confined_origin
 	_distance_m = source_point.distance_to(target_point)
 	var rise := 0.15 if _distance_m <= DIRECT_M else clampf(0.32 + _distance_m * 0.28, 0.35, 1.15)
 	arch_point = source_point.lerp(target_point, 0.45) + Vector3.UP * rise
+	if not _section_capacity.is_empty():
+		arch_point = source_point.lerp(target_point, 0.5) + Vector3.UP * _rise_m
 	_arc_length_m = _compute_arc_length()
 	path_blocked = false
 	if _distance_m <= DIRECT_M or not source_pool.is_inside_tree():
@@ -329,7 +346,185 @@ func _sample_hall_aero(pos: Vector3) -> Dictionary:
 	return _last_aero_ctx
 
 
+func constrain_section(origin: Vector3, radius_m: float, rise_m: float) -> bool:
+	if not _holder or total_drawn_mg > 0 or not origin.is_finite() or not is_finite(rise_m) \
+			or not is_finite(radius_m) or radius_m <= 0 or origin.distance_to(target_point) <= DIRECT_M:
+		return false
+	_confined_origin = origin
+	_rise_m = rise_m
+	for field in [_section_capacity, _section_length, core_radius_m, core_fill, axial_speed_m_s]:
+		field.resize(BIN_COUNT)
+		field.fill(0)
+	set_drive_speed(0)
+	_update_path()
+	for i in BIN_COUNT:
+		var ds := _eval_spine_point(float(i) / BIN_COUNT).distance_to(_eval_spine_point(float(i + 1) / BIN_COUNT))
+		_section_length[i] = ds
+		_section_capacity[i] = maxi(1, roundi(PI * radius_m * radius_m * ds * WATER_MG_M3))
+	_rebuild_bin_aggregates(0.0, false)
+	return not path_blocked
+
+
+func _pore_mg(i: int) -> int:
+	return maxi(0, _section_capacity[i] - solid_ice_mg[i])
+
+
+func _rebuild_constrained_sections() -> void:
+	var last_seal := -1
+	plug_bin_start = -1
+	plug_bin_end = -1
+	for i in BIN_COUNT:
+		var wet := liquid_mg[i]
+		var ice := solid_ice_mg[i]
+		var pore := _pore_mg(i)
+		var area_scale := PI * _section_length[i]
+		var inner := sqrt(float(pore) / (area_scale * WATER_MG_M3))
+		var outer := sqrt(inner * inner + float(ice) / (area_scale * ICE_MG_M3))
+		core_fill[i] = float(wet) / maxi(1, pore)
+		core_radius_m[i] = inner
+		shell_ice_ratio[i] = 1.0 - inner / maxf(1.0e-8, outer)
+		throat_open_ratio[i] = float(pore) / _section_capacity[i]
+		bin_alive_mask[i] = 1.0 if wet + ice > 0 else 0.0
+		bin_radius_m[i] = outer if ice > 0 else inner * sqrt(core_fill[i])
+		core_lock_ratio[i] = 1.0 if pore == 0 else 0.0
+		bin_turbulence[i] = 0.08 * minf(1.0, axial_speed_m_s[i])
+		# A solid is held in the frame of the constraint, not launched by
+		# the moving core. A blocked section cannot conduct upstream flux.
+		_locked_velocity[i] = Vector3.ZERO
+		if pore == 0:
+			if plug_bin_start < 0:
+				plug_bin_start = i
+				plug_bin_end = i
+			elif i == plug_bin_end + 1:
+				plug_bin_end = i
+			last_seal = i
+		if wet == 0:
+			axial_speed_m_s[i] = 0.0
+	plug_blocked = plug_bin_start >= 0
+	if plug_blocked:
+		plug_position = _eval_spine_point(float(plug_bin_start) / BIN_COUNT)
+	for i in BIN_COUNT:
+		if i <= last_seal:
+			axial_speed_m_s[i] = 0.0
+		velocity[i] = _eval_spine_tangent((float(i) + 0.5) / BIN_COUNT) * axial_speed_m_s[i]
+
+
+# A piston displacement through the connected wet cells. Inlet head is
+# bounded by the narrowest remaining bore. After closure only the open
+# tail beyond the LAST plug can empty. No mass crosses a sealed face.
+func _advance_constrained(requested_mg: int, dt: float) -> int:
+	if dt <= 0.0:
+		return 0
+	var cells: Array[Dictionary] = []
+	cells.resize(BIN_COUNT)
+	for p: Dictionary in _parcels:
+		cells[_u_to_bin(p.u)] = p
+	var start := 0
+	var conductance := INF
+	for i in BIN_COUNT:
+		var pore := _pore_mg(i)
+		if pore <= 0:
+			start = i + 1
+			conductance = INF
+		elif (start == 0 and requested_mg > 0) or liquid_mg[i] > 0:
+			# Empty pores behind a receding tail carry no flux.
+			# For the same applied force per volume, drive scales with
+			# bore area and quadratic drag with wetted perimeter. The
+			# equilibrium speed cap thus scales as sqrt(inner radius).
+			var open_fraction := float(pore) / float(_section_capacity[i])
+			var resistance_factor := sqrt(sqrt(open_fraction))
+			conductance = minf(conductance, float(pore) * resistance_factor / _section_length[i])
+	var limit := maxi(1, roundi(conductance * _transport_speed() * dt)) if is_finite(conductance) and _transport_speed() > 0 else 0
+	var incoming := 0
+	var lots := {}
+	if start == 0 and requested_mg > 0 and not path_blocked and limit > 0:
+		var moved := _book.commit_advected_gather([source_id], transit_id, mini(limit, requested_mg), _flow)
+		incoming = moved.transferred_mg
+		total_drawn_mg += incoming
+		in_flight_mg += incoming
+		_rate_mg_s = float(incoming) / dt
+		lots = moved.lots
+		_merge_lots_dict(_flying_lots, lots)
+	var draining := incoming == 0
+	var previous_phase := flow_phase.duplicate()
+	axial_speed_m_s.fill(0)
+	for i in range(start, BIN_COUNT):
+		if cells[i].is_empty():
+			if incoming <= 0:
+				continue
+			cells[i] = {"u": (float(i) + 0.5) / BIN_COUNT, "liquid_mg": 0, "slush_mg": 0, "lots": {}}
+		var cell := cells[i]
+		var pore := _pore_mg(i)
+		var held := int(cell.liquid_mg)
+		var outgoing := maxi(0, held + incoming - pore)
+		# In a draining slug the free surface at the back recedes first.
+		if draining:
+			outgoing = mini(held, limit)
+			draining = false
+		_merge_lots_dict(cell.lots, lots)
+		cell.liquid_mg = held + incoming - outgoing
+		axial_speed_m_s[i] = float(maxi(incoming, outgoing)) * _section_length[i] / (pore * dt)
+		# Transport a continuous material coordinate, so a tracer keeps
+		# its identity across cells with different local speeds.
+		var distance := dt * axial_speed_m_s[i]
+		if i > start and liquid_mg[i - 1] > 0:
+			if held == 0:
+				flow_phase[i] = previous_phase[i - 1]
+			var dx := 0.5 * (_section_length[i] + _section_length[i - 1])
+			flow_phase[i] += (previous_phase[i - 1] - flow_phase[i]) * minf(1., distance / dx)
+		flow_phase[i] += distance
+		lots = _split_lots_dict(cell.lots, outgoing)
+		incoming = outgoing
+	_parcels.clear()
+	for cell in cells:
+		if not cell.is_empty() and cell.liquid_mg > 0:
+			_parcels.append(cell)
+	if incoming > 0:
+		arrived_mg = incoming
+		total_arrived_mg += incoming
+		in_flight_mg -= incoming
+		for lot in lots:
+			_flying_lots[lot] -= lots[lot]
+			if _flying_lots[lot] <= 0:
+				_flying_lots.erase(lot)
+	_step_ballistic_parcels(dt)
+	_rebuild_bin_aggregates(dt, false)
+	return arrived_mg
+
+
+# Drop unsupported mobile material at its current position. The shell
+# alone transfers to rigid custody. Existing ballistic settlement pays
+# the catchment, so release never returns water to an upstream reservoir.
+func release_constraint(bus: Object, meta: Dictionary) -> void:
+	if closed or _section_capacity.is_empty():
+		return
+	var chain := _next_drain_chain_id
+	_next_drain_chain_id += 1
+	for p: Dictionary in _parcels:
+		var u := float(p.u)
+		var i := _u_to_bin(u)
+		if solid_ice_mg[i] > 0:
+			chain += 1
+		_detach_parcel_ballistic(p, _eval_spine_point(u), velocity[i], "downstream_drain", chain, u)
+		ballistic_water_parcels[-1].radius_m = core_radius_m[i] * sqrt(core_fill[i])
+	_parcels.clear()
+	set_drive_speed(0)
+	_rebuild_bin_aggregates(0, false)
+	_maybe_detach_fully_frozen(bus, meta, _flow.receipts)
+
+
+func set_drive_speed(m_s: float) -> void:
+	if is_finite(m_s):
+		_drive_m_s = clampf(m_s, 0.0, SPEED_M_S)
+
+
+func _transport_speed() -> float:
+	return _drive_m_s if _drive_m_s >= 0.0 else SPEED_M_S
+
+
 func _base_ballistic_speed() -> float:
+	if _drive_m_s >= 0.0:
+		return _drive_m_s
 	var apex_y := maxf(arch_point.y, maxf(source_point.y, target_point.y) + 0.12)
 	var t_up := sqrt(2.0 * maxf(0.12, apex_y - source_point.y) / G_M_S2)
 	var t_down := sqrt(2.0 * maxf(0.12, apex_y - target_point.y) / G_M_S2)
@@ -348,6 +543,8 @@ func advance_step(requested_mg: int, dt: float) -> int:
 	if not _holder or closed or not is_finite(dt) or dt < 0.0:
 		return 0
 	_last_step_dt = dt if dt > 0.0 else (1.0 / float(Engine.physics_ticks_per_second))
+	if not _section_capacity.is_empty():
+		return _advance_constrained(requested_mg, dt)
 	var new_continuous_sub_drawn := 0
 	var new_continuous_lots := {}
 	if not source_exhausted():
@@ -356,7 +553,7 @@ func advance_step(requested_mg: int, dt: float) -> int:
 		_update_path()
 		if path_blocked and _parcels.is_empty():
 			try_advance_fallback_source()
-	var rem_req := requested_mg
+	var rem_req := 0 if _drive_m_s == 0.0 else requested_mg
 	while rem_req > 0 and not path_blocked and is_instance_valid(source_pool) and source_pool.total_liquid_mg() > 0:
 		var moved := _book.commit_advected_gather([source_id], transit_id, rem_req, _flow)
 		var drawn: int = moved.transferred_mg
@@ -403,7 +600,7 @@ func advance_step(requested_mg: int, dt: float) -> int:
 		max_allowed_u = _severed_break_u
 
 	var dist_safe := maxf(_distance_m, 0.001)
-	var base_du := (SPEED_M_S * dt) / dist_safe
+	var base_du := (_transport_speed() * dt) / dist_safe
 	var blocked_bin_mass := 0
 	var plug_u_limit := (float(plug_bin_start) - 0.15) / float(BIN_COUNT) if plug_bin_start >= 0 else 1.0
 	if _severed_break_u >= 0.0 and not plug_blocked:
@@ -420,7 +617,7 @@ func advance_step(requested_mg: int, dt: float) -> int:
 		var step_du := base_du * f_visc * throat_f * lock_f
 		var u_next := u_cur + step_du
 
-		if u_cur <= max_allowed_u and max_allowed_u < INF and u_next >= plug_u_limit:
+		if base_du > 0.0 and u_cur <= max_allowed_u and max_allowed_u < INF and u_next >= plug_u_limit:
 			var p_mass := int(parcel.liquid_mg) + int(parcel.slush_mg)
 			if _severed_break_u < 0.0 and blocked_bin_mass + p_mass <= PLUG_BACKPRESSURE_CAP_MG:
 				parcel.u = maxf(u_cur, clampf(plug_u_limit - 0.01, 0.0, 0.99))
@@ -431,7 +628,7 @@ func advance_step(requested_mg: int, dt: float) -> int:
 			_parcels.remove_at(index)
 			continue
 
-		if u_cur > max_allowed_u and max_allowed_u < INF and plug_bin_end >= 0 and u_cur > float(plug_bin_end + 1) / float(BIN_COUNT):
+		if base_du > 0.0 and u_cur > max_allowed_u and max_allowed_u < INF and plug_bin_end >= 0 and u_cur > float(plug_bin_end + 1) / float(BIN_COUNT):
 			# Downstream unsupported parcel detaches cleanly into gravity ballistic parcel sharing one drain tail chain_id
 			if _active_drain_chain_id == 0:
 				_active_drain_chain_id = _next_drain_chain_id
@@ -454,7 +651,7 @@ func advance_step(requested_mg: int, dt: float) -> int:
 
 	# Subdivide continuous real-time draws evenly across [0, du_entry) so streams have zero gap seams
 	if new_continuous_sub_drawn > 0:
-		var du_entry := (SPEED_M_S * dt) / dist_safe
+		var du_entry := (_transport_speed() * dt) / dist_safe
 		var k_sub := clampi(ceili(du_entry * float(BIN_COUNT) * 2.0), 2, 8)
 		var rem_sub := new_continuous_sub_drawn
 		@warning_ignore("integer_division")
@@ -483,7 +680,7 @@ func advance_step(requested_mg: int, dt: float) -> int:
 
 	# Detach plugged span when downstream fluid has drained and either upstream backpressure
 	# overflows the plug face (_plug_deflected_mg > 0) or both ends of the fluid column empty.
-	if plug_blocked and auto_detach_plug and plug_bin_start >= 0:
+	if plug_blocked and auto_detach_plug and plug_bin_start >= 0 and _drive_m_s != 0.0:
 		var upstream_mobile := 0
 		var downstream_mobile := 0
 		for b_i in BIN_COUNT:
@@ -583,7 +780,7 @@ func _detach_parcel_ballistic(parcel: Dictionary, pos: Vector3, vel: Vector3, or
 	var p_mass := int(parcel.liquid_mg) + int(parcel.slush_mg)
 	if p_mass <= 0:
 		return
-	var v_init := vel if vel.length_squared() > 0.04 else _eval_spine_tangent(float(parcel.u)) * (_base_ballistic_speed() * 0.65)
+	var v_init := vel if not _section_capacity.is_empty() or vel.length_squared() > 0.04 else _eval_spine_tangent(float(parcel.u)) * (_base_ballistic_speed() * 0.65)
 	var rad := clampf(pow(float(p_mass) / WATER_MG_M3, 1.0 / 3.0) * 0.55, 0.035, 0.14)
 	ballistic_water_parcels.append({
 		"position": pos,
@@ -603,7 +800,9 @@ func _step_ballistic_parcels(dt: float) -> void:
 		return
 	var space: PhysicsDirectSpaceState3D = source_pool.get_world_3d().direct_space_state if is_instance_valid(source_pool) and source_pool.is_inside_tree() else null
 	var floor_y := source_point.y if not is_instance_valid(landing_surface) or not is_instance_valid(landing_surface.engine_binding) else landing_surface.engine_binding.global_position.y
-	if is_instance_valid(source_pool):
+	if is_instance_valid(catchment):
+		floor_y = catchment.global_position.y + catchment.waterline_y_local()
+	elif is_instance_valid(source_pool):
 		floor_y = maxf(0.0, source_pool.global_position.y + source_pool.waterline_y_local())
 	for i in range(ballistic_water_parcels.size() - 1, -1, -1):
 		var p: Dictionary = ballistic_water_parcels[i]
@@ -633,7 +832,7 @@ func _step_ballistic_parcels(dt: float) -> void:
 
 		if not hit_pos.is_finite() and next_pos.y <= floor_y + 0.02:
 			hit_pos = Vector3(next_pos.x, floor_y, next_pos.z)
-			hit_rec = _find_fallback_drain_destination(hit_pos)
+			hit_rec = catchment.record if is_instance_valid(catchment) else _find_fallback_drain_destination(hit_pos)
 
 		if hit_pos.is_finite() and hit_rec != null:
 			var settled := _settle_ballistic_parcel_to_record(p, hit_rec, hit_pos)
@@ -685,6 +884,12 @@ func _settle_ballistic_parcel_to_record(parcel: Dictionary, dest_rec: Ledger.Wor
 	flushed_mg += settled_total
 	if is_instance_valid(dest_rec.engine_binding) and dest_rec.engine_binding is Pool:
 		(dest_rec.engine_binding as Pool).on_advected_water_deducted(-settled_total)
+		# Pool level already represents the settled mass, never lay a wet
+		# ground film over the free surface of the receiving reservoir.
+		if dest_rec.engine_binding == catchment:
+			_pool_impacts.append({"position": hit_pos, "speed_m_s": (parcel.velocity as Vector3).length(),
+					"mass_mg": settled_total})
+			return settled_total
 	else:
 		if not dest_rec.components.has("surface"):
 			dest_rec.components["surface"] = {"area_m2": 196.0, "film_capacity_mg": 50_000_000}
@@ -716,6 +921,9 @@ func _rebuild_bin_aggregates(dt: float, sample_aero: bool) -> void:
 		slush_mg[b] += sm
 		mobile_lots_mass += lm + sm
 
+	if not _section_capacity.is_empty():
+		_rebuild_constrained_sections()
+		return
 	var v_base := _base_ballistic_speed()
 	var ds := maxf(0.02, maxf(_arc_length_m, _distance_m) / float(BIN_COUNT))
 	var turb_sum := 0.0
@@ -772,7 +980,9 @@ func _rebuild_bin_aggregates(dt: float, sample_aero: bool) -> void:
 			var tangent_i := _eval_spine_tangent(u_c)
 			if core_lock_ratio[i] < 0.88:
 				velocity[i] = tangent_i * speed_i
-				if speed_i > 0.05:
+				if _drive_m_s >= 0.0:
+					_locked_velocity[i] = velocity[i]
+				elif speed_i > 0.05:
 					_locked_velocity[i] = tangent_i * maxf(speed_i, 1.8)
 			else:
 				if _locked_velocity[i].length_squared() < 0.04:
@@ -866,8 +1076,16 @@ func apply_cooling_flux(
 			weights[i] = 0.0
 			continue
 		var w := 1.0 if not is_finite(eff_rad) else clampf(1.0 - (d / maxf(0.15, eff_rad)) * 0.65, 0.25, 1.0)
-		weights[i] = w
-		total_w += w
+		if not _section_capacity.is_empty():
+			# A fixed exterior heat sink. Partition incident power by
+			# exposed area, with increasing resistance through the wall.
+			var wall := maxf(0.0, bin_radius_m[i] - core_radius_m[i])
+			w *= bin_radius_m[i] * _section_length[i]
+			total_w += w
+			weights[i] = w / (1.0 + wall / 0.115)
+		else:
+			weights[i] = w
+			total_w += w
 		active_cool_bins += 1
 
 	if total_w <= 0.0 or max_possible_uJ < FUSION_UJ_PER_MG:
@@ -911,7 +1129,7 @@ func apply_cooling_flux(
 		var flash_gate := smoothstep(0.95, 2.40, pi_cool)
 		bin_flash_gate[i] = flash_gate
 		var turb_mix := smoothstep(0.25, 0.68, bin_turbulence[i])
-		var f_frazil := turb_mix * (1.0 - flash_gate)
+		var f_frazil := turb_mix * (1.0 - flash_gate) if _section_capacity.is_empty() else 0.0
 
 		var dm_freeze := mini(m_liq_i, max_mg)
 		var spend_uJ := dm_freeze * FUSION_UJ_PER_MG
@@ -971,6 +1189,13 @@ func apply_cooling_flux(
 	last_pi_cool_mean = (pi_sum / float(pi_count)) if pi_count > 0 else 0.0
 	_rebuild_bin_aggregates(0.0, false)
 
+	if not _section_capacity.is_empty():
+		# Exterior cooling can expand outward. No fictitious sealed pressure.
+		_maybe_detach_fully_frozen(readout_bus, meta, receipt_queue)
+		publish_step(readout_bus, meta)
+		return {"frozen_mg": total_solid_added, "slush_added_mg": 0, "solid_added_mg": total_solid_added,
+				"spent_uJ": total_spent_uJ, "pi_cool_mean": last_pi_cool_mean}
+
 	# Compute hydrostatic axial confinement overpressure stress_ratio[i] (Pascal's law inside sealed shell!)
 	for i in BIN_COUNT:
 		if bin_alive_mask[i] < 0.5:
@@ -1026,14 +1251,19 @@ func _bleed_overpressure_weep(bin_idx: int) -> void:
 		var bleed_mg := mini(avail, maxi(2_000, roundi(float(avail) * 0.025)))
 		p.liquid_mg = avail - bleed_mg
 		var bleed_lots := _split_lots_dict(p.lots, bleed_mg)
-		var u_c := (float(bin_idx) + 0.5) / float(BIN_COUNT)
-		var pos := _eval_spine_point(u_c)
+		var pos := _eval_spine_point(float(p.u))
+		var drop_r := pow(0.75 * float(bleed_mg) / (PI * WATER_MG_M3), 1.0 / 3.0)
+		# Bleeding relieves pressure in proportion to the escaping volume
+		# versus expansion of the frozen fraction. Avoid a leak every tick.
+		var expansion := float(solid_ice_mg[bin_idx]) * (WATER_MG_M3 / ICE_MG_M3 - 1.0)
+		stress_ratio[bin_idx] = maxf(0.0, stress_ratio[bin_idx] -
+				5.2 * float(bleed_mg) / maxf(1.0, expansion))
 		ballistic_water_parcels.append({
 			"position": pos,
-			"velocity": Vector3(0.18, -0.35, 0.0),
+			"velocity": velocity[bin_idx] + Vector3.DOWN * sqrt(2.0 * G_M_S2 * drop_r),
 			"mass_mg": bleed_mg,
 			"lots": bleed_lots,
-			"radius_m": 0.032,
+			"radius_m": drop_r,
 			"origin_kind": "overpressure_weep",
 		})
 		if int(p.liquid_mg) + int(p.slush_mg) <= 0:
@@ -1051,11 +1281,29 @@ func _maybe_detach_fully_frozen(readout_bus: Object, meta: Dictionary, receipt_q
 		if bin_alive_mask[i] > 0.5:
 			live_bins += 1
 			mobile_rem += int(liquid_mg[i]) + int(slush_mg[i])
-			if core_lock_ratio[i] >= 0.85 and solid_ice_mg[i] > 0:
+			if (not _section_capacity.is_empty() or core_lock_ratio[i] >= 0.85) and solid_ice_mg[i] > 0:
 				locked_bins += 1
 				if first_locked < 0:
 					first_locked = i
 				last_locked = i
+	# A held column has no upstream shear. Do not transfer an unpaid liquid
+	# core to a solid or lose a last, still mobile, end section.
+	if _drive_m_s == 0.0 or not _section_capacity.is_empty():
+		if mobile_rem > 0:
+			return
+		# Separate slugs have no shared material, hence no shared collider.
+		var end := last_locked
+		while end >= first_locked and first_locked >= 0:
+			var begin := end
+			while begin > first_locked and solid_ice_mg[begin - 1] > 0:
+				begin -= 1
+			var body := detach_frozen_span_to_rigid(_host_node, begin, end, readout_bus, meta, receipt_queue)
+			if is_instance_valid(body):
+				spawned_frozen_rigids.append(body)
+			end = begin - 1
+			while end >= 0 and solid_ice_mg[end] <= 0:
+				end -= 1
+		return
 	if first_locked >= 0 and (mobile_rem == 0 or locked_bins >= maxi(1, live_bins - 1)):
 		var proxy := detach_frozen_span_to_rigid(_host_node, first_locked, last_locked, readout_bus, meta, receipt_queue)
 		if is_instance_valid(proxy):
@@ -1082,6 +1330,7 @@ func detach_frozen_span_to_rigid(
 	var bin_masses := []
 	var bin_positions: Array[Vector3] = []
 	var bin_vels: Array[Vector3] = []
+	var apertures := PackedFloat32Array()
 	var bin_radii := PackedFloat32Array()
 	var bin_stress := PackedFloat32Array()
 	var bin_turb := PackedFloat32Array()
@@ -1104,10 +1353,14 @@ func detach_frozen_span_to_rigid(
 		var u_c := (float(i) + 0.5) / float(BIN_COUNT)
 		var pos_i := _eval_spine_point(u_c)
 		var vel_i := _locked_velocity[i] if _locked_velocity[i].length_squared() > 0.04 else _eval_spine_tangent(u_c) * _base_ballistic_speed()
+		if not _section_capacity.is_empty():
+			vel_i = Vector3.ZERO
 		span_mass += m_tot
 		bin_masses.append(float(m_tot))
 		bin_positions.append(pos_i)
 		bin_vels.append(vel_i)
+		if not _section_capacity.is_empty():
+			apertures.append(core_radius_m[i])
 		bin_radii.append(maxf(0.04, bin_radius_m[i]))
 		bin_stress.append(stress_ratio[i])
 		bin_turb.append(bin_turbulence[i])
@@ -1209,6 +1462,7 @@ func detach_frozen_span_to_rigid(
 		var box_sz := Vector3(seg_r * 2.0, seg_len, seg_r * 2.0)
 		var cut := Rigid.box_part(box_sz, Transform3D(seg_basis, mid))
 		cut.initial_size = box_sz
+		cut.axial_samples = Vector2i(seg_i, seg_end)
 		cut.weight = maxf(1.0, float(bin_masses[seg_i]))
 		cuts.append(cut)
 		if seg_end >= bin_positions.size() - 1:
@@ -1221,7 +1475,7 @@ func detach_frozen_span_to_rigid(
 	proxy._init_section_neck_arrays(moved_total)
 	holder.components.porosity_air = clampf(_last_frozen_porosity, 0.0, 0.90)
 	var tube_dict := {
-		"spine_points": local_pts,
+		"spine_points": local_pts, "bin_core_r_m": apertures,
 		"bin_r_m": bin_radii,
 		"bin_stress": bin_stress,
 		"bin_turbulence": bin_turb,
@@ -1268,16 +1522,54 @@ func detach_frozen_span_to_rigid(
 	return proxy
 
 
+# Outer limits in the same cell-centred coordinates as the readout. The
+# occupancy mask still decides every interior gap.
+func _occupied_extent() -> Vector2:
+	var lo := 1.0
+	var hi := 0.0
+	if not _section_capacity.is_empty():
+		# The leading/trailing cells can be partially occupied between
+		# physics ticks. Do not advance the tip in whole bin lengths.
+		for i in BIN_COUNT:
+			if bin_alive_mask[i] < 0.5:
+				continue
+			var fill := 1.0 if solid_ice_mg[i] > 0 else core_fill[i]
+			var from_back := _rate_mg_s <= 0 and i + 1 < BIN_COUNT and bin_alive_mask[i + 1] > 0.0
+			lo = minf(lo, (i - 0.5 + (1.0 - fill if from_back else 0.0)) / (BIN_COUNT - 1))
+			hi = maxf(hi, (i - 0.5 + (1.0 if from_back else fill)) / (BIN_COUNT - 1))
+		return Vector2(lo, hi).clamp(Vector2.ZERO, Vector2.ONE) if lo < hi else Vector2(0, 1)
+	for parcel: Dictionary in _parcels:
+		var u := float(parcel.u)
+		lo = minf(lo, u)
+		hi = maxf(hi, u)
+	for i in BIN_COUNT:
+		if solid_ice_mg[i] > 0:
+			lo = minf(lo, float(i) / BIN_COUNT)
+			hi = maxf(hi, float(i + 1) / BIN_COUNT)
+	if lo >= hi:
+		return Vector2(0, 1)
+	var ends := (Vector2(lo, hi) * BIN_COUNT - Vector2(0.5, 0.5)) / (BIN_COUNT - 1)
+	return ends.clamp(Vector2.ZERO, Vector2.ONE)
+
+
 func publish_step(readout_bus: Object, meta: Dictionary) -> void:
 	if is_instance_valid(readout_bus):
 		_last_readout_bus = weakref(readout_bus)
 		_last_readout_meta = meta.duplicate(true)
 	var active := not closed and (_rate_mg_s > 0.0 or in_flight_mg > 0 or arrived_mg > 0 or not ballistic_water_parcels.is_empty())
-	var area := _rate_mg_s / (WATER_MG_M3 * SPEED_M_S)
+	var speed := _transport_speed()
+	var area := _rate_mg_s / (WATER_MG_M3 * speed) if speed > 0.0 else 0.0
 	var progress := 1.0 if arrived_mg > 0 else 0.0
 	if not _parcels.is_empty() and arrived_mg == 0:
 		progress = clampf(float(_parcels[0].u), 0.0, 1.0)
-	var spine_full := Array(sample_spine_full(BIN_COUNT))
+	var spine_full: Array = []
+	if _drive_m_s >= 0.0:
+		# Sample at the mass centres also used at the rigid handoff. Using
+		# cell edges here would rescale every material coordinate at release.
+		for i in BIN_COUNT:
+			spine_full.append(_eval_spine_point((float(i) + 0.5) / float(BIN_COUNT)))
+	else:
+		spine_full = Array(sample_spine_full(BIN_COUNT))
 	var bp_out: Array = []
 	for bp: Dictionary in ballistic_water_parcels:
 		bp_out.append({
@@ -1305,22 +1597,30 @@ func publish_step(readout_bus: Object, meta: Dictionary) -> void:
 		"spine_points": spine_full,
 		"bin_r_m": bin_radius_m,
 		"bin_shell_ice": shell_ice_ratio,
+		"bin_core_r_m": core_radius_m,
+		"bin_core_fill": core_fill,
+		"bin_speed_m_s": axial_speed_m_s,
 		"bin_frazil_slush": frazil_slush_ratio,
 		"bin_core_lock": core_lock_ratio,
 		"bin_turbulence": bin_turbulence,
 		"bin_flow_phase": flow_phase,
 		"bin_stress_ratio": stress_ratio,
 		"bin_alive_mask": bin_alive_mask,
+		"exact_occupancy": _drive_m_s >= 0.0,
+		"mobile_extent": _occupied_extent() if _drive_m_s >= 0.0 else Vector2(0, 1),
 		"ballistic_parcels": bp_out,
+		"surface_impacts": _pool_impacts.duplicate(true),
+		"catchment_id": catchment.record.world_id if is_instance_valid(catchment) and catchment.record else "",
 		"porosity_air": meta.get("porosity_air", _last_frozen_porosity),
 		"latent_flux_w": meta.get("latent_flux_w", 0.0),
 	}, meta)
+	_pool_impacts.clear()
 	if _deposited_step_mg > 0:
 		_landing_area_m2 = maxf(0.025, float(landing_surface.components.surface.get("area_m2", 0.025)))
 		var wet := Flow.liquid_film_mg(landing_surface)
 		_publish_deposit(readout_bus, meta, wet, float(wet) / (WATER_MG_M3 * _landing_area_m2),
 			landing_surface.world_id)
-	elif arrived_mg > 0 and _distance_m > DIRECT_M and not landing_surface:
+	elif arrived_mg > 0 and _distance_m > DIRECT_M and not landing_surface and _section_capacity.is_empty():
 		# Transient contact over untracked terrain carries no deposited mass.
 		_landing_area_m2 = maxf(_landing_area_m2, 0.025 + area)
 		_publish_deposit(readout_bus, meta, 0, minf(0.0015, float(arrived_mg) / (WATER_MG_M3 * _landing_area_m2)))
@@ -1350,6 +1650,9 @@ func publish_step(readout_bus: Object, meta: Dictionary) -> void:
 			"wet_mass_mg": dp.mass_mg,
 			"delta_wet_mg": dp.delta_wet_mg,
 			"area_m2": dp.area_m2,
+			# Wetted footprint of this increment at the same 0.2 mm film
+			# depth as landing deposits, bounded by the receiving surface.
+			"radius_m": sqrt(minf(dp.area_m2, float(dp.delta_wet_mg) / (0.0002 * WATER_MG_M3)) / PI),
 			"thickness_m": dp.thickness_m,
 		}, meta)
 		_publish(readout_bus, &"contact_settlement", {

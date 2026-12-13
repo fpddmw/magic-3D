@@ -7,11 +7,16 @@ render_mode cull_back, depth_draw_always, diffuse_burley, specular_schlick_ggx;
 //   - LIGHTS_OFF == 0.000: EMISSION ONLY carries depth-guarded refracted screen_tex (0 ambient/emissive cheat).
 //   - Stress cracks strictly gated by state_tex_b.b (stress_ratio == 0 -> 0 cracks).
 
+#include "res://art_kit/B_media/ice/phase_strokes.gdshaderinc"
+
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 
 uniform sampler2D state_tex_a : repeat_disable, filter_linear; // R=R_m, G=shell_ice_ratio, B=frazil_slush_ratio, A=core_lock_ratio
 uniform sampler2D state_tex_b : repeat_disable, filter_linear; // R=turbulence, G=flow_phase_m, B=stress_ratio, A=alive_mask
+
+uniform bool section_resolved = false;
+uniform sampler2D section_tex : repeat_disable, filter_linear; // inner radius (m), fill fraction, speed (m/s)
 
 uniform sampler2D water_wave_tex : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D frost_fissure_tex : repeat_enable, filter_linear_mipmap;
@@ -84,6 +89,10 @@ void vertex() {
 	float t_gate = smoothstep(0.10, 0.82, turb);
 	float wave_packet = 0.72 + 0.42 * sin(v_phys_s * 2.6 - phase_m * 1.55);
 	float water_amp = r_local * (0.05 + 0.48 * t_gate * wave_packet) * (1.0 - shell * 0.32 * (1.0 - locked)) * (1.0 - locked);
+	if (section_resolved) {
+		float speed = textureLod(section_tex, u_coord, 0.).b;
+		water_amp *= smoothstep(0.,.45,speed)*(1.-smoothstep(0.,.03,shell));
+	}
 	float slush_amp = r_local * 0.28 * slush;
 	float disp = (w_coarse * 1.35 + f_bump * 0.95) * water_amp + slush_clump * slush_amp;
 	float cap_taper = (abs(COLOR.a - 0.5) < 0.45) ? clamp(COLOR.a * 2.0, 0.0, 1.0) : 1.0;
@@ -124,12 +133,16 @@ void fragment() {
 		float stress = clamp(max(sb.b, stress_override), 0.0, 1.0);
 		float wet_melt = clamp(v_wet_sheen, 0.0, 1.0);
 
+		vec3 section = texture(section_tex, u_coord).rgb;
+		bool resolved = section_resolved && v_is_droplet < .5;
+		float flow = resolved ? smoothstep(.0, .65, section.b) : 1.;
+		float coating = resolved ? smoothstep(0.,.075,shell) : 0.;
 		vec2 flow_uv_fast = vec2(v_phys_s * 0.42 - phase_m * 1.85, UV.y * 6.5);
 		vec2 flow_uv_mid = vec2(v_phys_s * 0.95 - phase_m * 1.15, UV.y * 3.2);
-		vec2 ice_uv = vec2(v_phys_s * 1.15 - phase_m * 0.25, UV.y * 2.0);
+		vec2 ice_uv = vec2(v_phys_s * 1.15, UV.y * 2.0);
 		vec2 w_fast = texture(water_wave_tex, flow_uv_fast).rg * 2.0 - 1.0;
 		vec2 w_mid = texture(water_wave_tex, flow_uv_mid).rg * 2.0 - 1.0;
-		vec2 water_n = mix(w_mid, w_fast, 0.58) * (1.0 - core_lock * 0.90);
+		vec2 water_n = mix(w_mid, w_fast, 0.58) * (1.0 - core_lock * 0.90) * flow * (1.-coating);
 		vec3 facet_ts = texture(facet_normal_tex, ice_uv * 1.25).rgb;
 		vec4 frost_sample = texture(frost_fissure_tex, ice_uv * 1.4);
 		vec4 bubble_sample = texture(interior_cracks_tex, flow_uv_mid * 1.45);
@@ -142,14 +155,15 @@ void fragment() {
 
 		vec3 wave_ts = normalize(vec3(water_n.x * (0.38 + 0.78 * turb), water_n.y * (0.28 + 0.55 * turb), 1.0)) * 0.5 + 0.5;
 		vec3 slush_ts = normalize(vec3((slush_grain.g - 0.5) * 1.55, (slush_grain.b - 0.5) * 1.55, 1.0)) * 0.5 + 0.5;
-		float solid_w = clamp(max(shell * 0.85, core_lock), 0.0, 1.0);
+		float solid_w = max(coating, clamp(max(shell * 0.85, core_lock), 0.0, 1.0));
 		vec3 surface_nrm_map = mix(wave_ts, facet_ts, solid_w * (1.0 - slush * 0.65));
 		surface_nrm_map = mix(surface_nrm_map, slush_ts, slush * 0.72);
 		surface_nrm_map = mix(surface_nrm_map, vec3(0.5, 0.5, 1.0), wet_melt * 0.65);
 		NORMAL_MAP = surface_nrm_map;
 		NORMAL_MAP_DEPTH = mix(0.68 + 0.42 * turb, 1.05, solid_w) * (1.0 - wet_melt * 0.65);
 
-		float shell_annulus = smoothstep(0.68, 0.22, ndv) * shell;
+		float calm = (1.0 - smoothstep(0.12, 0.67, turb)) * (1.0 - v_is_droplet);
+		float shell_annulus = (1.0 - smoothstep(0.22, 0.68, ndv)) * shell;
 		float core_channel = (1.0 - shell_annulus) * (1.0 - core_lock) * (1.0 - slush * 0.85);
 		float wave_fil_a = texture(water_wave_tex, vec2(v_phys_s * 0.28 - phase_m * 1.95, UV.y * 7.5)).g;
 		float wave_fil_b = texture(water_wave_tex, vec2(v_phys_s * 0.52 - phase_m * 1.40, UV.y * 4.5 + 0.37)).b;
@@ -195,7 +209,56 @@ void fragment() {
 		body_col = mix(body_col, vec3(0.86, 0.98, 1.0), clamp(overpressure_crack * 0.92, 0.0, 1.0));
 		vec3 wet_dark_glass = vec3(0.032, 0.048, 0.064);
 		body_col = mix(body_col, wet_dark_glass, wet_melt * 0.88);
-		ALBEDO = body_col;
+		// Side-lit laminar streams show an advancing crystalline annulus
+		// around a darker moving core. Turbulent spray keeps its foam response.
+		vec3 current = water_pigment(v_phys_s, UV.y, phase_m, water_n, ndv);
+		float fracture = max(sheet_vein, overpressure_crack);
+		float ice_edge = 1.0 - smoothstep(0.11, 0.62, ndv);
+		vec3 cut = ice_pigment(v_phys_s, UV.y, frost_sample.rg, ice_edge, fracture);
+		float depth = sqrt(shell) * 0.78;
+		float rind = max(core_lock, (1.0 - smoothstep(depth - 0.13, depth + 0.14, ndv)) * sqrt(shell));
+		if (resolved) {
+			// Project the radius onto the cross-section perpendicular to
+			// the local axis. The view selects a ray, never an ice fraction.
+			vec3 view_world = (INV_VIEW_MATRIX * vec4(V,0.)).xyz;
+			vec3 axis = normalize(v_tangent_world);
+			vec3 across = cross(view_world,axis);
+			across /= max(length(across), .0001);
+			float y = dot(normalize(v_world_nrm),across);
+			float offset = abs(y);
+			float bore = clamp(section.r/r_m,0.,1.);
+			float width = clamp(fwidth(offset)*1.25,.012,.072);
+			float edge = smoothstep(bore-width,bore+width,offset);
+			float water_chord = sqrt(max(0.,bore*bore-y*y));
+			float ice_path = sqrt(max(0.,1.-y*y))-water_chord;
+			float film = smoothstep(.0,.045,shell);
+			rind = max(1.-smoothstep(.0,.045,bore), film*edge);
+			float frostline = (1.-smoothstep(.006,width+.028,abs(offset-bore))) * film;
+			float fill = mix(1.,clamp(section.g,0.,1.),film);
+			vec3 still = mix(vec3(.002,.034,.078),vec3(.018,.21,.28),.4+.46*y);
+			still += vec3(.14,.28,.32)*pow(offset,5.);
+			// Bubbles travel only within the remaining wet chord. Small
+			// highlights make the direction legible through the rigid rind.
+			vec2 lane = vec2((v_phys_s-phase_m)*.94,y*3.1);
+			lane.y += .29*sin(lane.x*2.6);
+			vec2 cell = floor(lane);
+			float key = fract(sin(dot(mod(cell,vec2(47.,39.)),vec2(23.2,35.9)))*8643.89);
+			vec2 fleck = fract(lane)-.5;
+			fleck.x += .61*(key-.5);
+			fleck.y += .46*(fract(key*834.72)-.5);
+			float bead = (1.-smoothstep(.029,.124,length(fleck*vec2(1.5,.64))))*smoothstep(.51,.92,key);
+			current = mix(still,current*vec3(.56,.82,.93)+vec3(.84,1.,.94)*bead*1.6,flow);
+			current = mix(vec3(.009,.025,.057),current,fill);
+			current *= 1.-.52*film;
+			cut = ice_pigment(v_phys_s,UV.y,frost_sample.rg,ice_edge,max(overpressure_crack,deep_crack_sample.b*.34));
+			current = mix(current,cut,clamp(ice_path*.22,0.,.26));
+			cut += vec3(.21,.53,.52)*frostline;
+			current += vec3(.22,.52,.55)*frostline;
+			EMISSION = bg_refr*beer_atten*(.14+.46*fill)*(1.-rind*.84)*(1.-film*.45);
+		}
+		current *= 1.0 - 0.36 * shell;
+		float intact = calm * (1.0 - wet_melt) * (1.0 - slush * 0.75);
+		ALBEDO = mix(body_col, mix(current, cut, rind), intact);
 
 		float r_water = 0.032 + 0.04 * turb * (1.0 - core_lock);
 		float r_ice = 0.060 + frost_sample.a * 0.08;
@@ -211,6 +274,7 @@ void fragment() {
 		float rim_back = pow(clamp(1.0 - ndv, 0.0, 1.0), 1.65);
 		vec3 bl_col = mix(thin_backlight_color, vec3(0.16, 0.19, 0.22), wet_melt * 0.90);
 		BACKLIGHT = bl_col * (mix(0.08, 0.82, max(shell, core_lock)) * (1.0 - slush * 0.55) + rim_back * mix(0.18, 0.48, max(shell, core_lock)) + v_thinness * mix(0.14, 0.62, max(shell, core_lock))) * (1.0 - wet_melt * 0.75) * (1.0 - core_channel * shell * 0.78);
+		BACKLIGHT = mix(BACKLIGHT, ALBEDO * mix(0.58, 0.79, rind), intact);
 	}
 }
 

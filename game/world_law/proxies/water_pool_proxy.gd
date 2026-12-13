@@ -354,6 +354,11 @@ func water_depth_m(ix: int, iz: int) -> float:
 
 func waterline_y_local(ix := -1, iz := -1) -> float:
 	_reconcile_subgrid_totals()
+	return _reconciled_waterline(ix, iz)
+
+
+## Valid only within one already reconciled, non-mutating traversal.
+func _reconciled_waterline(ix := -1, iz := -1) -> float:
 	if ix >= 0 and ix < _grid_nx and iz >= 0 and iz < _grid_nz:
 		var idx := iz * _grid_nx + ix
 		if _cell_dry_mask[idx] != 0:
@@ -564,7 +569,7 @@ func phase_field_snapshot() -> Dictionary:
 	var tot_ice := total_ice_mg()
 	var tot_all := tot_ice + total_liquid_mg()
 	var mean_h := sum_h / float(maxi(1, wet_cells))
-	var waterline := waterline_y_local()
+	var waterline := _reconciled_waterline()
 	var cap_depth := float(maxi(1, int(record.components.water_cell.capacity_mg))) / (ICE_DENSITY_MG_M3 * _footprint.x * _footprint.y)
 	var snap_dict := {
 		"world_id": record.world_id,
@@ -653,7 +658,9 @@ func apply_cooling_flux(cooling_micro_J: int, account_id: String, operation: Str
 		_last_flux_locus = locus_world
 	if localized and not is_detached and not is_instance_valid(_cut_shape):
 		_subgrid_spatial_mode = true
-	var reachable := _connected_cooling_cells(locus_world, contact_radius_m, localized)
+	var area := cell_area_m2()
+	var skin_mg := maxi(1, roundi(0.015 * ICE_DENSITY_MG_M3 * area))
+	var reachable := _connected_cooling_cells(locus_world, contact_radius_m, localized, PackedInt64Array(), skin_mg)
 	if reachable.is_empty():
 		var any_ice := total_ice_mg() > 0
 		diagnostic.reason = "stock_exhausted" if any_ice else "dry_shore"
@@ -664,15 +671,14 @@ func apply_cooling_flux(cooling_micro_J: int, account_id: String, operation: Str
 	var cell_deltas := PackedInt64Array()
 	cell_deltas.resize(_grid_nx * _grid_nz)
 	cell_deltas.fill(0)
-	var area := cell_area_m2()
-	var skin_mg := maxi(1, roundi(0.015 * ICE_DENSITY_MG_M3 * area))
 
 	# Iterative wavefront pass: as seed cells form a finite ice skin (>= 1.5 cm), cold conducts
 	# outward across connected wet cells in the same flux step while strictly stopping at dry banks.
 	for wave in _grid_nx + _grid_nz + 2:
 		if remaining_mg <= 0:
 			break
-		reachable = _connected_cooling_cells(locus_world, contact_radius_m, localized, cell_deltas, skin_mg)
+		if wave > 0:
+			reachable = _connected_cooling_cells(locus_world, contact_radius_m, localized, cell_deltas, skin_mg)
 		var active_targets: Array[Dictionary] = []
 		var weight_sum := 0.0
 		for item: Dictionary in reachable:
@@ -1378,7 +1384,7 @@ func refresh_ice() -> void:
 		var eff_h := float(ice_mg) / (_ice_density() * _footprint.x * _footprint.y)
 		_primary_box.size = Vector3(_footprint.x, maxf(0.0005, eff_h), _footprint.y)
 		_ice_shape.shape = _primary_box
-		_ice_shape.position = Vector3(0.0, waterline_y_local() - eff_h * 0.5, 0.0)
+		_ice_shape.position = Vector3(0.0, _reconciled_waterline() - eff_h * 0.5, 0.0)
 		_ice_shape.disabled = true
 		var step := cell_size_xz()
 		var peak_cap := 0.0
@@ -1389,16 +1395,20 @@ func refresh_ice() -> void:
 				var idx := iz * _grid_nx + ix
 				var col := _subcell_colliders[idx]
 				if _cell_dry_mask[idx] != 0 or _cell_ice_mg[idx] <= 0:
-					col.disabled = true
+					if not col.disabled:
+						col.disabled = true
 					continue
 				var h_c := ice_thickness_m(ix, iz)
-				var y_top := waterline_y_local(ix, iz)
+				var y_top := _reconciled_waterline(ix, iz)
 				var center2 := cell_center_local(ix, iz)
 				var size3 := Vector3(step.x, maxf(0.0005, h_c), step.y)
 				var pos3 := Vector3(center2.x, y_top - h_c * 0.5, center2.y)
-				_subcell_boxes[idx].size = size3
-				col.position = pos3
-				col.disabled = false
+				if _subcell_boxes[idx].size != size3:
+					_subcell_boxes[idx].size = size3
+				if col.position != pos3:
+					col.position = pos3
+				if col.disabled:
+					col.disabled = false
 				var c_cap := ICE_FLEXURAL_K_N_M2 * h_c * h_c
 				peak_cap = maxf(peak_cap, c_cap)
 				sum_cap += c_cap

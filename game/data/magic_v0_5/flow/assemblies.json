@@ -1,0 +1,133 @@
+{
+  "actor": "adventurer",
+  "handles": {
+    "water": {
+      "id": "suspension",
+      "generation": 1,
+      "medium": "water",
+      "lot": "cistern/0",
+      "right": "act"
+    },
+    "source": {
+      "id": "cistern",
+      "generation": 2,
+      "medium": "water",
+      "lot": "cistern/0",
+      "right": "draw"
+    }
+  },
+  "aim": {
+    "id": "focus",
+    "generation": 1
+  },
+  "programs": {
+    "contain": {
+      "intake": "draw_liquid",
+      "lift": "balance_weight",
+      "boundary": "keep_inside",
+      "guide": "draw_near"
+    },
+    "divert": {
+      "intake": "draw_liquid",
+      "lift": "balance_weight",
+      "boundary": "keep_outside",
+      "drain": "turn_down"
+    },
+    "reform": {
+      "lift": "balance_weight",
+      "extend": "direct_along_axis",
+      "compress": "draw_to_plane",
+      "divide": "diverge"
+    },
+    "skim": {
+      "intake": "draw_liquid",
+      "lift": "balance_weight",
+      "guide": "follow_tangent",
+      "boundary": "keep_above"
+    },
+    "jet": {
+      "intake": "surge",
+      "lift": "balance_weight",
+      "boundary": "keep_inside",
+      "guide": "draw_near"
+    },
+    "spring": {
+      "intake": "well_up",
+      "lift": "balance_weight",
+      "boundary": "keep_inside",
+      "guide": "draw_near"
+    },
+    "reform_created": {
+      "lift": "balance_weight",
+      "extend": "direct_along_axis",
+      "compress": "draw_to_plane",
+      "divide": "diverge"
+    },
+    "receive": {
+      "intake": "receive_fall",
+      "lift": "balance_weight",
+      "boundary": "keep_inside",
+      "guide": "align_inward"
+    },
+    "fall": {
+      "intake": "scatter"
+    },
+    "gather_fall": {
+      "intake": "scatter",
+      "lift": "balance_weight",
+      "boundary": "keep_inside",
+      "guide": "align_inward"
+    },
+    "reform_weather": {
+      "lift": "balance_weight",
+      "extend": "direct_along_axis",
+      "compress": "draw_to_plane",
+      "divide": "diverge"
+    }
+  },
+  "creation": {
+    "source": {
+      "id": "issuance",
+      "generation": 2,
+      "medium": "water",
+      "right": "create",
+      "lot": "issuance/0"
+    },
+    "outlets": {
+      "fixed": {
+        "id": "spring",
+        "generation": 1
+      },
+      "moving": {
+        "id": "mobile",
+        "generation": 1
+      },
+      "overhead": {
+        "id": "canopy",
+        "generation": 1
+      }
+    }
+  },
+  "bindings": {
+    "jet": "moving",
+    "spring": "fixed",
+    "reform_created": "fixed",
+    "receive": "weather",
+    "reform_weather": "weather",
+    "fall": "overhead",
+    "gather_fall": "overhead"
+  },
+  "weather": {
+    "source": {
+      "id": "rainfall",
+      "generation": 2,
+      "medium": "water",
+      "lot": "weather/0",
+      "right": "intercept"
+    },
+    "collection": {
+      "id": "collector",
+      "generation": 1
+    }
+  }
+}

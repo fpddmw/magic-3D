@@ -47,6 +47,7 @@ const SOCKET_BONES := {&"StaffSocket": &"RightHand", &"CloakAnchor": &"UpperChes
 
 @export var model_scene: PackedScene
 @export var motion_library: AnimationLibrary
+@export var channel_library: AnimationLibrary
 @export var model_yaw_degrees := 0.0
 @export var actor_height := 1.80
 @export var stone_armour := false
@@ -145,6 +146,10 @@ func set_assets(scene: PackedScene, motion: AnimationLibrary) -> Error:
 				or motion.get_meta(&"target_rig", "") != native_name:
 			return ERR_INVALID_DATA
 	var calibrated: bool = motion != null and motion.get_meta(&"source", "") == UAL_SOURCE
+	if channel_library and (not calibrated or stone_armour or native_name.is_empty() \
+			or channel_library.get_meta(&"source", "") != UAL_SOURCE \
+			or channel_library.get_meta(&"target_rig", "") != native_name):
+		return ERR_INVALID_DATA
 	var clips := [&"idle", &"move", &"heavy_cleave", &"stagger"] if stone_armour \
 		else [&"idle", &"move", &"cast", &"dodge"]
 	if calibrated:
@@ -219,8 +224,12 @@ func set_assets(scene: PackedScene, motion: AnimationLibrary) -> Error:
 	var equipped := motion if calibrated else load(MOTION_DIR + ("stone_knight" if stone_armour else "mage") + "_motions.tres") as AnimationLibrary
 	for clip in extra:
 		var source := motion if motion and motion.has_animation(clip) else equipped
+		if channel_library and clip in [&"channel_loop", &"channel_release", &"channel_interrupted"] \
+				and channel_library.has_animation(clip):
+			source = channel_library
 		if source and source.has_animation(clip):
-			var adapted := _adapt_clip(clip, source.get_animation(clip), calibrated and source == motion, clip == &"channel_loop")
+			var local_rig := calibrated and (source == motion or source == channel_library)
+			var adapted := _adapt_clip(clip, source.get_animation(clip), local_rig, clip == &"channel_loop")
 			if adapted:
 				library.add_animation(clip, adapted)
 	for clip in TIMINGS:

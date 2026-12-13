@@ -10,8 +10,9 @@ from PIL import Image, ImageFilter
 from pilot_glb import Model
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "game/art_kit/hosts/H01"
-ATLAS = ROOT / "game/assets/vfx_source/H01_rubble/masonry_oak_atlas.png"
+# This historical set has 11 entries. The live five-entry catalog is curated separately.
+OUT = ROOT / ".local/legacy_art/H01"
+ATLAS = ROOT / "archive/vfx_source/H01_rubble/masonry_oak_atlas.png"
 # Half-extents in metres; mass is a separate Jolt fixture property.
 ASSETS = [
     ("shale_fan", "岩片扇", 0, (0.64, 0.16, 0.43), 8),
@@ -251,7 +252,7 @@ def sound(name, wood):
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "models").mkdir(parents=True, exist_ok=True)
     catalog = []
     with tempfile.TemporaryDirectory() as tmp:
         for k, (name, label, idx, extent, mass) in enumerate(ASSETS):

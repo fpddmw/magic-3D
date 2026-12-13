@@ -1,0 +1,245 @@
+{
+  "version": "0.5",
+  "id": "direct_along_axis",
+  "label": "沿轴牵开",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "fluid_mechanics_1",
+    "intent": "让水向两端展开，限定两端的范围，并使远离轴线的水向轴线汇集。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "flow_drive",
+      "guide_velocity",
+      "normal_boundary"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "water": {
+        "type": "FlowHandle"
+      },
+      "aim": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "water",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "aim"
+      },
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 1,
+        "aim": "aim"
+      },
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 2,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "沿轴牵开",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "liquid",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "liquid",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "box",
+            "half_m": [
+              1.43,
+              0.53,
+              0.53
+            ]
+          }
+        }
+      },
+      {
+        "id": "region_1",
+        "concept": "liquid",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "box",
+            "half_m": [
+              1.0,
+              0.115,
+              0.115
+            ]
+          }
+        }
+      },
+      {
+        "id": "region_2",
+        "concept": "liquid",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "box",
+            "half_m": [
+              1.13,
+              0.95,
+              0.95
+            ]
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Constrain",
+              "ability": "normal_boundary",
+              "axis": "aim",
+              "allowed_side": "inside",
+              "tangent": "free",
+              "max_force_n": 20000,
+              "max_accel_m_s2": 74,
+              "target": "region_0"
+            },
+            {
+              "op": "Drive",
+              "ability": "guide_velocity",
+              "axis": "aim",
+              "mode": "approach",
+              "speed_m_s": 4.25,
+              "response_s": 0.101,
+              "reach_m": 5.0,
+              "max_force_n": 24000,
+              "max_accel_m_s2": 41.0,
+              "target": "region_1"
+            },
+            {
+              "op": "Drive",
+              "ability": "accelerate",
+              "axis": "aim",
+              "direction": [
+                1,
+                0,
+                0
+              ],
+              "distribution": "opposed",
+              "max_force_n": 3900,
+              "max_accel_m_s2": 1.05,
+              "target": "region_2"
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

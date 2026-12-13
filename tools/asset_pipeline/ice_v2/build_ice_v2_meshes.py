@@ -30,7 +30,8 @@ from mathutils import Euler, Matrix, Vector, noise
 
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT_DIR = ROOT / "game/art_kit/atoms_v2/ice/meshes"
+ICE_DIR = ROOT / "game/art_kit/A_carriers/ice"
+STUDY_DIR = ROOT / ".local/legacy_art/serac"
 
 
 def reset_scene() -> tuple[bpy.types.Material, bpy.types.Material]:
@@ -716,7 +717,7 @@ def build_a04_glacial_serac_wall() -> dict:
         "A04_GlacialSeracWall",
         bms,
         mats,
-        OUT_DIR / "A04_glacial_serac_wall_v2.glb",
+        STUDY_DIR / "A04_glacial_serac_wall_v2.glb",
     )
 
 
@@ -825,7 +826,7 @@ def build_a05_surging_water_curtain() -> dict:
         "A05_SurgingWaterCurtain",
         [bm],
         mats,
-        OUT_DIR / "A05_surging_water_curtain_v2.glb",
+        STUDY_DIR / "A05_surging_water_curtain_v2.glb",
     )
 
 
@@ -1526,12 +1527,10 @@ def main() -> None:
     import sys
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--only", nargs="*", default=None)
+    parser.add_argument("--only", nargs="*", default=None, help="Default: A01a A01b C10 D06 D08. A04/A05 are local studies.")
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
     args = parser.parse_args(argv)
 
-    manifest_path = OUT_DIR.parent / "ice_v2_mesh_manifest.json"
-    summary = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     builders = [
         ("A01a", build_a01a_ice_lance),
         ("A01b", build_a01b_ground_ice_crest),
@@ -1541,17 +1540,25 @@ def main() -> None:
         ("A04", build_a04_glacial_serac_wall),
         ("A05", build_a05_surging_water_curtain),
     ]
-    only_set = {x.upper() for x in args.only} if args.only else None
-    for key, fn in builders:
-        if only_set is not None and key.upper() not in only_set:
+    studies = {"A04", "A05"}
+    available = {key.upper() for key, _ in builders}
+    only_set = {x.upper() for x in args.only} if args.only else available - studies
+    if only_set - available:
+        parser.error(f"Unknown mesh IDs: {sorted(only_set - available)}")
+    # Keep an explicitly requested mixed rebuild compatible with the old --only CLI.
+    for folder, ids in [(ICE_DIR, only_set - studies), (STUDY_DIR, only_set & studies)]:
+        if not ids:
             continue
-        print(f"Building {key}...", flush=True)
-        summary[key] = fn()
-        print(f"Done {key}: {summary[key]}", flush=True)
-
-    if manifest_path.parent.exists():
+        manifest_path = folder / "ice_v2_mesh_manifest.json"
+        summary = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+        for key, fn in builders:
+            if key.upper() not in ids:
+                continue
+            print(f"Building {key}...", flush=True)
+            summary[key] = fn()
+            print(f"Done {key}: {summary[key]}", flush=True)
         manifest_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print("ICE_V2_MESH_SUMMARY", json.dumps(summary), flush=True)
+        print("ICE_V2_MESH_SUMMARY", json.dumps(summary), flush=True)
 
 
 if __name__ == "__main__":

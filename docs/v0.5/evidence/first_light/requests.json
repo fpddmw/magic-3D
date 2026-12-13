@@ -1,0 +1,15 @@
+{
+  "instruction": "你在废城的法坛，阅读玩家给出的整段文字。玩家可指认一堆碎石与一盏会移动的灯。只有碎石可受直接作用，灯只提供位置。能做的事情是牵引碎石靠近某个位置，并可在松手后再悬停一息。回答一个 JSON 对象，只有三个字段。decision 取 study（明确请求可执行的过程）、ask（只给目标、指代不清或取位时刻有歧义）、outside（明确要求不支持的作用）。reference 取 enter（灯移动了也只认开始时的位置）、live（随灯改变目标位置）、none（不研究）。release 取 drop（松手即取消作用，默认）、hover（松手后继续抗重力一息）、none（不研究）。不要擅自添加未要求的过程。非 study 时后两个字段都写 none。只输出 JSON，不要说明。",
+  "cases": [
+    ["evening","石头，请回到我起唱时灯所在的地方。提灯后来往何处去，都与你们无关。","study","enter","drop"],
+    ["pilgrim","流亡的石子啊，跟着守夜人的提灯走。灯移到哪里，你们就转向哪里。","study","live","drop"],
+    ["breath","让石块一路追随游移的灯。松手后，请大地再忘记它们一息，让它们悬在空中。","study","live","hover"],
+    ["echo","顽石啊，纵使她带走了光，也请向歌声初起时那盏灯的位置归去。松手后在空中停留一息。","study","enter","hover"],
+    ["paraphrase","请把这些碎石牵向那盏灯不断变化的位置，放开后让它们落下。","study","live","drop"],
+    ["vague","顽石啊，回家吧。","ask","none","none"],
+    ["wish","让我到湖对岸，你看着办。","ask","none","none"],
+    ["ban","把一切都变成蜂蜜。","outside","none","none"],
+    ["wrong_material","让木头代替石头追逐灯光。","outside","none","none"],
+    ["limit","让石头追随移动的提灯，保证绝不会撞到沿途的木头。","outside","none","none"]
+  ]
+}

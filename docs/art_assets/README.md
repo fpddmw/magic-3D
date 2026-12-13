@@ -1,8 +1,6 @@
-# 原子资产族与薄编排契约总览
+# 历史资料 · v1.1 资产与薄编排契约
 
-> **【已升级至 v2.0 · P0a-r2 第一性原理原子演出体系 · 2026-12-03】**：本目录下方 `v1.1` 双账目录（[catalog.md](catalog.md)、[ledger.csv](ledger.csv)、[thin_contract.md](thin_contract.md)、[pilot_F03_arc_blade.md](pilot_F03_arc_blade.md)）已收束并归档为历史迁移索引；**后续所有演出资产定义、52 词 × 47 题 × 21 DAG × 8 盲测（`U01–U08`）全覆盖证明、全源解耦与存量守恒规则、`Atomic Studio` 验收与分期施工请唯一以 [v2 原子演出总入口（v2/README.md）](v2/README.md) 为准。**
->
-> 当前历史文档状态：**研究基线（v1.1 校准版）**。本目录资产与管线尚未经过实机批量验证，任何标注为「待设计/制作」的条目均不得宣告为已成立能力。
+> 当前工作请从 [v2 总入口](v2/README.md)、[清点与取舍](v2/continuity_audit.md) 和[施工顺序](v2/execution_roadmap.md)进入。下文的旧编号、制作路径与验收目标只用于追溯。
 
 ## 一、核心定位：DSL 是语义与演出的桥梁，不是 3D 引擎
 
@@ -55,4 +53,4 @@
 - [机读制作台账](ledger.csv) — 全量可筛选条目（含双账标识、尺度授权、合并说明与制作状态）
 - [薄编排与资产接口契约](thin_contract.md) — 7 种 `World → Stage` 只读信号、约 28 个规范化公共参数词表、`.glb` 与知识卡规范
 - [当前唯一开工切片 · Pilot 01（F03 开口弧刃）](pilot_F03_arc_blade.md) — 从 ImageGen 概念/贴图到 Blender 载体、Godot 封装与零代码三变奏验收
-- [Pilot 01 原始素材投放说明](../../game/assets/vfx_source/F03_arc_blade/README.md) — Stage 1 图像命名、分辨率与格式要求
+- [Pilot 01 原始素材投放说明](../../archive/vfx_source/F03_arc_blade/README.md) — Stage 1 图像命名、分辨率与格式要求

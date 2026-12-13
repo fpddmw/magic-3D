@@ -1,0 +1,157 @@
+{
+  "version": "0.5",
+  "id": "draw_liquid",
+  "label": "从现有水源取水",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "fluid_mechanics_1",
+    "intent": "只从指定水源提取同一批水。偏转只改变新水的初速。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "metered_gather"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "water": {
+        "type": "FlowHandle"
+      },
+      "aim": {
+        "type": "Locus"
+      },
+      "source": {
+        "type": "FlowHandle"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "water",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "从现有水源取水",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "liquid",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "liquid",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "sphere",
+            "radius_m": 5.0
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Transport",
+              "ability": "metered_gather",
+              "axis": "aim",
+              "supply": "source",
+              "launch": "low_arc",
+              "rate_kg_s": 328.0,
+              "speed_m_s": 5.96,
+              "offset_m": 0.159,
+              "target": "region_0"
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

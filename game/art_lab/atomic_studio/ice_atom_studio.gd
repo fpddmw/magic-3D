@@ -52,6 +52,7 @@ var _hud_visible: bool = true
 var _active_canal: CanalAtom
 var _active_wind: Vector3 = Vector3.ZERO
 var _active_streams: Array[Dictionary] = []
+var _stream_angle := 0 # Gallery, side, oblique
 
 
 func _ready() -> void:
@@ -390,6 +391,14 @@ func _populate_canal_phase(sub_state: int) -> void:
 
 func _populate_water_stream() -> void:
 	var sub := posmod(current_sub_state, 3)
+	if _stream_angle:
+		# A fixed inspection pose only. Actual inputs live in the adjacent study.
+		var sample := StreamAtom.new()
+		showcase_root.add_child(sample)
+		sample.set_stream_preview(Vector3(-6.82, 0.28, 0), Vector3(-3.35, 1.4, 0),
+				Vector3(0.82, 0.28, 0), 0.3, [0.0, 0.8, 1.0][sub], 0.0,
+				[0.0, 0.15, 1.0][sub], 0.08, 0.3, 0.24)
+		return
 	var liq_speed := 3.8 if sub == 0 else (6.4 if sub == 1 else 0.9)
 	var liq_turb := 0.68 if sub == 0 else (0.90 if sub == 1 else 0.22)
 	var slush_speed := 1.05 if sub == 0 else (1.50 if sub == 1 else 0.25)
@@ -562,6 +571,10 @@ func apply_camera_framing() -> void:
 			dist = 12.0
 			pitch_deg = 54.0
 		StudioMode.WATER_VOLUMETRIC_STREAM:
+			if _stream_angle:
+				set_custom_camera(Vector3(-3, 1.2, 0), 8.0 if _stream_angle == 1 else 52.0, 0.0,
+						7.2 if close_camera_enabled else 10.5)
+				return
 			focus = Vector3(-3.3, 0.95, 0.0)
 			dist = 9.4
 			pitch_deg = 28.0
@@ -597,12 +610,12 @@ func _update_hud_text() -> void:
 		"1 IceSolidKit+Sweep",
 		"2 TerrainPhaseOverlay",
 		"3 CanalPhaseField (sub %d)" % posmod(current_sub_state, 4),
-		"4 A10 BraidedWaterStream (sub %d)" % posmod(current_sub_state, 3),
+		"4 A10  I View %s (sub %d)" % [["Gallery", "Side", "Oblique"][_stream_angle], posmod(current_sub_state, 3)],
 		"5 StoneMasonry (Props+H01)",
 		"6 Carriers & Fracture",
 		"7 D-Event Atoms (D02/D03/D06/D08)",
 	]
-	_hud_label.text = "%s  |  View: %s  |  [1-7] Mode  [/] Sub-state  V Clay/Lit  C Close" % [
+	_hud_label.text = "%s  |  View: %s  |  [1-7] Mode  [/] Sub-state  V Clay/Lit  C Close  F8 River  F9 Hydric  F10 Continuity" % [
 		names[current_mode],
 		"PURE_CLAY" if current_view == ViewMode.PURE_CLAY else "LIT_COLOR",
 	]
@@ -612,7 +625,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var code: int = event.physical_keycode if event.physical_keycode else event.keycode
-	if code >= KEY_1 and code <= KEY_7:
+	if code == KEY_F10:
+		get_tree().change_scene_to_file("res://art_lab/atomic_studio/hydric/ContinuityStudio.tscn")
+		return
+	if code == KEY_F9:
+		get_tree().change_scene_to_file("res://art_lab/atomic_studio/hydric/HydricStudio.tscn")
+		return
+	if code == KEY_F8:
+		get_tree().change_scene_to_file("res://art_lab/atomic_studio/sluice/RiverStudy.tscn")
+	elif code == KEY_I and current_mode == StudioMode.WATER_VOLUMETRIC_STREAM:
+		_stream_angle = (_stream_angle + 1) % 3
+		_custom_cam_locked = false
+		set_studio_mode(current_mode, current_sub_state)
+	elif code >= KEY_1 and code <= KEY_7:
+		_stream_angle = 0
 		_custom_cam_locked = false
 		set_studio_mode(code - KEY_1, 0)
 	elif code == KEY_BRACKETLEFT:

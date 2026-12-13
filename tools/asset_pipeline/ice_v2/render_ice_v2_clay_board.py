@@ -24,15 +24,16 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[3]
-MESH_DIR = ROOT / "game/art_kit/atoms_v2/ice/meshes"
-EVIDENCE_DIR = ROOT / "docs/art_assets/evidence/gs1_ice_v2"
+KIT = ROOT / "game/art_kit"
+STUDY_DIR = ROOT / ".local/legacy_art/serac"
+EVIDENCE_DIR = ROOT / ".local/ice_boards"
 
 ASSETS = [
-    ("A01a_cast_ice_lance_v2.glb", False),
-    ("A01b_ground_ice_crest_v2.glb", False),
-    ("C10_ice_cleavage_shards_v2.glb", True),
-    ("D06_ice_flakes_v2.glb", False),
-    ("D08_ice_cavity_rim_v2.glb", False),
+    ("A_carriers/ice/A01a_cast_ice_lance_v2.glb", False),
+    ("A_carriers/ice/A01b_ground_ice_crest_v2.glb", False),
+    ("C_dynamics/meshes/C10_ice_cleavage_shards_v2.glb", True),
+    ("D_events/D06_ice_flakes/D06_ice_flakes_v2.glb", False),
+    ("D_events/D08_ice_cavity_rim/D08_ice_cavity_rim_v2.glb", False),
 ]
 
 
@@ -170,7 +171,7 @@ def render_board(out_path: Path, tile_px: int = 360, assets_override: list[tuple
         for r_idx, (fname, explode_shards) in enumerate(asset_list):
             cam = setup_base_scene(tile_px)
             before = set(bpy.data.objects)
-            bpy.ops.import_scene.gltf(filepath=str(MESH_DIR / fname))
+            bpy.ops.import_scene.gltf(filepath=str(KIT / fname))
             meshes = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
             meshes.sort(key=lambda o: o.name)
 
@@ -284,8 +285,8 @@ def main() -> None:
     assets_list = None
     if args.step1_serac:
         assets_list = [
-            ("A04_glacial_serac_wall_v2.glb", False),
-            ("A05_surging_water_curtain_v2.glb", False),
+            (str(STUDY_DIR / "A04_glacial_serac_wall_v2.glb"), False),
+            (str(STUDY_DIR / "A05_surging_water_curtain_v2.glb"), False),
         ]
     render_board(Path(args.out), tile_px=args.tile_px, assets_override=assets_list)
 

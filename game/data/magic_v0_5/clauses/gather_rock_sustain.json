@@ -1,0 +1,196 @@
+{
+  "version": "0.5",
+  "id": "gather_rock_sustain",
+  "label": "提持与牵引岩石",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "first_light",
+    "intent": "将指定处的岩石托起并牵向已指认的参照，松手时可交还原物。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "rock"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "gravity"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "anchor": {
+        "type": "Locus"
+      },
+      "aim": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {
+      "members": {
+        "type": "BodySet",
+        "from_input": "anchor"
+      }
+    },
+    "entry": "work",
+    "completion": {
+      "node": "work",
+      "event": "release"
+    },
+    "minimum_mana": 4,
+    "reserves": {},
+    "modifier_slots": {},
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "anchor",
+      "media": [
+        "rock"
+      ],
+      "tags_all": [],
+      "acquire": true,
+      "radius_m": 3
+    },
+    "act": [
+      {
+        "node": "work",
+        "phase": "active",
+        "index": 0
+      },
+      {
+        "node": "work",
+        "phase": "active",
+        "index": 1,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.3.1",
+    "name": "提持与牵引岩石",
+    "scale": "small",
+    "Concepts": [
+      {
+        "id": "nature",
+        "nature": "gravity"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "lift_field",
+        "kind": "Field",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "geometry": {
+            "shape": "sphere",
+            "extent_m": 3
+          },
+          "reference": {
+            "anchor": "target",
+            "bind": "enter"
+          },
+          "distribution": "uniform"
+        }
+      },
+      {
+        "id": "pull_field",
+        "kind": "Field",
+        "concept": "nature",
+        "source": {
+          "kind": "Manifest"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "geometry": {
+            "shape": "sphere",
+            "extent_m": 3
+          },
+          "reference": {
+            "anchor": "aim_point",
+            "bind": "live"
+          },
+          "distribution": "uniform"
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "work"
+      ],
+      "nodes": [
+        {
+          "id": "work",
+          "contract": "sustain",
+          "join": "any",
+          "enter": [
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "lift_field"
+            },
+            {
+              "op": "Establish",
+              "ability": "form",
+              "target": "pull_field"
+            }
+          ],
+          "active": [
+            {
+              "op": "Drive",
+              "ability": "accelerate",
+              "target": "lift_field",
+              "axis": "up"
+            },
+            {
+              "op": "Drive",
+              "ability": "accelerate",
+              "target": "pull_field",
+              "axis": "aim"
+            }
+          ],
+          "exit": [
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "lift_field"
+            },
+            {
+              "op": "Withdraw",
+              "ability": "end",
+              "target": "pull_field"
+            }
+          ],
+          "on": [
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "sustain",
+        "controller": "caster",
+        "mobility": "free",
+        "focus": "none",
+        "provider": "@caster",
+        "max_s": 4.0
+      }
+    ],
+    "Expression": []
+  }
+}

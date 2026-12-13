@@ -24,6 +24,8 @@ var _state_img_a: Image
 var _state_tex_a: ImageTexture
 var _state_img_b: Image
 var _state_tex_b: ImageTexture
+var _section_img: Image
+var _section_tex: ImageTexture
 var _active := false
 var _preview_cfg := {}
 
@@ -169,6 +171,17 @@ func advance_preview_phase(delta_phase: float, turb_override := -1.0) -> void:
 	)
 
 
+static func _sample_section(img: Image, tex: ImageTexture, data: Dictionary) -> void:
+	var bore: PackedFloat32Array = data.bin_core_r_m
+	var fill: PackedFloat32Array = data.get("bin_core_fill", PackedFloat32Array())
+	var speed: PackedFloat32Array = data.get("bin_speed_m_s", PackedFloat32Array())
+	for i in STATE_BINS:
+		var u := float(i) / (STATE_BINS - 1)
+		img.set_pixel(i, 0, Color(_sample_bin_f(bore, u, 0), _sample_bin_f(fill, u, 0),
+				_sample_bin_f(speed, u, 0), 1.0))
+	tex.update(img)
+
+
 func apply_flow_packet(packet: Dictionary) -> void:
 	_ensure_resources()
 	var is_active := bool(packet.get("active", false))
@@ -204,7 +217,7 @@ func apply_flow_packet(packet: Dictionary) -> void:
 
 	var bridged := _bridge_transient_gaps(
 		r_arr, shell_arr, slush_arr, lock_arr, turb_arr, phase_arr, stress_arr, alive_arr,
-		1 if bool(packet.get("plug_blocked", false)) else 6
+		0 if packet.get("exact_occupancy", false) else (1 if packet.get("plug_blocked", false) else 6)
 	)
 	r_arr = bridged.r
 	shell_arr = bridged.shell
@@ -218,6 +231,15 @@ func apply_flow_packet(packet: Dictionary) -> void:
 	_upload_state_textures(_state_img_a, _state_tex_a, _state_img_b, _state_tex_b,
 		r_arr, shell_arr, slush_arr, lock_arr, turb_arr, phase_arr, stress_arr, alive_arr)
 
+	var radial := not (packet.get("bin_core_r_m", PackedFloat32Array()) as PackedFloat32Array).is_empty()
+	shader_mat.set_shader_parameter("section_resolved", radial)
+	if radial:
+		if not _section_img:
+			_section_img = Image.create(STATE_BINS, 1, false, Image.FORMAT_RGBAF)
+			_section_tex = ImageTexture.create_from_image(_section_img)
+			shader_mat.set_shader_parameter("section_tex", _section_tex)
+		_sample_section(_section_img, _section_tex, packet)
+
 	var arc_len := float(packet.get("arc_length_m", _polyline_length(spine)))
 	shader_mat.set_shader_parameter("total_arc_length_m", maxf(0.25, arc_len))
 	var mod: Dictionary = packet.get("modulation", {})
@@ -228,7 +250,7 @@ func apply_flow_packet(packet: Dictionary) -> void:
 
 	_rebuild_mesh(_mesh, spine, r_arr, alive_arr, parcels,
 		PackedFloat32Array(), PackedFloat32Array(), TUBE_AXIAL_SEGMENTS, TUBE_RADIAL_SEGMENTS,
-		shell_arr, slush_arr, lock_arr, false, turb_arr, phase_arr)
+		shell_arr, slush_arr, lock_arr, false, turb_arr, phase_arr, packet.get("mobile_extent", Vector2(0, 1)), radial)
 	_active = _mesh.get_surface_count() > 0
 	mesh_inst.visible = _active
 
@@ -278,7 +300,7 @@ static func build_solid_rmf_tube_visual(proxy: Node3D, tube_dict: Dictionary,
 		phase = PackedFloat32Array([0.0, 0.0])
 	if stress.is_empty():
 		stress = PackedFloat32Array([0.0, 0.0])
-	var alive := PackedFloat32Array([1.0, 1.0])
+	var alive: PackedFloat32Array = tube_dict.get("bin_alive_mask", PackedFloat32Array([1.0, 1.0]))
 
 	var img_a := Image.create(STATE_BINS, 1, false, Image.FORMAT_RGBAF)
 	var img_b := Image.create(STATE_BINS, 1, false, Image.FORMAT_RGBAF)
@@ -287,11 +309,18 @@ static func build_solid_rmf_tube_visual(proxy: Node3D, tube_dict: Dictionary,
 	_upload_state_textures(img_a, tex_a, img_b, tex_b, radii, shell, slush, lock, turb, phase, stress, alive)
 
 	var mat := _create_stream_material(tex_a, tex_b)
+	var bore: PackedFloat32Array = tube_dict.get("bin_core_r_m", PackedFloat32Array())
+	if not bore.is_empty():
+		var img := Image.create(STATE_BINS, 1, false, Image.FORMAT_RGBAF)
+		var tex := ImageTexture.create_from_image(img)
+		_sample_section(img, tex, tube_dict)
+		mat.set_shader_parameter("section_tex", tex)
+		mat.set_shader_parameter("section_resolved", true)
 	mat.set_shader_parameter("total_arc_length_m", maxf(0.25, _polyline_length(spine_local)))
 	mat.set_shader_parameter("porosity_air", float(tube_dict.get("porosity_air", 0.0)))
 
 	var arr_mesh := ArrayMesh.new()
-	_rebuild_mesh(arr_mesh, spine_local, radii, alive, [], neck_ratios, wet_sheen, 36, 16, shell, slush, lock, true, turb, phase)
+	_rebuild_mesh(arr_mesh, spine_local, radii, alive, [], neck_ratios, wet_sheen, TUBE_AXIAL_SEGMENTS, TUBE_RADIAL_SEGMENTS, shell, slush, lock, true, turb, phase)
 
 	var existing := proxy.get_node_or_null("VolumetricTubeVisualV2") as MeshInstance3D
 	if is_instance_valid(existing):
@@ -332,12 +361,12 @@ static func update_segmented_neck_visual(proxy: Node3D, neck_ratios: PackedFloat
 	var shell: PackedFloat32Array = tube_dict.get("shell_ice", PackedFloat32Array([1.0, 1.0]))
 	var slush: PackedFloat32Array = tube_dict.get("frazil_slush", PackedFloat32Array([0.0, 0.0]))
 	var lock: PackedFloat32Array = tube_dict.get("core_lock", PackedFloat32Array([1.0, 1.0]))
-	var alive := PackedFloat32Array([1.0, 1.0])
+	var alive: PackedFloat32Array = tube_dict.get("bin_alive_mask", PackedFloat32Array([1.0, 1.0]))
 	var arr_mesh := mi.mesh as ArrayMesh
 	if arr_mesh == null:
 		arr_mesh = ArrayMesh.new()
 		mi.mesh = arr_mesh
-	_rebuild_mesh(arr_mesh, spine_local, radii, alive, [], neck_ratios, wet_sheen, 36, 16, shell, slush, lock, true)
+	_rebuild_mesh(arr_mesh, spine_local, radii, alive, [], neck_ratios, wet_sheen, TUBE_AXIAL_SEGMENTS, TUBE_RADIAL_SEGMENTS, shell, slush, lock, true)
 	return arr_mesh.get_surface_count() > 0
 
 
@@ -470,7 +499,9 @@ static func _rebuild_mesh(
 	lock: PackedFloat32Array = PackedFloat32Array(),
 	is_solid_body: bool = false,
 	turb_arr: PackedFloat32Array = PackedFloat32Array(),
-	phase_arr: PackedFloat32Array = PackedFloat32Array()
+	phase_arr: PackedFloat32Array = PackedFloat32Array(),
+	extent := Vector2(0, 1),
+	radial := false
 ) -> void:
 	out_mesh.clear_surfaces()
 	var verts := PackedVector3Array()
@@ -483,8 +514,9 @@ static func _rebuild_mesh(
 	var total_len := maxf(0.1, _polyline_length(spine))
 
 	var stations: Array[Dictionary] = []
-	for k in n_axial + 1:
-		var u := float(k) / float(n_axial)
+	var count := maxi(2, ceili(float(n_axial) * (extent.y - extent.x)))
+	for k in count + 1:
+		var u := lerpf(extent.x, extent.y, float(k) / float(count))
 		var p := _sample_polyline_point(spine, u)
 		var du := 1.0 / float(n_axial)
 		var p_prev := _sample_polyline_point(spine, maxf(0.0, u - du * 0.5))
@@ -504,6 +536,12 @@ static func _rebuild_mesh(
 		var tb := _sample_bin_f(turb_arr, u, 0.35)
 		var ph := _sample_bin_f(phase_arr, u, 0.0)
 		var solid_w := clampf(1.0 - sl * 0.55, 0.45, 1.0) if is_solid_body else clampf(maxf(lk, sh * 0.65) * (1.0 - sl * 0.65), 0.0, 1.0)
+		if radial:
+			# A stationary wall restrains the outer surface even while
+			# the mobile phase advects through its bore.
+			solid_w = smoothstep(0.0, 0.10, sh)
+			if sh > 0.0:
+				ph = 0.0
 		var whip_lat := Vector3.UP.cross(tang)
 		if whip_lat.length_squared() < 1.0e-5:
 			whip_lat = Vector3.RIGHT.cross(tang)
@@ -515,7 +553,7 @@ static func _rebuild_mesh(
 		stations.append({
 			"u": u, "s_m": u * total_len, "p": p, "t": tang, "r": r_eff,
 			"alive": al >= 0.45 and base_r > 0.004, "sheen": sheen, "solid_w": solid_w,
-			"turb": tb, "flow_p": ph,
+			"turb": tb, "flow_p": ph, "radial": radial,
 		})
 
 	var intervals: Array[Array] = []
@@ -543,10 +581,12 @@ static func _rebuild_mesh(
 				span[idx_s].r = sm_r[idx_s]
 		_append_rmf_tube_interval(span, n_radial, verts, norms, uvs, cols, custom0, indices, false, is_solid_body)
 		var mean_solid := 0.0
+		var peak_turbulence := 0.0
 		for st_s: Dictionary in span:
 			mean_solid += float(st_s.get("solid_w", 0.0))
+			peak_turbulence = maxf(peak_turbulence, float(st_s.turb))
 		mean_solid /= float(maxi(span.size(), 1))
-		if not is_solid_body and span.size() >= 6 and mean_solid < 0.82:
+		if not is_solid_body and span.size() >= 6 and mean_solid < 0.82 and peak_turbulence > 0.18:
 			_append_braided_strand(span, 0, verts, norms, uvs, cols, custom0, indices)
 			_append_braided_strand(span, 1, verts, norms, uvs, cols, custom0, indices)
 
@@ -591,7 +631,7 @@ static func _rebuild_mesh(
 				var raw_r := PackedFloat32Array()
 				for bp: Dictionary in run:
 					raw_pts.append(bp.get("position", Vector3.ZERO))
-					raw_r.append(clampf(float(bp.get("radius_m", 0.045)), 0.025, 0.085))
+					raw_r.append(clampf(float(bp.get("radius_m", 0.045)), 0.025, 0.45 if radial else 0.085))
 				var n_tail := clampi(run.size() * 2, 6, 18)
 				var tail_len := maxf(0.1, _polyline_length(raw_pts))
 				var tail_span: Array = []
@@ -686,7 +726,11 @@ static func _eval_section_sample(st: Dictionary, fr: Dictionary, ang: float,
 
 	var rv: Vector3 = fr.r
 	var sv: Vector3 = fr.s
-	var twist_ang := (s_m * 2.15 - flow_p * 0.65) * lerpf(0.35, 1.0, liquid_w)
+	# Quiescent flow has a cohesive, near-circular section. Only shear
+	# stretches it into fins. Keep the material frame stable across phase change.
+	var shear := smoothstep(0.12, 0.67, turb)
+	var twist_ang := lerpf(s_m * 0.24, (s_m * 2.15 - flow_p * 0.65) *
+			lerpf(0.35, 1.0, liquid_w), shear)
 	if ribbon_w > 0.5:
 		twist_ang = s_m * 3.80 - flow_p * 0.95
 	var ct := cos(twist_ang)
@@ -704,10 +748,12 @@ static func _eval_section_sample(st: Dictionary, fr: Dictionary, ang: float,
 	var surge_wave := 0.19 * sin(s_m * 2.2 - flow_p * 1.45) \
 		+ 0.09 * sin(s_m * 4.3 - flow_p * 2.30 + 0.9)
 	var surge := 1.0 + surge_wave * liquid_w * (0.45 + 0.55 * turb)
-	var r_env := rad * scale_mul * intake * tip * surge
+	var calm := 1.0 + liquid_w * (0.042 * sin(s_m * 2.1 - flow_p * 2.1)
+			+ 0.019 * sin(s_m * 5.2 - flow_p * 4.8))
+	var r_env := rad * scale_mul * lerpf(calm, intake * tip * surge, shear)
 
-	var rx := lerpf(1.42, 1.0, solid_w)
-	var ry := lerpf(0.56, 1.0, solid_w)
+	var rx := lerpf(1.065, 1.42, shear) * liquid_w + solid_w
+	var ry := lerpf(1.0 / 1.065, 0.56, shear) * liquid_w + solid_w
 	if ribbon_w > 0.5:
 		rx = lerpf(1.95, 1.25, solid_w)
 		ry = lerpf(0.36, 0.72, solid_w)
@@ -715,7 +761,7 @@ static func _eval_section_sample(st: Dictionary, fr: Dictionary, ang: float,
 	var sa := sin(ang)
 	var fin_w := pow(absf(ca), 5.0) if ribbon_w < 0.5 else 1.0
 	var crest_pulse := maxf(0.0, sin(s_m * 3.2 - flow_p * 1.65)) * sin(clampf(u, 0.0, 1.0) * PI)
-	var fin_push := 1.0 + ((0.76 + 0.52 * crest_pulse) * fin_w * (0.65 + 0.45 * turb) * liquid_w if ribbon_w < 0.5 else 0.0)
+	var fin_push := 1.0 + ((0.76 + 0.52 * crest_pulse) * fin_w * (0.65 + 0.45 * turb) * liquid_w * shear if ribbon_w < 0.5 else 0.0)
 	var crystal_sculpt := 1.0
 	var dorsal_w := 0.0
 	if facet_w > 0.005:
@@ -726,9 +772,11 @@ static func _eval_section_sample(st: Dictionary, fr: Dictionary, ang: float,
 			+ 0.10 * cos(7.0 * ang - s_m * 1.15)
 			+ dorsal * 0.45
 		)
+	# The crystal silhouette must stay close to the radius used by physics.
+		crystal_sculpt = lerpf(1.0, crystal_sculpt, lerpf(0.38, 1.0, shear))
 	var off := r_tw * (ca * r_env * rx * fin_push * crystal_sculpt) + s_tw * (sa * r_env * ry * crystal_sculpt)
 	var rad_dir := off.normalized() if off.length_squared() > 1.0e-10 else r_tw
-	var thinness := 1.0 if ribbon_w > 0.5 else clampf(fin_w * 0.85 * liquid_w + dorsal_w * 0.65 * facet_w, 0.0, 0.88)
+	var thinness := 1.0 if ribbon_w > 0.5 else clampf(fin_w * 0.85 * liquid_w * shear + dorsal_w * 0.65 * facet_w, 0.0, 0.88)
 	return {"off": off, "rad_dir": rad_dir, "thinness": thinness}
 
 
@@ -808,7 +856,7 @@ static func _append_rmf_tube_interval(
 			var n_facet := f_acc.normalized() if f_acc.length_squared() > 1.0e-10 else radial_dir
 			var n_out := radial_dir.lerp(n_facet, smooth_bias).normalized()
 			verts.append(ring_pts[i][j])
-			norms.append(n_out)
+			norms.append(radial_dir if st.get("radial", false) else n_out)
 			uvs.append(Vector2(u_tex, v_frac))
 			if force_liquid_col:
 				cols.append(Color(0.0, clampf(rad, 0.025, 0.25), 0.0, 1.0))
@@ -852,7 +900,7 @@ static func _append_braided_strand(
 		var env := pow(sin(clampf(u, 0.0, 1.0) * PI), 0.55) * clampf(liquid_w * 1.15, 0.0, 1.0)
 		var sp_ang := s_m * 3.10 - flow_p * 1.85 + float(strand_k) * PI + float(strand_k) * 0.65
 		var fling := 0.55 * sin(u * PI) * (0.4 + 0.6 * turb) * maxf(0.2, 0.5 + 0.5 * sin(s_m * 2.8 - flow_p * 1.6 + float(strand_k) * 1.7))
-		var orbit_r := rad * (1.08 + 0.62 * sin(u * PI) + fling + 0.28 * turb * sin(s_m * 2.4 - flow_p * 1.2 + float(strand_k) * 2.1)) * env
+		var orbit_r := smoothstep(0.18, 0.62, turb) * rad * (1.08 + 0.62 * sin(u * PI) + fling + 0.28 * turb * sin(s_m * 2.4 - flow_p * 1.2 + float(strand_k) * 2.1)) * env
 		pts[i] = (st.p as Vector3) + (fr.r * cos(sp_ang) + fr.s * sin(sp_ang)) * orbit_r
 
 	var strand_span: Array = []
@@ -868,7 +916,7 @@ static func _append_braided_strand(
 		var turb := float(st.get("turb", 0.35))
 		var flow_p := float(st.get("flow_p", 0.0))
 		var pulse_r := 0.72 + 0.52 * maxf(0.0, sin(s_m * 3.5 - flow_p * 2.1 + float(strand_k) * 2.3))
-		var r_k := maxf(0.004, float(st.r) * (0.24 + 0.14 * turb) * pulse_r * lerpf(0.20, 1.0, env))
+		var r_k := maxf(0.004, smoothstep(0.18, 0.62, turb) * float(st.r) * (0.24 + 0.14 * turb) * pulse_r * lerpf(0.20, 1.0, env))
 		strand_span.append({
 			"u": u, "s_m": float(st.s_m), "p": pts[i], "t": tg, "r": r_k,
 			"alive": true, "sheen": float(st.sheen), "solid_w": float(st.get("solid_w", 0.0)),

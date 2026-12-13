@@ -38,8 +38,10 @@ func attach_prop(prop_scene: PackedScene, socket_name: StringName = &"StaffSocke
 	return rig.attach_prop(prop_scene, socket_name, prop_name)
 
 
-func set_aim_point(point: Vector3) -> void:
+func set_aim_point(point: Vector3, follow_channel := false) -> void:
 	_aim_point = point
+	if follow_channel and _action == &"channel_loop" and point.is_finite():
+		_cast_aim = point
 
 
 func clear_aim_point() -> void:
@@ -60,10 +62,10 @@ func begin_cast(point: Vector3, tier: int = 2) -> bool:
 	return _begin_spell(point, CAST_TIERS[tier])
 
 
-func begin_channel(point: Vector3) -> bool:
+func begin_channel(point: Vector3, blend := .12) -> bool:
 	if not rig.animation_player.has_animation(&"channel_release") or not rig.animation_player.has_animation(&"channel_interrupted"):
 		return false
-	return _begin_spell(point, &"channel_loop", 0.12)
+	return _begin_spell(point, &"channel_loop", blend)
 
 
 func _begin_spell(point: Vector3, clip: StringName, blend := 0.0) -> bool:

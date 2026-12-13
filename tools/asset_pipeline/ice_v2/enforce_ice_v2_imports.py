@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ensure all textures under game/art_kit/atoms_v2/ice/ enforce compress/mode=2 and mipmaps/generate=true."""
+"""Ensure all textures under game/art_kit/B_media/ice/ enforce compress/mode=2 and mipmaps/generate=true."""
 
 from __future__ import annotations
 

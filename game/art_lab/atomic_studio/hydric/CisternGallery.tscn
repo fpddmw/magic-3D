@@ -1,0 +1,373 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://art_lab/atomic_studio/hydric/gallery.gd" id="study"]
+[ext_resource type="Script" path="res://art_kit/architecture/belfry/painted_module.gd" id="paint"]
+[ext_resource type="Shader" path="res://art_kit/E_director/environment/valley.gdshader" id="sky"]
+[ext_resource type="Shader" path="res://art_kit/architecture/valley/distance.gdshader" id="distance"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/textures/flagstone_albedo.png" id="stone"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_flagstone_cluster_a.glb" id="slab"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/floor_flagstone_cluster_b.glb" id="slab2"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/arch_doorway_ruined.glb" id="arch"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/pillar_ruined_tall.glb" id="pillar"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/pillar_ruined_broken.glb" id="broken"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/wall_masonry_intact.glb" id="wall"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/wall_masonry_breached.glb" id="breach"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/meshes/balustrade_rubble_kit.glb" id="rail"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/lantern.glb" id="lantern"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/lancet.glb" id="rib"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/citadel.glb" id="keep"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/crags.glb" id="crags"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/viaduct.glb" id="viaduct"]
+
+[ext_resource type="Material" path="res://art_kit/B_media/water/LiquidTransmission.tres" id="pool_light"]
+
+[sub_resource type="ShaderMaterial" id="distant"]
+shader = ExtResource("distance")
+shader_parameter/stone = ExtResource("stone")
+
+[sub_resource type="ShaderMaterial" id="mist"]
+shader = ExtResource("sky")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("mist")
+radiance_size = 0
+
+[sub_resource type="Environment" id="night"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.66, 0.79, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.32
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_exposure = 1.16
+ssao_enabled = true
+ssao_radius = 0.64
+ssao_intensity = 2.0
+ssao_power = 1.46
+glow_enabled = true
+glow_intensity = 0.27
+glow_blend_mode = 0
+glow_hdr_threshold = 1.16
+fog_enabled = true
+fog_light_color = Color(0.24, 0.33, 0.44, 1)
+fog_density = 0.009
+fog_height = 0.05
+fog_height_density = 0.12
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.008
+volumetric_fog_albedo = Color(0.45, 0.53, 0.69, 1)
+volumetric_fog_length = 23.0
+volumetric_fog_anisotropy = 0.48
+
+[sub_resource type="BoxShape3D" id="parapet"]
+size = Vector3(10, 1.8, 0.28)
+
+[node name="CisternGallery" type="Node3D"]
+script = ExtResource("study")
+environment = SubResource("night")
+distant = SubResource("distant")
+receiver = ExtResource("pool_light")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-39, -124, 0)
+light_color = Color(0.79, 0.89, 1, 1)
+light_energy = 1.86
+light_volumetric_fog_energy = 2.3
+shadow_enabled = true
+shadow_bias = 0.032
+shadow_normal_bias = 0.62
+shadow_blur = 1.79
+directional_shadow_max_distance = 20.0
+
+[node name="SkyFill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-31, 25, 0)
+light_color = Color(0.52, 0.71, 0.94, 1)
+light_energy = 0.23
+
+[node name="Walkway" type="Node3D" parent="."]
+
+[node name="Limit" type="StaticBody3D" parent="."]
+
+[node name="Masonry" type="Node3D" parent="."]
+
+[node name="Trim" type="Node3D" parent="."]
+script = ExtResource("paint")
+
+[node name="Vista" type="Node3D" parent="."]
+
+[node name="Flagstone00" parent="Walkway" instance=ExtResource("slab")]
+position = Vector3(-4, 0, -4)
+
+[node name="Flagstone01" parent="Walkway" instance=ExtResource("slab2")]
+position = Vector3(-4, 0, 0)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Flagstone02" parent="Walkway" instance=ExtResource("slab")]
+position = Vector3(-4, 0, 4)
+
+[node name="Flagstone10" parent="Walkway" instance=ExtResource("slab2")]
+position = Vector3(0, 0, -4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Flagstone11" parent="Walkway" instance=ExtResource("slab")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Flagstone12" parent="Walkway" instance=ExtResource("slab2")]
+position = Vector3(0, 0, 4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Flagstone20" parent="Walkway" instance=ExtResource("slab")]
+position = Vector3(4, 0, -4)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Flagstone21" parent="Walkway" instance=ExtResource("slab2")]
+position = Vector3(4, 0, 0)
+
+[node name="Flagstone22" parent="Walkway" instance=ExtResource("slab")]
+position = Vector3(4, 0, 4)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="North" type="CollisionShape3D" parent="Limit"]
+position = Vector3(0, 0.83, -4.82)
+rotation_degrees = Vector3(0, 0, 0)
+shape = SubResource("parapet")
+
+[node name="West" type="CollisionShape3D" parent="Limit"]
+position = Vector3(-4.82, 0.83, 0)
+rotation_degrees = Vector3(0, 90, 0)
+shape = SubResource("parapet")
+
+[node name="East" type="CollisionShape3D" parent="Limit"]
+position = Vector3(4.82, 0.83, 0)
+rotation_degrees = Vector3(0, -90, 0)
+shape = SubResource("parapet")
+
+[node name="South" type="CollisionShape3D" parent="Limit"]
+position = Vector3(0, 0.83, 4.82)
+rotation_degrees = Vector3(0, 180, 0)
+shape = SubResource("parapet")
+
+[node name="Door" parent="Masonry" instance=ExtResource("arch")]
+position = Vector3(-1.39, 0, -5.24)
+scale = Vector3(1.24, 1.24, 1.24)
+
+[node name="Lintel" parent="Masonry" instance=ExtResource("arch")]
+position = Vector3(0.7, 0, 5.43)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="WestPillar" parent="Masonry" instance=ExtResource("pillar")]
+position = Vector3(-3.44, 0, -5.33)
+
+[node name="WestSouth" parent="Masonry" instance=ExtResource("broken")]
+position = Vector3(-2.35, 0, 5.21)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="WestRail" parent="Masonry" instance=ExtResource("rail")]
+position = Vector3(-5.2, 0, 0.2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="WestWall" parent="Masonry" instance=ExtResource("breach")]
+position = Vector3(-5.52, 0, 3.7)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="WestRuin" parent="Masonry" instance=ExtResource("wall")]
+position = Vector3(-5.52, 0, -3.52)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="WestScreen" parent="Masonry" instance=ExtResource("rail")]
+position = Vector3(-4.34, 0, -4.98)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="WestReturn" parent="Masonry" instance=ExtResource("rail")]
+position = Vector3(-3.3, 0, 5.12)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="WestFinial" parent="Trim" instance=ExtResource("rib")]
+position = Vector3(-5.54, 0, -1.65)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="WestQuoin" parent="Trim" instance=ExtResource("rib")]
+position = Vector3(-5.54, 0, 1.95)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="EastPillar" parent="Masonry" instance=ExtResource("pillar")]
+position = Vector3(3.64, 0, -5.33)
+
+[node name="EastSouth" parent="Masonry" instance=ExtResource("pillar")]
+position = Vector3(3.65, 0, 5.21)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="EastRail" parent="Masonry" instance=ExtResource("rail")]
+position = Vector3(5.2, 0, 0.2)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="EastWall" parent="Masonry" instance=ExtResource("wall")]
+position = Vector3(5.52, 0, 3.7)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="EastRuin" parent="Masonry" instance=ExtResource("breach")]
+position = Vector3(5.52, 0, -3.52)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="EastScreen" parent="Masonry" instance=ExtResource("rail")]
+position = Vector3(3.3, 0, -4.98)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="EastReturn" parent="Masonry" instance=ExtResource("rail")]
+position = Vector3(4.34, 0, 5.12)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="EastFinial" parent="Trim" instance=ExtResource("rib")]
+position = Vector3(5.54, 0, -1.65)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="EastQuoin" parent="Trim" instance=ExtResource("rib")]
+position = Vector3(5.54, 0, 1.95)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Lamp0" parent="Trim" instance=ExtResource("lantern")]
+position = Vector3(-3.63, 0, -4.1)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Flame0" type="OmniLight3D" parent="Trim/Lamp0"]
+position = Vector3(0, 1.22, 0.52)
+light_color = Color(1, 0.53, 0.21, 1)
+light_energy = 1.04
+light_volumetric_fog_energy = 1.82
+light_size = 0.32
+omni_range = 3.65
+omni_attenuation = 1.28
+
+[node name="Lamp1" parent="Trim" instance=ExtResource("lantern")]
+position = Vector3(3.71, 0, -4.10)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Flame1" type="OmniLight3D" parent="Trim/Lamp1"]
+position = Vector3(0, 1.22, 0.52)
+light_color = Color(1, 0.53, 0.21, 1)
+light_energy = 1.04
+light_volumetric_fog_energy = 1.82
+light_size = 0.32
+omni_range = 3.65
+omni_attenuation = 1.28
+
+[node name="Lamp2" parent="Trim" instance=ExtResource("lantern")]
+position = Vector3(-4.43, 0, 1.79)
+rotation_degrees = Vector3(0, 95, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Flame2" type="OmniLight3D" parent="Trim/Lamp2"]
+position = Vector3(0, 1.22, 0.52)
+light_color = Color(1, 0.53, 0.21, 1)
+light_energy = 1.04
+light_volumetric_fog_energy = 1.82
+light_size = 0.32
+omni_range = 3.65
+omni_attenuation = 1.28
+
+[node name="Lamp3" parent="Trim" instance=ExtResource("lantern")]
+position = Vector3(4.51, 0, -1.6)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Flame3" type="OmniLight3D" parent="Trim/Lamp3"]
+position = Vector3(0, 1.22, 0.52)
+light_color = Color(1, 0.53, 0.21, 1)
+light_energy = 1.04
+light_volumetric_fog_energy = 1.82
+light_size = 0.32
+omni_range = 3.65
+omni_attenuation = 1.28
+
+[node name="Lamp4" parent="Trim" instance=ExtResource("lantern")]
+position = Vector3(-1.1, 0, 4.46)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Flame4" type="OmniLight3D" parent="Trim/Lamp4"]
+position = Vector3(0, 1.22, 0.52)
+light_color = Color(1, 0.53, 0.21, 1)
+light_energy = 1.04
+light_volumetric_fog_energy = 1.82
+light_size = 0.32
+omni_range = 3.65
+omni_attenuation = 1.28
+
+[node name="Lamp5" parent="Trim" instance=ExtResource("lantern")]
+position = Vector3(3.0, 0, 4.46)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Flame5" type="OmniLight3D" parent="Trim/Lamp5"]
+position = Vector3(0, 1.22, 0.52)
+light_color = Color(1, 0.53, 0.21, 1)
+light_energy = 1.04
+light_volumetric_fog_energy = 1.82
+light_size = 0.32
+omni_range = 3.65
+omni_attenuation = 1.28
+
+[node name="Citadel0" parent="Vista" instance=ExtResource("keep")]
+position = Vector3(-8, -1.3, -25)
+rotation_degrees = Vector3(0, -17, 0)
+scale = Vector3(0.93, 0.93, 0.93)
+
+[node name="Citadel1" parent="Vista" instance=ExtResource("keep")]
+position = Vector3(7, -3, -27)
+rotation_degrees = Vector3(0, 22, 0)
+scale = Vector3(1.32, 1.32, 1.32)
+
+[node name="Citadel2" parent="Vista" instance=ExtResource("keep")]
+position = Vector3(14, -1, -19)
+rotation_degrees = Vector3(0, 56, 0)
+scale = Vector3(0.69, 0.69, 0.69)
+
+[node name="Citadel3" parent="Vista" instance=ExtResource("keep")]
+position = Vector3(25, -4, 9)
+rotation_degrees = Vector3(0, 80, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Citadel4" parent="Vista" instance=ExtResource("keep")]
+position = Vector3(-23, -2, 7)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(1.23, 1.23, 1.23)
+
+[node name="Citadel5" parent="Vista" instance=ExtResource("keep")]
+position = Vector3(1, -2, 25)
+rotation_degrees = Vector3(0, 173, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="Range0" parent="Vista" instance=ExtResource("crags")]
+position = Vector3(-28, -4, 0)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.74, 1.74, 1.74)
+
+[node name="Range1" parent="Vista" instance=ExtResource("crags")]
+position = Vector3(26, -4, 0)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.74, 1.74, 1.74)
+
+[node name="Range2" parent="Vista" instance=ExtResource("crags")]
+position = Vector3(0, -10, -32)
+scale = Vector3(1.74, 1.74, 1.74)
+
+[node name="Range3" parent="Vista" instance=ExtResource("crags")]
+position = Vector3(0, -4, 28)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.74, 1.74, 1.74)
+
+[node name="Span" parent="Vista" instance=ExtResource("viaduct")]
+position = Vector3(-4.34, -4.45, -13.62)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(1.03, 1.03, 1.03)
+
+[node name="SpanWest" parent="Vista" instance=ExtResource("viaduct")]
+position = Vector3(0.68, -4.45, -14.48)
+rotation_degrees = Vector3(0, 10, 0)
+scale = Vector3(1.03, 1.03, 1.03)

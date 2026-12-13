@@ -1,6 +1,6 @@
 # 产线 E 共享光影契约
 
-适用 Godot 4.5.1 Forward+ 的介质台 A、建筑模块台 B、角色台 C、法术台 D 和礼拜堂切片。色彩依据 [已签字的 Gate #1 规范](../../../docs/v0.4/visual_style_spec_v0.md#七gate-1-已签字视觉圣经锁定-hex-色板与可组合翻译机制2026-12-01)。实测入口见 [LightingBench 证据](../../../docs/art_assets/evidence/lighting_bench/README.md)。
+现行中庭使用 Godot 4.5 Forward+。相机、色彩与灯光按[视觉规范](../../../../docs/v0.4/visual_style_spec_v0.md)校准。旧 LightingBench 已退役，当前场景见[运行说明](../../../README.md)。
 
 ## 场景装配
 
@@ -29,13 +29,7 @@
 - **C 角色**　身体、装备和披风共同检查渲染 Layer 1 + 2 与 `110–140 px` 投影。注册主角后检查环境块面不会接收跟随光。
 - **D 法术**　在活动节拍触发临时世界空间灯，按时恢复月光。分别检查发光核心的 Halo 和地面、立面的实际照明，核对角色与环境的亮度层级。
 
-台架预热和取证时从灯架调用 `audit_render_quality(root)`，`root` 传入覆盖所有参测几何的场景根。用下列接口采集整帧间隔与渲染器峰值显存。
-
-```gdscript
-const PerfBenchmark = preload("res://art_kit/E_director/lighting/perf_benchmark.gd")
-
-var result := await PerfBenchmark.measure(get_viewport(), light_rig, bench_root)
-```
+台架预热和取证时从灯架调用 `audit_render_quality(root)`，`root` 传入覆盖所有参测几何的场景根。旧性能脚本已经撤下。需要额外测量时，按[工程交接](../../../../docs/v0.5/engineering_foundation.md)使用临时采样脚本。
 
 运行使用 `--rendering-method forward_plus --rendering-driver metal --disable-vsync --max-fps 0 --resolution 1920x1080`。渲染比例 `1.0`，完成 `120` 帧预热和 `360` 个连续帧间隔采样。选择可复现的高负载模式，动态灯、雾、Glow 全开。质量前置检查或复查失败时进程以失败状态退出。中庭各产线的最终审美由用户签字。
 

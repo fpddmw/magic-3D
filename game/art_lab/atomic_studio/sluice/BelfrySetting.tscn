@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://art_lab/atomic_studio/sluice/Aqueduct.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/Spring.tscn" id="4"]
+
+[node name="BelfrySetting" instance=ExtResource("1")]
+
+[node name="Spring" parent="West/Trim" instance=ExtResource("4")]
+position = Vector3(2.22, 0, 0)
+
+[node name="Spring" parent="East/Trim" instance=ExtResource("4")]
+position = Vector3(-2.22, 0, 0)

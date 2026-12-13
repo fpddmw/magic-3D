@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://runtime/courtyard_actors/CourtyardMage.tscn" id="mage"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/free_hand/mage.glb" id="robe"]
+[ext_resource type="AnimationLibrary" path="res://art_kit/E_director/channel/mage_channel.tres" id="gestures"]
+
+[node name="Mage" instance=ExtResource("mage")]
+position = Vector3(0.70, 0.005, 1.83)
+rotation_degrees = Vector3(0, 20.95, 0)
+
+[node name="HumanoidRig" parent="." index="1"]
+model_scene = ExtResource("robe")
+channel_library = ExtResource("gestures")

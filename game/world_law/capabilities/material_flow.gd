@@ -135,6 +135,21 @@ func _drain_edge(record: Ledger.WorldRecord, edge: Dictionary, budget: int) -> i
 	return wet + _transfer_liquid(record, dest, budget - wet, false, locality)
 
 
+## Contact of one open liquid domain. Refuse a partial or mixed transfer
+## before moving anything: the caller has already apportioned every mg.
+func deposit_film(source_id: String, target_id: String, lot: String, mg: int, at: Vector3) -> bool:
+	var source := ledger.world(source_id)
+	var target := ledger.world(target_id)
+	if not ledger.is_alive(source_id) or not ledger.is_alive(target_id) or source == target \
+			or not at.is_finite() or mg <= 0 or not is_instance_valid(target.engine_binding) \
+			or not target.engine_binding is Node3D or liquid_mg(source, lot) < mg \
+			or int(target.components.get("surface", {}).get("film_capacity_mg", 0)) - wet_mass_mg(target) < mg:
+		return false
+	for other: String in source.content.lot:
+		if other != lot and liquid_mg(source, other) > 0: return false
+	return _transfer_liquid(source, target, mg, true, {"position": at, "normal": Vector3.UP}) == mg
+
+
 ## Called only after the outlet ray resolves flow or contact. A saturated contact never resumes
 ## flow through the blocker. Unaccepted liquid stays in the upstream cell.
 func _transfer_liquid(source: Ledger.WorldRecord, target: Ledger.WorldRecord, limit_mg: int,

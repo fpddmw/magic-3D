@@ -9,7 +9,7 @@ from scipy.io.wavfile import write as write_wave
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parents[1] / "game/assets"
-TEX = ASSETS / "textures/observatory"
+TEX = HERE.parents[1] / ".local/observatory_rebuild/game/assets/textures/observatory"
 SFX = ASSETS / "audio/observatory"
 rng = np.random.default_rng(4183)
 

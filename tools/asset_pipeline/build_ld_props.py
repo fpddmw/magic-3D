@@ -21,7 +21,8 @@ from mathutils.bvhtree import BVHTree
 
 from build_b1_chunks import GLB, edge_uses, moments, solid, weld
 
-OUT = Path(__file__).resolve().parents[2] / "game/art_kit/props"
+# This exporter depends on the retired build_b1_chunks and the old material layout.
+OUT = Path(__file__).resolve().parents[2] / ".local/legacy_art/game/art_kit/A_carriers/props"
 MAPS = {
     "diff": "657add9e8a8dffaeed19bdfc58078b59",
     "nor_gl": "279b33e71ae6275cafa24e6597024c98",
@@ -333,7 +334,7 @@ def numbers(values):
 def scene(layout):
     name = layout.name
     lines = [f'[gd_scene load_steps={2+len(layout.colliders)} format=3]', '',
-             f'[ext_resource type="PackedScene" path="res://art_kit/props/{name}.glb" id="art"]', '']
+             f'[ext_resource type="PackedScene" path="res://art_kit/A_carriers/props/{name}.glb" id="art"]', '']
     for idx, (kind, _, data) in enumerate(layout.colliders):
         lines.append(f'[sub_resource type="{kind}" id="shape{idx}"]')
         if kind == "BoxShape3D":

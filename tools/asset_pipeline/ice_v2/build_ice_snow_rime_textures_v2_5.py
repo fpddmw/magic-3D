@@ -2,11 +2,11 @@
 """Build GS1 Ice v2.5 dedicated seamless Snow-Drift, Rime-Needle Tuft & Crystal-Grain Texture.
 
 Outputs (headless-safe pure NumPy + lossless zlib PNG, zero color-management distortion):
-  - game/art_kit/atoms_v2/ice/textures/ice_snow_rime_grain_v2_5.png (1024x1024 RGBA8 linear)
+  - game/art_kit/B_media/ice/textures/ice_snow_rime_grain_v2_5.png (1024x1024 RGBA8 linear)
     * R: Non-periodic domain-warped anisotropic wind-drifted snow pillow heightfield
     * G, B: Seamless tangent-space micro-normals (frost-needle rosettes + faceted crystalline snow grain)
     * A: Flocculated porous tuft/cluster mask (breaks 3D windward rime silhouette & porous snow)
-  - game/art_kit/atoms_v2/ice/textures/ice_snow_rime_grain_v2_5.png.import (compress/mode=2, mipmaps=true)
+  - game/art_kit/B_media/ice/textures/ice_snow_rime_grain_v2_5.png.import (compress/mode=2, mipmaps=true)
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import zlib
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-TEX_PATH = ROOT / "game/art_kit/atoms_v2/ice/textures/ice_snow_rime_grain_v2_5.png"
+TEX_PATH = ROOT / "game/art_kit/B_media/ice/textures/ice_snow_rime_grain_v2_5.png"
 SIZE = 1024
 
 
@@ -45,6 +45,8 @@ def write_png_rgba8(path: Path, rgba: np.ndarray) -> None:
 
 def write_godot_texture_import(tex_path: Path) -> None:
     imp_path = tex_path.with_name(tex_path.name + ".import")
+    if imp_path.exists():  # Keep the Godot UID and reviewed import settings on a rebake.
+        return
     res_src = "res://" + tex_path.relative_to(ROOT / "game").as_posix()
     content = (
         '[remap]\n\n'

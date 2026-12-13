@@ -1,0 +1,80 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/lip.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="voussoir"]
+size = Vector3(0.17, 0.247, 0.19)
+
+[node name="Spring" type="StaticBody3D"]
+
+[node name="Crown" parent="." instance=ExtResource("1")]
+
+[node name="Stone0" type="CollisionShape3D" parent="."]
+position = Vector3(0.429943, 0.1235, 0.098132)
+rotation = Vector3(0, -0.2243995, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone1" type="CollisionShape3D" parent="."]
+position = Vector3(0.344788, 0.1235, 0.274959)
+rotation = Vector3(0, -0.6731984, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone2" type="CollisionShape3D" parent="."]
+position = Vector3(0.191343, 0.1235, 0.397327)
+rotation = Vector3(0, -1.1219974, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone3" type="CollisionShape3D" parent="."]
+position = Vector3(0.000000, 0.1235, 0.441000)
+rotation = Vector3(0, -1.5707963, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone4" type="CollisionShape3D" parent="."]
+position = Vector3(-0.191343, 0.1235, 0.397327)
+rotation = Vector3(0, -2.0195953, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone5" type="CollisionShape3D" parent="."]
+position = Vector3(-0.344788, 0.1235, 0.274959)
+rotation = Vector3(0, -2.4683942, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone6" type="CollisionShape3D" parent="."]
+position = Vector3(-0.429943, 0.1235, 0.098132)
+rotation = Vector3(0, -2.9171932, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone7" type="CollisionShape3D" parent="."]
+position = Vector3(-0.429943, 0.1235, -0.098132)
+rotation = Vector3(0, -3.3659921, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone8" type="CollisionShape3D" parent="."]
+position = Vector3(-0.344788, 0.1235, -0.274959)
+rotation = Vector3(0, -3.8147911, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone9" type="CollisionShape3D" parent="."]
+position = Vector3(-0.191343, 0.1235, -0.397327)
+rotation = Vector3(0, -4.2635900, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone10" type="CollisionShape3D" parent="."]
+position = Vector3(-0.000000, 0.1235, -0.441000)
+rotation = Vector3(0, -4.7123890, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone11" type="CollisionShape3D" parent="."]
+position = Vector3(0.191343, 0.1235, -0.397327)
+rotation = Vector3(0, -5.1611879, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone12" type="CollisionShape3D" parent="."]
+position = Vector3(0.344788, 0.1235, -0.274959)
+rotation = Vector3(0, -5.6099869, 0)
+shape = SubResource("voussoir")
+
+[node name="Stone13" type="CollisionShape3D" parent="."]
+position = Vector3(0.429943, 0.1235, -0.098132)
+rotation = Vector3(0, -6.0587858, 0)
+shape = SubResource("voussoir")

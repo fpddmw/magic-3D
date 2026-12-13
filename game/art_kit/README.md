@@ -1,14 +1,20 @@
 # `art_kit` 原子化演出资产总目
 
-本目录只保留独立、边界清晰、遵从**「空间约束 × 四大物质本构族 × 共享世界借力」**本构正交律的标准化 `A/B/C/D/E` 与建筑舞台原子资产——严禁按特定法术硬编码“规定特效套餐”，严禁拿“死网格刷不同贴图”冒充正交，亦严禁在 GDScript 中手搓几何占位。已发现不合格/待本构重构的遗留资产保留原位隔离状态并在 [rejected_assets_tech_specs.md](../../docs/art_assets/v2/rejected_assets_tech_specs.md) 登记方案后方可重制或清理。
+[F10 液体交接](../../docs/art_assets/v2/flow_constraints.md) · [逐文件台账](../../docs/art_assets/v2/flow_delivery.csv) · [现场操作](../README.md)
+
+- A/B/C 的同一表面由 [LiquidSkin](A_carriers/water/LiquidSkin.tscn) 读取按份质量与运动重建。灯光响应只采场内已有光源。没有水团专用网格。
+- D02 复用 [impact_drops](D_events/D02_water_spray/impact_drops.gd) 和种子网格。D03 的 [WetContact](D_events/D03_surface_film/WetContact.tscn) 只向本地接收材质提交真实膜厚，不产生飞沫。
+- E03/E06 的[可选引导库](E_director/channel/mage_channel.tres)沿用原角色骨架。只绑定 F10 石池，旧库与旧皮肤保留。
+
+本页记录文件与接口。实际入口见[清点与取舍](../../docs/art_assets/v2/asset_inventory.md)，工程边界见[总蓝图](../../docs/art_assets/v2/atomic_presentation_blueprint.md)，早期方案见[水冰研究稿](../../docs/art_assets/v2/side_view_water_ice_study.md)。同目录也保留[退回件](../../docs/art_assets/v2/rejected_assets_tech_specs.md)和未验证候选。预览、引用和审美批准分别记账。
 
 ## `A_carriers/` — 场域、锋面、流体与宿体载体
 - **冰水相变与表面场原子（`A_carriers/ice/`）**
   - `CanalPhaseFieldAtom`（`canal_phase_field_atom.gd`）：渠道水/冰相变场独立原子。暴露 `configure_pool(id, origin_xz, size_xz, surface_y)`、`set_mass_grid(...)`、`set_uniform_preview(...)`、`set_melt_hole(locus_xz, radius_m, glaze_weight)`、`set_load_stress(world_xz, ratio)`、`set_flow_velocity(flow_xz)`、`add_ripple(world_xz, radius_m, strength_m)`、`advance(dt, raw_wind)`、`clear_surface()`。零风零扰动下水面平整如镜，风/热/载重连续驱动波纹、冰层与融洞。
   - `TerrainPhaseOverlayAtom`（`terrain_phase_overlay_atom.gd`）：地面附着与相变覆层独立原子（水沿砖缝镜面蓄积而砖面保留湿润缎光、透底黑曜釉冰含砖缝冻雾气泡、冷靛雪丘与风蚀边界）。暴露 `configure_bounds(rects_xz, base_y)`、`set_support_rects(rects_xz)`、`set_patch_preview(...)`、`apply_dry_frost(...)`、`apply_frost_sublimation(...)`、`paint_wet_water(...)`、`apply_glaze(...)`、`sync_snow_deposit(...)`、`clear_field()`。
   - `A01a_cast_ice_lance_v2.glb`、`A01b_ground_ice_crest_v2.glb` 与 `kit/` 5 件雕塑实体（`kit_spire_primary.glb`、`kit_crest_blade.glb`、`kit_buttress_chunk.glb`、`kit_arc_segment.glb`、`kit_bolus_core.glb`）：其中 `A01a`/`A01b` 经 Blender 细化并重雕冰晶阶状崩面，配合 `B_media/ice/ice_solid_kit.tres` 驱动形态与融雪状态。
-- **体积水流—冰桥载流原子（`water_volumetric_stream_v2.gd`）**
-  - `WaterVolumetricStreamV2`：对齐 `A10` 路径流带母体的动态多股螺旋扭转载体，液态自动构造涡旋抽水颈口、多频行进水涌与甩尾薄鳍主带、随拱顶离心扬起的双股螺旋伴随水丝、波峰甩离飞珠（严格由 CPU 积分 `flow_phase` 驱动，零 `TIME` 假滚动）与尖削鞭梢；凝固态自动褪去伴随水丝并切换为静态非对称锯齿晶脊。暴露 `apply_flow_packet(packet)`、`build_solid_rmf_tube_visual(...)`、`update_segmented_neck_visual(...)`、`set_stream_preview(...)`、`advance_preview_phase(delta_phase)`、`clear_stream()`。
+- **体积水流与冻结截面（`water_volumetric_stream_v2.gd`）**
+  - `WaterVolumetricStreamV2`：承重与落座待验。对齐 `A10` 路径流带母体的动态多股螺旋扭转载体，液态自动构造涡旋抽水颈口、多频行进水涌与甩尾薄鳍主带、随拱顶离心扬起的双股螺旋伴随水丝、波峰甩离飞珠（严格由 CPU 积分 `flow_phase` 驱动，零 `TIME` 假滚动）与尖削鞭梢；凝固态自动褪去伴随水丝并切换为静态非对称锯齿晶脊。暴露 `apply_flow_packet(packet)`、`build_solid_rmf_tube_visual(...)`、`update_segmented_neck_visual(...)`、`set_stream_preview(...)`、`advance_preview_phase(delta_phase)`、`clear_stream()`。
 - **宏观锋面与形态载体（纯几何/材质，无内置粒子或私建灯光）**
   - `F03_arc_blade/F03_arc_blade.tscn`（`arc_blade.gd`）：`A03` 气压折射弧刃载体（已接入受光/雾效与分段接口 `apply_segment_states`，**尚留存旧版半透发白外壳感，已列入 [R04](../../docs/art_assets/v2/rejected_assets_tech_specs.md) 待 `GS2` 按无形场本构彻底去塑料感重调**）。
   - `F04_wave/F04_wave.tscn`（`wave.gd`）：`A07` 闭合环形前沿载体（已接入受光与分段接口，**同列入 [R04](../../docs/art_assets/v2/rejected_assets_tech_specs.md) 待 `GS2` 去灰白圆环感重构**）。

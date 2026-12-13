@@ -17,10 +17,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "game"
 ARCH = GAME / "art_kit/architecture"
-LAB = GAME / "art_lab/kit_bench"
-EVIDENCE = ROOT / "docs/art_assets/evidence/kit_bench"
 BUILD = ROOT / ".local/arch_build"
 PROJECT = BUILD / "project"
+LAB = PROJECT / "art_lab/kit_bench"
+EVIDENCE = BUILD / "evidence"
 BLENDER = ROOT / ".local/blender/Blender.app/Contents/MacOS/Blender"
 GODOT = ROOT / ".local/godot/Godot.app/Contents/MacOS/Godot"
 NAMES = ["floor_flagstone_cluster_a", "floor_flagstone_cluster_b", "floor_flagstone_broken_edge",
@@ -827,11 +827,13 @@ def copy_changed(a,b):
 def stage_import():
     # Shared scenes are copied read-only from the checkout. The editor only sees this project.
     PROJECT.mkdir(parents=True,exist_ok=True)
-    project=(GAME/"project.godot").read_text().replace("res://scenes/main.tscn","res://art_lab/kit_bench/KitBench.tscn")
+    project = (GAME / "project.godot").read_text()
+    # This isolated bake project has no courtyard. Load its layouts explicitly.
+    project = re.sub(r"^run/main_scene=.*$", "", project, flags=re.M)
     project=re.sub(r'^config/icon=.*$', '',project,flags=re.M)
     project+='\n[editor_plugins]\nenabled=PackedStringArray("res://addons/kit_bake/plugin.cfg")\n'
     (PROJECT/"project.godot").write_text(project)
-    for base in [ARCH, LAB, GAME/"art_kit/lighting"]:
+    for base in [ARCH, GAME/"art_kit/E_director/lighting"]:
         for p in base.rglob("*"):
             if p.is_file():
                 dest=PROJECT/p.relative_to(GAME)
@@ -879,10 +881,9 @@ def stage_import():
         side.write_text(text)
     bake_plugin()
     subprocess.run([GODOT,"--headless","--path",PROJECT,"--import"],check=True)
-    for base in [ARCH,LAB]:
-        for source in (PROJECT/base.relative_to(GAME)).rglob("*"):
-            if source.suffix in (".uid",".import"):
-                copy_changed(source,GAME/source.relative_to(PROJECT))
+    for source in (PROJECT / ARCH.relative_to(GAME)).rglob("*"):
+        if source.suffix in (".uid", ".import"):
+            copy_changed(source, GAME / source.relative_to(PROJECT))
 
 
 def bake_plugin():
@@ -980,8 +981,6 @@ environment_custom_energy = 0.62
         source=Path(str(side).removesuffix(".import"))
         source.touch()
     subprocess.run([GODOT,"--headless","--path",PROJECT,"--import"],check=True)
-    for p in folder.glob("layout_"+layout.lower()+"*"):
-        if p.is_file():copy_changed(p,LAB/"lightmaps"/p.name)
 
 def read_mesh(name):
     blob=(ARCH/"meshes"/(name+".glb")).read_bytes()
@@ -1281,7 +1280,7 @@ def boards():
     draw.text((980,1073),"Same receiver and camera   /   Doorway shadow disabled",font=font(20),fill=muted)
     board.save(EVIDENCE/"kit_composability_ab.jpg",quality=94,subsampling=0)
     b=Image.new("RGB",(1944,726),base);draw=heading(b,"Signed frame / gameplay camera","Perspective     •     52.5° pitch     •     30° vertical field of view     •     18 m     •     11° yaw")
-    ref=Image.open(ROOT/"docs/art_assets/evidence/courtyard_style_frames/style_01_still_b.png").convert("RGB")
+    ref=Image.open(ROOT/"archive/vfx_source/courtyard_style_frames/style_01_still_b.png").convert("RGB")
     for x,v,label in [(37,ref,"Gate 1   /   Signed still"),(980,image("layout_A"),"KitBench   /   Layout A")]:
         b.paste(v.resize((928,522),Image.Resampling.LANCZOS),(x,137))
         draw.text((x,675),label,font=font(25,"serif"),fill=title)
@@ -1338,8 +1337,19 @@ def main():
         parser.error("sculpt requires flagstone or trim")
     if options.action=="bake" and options.layout not in (None,"A","B"):
         parser.error("bake accepts layout A or B")
+    if options.action in ("build", "verify", "capture", "perf", "report"):
+        required = ["KitBench.tscn", "verify_kit_bench.gd"]
+        missing = [name for name in required if not (LAB / name).is_file()]
+        if missing:
+            parser.error(f"Retired KitBench resources unavailable in {LAB}: {', '.join(missing)}")
     BUILD.mkdir(parents=True,exist_ok=True)
-    for folder in (ARCH/"meshes",ARCH/"textures",LAB/"lightmaps",EVIDENCE):folder.mkdir(parents=True,exist_ok=True)
+    # Standalone asset builds must not recreate the retired KitBench in game/.
+    for folder in (ARCH/"meshes", ARCH/"textures"):
+        folder.mkdir(parents=True, exist_ok=True)
+    if options.action not in ("sculpt", "mesh", "textures"):
+        EVIDENCE.mkdir(parents=True, exist_ok=True)
+    if options.action in ("import", "bake", "build", "verify"):
+        (LAB/"lightmaps").mkdir(parents=True, exist_ok=True)
     if options.action=="sculpt":cycles_stone(options.layout)
     elif options.action=="mesh":build_meshes()
     elif options.action=="textures":textures();materials()

@@ -1,4 +1,6 @@
-# City Fates 3D v2 现有演出资产多模态清点与代码退化审计报告
+# 历史盘点 · 76 项资产组与代码审计
+
+> 本文保留旧版本的分类与结论。现有文件、引用和处置见[本轮清点](asset_inventory.md)。
 
 - **审计角色**：Track 1（`Asset-Inventory-Auditor` · 现有演出资产多模态清点官）
 - **仓库基线**：`feat/world-assembly-0.1 @ 0eab170`（严格只读 `game/`，未启动 Godot，未写入 `.local/worktrees`）

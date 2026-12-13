@@ -1,6 +1,6 @@
 # 礼拜堂中庭角色接入
 
-在 Godot 运行 [ActorBench.tscn](../../art_lab/actor_bench/ActorBench.tscn) 查看角色验真台。工作区含 `CourtyardWorkbench.tscn` 时，可打开调参台进行场景联动，角色回归也会运行调参台检查。调参台优先载入 `CourtyardSlice.tscn`，其次载入 `CourtyardGreybox.tscn`。正式场景可提供 `MageSpawn`、`KnightSpawn` 两个标记、`CourtyardCamera`、`Moonlight` 和 `WorldEnvironment`。灰盒使用 Gate #1 的角色站位。WASD 移动，空格翻滚，右键以指针落点施法。启用「持续预览法术光」可在静止时调光。预设按文件名读写，`gate_01_still` 为初始机位及灯光参数。
+从[中庭](../../art_lab/courtyard_slice/CourtyardSlice.tscn)查看现用角色。旧角色验真台和调参台已撤下。[操作说明](../../README.md)列出现有入口与按键。
 
 ## 模型与动捕替换
 
@@ -28,8 +28,6 @@
 
 `cast`、`heavy_cleave` 的节拍依序为 `windup_start`、`omen_peak`、`commit_release`、`recovery_start`、`recovery_end`。C3 法师对应 60 Hz 第 1、32、48、55、72 帧，骑士对应第 1、54、68、80、130 帧。自定义库可提供完整且递增的节拍，缺省沿用代理片段的相对时刻。
 
-规则层可订阅 `cast_requested(aim_point)` 或 `cleave_requested(origin, direction)`，在释放点解析世界状态、提交结算。`cast_window(beat, aim_point)` 提供完整节拍。调参台订阅施法触发来演示临时照明。双方在 `move_and_slide()` 后报告承载体接触。骑士接收 `apply_world_impulse(impulse_Ns, hit_point, poise_damage)`，单位依次为 N·s、世界坐标米、韧性点数。顿帧为局部动画播放速度暂停 50 ms，惯性位移沿用物理时钟。
+规则层可订阅 `cast_requested(aim_point)` 或 `cleave_requested(origin, direction)`，在释放点解析世界状态、提交结算。`cast_window(beat, aim_point)` 提供完整节拍。双方在 `move_and_slide()` 后报告承载体接触。骑士接收 `apply_world_impulse(impulse_Ns, hit_point, poise_damage)`，单位依次为 N·s、世界坐标米、韧性点数。顿帧为局部动画播放速度暂停 50 ms，惯性位移沿用物理时钟。
 
-```sh
-.local/godot/Godot.app/Contents/MacOS/Godot --headless --path game --fixed-fps 60 --script res://runtime/courtyard_actors/test_courtyard_actors.gd
-```
+当前回归范围和取证办法见[工程交接](../../../docs/v0.5/engineering_foundation.md)。

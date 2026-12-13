@@ -2,18 +2,18 @@
 """Build GS1 Ice v2.3 Batch 1 Modular Sculpted Ice Kit & Cycles Baked Maps in Blender 4.5.3.
 
 Outputs:
-  1. Five watertight manifold GLB archetypes in game/art_kit/atoms_v2/ice/meshes/kit/:
+  1. Five watertight manifold GLB archetypes in game/art_kit/A_carriers/ice/kit/:
      - kit_spire_primary.glb   (pivot: bottom center (0,0,0), +Y up, 450-700 tris)
      - kit_buttress_chunk.glb  (pivot: bottom center (0,0,0), +Y up, 350-550 tris)
      - kit_crest_blade.glb     (pivot: root center (0,0,0), +Y tip, +Z razor front edge, 280-450 tris)
      - kit_arc_segment.glb     (pivot: centroid (0,0,0), +Z spline tangent, 300-450 tris)
      - kit_bolus_core.glb      (pivot: centroid (0,0,0), poleless faceted core, 500-750 tris)
-  2. Shared 2048x2048 UV1 Atlas & Cycles Selected-to-Active linear textures in game/art_kit/atoms_v2/ice/textures/:
+  2. Shared 2048x2048 UV1 Atlas & Cycles Selected-to-Active linear textures in game/art_kit/B_media/ice/textures/:
      - kit_ice_normal_v2_3.png       (2048x2048 RGB8 tangent-space normal)
      - kit_ice_masks_v2_3.png        (2048x2048 RGBA8 linear: R=RayThickness, G=ConvexCurvature, B=CavityAO, A=MicroRoughness)
      - ice_interior_cracks_v2_3.png  (1024x1024 RGBA8 seamless: R=Bubbles, G=ShallowCracks, B=DeepSheets, A=BrushBreakup)
      + matching Godot .import files (compress/mode=2, mipmaps/generate=true)
-  3. Audit board in docs/art_assets/evidence/gs1_ice_v2/batch1_kit_and_material/batch1_00_kit_sculpt_and_bake_audit.png
+  3. Audit board in .local/ice_boards/batch1_00_kit_sculpt_and_bake_audit.png
 """
 
 from __future__ import annotations
@@ -38,9 +38,9 @@ if not SIDE_CAR_ONLY:
 
 
 ROOT = Path(__file__).resolve().parents[3]
-KIT_DIR = ROOT / "game/art_kit/atoms_v2/ice/meshes/kit"
-TEX_DIR = ROOT / "game/art_kit/atoms_v2/ice/textures"
-AUDIT_PATH = ROOT / "docs/art_assets/evidence/gs1_ice_v2/batch1_kit_and_material/batch1_00_kit_sculpt_and_bake_audit.png"
+KIT_DIR = ROOT / "game/art_kit/A_carriers/ice/kit"
+TEX_DIR = ROOT / "game/art_kit/B_media/ice/textures"
+AUDIT_PATH = ROOT / ".local/ice_boards/batch1_00_kit_sculpt_and_bake_audit.png"
 
 ATLAS_SIZE = 2048
 CRACK_TEX_SIZE = 1024
@@ -89,6 +89,8 @@ def write_png_rgba8(path: Path, rgba: np.ndarray) -> None:
 def write_godot_texture_import(tex_path: Path, is_normal: bool) -> None:
     """Create a compliant Godot 4.5 .import stub before engine import if missing."""
     imp_path = tex_path.with_name(tex_path.name + ".import")
+    if imp_path.exists():  # Keep the Godot UID and reviewed import settings on a rebake.
+        return
     res_src = "res://" + tex_path.relative_to(ROOT / "game").as_posix()
     normal_mode = 1 if is_normal else 2
     content = (

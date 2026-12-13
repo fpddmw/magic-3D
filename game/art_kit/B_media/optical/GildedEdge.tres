@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/B_media/optical/filigree.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/optical/filament.png" id="2"]
+
+[resource]
+render_priority = 3
+shader = ExtResource("1")
+shader_parameter/fibre = ExtResource("2")

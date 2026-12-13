@@ -249,6 +249,8 @@ def rz(angle):
 
 
 class Actor:
+    action_keys = EXTENDED_KEYS
+
     def __init__(self, name, source):
         self.name, self.source = name, source
         self.channels = {}
@@ -353,9 +355,9 @@ class Actor:
         shift = np.zeros(3)
         yaw = lean = side = chest_yaw = chest_pitch = 0
         foot = np.zeros((2, 2))  # left/right, z and lift
-        if clip in EXTENDED_KEYS:
+        if clip in self.action_keys:
             wx, drop, z, yaw, lean, chest_yaw, chest_pitch, step_z, step_y = curve(
-                [(t, body) for t, body, arm in EXTENDED_KEYS[clip]])
+                [(t, body) for t, body, arm in self.action_keys[clip]])
             foot[int(clip in ("channel_interrupted", "poise_break"))] = [step_z, step_y]
             shift = np.array([wx, drop, z])
         elif clip == "cast":
@@ -453,8 +455,8 @@ class Actor:
             else np.array([1, -9, 21, -13, 28, -17, -34])
         )
         controls = rest.copy()
-        if clip in EXTENDED_KEYS:
-            controls = curve([(t, arm) for t, body, arm in EXTENDED_KEYS[clip]])
+        if clip in self.action_keys:
+            controls = curve([(t, arm) for t, body, arm in self.action_keys[clip]])
         elif clip == "idle":
             controls = controls + wave * np.array([0.55, 0.65, 0.16, 0, -0.4, 0.3, 0.35])
         elif clip == "move":
@@ -627,9 +629,10 @@ class Actor:
         return total, hips, rotations
 
 
-def resource(actor):
-    lines = [f'[gd_resource type="AnimationLibrary" load_steps={1 + len(ROLE_CLIPS[actor.name])} format=3]', ""]
-    for clip in ROLE_CLIPS[actor.name]:
+def resource(actor, *, clips=None, destination=None):
+    clips = tuple(ROLE_CLIPS[actor.name] if clips is None else clips)
+    lines = [f'[gd_resource type="AnimationLibrary" load_steps={1 + len(clips)} format=3]', ""]
+    for clip in clips:
         total, hips, rot = actor.bake(clip)
         print(actor.name, clip, total, flush=True)
         lines.extend(
@@ -668,7 +671,7 @@ def resource(actor):
                 )
             )
         lines.append("")
-    maps = ",\n".join(f'&"{clip}": SubResource("{clip}")' for clip in ROLE_CLIPS[actor.name])
+    maps = ",\n".join(f'&"{clip}": SubResource("{clip}")' for clip in clips)
     lines.extend(
         (
             "[resource]",
@@ -678,7 +681,8 @@ def resource(actor):
             "",
         )
     )
-    (OUTPUT / (actor.name + "_motions.tres")).write_text("\n".join(lines))
+    path = destination or OUTPUT / (actor.name + "_motions.tres")
+    path.write_text("\n".join(lines))
 
 
 def curve_worker(folder):

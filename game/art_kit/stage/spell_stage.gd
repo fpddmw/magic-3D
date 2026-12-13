@@ -73,6 +73,7 @@ var _presenter := Presenter.new()
 var _consumers: Dictionary = {}
 var _audio: Audio
 var _warmed := false
+var _scene_atoms_only := false
 var _allocation_baseline := 0
 var _node_baseline := 0
 var _phenomenon_serial := 0
@@ -159,25 +160,30 @@ func surface_phase_field() -> Node3D:
 	return terrain_overlay if is_instance_valid(terrain_overlay) else null
 
 
-func warmup_pools() -> void:
+## A studio with its own readout atoms only needs cast ownership, anchors
+## and retirement. A normal stage still preallocates all carrier pools.
+func warmup_pools(scene_atoms_only := false) -> void:
 	if _warmed or not is_inside_tree():
 		return
-	Media.warmup_solid_pairs()
+	_scene_atoms_only = scene_atoms_only
 	var camera := get_viewport().get_camera_3d()
-	form_pool.warmup(self, camera)
-	effect_pool.warmup(self, form_pool.units)
-	if not is_instance_valid(terrain_overlay):
-		terrain_overlay = TerrainAtomScript.new()
-		terrain_overlay.name = "TerrainPhaseOverlayAtom"
-		add_child(terrain_overlay)
-	_presenter.set_terrain_overlay(terrain_overlay)
+	if not _scene_atoms_only:
+		Media.warmup_solid_pairs()
+		form_pool.warmup(self, camera)
+		effect_pool.warmup(self, form_pool.units)
+		if not is_instance_valid(terrain_overlay):
+			terrain_overlay = TerrainAtomScript.new()
+			terrain_overlay.name = "TerrainPhaseOverlayAtom"
+			add_child(terrain_overlay)
+		_presenter.set_terrain_overlay(terrain_overlay)
+		_audio = Audio.new()
+		_audio.name = "SpellAudio"
+		add_child(_audio)
+		_audio.bind_stage(self)
 	_presenter.set_stage(self)
-	_audio = Audio.new()
-	_audio.name = "SpellAudio"
-	add_child(_audio)
-	_audio.bind_stage(self)
-	_presenter.warmup(self, form_pool, effect_pool, _audio, camera)
-	_presenter.prepare_media()
+	_presenter.warmup(self, form_pool, effect_pool, _audio, camera, not _scene_atoms_only)
+	if not _scene_atoms_only:
+		_presenter.prepare_media()
 	_warmed = true
 	_allocation_baseline = _allocations()
 	_node_baseline = _stage_descendant_count()
@@ -191,8 +197,12 @@ func bind_environment(lights: Node3D, lens: Node3D) -> void:
 	_presenter.bind_environment(lights, lens)
 
 
+func _supports(plan: Spec) -> bool:
+	return not _scene_atoms_only or not plan or (plan.carrier_forms.is_empty() and not plan.has_field_focus)
+
+
 func begin_presentation(plan: Spec, cast_id := StringName(), phenomenon_id := StringName()) -> bool:
-	if not can_begin_presentation() or not plan or not plan.valid():
+	if not can_begin_presentation() or not plan or not plan.valid() or not _supports(plan):
 		return false
 	if _active_casts.is_empty() and _presenter.active_phenomenon_ids().is_empty():
 		runtime_allocations_during_cast = 0
@@ -214,7 +224,7 @@ func begin_presentation(plan: Spec, cast_id := StringName(), phenomenon_id := St
 
 
 func begin_phenomenon(phenomenon_id := StringName(), plan: Spec = null, source_kind := "passive_aura") -> Dictionary:
-	if not can_begin_presentation():
+	if not can_begin_presentation() or not _supports(plan):
 		return {}
 	if _active_casts.is_empty() and _presenter.active_phenomenon_ids().is_empty():
 		runtime_allocations_during_cast = 0
@@ -324,6 +334,8 @@ func _present(kind: StringName, packet: Dictionary) -> void:
 		return
 	var consumer := registered_consumer(kind)
 	if not is_instance_valid(consumer):
+		return
+	if _scene_atoms_only and consumer == _presenter and kind not in [&"anchor_pose", &"cast_lifecycle"]:
 		return
 	var finished_phen: StringName = consumer.apply(kind, packet)
 	_measure_allocations()

@@ -172,6 +172,18 @@ func issue_lot(holder: String, lot_id: String, medium_profile: String, mass_mg: 
 	return true
 
 
+## Allocate provenance, not mass. The permit is pinned to a real issuer
+## and its paying account. An ordinary inventory can never be upgraded.
+func reserve_creation_lot(holder: String, lot_id: String, medium: String, payer: String, unit_cost: int) -> bool:
+	var wallet := account(payer)
+	if not is_alive(holder) or lot_id.is_empty() or _issued.has(lot_id) or medium.is_empty() \
+			or not wallet or wallet.unit != "mana" or unit_cost <= 0:
+		return false
+	_issued[lot_id] = {"source": holder, "medium_profile": medium, "issued_mg": 0,
+		"payer": payer, "micro_per_mg": unit_cost}
+	return true
+
+
 func lot_origin(lot_id: String) -> Dictionary:
 	return _issued.get(lot_id, {}).duplicate()
 
@@ -312,7 +324,7 @@ func lot_balances() -> Dictionary:
 
 # v0.5 runtime custody. These leases neither issue lots nor delete the records
 # that hold them. A generation pins identity, and a ticket pins current control.
-const HANDLE_TYPES := {"body_set": "BodySet", "field": "FieldHandle", "relation": "RelationHandle", "reserve": "ReserveHandle"}
+const HANDLE_TYPES := {"flow": "FlowHandle", "body_set": "BodySet", "field": "FieldHandle", "relation": "RelationHandle", "reserve": "ReserveHandle"}
 
 
 class RuntimeHandle:
@@ -324,6 +336,10 @@ class RuntimeHandle:
 	var position: Variant
 	var signature: String
 	var backing: RefCounted
+	var lot := ""
+	var right := ""
+	var endpoint: WeakRef
+	var _flow_writer := ""
 	var active := true
 	var _references: Dictionary[String, int]
 	var _endpoint_pins: Array[Dictionary]
@@ -401,6 +417,7 @@ func transfer_control(expected: Dictionary, actor: String, holder: String, previ
 		_runtime_serial += 1
 		var ticket := {"actor": actor, "holder": holder, "generation": world_address(id).generation,
 			"version": _runtime_serial}
+		_invalidate_flow(id)
 		_control[id] = ticket
 		issued[id] = ticket.duplicate()
 	return issued
@@ -409,14 +426,50 @@ func transfer_control(expected: Dictionary, actor: String, holder: String, previ
 func revoke_control(id: String, ticket: Dictionary) -> bool:
 	if ticket.is_empty():
 		return false
-	if ticket.has("legacy"):
-		return control_ticket(id) == ticket and remove_relation(ticket.holder)
-	return _control.get(id) == ticket and _control.erase(id)
+	var revoked: bool = control_ticket(id) == ticket and remove_relation(ticket.holder) if ticket.has("legacy") \
+		else _control.get(id) == ticket and _control.erase(id)
+	if revoked: _invalidate_flow(id)
+	return revoked
+
+
+func _invalidate_flow(key: String) -> void:
+	var prior: RuntimeHandle = _handles.get("flow:" + key)
+	if prior and prior.active: _retire_runtime_handle(prior)
+
+
+## The live endpoint owns the material. The pin carries authority only. A weak
+## reference avoids linking the lifetime of a reservoir back to its ledger.
+func open_flow(key: String, controller: String, endpoint: RefCounted, lot: String, right: String) -> Dictionary:
+	if not endpoint or not endpoint.has_method("allows_flow") or not endpoint.allows_flow(self, key, lot, right):
+		return {}
+	var holder := world_address(key)
+	var medium := String(lot_origin(lot).get("medium_profile", ""))
+	if holder.is_empty() or medium.is_empty() or controller.is_empty():
+		return {}
+	var authority := control_ticket(key)
+	if not authority.is_empty() and authority.actor != controller: return {}
+	var slot := "flow:" + key
+	var previous: RuntimeHandle = _handles.get(slot)
+	if previous and (previous.active or not previous._references.is_empty()):
+		return {}
+	var handle := RuntimeHandle.new()
+	handle.kind = "flow"
+	handle.key = key
+	handle.controller = controller
+	handle.right = right
+	handle.lot = lot
+	handle.signature = medium
+	handle.endpoint = weakref(endpoint)
+	handle._endpoint_pins.append(holder)
+	_runtime_serial += 1
+	handle.generation = _runtime_serial
+	_handles[slot] = handle
+	return {"kind": "flow", "key": key, "generation": handle.generation, "view": "handle"}
 
 
 func open_handle(kind: String, key: String, controller: String, members: Array = [],
 		position: Variant = null, signature := "") -> Dictionary:
-	if not HANDLE_TYPES.has(kind) or key.is_empty() or controller.is_empty():
+	if kind == "flow" or not HANDLE_TYPES.has(kind) or key.is_empty() or controller.is_empty():
 		return {}
 	var slot := kind + ":" + key
 	var previous: RuntimeHandle = _handles.get(slot)
@@ -485,6 +538,11 @@ func live_handle(pin: Dictionary, actor: String) -> RuntimeHandle:
 	if not handle or not handle.active or handle.controller != actor:
 		return null
 	match handle.kind:
+		"flow":
+			var endpoint: Variant = handle.endpoint.get_ref()
+			if not endpoint or not live_body(handle._endpoint_pins[0]) or not endpoint.allows_flow(
+					self, handle.key, handle.lot, handle.right):
+				return null
 		"relation":
 			var link := relation(handle.key)
 			if link != handle.backing or link.suppressed or not link.supplied or actor not in link.controllers:
@@ -517,6 +575,23 @@ func retain_handle(pin: Dictionary, actor: String, holder: String) -> bool:
 	return true
 
 
+## A pump may retain both endpoints for this rule. Concurrent influences
+## do not transfer mass and may share its act endpoint.
+func claim_flow_transfer(pins: Array, actor: String, holder: String) -> bool:
+	if pins.size() != 2 or holder.is_empty(): return false
+	var handles: Array[RuntimeHandle] = []
+	for pin in pins:
+		var endpoint := live_handle(pin, actor)
+		if not endpoint or endpoint.kind != "flow" or not endpoint._references.has(holder) \
+				or not endpoint._flow_writer.is_empty(): return false
+		handles.append(endpoint)
+	var rights := [handles[0].right, handles[1].right]
+	if "act" not in rights or ("draw" not in rights and "create" not in rights and "intercept" not in rights) \
+			or handles[0].lot != handles[1].lot: return false
+	for endpoint in handles: endpoint._flow_writer = holder
+	return true
+
+
 func release_handle(pin: Dictionary, holder: String) -> bool:
 	var handle := _pinned_handle(pin)
 	if not handle or not handle._references.has(holder):
@@ -524,6 +599,7 @@ func release_handle(pin: Dictionary, holder: String) -> bool:
 	handle._references[holder] -= 1
 	if handle._references[holder] == 0:
 		handle._references.erase(holder)
+		if handle._flow_writer == holder: handle._flow_writer = ""
 	if not handle.active and handle._references.is_empty():
 		_handles.erase(handle.kind + ":" + handle.key)
 	return true
@@ -788,7 +864,8 @@ func commit_arcane_creation(account_id: String, operation: String, target_id: St
 		return {"created_mg": 0, "lot_id": lot_id, "spent_micro": 0, "quota_exhausted": true}
 	if _issued.has(lot_id):
 		var meta: Dictionary = _issued[lot_id]
-		if meta.get("medium_profile") != medium_profile or meta.get("source") != target_id:
+		if meta.get("medium_profile") != medium_profile or meta.get("source") != target_id \
+				or meta.get("payer", account_id) != account_id or meta.get("micro_per_mg", micro_per_mg) != micro_per_mg:
 			return {"created_mg": 0, "lot_id": lot_id, "spent_micro": 0, "quota_exhausted": true}
 	@warning_ignore("integer_division")
 	var affordable := source.available_micro / micro_per_mg

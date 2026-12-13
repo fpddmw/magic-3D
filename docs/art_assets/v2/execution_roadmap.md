@@ -1,16 +1,78 @@
-# 原子演出体系分期研发与工程落地计划（`v2.0 · P0a 校准版`）
+# 原子演出施工顺序
 
-> 状态：**`P0a-r2` 契约冻结定稿（已完成全库常识连续演化与全源复用彻查；零运行代码改动，待逐组审美样板启动）**｜代码基线：`feat/world-assembly-0.1 @ 0eab170`
-> 配套总纲：[atomic_presentation_blueprint.md](atomic_presentation_blueprint.md) · [P0a 修订对照](p0a_revision_notes.md) · [现有资产盘点](inventory_audit.md) · [registry_v2.csv](registry_v2.csv) · [corpus_coverage_matrix.md](corpus_coverage_matrix.md)
+> [液体阶段交接](liquid_handoff.md) · [3C 借雨与造雨](flow_precipitation.md) · [实机与同机位对照](../evidence/flow_precipitation/README.md) · [逐件指纹](precipitation_delivery.csv) · [六项基座](flow_resolution.md)。下一步先定义可跟踪的物质子集，再验证局部相变和支撑。自由水幕仍待后续。
+
+[气泡与内流](../evidence/flow_resolution/air.mp4) · [石池连续操作](../evidence/flow_resolution/cistern.mp4) · [采样与光学指纹](resolution_delivery.csv) · [v0.5 复拼与执行](../../v0.5/flow_contract.md) · [两批生产单](flow_constraints.md) · [第一批指纹](flow_delivery.csv)
+
+2026-12-13　F10 已串起[连续液体](../evidence/flow_resolution/README.md)、[供给和出口](flow_supply.md)、[分散液体与在途截取](flow_precipitation.md)。从[借雨主片](../evidence/flow_precipitation/rain.mp4)看一次未经剪切的交接。审美待评。
+
+[总蓝图](atomic_presentation_blueprint.md) · [逐文件盘点](continuity_audit.md) · [水冰研究稿](side_view_water_ice_study.md) · [检视台操作](../../../game/README.md)
+
+## F10 液体阶段与相变前置
+
+- [x] 第一批已将取水、补偿、单侧边界、导向和定向驱动交给正式链接器、账本和 DAG。先看[白模](../evidence/flow_constraints/forms.jpg)与[撤力](../evidence/flow_constraints/ablation.jpg)，再看[单件和石池](flow_constraints.md)。重新组合用[命令行](../../v0.5/flow_contract.md)。
+- [x] [采样与光学](flow_resolution.md)共用可变质量域。[3A、3B](flow_supply.md)分离库存、创生权限、出口和初速。[3C](flow_precipitation.md)让面上造雨和借现雨复用同一套稀疏运动、接触、持续受力和撤力。
+- [ ] 人工评议[同机位两组对照](../evidence/flow_precipitation/pair.mp4)。检查是否能看出周围来水的改向、停供后余水的去向、松手落水和真实接收。独立画面通过不代表整关性能通过。
+- [ ] 第 4 项先让空间选择和跟随物质的选择在分裂后给出不同结果，接着检验多批次的权限、扣量与重选。第 5 项以一侧受冷、对照侧仍然流动为第一次相变交付，再让有限厚度的固体接受真实重量。见[相变与固体交接](liquid_handoff.md)。
+- [ ] 第 6 项再回原第二批，验证上槽断供、薄层分辨率、移动孔和回接。若要靠传送、剪透明、脚本删整块水或另立库存才能开口，停止制作并复核 A05。
+
+## 上版三阶段及证据
+
+- [x] 从仓库实存文件复核能力、耦合和来源，保留原件。[逐件清单](continuity_inventory.csv) 与[隔离原因](rejected_assets_tech_specs.md)给出边界。
+- [x] 写清[世界、读数和唯一表面的交接](continuous_water.md)及[能力和验收项](hydric_batch.md)。三种方法允许同时使用，不得按法术或外形分立工坊。
+- [x] 在 AtomicStudio 按 F10 直接干预同一批液体。交付[录像](../evidence/continuity/continuity.mp4)、[断口](../evidence/continuity/neck.jpg)、[分色](../evidence/continuity/paired.jpg)和[原始观测](../evidence/continuity/observations.csv)。只确认当前边界内的技术行为。
+
+## 白模后续 · 流体运动与水材质
+
+- [x] 保留[首版水材质退回原因](rejected_assets_tech_specs.md#r06--f10-旋转时像画了银线的玻璃)。按份从已有水池取水，保留入流初速和内部相对运动。[同机位前后](../evidence/continuity/fluid_compare.jpg) · [反转入流](../evidence/continuity/inlet_pair.jpg)。
+- [x] 在[单件检视台](../evidence/continuity/fluid_forms.mp4)切白模、看剖面并干预分合。在[可选第三人称视角](../evidence/continuity/cistern.mp4)复核落地、再提起和回到原池。共用同一个世界步与同一批份额。
+- [ ] 人工判断不看箭头时能否读出卷入、回流、散开与静息。高速断口和近景折射仍有局限。主镜头选型和整关性能另验。
+
+上版验证[同一批液水进出石池](continuous_water.md)。多批次、坡面、多域和相变保持待验。F9 旧球形近似留在原位。
+
+## 此前明渠路线与后续候选
+
+下表的 0–6 为原垂直切片的次序，和本轮三个阶段分别记录。旧工作单供回查。
+
+**[明渠实验](river_study.md)用于查看长距离输运的干预。** 见[白模](../evidence/sluice/river_clay.jpg)、[同机位状态](../evidence/sluice/river.jpg)和[四种输入](../evidence/sluice/river_choices.jpg)。原计划先验正常距离能否区别阻水与撤力，换水源和跨度是否仍能复用，再做可移动冷源。冷源跨石渠与悬空段时，所有接触面按同一热量规则响应。之后才处理支点与断裂。审美、角色通行、实时性能、语义准入和计费分别待验。
+
+| 顺序 | 用什么做 | 必须交付什么 | 什么情况就停下来 |
+|---|---|---|---|
+| 0　盘点与证据 | 两个现存入口、文件与引用、覆盖表 | [盘点](asset_inventory.md) 和 [回退记录](cleanup_record.md) 已整理。场景可加载，审美尚未重验 | 某项只在旧资料出现，先找到原件或改记为缺口 |
+| 1　镜头与形体 | 工坊模式 4 的单件水流。控制同一条路径、相同屏占、三种状态 | 每种机位各有一张同机位并排白模图。看源头、最高处、断口能否同时读清，保留失败帧 | 两边都像硬管，先改断面和轮廓。若横版没有明显收益，保留中庭镜头 |
+| 2　美术与连续性 | 经认可的轮廓、现有水冰材质、[手绘分层清单](side_view_water_ice_study.md) | 逐件交付水体、冰壳、局部霜线的参考光与关辉光对照。能随时停、半途换向、改冻结起点 | 仅靠变蓝、发光或粒子才能分辨时，回到大明暗、边缘与笔触 |
+| 3　验证自由组合 | 在单原子审美通过后，用现有世界、读数总线和舞台接入真实输入 | 缺水、停冷、换源、断裂、重复接力的因果记录。预览与真实输入分开标明。核对 `P0-T01..T10` 对应项 | 需要写法术名分支、靠时间线补物质或换手重播，退回读数与状态继承 |
+| 4　承重独立验证 | 已冻结的真实截面、支点接触与负载 | 给出无支点坠落、单端失稳、双端受载、局部融断四种世界结果，再验角色可走区与所见相符 | 支撑或接触不能成立，就把本轮交付定为可中断的凌空冰流，不展示可走承诺 |
+| 5　第二种物质 | 原有实物的牵引、悬停、交还，用「顽石归乡」作试题 | 同一块可辨认的石头能在中途撤力、换目标、失去目标和碰撞后留下。比较复用了哪些接续规则及新增工时 | 若又需要制作整段专属动作，回查宿主身份和接力约束，不开第三种介质 |
+| 6　决定是否转横版 | 两件样本的并排图、游玩读位、生产账和实机预算 | 决定保留斜俯视、只采用侧视美术手法，或提出正式横版切片。转向后才安排输入平面、关卡纵深、寻路与角色侧姿 | 单件好看但遮挡、瞄准或复用不成立，暂停全关卡迁移 |
+
+### 原明渠工作单
+
+- **场所**　[IceAtomStudio](../../../game/art_lab/atomic_studio/IceAtomStudio.tscn) 选择 `4`、`I`、`V`。`I` 在原有展示、单条侧视与单条斜俯视之间轮换。`[` / `]` 改变固定相态。`F8` 切换到独立操作样场。
+- **素材**　模式 4 仍保留旧流柱作为镜头对照。新断面用 [channel_skin](../../../game/art_kit/A_carriers/water/channel_skin.gd) 读取水深、方向、速度、横坡和随水移动的标记。对照有水无支撑、有支撑无水、局部阻水三种输入，不得用旧管的外接盒验平面承载。
+- **批评问题**　不看标题能指出水从哪里起、往哪里去、哪里有缺口吗？快速切换相邻状态时，认得出哪部分物质留住了吗？把最难辨认的一帧和最好的一帧一起交付。
+- **判断权**　技术通过与用户审美签字分开记录。任何实机失败先按[退回台账](rejected_assets_tech_specs.md)写位置、原因、重构方案和保留条件，原件留在原位。
+
+### 当前暂缓的工作
+
+先搁置扩词、联网模型、全套法坛与调弦 UI、全关卡重搭、批量重绘、全库重烘和新增运行时框架。既有 `GS1–GS4` 的覆盖义务保留。当前以 GS1 的最小材料问题作为入口，其他样板没有获得新的通过状态。承重试验只核对已有世界能力与支持缺口。涉及 `A04 / P1_curtain_load`、`C21 / P2` 的量产和正式交付仍按下文的 GS1–GS4 签字顺序。
+
+### 如何判断规模化可行
+
+每加一种变化，记下复用文件、手绘新增件、世界新增字段、特殊分支、修接缝时间和最坏一帧的成本。改变跨度、方向、施力来源若都要重画主体，应缩小允许的形态范围。换一段诗就要新增一个固定特效时，返回蓝图检查意象与世界操作的边界。原生性能沿用 1080p、整帧上限 16.6 ms、目标 14.7 ms、显存峰值 600 MiB。单件无头加载不能证明满足这些预算。
 
 ---
 
-## 一、施工总序：收束版 `P0a → P0b → P0c → P0d` 后再进 `GS1–GS4`
+## 既有 P0 与 GS 合同索引
+
+下文保留 `0eab170` 时期的交付次序、历史问题、覆盖标记与验收矩阵。`a6cd63a` 的单会话描述属于当时的输入。当前已有会话池、工坊和单一舞台。按现状复核缺口，避免照旧表重造。若涉及已隔离的 F03、F04、F08，保留对照用途，不能将其选为已通过样板。
+
+## 一、原定交付次序与量产前置条件
 
 坚决避免“一上来写几千行通用抽象大框架”。先把 `P0` 拆为四道极小且可独立过检的子门禁，证明契约在真实游戏中成立后，再用 **`GS1–GS4` 黄金样板反过来约束组合器演化**：
 
 ```text
-  [P0a] 规范校准与 L1+L2 契约冻结（本轮 · 0 运行代码改动）
+  [P0a] 规范校准与 L1+L2 契约冻结（历史规范基线）
      │  ├── 四级覆盖分级（L1/L2 vs L3/L4）与双轨签字状态（art_approved / world_integrated / production_ready）
      │  ├── 分型输入输出、子原子拆分（atom.C34.a-d / C29.a-d）、修复 U01 泥浆与 J01 反事实
      │  └── 明确 P0b 8 模块四重身份边界 & GS1-WL 增量固体成立权威归属 WorldLaw
@@ -19,7 +81,7 @@
      │  ├── 纵向打通 Session / Adapter / ReadoutBus / Stage / Presenter / FormPool / EffectPool / 导演令牌
      │  └── 出口：两个同 DAG/异 DAG 实例并存、脱离 cast 的持久世界实体继续演进、互不污染（过 P0-T01..T05）
      ▼
-  [P0c] 最小原子五接口与轻量检视台（复用现有验货台 + F03/F08，禁止预写 100 项大型框架）
+  [P0c] 最小原子五接口与轻量检视台（复用 AtomicStudio，退回件只供对照，禁止预写 100 项大型框架）
      │  └── 出口：单原子 bind/sample/capture_visual/transition/settle + 触发源切换（施法/光环/气候）+ 任意时刻截断/存量封顶 + 去色/关Glow对照
      ▼
   [P0d] 现有资产回归迁移（真游戏实景证明，非仅工坊样本）
@@ -51,17 +113,17 @@
 
 ### 2.1 `P0b` 单一纵向并发改造清单（覆盖全部 8 个遗留单会话模块）
 
-由唯一工程通道在 `P0b` 中**作为同一纵向闭环一次改通**，严禁只改 `SpellStage` 留下局部单会话炸弹：
+下表保留 `P0b` 改造前的问题和目标，便于逐层复核。文件链接指向现有位置，旧行号仅供回查历史基线。
 
-| 模块 | 当前 `a6cd63a` 单会话阻断点 | `P0b` 四重身份对齐目标 |
+| 模块 | 历史 `a6cd63a` 单会话阻断点 | `P0b` 四重身份对齐目标 |
 |---|---|---|
 | [`admitted_spell_session.gd`](../../../game/art_lab/admitted_spell_session.gd) (`L11-80`) | 单个 `runner`、单个 `cast_id`、`runner.running` 阻塞新施法 | 维护 `cast_sessions` 池或活跃施法表；每次合法施法分配独立 `cast_id` 与运行实例；动作完结仅释放 `cast_id` 会话控制权。 |
-| [`dsl_spell_adapter.gd`](../../../game/art_kit/spells/dsl_spell_adapter.gd) (`L17-40, L160-180`) | 拒绝运行中 Runner；写单一施法上下文；`_tint_impact_carriers` 偷改介质 | 绑定 `(cast_id, phenomenon_id, generation)`；**彻底删除 `_tint_impact_carriers()`**，各 DAG 节点输出独立表现计划项。 |
-| [`spell_readout_bus.gd`](../../../game/art_kit/spells/spell_readout_bus.gd) (`L19-44, L61-76`) | 单一 `_cast_context`；`publish` 拒绝其他 `cast_id`；新施法调 `clear()` 清空总线 | 按 `phenomenon_id` 索引活跃快照字典（兼保留 `cast_id` 溯源），移除开局全局 `clear()`，增加 `event_id` 递增防重检验（`P0-T05`）。 |
-| [`spell_stage.gd`](../../../game/art_kit/spells/spell_stage.gd) (`L15, L50-105`) | `cast_active: bool` 排他锁；仅持有单一 `_presenter` | 拆除 `cast_active` 锁；分别维护 `_active_phenomena` 与**脱离 `cast` 存活的 `_world_bound_entities`（按 `world_id + generation` 绑定）**，让冰柱/碎石脱离原 `cast` 后仍持续响应新碰撞（`P0-T03`）。 |
-| [`spell_readout_presenter.gd`](../../../game/art_kit/spells/spell_readout_presenter.gd) (`L327-403`) | 单一 `_plan / _cast_id`；`retire()` 调 `_restore_environment()` 恢复全场光照 | 拆分为每现象独立状态轨 + **全局导演仲裁代理**；现象退场仅归还其自身注册的光照/相机/混音令牌，绝不关闭仍在运行的其它现象环境光与低通（`P0-T02`）。 |
-| [`form_carrier_pool.gd`](../../../game/art_kit/spells/form_carrier_pool.gd) (`L19-45, L336-367`) | 按局部键值复用未完全隔离施法实例；`retire()` `0.46s` 全局缩放 | 每个槽位携带 `lease_id + lease_generation + owner_phenomenon_id`；彻底删除 `0.46s` 缩放退场，仅在绑定 `C` 原子 `visual_settled` 后归还并递增 `lease_generation`。 |
-| [`lifecycle_effect_pool.gd`](../../../game/art_kit/spells/lifecycle_effect_pool.gd) (`L15-32, L119-140`) | 依靠单一全局 `_epoch` 区分施法 | 改用每槽 `lease_id + lease_generation` + `phenomenon_id` 校验；旧现象延迟到达或已过期句柄严格拒绝写入新复用槽位（`P0-T04`）。 |
+| [`dsl_spell_adapter.gd`](../../../game/art_kit/stage/dsl_spell_adapter.gd) (`L17-40, L160-180`) | 拒绝运行中 Runner；写单一施法上下文；`_tint_impact_carriers` 偷改介质 | 绑定 `(cast_id, phenomenon_id, generation)`；**彻底删除 `_tint_impact_carriers()`**，各 DAG 节点输出独立表现计划项。 |
+| [`spell_readout_bus.gd`](../../../game/art_kit/stage/spell_readout_bus.gd) (`L19-44, L61-76`) | 单一 `_cast_context`；`publish` 拒绝其他 `cast_id`；新施法调 `clear()` 清空总线 | 按 `phenomenon_id` 索引活跃快照字典（兼保留 `cast_id` 溯源），移除开局全局 `clear()`，增加 `event_id` 递增防重检验（`P0-T05`）。 |
+| [`spell_stage.gd`](../../../game/art_kit/stage/spell_stage.gd) (`L15, L50-105`) | `cast_active: bool` 排他锁；仅持有单一 `_presenter` | 拆除 `cast_active` 锁；分别维护 `_active_phenomena` 与**脱离 `cast` 存活的 `_world_bound_entities`（按 `world_id + generation` 绑定）**，让冰柱/碎石脱离原 `cast` 后仍持续响应新碰撞（`P0-T03`）。 |
+| [`spell_readout_presenter.gd`](../../../game/art_kit/stage/spell_readout_presenter.gd) (`L327-403`) | 单一 `_plan / _cast_id`；`retire()` 调 `_restore_environment()` 恢复全场光照 | 拆分为每现象独立状态轨 + **全局导演仲裁代理**；现象退场仅归还其自身注册的光照/相机/混音令牌，绝不关闭仍在运行的其它现象环境光与低通（`P0-T02`）。 |
+| [`form_carrier_pool.gd`](../../../game/art_kit/A_carriers/form_carrier_pool.gd) (`L19-45, L336-367`) | 按局部键值复用未完全隔离施法实例；`retire()` `0.46s` 全局缩放 | 每个槽位携带 `lease_id + lease_generation + owner_phenomenon_id`；彻底删除 `0.46s` 缩放退场，仅在绑定 `C` 原子 `visual_settled` 后归还并递增 `lease_generation`。 |
+| [`lifecycle_effect_pool.gd`](../../../game/art_kit/D_events/lifecycle_effect_pool.gd) (`L15-32, L119-140`) | 依靠单一全局 `_epoch` 区分施法 | 改用每槽 `lease_id + lease_generation` + `phenomenon_id` 校验；旧现象延迟到达或已过期句柄严格拒绝写入新复用槽位（`P0-T04`）。 |
 | `StyleLightRig / StyleCameraRig / S14` | 直接覆写主光强度或全局截止频率 | 升级为多令牌按权重/优先级合并输出，保证 `E10 / E11 / E12 / E14` 多术共存连续无跳变。 |
 
 ### 2.2 连续包络与水域空间冰厚场拆工：`P0c` vs `GS1-WL`
@@ -99,7 +161,7 @@
 
 ## 四、旧资产台账（`v1.1`）→ 新五库（`v2.0`）迁移对照表
 
-> 迁移纪律：旧 [catalog.md](../../catalog.md) 与 [ledger.csv](../../ledger.csv) 保留作历史档案索引；在对应新资产未达 `production_ready` 前不直接删旧运行资源：
+> 迁移纪律：旧 [catalog.md](../catalog.md) 与 [ledger.csv](../ledger.csv) 保留作历史档案索引；在对应新资产未达 `production_ready` 前不直接删旧运行资源：
 
 | 旧体系类别（`v1.1` 共 266 项 + `atoms_v0_4`） | v2.0 精确去向 | 说明 |
 |---|---|---|

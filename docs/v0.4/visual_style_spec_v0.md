@@ -2,6 +2,8 @@
 
 > 状态：**当前唯一视觉呈现、相机与性能验收总规范**（2026-12-02 更新衔接：`v0.4` 视觉规范与礼拜堂中庭垂直切片门禁继续有效；魔法语言、语义转译与执行演进架构见 [魔法语言学与可编译构筑规范（`v0.5`）](../v0.5/magic_language_and_compilation_spec.md)）。
 
+> 2026-12-12 补记　横版 2.5D 进入[水冰单件对照研究](../art_assets/v2/side_view_water_ice_study.md)。只复用工坊相机进行侧视比较，不改中庭正式机位或本规范的预算。第七节[四张参考图](../../archive/vfx_source/courtyard_style_frames/README.md)已从历史版本原样归档。
+
 ## 一、核心艺术方向：**明暗对照的厚涂风格化（Chiaroscuro Painterly Stylized）**
 
 - **一句话校准**：**氛围和光照学 *No Rest for the Wicked*，生产方式学 *Death's Door*，魔法可读性学 *Hades*。**
@@ -30,15 +32,15 @@
 
 ---
 
-## 三、魔法视觉与运动语法（5–6 符文家族固定映射）
+## 三、中庭的魔法视觉与运动参照
 
-俯视角下，形而上学不止留在账本里，更直接表现为跨法术一致的视觉/运动/声音签名：
+以下是中庭的美术校准参考。运行时由[世界读数与原子契约](../art_assets/v2/atomic_presentation_blueprint.md)选择适用表现。颜色与运动不能从诗句中的某个词直接查表得出。
 
 | 维度 | 固定规范 |
 |---|---|
 | **色相锚点** | **光 / 守** = 淡金 · **水 / 冰** = 青白 · **火** = 橙红 · **电** = 紫白 · **重力 / 空** = 深紫黑 + 亮边 · **以太** = 银青 |
 | **运动签名** | **聚** = 向心旋入 · **散** = 向外绽开 · **守** = 同心且稳定 · **逆** = 运动反向 · **引** = 定向流线 |
-| **原生仪式感** | 复用 [F16_sigil](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/game/art_kit/families/F16_sigil/F16_sigil.tscn) 承担地面自绘起势法阵，按家族色相与运动签名驱动绘制、激活与退场。 |
+| **原生仪式感** | 复用 [F16_sigil](../../game/art_kit/A_carriers/F16_sigil/F16_sigil.tscn) 承担地面自绘起势法阵，按家族色相与运动签名驱动绘制、激活与退场。 |
 | **前摇尺度档** | `T1` 瞬发/垫步 `≤ 0.5 s`；`T2` 常规构筑 `0.8–1.6 s`；`T3` 宏大仪式 `2–4 s`（可被打断；先阴影扫场压冷天光，再抬镜 `~35°` 见天）。 |
 | **分层顺序（由地及光最优先）** | **1. 地面（法阵+贴花）→ 2. 身体（动画主时钟+节拍标记）→ 3. 主体形状 → 4. 体积（Mantaflow 离线序列帧）→ 5. 粒子 → 6. 临时主光 → 7. 镜头（微震+顿帧）→ 8. 声音（Sonniss 实录分层）**。 |
 
@@ -50,7 +52,7 @@
 2. **审美终审权唯一**：任何代理与审查脚本**不得自行宣布美术或质感过关**；审美通过只由用户（美术总监）亲自签字。
 3. **分层毫秒级性能预算（M6 1080p Metal，无垂直同步，渲染比例 `1.0`）**：
 
-| 渲染层 | M6 帧时上限 | 测量办法（[profile_courtyard.gd](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/game/art_lab/courtyard_slice/profile_courtyard.gd)） |
+| 渲染层 | M6 帧时上限 | 测量办法（原脚本已撤下，原生取证见[工程交接](../v0.5/engineering_foundation.md)） |
 |---|---:|---|
 | 静态建筑 + `LightmapGI` + 压缩 Trim Sheet | `≤ 6.0 ms` | 纯中庭关闭雾、角色与法术实测 |
 | 主角 + 石甲骑士 + 主角柔和跟随光 | `≤ 1.5 ms` | 叠加双角色与随行光增量 |
@@ -105,9 +107,9 @@ magic: [describe the spell moment]. No photorealism, no text, no UI.
 ## 七、Gate #1 已签字视觉圣经、锁定 Hex 色板与可组合翻译机制（2026-12-01）
 
 1. **视觉圣经锚定**：
-   - **镜 01 静止中庭（已签字定标）**：[style_01_still_b.png](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/docs/art_assets/evidence/courtyard_style_frames/style_01_still_b.png)（油画厚涂石板、粗倒角青苔碎石、单束冷月光束、水渠掠地月雾）。
-   - **镜 02 F03 弧刃释放（已签字定标）**：[style_02_f03_release_a.png](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/docs/art_assets/evidence/courtyard_style_frames/style_02_f03_release_a.png)（`F16` 同心法阵 + 锐利银青弧刃 + 拖尾厚涂气雾/火花 + 魔法临时接管主光照亮湿石板、水边与石甲骑士）。
-   - **镜 03 T3 暗月语义预兆（按 `空/重力 + 聚 + 降` 因果桥重绘）**：[style_03_t3_omen_semantic_a.png](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/docs/art_assets/evidence/courtyard_style_frames/style_03_t3_omen_semantic_a.png) 与 [style_03_t3_omen_semantic_b.png](file:///Users/a17919/Documents/ChatGPT/city-fates-3d/docs/art_assets/evidence/courtyard_style_frames/style_03_t3_omen_semantic_b.png)（深紫黑 + 冷银细边地阵 → 碎石与暗雾向破顶倒吸因果流、火盆焰向缺口斜倾 → 破顶天窗同色系冷银日冕黑日蚀 + 地面圆形本影）。
+   - **镜 01 静止中庭（已签字定标）**：[style_01_still_b.png](../../archive/vfx_source/courtyard_style_frames/style_01_still_b.png)（油画厚涂石板、粗倒角青苔碎石、单束冷月光束、水渠掠地月雾）。
+   - **镜 02 F03 弧刃释放（已签字定标）**：[style_02_f03_release_a.png](../../archive/vfx_source/courtyard_style_frames/style_02_f03_release_a.png)（`F16` 同心法阵 + 锐利银青弧刃 + 拖尾厚涂气雾/火花 + 魔法临时接管主光照亮湿石板、水边与石甲骑士）。
+   - **镜 03 T3 暗月语义预兆（按 `空/重力 + 聚 + 降` 因果桥重绘）**：[style_03_t3_omen_semantic_a.png](../../archive/vfx_source/courtyard_style_frames/style_03_t3_omen_semantic_a.png) 与 [style_03_t3_omen_semantic_b.png](../../archive/vfx_source/courtyard_style_frames/style_03_t3_omen_semantic_b.png)（深紫黑 + 冷银细边地阵 → 碎石与暗雾向破顶倒吸因果流、火盆焰向缺口斜倾 → 破顶天窗同色系冷银日冕黑日蚀 + 地面圆形本影）。
 
 2. **从已签字风格帧直接提取的锁定 Hex 色板**：
 

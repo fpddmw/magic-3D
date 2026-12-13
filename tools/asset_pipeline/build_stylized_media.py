@@ -13,12 +13,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-ROOT = Path(__file__).resolve().parents[2] / "game/art_kit/media"
+# MediumBench also generates retired ice maps. Keep this whole study out of game/.
+REPO = Path(__file__).resolve().parents[2]
+ROOT = REPO / ".local/legacy_art/media"
 N = 1024
 Y, X = np.mgrid[0:N, 0:N].astype(np.float32) / N
 
 
 def save(kind, name, channels):
+    (ROOT / kind / "textures").mkdir(parents=True, exist_ok=True)
     data = np.rint(np.clip(channels, 0, 1) * 255).astype(np.uint8)
     Image.fromarray(data).save(ROOT / kind / "textures" / (name + ".png"), optimize=True)
 
@@ -134,7 +137,7 @@ def boards(raw, evidence):
     d.text((43,940),"Mantaflow field tiles",font=lettering(29),fill=INK)
     for j,line in enumerate(["Raw linear RGB, base tongue","R   optical density","G   normalized gas temperature","B   outer-flame / soot transition"]):
         d.text((44,998+37*j),line,font=lettering(19,True),fill=MUTED)
-    atlas=Image.open(ROOT/"thermal/textures/brazier_fire_8x8.png").convert("RGB")
+    atlas=Image.open(REPO/"game/art_kit/B_media/thermal/textures/brazier_fire_8x8.png").convert("RGB")
     for i in range(4):
         idx=24+i
         x,y=idx%8*256,idx//8*256
@@ -218,9 +221,9 @@ def optical_tests(raw, render):
 
 
 def audit(raw,evidence):
-    repo = ROOT.parents[2]
+    repo = REPO
     render = json.loads((raw/"render.json").read_text())
-    render["fluid_bake"] = json.loads((evidence/"fluid_bake.json").read_text())
+    render["fluid_bake"] = json.loads((repo/".local/thermal_bake/fluid_bake.json").read_text())
     blender=repo/".local/blender/Blender.app/Contents/MacOS/Blender"
     test=subprocess.run([str(blender),"-b","-t","4","--python-exit-code","1","-P","tools/asset_pipeline/bake_thermal_mantaflow.py",
                          "--","--test"],cwd=repo,capture_output=True,text=True,env={**os.environ,"OMP_NUM_THREADS":"4"})
@@ -230,7 +233,7 @@ def audit(raw,evidence):
         render["errors"].append("standalone Blender test bake")
     render["atlas_checks"]={}
     for name,digest in render["fluid_bake"]["sha256"].items():
-        path=ROOT/"thermal/textures"/name
+        path=repo/"game/art_kit/B_media/thermal/textures"/name
         pixels=np.array(Image.open(path).convert("RGB"))
         assert pixels.shape==(2048,2048,3)
         tiles=pixels.reshape(8,256,8,256,3).transpose(0,2,1,3,4).reshape(64,256,256,3)
@@ -251,7 +254,7 @@ def audit(raw,evidence):
     if value.max()>.60 or saturation.max()>.25001:
         render["errors"].append("painted pigment palette")
 
-    scan = subprocess.run(["python3","tools/asset_pipeline/audit_slice_imports.py","--scope","game/art_kit/media"],
+    scan = subprocess.run(["python3","tools/asset_pipeline/audit_slice_imports.py","--scope","game/art_kit/B_media"],
                           cwd=repo,capture_output=True,text=True)
     render["texture_import_audit"] = {"exit_code":scan.returncode,"stdout":scan.stdout.splitlines()}
     render["regressions"]={}
@@ -292,7 +295,8 @@ if __name__ == "__main__":
     parser.add_argument("--evidence",type=Path,metavar="RAW_METAL_CAPTURE_DIRECTORY")
     args=parser.parse_args()
     if args.evidence:
-        evidence=ROOT.parents[2]/"docs/art_assets/evidence/medium_bench"
+        evidence=ROOT/"evidence"
+        evidence.mkdir(parents=True, exist_ok=True)
         boards(args.evidence,evidence)
         audit(args.evidence,evidence)
     else:

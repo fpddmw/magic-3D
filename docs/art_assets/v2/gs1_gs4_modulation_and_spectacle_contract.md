@@ -2,9 +2,7 @@
 
 > **文档状态**：`Phase 0 锁定定稿`（`2026-12-06`）  
 > **上游权威**：[atomic_presentation_blueprint.md](atomic_presentation_blueprint.md) · [registry_v2.csv](registry_v2.csv) · [visual_style_spec_v0.md](../../v0.4/visual_style_spec_v0.md) · [magic_language_and_compilation_spec.md](../../v0.5/magic_language_and_compilation_spec.md)  
-> **双轨并行分工**：
-> - **Track A（视觉母体与四维拉杆工坊）**：会话 `e6ce93f9-3ada-4cb5-b2eb-a5558d2bec91`（`[统一基座焊合]`）
-> - **Track B（`WorldLaw` 双相物理、解理张量与可读数调制总线）**：Codex `01a23675-6859-76e3-b16e-2ce4f6cc7556`（`WL-S7-StructuralDetach`, `gpt-6.2-sol + xhigh`）
+> 2026-12-12　保留第 1 至 4 节的物质调制与验证目标。旧任务的目录分工在 A–E 重排后已失效。现行入口见[总蓝图](atomic_presentation_blueprint.md)和[交接表](../../v0.5/engineering_foundation.md)。
 
 ---
 
@@ -112,10 +110,8 @@ porosity_air = clampf(raw_porosity, 0.0, 0.90)
 
 ---
 
-## 5. 双轨绝对互斥目录所有权与集成交接
+## 5. 现行交接
 
-| 通道 | 独占修改目录（Whitelist） | 严禁触碰（Hard Blacklist） |
-|---|---|---|
-| **Track A (`e6ce93f9`)** | `game/art_kit/atoms_v2/**`、`game/art_kit/media/water/**`、`game/art_kit/media/ice/**`、`game/art_lab/atomic_studio/**` | `game/world_law/**`、`game/art_kit/spells/**`、`game/runtime/**`、`docs/**`、`tools/magic_dsl_v0_3/**`、`tools/magic_dsl_v0_5/**`、`git` 写命令 |
-| **Track B (`01a23675`)** | `game/world_law/**`、`game/art_kit/spells/{spell_readout_bus.gd,dsl_spell_adapter.gd,spell_readout_presenter.gd,form_carrier_pool.gd,medium_fracture_presenter.gd}`、`game/runtime/courtyard_actors/**` | `game/art_kit/atoms_v2/**`、`game/art_kit/media/**`、`game/art_lab/atomic_studio/**`、`docs/**`、`tools/magic_dsl_v0_3/**`、`git` 写命令 |
-| **Phase 2 主控合流 (`33ef49cf`)** | 待 Track A 与 Track B 双线均完工验收后，由主控统一将 Track A 的新形态/特效池无缝挂载入 `FormCarrierPool / LifecycleEffectPool / IceWorldPresentationBridgeV2` 并跑通全量 13 门禁与实景 GIF | — |
+[世界法则](../../../game/world_law/world_ledger.gd) 结算源、质量、热量、受力与实体归属。[读数总线](../../../game/art_kit/stage/spell_readout_bus.gd) 把世界状态交给单一舞台。[表现消费者](../../../game/art_kit/stage/spell_readout_presenter.gd) 按类型把状态送入[载体](../../../game/art_kit/A_carriers/form_carrier_pool.gd)、[材料](../../../game/art_kit/B_media/medium_material_library.gd)、[断裂](../../../game/art_kit/C_dynamics/medium_fracture_presenter.gd)与[事件](../../../game/art_kit/D_events/lifecycle_effect_pool.gd)。灯光、镜头和音频沿用 E 与舞台的仲裁。
+
+旧版五节末尾的并行派工可在 `d82cbb1` 查阅。它不再授权向已移除的 `atoms_v2`、`media` 或 `spells` 目录写入，也不要求重建旧水冰桥接节点。

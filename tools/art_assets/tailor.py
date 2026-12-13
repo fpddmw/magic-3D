@@ -7,7 +7,7 @@ import json
 import struct
 import numpy as np
 
-DEST = Path(__file__).resolve().parents[2] / "game/assets/models/astronomer.glb"
+DEST = Path(__file__).resolve().parents[2] / ".local/observatory_rebuild/game/assets/models/astronomer.glb"
 bones = []
 positions = []
 
@@ -437,6 +437,7 @@ doc["buffers"] = [dict(byteLength=len(blob))]
 header = json.dumps(doc, separators=(",", ":")).encode()
 header += b" " * ((-len(header)) % 4)
 blob.extend(bytes((-len(blob)) % 4))
+DEST.parent.mkdir(parents=True, exist_ok=True)
 DEST.write_bytes(
     struct.pack("<4sII", b"glTF", 2, 28 + len(header) + len(blob))
     + struct.pack("<I4s", len(header), b"JSON")

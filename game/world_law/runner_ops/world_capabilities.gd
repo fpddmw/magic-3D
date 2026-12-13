@@ -24,6 +24,7 @@ const Partitioner = preload("res://world_law/capabilities/shard_partitioner.gd")
 const Rigid = preload("res://world_law/proxies/rigid_proxy.gd")
 const Registry = preload("res://world_law/capabilities/medium_physics_registry.gd")
 const Pool = preload("res://world_law/proxies/water_pool_proxy.gd")
+const FlowOps = preload("res://world_law/runner_ops/flow_operations.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
 const Gather = preload("res://world_law/capabilities/advected_gather_stream.gd")
 const Scales = preload("res://world_law/physics_scales_v0_4.gd")
@@ -61,6 +62,8 @@ func area_gravity(rule: Dictionary) -> bool:
 
 
 func apply(node: Dictionary, rule: Dictionary, job: Dictionary, dt: float) -> String:
+	if rule.selection_type == "FlowHandle":
+		return FlowOps.apply(node, rule, job, dt, runner)
 	var op: Dictionary = job.op
 	var geometry: Dictionary = op.subject.get("spatial", {}).get("geometry", {})
 	var where := anchor(job)
@@ -142,9 +145,10 @@ func accelerate(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vect
 	var vertical: bool = op.axis in ["up", "down"]
 	var zone: bool = not compression and ("gravity_counteract" in rule.mechanisms or (
 		vertical and rule.selection_type not in ["BodySet", "FieldHandle"]))
-	if not bodies.is_empty():
+	if not bodies.is_empty() and (compression or zone):
 		runner.publish_body_custody(node.id, rule, "hover" if vertical else "active", where, job.aim)
 	if not compression and not zone and vertical:
+		var impulses := {}
 		for pin in bodies:
 			var body := book.live_body(pin) as RigidBody3D
 			var state := PhysicsServer3D.body_get_direct_state(body.get_rid())
@@ -159,8 +163,10 @@ func accelerate(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vect
 				impulse = (-gravity * dt - Vector3.UP * drift) * body.mass
 			if not impulse.is_zero_approx():
 				body.apply_central_impulse(impulse)
+				impulses[body.get_instance_id()] = impulse
 				emit(id, pin.key, "accelerate", "mechanical", body.global_position, {},
 					{"applied_impulse_Ns": impulse}, runner._mana_id)
+		runner.publish_body_custody(node.id, rule, "hover", where, job.aim, impulses)
 		sample_contacts(node, bodies, dt)
 		return ""
 	if not node.providers.has(provider_key(op)):
@@ -232,6 +238,7 @@ func accelerate(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vect
 					stream.step_id = node.id
 					runner.publish_readout("comminution_stream", stream)
 		elif not bodies.is_empty():
+			runner.publish_body_custody(node.id, rule, "active", where, job.aim, active.step_impulses)
 			sample_contacts(node, bodies, dt)
 	return ""
 

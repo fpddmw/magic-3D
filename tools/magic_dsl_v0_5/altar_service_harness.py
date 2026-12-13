@@ -224,6 +224,56 @@ class AltarServiceHarness:
         self._translator = translator
         self._lexemes = validate_lexicon(lexicon) if lexicon is not None else None
 
+    def research_motion(self, request, *, world, actor, anchor, aim, mana_budget):
+        """Propose a reference and a handoff for a *pointed* rock study.
+
+        The caller supplies the trusted scene pins. Only a linked AdmittedCast
+        can be previewed. This does not teach either clause or equip a spell.
+        """
+        from .exporter import DATA
+        from .linker import ClauseLinker, ClauseUse, Constraints, OutputRef
+        from .world import Locus, WorldAddress
+
+        strict_json(request, "request")
+        fields(request, "request", ("phase", "intent", "constraints"))
+        require(request["phase"] == "research", "phase", "altar only", "RESEARCH_PHASE_REQUIRED")
+        natural_text(request["intent"], "intent")
+        validate_constraints(request["constraints"])
+        policy = _explicit_constraints(request["intent"], request["constraints"])
+        _translation_require(policy["only_media"] == {"rock"}, "constraints", "select rock explicitly")
+        _translation_require(isinstance(anchor, Locus) and isinstance(aim, WorldAddress)
+                             and aim.view == "position" and aim.kind == "world",
+                             "mentions", "expected area and identified position")
+
+        reading = self._translator(deepcopy(request))
+        strict_json(reading, "reading")
+        fields(reading, "reading", ("decision", "reference", "release"))
+        decision = reading["decision"]
+        bind, tail = reading["reference"], reading["release"]
+        if decision in ("ask", "outside"):
+            _translation_require((bind, tail) == ("none", "none"), "reading", "unresolved action")
+            require(False, "reading", decision,
+                    "CLARIFICATION_REQUIRED" if decision == "ask" else "UNSUPPORTED_INTENT")
+        _translation_require(decision == "study" and bind in ("enter", "live")
+                             and tail in ("drop", "hover"), "reading", "invalid motion proposal")
+
+        # One source of truth. The semantic choice changes the actual reference
+        # on the studied operation. The linker derives its scope and full price.
+        draw = read(DATA / "clauses/gather_rock_sustain.json")
+        reference, = (s["spatial"]["reference"] for s in draw["recipe"]["Subjects"]
+                      if s["spatial"]["reference"]["anchor"] == "aim_point")
+        reference["bind"] = bind
+        library = ClauseLibrary()
+        library.register(draw)
+        uses = [ClauseUse("draw", draw["id"], {"anchor": anchor, "aim": aim})]
+        if tail == "hover":
+            library.register(read(DATA / "sustain_hover.json"))
+            uses.append(ClauseUse("stay", "sustain_hover", {"bodies": OutputRef("draw", "members")},
+                                  {"target_media": "rock"}))
+        limits = Constraints(**{k: frozenset(v) for k, v in policy.items()})
+        return ClauseLinker(library).compose(uses, world=world, actor=actor, mana_budget=mana_budget,
+                                             constraints=limits, context="precombat")
+
     def research(self, request):
         strict_json(request, "request")
         fields(request, "request", ("phase", "intent", "surface_graph"), ("constraints",))

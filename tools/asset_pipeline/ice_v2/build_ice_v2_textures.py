@@ -3,11 +3,11 @@
 
 Runs via headless Blender 4.5 Python (bpy + numpy, 100% sandboxed).
 Outputs:
-  - docs/art_assets/evidence/gs1_ice_v2/concept_target_a_canal_freeze.png (1920x1080)
-  - docs/art_assets/evidence/gs1_ice_v2/concept_target_b_crest_and_lance.png (1920x1080)
-  - docs/art_assets/evidence/gs1_ice_v2/raw_frost_fissure_sheet.png (1024x1024)
-  - game/art_kit/atoms_v2/ice/textures/ice_v2_frost_fissure_packed.png (1024x1024 POT)
-  - game/art_kit/atoms_v2/ice/textures/ice_v2_facet_normal.png (1024x1024 POT)
+  - .local/ice_boards/concept_target_a_canal_freeze.png (1920x1080)
+  - .local/ice_boards/concept_target_b_crest_and_lance.png (1920x1080)
+  - .local/ice_boards/raw_frost_fissure_sheet.png (1024x1024)
+  - game/art_kit/B_media/ice/textures/ice_v2_frost_fissure_packed.png (1024x1024 POT)
+  - game/art_kit/B_media/ice/textures/ice_v2_facet_normal.png (1024x1024 POT)
 """
 
 from __future__ import annotations
@@ -22,8 +22,8 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[3]
-EVIDENCE_DIR = ROOT / "docs/art_assets/evidence/gs1_ice_v2"
-TEX_DIR = ROOT / "game/art_kit/atoms_v2/ice/textures"
+EVIDENCE_DIR = ROOT / ".local/ice_boards"
+TEX_DIR = ROOT / "game/art_kit/B_media/ice/textures"
 
 
 def write_png_rgb8(path: Path, rgb: np.ndarray) -> None:

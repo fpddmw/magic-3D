@@ -19,8 +19,8 @@ import numpy as np
 import openvdb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "game/art_kit/media/thermal/textures"
-EVIDENCE = ROOT / "docs/art_assets/evidence/medium_bench"
+OUT = ROOT / "game/art_kit/B_media/thermal/textures"
+EVIDENCE = ROOT / ".local/thermal_bake"
 CELL = 256
 RESOLUTION = 88
 SOLVER_FPS = 24
@@ -296,6 +296,7 @@ def main():
                         adjacent_max=max(continuity), sha256=hashes,
                         vdb_samples_sha256={str(frame):hashlib.sha256((cache/f"fluid_data_{frame:04}.vdb").read_bytes()).hexdigest()
                                             for frame in (1,18,24,49,50,115)})
+        EVIDENCE.mkdir(parents=True, exist_ok=True)
         (EVIDENCE / "fluid_bake.json").write_text(json.dumps(metadata,indent=2)+"\n")
         print(json.dumps(metadata),flush=True)
 

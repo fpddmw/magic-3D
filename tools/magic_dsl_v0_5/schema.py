@@ -11,7 +11,7 @@ import re
 from tools.magic_dsl_v0_3.admission import Diagnostic, check
 from tools.magic_dsl_v0_3.schema import read
 
-from . import legacy
+from . import flow, legacy
 
 
 class PortType(str, Enum):
@@ -20,6 +20,10 @@ class PortType(str, Enum):
     FIELD = "FieldHandle"
     RELATION = "RelationHandle"
     RESERVE = "ReserveHandle"
+
+
+def port_type(value):
+    return flow.FLOW if value == flow.FLOW else PortType(value)
 
 
 def require(condition, path, message, code="INVALID_CLAUSE"):
@@ -109,13 +113,15 @@ def validate_clause(data):
     exe = data["execution_boundary"]
     fields(exe, "execution_boundary", ("inputs", "outputs", "entry", "completion",
                                       "minimum_mana", "reserves", "modifier_slots", "conflicts"))
+    fluid = type(data["recipe"]) is dict and data["recipe"].get("version") == flow.EDITION
+    types = [member.value for member in PortType] + ([flow.FLOW.value] if fluid else [])
     for direction in ("inputs", "outputs"):
         ports = exe[direction]
         require(type(ports) is dict, direction, "expected named ports")
         for port, spec in ports.items():
             identifier(port, direction)
             fields(spec, port, ("type",) if direction == "inputs" else ("type", "from_input"))
-            require(spec["type"] in [member.value for member in PortType], port, "unknown port type")
+            require(spec["type"] in types, port, "unknown port type")
     amount(exe["minimum_mana"], "minimum_mana")
     labels(exe["conflicts"], "conflicts")
     fields(exe["completion"], "completion", ("node", "event"))
@@ -153,7 +159,12 @@ def validate_clause(data):
         typ = PortType.BODY_SET
     else:
         require("radius_m" not in selector, "selector.radius_m", "radius belongs to locus acquisition")
-    require(typ == PortType.BODY_SET or not (selector["media"] or selector["tags_all"]), "selector",
+    if fluid:
+        require(typ == flow.FLOW and selector["media"] == ["water"] and not selector["tags_all"]
+                and not selector["acquire"] and not reserve_inputs and not exe["outputs"]
+                and scope["collateral"] == "physical_transfer",
+                "selector", "flow clauses require a bound material lot and independent inputs")
+    require(typ in (PortType.BODY_SET, flow.FLOW) or not (selector["media"] or selector["tags_all"]), "selector",
             "material and tag filters apply to body targets")
     allowed = set(sem["allowed_media"])
     media = set(selector["media"])
@@ -211,6 +222,11 @@ def validate_clause(data):
                     and op.get("axis") == "aim", "act.aim", "aim must be an explicit Locus for an aimed act")
         else:
             require(op.get("axis") != "aim", "act.aim", "aimed act requires an explicit Locus")
+        if fluid:
+            scoped_materials.add(op["target"])
+            if op["ability"] in flow.SUPPLIES:
+                require(op["supply"] != source and inputs.get(op["supply"], {}).get("type") == flow.FLOW,
+                        "act.supply", "metered transfer needs a separate supply handle")
         if op["ability"] == "project" or (op["ability"] == "fracture" and typ == PortType.BODY_SET):
             aliased_bodies.add(op["target"])
             require(typ == PortType.BODY_SET, "act", "material relay needs a controlled BodySet")
@@ -267,6 +283,19 @@ def validate_clause(data):
         require(admitted.charge_node is None, "reserves",
                 "a clause cannot combine an internal charge with a live reserve")
     used_inputs = {source, *reserve_inputs, *(act["aim"] for act in scope["act"] if "aim" in act)}
+    if fluid:
+        for op in delivery.values():
+            if op["ability"] == flow.CREATE:
+                port = op["outlet"]
+                require(inputs.get(port, {}).get("type") == PortType.LOCUS
+                        and all(act.get("aim") != port for act in scope["act"]),
+                        "act.outlet", "creation requires a separate outlet locus")
+                used_inputs.add(port)
+        used_inputs.update(op["supply"] for op in delivery.values() if op["ability"] in flow.SUPPLIES)
+        require(len(admitted.nodes) == 1 and (set(sem["allowed_mechanisms"]) ==
+                {legacy.mechanism(op) for op in delivery.values()}), "act", "flow scope must match exactly")
+        require(not any(op["ability"] in flow.SUPPLIES for op in delivery.values()) or len(delivery) == 1,
+                "act", "metered transport has its own independently priced process")
     require(used_inputs == inputs.keys(), "inputs", "declared inputs must have an actual use")
 
     slots = exe["modifier_slots"]

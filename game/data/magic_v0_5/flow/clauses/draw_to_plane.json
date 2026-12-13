@@ -1,0 +1,197 @@
+{
+  "version": "0.5",
+  "id": "draw_to_plane",
+  "label": "向平面收束",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "fluid_mechanics_1",
+    "intent": "将两侧的水导向同一块有限平面。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "guide_velocity"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "water": {
+        "type": "FlowHandle"
+      },
+      "aim": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "water",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "aim"
+      },
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 1,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "向平面收束",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "liquid",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "liquid",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "plane",
+            "half_m": [
+              2.4,
+              3.0,
+              2.0
+            ]
+          }
+        }
+      },
+      {
+        "id": "region_1",
+        "concept": "liquid",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "sphere",
+            "radius_m": 0.97
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Drive",
+              "ability": "guide_velocity",
+              "axis": "aim",
+              "mode": "approach",
+              "speed_m_s": 3.2,
+              "response_s": 0.082,
+              "reach_m": 5.0,
+              "max_force_n": 26500,
+              "max_accel_m_s2": 48.0,
+              "target": "region_0"
+            },
+            {
+              "op": "Drive",
+              "ability": "guide_velocity",
+              "axis": "aim",
+              "mode": "approach",
+              "speed_m_s": 3.8,
+              "response_s": 0.105,
+              "reach_m": 5.0,
+              "max_force_n": 19600,
+              "max_accel_m_s2": 40.0,
+              "target": "region_1"
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

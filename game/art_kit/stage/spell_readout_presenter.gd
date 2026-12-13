@@ -76,7 +76,7 @@ func register_canal_field(world_id: String, atom: CanalAtom) -> void:
 		_canal_fields[world_id] = atom
 
 
-func warmup(host: Node3D, forms: FormPool, effects: EffectPool, audio: Audio, camera: Camera3D) -> void:
+func warmup(host: Node3D, forms: FormPool, effects: EffectPool, audio: Audio, camera: Camera3D, prepare_fracture := true) -> void:
 	_host = weakref(host)
 	_forms = forms
 	_effects = effects
@@ -84,9 +84,10 @@ func warmup(host: Node3D, forms: FormPool, effects: EffectPool, audio: Audio, ca
 	_camera = camera
 	if is_instance_valid(camera):
 		_camera_base = camera.v_offset
-	_fracture = Fracture.new()
-	host.add_child(_fracture)
-	_fracture.warmup(host)
+	if prepare_fracture:
+		_fracture = Fracture.new()
+		host.add_child(_fracture)
+		_fracture.warmup(host)
 	_reset_observation_state()
 
 
@@ -204,6 +205,10 @@ func _resolve_track(kind: StringName, packet: Dictionary) -> PhenomenonTrack:
 func apply(kind: StringName, packet: Dictionary) -> StringName:
 	var track := _resolve_track(kind, packet)
 	if kind == &"flow_transfer":
+		# Fixed reaches already have a terrain carrier. Their endpoints
+		# must not borrow slots from the mobile stream pool.
+		if packet.has("flux_mg_s") or packet.has("sections") or packet.has("liquid_samples"):
+			return &""
 		var f_wid := String(packet.get("world_id", packet.get("source_id", "")))
 		var canal: CanalAtom = _canal_fields.get(f_wid)
 		if canal:
@@ -252,6 +257,9 @@ func apply(kind: StringName, packet: Dictionary) -> StringName:
 		if packet.get("mode") in ["pool_phase", "surface_film"]:
 			return &""
 	if kind == &"surface_deposit":
+		# A resolved footprint belongs to the wet receiver. Do not stamp a
+		# second, averaged patch at the grid origin.
+		if packet.has("film_grid"): return &""
 		var surf_med := String(packet.get("medium", ""))
 		var pos: Vector3 = packet.get("position", Vector3.ZERO)
 		var pos_xz := Vector2(pos.x, pos.z)
@@ -494,7 +502,9 @@ func _apply_world_entity_binder(kind: StringName, packet: Dictionary, track: Phe
 		&"contact_settlement":
 			entry.contact_count = int(entry.contact_count) + 1
 			_world_bound_entities[wid] = entry
-			if packet.get("event") == "supported":
+			# The liquid carrier already supplies real ballistic parcels. A wet
+			# contact has no rigid debris to instantiate.
+			if packet.get("event") == "supported" or packet.get("response") == "water_splash":
 				return true
 			if not has_plan:
 				var impulse: float = packet.impulse_Ns.length() if packet.impulse_Ns is Vector3 else float(packet.impulse_Ns)
@@ -546,8 +556,16 @@ func _forward_fracture(packet: Dictionary) -> void:
 		var body := instance_from_id(int(mounts.get(shard_id, 0))) as RigidBody3D
 		if is_instance_valid(body):
 			shards.append(body)
+	var parent := instance_from_id(int(packet.get("body_mount", 0))) as RigidBody3D
+	var clipped := false
+	if is_instance_valid(parent) and packet.has("shard_cut_planes"):
+		var uncut := parent.get_node_or_null("VolumetricTubeVisualV2") as MeshInstance3D
+		clipped = is_instance_valid(uncut) and _fracture.dress_cut_surface(uncut, shards, packet)
 	if packet.has("stump_tube") and is_instance_valid(stump):
 		_dress_solid_tube_mount(stump.get_instance_id(), packet.stump_tube, String(packet.get("world_id", "")))
+	if clipped:
+		_dressed_shards += shards.size()
+		return
 	if packet.has("detached_tube") and not shards.is_empty():
 		_dress_solid_tube_mount(shards[0].get_instance_id(), packet.detached_tube, String(packet.get("detached_world_id", "")))
 	if packet.get("fracture_mode") == "melt_sever":
@@ -561,17 +579,22 @@ func _forward_fracture(packet: Dictionary) -> void:
 		var geometry: Dictionary = shards_geometry.get(String(body.get_meta("world_id", "")), {})
 		if not geometry.is_empty() and _fracture.dress_partition_skin(body, geometry):
 			_dressed_shards += 1
+		elif geometry.is_empty() and _fracture.dress_collider(body, String(packet.get("medium", ""))):
+			# Physical partitions without a pre-cut skin still have closed
+			# convex faces that the material presenter can dress.
+			_dressed_shards += 1
 
 
 func _dress_solid_tube_mount(mount_id: int, tube_dict: Dictionary, world_id: String) -> void:
 	var mount := instance_from_id(mount_id) as Node3D
-	if not is_instance_valid(mount) or mount.has_meta(&"solid_rmf_tube_dressed"):
+	if not is_instance_valid(mount) or (mount.has_meta(&"solid_rmf_tube_dressed") and not tube_dict.has("bin_alive_mask")):
 		return
 	for child in mount.get_children():
 		if child is MeshInstance3D:
 			child.hide()
 	var vis := WaterStream.build_solid_rmf_tube_visual(mount, tube_dict)
 	if is_instance_valid(vis):
+		vis.show()
 		mount.set_meta(&"solid_rmf_tube_dressed", true)
 		if not world_id.is_empty() and vis.material_override is ShaderMaterial:
 			_solid_mats_by_world[world_id] = [vis.material_override as ShaderMaterial]
@@ -1028,7 +1051,8 @@ func observations() -> Dictionary:
 
 
 func advance(dt: float) -> void:
-	_fracture.advance_mounts()
+	if _fracture:
+		_fracture.advance_mounts()
 	_clock += dt
 	for track: PhenomenonTrack in _phenomena.values():
 		if track.phase_cue_until > 0.0 and _clock >= track.phase_cue_until:

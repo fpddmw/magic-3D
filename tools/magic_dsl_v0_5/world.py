@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 from math import dist, isfinite
 
-from .schema import PortType, amount, require
+from . import flow
+from .schema import PortType, amount, port_type, require
 
 
 @dataclass(frozen=True)
@@ -60,12 +61,16 @@ class LiveHandle:
     position: Locus = None
     available: float = 0
     active: bool = True
-    signature: str = None  # Field nature or relation channel from the ledger.
+    signature: str = None  # Field nature, relation channel or transported medium.
+    lot: str = None
+    right: str = None
+    outlets: tuple = ()
 
     def __post_init__(self):
-        require(self.type in tuple(PortType), "handle", "unknown type", "INVALID_WORLD")
-        object.__setattr__(self, "type", PortType(self.type))
+        require(self.type in (*PortType, flow.FLOW), "handle", "unknown type", "INVALID_WORLD")
+        object.__setattr__(self, "type", port_type(self.type))
         object.__setattr__(self, "members", tuple(self.members))
+        object.__setattr__(self, "outlets", tuple(self.outlets))
 
 
 @dataclass(frozen=True)
@@ -76,9 +81,12 @@ class Target:
     address: WorldAddress = None
     available: float = 0
     signature: str = None
+    lot: str = None
+    right: str = None
+    outlets: tuple = ()
 
 
-KINDS = {"body_set": PortType.BODY_SET, "field": PortType.FIELD,
+KINDS = {"flow": flow.FLOW, "body_set": PortType.BODY_SET, "field": PortType.FIELD,
          "relation": PortType.RELATION, "reserve": PortType.RESERVE}
 
 
@@ -129,6 +137,12 @@ class WorldSnapshot:
                 and handle.active and handle.generation == generation, path,
                 "handle is absent, retired, or from a different generation", "STALE_HANDLE")
         require(handle.controller == actor, path, "caller lacks control of live handle", "CONTROL_REQUIRED")
+        if handle.type == flow.FLOW:
+            require(view == "handle" and type(handle.lot) is str and handle.lot
+                    and handle.right in ("draw", "create", "intercept", "act") and handle.signature == "water"
+                    and not handle.members and generation > 0, path, "unusable material handle", "INVALID_BINDING")
+            return Target(flow.FLOW, address=address, signature=handle.signature, lot=handle.lot, right=handle.right,
+                          outlets=handle.outlets)
         if view == "position":
             require(isinstance(handle.position, Locus) and handle.type != PortType.RESERVE,
                     path, "handle has no world locus", "PORT_TYPE_MISMATCH")

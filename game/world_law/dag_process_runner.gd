@@ -25,6 +25,7 @@ var _graph: Graph
 var _ops: Operators
 var _bindings: Dictionary
 var _release_requested := ""
+var _release_consumed := false
 var _exit_reason := ""
 var _started := false
 var _spent_mana_micro := 0
@@ -45,6 +46,12 @@ var _mana_id: String
 var _upfront: int
 var _paid_upfront := false
 var _operation := 0
+var _flow_controls: Dictionary = {}
+var _flow_span := 1.
+var flow_span: float:
+	get: return _flow_span
+
+
 var _units: Dictionary
 var _limits: Dictionary
 var _scale := 1.0
@@ -57,6 +64,47 @@ var units: Dictionary:
 var optical: Dictionary
 var _owned_handles: Array[Dictionary]
 var _reserved_handoff_knots: Array[String] = []
+
+
+## Choose a smaller local working volume once, before the first paid
+## step. Never scales range, acceleration, duration, force limits or price.
+func set_flow_span(fraction: float) -> bool:
+	if not running or not _graph.fluid or _paid_upfront or not is_finite(fraction) \
+			or fraction <= 0. or fraction > 1.:
+		return false
+	_flow_span = fraction
+	return true
+
+
+## Inputs can only reduce admitted capacity or reverse an authorised offset.
+## Callers cannot supply a new operation, force, target, rate or duration.
+func set_flow_input(rule: String, gain: float, bias := 0.) -> bool:
+	if not running or not _graph.fluid or not _rules.has(rule) or not is_finite(gain) or not is_finite(bias) \
+			or gain < 0. or gain > 1. or absf(bias) > 1.:
+		return false
+	# A Vector2 stores float32 in standard builds. Quantizing the valve
+	# there can add or lose whole milligrams over a long metered draw.
+	_flow_controls[rule] = {"gain": gain, "bias": bias}
+	return true
+
+
+## A host may expose its own movable pin. Never infer it from the
+## recipe name or from which downstream field happens to be present.
+func flow_outlet() -> String:
+	if not _graph or not _graph.fluid: return ""
+	for rule in _rules.values():
+		for op in _nodes[rule.entry].operations.active:
+			if op.has("outlet"):
+				var binding: Dictionary = rule.bindings[op.outlet]
+				return binding.get("pin", binding).key
+	return ""
+
+
+func flow_input(rule: String) -> Vector2:
+	# Keep the vector view for spatial input. Billing uses the scalar.
+	if not _flow_controls.has(rule): return Vector2(1., 0.)
+	var control: Dictionary = _flow_controls[rule]
+	return Vector2(control.gain, control.bias)
 
 
 func start(book: Ledger, cast_id: String, actor: String, admitted: Dictionary,
@@ -73,6 +121,26 @@ func start(book: Ledger, cast_id: String, actor: String, admitted: Dictionary,
 	_bindings = runtime_bindings.duplicate(true)
 	if not _parse(admitted.duplicate(true)):
 		return false
+	if _graph.fluid and (admitted.get("actor") != actor or mana.available_micro < roundi(admitted.budget.minimum_start_mana * MICRO)):
+		return _fail("flow_principal_or_budget")
+	if _graph.fluid:
+		# Fail before the first node can spend. Occupancy and authority
+		# are checked again on entry and during each paid step.
+		for rule: Dictionary in _rules.values():
+			for port in rule.bindings:
+				var spec: Dictionary = rule.targets[port]
+				var live := _resolve_port(rule, port)
+				if live.get("type") != spec.type: return _fail("stale_or_uncontrolled_input")
+				if spec.type == "FlowHandle":
+					var endpoint := book.live_handle(live.pin, actor)
+					if not endpoint or endpoint.signature != spec.medium or endpoint.right != spec.right or endpoint.lot != spec.lot:
+						return _fail("flow_signature_mismatch")
+					if endpoint.right == "create":
+						var op: Dictionary = _nodes[rule.entry].operations.active[0]
+						var binding: Dictionary = rule.bindings[op.outlet]
+						if (binding.get("kind") == "knot" and book.is_mutable_knot(binding.key)) \
+								or not Operators.FlowOps.permitted(endpoint.endpoint.get_ref(), mana_id, binding.get("pin", binding)):
+							return _fail("unauthorized_outlet")
 	if not book.claim_cast(cast_id):
 		return _fail("duplicate_cast")
 	_cast = cast_id
@@ -116,6 +184,8 @@ func reset() -> void:
 	_budget_cap_micro = 0
 	_paid_upfront = false
 	_operation = 0
+	_flow_controls.clear()
+	_flow_span = 1.
 	_release_requested = ""
 	_exit_reason = ""
 	_started = false
@@ -135,6 +205,13 @@ func reset() -> void:
 
 func state(node_id: String) -> String:
 	return _nodes.get(node_id, {}).get("state", "")
+
+
+func failure_reason() -> String:
+	if not error.is_empty(): return error
+	for id in _order:
+		if state(id) == "aborted": return reason(id)
+	return ""
 
 
 func reason(node_id: String) -> String:
@@ -226,8 +303,27 @@ func _parse(dag: Dictionary) -> bool:
 
 
 func _physics_process(dt: float) -> void:
+	advance(dt)
+
+
+## A host coordinating several contributors may disable automatic physics
+## and advance them explicitly before the shared medium integrates.
+func advance(dt: float) -> void:
 	if not running or not _started or not is_finite(dt) or dt <= 0.0:
 		return
+	if _graph.fluid and dt > .1:
+		# LiquidParcels cannot integrate a longer step. Do not meter water
+		# or charge a world interval the receiver must refuse.
+		cancel("invalid_fluid_step")
+		return
+	if _graph.fluid and not _release_requested.is_empty() and not _paid_upfront:
+		# A tap released before activation never acquires material or mana.
+		cancel(_release_requested)
+		return
+	if _graph.fluid and _paid_upfront and _release_requested.is_empty() and not _fundable_flow(dt):
+		cancel("reserve_depleted")
+		return
+	_release_consumed = false
 	var pending := false
 	for id in _order:
 		var node: Dictionary = _nodes[id]
@@ -242,8 +338,49 @@ func _physics_process(dt: float) -> void:
 		elif node.state == "active":
 			_step(node, dt)
 		pending = pending or node.state in ["pending", "active"]
+	# A release belongs to the active frontier. Consuming it inside the
+	# first node used to leave its parallel siblings active and charging.
+	if _release_consumed:
+		_release_requested = ""
 	if not pending:
 		_finish()
+
+
+## All active contributors to a flow channel quote the same world step
+## before anyone changes the lot. Do not let iteration order spend the last
+## fraction on one contributor or keep a closed tap channeling indefinitely.
+func _fundable_flow(dt: float) -> bool:
+	var total := 0
+	for id in _order:
+		var node: Dictionary = _nodes[id]
+		if node.state != "active" or not node.event.is_empty(): continue
+		var rule: Dictionary = _rules[node.rule]
+		if not _guard(rule).is_empty(): continue
+		var prior: float = node.get("effort_s", 0.)
+		var delta := minf(dt, node.duration - node.elapsed)
+		node.flow_gain = Operators.FlowOps.gain(node, rule, _flow_controls, delta, self)
+		node.next_effort_s = prior + delta * node.flow_gain
+		node.flow_due = roundi(node.rate * node.next_effort_s * MICRO) - roundi(node.rate * prior * MICRO)
+		total += int(node.flow_due) + int(node.issue_micro)
+	return _book.account(_mana_id).available_micro >= maxi(1, total) \
+		and _spent_mana_micro + total <= _budget_cap_micro
+
+
+## The common step preflight covers effort and issuance together. Only
+## the ledger can issue the latter. Never send it through _spend a second time.
+func issue_flow(node: Dictionary, issuer: String, batch: String, mg: int) -> bool:
+	var amount: int = node.issue_micro
+	if amount <= 0 or _spent_mana_micro + amount > _budget_cap_micro \
+			or _book.account(_mana_id).available_micro < amount:
+		return false
+	_operation += 1
+	var key := "%s/%s/issue/%d" % [_cast, node.id, _operation]
+	var result := _book.commit_arcane_creation(_mana_id, key, issuer, batch, "water", mg,
+		int(_graph.fluid.tariff.creation_micro_per_mg))
+	if result.created_mg != mg or result.spent_micro != amount: return false
+	_spent_mana_micro += amount
+	node.step_paid_micro += amount
+	return true
 
 
 func _readiness(node: Dictionary) -> int:
@@ -345,6 +482,8 @@ func _bind_live(rule: Dictionary, charges: Dictionary) -> String:
 	for id in charges:
 		if _book.account(id).available_micro < charges[id]:
 			return "reserve_depleted"
+	if rule.selection_type == "FlowHandle":
+		return Operators.FlowOps.bind(_book, _actor, rule, _holder(rule))
 	var bound: Dictionary = rule.inputs_live[rule.input]
 	if _ops.area_gravity(rule) or (bound.type != "Locus" and rule.selection_type not in ["BodySet", "FieldHandle"]):
 		rule.selected = bound.duplicate(true)
@@ -413,12 +552,13 @@ func _bind_live(rule: Dictionary, charges: Dictionary) -> String:
 
 
 func publish_body_custody(process_id: String, rule: Dictionary, phase: String,
-		locus_override: Variant = null, aim_override: Variant = null) -> void:
+		locus_override: Variant = null, aim_override: Variant = null, delivered := {}) -> void:
 	if not has_readout():
 		return
 	var positions: Array[Vector3] = []
 	var velocities: Array[Vector3] = []
 	var masses_kg: Array[float] = []
+	var members: Array[Dictionary] = []
 	var medium := ""
 	for pin in rule.selected.bodies:
 		var body := _book.live_body(pin) as RigidBody3D
@@ -429,6 +569,9 @@ func publish_body_custody(process_id: String, rule: Dictionary, phase: String,
 		positions.append(body.global_position)
 		velocities.append(body.linear_velocity)
 		masses_kg.append(body.mass)
+		members.append({"world_id": pin.key, "world_generation": pin.generation,
+			"medium": _book.world(pin.key).components.get("medium_profile", ""),
+			"applied_impulse_Ns": delivered.get(body.get_instance_id(), Vector3.ZERO)})
 	if positions.is_empty() and phase != "release":
 		return
 	if medium.is_empty():
@@ -441,7 +584,8 @@ func publish_body_custody(process_id: String, rule: Dictionary, phase: String,
 	var aim: Vector3 = target if target is Vector3 else locus
 	publish_readout("body_custody", {"step_id": process_id, "process": process_id, "medium": medium,
 		"phase": phase, "locus": locus, "aim": aim, "bodies": positions,
-		"velocities": velocities, "masses_kg": masses_kg})
+		"velocities": velocities, "masses_kg": masses_kg, "members": members,
+		"physics_tick": Engine.get_physics_frames()})
 
 
 func _acquire(rule: Dictionary, center: Vector3) -> Array:
@@ -491,6 +635,12 @@ func _step(node: Dictionary, dt: float) -> void:
 		_abort(node, actions.error)
 		return
 	var due := roundi(node.rate * elapsed * MICRO) - roundi(node.rate * node.elapsed * MICRO)
+	if _graph.fluid:
+		if not node.flow_error.is_empty():
+			_abort(node, node.flow_error)
+			return
+		node.effort_s = node.next_effort_s
+		due = node.flow_due
 	node.step_paid_micro = maxi(0, due)
 	if due > 0 and not _spend(node.id, {_mana_id: due}):
 		_abort(node, "reserve_depleted")
@@ -569,6 +719,10 @@ func _resolve_port(rule: Dictionary, port: String) -> Dictionary:
 	var binding: Dictionary = rule.bindings[port]
 	var expect: String = rule.targets[port].type
 	if expect == "Locus":
+		# A pinned world position must survive, follow and expire with its
+		# declared entity. Session cursor defaults apply to free loci only.
+		if binding.get("kind") == "world":
+			return _resolve(binding, expect)
 		var overrides: Variant = _bindings.get("override_loci", {})
 		if overrides is Dictionary:
 			var override: Variant = overrides.get(rule.key + "/" + port, overrides.get(port))
@@ -627,7 +781,7 @@ func _resolve(binding: Dictionary, expected: String) -> Dictionary:
 		if not body:
 			return {}
 		if pin.view == "position" and expected == "Locus":
-			return {"type": "Locus", "position": body.global_position, "pin": pin}
+			return {"type": "Locus", "position": body.global_position, "frame": body.global_basis.orthonormalized(), "pin": pin}
 		if pin.view == "handle" and expected == "BodySet" and _book.control_ticket(pin.key).get("actor") == _actor:
 			return {"type": "BodySet", "bodies": [pin], "pin": pin}
 		return {}
@@ -659,6 +813,7 @@ func _plan_actions(node: Dictionary, rule: Dictionary, phases: Array[String], dt
 		for op in node.operations[phase]:
 			var location: Variant = rule.selected.get("position")
 			var target: Variant = null
+			var frame := Basis.IDENTITY
 			var scope: Dictionary = op.get("scope", {})
 			var port: Variant = scope.get("aim_input")
 			if port != null:
@@ -666,6 +821,7 @@ func _plan_actions(node: Dictionary, rule: Dictionary, phases: Array[String], dt
 				if current.is_empty():
 					return {"error": "stale_aim"}
 				target = current.position
+				frame = current.get("frame", Basis.IDENTITY)
 			if op.ability == "project":
 				var cap: int = int(op.subject.get("spatial", {}).get("geometry", {}).get("bodies", 0))
 				if rule.selected.bodies.size() > cap:
@@ -674,7 +830,7 @@ func _plan_actions(node: Dictionary, rule: Dictionary, phases: Array[String], dt
 					var body := _book.live_body(pin)
 					if not body or (target is Vector3 and body.global_position.is_equal_approx(target)):
 						return {"error": "zero_projection_axis"}
-			jobs.append({"op": op, "location": location, "aim": target, "phase": phase, "dt": dt})
+			jobs.append({"op": op, "location": location, "aim": target, "frame": frame, "phase": phase, "dt": dt})
 	return {"jobs": jobs}
 
 
@@ -682,14 +838,14 @@ func _aim(rule: Dictionary, port: String, binding: String) -> Dictionary:
 	if binding == "cast" and rule.cast_aim.has(port):
 		return rule.cast_aim[port]
 	if binding == "enter" and rule.enter_aim.has(port):
-		return {"position": rule.enter_aim[port]}
+		return rule.enter_aim[port]
 	var address: Dictionary = rule.bindings[port]
 	var target: Dictionary = rule.inputs_live.get(port, {}) if address.has("clause") else _resolve_port(rule, port)
 	if target.is_empty() or (rule.targets[port].get("address") != null \
 			and not _same_pin(target.get("pin"), rule.targets[port].address)):
 		return {}
 	if binding == "enter":
-		rule.enter_aim[port] = target.position
+		rule.enter_aim[port] = target.duplicate()
 	return target
 
 
@@ -806,7 +962,7 @@ func _complete(node: Dictionary, rule: Dictionary, event: String) -> void:
 			rule.selected.get("position", Vector3.ZERO), release, {"reserve_closed": true}, _mana_id)
 		publish_readout("stored_release", release)
 	if event == "release":
-		_release_requested = ""
+		_release_consumed = true
 	if not node.routes.any(func(e): return e.event == event and e.when in ["always", guard]):
 		_abort(node, "undeclared_transition")
 		return
