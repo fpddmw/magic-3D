@@ -615,7 +615,7 @@ func _update_hud_text() -> void:
 		"6 Carriers & Fracture",
 		"7 D-Event Atoms (D02/D03/D06/D08)",
 	]
-	_hud_label.text = "%s  |  View: %s  |  [1-7] Mode  [/] Sub-state  V Clay/Lit  C Close  F8 River  F9 Hydric  F10 Continuity" % [
+	_hud_label.text = "%s  |  View: %s  |  [1-7] Mode  [/] Sub-state  V Clay/Lit  C Close  F10 Continuity  Shift+F10 Phase Front" % [
 		names[current_mode],
 		"PURE_CLAY" if current_view == ViewMode.PURE_CLAY else "LIT_COLOR",
 	]
@@ -625,15 +625,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+	if code == KEY_F10 and event.shift_pressed:
+		get_tree().change_scene_to_file("res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn")
+		return
 	if code == KEY_F10:
 		get_tree().change_scene_to_file("res://art_lab/atomic_studio/hydric/ContinuityStudio.tscn")
 		return
-	if code == KEY_F9:
-		get_tree().change_scene_to_file("res://art_lab/atomic_studio/hydric/HydricStudio.tscn")
-		return
-	if code == KEY_F8:
-		get_tree().change_scene_to_file("res://art_lab/atomic_studio/sluice/RiverStudy.tscn")
-	elif code == KEY_I and current_mode == StudioMode.WATER_VOLUMETRIC_STREAM:
+	if code == KEY_I and current_mode == StudioMode.WATER_VOLUMETRIC_STREAM:
 		_stream_angle = (_stream_angle + 1) % 3
 		_custom_cam_locked = false
 		set_studio_mode(current_mode, current_sub_state)

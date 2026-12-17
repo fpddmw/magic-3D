@@ -21,5 +21,16 @@ build/
 # Offline semantic compiler
 __pycache__/
 
-# Large local evidence recordings (kept locally on disk, excluded from Git)
+# Large local evidence recordings & raw sub-renders (kept locally on disk, excluded from Git)
 docs/art_assets/evidence/**/*.mp4
+docs/art_assets/evidence/form_studies/r0*/
+
+# Local Blender sculpture sources (kept locally on disk, excluded from Git)
+*.blend
+*.blend1
+
+# Compiled native GDExtension libraries (rebuild via quadrature/build.sh)
+game/world_law/capabilities/quadrature/bin/
+
+# Incremental R-series source snapshot zips (superseded by Git commits)
+archive/vfx_source/river_prototypes/F10_*_R*.zip
