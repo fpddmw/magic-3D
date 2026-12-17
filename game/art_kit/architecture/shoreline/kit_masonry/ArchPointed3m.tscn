@@ -1,0 +1,34 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://art_kit/architecture/belfry/painted_module.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/arch_pointed_3m.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="JambL"]
+size = Vector3(0.380, 2.800, 0.780)
+
+[sub_resource type="BoxShape3D" id="JambR"]
+size = Vector3(0.380, 2.800, 0.780)
+
+[sub_resource type="BoxShape3D" id="CrownLintel"]
+size = Vector3(3.000, 0.680, 0.760)
+
+[node name="ArchPointed3m" type="Node3D"]
+
+[node name="Masonry" type="Node3D" parent="."]
+script = ExtResource("1")
+
+[node name="Facing" parent="Masonry" instance=ExtResource("2")]
+
+[node name="Abutment" type="StaticBody3D" parent="."]
+
+[node name="JambL" type="CollisionShape3D" parent="Abutment"]
+position = Vector3(-1.310, 1.400, 0.000)
+shape = SubResource("JambL")
+
+[node name="JambR" type="CollisionShape3D" parent="Abutment"]
+position = Vector3(1.310, 1.400, 0.000)
+shape = SubResource("JambR")
+
+[node name="CrownLintel" type="CollisionShape3D" parent="Abutment"]
+position = Vector3(0.000, 2.460, 0.000)
+shape = SubResource("CrownLintel")

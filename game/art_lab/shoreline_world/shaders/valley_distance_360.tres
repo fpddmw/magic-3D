@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://art_lab/shoreline_world/shaders/valley_distance_360.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/textures/flagstone_albedo.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/stone_grit = ExtResource("2")
+shader_parameter/twilight_tint = Color(0.16, 0.13, 0.20, 1.0)
+shader_parameter/haze_color = Color(0.048, 0.070, 0.122, 1.0)
+shader_parameter/wind_drift_m = 0.0

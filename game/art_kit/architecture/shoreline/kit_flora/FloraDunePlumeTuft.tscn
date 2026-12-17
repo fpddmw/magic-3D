@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://art_kit/architecture/shoreline/materials/flora_module.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_flora/flora_dune_plume_tuft.glb" id="2"]
+
+[node name="FloraDunePlumeTuft" type="Node3D"]
+
+[node name="Flora" type="Node3D" parent="."]
+script = ExtResource("1")
+
+[node name="Specimen" parent="Flora" instance=ExtResource("2")]

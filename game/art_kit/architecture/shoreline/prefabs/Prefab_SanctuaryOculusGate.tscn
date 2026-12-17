@@ -1,0 +1,133 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ArchOculusQuarter.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierPlinthBase.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ColumnButtressShaft4m.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierCorbelCapital.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/SpirePinnacleCone.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/WallBlindLancet3m.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/FlyingButtressArm.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/CorniceFrieze3m.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ArchPointed3m.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/RoofGable3m.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/TraceryQuatrefoilMedallion.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/SconceCorbelBracket.tscn" id="12"]
+
+[node name="Prefab_SanctuaryOculusGate" type="Node3D"]
+
+[node name="OculusQ0" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 5.6500, 0.0000)
+
+[node name="OculusQ1" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 5.6500, 0.0000)
+
+[node name="OculusQ2" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1.00000, -0.00000, 0.00000, 0.00000, -1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 5.6500, 0.0000)
+
+[node name="OculusQ3" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 5.6500, 0.0000)
+
+[node name="PylonPlinthL" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.55000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.55000, -6.1000, 0.0000, 0.0000)
+
+[node name="PylonPlinthR" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.55000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.55000, 6.1000, 0.0000, 0.0000)
+
+[node name="PylonShaftL1" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.42000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.42000, -6.1000, 0.8000, 0.0000)
+
+[node name="PylonShaftR1" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.42000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.42000, 6.1000, 0.8000, 0.0000)
+
+[node name="PylonCapL1" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.28000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.28000, -6.1000, 4.8000, 0.0000)
+
+[node name="PylonCapR1" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.28000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.28000, 6.1000, 4.8000, 0.0000)
+
+[node name="PylonShaftL2" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.28000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.28000, -6.1000, 5.8500, 0.0000)
+
+[node name="PylonShaftR2" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.28000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.28000, 6.1000, 5.8500, 0.0000)
+
+[node name="PylonCapL2" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.16000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.16000, -6.1000, 9.8500, 0.0000)
+
+[node name="PylonCapR2" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.16000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.16000, 6.1000, 9.8500, 0.0000)
+
+[node name="PylonSpireL" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.25000, 0.00000, 0.00000, 0.00000, 1.05000, 0.00000, 0.00000, 0.00000, 1.25000, -6.1000, 10.9000, 0.0000)
+
+[node name="PylonSpireR" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.25000, 0.00000, 0.00000, 0.00000, 1.05000, 0.00000, 0.00000, 0.00000, 1.25000, 6.1000, 10.9000, 0.0000)
+
+[node name="WingLancetL" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -7.8500, 0.8000, 0.0000)
+
+[node name="WingLancetR" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 7.8500, 0.8000, 0.0000)
+
+[node name="OuterPlinthL" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.10000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.10000, -9.4500, 0.0000, 0.0000)
+
+[node name="OuterPlinthR" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.10000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.10000, 9.4500, 0.0000, 0.0000)
+
+[node name="OuterShaftL" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.15000, 0.00000, 0.00000, 0.00000, 1.00000, -9.4500, 0.8000, 0.0000)
+
+[node name="OuterShaftR" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.15000, 0.00000, 0.00000, 0.00000, 1.00000, 9.4500, 0.8000, 0.0000)
+
+[node name="OuterPinnacleL" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.95000, 0.00000, 0.00000, 0.00000, 0.95000, 0.00000, 0.00000, 0.00000, 0.95000, -9.4500, 5.4000, 0.0000)
+
+[node name="OuterPinnacleR" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.95000, 0.00000, 0.00000, 0.00000, 0.95000, 0.00000, 0.00000, 0.00000, 0.95000, 9.4500, 5.4000, 0.0000)
+
+[node name="FlyingArmL" parent="." instance=ExtResource("7")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.25000, -9.3000, 5.2000, 0.0000)
+
+[node name="FlyingArmR" parent="." instance=ExtResource("7")]
+transform = Transform3D(-1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -0.00000, 0.00000, -1.25000, 9.3000, 5.2000, 0.0000)
+
+[node name="BridgeCornice1" parent="." instance=ExtResource("8")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.40000, -4.5000, 11.0500, 0.0000)
+
+[node name="BridgeCornice2" parent="." instance=ExtResource("8")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.40000, -1.5000, 11.0500, 0.0000)
+
+[node name="BridgeCornice3" parent="." instance=ExtResource("8")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.40000, 1.5000, 11.0500, 0.0000)
+
+[node name="BridgeCornice4" parent="." instance=ExtResource("8")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.40000, 4.5000, 11.0500, 0.0000)
+
+[node name="UpperArchL" parent="." instance=ExtResource("9")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.20000, -1.5000, 12.0100, 0.0000)
+
+[node name="UpperArchR" parent="." instance=ExtResource("9")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.20000, 1.5000, 12.0100, 0.0000)
+
+[node name="UpperPierC" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.88000, 0.00000, 0.00000, 0.00000, 0.72000, 0.00000, 0.00000, 0.00000, 0.88000, 0.0000, 12.0100, 0.0000)
+
+[node name="UpperPinnacleL" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.95000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 0.95000, -3.1000, 12.0100, 0.0000)
+
+[node name="UpperPinnacleR" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.95000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 0.95000, 3.1000, 12.0100, 0.0000)
+
+[node name="ApexGable" parent="." instance=ExtResource("10")]
+transform = Transform3D(1.20000, 0.00000, 0.00000, 0.00000, 1.05000, 0.00000, 0.00000, 0.00000, 1.15000, 0.0000, 14.8000, 0.0000)
+
+[node name="ApexRose" parent="." instance=ExtResource("11")]
+transform = Transform3D(1.10000, 0.00000, 0.00000, 0.00000, 1.10000, 0.00000, 0.00000, 0.00000, 1.10000, 0.0000, 13.5500, 0.5600)
+
+[node name="PylonSconceL" parent="." instance=ExtResource("12")]
+transform = Transform3D(1.10000, 0.00000, 0.00000, 0.00000, 1.10000, 0.00000, 0.00000, 0.00000, 1.10000, -6.1000, 2.4000, 0.9200)
+
+[node name="PylonSconceR" parent="." instance=ExtResource("12")]
+transform = Transform3D(1.10000, 0.00000, 0.00000, 0.00000, 1.10000, 0.00000, 0.00000, 0.00000, 1.10000, 6.1000, 2.4000, 0.9200)

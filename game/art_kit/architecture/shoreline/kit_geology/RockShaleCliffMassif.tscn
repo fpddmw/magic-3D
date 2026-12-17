@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://art_kit/architecture/belfry/painted_module.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/rock_shale_cliff_massif.glb" id="2"]
+[ext_resource type="Material" path="res://art_kit/architecture/shoreline/trim_paint.tres" id="3"]
+
+[sub_resource type="BoxShape3D" id="RockBody"]
+size = Vector3(6.800, 5.600, 4.800)
+
+[node name="RockShaleCliffMassif" type="Node3D"]
+
+[node name="Masonry" type="Node3D" parent="."]
+script = ExtResource("1")
+finish = ExtResource("3")
+
+[node name="Facing" parent="Masonry" instance=ExtResource("2")]
+
+[node name="Abutment" type="StaticBody3D" parent="."]
+
+[node name="Body" type="CollisionShape3D" parent="Abutment"]
+position = Vector3(0.000, 2.750, 0.000)
+shape = SubResource("RockBody")

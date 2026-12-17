@@ -1,0 +1,97 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/PaverFlagstoneTile3m.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/CanalRunnelStraight3m.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/WallBlindLancet3m.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ColumnButtressShaft4m.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/CorniceFrieze3m.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ParapetBalustrade3m.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierPlinthBase.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ArchPointed3m.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ReliefAstrolabeSeal.tscn" id="9"]
+
+[node name="Prefab_CloisterBlindBay" type="Node3D"]
+
+[node name="PaverBackL" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.5000, 0.0000, -0.3000)
+
+[node name="PaverBackR" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.5000, 0.0000, -0.3000)
+
+[node name="PaverFrontL" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.5000, 0.0000, 2.7000)
+
+[node name="PaverFrontR" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.5000, 0.0000, 2.7000)
+
+[node name="CanalL" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -1.5000, 0.0000, 3.4500)
+
+[node name="CanalR" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 1.5000, 0.0000, 3.4500)
+
+[node name="BlindWallL" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.5000, 0.0000, -1.5000)
+
+[node name="BlindWallR" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.5000, 0.0000, -1.5000)
+
+[node name="RearPierL" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.85000, 0.00000, 0.00000, 0.00000, 0.90000, 0.00000, 0.00000, 0.00000, 0.85000, -3.0000, 0.0000, -1.6500)
+
+[node name="RearPierC" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.85000, 0.00000, 0.00000, 0.00000, 0.90000, 0.00000, 0.00000, 0.00000, 0.85000, 0.0000, 0.0000, -1.6500)
+
+[node name="RearPierR" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.85000, 0.00000, 0.00000, 0.00000, 0.90000, 0.00000, 0.00000, 0.00000, 0.85000, 3.0000, 0.0000, -1.6500)
+
+[node name="RearCorniceL" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.5000, 3.6000, -1.5000)
+
+[node name="RearCorniceR" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.5000, 3.6000, -1.5000)
+
+[node name="RearParapetL" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.5000, 4.5600, -1.5000)
+
+[node name="RearParapetR" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.5000, 4.5600, -1.5000)
+
+[node name="FrontPlinthL" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.82000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 0.82000, -3.0000, 0.0000, 1.5000)
+
+[node name="FrontPlinthC" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.82000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 0.82000, 0.0000, 0.0000, 1.5000)
+
+[node name="FrontPlinthR" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.82000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 0.82000, 3.0000, 0.0000, 1.5000)
+
+[node name="FrontPierL" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.88000, 0.00000, 0.00000, 0.00000, 0.70000, 0.00000, 0.00000, 0.00000, 0.88000, -3.0000, 0.8000, 1.5000)
+
+[node name="FrontPierC" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.88000, 0.00000, 0.00000, 0.00000, 0.70000, 0.00000, 0.00000, 0.00000, 0.88000, 0.0000, 0.8000, 1.5000)
+
+[node name="FrontPierR" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.88000, 0.00000, 0.00000, 0.00000, 0.70000, 0.00000, 0.00000, 0.00000, 0.88000, 3.0000, 0.8000, 1.5000)
+
+[node name="FrontArchL" parent="." instance=ExtResource("8")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.5000, 0.8000, 1.5000)
+
+[node name="FrontArchR" parent="." instance=ExtResource("8")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.5000, 0.8000, 1.5000)
+
+[node name="FrontCorniceL" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.5000, 3.6000, 1.5000)
+
+[node name="FrontCorniceR" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.5000, 3.6000, 1.5000)
+
+[node name="FrontParapetL" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.5000, 4.5600, 1.8200)
+
+[node name="FrontParapetR" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.5000, 4.5600, 1.8200)
+
+[node name="CenterSeal" parent="." instance=ExtResource("9")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 2.7500, 2.0200)

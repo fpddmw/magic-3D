@@ -1,0 +1,242 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierPlinthBase.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ColumnButtressShaft4m.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierCorbelCapital.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/SpirePinnacleCone.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/WallBlindLancet3m.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ArchPointed3m.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/CorniceFrieze3m.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/RoofGable3m.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/SpireFacetBroken.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/SpireFacetTall.tscn" id="10"]
+
+[node name="Prefab_SanctuaryBrokenSpire" type="Node3D"]
+
+[node name="OctPlinth0" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.92388, 0.00000, 0.38268, 0.00000, 1.00000, 0.00000, -0.38268, 0.00000, 0.92388, 1.3203, 0.0000, 3.1874)
+
+[node name="OctShaftLo0" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.87769, 0.00000, 0.36355, 0.00000, 1.00000, 0.00000, -0.36355, 0.00000, 0.87769, 1.3203, 0.8000, 3.1874)
+
+[node name="OctCap0" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.84997, 0.00000, 0.35207, 0.00000, 1.00000, 0.00000, -0.35207, 0.00000, 0.84997, 1.3203, 4.8000, 3.1874)
+
+[node name="OctShaftHi0" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.77606, 0.00000, 0.32145, 0.00000, 1.00000, 0.00000, -0.32145, 0.00000, 0.77606, 1.2674, 5.8500, 3.0599)
+
+[node name="OctPinnacle0" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.81301, 0.00000, 0.33676, 0.00000, 0.95000, 0.00000, -0.33676, 0.00000, 0.81301, 1.3467, 10.8100, 3.2511)
+
+[node name="BelfryWallLo0" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.86000, 0.00000, 0.00000, 0.00000, 1.10000, 0.00000, 0.00000, 0.00000, 0.92000, 0.0000, 0.8000, 3.1200)
+
+[node name="BelfryArchHi0" parent="." instance=ExtResource("6")]
+transform = Transform3D(0.86000, 0.00000, 0.00000, 0.00000, 1.40000, 0.00000, 0.00000, 0.00000, 0.92000, 0.0000, 5.8500, 3.1200)
+
+[node name="BelfryCornice0" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.90000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 0.96000, 0.0000, 9.8500, 3.1200)
+
+[node name="LucarneGable0" parent="." instance=ExtResource("8")]
+transform = Transform3D(0.84000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 0.92000, 0.0000, 10.8100, 2.9328)
+
+[node name="SpireFacet0" parent="." instance=ExtResource("9")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 10.8100, 0.0000)
+
+[node name="OctPlinth1" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.38268, 0.00000, 0.92388, 0.00000, 1.00000, 0.00000, -0.92388, 0.00000, 0.38268, 3.1874, 0.0000, 1.3203)
+
+[node name="OctShaftLo1" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.36355, 0.00000, 0.87769, 0.00000, 1.00000, 0.00000, -0.87769, 0.00000, 0.36355, 3.1874, 0.8000, 1.3203)
+
+[node name="OctCap1" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.35207, 0.00000, 0.84997, 0.00000, 1.00000, 0.00000, -0.84997, 0.00000, 0.35207, 3.1874, 4.8000, 1.3203)
+
+[node name="OctShaftHi1" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.32145, 0.00000, 0.77606, 0.00000, 1.00000, 0.00000, -0.77606, 0.00000, 0.32145, 3.0599, 5.8500, 1.2674)
+
+[node name="OctPinnacle1" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.33676, 0.00000, 0.81301, 0.00000, 0.95000, 0.00000, -0.81301, 0.00000, 0.33676, 3.2511, 10.8100, 1.3467)
+
+[node name="BelfryWallLo1" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.60811, 0.00000, 0.65054, 0.00000, 1.10000, 0.00000, -0.60811, 0.00000, 0.65054, 2.2062, 0.8000, 2.2062)
+
+[node name="BelfryArchHi1" parent="." instance=ExtResource("6")]
+transform = Transform3D(0.60811, 0.00000, 0.65054, 0.00000, 1.40000, 0.00000, -0.60811, 0.00000, 0.65054, 2.2062, 5.8500, 2.2062)
+
+[node name="BelfryCornice1" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.63640, 0.00000, 0.67882, 0.00000, 1.00000, 0.00000, -0.63640, 0.00000, 0.67882, 2.2062, 9.8500, 2.2062)
+
+[node name="SpireFacet1" parent="." instance=ExtResource("9")]
+transform = Transform3D(0.70711, 0.00000, 0.70711, 0.00000, 1.00000, 0.00000, -0.70711, 0.00000, 0.70711, 0.0000, 10.8100, 0.0000)
+
+[node name="OctPlinth2" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.38268, 0.00000, 0.92388, 0.00000, 1.00000, 0.00000, -0.92388, 0.00000, -0.38268, 3.1874, 0.0000, -1.3203)
+
+[node name="OctShaftLo2" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.36355, 0.00000, 0.87769, 0.00000, 1.00000, 0.00000, -0.87769, 0.00000, -0.36355, 3.1874, 0.8000, -1.3203)
+
+[node name="OctCap2" parent="." instance=ExtResource("3")]
+transform = Transform3D(-0.35207, 0.00000, 0.84997, 0.00000, 1.00000, 0.00000, -0.84997, 0.00000, -0.35207, 3.1874, 4.8000, -1.3203)
+
+[node name="OctShaftHi2" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.32145, 0.00000, 0.77606, 0.00000, 1.00000, 0.00000, -0.77606, 0.00000, -0.32145, 3.0599, 5.8500, -1.2674)
+
+[node name="OctPinnacle2" parent="." instance=ExtResource("4")]
+transform = Transform3D(-0.33676, 0.00000, 0.81301, 0.00000, 0.95000, 0.00000, -0.81301, 0.00000, -0.33676, 3.2511, 10.8100, -1.3467)
+
+[node name="BelfryWallLo2" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.00000, 0.00000, 0.92000, 0.00000, 1.10000, 0.00000, -0.86000, 0.00000, 0.00000, 3.1200, 0.8000, 0.0000)
+
+[node name="BelfryArchHi2" parent="." instance=ExtResource("6")]
+transform = Transform3D(0.00000, 0.00000, 0.92000, 0.00000, 1.40000, 0.00000, -0.86000, 0.00000, 0.00000, 3.1200, 5.8500, 0.0000)
+
+[node name="BelfryCornice2" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.00000, 0.00000, 0.96000, 0.00000, 1.00000, 0.00000, -0.90000, 0.00000, 0.00000, 3.1200, 9.8500, 0.0000)
+
+[node name="LucarneGable2" parent="." instance=ExtResource("8")]
+transform = Transform3D(0.00000, 0.00000, 0.92000, 0.00000, 1.00000, 0.00000, -0.84000, 0.00000, 0.00000, 2.9328, 10.8100, 0.0000)
+
+[node name="SpireFacet2" parent="." instance=ExtResource("10")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 0.0000, 10.8100, 0.0000)
+
+[node name="OctPlinth3" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.92388, 0.00000, 0.38268, 0.00000, 1.00000, 0.00000, -0.38268, 0.00000, -0.92388, 1.3203, 0.0000, -3.1874)
+
+[node name="OctShaftLo3" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.87769, 0.00000, 0.36355, 0.00000, 1.00000, 0.00000, -0.36355, 0.00000, -0.87769, 1.3203, 0.8000, -3.1874)
+
+[node name="OctCap3" parent="." instance=ExtResource("3")]
+transform = Transform3D(-0.84997, 0.00000, 0.35207, 0.00000, 1.00000, 0.00000, -0.35207, 0.00000, -0.84997, 1.3203, 4.8000, -3.1874)
+
+[node name="OctShaftHi3" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.77606, 0.00000, 0.32145, 0.00000, 1.00000, 0.00000, -0.32145, 0.00000, -0.77606, 1.2674, 5.8500, -3.0599)
+
+[node name="OctPinnacle3" parent="." instance=ExtResource("4")]
+transform = Transform3D(-0.81301, 0.00000, 0.33676, 0.00000, 0.95000, 0.00000, -0.33676, 0.00000, -0.81301, 1.3467, 10.8100, -3.2511)
+
+[node name="BelfryWallLo3" parent="." instance=ExtResource("5")]
+transform = Transform3D(-0.60811, 0.00000, 0.65054, 0.00000, 1.10000, 0.00000, -0.60811, 0.00000, -0.65054, 2.2062, 0.8000, -2.2062)
+
+[node name="BelfryArchHi3" parent="." instance=ExtResource("6")]
+transform = Transform3D(-0.60811, 0.00000, 0.65054, 0.00000, 1.40000, 0.00000, -0.60811, 0.00000, -0.65054, 2.2062, 5.8500, -2.2062)
+
+[node name="BelfryCornice3" parent="." instance=ExtResource("7")]
+transform = Transform3D(-0.63640, 0.00000, 0.67882, 0.00000, 1.00000, 0.00000, -0.63640, 0.00000, -0.67882, 2.2062, 9.8500, -2.2062)
+
+[node name="SpireFacet3" parent="." instance=ExtResource("10")]
+transform = Transform3D(-0.70711, 0.00000, 0.70711, 0.00000, 1.00000, 0.00000, -0.70711, 0.00000, -0.70711, 0.0000, 10.8100, 0.0000)
+
+[node name="OctPlinth4" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.92388, 0.00000, -0.38268, 0.00000, 1.00000, 0.00000, 0.38268, 0.00000, -0.92388, -1.3203, 0.0000, -3.1874)
+
+[node name="OctShaftLo4" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.87769, 0.00000, -0.36355, 0.00000, 1.00000, 0.00000, 0.36355, 0.00000, -0.87769, -1.3203, 0.8000, -3.1874)
+
+[node name="OctCap4" parent="." instance=ExtResource("3")]
+transform = Transform3D(-0.84997, 0.00000, -0.35207, 0.00000, 1.00000, 0.00000, 0.35207, 0.00000, -0.84997, -1.3203, 4.8000, -3.1874)
+
+[node name="OctShaftHi4" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.77606, 0.00000, -0.32145, 0.00000, 1.00000, 0.00000, 0.32145, 0.00000, -0.77606, -1.2674, 5.8500, -3.0599)
+
+[node name="OctPinnacle4" parent="." instance=ExtResource("4")]
+transform = Transform3D(-0.81301, 0.00000, -0.33676, 0.00000, 0.95000, 0.00000, 0.33676, 0.00000, -0.81301, -1.3467, 10.8100, -3.2511)
+
+[node name="BelfryWallLo4" parent="." instance=ExtResource("5")]
+transform = Transform3D(-0.86000, 0.00000, 0.00000, 0.00000, 1.10000, 0.00000, -0.00000, 0.00000, -0.92000, 0.0000, 0.8000, -3.1200)
+
+[node name="BelfryArchHi4" parent="." instance=ExtResource("6")]
+transform = Transform3D(-0.86000, 0.00000, 0.00000, 0.00000, 1.40000, 0.00000, -0.00000, 0.00000, -0.92000, 0.0000, 5.8500, -3.1200)
+
+[node name="BelfryCornice4" parent="." instance=ExtResource("7")]
+transform = Transform3D(-0.90000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -0.00000, 0.00000, -0.96000, 0.0000, 9.8500, -3.1200)
+
+[node name="LucarneGable4" parent="." instance=ExtResource("8")]
+transform = Transform3D(-0.84000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -0.00000, 0.00000, -0.92000, 0.0000, 10.8100, -2.9328)
+
+[node name="SpireFacet4" parent="." instance=ExtResource("10")]
+transform = Transform3D(-1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -0.00000, 0.00000, -1.00000, 0.0000, 10.8100, 0.0000)
+
+[node name="OctPlinth5" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.38268, 0.00000, -0.92388, 0.00000, 1.00000, 0.00000, 0.92388, 0.00000, -0.38268, -3.1874, 0.0000, -1.3203)
+
+[node name="OctShaftLo5" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.36355, 0.00000, -0.87769, 0.00000, 1.00000, 0.00000, 0.87769, 0.00000, -0.36355, -3.1874, 0.8000, -1.3203)
+
+[node name="OctCap5" parent="." instance=ExtResource("3")]
+transform = Transform3D(-0.35207, 0.00000, -0.84997, 0.00000, 1.00000, 0.00000, 0.84997, 0.00000, -0.35207, -3.1874, 4.8000, -1.3203)
+
+[node name="OctShaftHi5" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.32145, 0.00000, -0.77606, 0.00000, 1.00000, 0.00000, 0.77606, 0.00000, -0.32145, -3.0599, 5.8500, -1.2674)
+
+[node name="OctPinnacle5" parent="." instance=ExtResource("4")]
+transform = Transform3D(-0.33676, 0.00000, -0.81301, 0.00000, 0.95000, 0.00000, 0.81301, 0.00000, -0.33676, -3.2511, 10.8100, -1.3467)
+
+[node name="BelfryWallLo5" parent="." instance=ExtResource("5")]
+transform = Transform3D(-0.60811, 0.00000, -0.65054, 0.00000, 1.10000, 0.00000, 0.60811, 0.00000, -0.65054, -2.2062, 0.8000, -2.2062)
+
+[node name="BelfryArchHi5" parent="." instance=ExtResource("6")]
+transform = Transform3D(-0.60811, 0.00000, -0.65054, 0.00000, 1.40000, 0.00000, 0.60811, 0.00000, -0.65054, -2.2062, 5.8500, -2.2062)
+
+[node name="BelfryCornice5" parent="." instance=ExtResource("7")]
+transform = Transform3D(-0.63640, 0.00000, -0.67882, 0.00000, 1.00000, 0.00000, 0.63640, 0.00000, -0.67882, -2.2062, 9.8500, -2.2062)
+
+[node name="SpireFacet5" parent="." instance=ExtResource("10")]
+transform = Transform3D(-0.70711, 0.00000, -0.70711, 0.00000, 1.00000, 0.00000, 0.70711, 0.00000, -0.70711, 0.0000, 10.8100, 0.0000)
+
+[node name="OctPlinth6" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.38268, 0.00000, -0.92388, 0.00000, 1.00000, 0.00000, 0.92388, 0.00000, 0.38268, -3.1874, 0.0000, 1.3203)
+
+[node name="OctShaftLo6" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.36355, 0.00000, -0.87769, 0.00000, 1.00000, 0.00000, 0.87769, 0.00000, 0.36355, -3.1874, 0.8000, 1.3203)
+
+[node name="OctCap6" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.35207, 0.00000, -0.84997, 0.00000, 1.00000, 0.00000, 0.84997, 0.00000, 0.35207, -3.1874, 4.8000, 1.3203)
+
+[node name="OctShaftHi6" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.32145, 0.00000, -0.77606, 0.00000, 1.00000, 0.00000, 0.77606, 0.00000, 0.32145, -3.0599, 5.8500, 1.2674)
+
+[node name="OctPinnacle6" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.33676, 0.00000, -0.81301, 0.00000, 0.95000, 0.00000, 0.81301, 0.00000, 0.33676, -3.2511, 10.8100, 1.3467)
+
+[node name="BelfryWallLo6" parent="." instance=ExtResource("5")]
+transform = Transform3D(-0.00000, 0.00000, -0.92000, 0.00000, 1.10000, 0.00000, 0.86000, 0.00000, -0.00000, -3.1200, 0.8000, -0.0000)
+
+[node name="BelfryArchHi6" parent="." instance=ExtResource("6")]
+transform = Transform3D(-0.00000, 0.00000, -0.92000, 0.00000, 1.40000, 0.00000, 0.86000, 0.00000, -0.00000, -3.1200, 5.8500, -0.0000)
+
+[node name="BelfryCornice6" parent="." instance=ExtResource("7")]
+transform = Transform3D(-0.00000, 0.00000, -0.96000, 0.00000, 1.00000, 0.00000, 0.90000, 0.00000, -0.00000, -3.1200, 9.8500, -0.0000)
+
+[node name="LucarneGable6" parent="." instance=ExtResource("8")]
+transform = Transform3D(-0.00000, 0.00000, -0.92000, 0.00000, 1.00000, 0.00000, 0.84000, 0.00000, -0.00000, -2.9328, 10.8100, -0.0000)
+
+[node name="SpireFacet6" parent="." instance=ExtResource("10")]
+transform = Transform3D(-0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -0.00000, 0.0000, 10.8100, 0.0000)
+
+[node name="OctPlinth7" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.92388, 0.00000, -0.38268, 0.00000, 1.00000, 0.00000, 0.38268, 0.00000, 0.92388, -1.3203, 0.0000, 3.1874)
+
+[node name="OctShaftLo7" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.87769, 0.00000, -0.36355, 0.00000, 1.00000, 0.00000, 0.36355, 0.00000, 0.87769, -1.3203, 0.8000, 3.1874)
+
+[node name="OctCap7" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.84997, 0.00000, -0.35207, 0.00000, 1.00000, 0.00000, 0.35207, 0.00000, 0.84997, -1.3203, 4.8000, 3.1874)
+
+[node name="OctShaftHi7" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.77606, 0.00000, -0.32145, 0.00000, 1.00000, 0.00000, 0.32145, 0.00000, 0.77606, -1.2674, 5.8500, 3.0599)
+
+[node name="OctPinnacle7" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.81301, 0.00000, -0.33676, 0.00000, 0.95000, 0.00000, 0.33676, 0.00000, 0.81301, -1.3467, 10.8100, 3.2511)
+
+[node name="BelfryWallLo7" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.60811, 0.00000, -0.65054, 0.00000, 1.10000, 0.00000, 0.60811, 0.00000, 0.65054, -2.2062, 0.8000, 2.2062)
+
+[node name="BelfryArchHi7" parent="." instance=ExtResource("6")]
+transform = Transform3D(0.60811, 0.00000, -0.65054, 0.00000, 1.40000, 0.00000, 0.60811, 0.00000, 0.65054, -2.2062, 5.8500, 2.2062)
+
+[node name="BelfryCornice7" parent="." instance=ExtResource("7")]
+transform = Transform3D(0.63640, 0.00000, -0.67882, 0.00000, 1.00000, 0.00000, 0.63640, 0.00000, 0.67882, -2.2062, 9.8500, 2.2062)
+
+[node name="SpireFacet7" parent="." instance=ExtResource("9")]
+transform = Transform3D(0.70711, 0.00000, -0.70711, 0.00000, 1.00000, 0.00000, 0.70711, 0.00000, 0.70711, 0.0000, 10.8100, 0.0000)

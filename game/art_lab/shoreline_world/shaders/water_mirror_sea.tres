@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://art_lab/shoreline_world/shaders/water_mirror_sea.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/shoreline/materials/shoreline_bathymetry.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/deep_color = Color(0.008, 0.026, 0.044, 1.0)
+shader_parameter/shallow_color = Color(0.022, 0.058, 0.074, 1.0)
+shader_parameter/moon_dir = Vector3(-0.21, 0.245, -0.946)
+shader_parameter/bathymetry_tex = ExtResource("2")
+shader_parameter/use_bathymetry = false
+shader_parameter/wind_velocity = Vector3(0, 0, 0)
+shader_parameter/wind_path_m = 0.0
+shader_parameter/flow_speed = 0.0
+shader_parameter/flow_path_m = 0.0
+shader_parameter/emitter_count = 0

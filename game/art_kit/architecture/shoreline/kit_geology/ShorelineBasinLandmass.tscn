@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://art_kit/architecture/belfry/painted_module.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/shoreline_basin_landmass.glb" id="2"]
+[ext_resource type="Material" path="res://art_kit/architecture/shoreline/materials/shoreline_terrain_splat.tres" id="3"]
+
+[node name="ShorelineBasinLandmass" type="Node3D"]
+
+[node name="Landmass" type="Node3D" parent="."]
+script = ExtResource("1")
+finish = ExtResource("3")
+
+[node name="Terrain" parent="Landmass" instance=ExtResource("2")]

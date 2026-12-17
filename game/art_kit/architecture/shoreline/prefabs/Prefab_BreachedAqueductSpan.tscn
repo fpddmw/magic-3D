@@ -1,0 +1,47 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ColumnButtressShaft4m.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ArchPointedCantileverStub.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/CorniceFrieze3m.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ParapetBalustrade3m.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/CanalSpoutLip.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierPlinthBase.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/WallAshlarBreached3m.tscn" id="7"]
+
+[node name="Prefab_BreachedAqueductSpan" type="Node3D"]
+
+[node name="PierShaftL" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -3.7500, -3.9000, 0.0000)
+
+[node name="PierShaftL2" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -3.7500, -0.4500, 0.0000)
+
+[node name="PierShaftR" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 3.7500, -3.9000, 0.0000)
+
+[node name="PierShaftR2" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 3.7500, -0.4500, 0.0000)
+
+[node name="ArchStubL" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.15000, 0.00000, 0.00000, 0.00000, 1.15000, 0.00000, 0.00000, 0.00000, 1.15000, -2.1000, 0.1000, 0.0000)
+
+[node name="ArchStubR" parent="." instance=ExtResource("2")]
+transform = Transform3D(-1.15000, 0.00000, 0.00000, 0.00000, 1.15000, 0.00000, -0.00000, 0.00000, -1.15000, 2.1000, 0.1000, 0.0000)
+
+[node name="DeckCorniceL" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -3.5000, 3.2500, 0.0000)
+
+[node name="DeckParapetL" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -3.5000, 4.1800, 0.3200)
+
+[node name="DeckSpoutL" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.00000, 0.00000, 0.90000, 0.00000, 0.90000, 0.00000, -0.90000, 0.00000, 0.00000, -2.0000, 3.6500, 0.0000)
+
+[node name="CenterFallenPlinth" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.13709, 0.00000, 0.17185, 0.00000, 1.15000, 0.00000, -0.17185, 0.00000, 1.13709, -0.3000, -3.9000, 0.0000)
+
+[node name="CenterBrokenShaft" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.88705, -0.07112, 0.13449, 0.07192, 0.89712, 0.00000, -0.13406, 0.01075, 0.88989, -0.3000, -2.8500, 0.0000)
+
+[node name="BreachedWallR" parent="." instance=ExtResource("7")]
+transform = Transform3D(-1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -0.00000, 0.00000, -1.00000, 3.6500, 0.4500, 0.0000)

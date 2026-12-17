@@ -1,0 +1,34 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://art_kit/architecture/belfry/painted_module.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/canal_runnel_straight_3m.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="LeftCurb"]
+size = Vector3(0.300, 0.380, 3.000)
+
+[sub_resource type="BoxShape3D" id="RightCurb"]
+size = Vector3(0.300, 0.380, 3.000)
+
+[sub_resource type="BoxShape3D" id="Bed"]
+size = Vector3(0.940, 0.120, 3.000)
+
+[node name="CanalRunnelStraight3m" type="Node3D"]
+
+[node name="Masonry" type="Node3D" parent="."]
+script = ExtResource("1")
+
+[node name="Facing" parent="Masonry" instance=ExtResource("2")]
+
+[node name="Abutment" type="StaticBody3D" parent="."]
+
+[node name="LeftCurb" type="CollisionShape3D" parent="Abutment"]
+position = Vector3(-0.600, -0.140, 0.000)
+shape = SubResource("LeftCurb")
+
+[node name="RightCurb" type="CollisionShape3D" parent="Abutment"]
+position = Vector3(0.600, -0.140, 0.000)
+shape = SubResource("RightCurb")
+
+[node name="Bed" type="CollisionShape3D" parent="Abutment"]
+position = Vector3(0.000, -0.300, 0.000)
+shape = SubResource("Bed")

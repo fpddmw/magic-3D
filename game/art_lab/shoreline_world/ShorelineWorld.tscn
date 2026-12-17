@@ -1,0 +1,1559 @@
+[gd_scene load_steps=75 format=3]
+
+[ext_resource type="Script" path="res://art_lab/shoreline_world/shoreline_world.gd" id="1"]
+[ext_resource type="Script" path="res://art_lab/shoreline_world/shoreline_player_rig.gd" id="2"]
+[ext_resource type="Script" path="res://art_kit/architecture/belfry/painted_module.gd" id="3"]
+[ext_resource type="Material" path="res://art_lab/shoreline_world/shaders/sky_shoreline_twilight.tres" id="4"]
+[ext_resource type="Script" path="res://art_kit/architecture/valley/roost.gd" id="5"]
+[ext_resource type="Script" path="res://art_lab/shoreline_world/shoreline_grass_field.gd" id="6"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/swift.glb" id="10"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/CanalSpoutLip.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/CanalRunnelStraight3m.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/CanalJunctionHub3m.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/PaverFlagstoneTile3m.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierPlinthBase.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ColumnButtressShaft4m.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierCorbelCapital.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ReliefAstrolabeSeal.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/WallAshlarBreached3m.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/SconceCorbelBracket.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/lantern.glb" id="21"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/MasonryFallenVoussoir.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/MasonryAshlarBlock.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_CloisterBlindBay.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_CloisterPortalBay.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ArchPointed3m.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ArchPointedCantileverStub.tscn" id="27"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/StairFlight3m.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/StairCheekParapet.tscn" id="29"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/WallBlindLancet3m.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ParapetBalustrade3m.tscn" id="31"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_BrokenClerestoryBay.tscn" id="32"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/millgate.glb" id="33"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/shutter.glb" id="34"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/belfry/headrace.glb" id="35"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/pennon.glb" id="36"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/ShorelineBasinLandmass.tscn" id="37"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_TravertineCascade.tscn" id="38"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/TravertinePoolBasin.tscn" id="39"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockBasaltColumnCluster.tscn" id="40"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockShaleCliffMassif.tscn" id="41"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_ValleyCliffCluster.tscn" id="42"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockShaleStrataLedge.tscn" id="43"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockTalusBoulderM.tscn" id="44"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockTalusCobblesS.tscn" id="45"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_SeawardGatePier.tscn" id="46"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_BreachedAqueductSpan.tscn" id="47"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_flora/TreeAncientOakA.tscn" id="48"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_flora/RootStranglerDrapeA.tscn" id="49"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_flora/IvyCurtainDrapeA.tscn" id="50"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_flora/TreeWindbentCoastalB.tscn" id="51"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_flora/FloraReedClump.tscn" id="52"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_flora/FloraSedgeTuft.tscn" id="53"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_flora/FloraCreviceFern.tscn" id="54"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_SunkenProcessionalPillar.tscn" id="55"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_SanctuaryOculusGate.tscn" id="56"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_SanctuaryRingBay.tscn" id="57"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_SanctuaryBrokenSpire.tscn" id="58"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/prefabs/Prefab_SunkenAstrolabePier.tscn" id="59"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/viaduct.glb" id="60"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/citadel.glb" id="61"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/escarpment.glb" id="62"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/valley/crags.glb" id="63"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_waterworks/WaterSpoutPlume.tscn" id="64"]
+
+[sub_resource type="Sky" id="ShorelineSky"]
+sky_material = ExtResource("4")
+radiance_size = 3
+process_mode = 3
+
+[sub_resource type="Environment" id="ShorelineEnv"]
+background_mode = 2
+sky = SubResource("ShorelineSky")
+ambient_light_source = 2
+ambient_light_color = Color(0.18, 0.25, 0.40, 1)
+ambient_light_energy = 0.46
+ambient_light_sky_contribution = 0.35
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.04
+ssr_enabled = true
+ssr_max_steps = 56
+ssr_fade_in = 0.12
+ssr_fade_out = 1.6
+ssr_depth_tolerance = 0.45
+ssao_enabled = true
+ssao_radius = 0.65
+ssao_intensity = 1.65
+glow_enabled = true
+glow_intensity = 0.30
+glow_bloom = 0.05
+glow_blend_mode = 0
+glow_hdr_threshold = 1.02
+fog_enabled = true
+fog_light_color = Color(0.052, 0.072, 0.118, 1)
+fog_density = 0.0015
+fog_aerial_perspective = 0.32
+fog_sky_affect = 0.04
+fog_height = 1.8
+fog_height_density = 0.055
+
+[sub_resource type="PlaneMesh" id="SeaPlane"]
+size = Vector2(2400.0, 2400.0)
+
+[sub_resource type="PlaneMesh" id="CanalWaterMainMesh"]
+size = Vector2(0.86, 78.0)
+
+[sub_resource type="PlaneMesh" id="CanalWaterWingMesh"]
+size = Vector2(11.0, 0.86)
+
+[sub_resource type="PlaneMesh" id="CanalHubWaterMesh"]
+size = Vector2(2.20, 2.20)
+
+[sub_resource type="CylinderMesh" id="PoolWaterDisc"]
+top_radius = 1.15
+bottom_radius = 1.15
+height = 0.02
+radial_segments = 24
+
+[sub_resource type="BoxShape3D" id="SeabedCol"]
+size = Vector3(320.0, 1.0, 320.0)
+
+[sub_resource type="CapsuleShape3D" id="PlayerCap"]
+radius = 0.31
+height = 1.80
+
+[node name="ShorelineWorld" type="Node3D"]
+script = ExtResource("1")
+clay_mode = false
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("ShorelineEnv")
+
+[node name="SunKey" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-15.0, -167.0, 0.0)
+light_color = Color(0.92, 0.80, 0.66, 1)
+light_energy = 1.18
+light_specular = 0.0
+shadow_enabled = true
+directional_shadow_max_distance = 145.0
+
+[node name="SkyFill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-20.0, 14.0, 0.0)
+light_color = Color(0.84, 0.56, 0.44, 1)
+light_energy = 0.48
+
+[node name="Water" type="Node3D" parent="."]
+
+[node name="MirrorSea" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, -80.0)
+mesh = SubResource("SeaPlane")
+cast_shadow = 0
+
+[node name="CanalWaterMain" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.055, 39.0)
+mesh = SubResource("CanalWaterMainMesh")
+cast_shadow = 0
+
+[node name="CanalWaterMidWing" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.055, 27.0)
+mesh = SubResource("CanalWaterWingMesh")
+cast_shadow = 0
+
+[node name="CanalWaterUpperWing" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.055, 54.0)
+mesh = SubResource("CanalWaterWingMesh")
+cast_shadow = 0
+
+[node name="HubWaterMid" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.055, 27.0)
+mesh = SubResource("CanalHubWaterMesh")
+cast_shadow = 0
+
+[node name="HubWaterUpper" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.055, 54.0)
+mesh = SubResource("CanalHubWaterMesh")
+cast_shadow = 0
+
+[node name="PoolWaterForeL" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.78, -6.25, 0.34, 5.80)
+mesh = SubResource("PoolWaterDisc")
+cast_shadow = 0
+
+[node name="PoolWaterForeR" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.78, 6.25, 0.34, 5.90)
+mesh = SubResource("PoolWaterDisc")
+cast_shadow = 0
+
+[node name="PoolWaterForeLowL" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(0.94, 0, 0, 0, 1, 0, 0, 0, 0.74, -7.45, 0.16, 4.00)
+mesh = SubResource("PoolWaterDisc")
+cast_shadow = 0
+
+[node name="PoolWaterForeLowR" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(0.94, 0, 0, 0, 1, 0, 0, 0, 0.74, 7.45, 0.16, 4.10)
+mesh = SubResource("PoolWaterDisc")
+cast_shadow = 0
+
+[node name="PoolWaterInlandW" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 0.85, -5.35, 0.62, 15.60)
+mesh = SubResource("PoolWaterDisc")
+cast_shadow = 0
+
+[node name="PoolWaterInlandE" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 0.82, 6.50, 0.64, 52.00)
+mesh = SubResource("PoolWaterDisc")
+cast_shadow = 0
+
+[node name="PoolWaterEastCove" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(0.92, 0, 0, 0, 1, 0, 0, 0, 0.76, 24.0, 0.3259, 4.5)
+mesh = SubResource("PoolWaterDisc")
+cast_shadow = 0
+
+[node name="ShallowSeabed" type="StaticBody3D" parent="Water"]
+
+[node name="Floor" type="CollisionShape3D" parent="Water/ShallowSeabed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.25, 25.0)
+shape = SubResource("SeabedCol")
+
+[node name="AtmosphericLife" type="Node3D" parent="."]
+
+[node name="SanctuarySwifts" type="MultiMeshInstance3D" parent="AtmosphericLife"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 23.5, -126.0)
+script = ExtResource("5")
+shape = ExtResource("10")
+count = 9
+orbit_radius = 13.5
+air_speed = 3.8
+
+[node name="ViaductSwifts" type="MultiMeshInstance3D" parent="AtmosphericLife"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 29.5, 154.0)
+script = ExtResource("5")
+shape = ExtResource("10")
+count = 7
+orbit_radius = 15.5
+air_speed = 3.6
+
+[node name="PlayerRig" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.05, 6.80)
+script = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlayerRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.90, 0)
+shape = SubResource("PlayerCap")
+
+[node name="CameraRig" type="Node3D" parent="PlayerRig"]
+
+[node name="PitchPivot" type="Node3D" parent="PlayerRig/CameraRig"]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="PlayerRig/CameraRig/PitchPivot"]
+spring_length = 4.6
+
+[node name="Camera3D" type="Camera3D" parent="PlayerRig/CameraRig/PitchPivot/SpringArm3D"]
+fov = 46.0
+far = 1200.0
+
+[node name="InspectionCameras" type="Node3D" parent="."]
+
+[node name="Cam1_SeawardVista" type="Camera3D" parent="InspectionCameras"]
+transform = Transform3D(0.99920, 0.00359, -0.03983, 0.00000, 0.99595, 0.08988, 0.03999, -0.08981, 0.99516, 0.7500, 4.3500, 13.8000)
+fov = 50.0
+far = 1200.0
+
+[node name="Cam2_InlandVista" type="Camera3D" parent="InspectionCameras"]
+transform = Transform3D(-1.00000, -0.00000, 0.00000, 0.00000, 0.99920, 0.03999, -0.00000, 0.03999, -0.99920, 0.0000, 3.1000, 8.8000)
+fov = 50.0
+far = 1200.0
+
+[node name="Cam3_WestSandyBeach" type="Camera3D" parent="InspectionCameras"]
+transform = Transform3D(0.39934, 0.07327, -0.91387, 0.00000, 0.99680, 0.07991, 0.91680, -0.03191, 0.39806, -52.0000, 2.0953, 3.2000)
+fov = 50.0
+far = 1200.0
+
+[node name="Cam4_MeadowBluffOverlook" type="Camera3D" parent="InspectionCameras"]
+transform = Transform3D(0.83646, -0.09272, 0.54012, 0.00000, 0.98558, 0.16918, -0.54802, -0.14151, 0.82440, 34.0000, 6.7841, 35.0000)
+fov = 50.0
+far = 1200.0
+
+[node name="Cam5_Tactical25D" type="Camera3D" parent="InspectionCameras"]
+transform = Transform3D(0.98877, 0.11856, -0.09097, 0.00000, 0.60876, 0.79335, 0.14944, -0.78445, 0.60192, -13.5000, 16.2000, 15.5000)
+fov = 30.0
+far = 1200.0
+
+[node name="Cam6_WorldOverview" type="Camera3D" parent="InspectionCameras"]
+transform = Transform3D(0.22875, -0.56563, 0.79230, 0.00000, 0.81388, 0.58104, -0.97348, -0.13291, 0.18618, 96.0000, 82.0000, 38.0000)
+fov = 46.0
+far = 1200.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 560.0
+offset_bottom = 110.0
+
+[node name="Margin" type="MarginContainer" parent="HUD/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="InfoLabel" type="Label" parent="HUD/Panel/Margin"]
+layout_mode = 2
+text = "Shoreline World"
+
+[node name="GroundAndCanals" type="Node3D" parent="."]
+
+[node name="ThresholdGate" type="Node3D" parent="."]
+
+[node name="CloisterValley" type="Node3D" parent="."]
+
+[node name="GeologyAndCoast" type="Node3D" parent="."]
+
+[node name="Flora" type="Node3D" parent="."]
+
+[node name="SeawardSanctuary" type="Node3D" parent="."]
+
+[node name="DistantValley" type="Node3D" parent="."]
+
+[node name="BelfryLanterns" type="Node3D" parent="ThresholdGate"]
+script = ExtResource("3")
+
+[node name="HeadworksMasonry" type="Node3D" parent="CloisterValley"]
+script = ExtResource("3")
+
+[node name="Pennons" type="Node3D" parent="CloisterValley"]
+
+[node name="GrassFields" type="Node3D" parent="Flora"]
+script = ExtResource("6")
+
+[node name="SeawardSpout" parent="GroundAndCanals" instance=ExtResource("11")]
+transform = Transform3D(-1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -0.00000, 0.00000, -1.00000, 0.0000, 0.0000, 0.0000)
+
+[node name="CanalMain_0" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 1.5000)
+
+[node name="CanalMain_1" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 4.5000)
+
+[node name="CanalMain_2" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 7.5000)
+
+[node name="CanalMain_3" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 10.5000)
+
+[node name="CanalMain_4" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 13.5000)
+
+[node name="CanalMain_5" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 16.5000)
+
+[node name="CanalMain_6" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 19.5000)
+
+[node name="CanalMain_7" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 22.5000)
+
+[node name="CanalHubMid" parent="GroundAndCanals" instance=ExtResource("13")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 27.0000)
+
+[node name="CanalMain_10" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 31.5000)
+
+[node name="CanalMain_11" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 34.5000)
+
+[node name="CanalMain_12" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 37.5000)
+
+[node name="CanalMain_13" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 40.5000)
+
+[node name="CanalMain_14" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 43.5000)
+
+[node name="CanalMain_15" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 46.5000)
+
+[node name="CanalMain_16" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 49.5000)
+
+[node name="CanalHubUpper" parent="GroundAndCanals" instance=ExtResource("13")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 54.0000)
+
+[node name="CanalMain_19" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 58.5000)
+
+[node name="CanalMain_20" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 61.5000)
+
+[node name="CanalMain_21" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 64.5000)
+
+[node name="CanalMain_22" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 67.5000)
+
+[node name="CanalMain_23" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 70.5000)
+
+[node name="CanalMain_24" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 73.5000)
+
+[node name="CanalMain_25" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 76.5000)
+
+[node name="HubMidWing_-1" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -3.0000, 0.0000, 27.0000)
+
+[node name="HubMidSpout_-1" parent="GroundAndCanals" instance=ExtResource("11")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, -4.9000, 0.0000, 27.0000)
+
+[node name="HubMidWing_1" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 3.0000, 0.0000, 27.0000)
+
+[node name="HubMidSpout_1" parent="GroundAndCanals" instance=ExtResource("11")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 4.9000, 0.0000, 27.0000)
+
+[node name="HubUpperWing_-1" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -3.0000, 0.0000, 54.0000)
+
+[node name="HubUpperSpout_-1" parent="GroundAndCanals" instance=ExtResource("11")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, -4.9000, 0.0000, 54.0000)
+
+[node name="HubUpperWing_1" parent="GroundAndCanals" instance=ExtResource("12")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 3.0000, 0.0000, 54.0000)
+
+[node name="HubUpperSpout_1" parent="GroundAndCanals" instance=ExtResource("11")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 4.9000, 0.0000, 54.0000)
+
+[node name="PaverIn_0_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 1.5000)
+
+[node name="PaverOut_0_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 1.5000)
+
+[node name="PaverIn_0_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 1.5000)
+
+[node name="PaverOut_0_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 1.5000)
+
+[node name="PaverIn_1_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 4.5000)
+
+[node name="PaverOut_1_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 4.5000)
+
+[node name="PaverIn_1_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 4.5000)
+
+[node name="PaverOut_1_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 4.5000)
+
+[node name="PaverIn_2_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 7.5000)
+
+[node name="PaverOut_2_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 7.5000)
+
+[node name="PaverIn_2_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 7.5000)
+
+[node name="PaverOut_2_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 7.5000)
+
+[node name="PaverIn_3_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 10.5000)
+
+[node name="PaverOut_3_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 10.5000)
+
+[node name="PaverIn_3_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 10.5000)
+
+[node name="PaverOut_3_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 10.5000)
+
+[node name="PaverIn_4_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 13.5000)
+
+[node name="PaverOut_4_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 13.5000)
+
+[node name="PaverIn_4_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 13.5000)
+
+[node name="PaverOut_4_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 13.5000)
+
+[node name="PaverIn_5_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 16.5000)
+
+[node name="PaverOut_5_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 16.5000)
+
+[node name="PaverIn_5_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 16.5000)
+
+[node name="PaverOut_5_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 16.5000)
+
+[node name="PaverIn_6_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 19.5000)
+
+[node name="PaverOut_6_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 19.5000)
+
+[node name="PaverIn_6_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 19.5000)
+
+[node name="PaverOut_6_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 19.5000)
+
+[node name="PaverIn_7_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 22.5000)
+
+[node name="PaverOut_7_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 22.5000)
+
+[node name="PaverIn_7_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 22.5000)
+
+[node name="PaverOut_7_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 22.5000)
+
+[node name="PaverHubPad_8_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, -0.0200, 25.5000)
+
+[node name="PaverHubPad_8_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, -0.0200, 25.5000)
+
+[node name="PaverIn_9_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 28.5000)
+
+[node name="PaverOut_9_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 28.5000)
+
+[node name="PaverIn_9_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 28.5000)
+
+[node name="PaverOut_9_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 28.5000)
+
+[node name="PaverIn_10_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 31.5000)
+
+[node name="PaverOut_10_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 31.5000)
+
+[node name="PaverIn_10_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 31.5000)
+
+[node name="PaverOut_10_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 31.5000)
+
+[node name="PaverIn_11_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 34.5000)
+
+[node name="PaverOut_11_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 34.5000)
+
+[node name="PaverIn_11_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 34.5000)
+
+[node name="PaverOut_11_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 34.5000)
+
+[node name="PaverIn_12_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 37.5000)
+
+[node name="PaverOut_12_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 37.5000)
+
+[node name="PaverIn_12_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 37.5000)
+
+[node name="PaverOut_12_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 37.5000)
+
+[node name="PaverIn_13_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 40.5000)
+
+[node name="PaverOut_13_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 40.5000)
+
+[node name="PaverIn_13_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 40.5000)
+
+[node name="PaverOut_13_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 40.5000)
+
+[node name="PaverIn_14_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 43.5000)
+
+[node name="PaverOut_14_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 43.5000)
+
+[node name="PaverIn_14_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 43.5000)
+
+[node name="PaverOut_14_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 43.5000)
+
+[node name="PaverIn_15_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 46.5000)
+
+[node name="PaverOut_15_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 46.5000)
+
+[node name="PaverIn_15_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 46.5000)
+
+[node name="PaverOut_15_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 46.5000)
+
+[node name="PaverIn_16_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 49.5000)
+
+[node name="PaverOut_16_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 49.5000)
+
+[node name="PaverIn_16_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 49.5000)
+
+[node name="PaverOut_16_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 49.5000)
+
+[node name="PaverHubPad_17_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, -0.0200, 52.5000)
+
+[node name="PaverHubPad_17_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, -0.0200, 52.5000)
+
+[node name="PaverIn_18_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 55.5000)
+
+[node name="PaverOut_18_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 55.5000)
+
+[node name="PaverIn_18_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 55.5000)
+
+[node name="PaverOut_18_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 55.5000)
+
+[node name="PaverIn_19_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 58.5000)
+
+[node name="PaverOut_19_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 58.5000)
+
+[node name="PaverIn_19_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 58.5000)
+
+[node name="PaverOut_19_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 58.5000)
+
+[node name="PaverIn_20_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 61.5000)
+
+[node name="PaverOut_20_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 61.5000)
+
+[node name="PaverIn_20_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 61.5000)
+
+[node name="PaverOut_20_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 61.5000)
+
+[node name="PaverIn_21_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 64.5000)
+
+[node name="PaverOut_21_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 64.5000)
+
+[node name="PaverIn_21_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 64.5000)
+
+[node name="PaverOut_21_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 64.5000)
+
+[node name="PaverIn_22_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 67.5000)
+
+[node name="PaverOut_22_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 67.5000)
+
+[node name="PaverIn_22_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 67.5000)
+
+[node name="PaverOut_22_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 67.5000)
+
+[node name="PaverIn_23_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 70.5000)
+
+[node name="PaverOut_23_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 70.5000)
+
+[node name="PaverIn_23_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 70.5000)
+
+[node name="PaverOut_23_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 70.5000)
+
+[node name="PaverIn_24_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 73.5000)
+
+[node name="PaverOut_24_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 73.5000)
+
+[node name="PaverIn_24_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 73.5000)
+
+[node name="PaverOut_24_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 73.5000)
+
+[node name="PaverIn_25_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -2.2500, 0.0000, 76.5000)
+
+[node name="PaverOut_25_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -5.2500, 0.0000, 76.5000)
+
+[node name="PaverIn_25_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 2.2500, 0.0000, 76.5000)
+
+[node name="PaverOut_25_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 5.2500, 0.0000, 76.5000)
+
+[node name="QuayFlank_7_-1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -8.2500, -0.0400, 7.5000)
+
+[node name="QuayFlank_7_1" parent="GroundAndCanals" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 8.2500, -0.0400, 7.5000)
+
+[node name="GatePlinth_West" parent="ThresholdGate" instance=ExtResource("15")]
+transform = Transform3D(0.86000, 0.00000, 0.00000, 0.00000, 0.86000, 0.00000, 0.00000, 0.00000, 0.86000, -3.0500, -0.1500, 2.4000)
+
+[node name="GateShaft_West" parent="ThresholdGate" instance=ExtResource("16")]
+transform = Transform3D(0.62000, 0.00000, 0.00000, 0.00000, 0.62000, 0.00000, 0.00000, 0.00000, 0.62000, -3.0500, 0.4500, 2.4000)
+
+[node name="GateCap_West" parent="ThresholdGate" instance=ExtResource("17")]
+transform = Transform3D(0.74000, 0.00000, 0.00000, 0.00000, 0.74000, 0.00000, 0.00000, 0.00000, 0.74000, -3.0500, 2.5500, 2.4000)
+
+[node name="GateSeal_West" parent="ThresholdGate" instance=ExtResource("18")]
+transform = Transform3D(-0.68000, 0.00000, 0.00000, 0.00000, 0.68000, 0.00000, -0.00000, 0.00000, -0.68000, -3.0500, 1.7500, 2.0100)
+
+[node name="GateWingWall_West" parent="ThresholdGate" instance=ExtResource("19")]
+transform = Transform3D(-0.82000, 0.00000, 0.00000, 0.00000, 0.82000, 0.00000, -0.00000, 0.00000, -0.82000, -4.8500, -0.3500, 2.4000)
+
+[node name="GateSconce_West" parent="ThresholdGate" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, 0.88000, 0.00000, 0.88000, 0.00000, -0.88000, 0.00000, 0.00000, -2.6700, 1.0500, 2.4000)
+
+[node name="GateLantern_West" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, 0.88000, 0.00000, 0.88000, 0.00000, -0.88000, 0.00000, 0.00000, -2.3500, 1.6200, 2.4000)
+
+[node name="GatePlinth_East" parent="ThresholdGate" instance=ExtResource("15")]
+transform = Transform3D(0.86000, 0.00000, 0.00000, 0.00000, 0.86000, 0.00000, 0.00000, 0.00000, 0.86000, 3.0500, -0.1500, 2.4000)
+
+[node name="GateShaft_East" parent="ThresholdGate" instance=ExtResource("16")]
+transform = Transform3D(0.62000, 0.00000, 0.00000, 0.00000, 0.62000, 0.00000, 0.00000, 0.00000, 0.62000, 3.0500, 0.4500, 2.4000)
+
+[node name="GateCap_East" parent="ThresholdGate" instance=ExtResource("17")]
+transform = Transform3D(0.74000, 0.00000, 0.00000, 0.00000, 0.74000, 0.00000, 0.00000, 0.00000, 0.74000, 3.0500, 2.5500, 2.4000)
+
+[node name="GateSeal_East" parent="ThresholdGate" instance=ExtResource("18")]
+transform = Transform3D(-0.68000, 0.00000, 0.00000, 0.00000, 0.68000, 0.00000, -0.00000, 0.00000, -0.68000, 3.0500, 1.7500, 2.0100)
+
+[node name="GateWingWall_East" parent="ThresholdGate" instance=ExtResource("19")]
+transform = Transform3D(0.82000, 0.00000, 0.00000, 0.00000, 0.82000, 0.00000, 0.00000, 0.00000, 0.82000, 4.8500, -0.3500, 2.4000)
+
+[node name="GateSconce_East" parent="ThresholdGate" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, -0.88000, 0.00000, 0.88000, 0.00000, 0.88000, 0.00000, 0.00000, 2.6700, 1.0500, 2.4000)
+
+[node name="GateLantern_East" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, -0.88000, 0.00000, 0.88000, 0.00000, 0.88000, 0.00000, 0.00000, 2.3500, 1.6200, 2.4000)
+
+[node name="GateRubble1" parent="ThresholdGate" instance=ExtResource("22")]
+transform = Transform3D(0.85252, 0.00000, 0.52269, 0.00000, 1.00000, 0.00000, -0.52269, 0.00000, 0.85252, -5.6000, 0.0000, 4.1000)
+
+[node name="GateRubble2" parent="ThresholdGate" instance=ExtResource("22")]
+transform = Transform3D(0.73169, 0.00000, -0.68164, 0.00000, 1.00000, 0.00000, 0.68164, 0.00000, 0.73169, 5.8000, 0.0000, 3.8000)
+
+[node name="GateBlock1" parent="ThresholdGate" instance=ExtResource("23")]
+transform = Transform3D(0.96891, 0.00000, 0.24740, 0.00000, 1.00000, 0.00000, -0.24740, 0.00000, 0.96891, -4.9000, 0.0000, 1.3000)
+
+[node name="WestCloisterForeBlind" parent="CloisterValley" instance=ExtResource("24")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -11.2500, 0.0000, 15.0000)
+
+[node name="WestCloisterForePortal" parent="CloisterValley" instance=ExtResource("25")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -11.2500, 0.0000, 21.0000)
+
+[node name="WestForeUpperPier1" parent="CloisterValley" instance=ExtResource("16")]
+transform = Transform3D(0.85000, 0.00000, 0.00000, 0.00000, 0.85000, 0.00000, 0.00000, 0.00000, 0.85000, -9.7500, 4.5600, 13.5000)
+
+[node name="WestForeUpperArch1" parent="CloisterValley" instance=ExtResource("26")]
+transform = Transform3D(0.00000, 0.00000, 0.95000, 0.00000, 0.95000, 0.00000, -1.00000, 0.00000, 0.00000, -9.7500, 4.5600, 15.0000)
+
+[node name="WestForeUpperPier2" parent="CloisterValley" instance=ExtResource("16")]
+transform = Transform3D(0.85000, 0.00000, 0.00000, 0.00000, 0.85000, 0.00000, 0.00000, 0.00000, 0.85000, -9.7500, 4.5600, 16.5000)
+
+[node name="WestForeUpperStub" parent="CloisterValley" instance=ExtResource("27")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -9.7500, 4.5600, 18.0000)
+
+[node name="WestGalSconce_0" parent="CloisterValley" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -9.4500, 2.0500, 15.0000)
+
+[node name="WestGalLantern_0" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -9.0500, 2.7000, 15.0000)
+
+[node name="WestGalSconce_1" parent="CloisterValley" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -9.4500, 2.0500, 18.0000)
+
+[node name="WestGalLantern_1" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -9.0500, 2.7000, 18.0000)
+
+[node name="WestGalSconce_2" parent="CloisterValley" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -9.4500, 2.0500, 21.0000)
+
+[node name="WestGalLantern_2" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -9.0500, 2.7000, 21.0000)
+
+[node name="WestStairFlight1" parent="CloisterValley" instance=ExtResource("28")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, -8.2500, 0.0000, 28.5000)
+
+[node name="WestStairCheek1A" parent="CloisterValley" instance=ExtResource("29")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, -8.2500, 0.0000, 26.7800)
+
+[node name="WestStairCheek1B" parent="CloisterValley" instance=ExtResource("29")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, -8.2500, 0.0000, 30.2200)
+
+[node name="WestMidLanding" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -11.2500, 1.8000, 28.5000)
+
+[node name="WestMidLandingBack" parent="CloisterValley" instance=ExtResource("30")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -12.7500, 1.8000, 28.5000)
+
+[node name="WestMidLandingParapet" parent="CloisterValley" instance=ExtResource("31")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -11.2500, 1.8000, 26.8200)
+
+[node name="WestStairFlight2" parent="CloisterValley" instance=ExtResource("28")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -11.2500, 1.8000, 31.5000)
+
+[node name="WestStairCheek2A" parent="CloisterValley" instance=ExtResource("29")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -9.5300, 1.8000, 31.5000)
+
+[node name="WestStairCheek2B" parent="CloisterValley" instance=ExtResource("29")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -12.9700, 1.8000, 31.5000)
+
+[node name="WestStairSconce" parent="CloisterValley" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -12.3500, 3.9500, 28.5000)
+
+[node name="WestStairLantern" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -11.9500, 4.6000, 28.5000)
+
+[node name="WestCloisterMidBlind" parent="CloisterValley" instance=ExtResource("24")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -11.2500, 0.0000, 36.0000)
+
+[node name="WestCloisterMidBroken" parent="CloisterValley" instance=ExtResource("32")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -11.2500, 0.0000, 42.0000)
+
+[node name="WestUpperDeck_0" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -11.2500, 3.6000, 34.5000)
+
+[node name="WestUpperDeck_1" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -11.2500, 3.6000, 37.5000)
+
+[node name="WestUpperRail_1" parent="CloisterValley" instance=ExtResource("31")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -9.8500, 3.6000, 37.5000)
+
+[node name="WestUpperDeck_2" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -11.2500, 3.6000, 40.5000)
+
+[node name="WestUpperDeck_3" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -11.2500, 3.6000, 43.5000)
+
+[node name="WestUpperRail_3" parent="CloisterValley" instance=ExtResource("31")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -9.8500, 3.6000, 43.5000)
+
+[node name="WestUpperDeck_4" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -11.2500, 3.6000, 46.5000)
+
+[node name="WestUpperDeck_5" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -11.2500, 3.6000, 49.5000)
+
+[node name="EastCloisterForeBlind" parent="CloisterValley" instance=ExtResource("24")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 11.2500, 0.0000, 15.0000)
+
+[node name="EastCloisterForePortal" parent="CloisterValley" instance=ExtResource("25")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 11.2500, 0.0000, 21.0000)
+
+[node name="EastForeUpperPier1" parent="CloisterValley" instance=ExtResource("16")]
+transform = Transform3D(0.85000, 0.00000, 0.00000, 0.00000, 0.85000, 0.00000, 0.00000, 0.00000, 0.85000, 9.7500, 4.5600, 13.5000)
+
+[node name="EastForeUpperArch1" parent="CloisterValley" instance=ExtResource("26")]
+transform = Transform3D(0.00000, 0.00000, -0.95000, 0.00000, 0.95000, 0.00000, 1.00000, 0.00000, 0.00000, 9.7500, 4.5600, 15.0000)
+
+[node name="EastForeUpperPier2" parent="CloisterValley" instance=ExtResource("16")]
+transform = Transform3D(0.85000, 0.00000, 0.00000, 0.00000, 0.85000, 0.00000, 0.00000, 0.00000, 0.85000, 9.7500, 4.5600, 16.5000)
+
+[node name="EastForeUpperStub" parent="CloisterValley" instance=ExtResource("27")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 9.7500, 4.5600, 18.0000)
+
+[node name="EastGalSconce_0" parent="CloisterValley" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 9.4500, 2.0500, 15.0000)
+
+[node name="EastGalLantern_0" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 9.0500, 2.7000, 15.0000)
+
+[node name="EastGalSconce_1" parent="CloisterValley" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 9.4500, 2.0500, 18.0000)
+
+[node name="EastGalLantern_1" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 9.0500, 2.7000, 18.0000)
+
+[node name="EastGalSconce_2" parent="CloisterValley" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 9.4500, 2.0500, 21.0000)
+
+[node name="EastGalLantern_2" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 9.0500, 2.7000, 21.0000)
+
+[node name="EastStairFlight1" parent="CloisterValley" instance=ExtResource("28")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 8.2500, 0.0000, 28.5000)
+
+[node name="EastStairCheek1A" parent="CloisterValley" instance=ExtResource("29")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 8.2500, 0.0000, 26.7800)
+
+[node name="EastStairCheek1B" parent="CloisterValley" instance=ExtResource("29")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 8.2500, 0.0000, 30.2200)
+
+[node name="EastMidLanding" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 11.2500, 1.8000, 28.5000)
+
+[node name="EastMidLandingBack" parent="CloisterValley" instance=ExtResource("30")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 12.7500, 1.8000, 28.5000)
+
+[node name="EastMidLandingParapet" parent="CloisterValley" instance=ExtResource("31")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 11.2500, 1.8000, 26.8200)
+
+[node name="EastStairFlight2" parent="CloisterValley" instance=ExtResource("28")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 11.2500, 1.8000, 31.5000)
+
+[node name="EastStairCheek2A" parent="CloisterValley" instance=ExtResource("29")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 9.5300, 1.8000, 31.5000)
+
+[node name="EastStairCheek2B" parent="CloisterValley" instance=ExtResource("29")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 12.9700, 1.8000, 31.5000)
+
+[node name="EastStairSconce" parent="CloisterValley" instance=ExtResource("20")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 12.3500, 3.9500, 28.5000)
+
+[node name="EastStairLantern" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 11.9500, 4.6000, 28.5000)
+
+[node name="EastCloisterMidBlind" parent="CloisterValley" instance=ExtResource("24")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 11.2500, 0.0000, 36.0000)
+
+[node name="EastCloisterMidBroken" parent="CloisterValley" instance=ExtResource("32")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 11.2500, 0.0000, 42.0000)
+
+[node name="EastUpperDeck_0" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 11.2500, 3.6000, 34.5000)
+
+[node name="EastUpperDeck_1" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 11.2500, 3.6000, 37.5000)
+
+[node name="EastUpperRail_1" parent="CloisterValley" instance=ExtResource("31")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 9.8500, 3.6000, 37.5000)
+
+[node name="EastUpperDeck_2" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 11.2500, 3.6000, 40.5000)
+
+[node name="EastUpperDeck_3" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 11.2500, 3.6000, 43.5000)
+
+[node name="EastUpperRail_3" parent="CloisterValley" instance=ExtResource("31")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, 9.8500, 3.6000, 43.5000)
+
+[node name="EastUpperDeck_4" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 11.2500, 3.6000, 46.5000)
+
+[node name="EastUpperDeck_5" parent="CloisterValley" instance=ExtResource("14")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 11.2500, 3.6000, 49.5000)
+
+[node name="InlandMillgate" parent="CloisterValley/HeadworksMasonry" instance=ExtResource("33")]
+transform = Transform3D(0.00000, 0.00000, 1.45000, 0.00000, 1.45000, 0.00000, -1.45000, 0.00000, 0.00000, 0.0000, -0.0500, 78.2000)
+
+[node name="InlandShutter" parent="CloisterValley/HeadworksMasonry" instance=ExtResource("34")]
+transform = Transform3D(0.00000, 0.00000, 1.45000, 0.00000, 1.45000, 0.00000, -1.45000, 0.00000, 0.00000, 0.0000, 0.0500, 78.0000)
+
+[node name="InlandHeadrace" parent="CloisterValley/HeadworksMasonry" instance=ExtResource("35")]
+transform = Transform3D(0.00000, 0.00000, 1.45000, 0.00000, 1.45000, 0.00000, -1.45000, 0.00000, 0.00000, 0.0000, -0.0500, 81.0000)
+
+[node name="HeadworksDamWall_W1" parent="CloisterValley" instance=ExtResource("24")]
+transform = Transform3D(-1.05000, 0.00000, 0.00000, 0.00000, 1.05000, 0.00000, -0.00000, 0.00000, -1.05000, -7.6000, -0.1000, 78.5000)
+
+[node name="HeadworksDamWall_W2" parent="CloisterValley" instance=ExtResource("32")]
+transform = Transform3D(-1.08000, 0.00000, 0.00000, 0.00000, 1.08000, 0.00000, -0.00000, 0.00000, -1.08000, -13.8000, -0.1000, 78.5000)
+
+[node name="HeadworksDamWall_E1" parent="CloisterValley" instance=ExtResource("24")]
+transform = Transform3D(-1.05000, 0.00000, 0.00000, 0.00000, 1.05000, 0.00000, -0.00000, 0.00000, -1.05000, 7.6000, -0.1000, 78.5000)
+
+[node name="HeadworksDamWall_E2" parent="CloisterValley" instance=ExtResource("32")]
+transform = Transform3D(-1.08000, 0.00000, 0.00000, 0.00000, 1.08000, 0.00000, -0.00000, 0.00000, -1.08000, 13.8000, -0.1000, 78.5000)
+
+[node name="Pennon_West_0" parent="CloisterValley/Pennons" instance=ExtResource("36")]
+transform = Transform3D(1.12228, 0.00000, -0.25096, 0.00000, 1.15000, 0.00000, 0.25096, 0.00000, 1.12228, -9.5500, 3.8500, 16.5000)
+
+[node name="Pennon_East_0" parent="CloisterValley/Pennons" instance=ExtResource("36")]
+transform = Transform3D(-1.12228, 0.00000, -0.25096, 0.00000, 1.15000, 0.00000, 0.25096, 0.00000, -1.12228, 9.5500, 3.8500, 16.5000)
+
+[node name="Pennon_West_1" parent="CloisterValley/Pennons" instance=ExtResource("36")]
+transform = Transform3D(1.12228, 0.00000, -0.25096, 0.00000, 1.15000, 0.00000, 0.25096, 0.00000, 1.12228, -9.5500, 3.8500, 22.5000)
+
+[node name="Pennon_East_1" parent="CloisterValley/Pennons" instance=ExtResource("36")]
+transform = Transform3D(-1.12228, 0.00000, -0.25096, 0.00000, 1.15000, 0.00000, 0.25096, 0.00000, -1.12228, 9.5500, 3.8500, 22.5000)
+
+[node name="BasinLandmass" parent="GeologyAndCoast" instance=ExtResource("37")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 0.0000, 0.0000)
+
+[node name="TravertineSeaLeft" parent="GeologyAndCoast" instance=ExtResource("38")]
+transform = Transform3D(-0.73045, 0.00000, 0.49076, 0.00000, 0.88000, 0.00000, -0.49076, 0.00000, -0.73045, -7.6000, -0.3500, 3.6000)
+
+[node name="TravertineSeaRight" parent="GeologyAndCoast" instance=ExtResource("38")]
+transform = Transform3D(-0.73045, 0.00000, -0.49076, 0.00000, 0.88000, 0.00000, 0.49076, 0.00000, -0.73045, 7.6000, -0.3500, 3.8000)
+
+[node name="TravertineForePoolL" parent="GeologyAndCoast" instance=ExtResource("39")]
+transform = Transform3D(0.73317, 0.00000, 0.44951, 0.00000, 0.86000, 0.00000, -0.44951, 0.00000, 0.73317, -6.2500, -0.2400, 5.8000)
+
+[node name="TravertineForePoolR" parent="GeologyAndCoast" instance=ExtResource("39")]
+transform = Transform3D(0.68463, 0.00000, -0.52046, 0.00000, 0.86000, 0.00000, 0.52046, 0.00000, 0.68463, 6.2500, -0.2400, 5.9000)
+
+[node name="TravertineForePoolLowL" parent="GeologyAndCoast" instance=ExtResource("39")]
+transform = Transform3D(0.29640, 0.00000, 0.89205, 0.00000, 0.94000, 0.00000, -0.89205, 0.00000, 0.29640, -7.4500, -0.4400, 4.0000)
+
+[node name="TravertineForePoolLowR" parent="GeologyAndCoast" instance=ExtResource("39")]
+transform = Transform3D(0.34062, 0.00000, -0.87612, 0.00000, 0.94000, 0.00000, 0.87612, 0.00000, 0.34062, 7.4500, -0.4400, 4.1000)
+
+[node name="TravertineInlandWest" parent="GeologyAndCoast" instance=ExtResource("38")]
+transform = Transform3D(0.14792, 0.00000, 0.76585, 0.00000, 0.78000, 0.00000, -0.76585, 0.00000, 0.14792, -5.3500, -0.1400, 15.6000)
+
+[node name="TravertineInlandEast" parent="GeologyAndCoast" instance=ExtResource("38")]
+transform = Transform3D(0.09881, 0.00000, -0.81402, 0.00000, 0.82000, 0.00000, 0.81402, 0.00000, 0.09881, 6.5000, -0.1000, 52.0000)
+
+[node name="CoastalHeadlandBasalt_W" parent="GeologyAndCoast" instance=ExtResource("40")]
+transform = Transform3D(1.39569, 0.00000, -0.67420, 0.00000, 1.55000, 0.00000, 0.67420, 0.00000, 1.39569, -82.0000, -1.0759, -18.0000)
+
+[node name="CoastalHeadlandCliff_W" parent="GeologyAndCoast" instance=ExtResource("41")]
+transform = Transform3D(1.40667, 0.00000, 0.86243, 0.00000, 1.65000, 0.00000, -0.86243, 0.00000, 1.40667, -86.0000, -1.1759, -12.0000)
+
+[node name="ValleyShoulderBack_W" parent="GeologyAndCoast" instance=ExtResource("42")]
+transform = Transform3D(0.56165, 0.00000, 1.44466, 0.00000, 1.55000, 0.00000, -1.44466, 0.00000, 0.56165, -46.0000, 12.1700, 84.0000)
+
+[node name="CanalRibLedge_W" parent="GeologyAndCoast" instance=ExtResource("43")]
+transform = Transform3D(0.98634, 0.00000, -0.36004, 0.00000, 1.05000, 0.00000, 0.36004, 0.00000, 0.98634, -19.5000, -1.2566, 3.0000)
+
+[node name="CanalBoulder_W_12" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(0.78290, 0.00000, 0.33101, 0.00000, 0.85000, 0.00000, -0.33101, 0.00000, 0.78290, -7.2000, -0.0500, 12.0000)
+
+[node name="CanalCobble_W_12" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(0.49896, 0.00000, 0.98033, 0.00000, 1.10000, 0.00000, -0.98033, 0.00000, 0.49896, -6.4000, -0.0200, 13.4000)
+
+[node name="CanalBoulder_W_24" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(0.38556, 0.00000, 0.75753, 0.00000, 0.85000, 0.00000, -0.75753, 0.00000, 0.38556, -7.2000, -0.0500, 24.2000)
+
+[node name="CanalCobble_W_24" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(-0.24992, 0.00000, 1.07123, 0.00000, 1.10000, 0.00000, -1.07123, 0.00000, -0.24992, -6.4000, -0.0200, 25.6000)
+
+[node name="CanalBoulder_W_46" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(0.59220, 0.00000, 0.60975, 0.00000, 0.85000, 0.00000, -0.60975, 0.00000, 0.59220, -7.2000, -0.0500, 46.5000)
+
+[node name="CanalCobble_W_46" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(0.07781, 0.00000, 1.09724, 0.00000, 1.10000, 0.00000, -1.09724, 0.00000, 0.07781, -6.4000, -0.0200, 47.9000)
+
+[node name="CanalBoulder_W_58" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(-0.19312, 0.00000, 0.82777, 0.00000, 0.85000, 0.00000, -0.82777, 0.00000, -0.19312, -7.2000, -0.0500, 58.0000)
+
+[node name="CanalCobble_W_58" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(-0.88126, 0.00000, 0.65832, 0.00000, 1.10000, 0.00000, -0.65832, 0.00000, -0.88126, -6.4000, -0.0200, 59.4000)
+
+[node name="CanalBoulder_W_68" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(-0.62678, 0.00000, 0.57414, 0.00000, 0.85000, 0.00000, -0.57414, 0.00000, -0.62678, -7.2000, -0.0500, 68.0000)
+
+[node name="CanalCobble_W_68" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(-1.09905, 0.00000, 0.04574, 0.00000, 1.10000, 0.00000, -0.04574, 0.00000, -1.09905, -6.4000, -0.0200, 69.4000)
+
+[node name="CoastalHeadlandBasalt_E" parent="GeologyAndCoast" instance=ExtResource("40")]
+transform = Transform3D(1.39569, 0.00000, 0.67420, 0.00000, 1.55000, 0.00000, -0.67420, 0.00000, 1.39569, 82.0000, -0.7236, -18.0000)
+
+[node name="CoastalHeadlandCliff_E" parent="GeologyAndCoast" instance=ExtResource("41")]
+transform = Transform3D(1.40667, 0.00000, -0.86243, 0.00000, 1.65000, 0.00000, 0.86243, 0.00000, 1.40667, 86.0000, -0.8236, -12.0000)
+
+[node name="ValleyShoulderBack_E" parent="GeologyAndCoast" instance=ExtResource("42")]
+transform = Transform3D(0.56165, 0.00000, -1.44466, 0.00000, 1.55000, 0.00000, 1.44466, 0.00000, 0.56165, 46.0000, 7.8750, 84.0000)
+
+[node name="CanalRibLedge_E" parent="GeologyAndCoast" instance=ExtResource("43")]
+transform = Transform3D(0.98634, 0.00000, 0.36004, 0.00000, 1.05000, 0.00000, -0.36004, 0.00000, 0.98634, 19.5000, -1.5683, 3.0000)
+
+[node name="CanalBoulder_E_12" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(0.78290, 0.00000, 0.33101, 0.00000, 0.85000, 0.00000, -0.33101, 0.00000, 0.78290, 7.2000, -0.0500, 12.0000)
+
+[node name="CanalCobble_E_12" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(0.49896, 0.00000, 0.98033, 0.00000, 1.10000, 0.00000, -0.98033, 0.00000, 0.49896, 6.4000, -0.0200, 13.4000)
+
+[node name="CanalBoulder_E_24" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(0.38556, 0.00000, 0.75753, 0.00000, 0.85000, 0.00000, -0.75753, 0.00000, 0.38556, 7.2000, -0.0500, 24.2000)
+
+[node name="CanalCobble_E_24" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(-0.24992, 0.00000, 1.07123, 0.00000, 1.10000, 0.00000, -1.07123, 0.00000, -0.24992, 6.4000, -0.0200, 25.6000)
+
+[node name="CanalBoulder_E_46" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(0.59220, 0.00000, 0.60975, 0.00000, 0.85000, 0.00000, -0.60975, 0.00000, 0.59220, 7.2000, -0.0500, 46.5000)
+
+[node name="CanalCobble_E_46" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(0.07781, 0.00000, 1.09724, 0.00000, 1.10000, 0.00000, -1.09724, 0.00000, 0.07781, 6.4000, -0.0200, 47.9000)
+
+[node name="CanalBoulder_E_58" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(-0.19312, 0.00000, 0.82777, 0.00000, 0.85000, 0.00000, -0.82777, 0.00000, -0.19312, 7.2000, -0.0500, 58.0000)
+
+[node name="CanalCobble_E_58" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(-0.88126, 0.00000, 0.65832, 0.00000, 1.10000, 0.00000, -0.65832, 0.00000, -0.88126, 6.4000, -0.0200, 59.4000)
+
+[node name="CanalBoulder_E_68" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(-0.62678, 0.00000, 0.57414, 0.00000, 0.85000, 0.00000, -0.57414, 0.00000, -0.62678, 7.2000, -0.0500, 68.0000)
+
+[node name="CanalCobble_E_68" parent="GeologyAndCoast" instance=ExtResource("45")]
+transform = Transform3D(-1.09905, 0.00000, 0.04574, 0.00000, 1.10000, 0.00000, -0.04574, 0.00000, -1.09905, 6.4000, -0.0200, 69.4000)
+
+[node name="WestBeachWatchPier" parent="CloisterValley" instance=ExtResource("46")]
+transform = Transform3D(0.76312, 0.06065, 0.36942, -0.05093, 0.84779, -0.03399, -0.37089, 0.00838, 0.76477, -42.0000, -0.5602, -5.5000)
+
+[node name="WestBeachWatchBeacon" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.82841, 0.00000, 0.40017, 0.00000, 0.92000, 0.00000, -0.40017, 0.00000, 0.82841, -41.2000, 1.0398, -5.0000)
+
+[node name="WestSandbarBoulder" parent="GeologyAndCoast" instance=ExtResource("44")]
+transform = Transform3D(0.93976, 0.00000, 0.82423, 0.00000, 1.25000, 0.00000, -0.82423, 0.00000, 0.93976, -39.0000, -0.2209, -15.2000)
+
+[node name="WestSandbarVoussoir1" parent="CloisterValley" instance=ExtResource("22")]
+transform = Transform3D(0.93888, -0.03325, 0.34262, 0.04994, 0.99795, -0.03999, -0.34059, 0.05466, 0.93862, -36.0000, -0.1240, -14.5000)
+
+[node name="WestSandbarVoussoir2" parent="CloisterValley" instance=ExtResource("22")]
+transform = Transform3D(0.68301, 0.01606, -0.73023, 0.02996, 0.99830, 0.04998, 0.72979, -0.05601, 0.68137, -33.5000, -0.1662, -13.0000)
+
+[node name="EastSurfTideArch" parent="CloisterValley" instance=ExtResource("47")]
+transform = Transform3D(0.89240, 0.00000, -0.32575, 0.00000, 0.95000, 0.00000, 0.32575, 0.00000, 0.89240, 46.0000, -0.6502, -4.0000)
+
+[node name="EastBeachTidepool" parent="GeologyAndCoast" instance=ExtResource("39")]
+transform = Transform3D(0.80738, 0.00000, -0.44107, 0.00000, 0.92000, 0.00000, 0.44107, 0.00000, 0.80738, 24.0000, -0.2741, 4.5000)
+
+[node name="WestMeadowKnollRuin" parent="CloisterValley" instance=ExtResource("32")]
+transform = Transform3D(0.79608, 0.00000, 0.60519, 0.00000, 1.00000, 0.00000, -0.60519, 0.00000, 0.79608, -28.0000, 4.6286, 52.0000)
+
+[node name="Pennon_WestHill" parent="CloisterValley/Pennons" instance=ExtResource("36")]
+transform = Transform3D(0.91550, 0.00000, 0.69596, 0.00000, 1.15000, 0.00000, -0.69596, 0.00000, 0.91550, -26.2000, 8.7286, 51.0000)
+
+[node name="EastMeadowBluffArch" parent="CloisterValley" instance=ExtResource("25")]
+transform = Transform3D(0.73169, 0.00000, -0.68164, 0.00000, 1.00000, 0.00000, 0.68164, 0.00000, 0.73169, 30.0000, 4.7664, 44.0000)
+
+[node name="EastMeadowBluffLantern" parent="ThresholdGate/BelfryLanterns" instance=ExtResource("21")]
+transform = Transform3D(0.70242, 0.00000, -0.65437, 0.00000, 0.96000, 0.00000, 0.65437, 0.00000, 0.70242, 28.5000, 7.3664, 43.2000)
+
+[node name="Pennon_EastHill" parent="CloisterValley/Pennons" instance=ExtResource("36")]
+transform = Transform3D(0.84144, 0.00000, -0.78388, 0.00000, 1.15000, 0.00000, 0.78388, 0.00000, 0.84144, 28.6000, 8.8164, 43.0000)
+
+[node name="ForeOak_West" parent="Flora" instance=ExtResource("48")]
+transform = Transform3D(1.05918, 0.00000, 0.47300, 0.00000, 1.16000, 0.00000, -0.47300, 0.00000, 1.05918, -8.9500, 4.4500, 18.8000)
+
+[node name="ForeOak_East" parent="Flora" instance=ExtResource("48")]
+transform = Transform3D(-0.89347, 0.00000, -0.73981, 0.00000, 1.16000, 0.00000, 0.73981, 0.00000, -0.89347, 8.9500, 4.4500, 18.8000)
+
+[node name="MidOak_WestCloister" parent="Flora" instance=ExtResource("48")]
+transform = Transform3D(0.29956, 0.00000, 0.90154, 0.00000, 0.95000, 0.00000, -0.90154, 0.00000, 0.29956, -12.5000, 4.4800, 36.5000)
+
+[node name="WestKnollOak" parent="Flora" instance=ExtResource("48")]
+transform = Transform3D(0.84202, 0.00000, 0.73851, 0.00000, 1.12000, 0.00000, -0.73851, 0.00000, 0.84202, -31.5000, 5.8173, 54.5000)
+
+[node name="WestSlopeOak" parent="Flora" instance=ExtResource("48")]
+transform = Transform3D(0.43545, 0.00000, -0.85556, 0.00000, 0.96000, 0.00000, 0.85556, 0.00000, 0.43545, -38.0000, 3.4424, 36.0000)
+
+[node name="WestHighOak" parent="Flora" instance=ExtResource("48")]
+transform = Transform3D(-0.59115, 0.00000, 0.90385, 0.00000, 1.08000, 0.00000, -0.90385, 0.00000, -0.59115, -54.0000, 8.4570, 64.0000)
+
+[node name="EastMidOak" parent="Flora" instance=ExtResource("48")]
+transform = Transform3D(0.64678, 0.00000, -0.73625, 0.00000, 0.98000, 0.00000, 0.73625, 0.00000, 0.64678, 24.0000, 3.2450, 34.0000)
+
+[node name="EastSlopeOak" parent="Flora" instance=ExtResource("48")]
+transform = Transform3D(0.12773, 0.00000, 1.05228, 0.00000, 1.06000, 0.00000, -1.05228, 0.00000, 0.12773, 42.0000, 4.7989, 56.0000)
+
+[node name="EastHighOak" parent="Flora" instance=ExtResource("48")]
+transform = Transform3D(-0.73290, 0.00000, -0.82028, 0.00000, 1.10000, 0.00000, 0.82028, 0.00000, -0.73290, 56.0000, 5.3396, 66.0000)
+
+[node name="RootDrape_West1" parent="Flora" instance=ExtResource("49")]
+transform = Transform3D(0.00000, 0.00000, 1.14000, 0.00000, 1.14000, 0.00000, -1.14000, 0.00000, 0.00000, -8.9500, 4.5000, 18.8000)
+
+[node name="RootDrape_East1" parent="Flora" instance=ExtResource("49")]
+transform = Transform3D(0.00000, 0.00000, -1.14000, 0.00000, 1.14000, 0.00000, 1.14000, 0.00000, 0.00000, 8.9500, 4.5000, 18.8000)
+
+[node name="RootDrape_West2" parent="Flora" instance=ExtResource("49")]
+transform = Transform3D(0.00000, 0.00000, 1.02000, 0.00000, 1.02000, 0.00000, -1.02000, 0.00000, 0.00000, -9.4800, 4.5200, 36.8000)
+
+[node name="IvyDrape_West1" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.00000, 0.00000, 1.15000, 0.00000, 1.15000, 0.00000, -1.15000, 0.00000, 0.00000, -9.4200, 4.4500, 19.6000)
+
+[node name="IvyDrape_East1" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.00000, 0.00000, -1.10000, 0.00000, 1.10000, 0.00000, 1.10000, 0.00000, 0.00000, 9.4200, 4.4500, 14.5000)
+
+[node name="IvyDrape_East2" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.00000, 0.00000, -1.05000, 0.00000, 1.05000, 0.00000, 1.05000, 0.00000, 0.00000, 9.4200, 4.4500, 22.8000)
+
+[node name="IvyDrape_West2" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.00000, 0.00000, 1.08000, 0.00000, 1.08000, 0.00000, -1.08000, 0.00000, 0.00000, -9.4200, 4.4500, 42.2000)
+
+[node name="IvyDrape_WestKnoll" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.83589, 0.00000, 0.63545, 0.00000, 1.05000, 0.00000, -0.63545, 0.00000, 0.83589, -27.0000, 8.5786, 51.0000)
+
+[node name="WindTree_WestDuneA" parent="Flora" instance=ExtResource("51")]
+transform = Transform3D(0.86443, 0.00000, 0.41757, 0.00000, 0.96000, 0.00000, -0.41757, 0.00000, 0.86443, -24.0000, 0.4046, 10.5000)
+
+[node name="WindTree_WestDuneB" parent="Flora" instance=ExtResource("51")]
+transform = Transform3D(0.70670, 0.00000, 0.61982, 0.00000, 0.94000, 0.00000, -0.61982, 0.00000, 0.70670, -48.0000, 0.1425, 2.5000)
+
+[node name="WindTree_WestDuneC" parent="Flora" instance=ExtResource("51")]
+transform = Transform3D(0.85264, 0.00000, 0.21772, 0.00000, 0.88000, 0.00000, -0.21772, 0.00000, 0.85264, -68.0000, -0.4325, -2.5000)
+
+[node name="WindTree_EastDuneA" parent="Flora" instance=ExtResource("51")]
+transform = Transform3D(-0.82869, 0.00000, 0.44371, 0.00000, 0.94000, 0.00000, -0.44371, 0.00000, -0.82869, 24.0000, 0.0161, 10.0000)
+
+[node name="WindTree_EastDuneB" parent="Flora" instance=ExtResource("51")]
+transform = Transform3D(-0.67840, 0.00000, 0.62143, 0.00000, 0.92000, 0.00000, -0.62143, 0.00000, -0.67840, 50.0000, -0.3227, 2.0000)
+
+[node name="WindTree_EastDuneC" parent="Flora" instance=ExtResource("51")]
+transform = Transform3D(-0.86390, 0.00000, 0.16757, 0.00000, 0.88000, 0.00000, -0.16757, 0.00000, -0.86390, 70.0000, 0.1653, -3.5000)
+
+[node name="Wet_FloraReedClump_0" parent="Flora" instance=ExtResource("52")]
+transform = Transform3D(0.93106, 0.00000, 0.18874, 0.00000, 0.95000, 0.00000, -0.18874, 0.00000, 0.93106, -5.4000, -0.0500, 10.4000)
+
+[node name="Wet_FloraReedClump_1" parent="Flora" instance=ExtResource("52")]
+transform = Transform3D(0.17847, 0.00000, 1.03472, 0.00000, 1.05000, 0.00000, -1.03472, 0.00000, 0.17847, -6.2000, -0.0500, 14.0000)
+
+[node name="Wet_FloraReedClump_2" parent="Flora" instance=ExtResource("52")]
+transform = Transform3D(0.69671, 0.00000, 0.71736, 0.00000, 1.00000, 0.00000, -0.71736, 0.00000, 0.69671, 5.6000, -0.0500, 11.8000)
+
+[node name="Wet_FloraReedClump_3" parent="Flora" instance=ExtResource("52")]
+transform = Transform3D(-0.47960, 0.00000, 0.82005, 0.00000, 0.95000, 0.00000, -0.82005, 0.00000, -0.47960, 6.3000, -0.0500, 18.2000)
+
+[node name="Wet_FloraReedClump_4" parent="Flora" instance=ExtResource("52")]
+transform = Transform3D(0.89513, 0.00000, 0.48901, 0.00000, 1.02000, 0.00000, -0.48901, 0.00000, 0.89513, -7.6000, -0.3000, 6.5000)
+
+[node name="Wet_FloraReedClump_5" parent="Flora" instance=ExtResource("52")]
+transform = Transform3D(-0.32329, 0.00000, 0.94630, 0.00000, 1.00000, 0.00000, -0.94630, 0.00000, -0.32329, 7.8000, -0.3000, 6.9000)
+
+[node name="Wet_FloraSedgeTuft_6" parent="Flora" instance=ExtResource("53")]
+transform = Transform3D(0.86660, 0.00000, 0.59287, 0.00000, 1.05000, 0.00000, -0.59287, 0.00000, 0.86660, -4.8000, -0.0200, 8.6000)
+
+[node name="Wet_FloraSedgeTuft_7" parent="Flora" instance=ExtResource("53")]
+transform = Transform3D(0.36236, 0.00000, 0.93204, 0.00000, 1.00000, 0.00000, -0.93204, 0.00000, 0.36236, 5.1000, -0.0200, 9.2000)
+
+[node name="Wet_FloraSedgeTuft_8" parent="Flora" instance=ExtResource("53")]
+transform = Transform3D(-0.79639, 0.00000, 0.72950, 0.00000, 1.08000, 0.00000, -0.72950, 0.00000, -0.79639, -5.8000, -0.0200, 19.2000)
+
+[node name="Wet_FloraSedgeTuft_9" parent="Flora" instance=ExtResource("53")]
+transform = Transform3D(0.92106, 0.00000, 0.38942, 0.00000, 1.00000, 0.00000, -0.38942, 0.00000, 0.92106, 6.0000, -0.0200, 23.0000)
+
+[node name="Wet_FloraSedgeTuft_10" parent="Flora" instance=ExtResource("53")]
+transform = Transform3D(0.62135, 0.00000, 0.96769, 0.00000, 1.15000, 0.00000, -0.96769, 0.00000, 0.62135, -11.8000, -0.3000, 2.8000)
+
+[node name="Wet_FloraSedgeTuft_11" parent="Flora" instance=ExtResource("53")]
+transform = Transform3D(-0.67678, 0.00000, 0.92977, 0.00000, 1.15000, 0.00000, -0.92977, 0.00000, -0.67678, 11.5000, -0.3000, 3.1000)
+
+[node name="Wet_FloraCreviceFern_12" parent="Flora" instance=ExtResource("54")]
+transform = Transform3D(1.00310, 0.00000, 0.31030, 0.00000, 1.05000, 0.00000, -0.31030, 0.00000, 1.00310, -9.0000, 0.0200, 13.8000)
+
+[node name="Wet_FloraCreviceFern_13" parent="Flora" instance=ExtResource("54")]
+transform = Transform3D(-0.13529, 0.00000, 1.04125, 0.00000, 1.05000, 0.00000, -1.04125, 0.00000, -0.13529, 9.0000, 0.0200, 15.2000)
+
+[node name="Wet_FloraCreviceFern_14" parent="Flora" instance=ExtResource("54")]
+transform = Transform3D(-0.88126, 0.00000, 0.65832, 0.00000, 1.10000, 0.00000, -0.65832, 0.00000, -0.88126, -6.8000, 0.0200, 29.8000)
+
+[node name="Wet_FloraCreviceFern_15" parent="Flora" instance=ExtResource("54")]
+transform = Transform3D(0.68377, 0.00000, 0.86166, 0.00000, 1.10000, 0.00000, -0.86166, 0.00000, 0.68377, 6.8000, 0.0200, 29.9000)
+
+[node name="Wet_FloraCreviceFern_16" parent="Flora" instance=ExtResource("54")]
+transform = Transform3D(0.45360, 0.00000, 0.89121, 0.00000, 1.00000, 0.00000, -0.89121, 0.00000, 0.45360, -9.2000, 3.6000, 36.2000)
+
+[node name="Wet_FloraCreviceFern_17" parent="Flora" instance=ExtResource("54")]
+transform = Transform3D(-0.66628, 0.00000, 0.74571, 0.00000, 1.00000, 0.00000, -0.74571, 0.00000, -0.66628, 9.2000, 3.6000, 39.4000)
+
+[node name="SeaPier_L_0" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.97240, 0.03294, 0.11726, -0.02938, 0.97906, -0.03135, -0.11820, 0.02760, 0.97245, -10.2500, -0.7500, -12.5000)
+
+[node name="SeaPierMoss_L_0" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.84351, 0.02531, 0.10176, -0.02550, 0.84962, 0.00000, -0.10171, -0.00305, 0.84389, -10.2500, 6.5020, -11.4710)
+
+[node name="SeaPier_R_0" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.97240, -0.03294, -0.11726, 0.02938, 0.97906, -0.03135, 0.11820, 0.02760, 0.97245, 10.2500, -0.7500, -12.5000)
+
+[node name="SeaPierMoss_R_0" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.84351, -0.02531, -0.10176, 0.02550, 0.84962, 0.00000, 0.10171, -0.00305, 0.84389, 10.2500, 6.5020, -11.4710)
+
+[node name="SeaPier_L_1" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.91328, 0.01654, 0.18513, -0.02050, 0.93160, 0.01789, -0.18473, -0.02161, 0.91325, -13.1833, -1.1300, -24.0000)
+
+[node name="SeaPier_R_1" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.93104, -0.01977, -0.03726, 0.02050, 0.93160, 0.01789, 0.03687, -0.01869, 0.93108, 13.1833, -1.1300, -24.0000)
+
+[node name="SeaPier_L_2" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.84847, 0.04343, 0.24425, -0.05006, 0.88242, 0.01697, -0.24298, -0.03012, 0.84942, -14.5167, -1.5100, -35.5000)
+
+[node name="SeaPierMoss_L_2" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.81559, 0.04627, 0.23490, -0.04814, 0.84864, 0.00000, -0.23453, -0.01330, 0.81690, -14.5167, 5.0316, -34.5718)
+
+[node name="SeaPier_R_2" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.88184, -0.05070, 0.03534, 0.05006, 0.88242, 0.01697, -0.03625, -0.01493, 0.88313, 14.5167, -1.5100, -35.5000)
+
+[node name="SeaPierMoss_R_2" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.84796, -0.04810, 0.03399, 0.04814, 0.84864, 0.00000, -0.03394, 0.00193, 0.84932, 14.5167, 5.0316, -34.5718)
+
+[node name="SeaPier_L_3" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.78234, 0.01412, 0.29435, -0.00501, 0.83556, -0.02675, -0.29465, 0.02327, 0.78201, -17.4500, -1.8900, -47.0000)
+
+[node name="SeaPier_R_3" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.82999, -0.00178, 0.10003, 0.00501, 0.83556, -0.02675, -0.09992, 0.02716, 0.82956, 17.4500, -1.8900, -47.0000)
+
+[node name="SeaPier_L_4" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.71101, 0.05292, 0.33558, -0.06558, 0.78512, 0.01513, -0.33334, -0.04158, 0.71281, -18.7833, -2.2700, -58.5000)
+
+[node name="SeaPierMoss_L_4" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.76637, 0.06401, 0.36205, -0.07075, 0.84705, 0.00000, -0.36079, -0.03014, 0.76904, -18.7833, 3.5612, -57.6726)
+
+[node name="SeaPier_R_4" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.76936, -0.06728, 0.15652, 0.06558, 0.78512, 0.01513, -0.15724, -0.00174, 0.77215, 18.7833, -2.2700, -58.5000)
+
+[node name="SeaPierMoss_R_4" parent="Flora" instance=ExtResource("50")]
+transform = Transform3D(0.83017, -0.06934, 0.16887, 0.07075, 0.84705, 0.00000, -0.16828, 0.01406, 0.83306, 18.7833, 3.5612, -57.6726)
+
+[node name="SeaPier_L_5" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.64208, -0.01348, 0.36762, 0.00740, 0.73983, 0.01421, -0.36780, -0.00865, 0.64207, -21.7167, -2.6500, -70.0000)
+
+[node name="SeaPier_R_5" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.71118, 0.00319, 0.20447, -0.00740, 0.73983, 0.01421, -0.20436, -0.01570, 0.71105, 21.7167, -2.6500, -70.0000)
+
+[node name="SeaPier_L_6" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.56631, 0.07512, 0.39053, -0.07593, 0.68747, -0.02214, -0.39038, -0.02473, 0.57084, -23.0500, -3.0300, -81.5000)
+
+[node name="SeaPier_R_6" parent="SeawardSanctuary" instance=ExtResource("55")]
+transform = Transform3D(0.64458, -0.06334, 0.24365, 0.07593, 0.68747, -0.02214, -0.24003, 0.04736, 0.64731, 23.0500, -3.0300, -81.5000)
+
+[node name="SanctuaryOculusGate" parent="SeawardSanctuary" instance=ExtResource("56")]
+transform = Transform3D(1.20000, 0.00000, 0.00000, 0.00000, 1.20000, 0.00000, 0.00000, 0.00000, 1.20000, 8.5000, -1.0500, -86.0000)
+
+[node name="SanctuaryRing_0" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.96787, 0.00000, 0.43223, 0.00000, 1.06000, 0.00000, -0.43223, 0.00000, 0.96787, 21.5483, -1.0500, -88.7812)
+
+[node name="SanctuaryRing_1" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.86578, 0.00000, 0.61158, 0.00000, 1.06000, 0.00000, -0.61158, 0.00000, 0.86578, 26.9627, -1.0500, -91.8632)
+
+[node name="SanctuaryRing_2" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.73087, 0.00000, 0.76774, 0.00000, 1.06000, 0.00000, -0.76774, 0.00000, 0.73087, 31.6772, -1.0500, -95.9361)
+
+[node name="SanctuaryRing_3" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.56825, 0.00000, 0.89481, 0.00000, 1.06000, 0.00000, -0.89481, 0.00000, 0.56825, 35.5132, -1.0500, -100.8452)
+
+[node name="SanctuaryRing_4" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.38410, 0.00000, 0.98796, 0.00000, 1.06000, 0.00000, -0.98796, 0.00000, 0.38410, 38.3253, -1.0500, -106.4046)
+
+[node name="SanctuaryRing_5" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.18539, 0.00000, 1.04366, 0.00000, 1.06000, 0.00000, -1.04366, 0.00000, 0.18539, 40.0068, -1.0500, -112.4034)
+
+[node name="SanctuaryRing_6" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.02035, 0.00000, 1.05980, 0.00000, 1.06000, 0.00000, -1.05980, 0.00000, -0.02035, 40.4941, -1.0500, -118.6145)
+
+[node name="SanctuaryRing_7" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.22532, 0.00000, 1.03577, 0.00000, 1.06000, 0.00000, -1.03577, 0.00000, -0.22532, 39.7687, -1.0500, -124.8022)
+
+[node name="SanctuaryGapStub_8" parent="SeawardSanctuary" instance=ExtResource("16")]
+transform = Transform3D(-0.36693, 0.11440, 0.86878, 0.11336, 0.94015, -0.07592, -0.86891, 0.07435, -0.37678, 37.8580, -0.5500, -130.7321)
+
+[node name="SanctuaryGapStub_9" parent="SeawardSanctuary" instance=ExtResource("16")]
+transform = Transform3D(-0.52834, 0.12664, 0.77931, 0.11336, 0.94015, -0.07592, -0.78135, 0.05077, -0.53798, 34.8346, -0.5500, -136.1794)
+
+[node name="SanctuaryRing_10" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.75981, 0.00000, 0.73911, 0.00000, 1.06000, 0.00000, -0.73911, 0.00000, -0.75981, 30.8129, -1.0500, -140.9376)
+
+[node name="SanctuaryRing_11" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.88862, 0.00000, 0.57788, 0.00000, 1.06000, 0.00000, -0.57788, 0.00000, -0.88862, 25.9455, -1.0500, -144.8264)
+
+[node name="SanctuaryRing_12" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.98376, 0.00000, 0.39474, 0.00000, 1.06000, 0.00000, -0.39474, 0.00000, -0.98376, 20.4168, -1.0500, -147.6983)
+
+[node name="SanctuaryRing_13" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-1.04160, 0.00000, 0.19664, 0.00000, 1.06000, 0.00000, -0.19664, 0.00000, -1.04160, 14.4364, -1.0500, -149.4445)
+
+[node name="SanctuaryRing_14" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-1.05996, 0.00000, -0.00891, 0.00000, 1.06000, 0.00000, 0.00891, 0.00000, -1.05996, 8.2310, -1.0500, -149.9989)
+
+[node name="SanctuaryRing_15" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-1.03815, 0.00000, -0.21413, 0.00000, 1.06000, 0.00000, 0.21413, 0.00000, -1.03815, 2.0358, -1.0500, -149.3403)
+
+[node name="SanctuaryRing_16" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.97698, 0.00000, -0.41123, 0.00000, 1.06000, 0.00000, 0.41123, 0.00000, -0.97698, -3.9144, -1.0500, -147.4938)
+
+[node name="SanctuaryRing_17" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.87878, 0.00000, -0.59274, 0.00000, 1.06000, 0.00000, 0.59274, 0.00000, -0.87878, -9.3941, -1.0500, -144.5293)
+
+[node name="SanctuaryRing_18" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.74727, 0.00000, -0.75179, 0.00000, 1.06000, 0.00000, 0.75179, 0.00000, -0.74727, -14.1954, -1.0500, -140.5592)
+
+[node name="SanctuaryRing_19" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.58744, 0.00000, -0.88233, 0.00000, 1.06000, 0.00000, 0.88233, 0.00000, -0.58744, -18.1365, -1.0500, -135.7341)
+
+[node name="SanctuaryRing_20" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.40534, 0.00000, -0.97944, 0.00000, 1.06000, 0.00000, 0.97944, 0.00000, -0.40534, -21.0679, -1.0500, -130.2367)
+
+[node name="SanctuaryGapStub_21" parent="SeawardSanctuary" instance=ExtResource("16")]
+transform = Transform3D(-0.19388, -0.05161, -0.92857, 0.11336, 0.94015, -0.07592, 0.92307, -0.12630, -0.18571, -22.8786, -0.5500, -124.2755)
+
+[node name="SanctuaryRing_22" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(-0.00253, 0.00000, -1.06000, 0.00000, 1.06000, 0.00000, 1.06000, 0.00000, -0.00253, -23.4999, -1.0500, -118.0764)
+
+[node name="SanctuaryRing_23" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.20291, 0.00000, -1.04040, 0.00000, 1.06000, 0.00000, 1.04040, 0.00000, 0.20291, -22.9082, -1.0500, -111.8745)
+
+[node name="SanctuaryRing_24" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.40066, 0.00000, -0.98136, 0.00000, 1.06000, 0.00000, 0.98136, 0.00000, 0.40066, -21.1261, -1.0500, -105.9047)
+
+[node name="SanctuaryRing_25" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.58322, 0.00000, -0.88513, 0.00000, 1.06000, 0.00000, 0.88513, 0.00000, 0.58322, -18.2209, -1.0500, -100.3934)
+
+[node name="SanctuaryRing_26" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.74367, 0.00000, -0.75535, 0.00000, 1.06000, 0.00000, 0.75535, 0.00000, 0.74367, -14.3029, -1.0500, -95.5495)
+
+[node name="SanctuaryRing_27" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.87594, 0.00000, -0.59693, 0.00000, 1.06000, 0.00000, 0.59693, 0.00000, 0.87594, -9.5206, -1.0500, -91.5565)
+
+[node name="SanctuaryRing_28" parent="SeawardSanctuary" instance=ExtResource("57")]
+transform = Transform3D(0.97500, 0.00000, -0.41589, 0.00000, 1.06000, 0.00000, 0.41589, 0.00000, 0.97500, -4.0552, -1.0500, -88.5659)
+
+[node name="SanctuaryBrokenSpire" parent="SeawardSanctuary" instance=ExtResource("58")]
+transform = Transform3D(1.34791, 0.00000, -0.44668, 0.00000, 1.42000, 0.00000, 0.44668, 0.00000, 1.34791, 19.5000, -0.4500, -126.0000)
+
+[node name="SanctuaryInnerAltarPier" parent="SeawardSanctuary" instance=ExtResource("59")]
+transform = Transform3D(1.21114, 0.00000, 0.30925, 0.00000, 1.25000, 0.00000, -0.30925, 0.00000, 1.21114, 8.5000, -0.6500, -116.0000)
+
+[node name="DistantViaduct_-1_0" parent="DistantValley" instance=ExtResource("60")]
+transform = Transform3D(2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.00000, 0.00000, 0.00000, 2.40000, -15.0000, 15.0000, 162.0000)
+
+[node name="DistantViaduct_-1_1" parent="DistantValley" instance=ExtResource("60")]
+transform = Transform3D(2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.00000, 0.00000, 0.00000, 2.40000, -27.0000, 15.0000, 162.0000)
+
+[node name="DistantViaduct_-1_2" parent="DistantValley" instance=ExtResource("60")]
+transform = Transform3D(2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.00000, 0.00000, 0.00000, 2.40000, -39.0000, 15.0000, 162.0000)
+
+[node name="DistantViaduct_-1_3" parent="DistantValley" instance=ExtResource("60")]
+transform = Transform3D(2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.00000, 0.00000, 0.00000, 2.40000, -51.0000, 15.0000, 162.0000)
+
+[node name="DistantViaduct_1_0" parent="DistantValley" instance=ExtResource("60")]
+transform = Transform3D(2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 15.0000, 15.0000, 162.0000)
+
+[node name="DistantViaduct_1_1" parent="DistantValley" instance=ExtResource("60")]
+transform = Transform3D(2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 27.0000, 15.0000, 162.0000)
+
+[node name="DistantViaduct_1_2" parent="DistantValley" instance=ExtResource("60")]
+transform = Transform3D(2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 39.0000, 15.0000, 162.0000)
+
+[node name="DistantViaduct_1_3" parent="DistantValley" instance=ExtResource("60")]
+transform = Transform3D(2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 51.0000, 15.0000, 162.0000)
+
+[node name="DistantViaductBreach" parent="DistantValley" instance=ExtResource("47")]
+transform = Transform3D(2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.00000, 0.00000, 0.00000, 2.40000, 0.0000, 15.0000, 162.0000)
+
+[node name="MountainCitadel" parent="DistantValley" instance=ExtResource("61")]
+transform = Transform3D(4.32215, 0.00000, 2.08783, 0.00000, 4.80000, 0.00000, -2.08783, 0.00000, 4.32215, -34.0000, 34.0000, 204.0000)
+
+[node name="MountainCitadelSpur" parent="DistantValley" instance=ExtResource("62")]
+transform = Transform3D(4.09212, 0.00000, 2.50890, 0.00000, 4.80000, 0.00000, -2.50890, 0.00000, 4.09212, -44.0000, 18.0000, 214.0000)
+
+[node name="LeftShoulderRuin" parent="DistantValley" instance=ExtResource("32")]
+transform = Transform3D(2.25449, 0.00000, -0.82295, 0.00000, 2.40000, 0.00000, 0.82295, 0.00000, 2.25449, 46.0000, 22.0000, 198.0000)
+
+[node name="ValleyRidge_0" parent="DistantValley" instance=ExtResource("62")]
+transform = Transform3D(3.13822, 0.00000, 3.36327, 0.00000, 5.20000, 0.00000, -3.36327, 0.00000, 3.13822, -74.0000, 10.0000, 150.0000)
+
+[node name="ValleyRidge_1" parent="DistantValley" instance=ExtResource("62")]
+transform = Transform3D(3.13822, 0.00000, -3.36327, 0.00000, 5.00000, 0.00000, 3.36327, 0.00000, 3.13822, 74.0000, 10.0000, 154.0000)
+
+[node name="ValleyRidge_2" parent="DistantValley" instance=ExtResource("63")]
+transform = Transform3D(4.77301, 0.00000, 2.73284, 0.00000, 6.20000, 0.00000, -2.73284, 0.00000, 4.77301, -102.0000, 16.0000, 235.0000)
+
+[node name="ValleyRidge_3" parent="DistantValley" instance=ExtResource("63")]
+transform = Transform3D(4.60054, 0.00000, -3.01413, 0.00000, 5.80000, 0.00000, 3.01413, 0.00000, 4.60054, 98.0000, 15.0000, 240.0000)
+
+[node name="ValleyRidge_4" parent="DistantValley" instance=ExtResource("63")]
+transform = Transform3D(4.99749, 0.00000, 1.43705, 0.00000, 5.40000, 0.00000, -1.43705, 0.00000, 4.99749, -66.0000, 14.0000, 310.0000)
+
+[node name="ValleyRidge_5" parent="DistantValley" instance=ExtResource("63")]
+transform = Transform3D(5.03834, 0.00000, -1.28650, 0.00000, 5.00000, 0.00000, 1.28650, 0.00000, 5.03834, 68.0000, 14.0000, 315.0000)
+
+[node name="GorgeFloor_0" parent="DistantValley" instance=ExtResource("43")]
+transform = Transform3D(4.09877, 0.00000, 0.91656, 0.00000, 4.20000, 0.00000, -0.91656, 0.00000, 4.09877, 0.0000, -4.4000, 96.0000)
+
+[node name="GorgeFloor_1" parent="DistantValley" instance=ExtResource("43")]
+transform = Transform3D(3.58238, 0.00000, 2.72334, 0.00000, 4.50000, 0.00000, -2.72334, 0.00000, 3.58238, -14.0000, -3.4000, 128.0000)
+
+[node name="GorgeFloor_2" parent="DistantValley" instance=ExtResource("43")]
+transform = Transform3D(3.83636, 0.00000, -2.35209, 0.00000, 4.50000, 0.00000, 2.35209, 0.00000, 3.83636, 14.0000, -3.4000, 128.0000)
+
+[node name="GorgeFloor_3" parent="DistantValley" instance=ExtResource("43")]
+transform = Transform3D(0.71386, 0.00000, 4.13889, 0.00000, 4.20000, 0.00000, -4.13889, 0.00000, 0.71386, 0.0000, -4.0000, 130.0000)
+
+[node name="GorgeFloor_4" parent="DistantValley" instance=ExtResource("43")]
+transform = Transform3D(4.38283, 0.00000, 1.95725, 0.00000, 4.80000, 0.00000, -1.95725, 0.00000, 4.38283, -18.0000, -1.6000, 162.0000)
+
+[node name="GorgeFloor_5" parent="DistantValley" instance=ExtResource("43")]
+transform = Transform3D(4.25758, 0.00000, -2.21654, 0.00000, 4.80000, 0.00000, 2.21654, 0.00000, 4.25758, 18.0000, -1.6000, 162.0000)
+
+[node name="GorgeFloor_6" parent="DistantValley" instance=ExtResource("43")]
+transform = Transform3D(4.58529, 0.00000, 0.36761, 0.00000, 4.60000, 0.00000, -0.36761, 0.00000, 4.58529, 0.0000, -2.6000, 162.0000)
+
+[node name="GorgeFloor_7" parent="DistantValley" instance=ExtResource("62")]
+transform = Transform3D(3.75749, 0.00000, 1.37159, 0.00000, 4.00000, 0.00000, -1.37159, 0.00000, 3.75749, -16.0000, 4.0000, 198.0000)
+
+[node name="GorgeFloor_8" parent="DistantValley" instance=ExtResource("62")]
+transform = Transform3D(3.75749, 0.00000, -1.37159, 0.00000, 4.00000, 0.00000, 1.37159, 0.00000, 3.75749, 16.0000, 4.0000, 198.0000)
+
+[node name="Waterfalls" type="Node3D" parent="Water"]
+
+[node name="Plume_SeawardSpout" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(-1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -0.00000, 0.00000, -1.00000, 0.0000, -0.0600, -0.4600)
+
+[node name="Plume_HubMid_W" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, -5.3500, -0.0600, 27.0000)
+
+[node name="Plume_HubMid_E" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 5.3500, -0.0600, 27.0000)
+
+[node name="Plume_HubUpper_W" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(0.00000, 0.00000, -1.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, 0.00000, -5.3500, -0.0600, 54.0000)
+
+[node name="Plume_HubUpper_E" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 5.3500, -0.0600, 54.0000)
+
+[node name="Plume_TravertineFore_L1" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(-0.83005, 0.00000, -0.55768, 0.00000, 1.00000, 0.00000, 0.55768, 0.00000, -0.83005, -6.7500, 0.3300, 5.0500)
+
+[node name="Plume_TravertineFore_R1" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(-0.83005, 0.00000, 0.55768, 0.00000, 1.00000, 0.00000, -0.55768, 0.00000, -0.83005, 6.7500, 0.3300, 5.0500)
+
+[node name="Plume_TravertineFore_L2" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(-1.21658, 0.00000, -0.65140, 0.00000, 1.38000, 0.00000, 0.65140, 0.00000, -1.21658, -7.9500, 0.1400, 3.2500)
+
+[node name="Plume_TravertineFore_R2" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(-1.21658, 0.00000, 0.65140, 0.00000, 1.38000, 0.00000, -0.65140, 0.00000, -1.21658, 7.9500, 0.1400, 3.2500)
+
+[node name="Plume_TravertineInlandW_1" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(0.29956, 0.00000, 0.90154, 0.00000, 0.95000, 0.00000, -0.90154, 0.00000, 0.29956, -4.5500, 0.5800, 15.1000)
+
+[node name="Plume_TravertineInlandW_2" parent="Water/Waterfalls" instance=ExtResource("64")]
+transform = Transform3D(0.23577, 0.00000, 0.92028, 0.00000, 0.95000, 0.00000, -0.92028, 0.00000, 0.23577, -3.8500, 0.2400, 14.7500)

@@ -1,0 +1,37 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierPlinthBase.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ColumnButtressShaft4m.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierCorbelCapital.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/SpirePinnacleCone.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ReliefAstrolabeSeal.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/SconceCorbelBracket.tscn" id="6"]
+
+[node name="Prefab_SeawardGatePier" type="Node3D"]
+
+[node name="PlinthBase" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.25000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.25000, 0.0000, 0.0000, 0.0000)
+
+[node name="ShaftLower" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.18000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.18000, 0.0000, 0.8000, 0.0000)
+
+[node name="CapitalMid" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.08000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.08000, 0.0000, 4.8000, 0.0000)
+
+[node name="ShaftUpper" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 5.8500, 0.0000)
+
+[node name="CapitalTop" parent="." instance=ExtResource("3")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 9.8500, 0.0000)
+
+[node name="CrownCone" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.25000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.25000, 0.0000, 10.9000, 0.0000)
+
+[node name="SealFront" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 2.7500, 0.7200)
+
+[node name="SealBack" parent="." instance=ExtResource("5")]
+transform = Transform3D(-1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, -0.00000, 0.00000, -1.00000, 0.0000, 2.7500, -0.7200)
+
+[node name="SconceFront" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.0000, 1.6500, 0.7000)

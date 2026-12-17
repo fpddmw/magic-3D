@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=8 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/architecture/shoreline/materials/shoreline_terrain_splat.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/shoreline/materials/terrain_sand_albedo.png" id="2"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/shoreline/materials/terrain_sand_normal.png" id="3"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/shoreline/materials/terrain_meadow_albedo.png" id="4"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/shoreline/materials/terrain_meadow_normal.png" id="5"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/textures/flagstone_albedo.png" id="6"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/textures/flagstone_normal.png" id="7"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/sand_albedo = ExtResource("2")
+shader_parameter/sand_normal = ExtResource("3")
+shader_parameter/meadow_albedo = ExtResource("4")
+shader_parameter/meadow_normal = ExtResource("5")
+shader_parameter/rock_albedo = ExtResource("6")
+shader_parameter/rock_normal = ExtResource("7")
+shader_parameter/wind_path_m = 0.0

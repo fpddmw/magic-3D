@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://art_lab/shoreline_world/shaders/sky_shoreline_twilight.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/wind_drift_m = 0.0
+shader_parameter/moon_dir = Vector3(-0.21, 0.245, -0.946)
+shader_parameter/valley_glow_dir = Vector3(0.03, 0.14, 0.990)

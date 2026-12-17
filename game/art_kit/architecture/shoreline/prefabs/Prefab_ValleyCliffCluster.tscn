@@ -1,0 +1,39 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockShaleCliffMassif.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockShaleStrataLedge.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockBasaltColumnCluster.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockTalusBoulderM.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_geology/RockTalusCobblesS.tscn" id="5"]
+
+[node name="Prefab_ValleyCliffCluster" type="Node3D"]
+
+[node name="CliffMassifMain" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.99022, 0.00000, 0.13954, 0.00000, 1.05000, 0.00000, -0.13954, 0.00000, 0.99022, -2.6000, 0.0000, -1.1000)
+
+[node name="CliffMassifFlank" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.83533, 0.00000, 0.27682, 0.00000, 0.92000, 0.00000, -0.27682, 0.00000, 0.83533, 2.8500, -0.3500, -0.5500)
+
+[node name="StrataShelfL" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.02907, 0.00000, -0.20860, 0.00000, 1.00000, 0.00000, 0.20860, 0.00000, 1.02907, -1.8500, 0.0000, 2.4500)
+
+[node name="StrataShelfR" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.91300, 0.00000, 0.26254, 0.00000, 0.95000, 0.00000, -0.26254, 0.00000, 0.91300, 2.6500, 0.5500, 1.9500)
+
+[node name="BasaltToeL" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.94547, 0.00000, 0.45671, 0.00000, 1.10000, 0.00000, -0.45671, 0.00000, 0.94547, -4.8500, 0.0000, 2.2500)
+
+[node name="BasaltToeR" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.78407, 0.00000, -0.53641, 0.00000, 0.95000, 0.00000, 0.53641, 0.00000, 0.78407, 4.9500, 0.0000, 2.4500)
+
+[node name="TalusB1" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.05922, 0.00000, 0.44783, 0.00000, 1.05000, 0.00000, -0.44783, 0.00000, 1.05922, 0.1500, 0.0000, 3.8500)
+
+[node name="TalusB2" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.55260, 0.00000, -0.77274, 0.00000, 0.95000, 0.00000, 0.77274, 0.00000, 0.55260, -3.2500, 0.0000, 4.1500)
+
+[node name="TalusC1" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.06580, 0.00000, 0.27214, 0.00000, 1.10000, 0.00000, -0.27214, 0.00000, 1.06580, 2.0500, 0.0000, 4.1000)
+
+[node name="TalusC2" parent="." instance=ExtResource("5")]
+transform = Transform3D(-0.07912, 0.00000, 0.99687, 0.00000, 1.00000, 0.00000, -0.99687, 0.00000, -0.07912, -1.1500, 0.0000, 4.4500)

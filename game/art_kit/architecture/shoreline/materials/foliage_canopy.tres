@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/architecture/shoreline/materials/foliage_canopy.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/shoreline/materials/foliage_atlas_albedo.png" id="2"]
+[ext_resource type="Texture2D" path="res://art_kit/architecture/shoreline/materials/foliage_atlas_normal.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/foliage_albedo = ExtResource("2")
+shader_parameter/foliage_normal = ExtResource("3")
+shader_parameter/alpha_scissor = 0.36
+shader_parameter/normal_depth = 0.50
+shader_parameter/dome_normal_preserve = 0.88
+shader_parameter/backlight_tint = Color(0.30, 0.36, 0.19, 1.0)
+shader_parameter/wind_velocity = Vector3(0.0, 0.0, 0.0)
+shader_parameter/wind_phase = 0.0

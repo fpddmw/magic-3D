@@ -1,0 +1,45 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierPlinthBase.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ColumnButtressShaft4m.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/WallBlindLancet3m.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/ReliefAstrolabeSeal.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://art_kit/architecture/shoreline/kit_masonry/PierCorbelCapital.tscn" id="5"]
+
+[node name="Prefab_SunkenProcessionalPillar" type="Node3D"]
+
+[node name="PlinthBase" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.85000, 0.00000, 0.00000, 0.00000, 1.85000, 0.00000, 0.00000, 0.00000, 1.85000, 0.0000, 0.0000, 0.0000)
+
+[node name="CoreShaftLower" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.85000, 0.00000, 0.00000, 0.00000, 1.85000, 0.00000, 0.00000, 0.00000, 1.85000, 0.0000, 1.2000, 0.0000)
+
+[node name="CoreShaftUpper" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.75000, 0.00000, 0.00000, 0.00000, 1.75000, 0.00000, 0.00000, 0.00000, 1.75000, 0.0000, 4.3000, 0.0000)
+
+[node name="FaceSouth" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.78000, 0.00000, 0.00000, 0.00000, 0.78000, 0.00000, 0.00000, 0.00000, 0.78000, 0.0000, 1.2000, 0.9200)
+
+[node name="FaceNorth" parent="." instance=ExtResource("3")]
+transform = Transform3D(-0.78000, 0.00000, 0.00000, 0.00000, 0.78000, 0.00000, -0.00000, 0.00000, -0.78000, 0.0000, 1.2000, -0.9200)
+
+[node name="FaceEast" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.00000, 0.00000, 0.78000, 0.00000, 0.78000, 0.00000, -0.78000, 0.00000, 0.00000, 0.9200, 1.2000, 0.0000)
+
+[node name="FaceWest" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.00000, 0.00000, -0.78000, 0.00000, 0.78000, 0.00000, 0.78000, 0.00000, 0.00000, -0.9200, 1.2000, 0.0000)
+
+[node name="SealS" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.05000, 0.00000, 0.00000, 0.00000, 1.05000, 0.00000, 0.00000, 0.00000, 1.05000, 0.0000, 3.6500, 1.2400)
+
+[node name="SealN" parent="." instance=ExtResource("4")]
+transform = Transform3D(-1.05000, 0.00000, 0.00000, 0.00000, 1.05000, 0.00000, -0.00000, 0.00000, -1.05000, 0.0000, 3.6500, -1.2400)
+
+[node name="SealE" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.00000, 0.00000, 1.05000, 0.00000, 1.05000, 0.00000, -1.05000, 0.00000, 0.00000, 1.2400, 3.6500, 0.0000)
+
+[node name="SealW" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.00000, 0.00000, -1.05000, 0.00000, 1.05000, 0.00000, 1.05000, 0.00000, 0.00000, -1.2400, 3.6500, 0.0000)
+
+[node name="FlatCapital" parent="." instance=ExtResource("5")]
+transform = Transform3D(1.42000, 0.00000, 0.00000, 0.00000, 1.42000, 0.00000, 0.00000, 0.00000, 1.42000, 0.0000, 7.1500, 0.0000)
