@@ -124,7 +124,7 @@ static func compile_presentation(dag: Dictionary) -> Spec:
 				var shape: String = geometry.get("shape", "")
 				# Fluid ownership and appearance outlive a cast. The domain
 				# publishes liquid_samples. Never create a second field shell.
-				if rule.get("filter", {}).get("target_type") == "FlowHandle":
+				if rule.get("filter", {}).get("target_type") in ["FlowHandle","MaterialHandle"]:
 					continue
 				match ability:
 					"impulse":

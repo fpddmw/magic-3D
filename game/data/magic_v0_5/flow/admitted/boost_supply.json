@@ -1,0 +1,737 @@
+{
+  "actor": "adventurer",
+  "budget": {
+    "external_reserve": [],
+    "mana": {
+      "max_paid_mana": 140.51613,
+      "rates": {
+        "c0_d3": 0.566255,
+        "c1_d3": 0.986928,
+        "c2_d3": 0.459209,
+        "c3_d3": 0.603979
+      },
+      "tariff_version": "flow-1",
+      "upfront_mana": 2.025
+    },
+    "minimum_mana": 140.51613,
+    "minimum_start_mana": 140.51613,
+    "physics": {
+      "acceleration_ceiling_m_s2": 100.0,
+      "creation_kg": 60.0,
+      "creation_kg_s": 47.0,
+      "launch_j_s": 1375.2787500000002,
+      "launch_ns_s": 359.55,
+      "live": 5,
+      "sustained_force_ceiling_n": 20500,
+      "transport_kg_s": 47.0
+    },
+    "rates": {
+      "c0_d3": 0.566255,
+      "c1_d3": 0.986928,
+      "c2_d3": 0.459209,
+      "c3_d3": 0.603979
+    },
+    "reserve_obligations": [],
+    "tariff_version": "flow-1",
+    "upfront_mana": 2.025
+  },
+  "cast_profile": {
+    "max_channel_s": 30.0,
+    "min_commit_s": 0.25,
+    "sustain_mode": "sustained_channel",
+    "tier": 2
+  },
+  "concepts": [
+    {
+      "id": "c0_d1",
+      "nature": "water"
+    },
+    {
+      "id": "c1_d1",
+      "nature": "water"
+    },
+    {
+      "id": "c2_d1",
+      "nature": "water"
+    },
+    {
+      "id": "c3_d1",
+      "nature": "water"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "c0_d0",
+      "mass_kg": 1000,
+      "max_s": 30,
+      "provider": "@caster"
+    },
+    {
+      "id": "c1_d0",
+      "mass_kg": 1000,
+      "max_s": 30,
+      "provider": "@caster"
+    },
+    {
+      "id": "c2_d0",
+      "mass_kg": 1000,
+      "max_s": 30,
+      "provider": "@caster"
+    },
+    {
+      "id": "c3_d0",
+      "mass_kg": 1000,
+      "max_s": 30,
+      "provider": "@caster"
+    }
+  ],
+  "edges": [
+    {
+      "event": "release",
+      "from": "c0_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "release",
+      "from": "c1_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "release",
+      "from": "c2_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "release",
+      "from": "c3_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c0_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c1_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c2_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c3_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "focus",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d3",
+        "port": "aim",
+        "rule": "drive"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "focus",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c1_d3",
+        "port": "aim",
+        "rule": "intake"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "focus",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c2_d3",
+        "port": "aim",
+        "rule": "lift"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "pivot",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c3_d3",
+        "port": "aim",
+        "rule": "spin"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "spring",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c1_d3",
+        "port": "outlet",
+        "rule": "intake"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "suspension",
+        "kind": "world_handle",
+        "namespace": "flow",
+        "view": "handle"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c1_d3",
+        "port": "water",
+        "rule": "intake"
+      },
+      "type": "FlowHandle"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "suspension",
+        "kind": "world_handle",
+        "namespace": "flow",
+        "view": "material"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d3",
+        "port": "matter",
+        "rule": "drive"
+      },
+      "type": "MaterialHandle"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "suspension",
+        "kind": "world_handle",
+        "namespace": "flow",
+        "view": "material"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c2_d3",
+        "port": "matter",
+        "rule": "lift"
+      },
+      "type": "MaterialHandle"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "suspension",
+        "kind": "world_handle",
+        "namespace": "flow",
+        "view": "material"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c3_d3",
+        "port": "matter",
+        "rule": "spin"
+      },
+      "type": "MaterialHandle"
+    },
+    {
+      "from": {
+        "generation": "2",
+        "id": "issuance",
+        "kind": "world_handle",
+        "namespace": "flow",
+        "view": "handle"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c1_d3",
+        "port": "source",
+        "rule": "intake"
+      },
+      "type": "FlowHandle"
+    }
+  ],
+  "entry": [
+    "c0_d3",
+    "c1_d3",
+    "c2_d3",
+    "c3_d3"
+  ],
+  "expression": [],
+  "format": "magic_dag_v0_5",
+  "id": "boost_supply",
+  "nodes": [
+    {
+      "active": [
+        {
+          "ability": "accelerate",
+          "axis": "aim",
+          "direction": [
+            0,
+            1,
+            0
+          ],
+          "distribution": "tapered",
+          "max_accel_m_s2": 46,
+          "max_force_n": 7100,
+          "op": "Drive",
+          "phase": "liquid",
+          "target": "c0_d2"
+        }
+      ],
+      "contract": "c0_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c0_d3",
+      "join": "all"
+    },
+    {
+      "active": [
+        {
+          "ability": "metered_create",
+          "axis": "aim",
+          "launch": "local",
+          "offset_m": 0,
+          "op": "Create",
+          "outlet": "outlet",
+          "rate_kg_s": 47.0,
+          "speed_m_s": 1.65,
+          "supply": "source",
+          "target": "c1_d2",
+          "total_kg": 60.0
+        }
+      ],
+      "contract": "c1_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c1_d3",
+      "join": "all"
+    },
+    {
+      "active": [
+        {
+          "ability": "counter_gravity",
+          "axis": "aim",
+          "max_accel_m_s2": 12.0,
+          "max_force_n": 6900,
+          "op": "Drive",
+          "phase": "liquid",
+          "target": "c2_d2"
+        }
+      ],
+      "contract": "c2_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c2_d3",
+      "join": "all"
+    },
+    {
+      "active": [
+        {
+          "ability": "guide_velocity",
+          "axis": "aim",
+          "max_accel_m_s2": 42,
+          "max_force_n": 6500,
+          "mode": "swirl",
+          "op": "Drive",
+          "phase": "liquid",
+          "reach_m": 0.26,
+          "response_s": 0.095,
+          "speed_m_s": 2.3,
+          "target": "c3_d2"
+        }
+      ],
+      "contract": "c3_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c3_d3",
+      "join": "all"
+    }
+  ],
+  "port_types": [
+    "Locus",
+    "BodySet",
+    "FieldHandle",
+    "RelationHandle",
+    "ReserveHandle",
+    "FlowHandle",
+    "MaterialHandle"
+  ],
+  "ports": {
+    "drive": {
+      "completion": {
+        "event": "timeout",
+        "node": "c0_d3"
+      },
+      "entry": "c0_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        },
+        "matter": {
+          "lot": "issuance/0",
+          "medium": "water",
+          "right": "act",
+          "type": "MaterialHandle"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c0_d3"
+      ]
+    },
+    "intake": {
+      "completion": {
+        "event": "timeout",
+        "node": "c1_d3"
+      },
+      "entry": "c1_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        },
+        "outlet": {
+          "type": "Locus"
+        },
+        "source": {
+          "lot": "issuance/0",
+          "medium": "water",
+          "right": "create",
+          "type": "FlowHandle"
+        },
+        "water": {
+          "lot": "issuance/0",
+          "medium": "water",
+          "right": "act",
+          "type": "FlowHandle"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c1_d3"
+      ]
+    },
+    "lift": {
+      "completion": {
+        "event": "timeout",
+        "node": "c2_d3"
+      },
+      "entry": "c2_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        },
+        "matter": {
+          "lot": "issuance/0",
+          "medium": "water",
+          "right": "act",
+          "type": "MaterialHandle"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c2_d3"
+      ]
+    },
+    "spin": {
+      "completion": {
+        "event": "timeout",
+        "node": "c3_d3"
+      },
+      "entry": "c3_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        },
+        "matter": {
+          "lot": "issuance/0",
+          "medium": "water",
+          "right": "act",
+          "type": "MaterialHandle"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c3_d3"
+      ]
+    }
+  },
+  "recipe_version": "0.5.flow.1",
+  "relations": [],
+  "scale": "medium",
+  "scope": {
+    "drive": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "matter",
+          "index": 0,
+          "node": "c0_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "matter",
+        "media": [
+          "water"
+        ],
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "MaterialHandle"
+      },
+      "mechanisms": [
+        "flow_drive"
+      ]
+    },
+    "intake": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "water",
+          "index": 0,
+          "node": "c1_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "water",
+        "media": [
+          "water"
+        ],
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "FlowHandle"
+      },
+      "mechanisms": [
+        "metered_create"
+      ]
+    },
+    "lift": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "matter",
+          "index": 0,
+          "node": "c2_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "matter",
+        "media": [
+          "water"
+        ],
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "MaterialHandle"
+      },
+      "mechanisms": [
+        "counter_gravity"
+      ]
+    },
+    "spin": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "matter",
+          "index": 0,
+          "node": "c3_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "matter",
+        "media": [
+          "water"
+        ],
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "MaterialHandle"
+      },
+      "mechanisms": [
+        "guide_velocity"
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "concept": "c0_d1",
+      "id": "c0_d2",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "@flow"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "half_length_m": 0.64,
+          "radius_m": 0.22,
+          "shape": "cylinder"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    },
+    {
+      "concept": "c1_d1",
+      "id": "c1_d2",
+      "kind": "Material",
+      "source": {
+        "kind": "Create",
+        "ref": "@caster"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "radius_m": 5.0,
+          "shape": "sphere"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    },
+    {
+      "concept": "c2_d1",
+      "id": "c2_d2",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "@flow"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "radius_m": 2.4,
+          "shape": "sphere"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    },
+    {
+      "concept": "c3_d1",
+      "id": "c3_d2",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "@flow"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "half_length_m": 0.28,
+          "radius_m": 0.063,
+          "shape": "cylinder"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    }
+  ],
+  "version": "0.5"
+}

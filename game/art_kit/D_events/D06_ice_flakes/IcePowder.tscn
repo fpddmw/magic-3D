@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://art_kit/D_events/D06_ice_flakes/surface_spray.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/D_events/D06_ice_flakes/dust_footprint.glb" id="2"]
+[ext_resource type="ShaderMaterial" path="res://art_kit/D_events/D06_ice_flakes/IcePowder.tres" id="3"]
+
+[node name="IcePowder" type="MultiMeshInstance3D"]
+script = ExtResource("1")
+seed_mesh = ExtResource("2")
+surface = ExtResource("3")
+capacity = 832
+diameter_m = 0.187
+ejections_s = 415.0
+lifetime_s = 1.25
+eject_speed = 1.52

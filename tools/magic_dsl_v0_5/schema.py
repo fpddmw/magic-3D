@@ -23,7 +23,7 @@ class PortType(str, Enum):
 
 
 def port_type(value):
-    return flow.FLOW if value == flow.FLOW else PortType(value)
+    return flow.FlowPort(value) if value in flow.PORTS else PortType(value)
 
 
 def require(condition, path, message, code="INVALID_CLAUSE"):
@@ -114,7 +114,7 @@ def validate_clause(data):
     fields(exe, "execution_boundary", ("inputs", "outputs", "entry", "completion",
                                       "minimum_mana", "reserves", "modifier_slots", "conflicts"))
     fluid = type(data["recipe"]) is dict and data["recipe"].get("version") == flow.EDITION
-    types = [member.value for member in PortType] + ([flow.FLOW.value] if fluid else [])
+    types = [member.value for member in PortType] + ([p.value for p in flow.PORTS] if fluid else [])
     for direction in ("inputs", "outputs"):
         ports = exe[direction]
         require(type(ports) is dict, direction, "expected named ports")
@@ -160,11 +160,11 @@ def validate_clause(data):
     else:
         require("radius_m" not in selector, "selector.radius_m", "radius belongs to locus acquisition")
     if fluid:
-        require(typ == flow.FLOW and selector["media"] == ["water"] and not selector["tags_all"]
+        require(typ in flow.PORTS and len(selector["media"]) == 1 and selector["media"][0] in flow.MATERIALS and not selector["tags_all"]
                 and not selector["acquire"] and not reserve_inputs and not exe["outputs"]
                 and scope["collateral"] == "physical_transfer",
                 "selector", "flow clauses require a bound material lot and independent inputs")
-    require(typ in (PortType.BODY_SET, flow.FLOW) or not (selector["media"] or selector["tags_all"]), "selector",
+    require(typ in (PortType.BODY_SET, *flow.PORTS) or not (selector["media"] or selector["tags_all"]), "selector",
             "material and tag filters apply to body targets")
     allowed = set(sem["allowed_media"])
     media = set(selector["media"])
@@ -179,6 +179,8 @@ def validate_clause(data):
 
     admitted = legacy.admit(data["recipe"])
     recipe = admitted.data
+    if fluid:
+        require({c["nature"] for c in recipe["Concepts"]} == media, "selector", "mismatched material")
     require(recipe["Processes"]["entry"] == [exe["entry"]], "entry",
             "the local graph must have one declared entry")
     completion = exe["completion"]
@@ -224,6 +226,8 @@ def validate_clause(data):
             require(op.get("axis") != "aim", "act.aim", "aimed act requires an explicit Locus")
         if fluid:
             scoped_materials.add(op["target"])
+            require(typ == flow.MATERIAL or not flow.requires_material(op, admitted.subjects[op["target"]]["spatial"]) and media == {"water"},
+                    "act", "phase-aware operations require MaterialHandle")
             if op["ability"] in flow.SUPPLIES:
                 require(op["supply"] != source and inputs.get(op["supply"], {}).get("type") == flow.FLOW,
                         "act.supply", "metered transfer needs a separate supply handle")
@@ -303,12 +307,35 @@ def validate_clause(data):
     for name, spec in slots.items():
         identifier(name, "modifier_slots")
         fields(spec, name, ("kind", "choices"))
-        require(spec["kind"] in ("media_filter", "aim_binding", "recipe_scale"), name, "unsupported modifier kind")
+        require(spec["kind"] in ("media_filter", "aim_binding", "recipe_scale", *flow.FLOW_SLOTS), name, "unsupported modifier kind")
         choices = spec["choices"]
         require(type(choices) is dict and choices, name, "expected named choices")
         for choice, effect in choices.items():
             identifier(choice, name)
-            if spec["kind"] == "media_filter":
+            if spec["kind"] in flow.FLOW_SLOTS:
+                require(fluid and typ == flow.MATERIAL and len(delivery) == 1 and type(effect) is dict
+                        and effect.keys() == flow.FLOW_SLOTS[spec["kind"]], name, "invalid material modifier")
+                variant = deepcopy(recipe)
+                op = next(legacy.delivery_ops(variant))[1]
+                if spec["kind"] == "guide_response":
+                    require(op["ability"] == "guide_velocity", name, "no velocity guide")
+                elif spec["kind"] == "inlet_speed":
+                    require(op["ability"] in (flow.CREATE, flow.PUMP) and "aperture" in op
+                            and op.get("entry_phase") == "liquid", name, "no liquid inlet")
+                elif spec["kind"] == "phase_filter":
+                    # A declared restriction may narrow an unqualified force.
+                    # It cannot change the donor of a heat or supply operation.
+                    require(op["ability"] in ("normal_boundary", "guide_velocity", "counter_gravity", "accelerate")
+                            and "phase" not in op and effect["phase"] in ("solid", "liquid"),
+                            name, "phase filtering requires an unrestricted material force")
+                elif spec["kind"] == "boundary_side":
+                    require(op["ability"] == "normal_boundary", name, "no normal boundary")
+                elif spec["kind"] not in ("spatial_extent", "material_reference"):
+                    require(op["ability"] in (flow.CREATE, flow.PUMP) and ("front" in op or "aperture" in op),
+                            name, "no finite inlet")
+                flow.apply_flow_slots(variant, op, effect)
+                legacy.admit(variant, name)
+            elif spec["kind"] == "media_filter":
                 require(typ == PortType.BODY_SET, name, "media modifier requires body targeting")
                 labels(effect, name, nonempty=True)
             elif spec["kind"] == "recipe_scale":

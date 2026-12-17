@@ -1,0 +1,157 @@
+{
+  "version": "0.5",
+  "id": "chill_region",
+  "label": "局部取热",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "material_phase",
+    "intent": "持续抽去范围内液体的热量，当地液体耗尽即停止转化。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "exchange_heat"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "matter": {
+        "type": "MaterialHandle"
+      },
+      "sink": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "matter",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "sink"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "局部取热",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "substance",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "substance",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "box",
+            "half_m": [
+              0.85,
+              0.86,
+              1.46
+            ]
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Exchange",
+              "ability": "exchange_heat",
+              "direction": "extract",
+              "selection": "region",
+              "power_w": 27000000.0,
+              "axis": "aim",
+              "target": "region_0",
+              "phase": "liquid"
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

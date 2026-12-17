@@ -33,7 +33,7 @@ func settle(flow: Flow, source: String, lot: String, cloud: Cloud) -> bool:
 			first = clampf((film.origin.y-start.y)/d.y, 0., 1.) if d.y != 0. else 0.
 			at = start + d*first
 			sink = film.receiver
-		if p.y <= top and start.y >= top and d.y < 0.:
+		if basin.has_volume() and p.y <= top and start.y >= top and d.y < 0.:
 			var t := (top-start.y)/d.y
 			var q := start + d*t
 			if t < first and q.x >= basin.position.x and q.x <= basin.end.x \

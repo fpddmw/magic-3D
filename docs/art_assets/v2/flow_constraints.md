@@ -1,6 +1,6 @@
 # 液体受力与自由水幕 · 两批生产单
 
-> [液体阶段交接](liquid_handoff.md) · [3C 借雨与造雨](flow_precipitation.md) · [实机与同机位对照](../evidence/flow_precipitation/README.md) · [逐件指纹](precipitation_delivery.csv) · [六项基座](flow_resolution.md)。下一步先定义可跟踪的物质子集，再验证局部相变和支撑。自由水幕仍待后续。
+> [液体阶段交接](liquid_handoff.md) · [3C 借雨与造雨](flow_precipitation.md) · [实机与同机位对照](../evidence/flow_precipitation/README.md) · [逐件指纹](precipitation_delivery.csv) · [六项基座](flow_resolution.md)。物质选集、局部换相和支撑已有后续单域记录，范围见[固液检视清单](matter_foundation.md#review)。本页第二批保留原设计，排期见[主线计划](execution_roadmap.md)。
 
 [演出总蓝图](atomic_presentation_blueprint.md) · [连续表面的分配](continuous_water.md) · [上版交付](hydric_batch.md) · [退回依据 R07](rejected_assets_tech_specs.md#r07--单体恢复力和整面蓝光让悬水显得像果冻) · [v0.5 工程基座](../../v0.5/engineering_foundation.md)
 
@@ -89,7 +89,9 @@
 - 另外在 Apple M6 上用 1920 × 1080 渲染视口、不锁步、关闭垂直同步，短时观察取水到退回台面的 15 秒。两次进程帧回调的最长间隔约 21.6 ms，出现在检视台阶段。引擎报告的显存读数最高约 415 MiB。这次没有分离 CPU、GPU 和窗口调度，亦未跑完整关卡。单帧仍有超出 16.6 ms 的情况，性能未签收。
 - 全库编辑器扫描会报告原有 [H01 工坊脚本](../../../game/art_kit/A_carriers/H01/host.gd#L111) 的 `MOUNT` 未定义。该脚本保持原状，本批 F10 入口和往返不载入它。
 
-## 第二批 · 自由水幕与绕行，未授权制作
+## 第二批 · 自由水幕与绕行原案
+
+下列编号记录旧石池方案。新一轮[液体运动与自由塑形](liquid_motion.md)已在相界域复核薄层、移动绕行与再接，按 [L05 实机与撤项](../evidence/liquid_motion/README.md)划界。原案的上下游场景、角色、声源与整组 W09–W16 不因此自动开工或签收。
 
 **2A** 先接有高差的有限上槽与下池。无魔法先立住自由水幕。**2B** 加静止的外避面，检视断缘、分流和再接。**2C** 将静止锚点改为随行，做干预和过载。**2D** 单件通过后，第三人称观察逆流、悬幕、空门、随行与悬雨。五项是复核问题，禁止作为动作套餐。
 

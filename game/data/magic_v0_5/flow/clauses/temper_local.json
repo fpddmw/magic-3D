@@ -1,0 +1,153 @@
+{
+  "version": "0.5",
+  "id": "temper_local",
+  "label": "局部给热",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "material_phase",
+    "intent": "将热量送入落在小范围里的固体，液相离开后不再供热。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "exchange_heat"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "matter": {
+        "type": "MaterialHandle"
+      },
+      "heater": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "matter",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "heater"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "局部给热",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "substance",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "substance",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "sphere",
+            "radius_m": 0.054
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Exchange",
+              "ability": "exchange_heat",
+              "direction": "supply",
+              "selection": "region",
+              "power_w": 780000.0,
+              "axis": "aim",
+              "target": "region_0",
+              "phase": "solid"
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

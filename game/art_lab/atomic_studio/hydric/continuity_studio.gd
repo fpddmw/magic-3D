@@ -8,7 +8,26 @@ const TEXT := Color("ebf4fb")
 const EDGE := Color("2d4256")
 const SETS := ["contain", "divert", "skim", "reform"]
 const TITLES := ["内限", "外避", "掠面", "牵分"]
+const FRONTS := ["grow_axial","grow_divided","grow_broad","grow_turning"]
 const COLUMNS := {
+	"grow_axial": ["lift","cold","heat","intake"],
+	"grow_divided": ["lift","cold","heat","intake"],
+	"grow_broad": ["lift","cold","heat","intake"],
+	"grow_turning": ["lift","cold","heat","intake"],
+	"reclaim": ["lift","cold","heat",""],
+	"reclaim_pool": ["lift","cold","heat",""],
+	"reclaim_rain": ["lift","cold","heat",""],
+	"pour": ["lift","cold","heat","intake"],
+	"anneal": ["lift","cold","heat",""],
+	"chill_outlet": ["lift","guide","cold","intake"],
+	"chill": ["lift","guide","cold","intake"],
+	"chill_spring": ["lift","guide","cold","intake"],
+	"chill_rain": ["lift","guide","cold","intake"],
+	"temper": ["lift","guide","cold","heat"],
+	"temper_created": ["lift","guide","cold","heat"],
+	"temper_weather": ["lift","guide","cold","heat"],
+	"track": ["lift","guide","cold","heat"],
+	"exchange": ["cold","heat","",""],
 	"receive": ["lift", "boundary", "guide", "intake"],
 	"fall": ["", "", "", "intake"],
 	"gather_fall": ["lift", "boundary", "guide", "intake"],
@@ -20,6 +39,7 @@ const COLUMNS := {
 	"reform": ["lift", "extend", "compress", "divide"],
 }
 const CONTROLS := {
+	"cold": ["取热功率","Q"], "heat": ["供热功率","⇧Q"],
 	"intake": ["供给开度", "E"],
 	"lift": ["重力补偿", "G"], "boundary": ["单侧边界", "B"], "guide": ["速度导向", "J"],
 	"drain": ["向下加速", "J"], "bias": ["入流偏向", "3"], "extend": ["沿轴牵开", "1"],
@@ -35,7 +55,7 @@ var _fields: Array = []
 var _titles: Array[Label] = []
 var _keys: Array[Label] = []
 var _programs: Array[Button] = []
-const SOLO := ["", "流体", "水源", "D02 飞沫", "D03 湿膜", "引导动作", "辉线", "折光", "光屑", "照明", "S05 雨幕", "S05 近滴", "S05 雨丝"]
+const SOLO := ["", "流体", "水源", "D02 飞沫", "D03 湿膜", "引导动作", "辉线", "折光", "光屑", "照明", "S05 雨幕", "S05 近滴", "S05 雨丝", "固体", "凝结雾"]
 const RIM := 6
 const DROPS := 10
 var _cloud := preload("res://art_kit/A_carriers/droplets/drop_projection.gd").new(Bench.ID)
@@ -54,6 +74,21 @@ var _residue: Label
 var _paid: Label
 var _changing := false
 const Gallery = preload("res://art_lab/atomic_studio/hydric/gallery.gd")
+@export var start_program := "contain"
+@export var initial_cold_site: Vector3 = Bench.FOCUS
+@export var initial_hot_site: Vector3 = Bench.FOCUS
+@export var initial_field_control := true
+@export var initial_focus: Vector3 = Bench.FOCUS
+@export var inspection_pivot := Vector3.ZERO
+@export var inspection_height := 0.
+@export_range(-.53,1.28,.01) var inspection_pitch := .23
+@export_range(-PI,PI,.001) var inspection_yaw := .24
+@export_range(12.,80.,1.) var inspection_fov := 48.
+@export var start_with_optics := true
+@export var start_paused := false
+var _pending_steps := 0
+var _phase_atoms: Array[Node] = []
+var _probe_drag: Node3D
 @export var start_in_gallery := false
 @export var study: JSON
 @export_range(0., 600., 1.) var rain_mm_h := 144.
@@ -139,17 +174,9 @@ func _load_study() -> bool:
 	bench.flow_l_s = flow_l_s
 	if not start_with_pool or args.has("--flow-empty"): _stock_mg = 0
 	if args.has("--flow-cover"): cover_installed = true
-	var index := args.find("--flow-study")
-	if index >= 0:
-		if index + 1 >= args.size() or args.count("--flow-study") != 1: return false
-		var path := args[index + 1]
-		if path.get_extension().to_lower() != "json" or not FileAccess.file_exists(path):
-			return false
-		var file := FileAccess.open(path, FileAccess.READ)
-		if not file or file.get_length() > 256 * 1024: return false
-		var data := JSON.new()
-		if data.parse(file.get_as_text()) != OK: return false
-		study = data
+	if args.has("--flow-study"):
+		study = Bench.read_study(args)
+		if not study: return false
 	if study and not bench.install(study): return false
 	if bench.input_lot(bench.program) != Bench.LOT and not args.has("--flow-litres") and capacity_l == Bench.REFERENCE_L:
 		capacity_l = 8. if bench.input_lot(bench.program) == Bench.LAB.data.weather.source.lot else 64.
@@ -160,10 +187,14 @@ func _load_study() -> bool:
 func _open() -> bool:
 	bench.stock_mg = _stock_mg
 	bench.rain_mm_h = rain_mm_h
+	bench.sink.position = initial_cold_site
+	bench.heater.position = initial_hot_site
+	bench.fields_enabled = initial_field_control
+	bench.center = initial_focus
 	$Mobile.transform = _rest
 	_mouth_angle = 0.
 	_desired = _rest.origin
-	if bench.input_lot(bench.program) == Bench.LAB.data.creation.source.lot:
+	if bench.input_lot(bench.program) not in [Bench.LOT,Bench.LAB.data.weather.source.lot]:
 		# Only the lab grants these world pins. They are independent
 		# of the point targeted by the downstream influences.
 		bench.outlets["mobile"] = $Mobile
@@ -178,6 +209,7 @@ func _open() -> bool:
 		for surface: MeshInstance3D in $Cover.find_children("*","MeshInstance3D",true,false):
 			bench.water.obstacles.append(surface.global_transform * surface.get_aabb())
 	var ok := bench.fill()
+	if ok and bench.water.phase: _attach_phases()
 	if bench.free_study and bench.can_draw(): _resume_program = bench.program
 	if (_solo >= RIM and not bench.creating) or (_solo == 5 and bench.free_study):
 		_solo = 0
@@ -214,8 +246,10 @@ func _move_port(dt: float) -> void:
 
 
 func _ready() -> void:
+	_optics = start_with_optics
 	add_child(_stage)
 	add_child(bench)
+	if Bench.PROGRAMS.has(start_program): bench.program = start_program
 	if not _load_study():
 		push_error("Invalid flow study. No water was drawn.")
 		_label(94, 90, "流体约束    /    输入无效或未通过准入，未取水", 28)
@@ -244,6 +278,7 @@ func _ready() -> void:
 	_build_desk()
 	_build_guide()
 	var opened := _open()
+	paused = start_paused
 	if start_in_gallery:
 		_show_gallery(true)
 	_status()
@@ -272,6 +307,8 @@ func _restart(amount: float, selected := "") -> void:
 	_cloud.reset_source()
 	for spray in $Impacts.get_children(): spray.reset_source()
 	for atom in _outlet_atoms: atom.reset_source()
+	for atom in _phase_atoms: atom.reset_source()
+	_probe_drag = null
 	_point_drag = false
 	_liquid_active = false
 	_project(_floor, false)
@@ -285,7 +322,8 @@ func _restart(amount: float, selected := "") -> void:
 	_orbit = false
 	_saved_power = 1.
 	tilt = 0.
-	paused = false
+	paused = start_paused
+	_pending_steps = 0
 	_tracked_center = bench.center
 	_framing = 1.
 	_lot.text = "流体    /    0.00 kg"
@@ -307,8 +345,8 @@ func _restart(amount: float, selected := "") -> void:
 
 func _reset_view() -> void:
 	if not gallery: return
-	gallery.yaw = .24 if bench.free_study else 0.
-	gallery.pitch = .23 if bench.free_study else .30
+	gallery.yaw = inspection_yaw if bench.free_study else 0.
+	gallery.pitch = inspection_pitch if bench.free_study else .30
 	gallery.distance = 1.32 if bench.free_study else 1.39
 	if bench.distributed:
 		gallery.yaw = .11
@@ -338,7 +376,7 @@ func _show_gallery(enabled: bool) -> void:
 	gallery.radiance.sample(skin.paint)
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE if enabled else Camera3D.PROJECTION_ORTHOGONAL
 	camera.environment = gallery.environment if enabled else null
-	camera.fov = 48.
+	camera.fov = inspection_fov
 	_place_camera()
 
 
@@ -359,6 +397,11 @@ func _place_camera() -> void:
 		camera.look_at_from_position(at + back * gap, at)
 		return
 	if in_gallery:
+		if inspection_height > 0.:
+			var view := Vector3.BACK.rotated(Vector3.LEFT,gallery.pitch).rotated(Vector3.UP,gallery.yaw)
+			var gap := inspection_height * gallery.distance / (2.64*tan(deg_to_rad(camera.fov*.5)))
+			camera.look_at_from_position(inspection_pivot+view*gap,inspection_pivot)
+			return
 		if bench.free_study:
 			var pivot := Vector3(-.08, 1.13, 0.)
 			if bench.distributed: pivot.y = 1.39
@@ -397,7 +440,7 @@ func _observe(kind: StringName, packet: Dictionary) -> void:
 		if not packet.liquid_samples.get("vacant", false):
 			_state.text = "批次已失效"
 			_note.text = _state.text
-		_lot.text = "流体    /    0.00 kg"
+		if not bench.water.phase: _lot.text = "流体    /    0.00 kg"
 		_readout.text = ""
 		for i in 3:
 			_ratios[i].size.x = 0.
@@ -433,7 +476,37 @@ func _inspect_finish() -> void:
 		item.material_override = finish
 
 
+func _attach_phases() -> void:
+	if not _phase_atoms.is_empty(): return
+	for src in [preload("res://art_kit/A_carriers/matter/Bonded.tscn"),
+			preload("res://art_kit/A_carriers/matter/Condensate.tscn")]:
+		var atom: Node = src.instantiate()
+		atom.subject = Bench.ID
+		add_child(atom)
+		_stage.readout_bus.published.connect(atom.read_phase)
+		_phase_atoms.append(atom)
+
+
+func _solid_shade(receiver: ShaderMaterial) -> void:
+	var show_solid: bool = not _phase_atoms.is_empty() and _phase_atoms[0].visible
+	receiver.set_shader_parameter("solid_present",show_solid)
+	if show_solid:
+		var atom: Node = _phase_atoms[0]
+		receiver.set_shader_parameter("rigid_field",atom.volume)
+		receiver.set_shader_parameter("solid_lo",atom.lower)
+		receiver.set_shader_parameter("solid_span",atom.extent)
+
+
 func _isolate() -> void:
+	for i in _phase_atoms.size():
+		var atom = _phase_atoms[i]
+		atom.visible = atom.occupied and (_solo == 13+i or (_solo == 0 and not diagnostic))
+		atom.set_clay(clay)
+		atom.paint.set_shader_parameter("section",section)
+		atom.paint.set_shader_parameter("section_center",bench.center)
+	if _phase_atoms.size():
+		_solid_shade(_floor)
+		if gallery: _solid_shade(gallery.receiver)
 	for atom in $Air.get_children():
 		atom.visible = _solo == DROPS + atom.get_index() or (_solo == 0 and not (section or diagnostic))
 		atom.set_clay(clay)
@@ -443,7 +516,7 @@ func _isolate() -> void:
 		var solo := _solo == RIM + i
 		var composite := _optics and _solo == 0 and not (section or diagnostic or clay)
 		if _outlet_atoms[i] == $Optics/Glints/Atom: composite = composite and _flecks
-		_outlet_atoms[i].get_parent().visible = bench.creating and (solo or composite)
+		_outlet_atoms[i].get_parent().visible = bench.creating and not bench.growing and (solo or composite)
 	$Pool.visible = _solo in [0,2] and bench.well != null and bench.remaining_mg() > 0
 	$Cistern.visible = _solo in [0,2]
 	$Cover.visible = cover_installed and $Cistern.visible
@@ -505,6 +578,35 @@ func _status() -> void:
 		_hint.text = ("Alt 左拖  移动出口     Alt 滚轮  转向     " if movable else "") + ("N  光效     Shift N  光屑     " if bench.creating else "") + "更换来源批次会重开实验"
 	if _hint and bench.distributed:
 		_hint.text = "M 借雨     O 造雨     Shift O 汇聚     [ ] 雨强     T 参考光下用 WASD 移动收集范围"
+	if bench.water.phase:
+		var field := bench.water.phase
+		var held := field.solid_mg
+		var info := "液 %.2f    冰 %.2f    汽 %.2f    雾 %.2f kg" % [
+			(bench.water.mass_mg-held+bench.water.dispersed.mass_mg)/1.e6,held/1.e6,
+			(field.air.mg-field.air.fog_mg)/1.e6,field.air.fog_mg/1.e6]
+		if not field.law.can_vaporize:
+			info = "熔体 %.2f    固相 %.2f kg" % [(bench.water.mass_mg-held)/1.e6,held/1.e6]
+		_lot.text = info
+		if _note:
+			var network = bench.water.structure
+			if network:
+				info = "液 %.3f    固 %.3f kg    %d 块    冻结连接 %d" % [
+					(bench.water.mass_mg-held+bench.water.dispersed.mass_mg)/1.e6,
+					held/1.e6,network.fragments,network.frozen_contacts]
+			_note.text = ("%d  ·  " % bench.water.revision if paused else "")+info
+		if _guide_info:
+			var status := "随物" if bench._thermal.values().any(func(op): return op.selection == "material") else "区域"
+			if bench.controls.get(bench.thermal_knob(false),0.) and bench.power: status += " 取热中"
+			if bench.controls.get(bench.thermal_knob(true),0.) and bench.power: status += " 加热中"
+			if paused: status = "暂停"
+			if bench.water.custody: status = "刚体托管"
+			_guide_info.text = "%s    Q 取热    ⇧Q 加热    E 供给    K 撤力    Z 近看    X 切面    I 单件    C 白模    H 隐藏" % status
+			if start_program in FRONTS and bench.growing:
+				_guide_info.text = "%s    ⇧5–8 换截面重开    左拖 定向    E 供给    K 托举    ⇧Q 融解    Alt 拖热端    C 白模    H 隐藏" % status
+			if paused: _guide_info.text = "暂停    → 单步    ⇧→ 十步    P 继续    E 供给    Q 取热    ⇧Q 加热    I 单件    C 白模"
+			if bench.water.custody: _guide_info.text = "Jolt 接管运动    L 交还物质系统    H 隐藏"
+			elif not paused and Bench.Parcels.Custody.eligible(bench.water): _guide_info.text += "    L 转刚体"
+		if _hint: _hint.text = "Q 取热    ⇧Q 供热    Ctrl 拖冷端    Alt 拖热端    − 随物    = 区域    K 撤力"
 	if not RenderingServer.get_rendering_device():
 		_mode.text = "需要 Forward+ 渲染设备"
 
@@ -554,7 +656,9 @@ func _process(dt: float) -> void:
 
 
 func _physics_process(dt: float) -> void:
-	if paused: return
+	if paused:
+		if _pending_steps <= 0: return
+		_pending_steps -= 1
 	_move_port(dt)
 	if not bench.step(dt):
 		for atom in _outlet_atoms: atom.reset_source()
@@ -568,6 +672,7 @@ func _physics_process(dt: float) -> void:
 			gallery.aim(bench.center, bench.holding, not bench.last_error.is_empty())
 		if in_gallery:
 			gallery.radiance.sample(skin.paint)
+			if _phase_atoms.size(): gallery.radiance.sample(_phase_atoms[0].paint)
 			if _cloud.count:
 				for atom in $Air.get_children(): gallery.radiance.sample(atom.surface)
 	for spray in $Impacts.get_children(): spray.advance(dt)
@@ -608,7 +713,7 @@ func _build_guide() -> void:
 	_note = _label(92, 965, "", 23, PALETTE[0])
 	_note.reparent(_guide)
 	_status()
-	_guide_info = _label(610, 965, "", 19)
+	_guide_info = _label(768, 965, "", 19)
 	_guide_info.reparent(_guide)
 
 
@@ -671,6 +776,12 @@ func _build_desk() -> void:
 	_status()
 
 
+func _exchange_program(phase_only := false) -> String:
+	if bench.medium == "metal": return "anneal"
+	if phase_only or bench.growing: return "reclaim" if bench.creating else ("reclaim_rain" if bench.weather else "reclaim_pool")
+	return "temper_created" if bench.creating else ("temper_weather" if bench.weather else "temper")
+
+
 func _select(key: String) -> void:
 	if key == "reform" and bench.creating: key = "reform_created"
 	if key == "reform" and bench.weather: key = "reform_weather"
@@ -688,6 +799,7 @@ func _select(key: String) -> void:
 		if not bench.cast(key):
 			_status()
 			return
+		if bench.water.phase: _attach_phases()
 		if bench.power <= 0.: bench.power = _saved_power
 		if previous != bench.outlet_id or was_distributed != bench.distributed:
 			if _solo >= RIM:
@@ -757,6 +869,8 @@ func _change(v: float, i: int) -> void:
 func _study_key(rule: String) -> String:
 	for mechanism in study.data.scope[rule].mechanisms:
 		if Bench.Admission.SUPPLIES.has(mechanism): return "E"
+		if mechanism == "exchange_heat" and bench._thermal.has(rule):
+			return "Q" if bench._thermal[rule].direction == "extract" else "⇧Q"
 		if mechanism == "counter_gravity": return "G"
 		if mechanism == "normal_boundary": return "B"
 		if mechanism == "guide_velocity": return "J"
@@ -777,6 +891,9 @@ func _toggle(key: String) -> void:
 func _aim(at: Vector2) -> void:
 	var p = _aim_plane.intersects_ray(camera.project_ray_origin(at), camera.project_ray_normal(at))
 	if p is Vector3:
+		if is_instance_valid(_probe_drag):
+			_probe_drag.global_position = p
+			return
 		if _point_drag:
 			_desired = p
 			return
@@ -788,6 +905,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and not event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_drag = false
+			_probe_drag = null
 			_point_drag = false
 		if event.button_index == MOUSE_BUTTON_RIGHT: _orbit = false
 
@@ -805,7 +923,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					elif absf(face.y) < .88:
 						face = face.slide(Vector3.UP).normalized()
 					_point_drag = bench.outlet_id == "mobile" and event.alt_pressed
-					_aim_plane = Plane(face, $Mobile.global_position if _point_drag else bench.center)
+					if bench.water.phase and not _point_drag:
+						_probe_drag = bench.sink if event.ctrl_pressed else (bench.heater if event.alt_pressed else null)
+					var pivot: Vector3 = $Mobile.global_position if _point_drag else bench.center
+					if is_instance_valid(_probe_drag): pivot = _probe_drag.global_position
+					_aim_plane = Plane(face,pivot)
 					_aim(event.position)
 			MOUSE_BUTTON_RIGHT: _orbit = event.pressed
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
@@ -832,6 +954,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _drag: _aim(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+		if code == KEY_L and bench.water.phase and not paused:
+			if bench.hand_over() and not bench.water.custody: _select(_exchange_program(true))
+			_status()
+			return
+		if bench.water.custody and code not in [KEY_H,KEY_X,KEY_C,KEY_I,KEY_Z,KEY_T,KEY_F10]:
+			return
 		if in_gallery and code in [KEY_A,KEY_D,KEY_SPACE]:
 			return
 		match code:
@@ -860,6 +988,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					if in_gallery: menu.append(9)
 				if bench.distributed or _cloud.count:
 					menu.append_array([10,11,12])
+				if bench.water.phase: menu.append_array([13,14])
 				_solo = menu[(menu.find(_solo)+1) % menu.size()]
 				_project(_floor, _liquid_active and _solo < 2)
 				if gallery: _project(gallery.receiver, _liquid_active and _solo < 2)
@@ -879,6 +1008,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_COMMA:
 				_air_density = .25 if _air_density == 1. else (0. if _air_density > 0. else 1.)
 				for atom in $Air.get_children(): atom.set_density(_air_density)
+			KEY_Q:
+				var name_key := bench.thermal_knob(event.shift_pressed)
+				if bench.program == "study":
+					if name_key.is_empty(): return
+					if not bench.runner.running: _select("study")
+				elif name_key.is_empty() or not bench.runner.running:
+					_select(_exchange_program())
+					name_key = bench.thermal_knob(event.shift_pressed)
+				var knob := _fields.find(name_key)
+				if knob < 0: return
+				_knobs[knob].value = bench.thermal_opening(name_key,event.shift_pressed) if not bench.controls[name_key] else 0.
+			KEY_ENTER:
+				if bench.water.phase:
+					if event.shift_pressed: bench.heater.position = bench.center
+					else: bench.sink.position = bench.center
+			KEY_EQUAL: _select(_exchange_program(event.shift_pressed))
+			KEY_MINUS:
+				if not bench.free_study: _select("track")
+			KEY_PERIOD: _select(start_program if bench.input_lot(start_program)==bench.water.lot else ("chill_spring" if bench.creating else ("chill_rain" if bench.weather else "chill")))
 			KEY_M: _select("receive")
 			KEY_O: _select("gather_fall" if event.shift_pressed else "fall")
 			KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
@@ -889,7 +1037,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_K: bench.fields_enabled = not bench.fields_enabled
 			KEY_0:
 				if study: _select("study")
-			KEY_5, KEY_6, KEY_7, KEY_8: _select(SETS[code - KEY_5])
+			KEY_5, KEY_6, KEY_7, KEY_8:
+				if event.shift_pressed and start_program in FRONTS:
+					_restart(capacity_l,FRONTS[code-KEY_5])
+				else: _select(SETS[code-KEY_5])
 			KEY_G: _toggle("lift")
 			KEY_B: _toggle("boundary")
 			KEY_J: _toggle("drain" if bench.has_command("drain") else "guide")
@@ -934,7 +1085,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				skin.paint.set_shader_parameter("contributions", false)
 				skin.set_clay(clay)
 				$Pool.set_clay(clay)
+			KEY_RIGHT:
+				if paused: _pending_steps += 10 if event.shift_pressed else 1
 			KEY_P:
+				_pending_steps = 0
 				paused = not paused
 				if gallery: _set_actor_clock()
 			KEY_H:
@@ -943,7 +1097,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				hud.visible = not in_gallery and _ui_visible
 			KEY_R:
 				for key in bench.controls:
-					bench.control(key, 0. if key in ["extend","compress","divide"] else 1.)
+					bench.control(key, 0. if key in ["extend","compress","divide","cold","heat"] else 1.)
 				bench.fields_enabled = true
 				if bench.free_study:
 					_select(_resume_program if bench.program in ["reform_created","reform_weather"] else bench.program)
@@ -952,7 +1106,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					_select("contain")
 				_knobs[4].value = 0.
 				_knobs[5].value = 1.
-				bench.center = Bench.FOCUS
+				bench.sink.position = initial_cold_site
+				bench.heater.position = initial_hot_site
+				bench.center = initial_focus
 				_mouth_angle = 0.
 				_desired = _rest.origin
 				_reset_view()

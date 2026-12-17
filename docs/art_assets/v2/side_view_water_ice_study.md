@@ -2,7 +2,7 @@
 
 **横版 2.5D 水冰研究稿 · 2026-12-12 · 已做首轮实机，待人审**
 
-以下为最初目标与试验设计。目前先做[明渠的液态连续性和交接](river_study.md)。[旧圆管](mill_study.md)与[旧水口](belfry_study.md)留作反例，未解决开放水面对冷源与支点的响应。
+以下为最初目标与试验设计。当时先做[明渠的液态连续性和交接](river_study.md)。[旧圆管](mill_study.md)与[旧水口](belfry_study.md)留作反例，未解决开放水面对冷源与支点的响应。
 
 [蓝图](atomic_presentation_blueprint.md) · [排期](execution_roadmap.md) · [既有冰水工艺](ice_hydromancy_visual_craft_spec.md) · [现行镜头规范](../../v0.4/visual_style_spec_v0.md)
 

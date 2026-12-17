@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_back, unshaded, shadows_disabled;
 #include "res://art_kit/D_events/D03_surface_film/wet_contact.gdshaderinc"
+#include "res://art_kit/B_media/matter/solid_receiver.gdshaderinc"
 uniform sampler3D field : filter_linear, repeat_disable;
 uniform vec3 lower;
 uniform vec3 extent;
@@ -24,7 +25,7 @@ void fragment() {
 	float fade = exp(-.079*dot(p,p));
 	float rule = (.27*grid(p*2.)+.73*grid(p));
 	vec3 slate = mix(vec3(.002,.004,.012),vec3(.025,.054,.081),fade);
-	float shade = 0.;
+	float shade = solid_depth(world_pos);
 	vec2 uv = (p-lower.xz)/max(extent.xz,vec2(.001));
 	if (occupied && all(greaterThan(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)))) {
 		for (int i=0;i<16;++i) {

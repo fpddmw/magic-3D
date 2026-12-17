@@ -20,6 +20,10 @@
     "id": "focus",
     "generation": 1
   },
+  "receiver": {
+    "id": "receiving_surface",
+    "generation": 1
+  },
   "programs": {
     "contain": {
       "intake": "draw_liquid",
@@ -83,6 +87,480 @@
       "extend": "direct_along_axis",
       "compress": "draw_to_plane",
       "divide": "diverge"
+    },
+    "chill": {
+      "intake": "draw_liquid",
+      "lift": "balance_weight",
+      "guide": "align_inward",
+      "cold": "extract_heat"
+    },
+    "chill_spring": {
+      "intake": "well_up",
+      "lift": "balance_weight",
+      "guide": "align_inward",
+      "cold": "extract_heat"
+    },
+    "chill_rain": {
+      "intake": "receive_fall",
+      "lift": "balance_weight",
+      "guide": "align_inward",
+      "cold": "extract_heat"
+    },
+    "temper": {
+      "lift": "balance_weight",
+      "guide": "align_inward",
+      "cold": "extract_heat",
+      "heat": "supply_heat"
+    },
+    "temper_created": {
+      "lift": "balance_weight",
+      "guide": "align_inward",
+      "cold": "extract_heat",
+      "heat": "supply_heat"
+    },
+    "temper_weather": {
+      "lift": "balance_weight",
+      "guide": "align_inward",
+      "cold": "extract_heat",
+      "heat": "supply_heat"
+    },
+    "track": {
+      "lift": "balance_weight",
+      "guide": "align_inward",
+      "cold": "cool_share",
+      "heat": "warm_share"
+    },
+    "exchange": {
+      "cold": "extract_heat",
+      "heat": "supply_heat"
+    },
+    "chill_outlet": {
+      "intake": "steady_outflow",
+      "lift": "balance_weight",
+      "guide": "align_inward",
+      "cold": "extract_heat"
+    },
+    "grow_axial": {
+      "intake": "deposit_solid",
+      "lift": "support_solid",
+      "heat": "warm_solid",
+      "cold": "cool_liquid"
+    },
+    "grow_bed": {
+      "intake": "deposit_solid:roots=dense,splay=shallow,section=blade,spread=axial,flux=high",
+      "lift": "support_solid"
+    },
+    "deposit_field": {
+      "intake": "supply_surface:size=large,profile=sheet",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "heat": "temper_local"
+    },
+    "deposit_strip": {
+      "intake": "supply_surface:size=across,profile=sheet",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "heat": "temper_local"
+    },
+    "deposit_band": {
+      "intake": "supply_surface:size=large,profile=falloff",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "heat": "temper_local"
+    },
+    "deposit_patch": {
+      "intake": "supply_surface:size=fine,profile=even,surface=attached,flux=small",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "brake": "trail_solid"
+    },
+    "deposit_row": {
+      "intake": "supply_surface:size=wide,profile=sheet,flux=small",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "heat": "temper_local"
+    },
+    "deposit_edge": {
+      "intake": "supply_surface:size=small,profile=even,surface=attached,flux=small",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "brake": "trail_solid"
+    },
+    "deposit_brush": {
+      "intake": "supply_surface:size=wide,profile=sheet,surface=attached,flux=small",
+      "lift": "offset_weight",
+      "brake": "match_motion",
+      "cold": "chill_region"
+    },
+    "draw_front": {
+      "intake": "draw_surface:size=wide,profile=sheet",
+      "lift": "offset_weight",
+      "brake": "match_motion",
+      "cold": "chill_region"
+    },
+    "draw_edge": {
+      "intake": "draw_surface:size=small,profile=center",
+      "orient": "bias_receiver",
+      "lift": "support_solid",
+      "brake": "trail_solid"
+    },
+    "chill_inlet": {
+      "intake": "slit_inlet",
+      "lift": "support_solid",
+      "brake": "trail_solid",
+      "cold": "chill_region"
+    },
+    "deposit_span": {
+      "intake": "supply_surface:size=wide,profile=sheet,surface=attached,flux=small",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "brake": "trail_solid"
+    },
+    "deposit_wet": {
+      "intake": "supply_surface:size=small,profile=center,surface=attached,flux=small",
+      "lift": "support_solid",
+      "brake": "trail_solid",
+      "heat": "temper_local"
+    },
+    "grow_nucleus": {
+      "intake": "deposit_solid:section=broad,spread=axial",
+      "lift": "support_solid"
+    },
+    "grow_pair": {
+      "intake": "deposit_solid:roots=pair",
+      "lift": "support_solid"
+    },
+    "grow_divided": {
+      "intake": "deposit_solid:roots=fan,section=narrow",
+      "lift": "support_solid",
+      "heat": "warm_solid",
+      "cold": "cool_liquid"
+    },
+    "grow_broad": {
+      "intake": "deposit_solid:roots=row,section=thin",
+      "lift": "support_solid",
+      "heat": "warm_solid",
+      "cold": "cool_liquid"
+    },
+    "grow_turning": {
+      "intake": "deposit_solid:turn=toward,section=oval",
+      "lift": "support_solid",
+      "heat": "warm_solid",
+      "cold": "cool_liquid"
+    },
+    "reclaim": {
+      "lift": "support_solid",
+      "heat": "warm_solid",
+      "cold": "cool_liquid"
+    },
+    "pour": {
+      "intake": "pour_melt",
+      "cold": "cool_melt",
+      "heat": "remelt",
+      "lift": "support_metal"
+    },
+    "anneal": {
+      "cold": "cool_melt",
+      "heat": "remelt",
+      "lift": "support_metal"
+    },
+    "reclaim_pool": {
+      "lift": "support_solid",
+      "heat": "warm_solid",
+      "cold": "cool_liquid"
+    },
+    "reclaim_rain": {
+      "lift": "support_solid",
+      "heat": "warm_solid",
+      "cold": "cool_liquid"
+    },
+    "drive_stock": {
+      "drive": "push_liquid",
+      "spin": "orbit_liquid",
+      "cold": "chill_region",
+      "heat": "temper_local"
+    },
+    "drive_layer": {
+      "drive": "push_liquid",
+      "spin": "orbit_liquid",
+      "cold": "chill_region",
+      "heat": "temper_local"
+    },
+    "support_stock": {
+      "lift": "offset_weight",
+      "brake": "match_motion",
+      "cold": "chill_region",
+      "heat": "warm_solid"
+    },
+    "rotate_flow": {
+      "intake": "slit_inlet",
+      "lift": "offset_weight",
+      "guide": "orbit_liquid",
+      "cold": "chill_region"
+    },
+    "lift_flow": {
+      "intake": "round_inlet",
+      "lift": "offset_weight",
+      "guide": "orbit_liquid",
+      "cold": "chill_region"
+    },
+    "confine_flow": {
+      "intake": "steady_outflow",
+      "lift": "sustain_liquid",
+      "guide": "keep_liquid",
+      "cold": "chill_region"
+    },
+    "part_flow": {
+      "lift": "offset_weight",
+      "brake": "match_motion",
+      "cold": "chill_region",
+      "heat": "warm_solid"
+    },
+    "divide_flow": {
+      "intake": "slit_inlet",
+      "boundary": "keep_outside",
+      "lift": "sustain_liquid",
+      "cold": "chill_region"
+    },
+    "release_flow": {
+      "lift": "support_solid",
+      "brake": "trail_solid",
+      "cold": "chill_region",
+      "heat": "temper_local"
+    },
+    "turn_flow": {
+      "intake": "steady_outflow",
+      "guide": "keep_liquid",
+      "spin": "orbit_liquid",
+      "lift": "sustain_liquid"
+    },
+    "shear_flow": {
+      "lift": "offset_weight",
+      "brake": "trail_solid",
+      "spin": "orbit_liquid",
+      "cold": "chill_region"
+    },
+    "direct_section": {
+      "intake": "supply_surface:size=round,profile=even",
+      "orient": "bias_outlet",
+      "heat": "warm_at",
+      "cold": "chill_region"
+    },
+    "extend_section": {
+      "intake": "supply_surface:profile=center",
+      "orient": "bias_outlet",
+      "lift": "offset_weight",
+      "brake": "match_motion"
+    },
+    "adhere": {
+      "intake": "supply_surface:size=round,profile=center,surface=attached",
+      "lift": "offset_weight",
+      "orient": "bias_outlet",
+      "brake": "match_motion"
+    },
+    "gather_skin": {
+      "intake": "draw_surface:size=round,profile=center",
+      "orient": "bias_receiver",
+      "lift": "offset_weight",
+      "brake": "match_motion"
+    },
+    "raise_span": {
+      "intake": "supply_surface:size=ridge,profile=sheet",
+      "orient": "bias_growth:scope=tube",
+      "heat": "warm_at",
+      "cold": "chill_region"
+    },
+    "draw_section": {
+      "intake": "draw_section:size=round",
+      "lift": "offset_weight",
+      "brake": "match_motion",
+      "cold": "chill_region"
+    },
+    "control_section": {
+      "intake": "release_section:size=round,scope=tube",
+      "boundary": "bound_section:scope=tube",
+      "cold": "chill_at:scope=tube",
+      "lift": "offset_weight"
+    },
+    "stream_path": {
+      "intake": "release_section:size=small,flux=steady,scope=sweep",
+      "guide": "along_path",
+      "boundary": "bound_section",
+      "cold": "chill_at:scope=sweep"
+    },
+    "contact_heat": {
+      "heat": "warm_at:follow=surface",
+      "cold": "chill_at:follow=material",
+      "lift": "offset_weight",
+      "brake": "match_motion"
+    },
+    "drive_width": {
+      "drive": "push_liquid:scope=wide",
+      "spin": "orbit_liquid",
+      "cold": "chill_region",
+      "heat": "temper_local"
+    },
+    "steer_cooling": {
+      "orient": "bias_growth",
+      "cold": "chill_region",
+      "heat": "warm_at",
+      "lift": "offset_weight"
+    },
+    "leading_draw": {
+      "intake": "draw_surface:size=small,follow=leading",
+      "orient": "bias_receiver",
+      "lift": "offset_weight",
+      "brake": "match_motion"
+    },
+    "leading_feed": {
+      "intake": "supply_surface:size=small,surface=attached,follow=leading",
+      "orient": "bias_outlet",
+      "lift": "offset_weight",
+      "brake": "match_motion"
+    },
+    "support_span": {
+      "intake": "supply_surface:size=ledge,profile=sheet",
+      "lift": "offset_weight",
+      "heat": "warm_solid",
+      "cold": "chill_region"
+    },
+    "ambient_phase": {
+      "lift": "offset_weight",
+      "brake": "match_motion",
+      "cold": "chill_region",
+      "heat": "warm_at"
+    },
+    "form_metal": {
+      "intake": "supply_metal:size=round",
+      "orient": "bias_metal",
+      "heat": "remelt",
+      "cold": "cool_melt"
+    },
+    "flow_metal": {
+      "intake": "release_metal:size=small",
+      "cold": "cool_melt",
+      "heat": "remelt",
+      "lift": "support_metal"
+    },
+    "narrow_flow": {
+      "intake": "release_metal:size=thread",
+      "cold": "cool_melt",
+      "heat": "remelt",
+      "lift": "support_metal"
+    },
+    "circulate_stock": {
+      "guide": "keep_liquid:scope=wide,pace=soft",
+      "spin": "swirl",
+      "lift": "sustain_liquid",
+      "cold": "chill_at"
+    },
+    "twist_inlet": {
+      "intake": "release_section:size=small,flux=rush",
+      "spin": "swirl:scope=core,pace=fast",
+      "lift": "sustain_liquid",
+      "cold": "chill_at"
+    },
+    "take_bend": {
+      "intake": "release_section:size=small,flux=steady",
+      "guide": "along_path:scope=bend,pace=swift",
+      "lift": "sustain_liquid",
+      "spin": "swirl:scope=core,pace=fast"
+    },
+    "take_loop": {
+      "intake": "release_section:size=small,flux=rush",
+      "guide": "along_path:scope=loop,pace=swift",
+      "lift": "sustain_liquid",
+      "spin": "swirl:scope=core,pace=fast"
+    },
+    "part_inlet": {
+      "intake": "release_section:size=slit,profile=sheet,flux=rush",
+      "boundary": "bound_section:scope=capsule,side=outside",
+      "lift": "sustain_liquid",
+      "cold": "chill_at"
+    },
+    "curl_stock": {
+      "drive": "push_liquid:scope=broad",
+      "spin": "orbit_liquid:scope=wide,pace=surge",
+      "cold": "chill_at:scope=near",
+      "heat": "temper_local"
+    },
+    "stretch_stock": {
+      "guide": "keep_liquid:scope=line",
+      "divide": "diverge",
+      "lift": "sustain_liquid",
+      "boundary": "bound_section:scope=capsule,side=outside"
+    },
+    "spread_stock": {
+      "guide": "keep_liquid:scope=disc",
+      "lift": "sustain_liquid",
+      "boundary": "bound_section:scope=capsule,side=outside",
+      "cold": "chill_at"
+    },
+    "route_stock": {
+      "guide": "along_path:scope=loop,pace=swift",
+      "lift": "sustain_liquid",
+      "gather": "keep_liquid:scope=loop",
+      "cold": "chill_at"
+    },
+    "lift_stock": {
+      "drive": "push_liquid:scope=tube",
+      "spin": "swirl:scope=core,pace=fast",
+      "lift": "sustain_liquid",
+      "cold": "chill_at"
+    },
+    "boost_supply": {
+      "intake": "round_inlet",
+      "drive": "push_liquid:scope=tube",
+      "spin": "swirl:scope=core,pace=fast",
+      "lift": "sustain_liquid"
+    },
+    "drive_current": {
+      "drive": "push_liquid:scope=broad",
+      "spin": "orbit_liquid:scope=wide,pace=surge",
+      "guide": "swirl:scope=broad,pace=turn",
+      "cold": "chill_at"
+    },
+    "feed_centre": {
+      "intake": "supply_surface:size=compact,profile=center,flux=small",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "heat": "temper_local"
+    },
+    "feed_slit": {
+      "intake": "supply_surface:size=narrow,profile=center,flux=small",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "heat": "temper_local"
+    },
+    "feed_band": {
+      "intake": "supply_surface:size=ridge,profile=sheet",
+      "orient": "bias_outlet",
+      "heat": "warm_at",
+      "lift": "support_solid"
+    },
+    "feed_volume": {
+      "intake": "supply_surface:size=ridge,profile=sheet,scope=tall",
+      "orient": "bias_outlet",
+      "lift": "support_solid",
+      "heat": "warm_at"
+    },
+    "feed_contact": {
+      "intake": "supply_surface:size=flat,profile=falloff,surface=attached",
+      "orient": "bias_outlet",
+      "heat": "warm_at",
+      "lift": "support_solid"
+    },
+    "feed_film": {
+      "intake": "release_section:size=ribbon,profile=sheet,pace=run,flux=small",
+      "lift": "support_solid",
+      "brake": "trail_solid",
+      "cold": "chill_region"
+    },
+    "stream_film": {
+      "intake": "release_section:size=small,profile=even,pace=seep,flux=small",
+      "lift": "support_solid",
+      "brake": "trail_solid",
+      "cold": "chill_region"
     }
   },
   "creation": {
@@ -110,12 +588,73 @@
   },
   "bindings": {
     "jet": "moving",
+    "drive_layer": "fixed",
     "spring": "fixed",
     "reform_created": "fixed",
     "receive": "weather",
     "reform_weather": "weather",
     "fall": "overhead",
-    "gather_fall": "overhead"
+    "gather_fall": "overhead",
+    "chill_spring": "fixed",
+    "chill_rain": "weather",
+    "temper_created": "fixed",
+    "temper_weather": "weather",
+    "chill_outlet": "fixed",
+    "grow_axial": "fixed",
+    "grow_bed": "fixed",
+    "deposit_field": "fixed",
+    "deposit_strip": "fixed",
+    "deposit_band": "fixed",
+    "deposit_patch": "fixed",
+    "deposit_row": "fixed",
+    "deposit_edge": "fixed",
+    "deposit_brush": "fixed",
+    "chill_inlet": "fixed",
+    "deposit_span": "fixed",
+    "deposit_wet": "fixed",
+    "grow_nucleus": "fixed",
+    "grow_pair": "fixed",
+    "grow_divided": "fixed",
+    "grow_broad": "fixed",
+    "grow_turning": "fixed",
+    "reclaim": "fixed",
+    "pour": "fixed",
+    "anneal": "fixed",
+    "reclaim_rain": "weather",
+    "rotate_flow": "fixed",
+    "lift_flow": "fixed",
+    "confine_flow": "fixed",
+    "part_flow": "fixed",
+    "divide_flow": "fixed",
+    "release_flow": "fixed",
+    "turn_flow": "fixed",
+    "shear_flow": "fixed",
+    "direct_section": "fixed",
+    "extend_section": "fixed",
+    "adhere": "fixed",
+    "raise_span": "fixed",
+    "control_section": "fixed",
+    "stream_path": "fixed",
+    "contact_heat": "fixed",
+    "steer_cooling": "fixed",
+    "leading_feed": "fixed",
+    "support_span": "fixed",
+    "ambient_phase": "fixed",
+    "form_metal": "fixed",
+    "flow_metal": "fixed",
+    "narrow_flow": "fixed",
+    "twist_inlet": "fixed",
+    "take_bend": "fixed",
+    "take_loop": "fixed",
+    "part_inlet": "fixed",
+    "boost_supply": "fixed",
+    "feed_centre": "fixed",
+    "feed_slit": "fixed",
+    "feed_band": "fixed",
+    "feed_volume": "fixed",
+    "feed_contact": "fixed",
+    "feed_film": "fixed",
+    "stream_film": "fixed"
   },
   "weather": {
     "source": {
@@ -128,6 +667,73 @@
     "collection": {
       "id": "collector",
       "generation": 1
+    }
+  },
+  "thermal_sites": {
+    "sink": {
+      "id": "sink",
+      "generation": 1
+    },
+    "heater": {
+      "id": "heater",
+      "generation": 1
+    }
+  },
+  "loci": {
+    "pivot": {
+      "id": "pivot",
+      "generation": 1
+    }
+  },
+  "aims": {
+    "circulate_stock": {
+      "spin": "pivot"
+    },
+    "twist_inlet": {
+      "spin": "pivot"
+    },
+    "take_bend": {
+      "spin": "pivot"
+    },
+    "take_loop": {
+      "spin": "pivot"
+    },
+    "part_inlet": {
+      "boundary": "pivot"
+    },
+    "stretch_stock": {
+      "boundary": "pivot"
+    },
+    "spread_stock": {
+      "boundary": "pivot"
+    },
+    "lift_stock": {
+      "spin": "pivot"
+    },
+    "boost_supply": {
+      "spin": "pivot"
+    },
+    "drive_current": {
+      "guide": "pivot"
+    },
+    "surface_turn": {
+      "guide": "pivot"
+    },
+    "surface_core": {
+      "spin": "pivot"
+    },
+    "cold_sheet": {
+      "boundary": "pivot"
+    },
+    "returning_crest": {
+      "guide": "pivot"
+    },
+    "recurring_front": {
+      "spin": "pivot",
+      "turn": "pivot"
+    },
+    "free_return": {
+      "spin": "pivot"
     }
   }
 }

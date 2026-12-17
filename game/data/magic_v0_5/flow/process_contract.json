@@ -1,0 +1,20 @@
+{
+  "edition": "0.5.flow.2",
+  "version": "flow-2",
+  "fields": ["gain", "delay_s", "rise_s", "fade_s", "period_s", "on_s", "until", "when",
+             "select", "selected_by", "incident", "frame", "frame_from", "speed_m_s", "direction",
+             "via", "flux_w_m2"],
+  "interfaces": ["volume", "surface", "bed", "phase", "contact"],
+  "max_flux_w_m2": 500000000,
+  "signals": ["enter", "exit", "contact", "separate", "fracture", "supported", "unsupported", "exhausted"],
+  "measures": {"received_kg": 1600, "inside_kg": 1600, "solid_fraction": 1, "liquid_fraction": 1},
+  "frames": ["origin", "last", "impact", "velocity", "trace", "span", "trail", "front"],
+  "selection": ["once", "entering", "delivered"],
+  "directions": ["radial_in", "radial_out", "tangent", "normal"],
+  "max_memory": 8,
+  "min_interval_s": 0.05,
+  "max_events": 32,
+  "max_speed_m_s": 12,
+  "setup_per_record": 0.08,
+  "listen_per_s": 0.045
+}

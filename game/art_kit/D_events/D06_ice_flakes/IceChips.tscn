@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://art_kit/D_events/D06_ice_flakes/surface_spray.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/D_events/D06_ice_flakes/cleavage_chip.glb" id="2"]
+[ext_resource type="ShaderMaterial" path="res://art_kit/D_events/D06_ice_flakes/IceChips.tres" id="3"]
+
+[node name="IceChips" type="MultiMeshInstance3D"]
+script = ExtResource("1")
+seed_mesh = ExtResource("2")
+surface = ExtResource("3")
+capacity = 384
+diameter_m = 0.032
+ejections_s = 237.0
+lifetime_s = 0.89
+eject_speed = 1.62

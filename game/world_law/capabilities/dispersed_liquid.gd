@@ -22,6 +22,9 @@ var serials := PackedInt64Array()
 var seeds := PackedInt64Array()
 var mass_mg := 0
 var wind := Vector3.ZERO
+var drag_s := DRAG:
+	set(value):
+		if is_finite(value) and value>0.: drag_s = value
 var free_velocity := PackedVector3Array()
 var _drag := 1.
 var _travel := 0.
@@ -72,7 +75,7 @@ static func disk(index: int) -> Vector2:
 
 ## A receiver can only select live material now in its volume. Partial
 ## shares inherit the same velocity and width. No change to either owner.
-func plan(pose: Transform3D, shape: Dictionary, limit_mg: int, slots: int, revision := 0) -> Array:
+func plan(pose: Transform3D, shape: Dictionary, limit_mg: int, slots: int, revision := 0, selected: Variant = null) -> Array:
 	var parts := []
 	if limit_mg < 1 or slots < 1: return parts
 	var active := PackedInt32Array()
@@ -82,6 +85,7 @@ func plan(pose: Transform3D, shape: Dictionary, limit_mg: int, slots: int, revis
 	var half := Vector3.ZERO if sphere else Vector3(shape.half_m[0], shape.half_m[1], shape.half_m[2])
 	var radius_sq := pow(float(shape.get("radius_m", 0.)), 2.)
 	for i in position.size():
+		if selected!=null and not selected.has(serials[i]): continue
 		var q := position[i] - pose.origin
 		if sphere:
 			if q.length_squared() > radius_sq: continue
@@ -142,11 +146,20 @@ func withdraw(parts: Array) -> void:
 		remove(parts[j].index, parts[j].mg)
 
 
-func advance_free(gravity: Vector3, dt: float) -> void:
+func advance_free(gravity: Vector3, dt: float, gust := Callable()) -> void:
 	if not mass_mg: return
 	begin(gravity, dt)
 	free_motion(dt)
 	move(dt, PackedInt64Array(), 0, PackedFloat32Array())
+	# Local increment over the background wind. Integrate the same drag
+	# for terminal velocity and displacement, including partial births.
+	if gust.is_valid():
+		for i in position.size():
+			var extra: Vector3 = gust.call(previous[i])
+			var elapsed := dt * participation[i]
+			var gain := 1.-exp(-drag_s*elapsed)
+			velocity[i] += extra*gain
+			position[i] += extra*(elapsed-gain/drag_s)
 
 
 func begin(gravity: Vector3, h: float) -> void:
@@ -154,16 +167,16 @@ func begin(gravity: Vector3, h: float) -> void:
 	previous = position.duplicate()
 	free_velocity.resize(position.size())
 	participation.resize(position.size())
-	_drag = exp(-DRAG * h)
-	_travel = (1. - _drag) / DRAG
-	_terminal = wind + gravity / DRAG
+	_drag = exp(-drag_s * h)
+	_travel = (1. - _drag) / drag_s
+	_terminal = wind + gravity / drag_s
 
 
 func free_motion(h: float) -> void:
 	for i in position.size():
 		var fraction := 1. - minf(1., delays[i] / h)
 		participation[i] = fraction
-		var drag := _drag if fraction == 1. else exp(-DRAG * h * fraction)
+		var drag := _drag if fraction == 1. else exp(-drag_s * h * fraction)
 		free_velocity[i] = _terminal + (velocity[i] - _terminal) * drag
 
 
@@ -178,7 +191,7 @@ func move(h: float, sum: PackedInt64Array, offset: int, strain: PackedFloat32Arr
 			if strain[i] > 0.:
 				radii[i] = maxf(.002, radii[i] * exp(-strain[i]*h))
 		var elapsed := h * participation[i]
-		var travel := _travel if elapsed == h else (1. - exp(-DRAG * elapsed)) / DRAG
+		var travel := _travel if elapsed == h else (1. - exp(-drag_s * elapsed)) / drag_s
 		position[i] += _terminal * elapsed + (velocity[i] - _terminal) * travel + dv * elapsed
 		delays[i] = maxf(0., delays[i]-h)
 		velocity[i] = free_velocity[i] + dv

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world_law/capabilities/phase_constitution.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+directional_response = 1.0
+melting_k = 273.15
+nucleation_m = 0.062
+orientation_spread = 1.05
+boiling_k = 373.15
+inlet_k = 285.15
+specific_j_kg_k = 4180.0
+solid_density = 917.0
+tensile_pa = 78000.0
+ambient_sink_w_kg = 910000.0
+contact_rate_s = 0.35
+wetting = 3.8
+film_pull_m_s2 = 48.0
+film_drag_s = 38.0

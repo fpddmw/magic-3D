@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://art_kit/A_carriers/droplets/airborne_marks.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/D_events/D06_ice_flakes/snow_grain.glb" id="2"]
+[ext_resource type="ShaderMaterial" path="res://art_kit/D_events/D06_ice_flakes/LooseSnow.tres" id="3"]
+
+[node name="LooseSnow" type="MultiMeshInstance3D"]
+script = ExtResource("1")
+carrier = ExtResource("2")
+material_override = ExtResource("3")
+samples = 13

@@ -2,6 +2,7 @@ extends "res://art_kit/A_carriers/hydric/part.gd"
 ## One consumer and one surface for all liquid samples in the lot.
 const ProjectionData = preload("res://art_kit/A_carriers/water/liquid_projection.gd")
 const ParcelPaint = preload("res://art_kit/C_dynamics/hydric/parcel_paint.gd")
+const Optics = preload("res://art_kit/B_media/matter/phase_optics.gd")
 const Scatter = preload("res://art_kit/B_media/water/liquid_occupancy.glsl")
 const SIZE := Vector3i(160, 96, 72)
 
@@ -34,6 +35,7 @@ var _ink := ParcelPaint.new(ProjectionData.MAX_COUNT)
 var _count := 0
 var _serials := PackedInt64Array()
 var _issued := 0
+var _in_solid := PackedInt64Array()
 var _unit_mg := 0
 var _shader: RID
 var _storage: RID
@@ -82,9 +84,9 @@ func _allocate() -> void:
 		var rid := rd.texture_create(desc, RDTextureView.new())
 		_tracers.append(rid)
 		tex.texture_rd_rid = rid
-	desc.format = RenderingDevice.DATA_FORMAT_R16G16_SFLOAT
 	_lookup = rd.texture_create(desc, RDTextureView.new())
 	_sections.texture_rd_rid = _lookup
+	desc.format = RenderingDevice.DATA_FORMAT_R16G16_SFLOAT
 	for i in 2:
 		_waves.append(rd.texture_create(desc, RDTextureView.new()))
 	desc.format = RenderingDevice.DATA_FORMAT_R16G16B16A16_SFLOAT
@@ -195,6 +197,7 @@ func reset_source() -> void:
 	_issued = 0
 	_unit_mg = 0
 	_serials.clear()
+	_in_solid.clear()
 	_last_box = AABB()
 	allocation.reset()
 	allocation.components = 0
@@ -222,16 +225,24 @@ func _survivors(s: Dictionary, active: bool, new_generation: bool) -> int:
 		if _issued > 0:
 			var keep := PackedInt32Array()
 			var row := 0
+			var thawed := false
 			for token in keys:
 				if token > _issued:
 					break
 				while row < _serials.size() and _serials[row] < token:
 					row += 1
 				if row == _serials.size() or _serials[row] != token:
-					return -1
+					# Same material, no valid liquid-frame history across the solid interval.
+					if token not in _in_solid: return -1
+					thawed = true
+					continue
 				keep.append(row)
 			prior = keep.size()
-			if prior != _count:
+			if thawed:
+				_ink.reset()
+				allocation.reset()
+				prior = 0
+			elif prior != _count:
 				_ink.retain(keep)
 				allocation.retain(keep)
 		elif s.position.size() < _count:
@@ -239,6 +250,7 @@ func _survivors(s: Dictionary, active: bool, new_generation: bool) -> int:
 	_unit_mg = unit_mg
 	_issued = issued
 	_serials = keys.duplicate()
+	_in_solid = s.get("bound_serials",PackedInt64Array()).duplicate()
 	return prior if s.revision == _revision + 1 else 0
 
 
@@ -251,6 +263,7 @@ func read_flow(kind: StringName, packet: Dictionary) -> void:
 	if packet.world_generation == _generation and (_lot != s.lot or s.revision < _revision or _closed):
 		return
 	var new_generation: bool = packet.world_generation != _generation
+	if new_generation: Optics.apply(paint,packet.medium)
 	var prior_issued := 0 if new_generation else _issued
 	if s.revision > (1 if new_generation else _revision+1):
 		# Attaching to an already running lot or missing a step is not

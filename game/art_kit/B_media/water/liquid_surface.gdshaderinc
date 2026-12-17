@@ -71,6 +71,7 @@ vec3 field_normal(vec3 p, float level) {
 #ifdef ADVECTED_COAT
 #include "liquid_section.gdshaderinc"
 #include "parcel_brush.gdshaderinc"
+#include "res://art_kit/B_media/matter/conductor.gdshaderinc"
 #endif
 
 void fragment() {
@@ -123,8 +124,16 @@ void fragment() {
 		vec4 front_clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p,1.);
 		float depth = front_clip.z/front_clip.w;
 		if (textureLod(scene_depth,SCREEN_UV,0.).r > depth+.000001) discard;
-		ALBEDO = water_finish(p,n,eye,step_m,level,SCREEN_UV,depth,
-			PROJECTION_MATRIX*VIEW_MATRIX);
+		if(conductor.r>0.){
+			vec4 thermal=textureLod(interval_map,(p-lower)/extent,0.);
+			float K=thermal.b>0.?thermal.b:thermal.a;
+			Wash layers=read_ink(p,n,1.2);
+			vec3 coat=normalize(n+layers.perturb*.084*(.25+layers.moving));
+			ALBEDO=alloy(p,coat,eye,K,.105+.085*layers.churn,1.,layers.broad);
+		}else{
+			ALBEDO = water_finish(p,n,eye,step_m,level,SCREEN_UV,depth,
+				PROJECTION_MATRIX*VIEW_MATRIX);
+		}
 	} else {
 #endif
 		vec4 q = textureLod(field,(p-lower)/extent,0.);

@@ -84,11 +84,13 @@ static func bearing_contacts(body: RigidBody3D, book: Ledger, last: Dictionary, 
 		var load := instance_from_id(id) as RigidBody3D
 		if not load or not load.sleeping or load.freeze or not load.is_inside_tree():
 			continue
-		if load.test_move(load.global_transform, -up * 0.005, witness, 0.001, true, 4):
+		# A general section's inertia axes need not include world up.
+		var support_up := up if bearing_only else -load.get_gravity().normalized()
+		if load.test_move(load.global_transform, -support_up * 0.005, witness, 0.001, true, 4):
 			for i in witness.get_collision_count():
-				if witness.get_collider(i) == body and witness.get_normal(i).dot(up) > 0.5:
+				if witness.get_collider(i) == body and witness.get_normal(i).dot(support_up) > 0.5:
 					contacts[id] = _bearing_site(book, load, last[id].shape, witness.get_position(i), witness.get_normal(i), 0.0)
-					contacts[id].section_shape = witness.get_collider_shape(i)
+					contacts[id].section_shape = witness.get_collider_shape_index(i)
 					break
 	return contacts
 

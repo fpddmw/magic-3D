@@ -1,40 +1,38 @@
-# 魔法演出基座
+# v2 · 原子演出与物质技术索引
 
-> [液体阶段交接](liquid_handoff.md) · [3C 借雨与造雨](flow_precipitation.md) · [实机与同机位对照](../evidence/flow_precipitation/README.md) · [逐件指纹](precipitation_delivery.csv) · [六项基座](flow_resolution.md)。下一步先定义可跟踪的物质子集，再验证局部相变和支撑。自由水幕仍待后续。
+[主线计划](execution_roadmap.md) · [演出总蓝图](atomic_presentation_blueprint.md) · [物质与世界响应](matter_foundation.md) · [DSL 契约](../../v0.5/README.md) · [检视台操作](../../../game/README.md) · [协作纪律](../../../AGENTS.md)
 
-[气泡与内流](../evidence/flow_resolution/air.mp4) · [石池连续操作](../evidence/flow_resolution/cistern.mp4) · [采样与光学指纹](resolution_delivery.csv) · [v0.5 复拼与执行](../../v0.5/flow_contract.md) · [两批生产单](flow_constraints.md) · [第一批指纹](flow_delivery.csv)
+## 按问题找技术和证据
 
-2026-12-13　F10 已串起[连续液体](../evidence/flow_resolution/README.md)、[供给和出口](flow_supply.md)、[分散液体与在途截取](flow_precipitation.md)。从[借雨主片](../evidence/flow_precipitation/rain.mp4)看一次未经剪切的交接。审美待评。
+从[自由层技术附录](free_magic_review.md)反查 44 组现象所需的行为和演出，再到[固液检视清单](matter_foundation.md#review)找已有样本与待验差异。附录中的候选关联不能替代下表的实机证据。
 
-**第一批留档** [肩后连续操作](../evidence/flow_constraints/cistern.mp4) · [四种边界输入](../evidence/flow_constraints/boundary.mp4) · [带读数操作](../evidence/flow_constraints/desk.mp4) · [内流剖面](../evidence/flow_constraints/circulation.mp4) · [同机位前后](../evidence/flow_constraints/comparison.jpg) · [旧运动研究](continuous_water.md)
-
-[语义原生魔法总纲](../../v0.5/world_response_design.md)保留长期目标。[F8 明渠](river_study.md)保留长程输运研究。F9 旧水冰工坊仅作对照。[旧圆管](mill_study.md)和[封闭水口](belfry_study.md)保留为退回证据。
-
-2026-12-12 清点以 `d82cbb1` 为起点。现行关卡仍是斜俯视中庭。第三人称仅在 F10 验证近距离材质和交互，横版明渠单独保留。没有迁移主场景，没有批准整库重制。仓库约定以 [AGENTS.md](../../../AGENTS.md) 为准。
-
-## 从这里开始
-
-| 想做的判断 | 打开 | 读完后能决定什么 |
+| 需要查什么 | 技术与批内清单 | 白模、实机或原始记录 |
 |---|---|---|
-| 从哪份水开始试相变 | [液体阶段交接](liquid_handoff.md) · [实验与计量](../evidence/flow_precipitation/README.md) | 查最小选择、守恒、支撑与不得直接跨过的边界 |
-| 仓库究竟有什么 | [盘点与取舍](continuity_audit.md) · [逐文件清单](continuity_inventory.csv) · [清理与回退](cleanup_record.md) | 查原件、来源、哪个入口可能用到它、下一步怎样复核 |
-| 哪些作品值得做 | [总蓝图开篇](atomic_presentation_blueprint.md) | 以世界的可见变化安排制作，按原子独立交付，按因果验收 |
-| 明天先做什么 | [施工顺序](execution_roadmap.md) | 每一步的输入、交付、退出条件和不值得继续投入的情形 |
-| 手绘到底画哪些东西 | [水抬升、结壳与承重的横版研究稿](side_view_water_ice_study.md) | 看具体分层、坐标、状态来源、断流退路及前景遮挡 |
-| 哪些是遗留问题 | [退回与重构台账](rejected_assets_tech_specs.md) · [工坊入口](../../../game/README.md) | 查原位隔离对象，再进检视台审单件 |
+| 液体运动与自由塑形 | [L01–L06](liquid_motion.md) | [81–88 对照、录像与读数](../evidence/liquid_motion/README.md) · [检视基线](matter_foundation.md#review) |
+| 运动中冻融与再次接续 | [P01–P08](phase_continuity.md) | [89–101 对照、录像与读数](../evidence/phase_continuity/README.md) · [界面换热基线](../evidence/thermal_interfaces/README.md) |
+| 固体造型、供料和附着 | [S01–S08](solid_morphology.md) | [102–117 白模、撤项与离线对照](../evidence/solid_morphology/README.md) · [早期凝生与竞争](../evidence/accretion/README.md) · [造型参照](form_studies.md) |
+| 形体、光学与离线参照 | [R01–R07](form_studies.md) · [Ⅰ 光学](solid_optics.md) | [离线雕塑](../evidence/form_studies/README.md) · [同机位对照](../evidence/solid_optics/README.md) |
+| 内部运动、表面交接和采样 | [连续表面](continuous_water.md) · [受力](flow_constraints.md) · [采样与光学](flow_resolution.md) | [剖面](../evidence/flow_constraints/circulation.mp4) · [不同尺度](../evidence/flow_resolution/README.md) |
+| 库存、出口、创生与截取 | [供给](flow_supply.md) · [雨区](flow_precipitation.md) · [原液体交接](liquid_handoff.md) | [出口](../evidence/flow_supply/README.md) · [借雨与造雨](../evidence/flow_precipitation/README.md) |
+| 成形、冻结、增厚与回融 | [Ⅱ](phase_front.md) · [Ⅲ](accretion_front.md) · [共用分工](matter_foundation.md) | [有限存水](../evidence/impulse/README.md) · [相界](../evidence/phase_front/README.md) · [定向生长](../evidence/accretion/README.md) · [撤项对照](../evidence/foundation/README.md) |
+| 接触、承力、断裂与运动托管 | [Ⅳ](structure_and_custody.md#live) | [118–141 通行、破坏和再接](../evidence/structure_world/README.md) · [旧 22–30](../evidence/structure/README.md) |
+| 生长节奏、反馈与跨材料外观 | [Ⅴ](material_response.md) | [造型与演出](../evidence/material_response/README.md) |
+| 编排、交接和换热途径 | [Ⅵ-A](../../v0.5/material_processes.md) · [H1–H5](../../v0.5/thermal_interfaces.md) | [过程对照](../evidence/material_processes/README.md) · [连续接触](../evidence/thermal_interfaces/README.md) |
+
+交付文件指纹按各专题所链的 `*_delivery.csv` 回查，记录交付当日的文件。不要在更新规范时重算旧批次指纹。影片部分仅存本机，范围和限制以对应记录为准。
+
+## 生产与历史资料
+
+- [生产约束](atomic_presentation_blueprint.md)与[视觉规范](../../v0.4/visual_style_spec_v0.md)分别负责原子和正式游玩画面。[水冰工艺](ice_hydromancy_visual_craft_spec.md)与[GS1–GS4](gs1_gs4_modulation_and_spectacle_contract.md)保留专项验收约束，原型路径按上表复核。
+- [现存文件盘点](continuity_audit.md) · [清库记录](cleanup_record.md) · [退回与重构台账](rejected_assets_tech_specs.md)。早期[相变](matter_phase.md)、[生长](solid_growth.md)、[形成历史](formation_history.md)和[退回的 B1](crystal_growth.md)用于追查来由。
+- [横版水冰](side_view_water_ice_study.md)、[明渠](river_study.md)、[第三人称场景](overlook_world_plan.md)、[海岸模块](shoreline_modular_kit_spec.md)各自保留实验范围。[旧圆管](mill_study.md)和[封闭水口](belfry_study.md)保留退回证据。实验镜头、独立场景任务和旧排期均不改变主线。
 
 ## 怎样阅读这些数字
 
 - [上一轮开工表](continuity_inventory.csv) 覆盖游戏目录的 **605** 个主文件和 34 个制作脚本。[前表](asset_inventory.csv) 的 465 个游戏主文件用于对照，原图、旧场景和历史证据保留在前表。
 - [能力台账](registry_v2.csv) 记录 **100** 项拟投资能力，均为 `candidate`。一个能力可以用到若干文件，同一文件也可能服务多个能力。
-- [覆盖矩阵](corpus_coverage_matrix.md) 和 [机读映射](corpus_coverage_v2.json) 记录 **52 词、47 题、29 份原准入 DAG、8 个盲测** 的名义与契约覆盖。21 份是旧规划口径。另有 [11 份液体检视图](../../../game/data/magic_v0_5/flow/admitted)，未并入语料统计。世界因果实测与用户审美签字分别记在 L3、L4。
+- [覆盖矩阵](corpus_coverage_matrix.md) 和 [机读映射](corpus_coverage_v2.json) 记录 **52 词、47 题、29 份原准入 DAG、8 个盲测** 的名义与契约覆盖。21 份是旧规划口径。另有[物质检视图](../../../game/data/magic_v0_5/flow/admitted)，未并入语料统计。世界因果实测与用户审美签字分别记在 L3、L4。
 - [旧盘点](inventory_audit.md) 及其 [数据](inventory_audit.json) 中的 76 项用于追溯旧资产组的去向。[P0a 修订记录](p0a_revision_notes.md) 保留当时的设计依据。
-
-## 拆分职责
-
-[语言与编译](../../v0.5/magic_language_and_compilation_spec.md) 决定玩家如何表达和保存意向。[工程交接](../../v0.5/engineering_foundation.md) 决定世界执行与接力。[视觉规范](../../v0.4/visual_style_spec_v0.md) 控制相机、照明与预算。这里负责把已发生的事画清楚。
-
-[冰水工艺](ice_hydromancy_visual_craft_spec.md) 与 [GS1–GS4 调制合同](gs1_gs4_modulation_and_spectacle_contract.md) 保留材料与演进约束。新研究稿只安排取证次序，沿用 `SpellReadoutBus → SpellStage`。独立原子不得私建光、声、伴随粒子或改写账本。先在 AtomicStudio 审白模，再审连续变化与同机位并排图。最终审美由用户签字。
 
 ## 复核契约
 

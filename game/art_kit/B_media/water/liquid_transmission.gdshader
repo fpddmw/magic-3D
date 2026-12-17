@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, depth_draw_never, shadows_disabled, fog_disabled, cull_back, blend_mul;
 // Optional overlay for a receiving surface under broad skylight. Project
 // the live liquid column onto the receiver, without a shape or a timer.
+#include "res://art_kit/B_media/matter/solid_receiver.gdshaderinc"
 uniform sampler3D field : filter_linear, repeat_disable;
 uniform vec3 lower;
 uniform vec3 extent;
@@ -25,13 +26,18 @@ float optical_depth(vec2 uv, float start, float level) {
 }
 
 void fragment() {
-	if(!occupied) discard;
+	float solid=solid_depth(surface_point);
+	vec3 cover=vec3(1.)-solid*vec3(.98,.90,.80);
+	if(!occupied && solid<.001) discard;
+	ALBEDO=cover;
+	ALPHA=1.;
+	if(occupied){
 	vec3 at=(surface_point-lower)/extent;
-	if(any(lessThan(at.xz,vec2(0.))) || any(greaterThan(at,vec3(1.)))) discard;
+	if(all(greaterThanEqual(at.xz,vec2(0.))) && all(lessThanEqual(at,vec3(1.)))){
 	float start=max(0.,at.y);
 	float level=texelFetch(field,textureSize(field,0)-ivec3(1),0).r;
 	float depth=optical_depth(at.xz,start,level);
-	if(depth<.002) discard;
+	if(depth>=.002){
 	// A negative second difference in optical path concentrates light.
 	// Soften the estimate across a finite footprint of incoming skylight.
 	vec2 dx=vec2(.085/extent.x,0.);
@@ -40,6 +46,8 @@ void fragment() {
 		-optical_depth(at.xz+dz,start,level)-optical_depth(at.xz-dz,start,level);
 	float focus=smoothstep(.018,.103,curve);
 	float shade=(1.-exp(-2.9*depth));
-	ALBEDO=vec3(1.)+gain*shade*mix(vec3(-.54,-.36,-.29),vec3(.09,.55,.64),focus);
-	ALPHA=1.;
+	ALBEDO=cover*(vec3(1.)+gain*shade*mix(vec3(-.54,-.36,-.29),vec3(.09,.55,.64),focus));
+	}
+	}
+	}
 }

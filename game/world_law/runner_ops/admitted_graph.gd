@@ -37,9 +37,10 @@ func decode(dag: Dictionary) -> bool:
 	var tariff: Dictionary = TARIFF.data
 	var edition: Variant = dag.get("recipe_version")
 	var version: String = tariff.get("edition_versions", {}).get(edition, tariff.get("version"))
-	if edition == FlowAdmission.TARIFF.data.edition:
+	if edition in [FlowAdmission.TARIFF.data.edition,FlowAdmission.ProcessAdmission.SPEC.data.edition]:
 		fluid = FlowAdmission.new()
-		version = fluid.tariff.version
+		fluid.timed = edition!=fluid.tariff.edition
+		version = FlowAdmission.ProcessAdmission.SPEC.data.version if fluid.timed else fluid.tariff.version
 	limits = REGISTRY.data.limits
 	units = tariff.world_units
 	scale = tariff.scale.get(dag.get("scale"), 0)
@@ -82,6 +83,9 @@ func decode(dag: Dictionary) -> bool:
 		return false
 	if fluid and not fluid.scopes(rules, nodes):
 		return fail("invalid_flow_scope")
+	if fluid and fluid.timed and not FlowAdmission.ProcessAdmission.validate(rules,nodes,order,limits,profile.max_channel_s,fluid.totals):
+		return fail("invalid_material_process")
+	if fluid and not fluid.capacities(physics): return fail("invalid_flow_capacity")
 	return true
 
 
@@ -225,9 +229,9 @@ func parse_rule(key: String, port: Dictionary, scope: Dictionary) -> bool:
 		return fail("invalid_rule_scope")
 	var targets: Dictionary = port.inputs.duplicate(true)
 	for input in targets.values():
-		if not input is Dictionary or (input.get("type") not in PORTS and not (fluid and input.get("type") == "FlowHandle")):
+		if not input is Dictionary or (input.get("type") not in PORTS and not (fluid and input.get("type") in ["FlowHandle", "MaterialHandle"])):
 			return fail("invalid_port_type")
-		if fluid and ((input.type == "FlowHandle" and input.size() != 4) or (input.type == "Locus" and input.size() != 1)):
+		if fluid and ((input.type in ["FlowHandle", "MaterialHandle"] and input.size() != 4) or (input.type == "Locus" and input.size() != 1)):
 			return fail("invalid_flow_signature")
 	var bound_type: String = targets[selector.input].type
 	var radius: Variant = selector.get("radius_m")
@@ -382,7 +386,7 @@ func bind_port(edge: Dictionary) -> bool:
 
 static func _address_type(pin: Dictionary) -> String:
 	if pin.get("kind") == "flow":
-		return "FlowHandle" if pin.get("view") == "handle" else ""
+		return {"handle": "FlowHandle", "material": "MaterialHandle"}.get(pin.get("view"), "")
 	if pin.has("xyz") or pin.get("view") == "position":
 		return "Locus" if pin.get("kind") != "reserve" else ""
 	if pin.get("view") == "members":
@@ -409,7 +413,8 @@ static func address(source: Variant) -> Dictionary:
 			return {"xyz": Vector3(xyz[0], xyz[1], xyz[2])}
 		return {}
 	if source.get("kind") == "world_handle" and source.get("namespace") in ["world", "body_set", "field", "relation", "reserve", "flow"] \
-			and name_valid(source.get("id")) and source.get("view") in ["position", "members", "handle"]:
+			and name_valid(source.get("id")) and (source.get("view") in ["position", "members", "handle"] \
+			or (source.namespace == "flow" and source.get("view") == "material")):
 		var value: Variant = source.get("generation")
 		if value is String and value.is_valid_int() and int(value) > 0 and str(int(value)) == value:
 			return {"kind": source.namespace, "key": source.id, "generation": int(value), "view": source.view}

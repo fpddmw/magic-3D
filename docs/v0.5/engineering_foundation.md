@@ -1,13 +1,12 @@
-# `v0.5` 工程基座与下一阶段交接总纲（Engineering Foundation）
+# v0.5 · 工程基座与交接
 
-> [液体阶段交接](../art_assets/v2/liquid_handoff.md) · [3C 借雨与造雨](../art_assets/v2/flow_precipitation.md) · [实机与同机位对照](../art_assets/evidence/flow_precipitation/README.md) · [逐件指纹](../art_assets/v2/precipitation_delivery.csv) · [六项基座](../art_assets/v2/flow_resolution.md)。下一步先定义可跟踪的物质子集，再验证局部相变和支撑。自由水幕仍待后续。
+[语言与编译规范](magic_language_and_compilation_spec.md) · [项目主线](../art_assets/v2/execution_roadmap.md) · [物质与世界响应](../art_assets/v2/matter_foundation.md) · [运行入口](../../game/README.md)
 
-> 2026-12-13 补充 · [液体受力与运行期端口](flow_contract.md)。F10 使用明确研究的 17 条条款、11 份组装及可选自选图。单入口沿用 `DslSpellAdapter.cast_admitted`，宿主手动同步 runner 与液体步。已有 DAG 口径及中庭热键保持不变。第二批仅见[生产单](../art_assets/v2/flow_constraints.md)。
+## 先区分三条证据
 
-> 2026-12-12 工作区交接　现状以磁盘入口、导出清单和可读代码为准。此前的基准与专项验收留作历史记录，随 `d82cbb1` 撤下的脚本不再列作可执行命令。
-> 关联规范：[魔法语言学与可编译构筑规范（`v0.5`）](magic_language_and_compilation_spec.md) · [Milestone 1 词库与语料规范](lexicon_and_corpus_v1.md) · [视觉风格与垂直切片规范 v0（`v0.4`）](../v0.4/visual_style_spec_v0.md)
-
----
+- **语义研究与离线编译。** 离线候选、链接器、准入与导出可核对已声明的操作。契约样本不证明真实 LLM 能稳定解释新意图，也不证明游戏内已有编辑器。
+- **常规 DAG 与物质过程。** [常规图](../../game/data/magic_v0_5/admitted_dags)和[物质检视图](../../game/data/magic_v0_5/flow/admitted)分开统计。前者有中庭预设入口，后者由工坊绑定现场与受控物质域。共用准入和执行原则，不能假定两边可直接互换。物质图仍须按 [flow.1](flow_contract.md)、[flow.2](material_processes.md) 与[换热扩展](thermal_interfaces.md)核对版本、账户权限和宿主。
+- **游戏与表现。** 运行时执行一份既有准入文档，只能证明这条输入路径。工坊明确给定的初态、操作、供给权、机位和重放都不属于玩家语义。世界更新、工坊可见、正式机位可读和玩家会用分别验收。
 
 ## 一、仓库目录所有权与权威边界矩阵
 
@@ -19,7 +18,7 @@
 | [`docs/v0.4/`](../v0.4/visual_style_spec_v0.md) | 礼拜堂中庭 2.5D 垂直切片视觉、镜头、照明、材质与 M6 帧时/显存门禁 | 视觉呈现唯一总规范；审美最终签字归属用户 |
 | [`docs/v0.3/`](../v0.3/魔法形而上学.md) · [`tools/magic_dsl_v0_3/`](../../tools/magic_dsl_v0_3/admission.py) | `v0.3` 形而上学、符文契约、6 面 DSL schema 与非线性 `tariff` 底座 | **完全冻结参考底座（0 diff 守卫）**；不得破坏 `v0.3` 既有契约与 `test_magic_v03.py` |
 | `game/data/magic_v0_3/trials/aim_transfer/` | 受保护的本地试验产物 `admitted.json / provenance.json / record.json` | 严禁暂存、提交、改动或删除 |
-| [`tools/magic_dsl_v0_5/`](../../tools/magic_dsl_v0_5/README.md) · [`game/data/magic_v0_5/`](../../game/data/magic_v0_5/language/lexicon_v1.json) | `v0.5` 离线编译器、`ClauseLinker`、DAG 导出器、52 词双层词库、47 题语料、法坛离线契约台与 29 份准入 DAG 样例 | 离线语言/编译专属通道（纯 Python CPU） |
+| [`tools/magic_dsl_v0_5/`](../../tools/magic_dsl_v0_5/README.md) · [`game/data/magic_v0_5/`](../../game/data/magic_v0_5/language/lexicon_v1.json) | `v0.5` 离线编译器、`ClauseLinker`、DAG 导出器、52 词双层词库、47 题语料、法坛离线契约台与 常规及物质准入样例 | 离线语言/编译专属通道（纯 Python CPU） |
 | [`game/world_law/`](../../game/world_law/world_ledger.gd) | 稀疏四账本（`WorldRecord / EffectRecord / RelationRecord / AccountRecord`）+ 世代号与句柄托管、物理代理（纯重力 `selector`、压缩、非网格断裂、热相变、承重）、`DAGProcessRunner` | 共享世界物理与运行时执行专属通道（严格单结算者、0 mg 守恒、禁止法术名分支） |
 | [`game/runtime/`](../../game/runtime/courtyard_actors/courtyard_mage.gd) | 法师三档施法/持续引导/240Hz 披风受风、石甲骑士受创与 `poise_break`、`solid_template` 断裂组装 | 运行时角色主时钟与节拍触发层（绝不反写物理结算） |
 | [`game/art_kit/`](../../game/art_kit/README.md) | [唯一舞台](../../game/art_kit/stage/spell_stage.gd)、读数总线、适配器、A–E 与建筑 | 只读消费世界状态，按[原子总蓝图](../art_assets/v2/atomic_presentation_blueprint.md)交付 |
@@ -33,12 +32,12 @@
 | 位置 | 已经具备 | 容易误判的边界 |
 |---|---|---|
 | [词库和语料](lexicon_and_corpus_v1.md) | 30 个始源词、22 个派生词和 47 题自然语料 | 可以用来比较不同表达。诗句形式、意象与解锁曲线仍待试验 |
-| [离线链接](../../tools/magic_dsl_v0_5/linker.py) 与[导出](../../tools/magic_dsl_v0_5/exporter.py) | `LearnedClause` 独立性、边界、候选装配、再准入与确定性导出。磁盘有 29 份 DAG | 不能在战斗中发明未研究的共同组织。研究候选与可直接施放的完整文档要分开记录 |
+| [离线链接](../../tools/magic_dsl_v0_5/linker.py) 与[导出](../../tools/magic_dsl_v0_5/exporter.py) | `LearnedClause` 独立性、边界、候选装配、再准入与确定性导出。常规 DAG 与物质图分开存放 | 不能在战斗中发明未研究的共同组织。研究候选与可直接施放的完整文档要分开记录 |
 | [执行器](../../game/world_law/dag_process_runner.gd) 与[账本](../../game/world_law/world_ledger.gd) | 多节点调度、扣费、选择器、实体地址与托管。重力、压缩、材料作用与断裂由世界负责 | 账本持有世代不等于每个表现包都能追踪到同一件实物。核对 `publish_body_custody` 的逐体关联 |
 | [中庭会话](../../game/art_lab/admitted_spell_session.gd) | 预热执行器池，按预设 ID 读取准入文档，使用同一套世界和舞台 | 12 个快捷测试位与可读取的 DAG 总量不同。场景目标覆盖和实时锚珠须分别验证 |
-| [读数与表现](../../game/art_kit/stage/spell_readout_presenter.gd) | 在途水流、原位相变、固体交接有各自的消费路径 | 短缺口插值、流体转实体、支点与受载还需从玩家视角验证。详见[水冰研究](../art_assets/v2/side_view_water_ice_study.md) |
+| [读数与表现](../../game/art_kit/stage/spell_readout_presenter.gd) | 在途水流、原位相变、固体交接有各自的消费路径 | 短缺口插值、流体转实体、支点与受载还需从玩家视角验证。详见[结构与托管](../art_assets/v2/structure_and_custody.md) |
 
-### 本轮工程优先级
+### 接口复核方法
 
 保持 `AdmittedRecipe → DslSpellAdapter.cast_admitted → DAGProcessRunner → WorldLedger / 回执 → SpellReadoutBus → SpellStage`。先用已有数据核对一个局部变化，缺什么再补哪一层。AI、DSL 和计费不得携带镜头、贴图、颜色或播放参数。正式视角仍由 v0.4 规范约束。
 
@@ -66,9 +65,9 @@ python3 -B tools/asset_pipeline/audit_slice_imports.py --scope game
 
 ---
 
-## 四、后续四大工程施工契约（清晰接力起点）
+## 四、Contract 1–4 工程范围与原验收目标
 
-四项合同保留为工程范围。近期先按[演出施工顺序](../art_assets/v2/execution_roadmap.md)验证可见变化与接续。调弦 UI、研究期真模型与正式关卡迁移尚未排入首件工作。
+四项合同用于定位责任与验收。下方 Step 4B 是既有入口，其余施工目标保留原案。按[主线计划](../art_assets/v2/execution_roadmap.md)决定何时恢复，不能按编号直接开工。旧数据和尖峰记录不代表当前性能。
 
 1. **Contract 1 · `v0.5` 端到端唯一协议焊合（Milestone 2 收官）**
    - **Step 4B 基座**：已接通 `magic_dag_v0_5 → DslSpellAdapter.cast_admitted → DAGProcessRunner → SpellReadoutBus → SpellStage`。中庭读取准入文档、生命周期和世界回执。后续实机验收使用第三节取证办法。

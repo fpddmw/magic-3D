@@ -1,0 +1,162 @@
+{
+  "version": "0.5",
+  "id": "pour_melt",
+  "label": "倾注熔体",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "material_phase",
+    "intent": "从出口发出热的金属熔体，保留离开时的动量。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "metal"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "metered_create"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "matter": {
+        "type": "MaterialHandle"
+      },
+      "aim": {
+        "type": "Locus"
+      },
+      "source": {
+        "type": "FlowHandle"
+      },
+      "outlet": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "matter",
+      "media": [
+        "metal"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "倾注熔体",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "substance",
+        "nature": "metal"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "substance",
+        "kind": "Material",
+        "source": {
+          "kind": "Create",
+          "ref": "@caster"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "sphere",
+            "radius_m": 5.0
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Create",
+              "ability": "metered_create",
+              "axis": "aim",
+              "supply": "source",
+              "launch": "local",
+              "rate_kg_s": 16.0,
+              "speed_m_s": 1.7,
+              "offset_m": 0,
+              "target": "region_0",
+              "outlet": "outlet",
+              "total_kg": 40
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

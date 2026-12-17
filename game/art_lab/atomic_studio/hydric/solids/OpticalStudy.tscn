@@ -1,0 +1,137 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://art_lab/atomic_studio/hydric/solids/cleaved_ridge.glb" id="1"]
+[ext_resource type="PackedScene" path="res://art_lab/atomic_studio/hydric/solids/plinth.glb" id="2"]
+[ext_resource type="PackedScene" path="res://art_kit/A_carriers/hydric/drop.glb" id="3"]
+[ext_resource type="Material" path="res://art_lab/atomic_studio/hydric/inspection_clay.tres" id="4"]
+[ext_resource type="Script" path="res://art_lab/atomic_studio/hydric/solids/optical_study.gd" id="5"]
+[ext_resource type="Shader" path="res://art_lab/atomic_studio/hydric/solids/cove.gdshader" id="6"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.095, 0.105, 0.13, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.775, 0.834, 0.94, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 1
+tonemap_mode = 4
+ssao_enabled = true
+ssao_radius = 0.46
+ssao_intensity = 3.2
+ssao_light_affect = 0.45
+glow_enabled = false
+
+[sub_resource type="ShaderMaterial" id="floor"]
+shader = ExtResource("6")
+shader_parameter/pure_clay = true
+
+[sub_resource type="ShaderMaterial" id="sweep"]
+shader = ExtResource("6")
+
+[node name="OpticalStudy" type="Node3D"]
+script = ExtResource("5")
+clay = ExtResource("4")
+neutral = SubResource("floor")
+backdrop = SubResource("sweep")
+
+[node name="Studio" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-46, -43, 0)
+light_color = Color(1, 0.952, 0.906, 1)
+light_energy = 3.75
+shadow_enabled = true
+shadow_blur = 4.0
+directional_shadow_max_distance = 55.0
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-28, 142, 0)
+light_color = Color(0.77, 0.846, 1, 1)
+light_energy = 1.18
+
+[node name="Canopy" type="OmniLight3D" parent="."]
+position = Vector3(2.65, 8.8, -2.8)
+light_color = Color(0.64, 0.81, 1, 1)
+light_energy = 19.0
+light_size = 1.9
+omni_range = 18.0
+
+[node name="Plinth" parent="." instance=ExtResource("2")]
+
+[node name="Samples" type="Node3D" parent="."]
+
+[node name="Reference" parent="Samples" instance=ExtResource("1")]
+
+[node name="Curved" parent="Samples" groups=["AutoFrame"] instance=ExtResource("3")]
+visible = false
+
+[node name="Small" parent="Samples" groups=["AutoFrame"] instance=ExtResource("3")]
+visible = false
+scale = Vector3(0.2, 0.2, 0.2)
+
+[node name="Views" type="Node3D" parent="."]
+
+[node name="Portrait" type="Camera3D" parent="Views"]
+transform = Transform3D(0.995737255, 0.00642035203, -0.0920113027, 5.82926596e-10, 0.997574389, 0.0696086213, 0.0922350287, -0.0693118945, 0.993322015, -1.61000001, 5.38000107, 24.8299999)
+fov = 23.076771
+near = 0.04
+current = true
+
+[node name="Horizon" type="Camera3D" parent="Views"]
+transform = Transform3D(1, 0, 0, 0, 0.999683022, -0.0251772031, 0, 0.0251772031, 0.999683022, -0.560000002, 2.95000124, 27)
+fov = 21.9363889
+near = 0.04
+
+[node name="Wing" type="Camera3D" parent="Views"]
+transform = Transform3D(0.822887838, -0.115032092, 0.556437969, 2.99787573e-08, 0.97929287, 0.202448592, -0.568203807, -0.166592479, 0.805848241, 14.6499996, 8.1600008, 20.4200001)
+fov = 26.2943762
+near = 0.04
+
+[node name="High" type="Camera3D" parent="Views"]
+transform = Transform3D(0.943303406, 0.262742609, -0.202842206, 1.32434685e-08, 0.611096203, 0.791556299, 0.33193168, -0.746677756, 0.576449096, -4.17000008, 20.6000004, 12.3999987)
+fov = 32.2314173
+near = 0.04
+
+[node name="Back" type="Camera3D" parent="Views"]
+transform = Transform3D(-0.808309615, 0.0413148031, -0.587306321, 2.99227594e-08, 0.997534871, 0.0701728016, 0.588757694, 0.0567213334, -0.806316972, -12.8199997, 5.00999928, -18.0699997)
+fov = 26.472237
+near = 0.04
+
+[node name="Detail" type="Camera3D" parent="Views"]
+transform = Transform3D(0.94438082, -0.013602756, 0.328572482, -2.02899422e-08, 0.999144137, 0.0413641855, -0.328853935, -0.0390635505, 0.943572521, 7.26999998, 3.74000049, 12.3999996)
+fov = 19.5125797
+near = 0.04
+
+[node name="Raking" type="Camera3D" parent="Views"]
+transform = Transform3D(0.872703671, -0.26626718, 0.409255564, 4.53257272e-08, 0.838208616, 0.545349777, -0.488250285, -0.475928694, 0.731507778, 8.69999981, 13.4000006, 14.5999994)
+fov = 31.5518296
+near = 0.04
+
+[node name="Guide" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="Title" type="Label" parent="Guide"]
+offset_left = 52.0
+offset_top = 40.0
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 32
+
+[node name="Values" type="Label" parent="Guide"]
+offset_left = 54.0
+offset_top = 98.0
+theme_override_colors/font_color = Color(0.6, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 21
+
+[node name="Controls" type="Label" parent="Guide"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 54.0
+offset_top = -106.0
+offset_bottom = -36.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.83, 0.89, 0.98, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_constants/line_spacing = 7
+text = "1–7  机位      左拖  环视      滚轮  远近      Tab  换形      C  白模      D  光程      L  转灯\nW / A / S  增加湿润、夹气、细裂      Shift  反向      R  复位      H  隐藏说明"

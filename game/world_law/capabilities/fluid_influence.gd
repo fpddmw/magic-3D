@@ -1,10 +1,12 @@
 extends RefCounted
 ## A one-step, finite contribution to a single fluid. A caller funds
-## each step. Only contact history survives, keyed by stable material serial.
+## each step. Only contact history and bounded guide slip survive.
 ## Distances and normals are in the local orthonormal frame of the constraint.
 const SPHERE := 0
 const BOX := 1
 const PLANE := 2
+const CYLINDER := 3
+const PATH := 4
 const DRIVE := 0
 const WEIGHT := 1
 const GUIDE := 2
@@ -31,9 +33,24 @@ var response := 0.
 var reach := 0.
 var direction := Vector3.RIGHT
 var divergent := false
+var tapered := false
 var slide_only := false
 var align := false
+var circulate := false
+var entrain := false
+var along := false
+var swirl := false
+var path := PackedVector3Array()
+var round_m := 0.
+var continuous := false
+var slip := Vector3.ZERO
 var strength := 1.
+var phase := ""
+var participation := {}
+var selection_reach := 0.
+var selection_mask := 0
+var selection_token := 0
+var membership := {}
 var requested_ns := 0.
 var applied_ns := 0.
 var work_j := 0.
@@ -47,6 +64,7 @@ var _normal := Vector3.UP
 
 
 func configure(spatial: Dictionary, op: Dictionary) -> void:
+	phase = op.get("phase","")
 	var geo: Dictionary = spatial.geometry
 	match geo.shape:
 		"sphere":
@@ -55,6 +73,14 @@ func configure(spatial: Dictionary, op: Dictionary) -> void:
 		"box", "plane":
 			shape = BOX if geo.shape == "box" else PLANE
 			half = Vector3(geo.half_m[0], geo.half_m[1], geo.half_m[2])
+		"cylinder":
+			shape = CYLINDER
+			half = Vector3(geo.radius_m,geo.half_length_m,geo.radius_m)
+		"path":
+			shape = PATH
+			half = Vector3.ONE*geo.radius_m
+			round_m = geo.get("round_m",0.)
+			for p in geo.points_m: path.append(Vector3(p[0],p[1],p[2]))
 	acceleration = op.max_accel_m_s2
 	force_n = op.max_force_n
 	match op.ability:
@@ -64,10 +90,15 @@ func configure(spatial: Dictionary, op: Dictionary) -> void:
 			action = DRIVE
 			direction = Vector3(op.direction[0], op.direction[1], op.direction[2]).normalized()
 			divergent = op.distribution == "opposed"
+			tapered = op.distribution == "tapered"
 		"guide_velocity":
 			action = GUIDE
 			slide_only = op.mode == "slide"
 			align = op.mode == "align"
+			circulate = op.mode == "circulate"
+			entrain = op.mode == "entrain"
+			along = op.mode == "along"
+			swirl = op.mode == "swirl"
 			guide_speed = op.speed_m_s
 			response = op.response_s
 			reach = op.reach_m
@@ -78,9 +109,11 @@ func configure(spatial: Dictionary, op: Dictionary) -> void:
 
 func offer(pose: Transform3D, gain: float, dt: float, oldest_serial: int) -> void:
 	# Teleporting a reference cannot teleport its charges. A discontinuous
-	# retarget acquires contacts afresh. W12 will handle swept moving obstacles.
-	if not _motion.sample(pose, dt, 12., 8., gain > 0. and strength > 0.):
+	# retarget acquires contacts afresh, including native contact bits.
+	continuous = _motion.sample(pose, dt, 12., 8., gain > 0. and strength > 0.)
+	if not continuous:
 		_history.clear()
+		slip = Vector3.ZERO
 	for key: int in _history.keys():
 		if key < oldest_serial: _history.erase(key)
 	strength = clampf(gain, 0., 1.)
@@ -121,8 +154,28 @@ func _request(q: Vector3, relative: Vector3, serial: int, spacing: float, dt: fl
 		if _distance > 0. and shape != PLANE:
 			return Vector3.ZERO
 		var axis := _basis * direction
-		return axis * (acceleration * dt * (tanh(q.dot(direction) / spacing) if divergent else 1.))
+		var weight := tanh(q.dot(direction)/spacing) if divergent else 1.
+		if tapered:
+			var u := q.abs()/half
+			weight = 1.-smoothstep(0.,1.,u.length()) if shape==SPHERE else (
+				(1.-smoothstep(0.,1.,u.x))*(1.-smoothstep(0.,1.,u.y))*(1.-smoothstep(0.,1.,u.z)))
+		return axis * (acceleration * dt * weight)
 	var normal := _basis * _normal
+	if entrain:
+		var fade := 1.-smoothstep(0., reach, maxf(_distance,0.))
+		var follow := relative + slip * (.25 / response)
+		return (-follow * ((1.-exp(-dt/response))*fade)).limit_length(guide_speed*dt/response)
+	if circulate:
+		var radial := Vector2(q.x,q.y).length()
+		if radial>half.x+reach or absf(q.z)>reach: return Vector3.ZERO
+		var n := (_basis.x*q.x+_basis.y*q.y)/maxf(.04*half.x,radial)
+		var weight := 1.-smoothstep(.35*reach,reach,absf(q.z))
+		var tangent := guide_speed*(.48+.52*weight)*minf(1.,radial/half.x)
+		var tangent_axis := _basis.z.cross(n)
+		var turn := clampf(relative.dot(tangent_axis),0.,tangent)
+		var desired := tangent_axis*tangent+n*(.31*(half.x-radial)/response-.69*response*turn*turn/maxf(half.x*.1,radial))
+		var gain := (1.-exp(-dt/response))*weight*(1.-smoothstep(.5*reach,reach,radial-half.x))
+		return ((desired.limit_length(guide_speed)-relative)*gain).limit_length(guide_speed*dt/response)
 	if action == LIMIT:
 		var gap := _distance * polarity
 		# A keep-in surface admits the incident stream. Nothing is pulled
@@ -180,8 +233,14 @@ func contribute(points: PackedVector3Array, free: PackedVector3Array, ids: Packe
 	var demand := 0.
 	var first_air := points.size() - strain.size()
 	var gravity_delta := (-gravity * dt).limit_length(limit)
+	var slip_sum := Vector3.ZERO
+	var observed := 0.
 	_trial.resize(points.size())
 	for i in points.size():
+		if selection_token and (selection_token not in membership.get(ids[i],[]) \
+				or points[i].distance_squared_to(_origin)>selection_reach*selection_reach):
+			_trial[i] = Vector3.ZERO
+			continue
 		var offset := points[i] - _origin
 		var q := inverse * offset
 		var impulse := Vector3.ZERO
@@ -190,12 +249,27 @@ func contribute(points: PackedVector3Array, free: PackedVector3Array, ids: Packe
 				impulse = gravity_delta
 		elif _sample(q):
 			var v := free[i] - translation - spin.cross(offset)
+			# A damper follows the frame. The separately paid lift provider
+			# is responsible for offsetting the impulse of gravity.
+			if entrain:
+				v -= gravity * dt
+				var share := weights[i] * (1. - smoothstep(0.,reach,maxf(_distance,0.)))
+				if not phase.is_empty():
+					var fraction: float = participation.get(ids[i],0.)
+					share *= fraction if phase=="solid" else (1.-fraction)
+				observed += share
+				slip_sum += v * share
 			impulse = _request(q, v, ids[i], spacing, dt).limit_length(limit)
 		elif action == LIMIT:
 			_history.erase(ids[i])
 		if i >= first_air: impulse *= active[i-first_air]
+		if not phase.is_empty():
+			var solid: float = participation.get(ids[i], 0.)
+			impulse *= solid if phase == "solid" else 1.-solid
 		_trial[i] = impulse
 		demand += impulse.length() * weights[i]
+	if entrain:
+		slip = (slip+slip_sum*(dt/observed)).limit_length(reach) if observed>0. else Vector3.ZERO
 	if demand <= 0.: return
 	_gain = strength * minf(1., force_n * dt / (unit_kg * demand))
 	requested_ns += demand * strength * unit_kg

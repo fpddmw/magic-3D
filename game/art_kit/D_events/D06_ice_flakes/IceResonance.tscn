@@ -1,0 +1,14 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://art_kit/D_events/D06_ice_flakes/surface_audio.gd" id="1"]
+[ext_resource type="AudioStream" path="res://art_kit/B_media/ice/audio/hoarfrost_1.wav" id="2"]
+[ext_resource type="AudioStream" path="res://art_kit/B_media/ice/audio/hoarfrost_2.wav" id="3"]
+[ext_resource type="AudioStream" path="res://art_kit/B_media/ice/audio/hoarfrost_3.wav" id="4"]
+[ext_resource type="AudioStream" path="res://art_kit/B_media/ice/audio/glacial_split.wav" id="5"]
+[ext_resource type="AudioStream" path="res://art_kit/B_media/ice/audio/glacial_knock.wav" id="6"]
+
+[node name="IceResonance" type="Node3D"]
+script = ExtResource("1")
+formation = Array[AudioStream]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+split = ExtResource("5")
+knock = ExtResource("6")

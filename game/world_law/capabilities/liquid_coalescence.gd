@@ -43,6 +43,7 @@ static func exchange(water) -> int:
 		var closest := -1
 		var best := INF
 		for k in water.position.size():
+			if water.phase and not water.phase.may_merge(air.serials[i],water.serials[k]): continue
 			var d2 := p.distance_squared_to(water.position[k])
 			var core: float = .62 * water.spacing * water._diameter[k]
 			var reach := 1.18 * (radii[i] + core)
@@ -78,12 +79,14 @@ static func exchange(water) -> int:
 			var fraction := float(amount) / total
 			water.position[closest] = water.position[closest].lerp(p, fraction)
 			water.velocity[closest] = water.velocity[closest].lerp(v, fraction)
+			if water.phase: water.phase.absorb(air.serials[i],water.serials[closest],amount,air.masses[i],water.sample_mg[closest])
 			water.sample_mg[closest] = total
 			water.carried_mg[closest] += amount
 			water.set_mass_ratio(closest, float(total) / water.nominal_mg)
 		else:
 			if water.position.size() >= water.MAX_SAMPLES: continue
 			water.add_sample(p, v, 0, float(amount) / water.nominal_mg)
+			if water.phase: water.phase.absorb(air.serials[i],water.serials[-1],amount,air.masses[i],0)
 			water.sample_mg.append(amount)
 			water.carried_mg.append(amount)
 		absorbed += amount

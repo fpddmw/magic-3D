@@ -579,6 +579,7 @@ static func _pack(kind: StringName, data: Dictionary, film_rows: FilmRows) -> Di
 				"curvature_J": data.curvature_J, "radius_m": data.radius_m}
 			if data.get("position") is Vector3: packet.position = data.position
 		&"phase_fraction":
+			if data.has("moving_phase") and not _moving_valid(data): return {}
 			var bed_v: Variant = data.get("bed", data.get("position"))
 			var fp_v: Variant = data.get("footprint", Vector3(0.4, 0.4, 0.4) if String(data.get("mode", "")) == "melt" else null)
 			if not _numbers(data, ["fraction"]) or not bed_v is Vector3 or not (bed_v as Vector3).is_finite() \
@@ -586,6 +587,7 @@ static func _pack(kind: StringName, data: Dictionary, film_rows: FilmRows) -> Di
 					or fp_v[fp_v.min_axis_index()] < 0.0:
 				return {}
 			packet = {"fraction": clampf(data.fraction, 0.0, 1.0), "bed": bed_v, "footprint": fp_v}
+			if data.has("moving_phase"): packet.moving_phase = data.moving_phase
 			if data.has("liquid_m3") or data.has("solid_m3"):
 				if not _quantity(data.get("liquid_m3")) or not _quantity(data.get("solid_m3")) \
 						or not _numbers(data, ["angle_rad", "angular_speed_rad_s"]) or not _vectors(data, ["velocity"]):
@@ -854,6 +856,16 @@ static func _pack(kind: StringName, data: Dictionary, film_rows: FilmRows) -> Di
 				if data.get(vec_k) is Vector3: packet[vec_k] = data[vec_k]
 			if data.has("film_grid"):
 				if not _read_film(data, packet, film_rows): return {}
+			if data.has("depth_grid"):
+				var g: Variant = data.depth_grid
+				if not g is Dictionary or not g.get("lower") is Vector3 or not g.lower.is_finite() \
+						or not _quantity(g.get("pitch")) or g.pitch<=0. or not g.get("shape") is Vector2i \
+						or g.shape.x<1 or g.shape.y<1 or g.shape.x>128 or g.shape.y>128 \
+						or not g.get("depths") is PackedFloat32Array or g.depths.size()!=2*g.shape.x*g.shape.y:
+					return {}
+				for h in g.depths:
+					if not _quantity(h): return {}
+				packet.depth_grid = g
 			if data.get("support_cells") is Array and data.support_cells.all(func(p): return p is Vector3):
 				packet.support_cells = data.support_cells
 			if data.get("h_snow_m") is Array and data.h_snow_m.all(_quantity):
@@ -1015,7 +1027,7 @@ static func _is_value_tree(value: Variant, depth: int) -> bool:
 	elif value is Rect2i: return true
 	elif value is AABB: return value.position.is_finite() and value.size.is_finite()
 	elif value is float: return is_finite(value)
-	elif value is PackedStringArray or value is PackedFloat32Array or value is PackedInt64Array or value is PackedInt32Array or value is PackedVector3Array or value is PackedByteArray: return true
+	elif value is PackedStringArray or value is PackedFloat32Array or value is PackedInt64Array or value is PackedInt32Array or value is PackedVector2Array or value is PackedVector3Array or value is PackedVector4Array or value is PackedByteArray: return true
 	else: return value == null or value is int or value is bool or value is String or value is StringName
 	return true
 
@@ -1026,11 +1038,11 @@ static func _freeze(value: Variant) -> Variant:
 		copy.assign(value)
 		for key in copy:
 			var entry: Variant = copy[key]
-			if entry is Dictionary or entry is Array or entry is PackedStringArray or entry is PackedFloat32Array or entry is PackedInt64Array or entry is PackedInt32Array or entry is PackedVector3Array or entry is PackedByteArray:
+			if entry is Dictionary or entry is Array or entry is PackedStringArray or entry is PackedFloat32Array or entry is PackedInt64Array or entry is PackedInt32Array or entry is PackedVector2Array or entry is PackedVector3Array or entry is PackedVector4Array or entry is PackedByteArray:
 				copy[key] = _freeze(entry)
 		copy.make_read_only()
 		return copy
-	if value is PackedFloat32Array or value is PackedInt64Array or value is PackedInt32Array or value is PackedVector3Array or value is PackedByteArray:
+	if value is PackedFloat32Array or value is PackedInt64Array or value is PackedInt32Array or value is PackedVector2Array or value is PackedVector3Array or value is PackedVector4Array or value is PackedByteArray:
 		return value.duplicate()
 	if value is Array or value is PackedStringArray:
 		var copy: Array = []
@@ -1072,7 +1084,7 @@ static func _read_film(data: Dictionary, packet: Dictionary, rows: FilmRows) -> 
 static func _read_dispersed(data: Dictionary) -> bool:
 	if not _strings(data, ["world_id", "lot"]) or not _finite_scalar(data.get("bed_y")) \
 			or not _finite_scalar(data.get("dt_s")) \
-			or data.medium != "water" or data.dt_s <= 0. or data.dt_s > .1 \
+			or data.medium not in ["water","snow"] or data.dt_s <= 0. or data.dt_s > .1 \
 			or not data.get("world_generation") is int or data.world_generation < 1 \
 			or not data.get("revision") is int or data.revision < 0 \
 			or not data.dispersed is Array or data.dispersed.size() > 2 or data.transferred_mg != 0: return false
@@ -1098,7 +1110,7 @@ static func _read_dispersed(data: Dictionary) -> bool:
 
 ## Packed vectors need their own finite check before the recursive detach.
 static func _read_liquid_samples(data: Dictionary, packet: Dictionary) -> bool:
-	if data.medium != "water" or data.transferred_mg != 0 or data.has("sections") or data.has("flux_mg_s") \
+	if not MediumPhysicsRegistry.PHASE_PAIRS.data.has(data.medium) or data.transferred_mg != 0 or data.has("sections") or data.has("flux_mg_s") \
 			or not _strings(data, ["world_id", "stream_id"]) or data.stream_id != data.world_id \
 			or not data.get("world_generation") is int or data.world_generation < 1 or data.has("spine_points") \
 			or not data.get("active") is bool or not data.liquid_samples is Dictionary:
@@ -1110,6 +1122,10 @@ static func _read_liquid_samples(data: Dictionary, packet: Dictionary) -> bool:
 			or not s.get("links") is PackedInt64Array:
 		return false
 	var count: int = s.position.size()
+	if s.has("temperature_k"):
+		if not s.temperature_k is PackedFloat32Array or s.temperature_k.size() != count: return false
+		for t: float in s.temperature_k:
+			if t <= 0. or not is_finite(t): return false
 	if s.has("unit_mg") and (not s.unit_mg is int or s.unit_mg < 0):
 		return false
 	if count > 128: return false
@@ -1168,6 +1184,13 @@ static func _read_liquid_samples(data: Dictionary, packet: Dictionary) -> bool:
 		for key in s.serials:
 			if key <= prev or key > s.issued: return false
 			prev = key
+	if s.has("bound_serials"):
+		if not s.bound_serials is PackedInt64Array or not s.has("serials") or s.bound_serials.size()+count > 128:
+			return false
+		var lower := 0
+		for key: int in s.bound_serials:
+			if key <= lower or key > s.issued or key in s.serials: return false
+			lower = key
 	if s.has("dt_s") and (not _quantity(s.dt_s) or s.dt_s > .1):
 		return false
 	if data.active != (count > 0) or s.mass_mg < count or (count == 0 and s.mass_mg != 0) \
@@ -1254,4 +1277,118 @@ static func _strings(data: Dictionary, keys: Array) -> bool:
 	for key in keys:
 		var value: Variant = data.get(key)
 		if not (value is String or value is StringName) or String(value).is_empty(): return false
+	return true
+
+static func _moving_valid(data: Dictionary) -> bool:
+	var s: Variant = data.moving_phase
+	if not s is Dictionary or not MediumPhysicsRegistry.PHASE_PAIRS.data.has(s.get("substance","water")) \
+			or not _numbers(s,["melting_k"]) or s.melting_k <= 0. \
+			or not s.get("revision") is int or s.revision < 0 or not _strings(s,["lot"]) \
+			or not s.get("solid") is Dictionary or not s.get("aerosol") is Dictionary \
+			or not _numbers(s,["bed_y"]) or not _strings(data,["world_id"]) or not data.get("world_generation") is int \
+			or data.world_generation < 1 or not s.get("liquid_mg") is int or s.liquid_mg < 0 \
+			or not s.get("solid_mg") is int or s.solid_mg != data.get("ice_mass_mg") or s.solid_mg < 0: return false
+	if s.has("resolved"):
+		var q: Variant = s.resolved
+		if not q is Dictionary or not q.get("samples") is PackedByteArray \
+				or not q.get("count") is int or q.count<0 or q.count>32768 or q.samples.size()!=q.count*64 \
+				or not _vectors(q,["lower","upper"]) or not _numbers(q,["spacing_m","density_kg_m3","solid_density"]) \
+				or minf(q.spacing_m,minf(q.density_kg_m3,q.solid_density))<=0. \
+				or not s.solid.is_empty() or (q.count==0)!=(s.liquid_mg+s.solid_mg==0):
+			return false
+		if q.has("survey"):
+			if not q.survey is PackedByteArray or q.survey.size()!=q.count*32 \
+					or not q.get("changes") is PackedByteArray or q.changes.size()%48 or q.changes.size()>q.count*48 \
+					or not q.get("impacts") is Array or not _vectors(q,["gravity"]) \
+					or not _numbers(q,["dt_s","capacity_j_kg_k","fusion_j_kg"]) or q.dt_s<0. \
+					or q.capacity_j_kg_k<=0. or q.fusion_j_kg<=0.: return false
+			if q.has("bounds"):
+				if not q.bounds is PackedVector3Array or q.bounds.size() not in [0,4,6]: return false
+				for i in range(0,q.bounds.size(),2):
+					var lo: Vector3 = q.bounds[i]
+					var hi: Vector3 = q.bounds[i+1]
+					if not lo.is_finite() or not hi.is_finite() or lo.min(hi)!=lo: return false
+			for contact in q.impacts:
+				if not contact is Dictionary or not _vectors(contact,["position","impulse"]): return false
+		elif q.has("changes") or q.has("impacts"):
+			return false
+		if q.has("damage_field") and (not q.damage_field is PackedByteArray or q.damage_field.size()!=q.count*32):
+			return false
+		if q.has("facets"):
+			if not q.facets is PackedByteArray or q.facets.size()<16: return false
+			var regions: int = q.facets.decode_u32(0)
+			var vertices: int = q.facets.decode_u32(4)
+			var contacts: int = q.facets.decode_u32(12)
+			if regions<1 or regions>512 or vertices>regions*504+contacts*168 or vertices%3!=0 \
+					or not q.get("sections") is PackedByteArray or contacts>regions*q.count or q.sections.size()!=40*contacts \
+					or regions+q.facets.decode_u32(8)!=q.count or q.facets.size()!=16+512*regions+40*vertices:
+				return false
+	for group in ["solid","aerosol"]:
+		var p: Dictionary = s[group]
+		var rigid: bool = group == "solid"
+		if rigid and p.is_empty() and (s.solid_mg == 0 or s.has("resolved")): continue
+		if not p.get("position") is PackedVector3Array or not p.get("velocity") is PackedVector3Array \
+				or not p.get("serials") is PackedInt64Array or not p.get("masses_mg") is PackedInt64Array \
+				or not p.get("radii") is PackedFloat32Array: return false
+		var count: int = p.position.size()
+		if count > 128 or p.velocity.size()!=count or p.serials.size()!=count or p.radii.size()!=count \
+				or p.masses_mg.size()!=count: return false
+		if rigid:
+			if not p.get("stretch") is PackedVector3Array or p.stretch.size() != count \
+					or not p.get("seams") is PackedInt64Array: return false
+			if not p.get("seam_m2") is PackedFloat32Array or p.seam_m2.size() != p.seams.size() \
+					or p.seams.size() > (count*(count-1) >> 1): return false
+			var living := {}
+			for i in count:
+				var axes: Vector3 = p.stretch[i]
+				if not axes.is_finite() or minf(axes.x,minf(axes.y,axes.z)) <= 0. \
+						or absf(axes.x*axes.y*axes.z-1.) > .001: return false
+				living[p.serials[i]] = true
+			var seams := {}
+			for e in p.seams.size():
+				var edge: int = p.seams[e]
+				if not _quantity(p.seam_m2[e]) or p.seam_m2[e] <= 0.: return false
+				var a := edge >> 32
+				var b := edge & 0xffffffff
+				if a >= b or not living.has(a) or not living.has(b) or seams.has(edge): return false
+				seams[edge] = true
+			if p.has("section_m"):
+				if not p.get("shoulders") is PackedVector2Array or not p.get("grain_ids") is PackedInt64Array or not p.get("profiles") is PackedVector3Array \
+						or not p.get("offsets") is PackedVector3Array: return false
+				if not p.section_m is PackedVector3Array or not p.get("orientation") is PackedVector4Array \
+						or not p.get("island") is PackedInt32Array or not p.get("predecessors") is PackedInt64Array \
+						or not p.get("bound_fraction") is PackedFloat32Array: return false
+				for key in ["section_m","orientation","island","predecessors","bound_fraction","grain_ids","profiles","offsets","shoulders"]:
+					if p[key].size() != count: return false
+				for i in count:
+					var m: Vector3 = p.section_m[i]
+					var shape: Vector3 = p.profiles[i]
+					var ridge: Vector2 = p.shoulders[i]
+					if not shape.is_finite() or not p.offsets[i].is_finite() or shape.y <= 0. or shape.y > 1. \
+							or not ridge.is_finite() or ridge.x < 0. or ridge.x >= 1. or ridge.y < 0. or ridge.y > 1. \
+							or (ridge.x > 0. and ridge.y+.000001 < lerpf(1.,shape.y,ridge.x)) \
+							or p.grain_ids[i] < 0 or (p.grain_ids[i] and m.y <= 0.): return false
+					if not m.is_finite() or (m != Vector3.ZERO and minf(m.x,minf(m.y,m.z)) <= 0.) \
+							or not p.orientation[i].is_finite() or absf(p.orientation[i].length_squared()-1.) > .001 \
+							or p.island[i] < 0 or p.predecessors[i] < 0 or p.predecessors[i] >= p.serials[i] \
+							or (p.predecessors[i] != 0 and not seams.has(p.predecessors[i] << 32 | p.serials[i])) \
+							or not _quantity(p.bound_fraction[i]) or p.bound_fraction[i] > 1.: return false
+			if not p.get("spin") is PackedVector4Array or p.spin.size()!=count \
+					or not p.get("rest") is PackedVector3Array or not p.get("fracture") is PackedByteArray \
+					or not p.get("piece") is PackedInt32Array or p.rest.size()!=count or p.fracture.size()!=count \
+					or p.piece.size()!=count: return false
+		elif not p.get("rest") is PackedVector3Array or p.rest.size()!=count or not p.get("wet") is PackedFloat32Array or p.wet.size()!=count or not p.get("mist_mg") is int:
+			return false
+		var total := 0
+		var previous := 0
+		for i in count:
+			if not p.position[i].is_finite() or not p.velocity[i].is_finite() or not is_finite(p.radii[i]) \
+					or p.radii[i] <= 0. or p.serials[i] <= previous or p.masses_mg[i] <= 0: return false
+			if rigid:
+				if not p.spin[i].is_finite() or not p.rest[i].is_finite() or p.fracture[i] > 1: return false
+			elif not p.rest[i].is_finite() or not _quantity(p.wet[i]) or p.wet[i]>1.: return false
+			total += p.masses_mg[i]
+			previous = p.serials[i]
+		if total != (s.solid_mg if rigid else p.get("mass_mg")): return false
+		if not rigid and (p.mist_mg < 0 or p.mist_mg > total): return false
 	return true

@@ -1,0 +1,315 @@
+{
+  "version": "0.5",
+  "id": "deposit_solid",
+  "label": "连续凝生",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "material_phase",
+    "intent": "从获准的起点供给固相。可选择供给上限、起点分布、横向扩展与轴向推进的速率比、截面和转向。各选择须在同一图上全量再准入。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "metered_create"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "matter": {
+        "type": "MaterialHandle"
+      },
+      "aim": {
+        "type": "Locus"
+      },
+      "source": {
+        "type": "FlowHandle"
+      },
+      "outlet": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      },
+      "surface": {
+        "kind": "substrate",
+        "choices": {
+          "attached": {
+            "attachment": "solid"
+          },
+          "free": {
+            "attachment": "open"
+          }
+        }
+      },
+      "roots": {
+        "kind": "seed_layout",
+        "choices": {
+          "row": {
+            "count": 5,
+            "span_m": 0.308,
+            "spread_rad": 0
+          },
+          "pair": {
+            "count": 2,
+            "span_m": 0.19,
+            "spread_rad": 0
+          },
+          "fan": {
+            "count": 5,
+            "span_m": 0.134,
+            "spread_rad": 0.685
+          },
+          "wide": {
+            "count": 9,
+            "span_m": 0.46,
+            "spread_rad": 0.34
+          },
+          "distributed": {
+            "count": 13,
+            "span_m": 1.74,
+            "spread_rad": 0.265
+          },
+          "dense": {
+            "count": 15,
+            "span_m": 1.4,
+            "spread_rad": 0.26
+          },
+          "ribbon": {
+            "count": 14,
+            "span_m": 1.50,
+            "spread_rad": 0.12
+          }
+        }
+      },
+      "section": {
+        "kind": "cross_section",
+        "choices": {
+          "thin": {
+            "section_m": [
+              0.088,
+              0.038
+            ],
+            "taper_m_inv": 0.11
+          },
+          "narrow": {
+            "section_m": [
+              0.084,
+              0.076
+            ],
+            "taper_m_inv": 0.6
+          },
+          "oval": {
+            "section_m": [
+              0.142,
+              0.117
+            ],
+            "taper_m_inv": 0.36
+          },
+          "broad": {
+            "section_m": [
+              0.46,
+              0.34
+            ],
+            "taper_m_inv": 0.43
+          },
+          "blade": {
+            "section_m": [
+              0.795,
+              0.252
+            ],
+            "taper_m_inv": 1.94
+          }
+        }
+      },
+      "turn": {
+        "kind": "steering",
+        "choices": {
+          "toward": {
+            "bend_rad_m": 2.85
+          }
+        }
+      },
+      "splay": {
+        "kind": "seed_depth",
+        "choices": {
+          "deep": {
+            "depth_m": 0.86
+          },
+          "shallow": {
+            "depth_m": 0.132
+          },
+          "middle": {
+            "depth_m": 0.38
+          }
+        }
+      },
+      "spread": {
+        "kind": "face_mobility",
+        "choices": {
+          "axial": {
+            "lateral_ratio": 0.126
+          },
+          "open": {
+            "lateral_ratio": 0.32
+          },
+          "lateral": {
+            "lateral_ratio": 1.4
+          },
+          "slender": {
+            "lateral_ratio": 0.077
+          },
+          "balanced": {
+            "lateral_ratio": 0.222
+          }
+        }
+      },
+      "flux": {
+        "kind": "inlet_capacity",
+        "choices": {
+          "high": {
+            "rate_kg_s": 55,
+            "total_kg": 224
+          }
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "matter",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "连续凝生",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "substance",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "substance",
+        "kind": "Material",
+        "source": {
+          "kind": "Create",
+          "ref": "@caster"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "sphere",
+            "radius_m": 2.6
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Create",
+              "ability": "metered_create",
+              "axis": "aim",
+              "supply": "source",
+              "launch": "local",
+              "rate_kg_s": 5.0,
+              "speed_m_s": 0.0,
+              "offset_m": 0,
+              "target": "region_0",
+              "outlet": "outlet",
+              "total_kg": 18,
+              "front": {
+                "count": 1,
+                "span_m": 0,
+                "spread_rad": 0,
+                "section_m": [
+                  0.155,
+                  0.132
+                ],
+                "taper_m_inv": 0.59,
+                "bend_rad_m": 0
+              }
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

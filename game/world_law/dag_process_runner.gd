@@ -4,6 +4,7 @@ extends Node3D
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Graph = preload("res://world_law/runner_ops/admitted_graph.gd")
 const Operators = preload("res://world_law/runner_ops/world_capabilities.gd")
+const MaterialProcess = preload("res://world_law/runner_ops/material_process.gd")
 const MICRO := 1_000_000.0
 
 var readout_bus: Object:
@@ -131,10 +132,26 @@ func start(book: Ledger, cast_id: String, actor: String, admitted: Dictionary,
 				var spec: Dictionary = rule.targets[port]
 				var live := _resolve_port(rule, port)
 				if live.get("type") != spec.type: return _fail("stale_or_uncontrolled_input")
-				if spec.type == "FlowHandle":
+				if spec.type in ["FlowHandle", "MaterialHandle"]:
 					var endpoint := book.live_handle(live.pin, actor)
 					if not endpoint or endpoint.signature != spec.medium or endpoint.right != spec.right or endpoint.lot != spec.lot:
 						return _fail("flow_signature_mismatch")
+					if endpoint.right=="act" and _graph.fluid.timed:
+						var domain = endpoint.endpoint.get_ref()
+						var n: Dictionary = _nodes[rule.entry]
+						var recipe: Dictionary = n.contract.process
+						if (recipe.has("select") or recipe.has("selected_by")) and not domain.phase:
+							return _fail("selection_unavailable")
+						var route: String = recipe.get("via","volume")
+						if route=="contact" and not is_instance_valid(domain.solids):
+							return _fail("missing_contact_provider")
+						var resolved: bool = recipe.get("frame","")=="front" or route!="volume"
+						if not domain.quadrature and (rule.selection_type=="MaterialHandle" or resolved):
+							n.refine = Operators.FlowOps.can_refine(n,_nodes)
+							if resolved and not n.refine:
+								return _fail("incompatible_transfer_resolution")
+					if endpoint.right=="act" and not _nodes[rule.entry].get("refine",false) and not Operators.FlowOps.supported(endpoint.endpoint.get_ref(),_nodes[rule.entry].operations.active):
+						return _fail("incompatible_transfer_resolution")
 					if endpoint.right == "create":
 						var op: Dictionary = _nodes[rule.entry].operations.active[0]
 						var binding: Dictionary = rule.bindings[op.outlet]
@@ -207,6 +224,24 @@ func state(node_id: String) -> String:
 	return _nodes.get(node_id, {}).get("state", "")
 
 
+## Inspector only. Return scalars, never a live provider or a material
+## token. This is the admitted effort, not proof of a world transfer.
+func process_status(rule_key: String) -> Dictionary:
+	if not _graph or not _graph.fluid or not _graph.fluid.timed or not _rules.has(rule_key): return {}
+	var item: Dictionary = _nodes[_rules[rule_key].entry]
+	var op: Dictionary = item.operations.active[0]
+	var action: String = op.ability
+	if action=="exchange_heat": action = op.direction
+	if action=="guide_velocity": action = op.mode
+	var memory = item.get("memory")
+	return {"state":item.state,"completion":item.get("done_event",""),"action":action,
+		"via":item.contract.process.get("via","volume") if op.ability=="exchange_heat" else "",
+		"fraction":item.get("flow_gain",0.) if item.state=="active" else 0.,
+		"fired":memory.fired if memory else 0,"received_mg":memory.received if memory else 0,
+		"selected_mg":memory.sample.get("mg",0) if memory else 0,
+		"stopped":memory.stopped if memory else false,"charge_micro":item.get("step_paid_micro",0)}
+
+
 func failure_reason() -> String:
 	if not error.is_empty(): return error
 	for id in _order:
@@ -228,7 +263,7 @@ func field_address(declaration: String) -> Dictionary:
 
 ## Animation or input may signal a declared event. Physics steps settle it.
 func notify(node_id: String, event: String) -> bool:
-	if not running or state(node_id) != "active" or event in ["timeout", "interrupt", "contact"] \
+	if not running or (_graph.fluid and _graph.fluid.timed) or state(node_id) != "active" or event in ["timeout", "interrupt", "contact"] \
 			or not _has_event(_nodes[node_id], event) or not _nodes[node_id].event.is_empty():
 		return false
 	_nodes[node_id].event = event
@@ -320,6 +355,29 @@ func advance(dt: float) -> void:
 		# A tap released before activation never acquires material or mana.
 		cancel(_release_requested)
 		return
+	if _graph.fluid and _graph.fluid.timed and _paid_upfront and _release_requested.is_empty():
+		# Sample only the previous committed state. Resolve representation
+		# changes before ANY contributor quotes or posts an operation.
+		for id in _order:
+			var item: Dictionary = _nodes[id]
+			if item.state!="active" or not item.get("refine",false): continue
+			var rule: Dictionary = _rules[item.rule]
+			var lot = rule.selected.endpoint
+			if not _guard(rule).is_empty(): continue
+			if not lot.quadrature and not lot.refine_mobile(lot.refinement_accuracy):
+				_abort(item,"unavailable_continuous_share")
+				continue
+			item.refine = false
+		for id in _order:
+			var item: Dictionary = _nodes[id]
+			if item.state!="active": continue
+			var rule: Dictionary = _rules[item.rule]
+			if not _guard(rule).is_empty(): continue
+			if not Operators.FlowOps.supported(rule.selected.endpoint,item.operations.active):
+				_abort(item,"incompatible_transfer_resolution")
+				continue
+			if not item.memory.sample_step(self,item,rule.selected.endpoint,dt):
+				_abort(item,"material_observation_unavailable")
 	if _graph.fluid and _paid_upfront and _release_requested.is_empty() and not _fundable_flow(dt):
 		cancel("reserve_depleted")
 		return
@@ -330,8 +388,10 @@ func advance(dt: float) -> void:
 		if node.state == "pending":
 			var readiness := _readiness(node)
 			if readiness < 0:
-				node.state = "aborted"
-				node.reason = "upstream_aborted"
+				var bypass: bool = _graph.fluid!=null and _graph.fluid.timed and not node.parents.any(
+					func(e): return _nodes[e.from].state=="aborted")
+				node.state = "skipped" if bypass else "aborted"
+				node.reason = "other_completion" if bypass else "upstream_aborted"
 				_drop_fields(node)
 			elif readiness > 0:
 				_enter(node)
@@ -350,6 +410,15 @@ func advance(dt: float) -> void:
 ## before anyone changes the lot. Do not let iteration order spend the last
 ## fraction on one contributor or keep a closed tap channeling indefinitely.
 func _fundable_flow(dt: float) -> bool:
+	# Resolve every reference and formation field against the same
+	# pre-transfer state. No graph ordering may grant free growth bias.
+	var formation := {}
+	for id in _order:
+		var node: Dictionary = _nodes[id]
+		if node.state!="active" or not node.event.is_empty(): continue
+		var rule: Dictionary = _rules[node.rule]
+		if not _guard(rule).is_empty(): continue
+		Operators.FlowOps.prepare(node,rule,_flow_controls,self,formation,dt)
 	var total := 0
 	for id in _order:
 		var node: Dictionary = _nodes[id]
@@ -358,8 +427,14 @@ func _fundable_flow(dt: float) -> bool:
 		if not _guard(rule).is_empty(): continue
 		var prior: float = node.get("effort_s", 0.)
 		var delta := minf(dt, node.duration - node.elapsed)
-		node.flow_gain = Operators.FlowOps.gain(node, rule, _flow_controls, delta, self)
-		node.next_effort_s = prior + delta * node.flow_gain
+		node.flow_gain = Operators.FlowOps.gain(node, rule, _flow_controls, delta, self,formation)
+		var effort: float = node.flow_gain
+		if _graph.fluid.timed:
+			# One bounded monitor remains live through quiet intervals.
+			# Only the balance of the admitted tariff scales with effort.
+			var monitor := float(MaterialProcess.SPEC.data.listen_per_s)
+			effort = lerpf(minf(1.,monitor/node.rate),1.,effort)
+		node.next_effort_s = prior + delta * effort
 		node.flow_due = roundi(node.rate * node.next_effort_s * MICRO) - roundi(node.rate * prior * MICRO)
 		total += int(node.flow_due) + int(node.issue_micro)
 	return _book.account(_mana_id).available_micro >= maxi(1, total) \
@@ -375,7 +450,7 @@ func issue_flow(node: Dictionary, issuer: String, batch: String, mg: int) -> boo
 		return false
 	_operation += 1
 	var key := "%s/%s/issue/%d" % [_cast, node.id, _operation]
-	var result := _book.commit_arcane_creation(_mana_id, key, issuer, batch, "water", mg,
+	var result := _book.commit_arcane_creation(_mana_id, key, issuer, batch, _book.lot_origin(batch).medium_profile, mg,
 		int(_graph.fluid.tariff.creation_micro_per_mg))
 	if result.created_mg != mg or result.spent_micro != amount: return false
 	_spent_mana_micro += amount
@@ -394,7 +469,7 @@ func _readiness(node: Dictionary) -> int:
 		if upstream.state == "completed" and upstream.done_event == edge.event \
 				and (edge.when == "always" or upstream.done_guard == edge.when):
 			status = 1
-		elif upstream.state in ["completed", "aborted"]:
+		elif upstream.state in ["completed", "aborted", "skipped"]:
 			status = -1
 		parents[edge.from] = maxi(parents.get(edge.from, -1), status)
 	var outcomes := parents.values()
@@ -431,6 +506,11 @@ func _enter(node: Dictionary) -> void:
 	if not issue.is_empty() or actions.has("error"):
 		_abort(node, issue if not issue.is_empty() else actions.error)
 		return
+	if _graph.fluid and _graph.fluid.timed:
+		node.memory = MaterialProcess.new()
+		if not node.memory.enter(self,node,rule.selected.endpoint):
+			_abort(node,"invalid_process_reference")
+			return
 	if not _spend(node.id, charges):
 		_abort(node, "reserve_depleted")
 		return
@@ -482,7 +562,7 @@ func _bind_live(rule: Dictionary, charges: Dictionary) -> String:
 	for id in charges:
 		if _book.account(id).available_micro < charges[id]:
 			return "reserve_depleted"
-	if rule.selection_type == "FlowHandle":
+	if rule.selection_type in ["FlowHandle", "MaterialHandle"]:
 		return Operators.FlowOps.bind(_book, _actor, rule, _holder(rule))
 	var bound: Dictionary = rule.inputs_live[rule.input]
 	if _ops.area_gravity(rule) or (bound.type != "Locus" and rule.selection_type not in ["BodySet", "FieldHandle"]):
@@ -774,7 +854,7 @@ func _resolve(binding: Dictionary, expected: String) -> Dictionary:
 			return {}
 	if not _name(pin.get("key")) or not _generation(pin.get("generation")) \
 			or (pin.get("kind") != "world" and not Ledger.HANDLE_TYPES.has(pin.get("kind"))) \
-			or pin.get("view") not in ["handle", "position", "members"]:
+			or pin.get("view") not in ["handle", "position", "members", "material"]:
 		return {}
 	if pin.kind == "world":
 		var body := _book.live_body(pin)
@@ -788,6 +868,8 @@ func _resolve(binding: Dictionary, expected: String) -> Dictionary:
 	var handle := _book.live_handle(pin, _actor)
 	if not handle:
 		return {}
+	if pin.view == "material":
+		return {"type": expected, "pin": pin} if expected == "MaterialHandle" and handle.kind == "flow" and handle.right == "act" else {}
 	if pin.view == "position":
 		return {"type": "Locus", "position": handle.position, "pin": pin} \
 			if expected == "Locus" and handle.position is Vector3 and handle.kind != "reserve" else {}
@@ -1105,6 +1187,8 @@ func _sync_output_knots(rule: Dictionary) -> void:
 
 
 func _finish() -> void:
+	for node in _nodes.values():
+		if node.has("memory"): node.memory.window = null
 	var projected_mutable_knots: Array[String] = []
 	for rule in _rules.values():
 		var has_project := false

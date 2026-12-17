@@ -107,8 +107,7 @@ func _physics_process(delta: float) -> void:
 	_drive = _drive.move_toward(desired, 7.5 * delta)
 	var planar := _drive + _kick
 	velocity = Vector3(planar.x, velocity.y, planar.z) + get_gravity() * delta
-	move_and_slide()
-	CharacterSupport.after_slide(self, mass)
+	CharacterSupport.move(self, mass, delta)
 	_kick = _kick.move_toward(Vector3.ZERO, 6.8 * delta)
 	rig.step(delta * snow_stride_scale if state == &"approach" else delta)
 

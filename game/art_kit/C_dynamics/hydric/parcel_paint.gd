@@ -169,7 +169,8 @@ func update(s: Dictionary, adjacent: Array[PackedInt32Array], groups: PackedInt3
 		_w[i] = Vector4(g.z.x, g.z.y, g.z.z, _labels[i].z)
 		var serial := i if serials.is_empty() else (serials[i]-1) % 65536
 		var incoming: bool = s.get("unit_mg", 0) > 0 and serials[i] > prior_issued and (parents.is_empty() or not parents[i])
-		_geometry[i] = Vector4(serial, floors[i] if not floors.is_empty() else s.bed_y, 0., float(incoming))
+		var t: float = s.temperature_k[i] if s.has("temperature_k") else 0.
+		_geometry[i] = Vector4(serial, floors[i] if not floors.is_empty() else s.bed_y, t, float(incoming))
 		_motion[i] = Vector4(speed.x, speed.y, speed.z, strain / maxf(1., support))
 	_previous = points.duplicate()
 	# Reuse the readout's graph. The projection rebuilds its arrays next tick.

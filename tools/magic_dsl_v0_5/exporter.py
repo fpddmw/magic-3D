@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from . import flow
+from . import flow, material_process
 from .linker import AdmittedCast, ClauseLinker, ClauseUse, OutputRef
 from .schema import ClauseLibrary, LearnedClause, PortType
 from .world import Body, Knot, LiveHandle, Locus, WorldAddress, WorldSnapshot
@@ -95,7 +95,7 @@ def _cast_profile(cast, nodes, contracts):
     return {
         "sustain_mode": sustain_mode,
         "min_commit_s": min_commit_s,
-        "max_channel_s": max_channel_s,
+        "max_channel_s": getattr(cast._admitted, "horizon", max_channel_s),
         "tier": tier,
     }
 
@@ -128,7 +128,7 @@ def export_dag(cast, dag_id=None):
         for port, source in rule.bindings:
             target = targets[port]
             inputs[port] = {"type": target.type.value}
-            if target.type == flow.FLOW:
+            if target.type in flow.PORTS:
                 inputs[port].update(medium=target.signature, right=target.right, lot=target.lot)
             edges.append({"kind": "port_binding", "type": target.type.value,
                           "from": _binding(source, target, rules),
@@ -155,7 +155,8 @@ def export_dag(cast, dag_id=None):
         "entry": sorted(processes["entry"]),
         "nodes": nodes,
         "edges": sorted(edges, key=_compact_json),
-        "port_types": [kind.value for kind in PortType] + ([flow.FLOW.value] if recipe["version"] == flow.EDITION else []),
+        "port_types": [kind.value for kind in PortType] + ([flow.FLOW.value] if recipe["version"] in (flow.EDITION, material_process.EDITION) else [])
+                      + ([flow.MATERIAL.value] if any(rule.selected.type == flow.MATERIAL for rule in cast.rules) else []),
         "ports": ports,
         "scope": scopes,
         "concepts": sorted(recipe["Concepts"], key=lambda row: row["id"]),
@@ -297,11 +298,13 @@ def fixture_casts():
     return cases
 
 
-def _flow_snapshot(settings, outlet):
+def _flow_snapshot(settings, outlet, medium="water"):
     """One motion domain, one lot. An outlet names a world pin, never a position supplied by a recipe."""
     actor = settings["actor"]
     rows = dict(settings["handles"])
-    sites = {"aim": settings["aim"]}
+    sites = {"aim": settings["aim"], **settings.get("loci", {}), **settings.get("thermal_sites", {})}
+    if outlet is None and "receiver" in settings:
+        sites["receiver"] = settings["receiver"]
     if outlet == "weather":
         weather = settings["weather"]
         sites["collection"] = weather["collection"]
@@ -312,6 +315,10 @@ def _flow_snapshot(settings, outlet):
         sites["outlet"] = grant["outlets"][outlet]
         rows["source"] = grant["source"]
         rows["water"] = dict(rows["water"], lot=rows["source"]["lot"])
+    if medium != "water":
+        if not outlet or outlet == "weather":
+            raise ValueError("the studio has no reservoir or incident flux for this medium")
+        rows = {port: dict(row, medium=medium, lot=medium + "/0") for port, row in rows.items()}
     pins = {port: WorldAddress("world", site["id"], site["generation"], "position")
             for port, site in sites.items()}
     bodies = [Body(pin.key, pin.generation, "site", Locus((0, 0, 0))) for pin in pins.values()]
@@ -321,10 +328,12 @@ def _flow_snapshot(settings, outlet):
         handles["flow", row["id"]] = LiveHandle(flow.FLOW, row["generation"], actor,
             signature=row["medium"], lot=row["lot"], right=row["right"],
             outlets=(pins["outlet"],) if row["right"] == "create" else ())
+    domain = pins["water"]
+    pins["matter"] = WorldAddress(domain.kind, domain.key, domain.generation, "material")
     return WorldSnapshot(bodies, handles), pins
 
 
-def flow_casts(programs=None, *, outlet=None):
+def flow_casts(programs=None, *, outlet=None, processes=None, aims=None):
     """Bind manual studies to a live-world snapshot using the regular linker."""
     settings = flow.read(flow.DATA / "assemblies.json")
     actor = settings["actor"]
@@ -334,18 +343,60 @@ def flow_casts(programs=None, *, outlet=None):
     linker = ClauseLinker(library)
     result = {}
     fixtures = programs is None
-    for name, parts in (settings["programs"] if fixtures else programs).items():
+    studies = dict(settings["programs"]) if fixtures else programs
+    if fixtures:
+        aims = settings.get("aims", {})
+        processes = {}
+        for name, item in flow.read(flow.DATA / "sequences.json").items():
+            if name in studies:
+                raise ValueError("duplicate assembly name")
+            studies[name] = item["uses"]
+            settings["bindings"][name] = item.get("outlet")
+            processes[name] = item["processes"]
+    elif processes is not None and (not isinstance(processes, dict)
+                                    or processes.keys() != studies.keys()
+                                    or any(not isinstance(v, dict) for v in processes.values())):
+        raise ValueError("expected a process map for each study")
+    if aims and not aims.keys() <= studies.keys():
+        raise ValueError("unknown study in aim bindings")
+    for name, parts in studies.items():
+        sites = (aims or {}).get(name, {})
+        if not sites.keys() <= parts.keys():
+            raise ValueError("unknown occurrence in aim bindings")
         selected = settings["bindings"].get(name) if fixtures else outlet
-        world, pins = _flow_snapshot(settings, selected)
+        uses_by_name = {}
+        for key, value in parts.items():
+            clause, _, slots = value.partition(":")
+            modifiers = {}
+            for item in slots.split(",") if slots else ():
+                slot, sep, choice = item.partition("=")
+                if not sep or not slot or not choice or slot in modifiers:
+                    raise ValueError("expected distinct slot=choice modifiers")
+                modifiers[slot] = choice
+            uses_by_name[key] = (clause, modifiers)
+        media = {library[c].data["scope"]["selector"]["media"][0] for c, _ in uses_by_name.values()}
+        if len(media) != 1:
+            raise ValueError("one material domain per study")
+        world, pins = _flow_snapshot(settings, selected, media.pop())
         uses = []
-        for key, clause in parts.items():
+        for key, (clause, modifiers) in uses_by_name.items():
             inputs = library[clause].data["execution_boundary"]["inputs"]
             if "collection" in inputs and "collection" not in pins:
                 raise ValueError("bind an existing stream with --weather")
             if "outlet" in inputs and "outlet" not in pins:
                 raise ValueError("bind a creation outlet explicitly with --outlet")
-            uses.append(ClauseUse(key, clause, {k: pins[k] for k in inputs}))
-        result[name] = linker.compose(uses, world=world, actor=actor, mana_budget=300)
+            bindings = {k: pins[k] for k in inputs}
+            if key in sites:
+                # A second spatial reference is a live position, never a
+                # substitute for an intake, grant, material or heat port.
+                site = sites[key]
+                if (site not in {"aim", *settings.get("loci", {})}
+                        or inputs.get("aim", {}).get("type") != "Locus"):
+                    raise ValueError("invalid spatial reference")
+                bindings["aim"] = pins[site]
+            uses.append(ClauseUse(key, clause, bindings, modifiers))
+        result[name] = linker.compose(uses, world=world, actor=actor, mana_budget=300,
+                                      processes=(processes or {}).get(name))
     return result
 
 
@@ -360,9 +411,16 @@ def main():
     sources.add_argument("--weather", action="store_true", help="bind to falling material already in the world")
     sources.add_argument("--outlet", choices=sorted(flow.read(flow.DATA / "assemblies.json")["creation"]["outlets"]),
                         help="bind a study to an authorized creation outlet and its material domain")
-    parser.add_argument("--study", nargs="+", metavar="RULE=CLAUSE",
+    parser.add_argument("--study", nargs="+", metavar="RULE=CLAUSE[:SLOT=CHOICE,...]",
                         help="with --flow, link a fresh study to the lab endpoints and emit only its DAG to stdout")
+    parser.add_argument("--processes", type=Path, help="bounded process contracts by occurrence for --flow --study")
+    parser.add_argument("--aim", action="append", default=[], metavar="RULE=SITE",
+                        help="bind a clause's aim to an independent laboratory position")
     args = parser.parse_args()
+    if args.processes and not args.study:
+        parser.error("--processes requires a study")
+    if args.aim and not args.study:
+        parser.error("--aim requires a study")
     if (args.outlet or args.weather) and not args.study:
         parser.error("selecting a flow source requires --flow --study")
     if args.study:
@@ -374,9 +432,17 @@ def main():
             if not key or not clause or key in parts:
                 parser.error("give each studied clause a distinct rule key as RULE=CLAUSE")
             parts[key] = clause
+        aims = {}
+        for text in args.aim:
+            key, _, site = text.partition("=")
+            if not key or not site or key in aims:
+                parser.error("give each aim a distinct occurrence as RULE=SITE")
+            aims[key] = site
         try:
-            study = flow_casts({"study": parts}, outlet="weather" if args.weather else args.outlet)["study"]
-        except (ValueError, KeyError) as exc:
+            study = flow_casts({"study": parts}, outlet="weather" if args.weather else args.outlet,
+                               aims={"study": aims},
+                               processes={"study": flow.read(args.processes)} if args.processes else None)["study"]
+        except (ValueError, KeyError, OSError) as exc:
             parser.error(str(exc))
         sys.stdout.buffer.write(dag_bytes(study, dag_id="study"))
         return

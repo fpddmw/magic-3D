@@ -1,5 +1,7 @@
 # 顽石归乡 · 诗性魔法与世界响应编排
 
+> 研究提案。保留当时的假设与例句，具体交互、用词和实施顺序未获采纳。现行边界见[语言与编译规范](magic_language_and_compilation_spec.md)，阶段安排见[主线计划](../art_assets/v2/execution_roadmap.md)。
+
 > 工程可行性讨论稿 · 2026-12-11 · 核对基线 `d82cbb1de583c8062f06ec214f2d192033545034`
 >
 > 供决定是否投入一个可玩房间。沿用 [魔法语言与编译规范](magic_language_and_compilation_spec.md)、[工程基座](engineering_foundation.md) 和 [原子演出蓝图](../art_assets/v2/atomic_presentation_blueprint.md)。下文标成提案的内容尚未进入现行合同。冻结的 v0.3、现有存档和语料保持原样。

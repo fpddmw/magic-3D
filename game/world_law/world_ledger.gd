@@ -533,6 +533,15 @@ func _pinned_handle(pin: Dictionary) -> RuntimeHandle:
 	return handle if handle and pin.get("generation") == handle.generation else null
 
 
+## During rigid custody the old domain cannot execute a flow operation.
+## Revalidate its original return address without reviving the handle.
+func owns_flow_destination(pin: Dictionary, actor: String, domain: RefCounted, lot: String) -> bool:
+	var h := _pinned_handle(pin)
+	return h != null and h.kind == "flow" and h.active and h.controller == actor \
+		and h.right == "act" and h.lot == lot and h.endpoint.get_ref() == domain \
+		and live_body(h._endpoint_pins[0]) != null
+
+
 func live_handle(pin: Dictionary, actor: String) -> RuntimeHandle:
 	var handle := _pinned_handle(pin)
 	if not handle or not handle.active or handle.controller != actor:

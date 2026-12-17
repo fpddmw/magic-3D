@@ -12,6 +12,9 @@ const GRAD := 6. * W0 / (SUPPORT * SUPPORT)
 const HEIGHT_SUPPORT := 1.44
 const HEIGHT_GRAD := 24. / (PI * HEIGHT_SUPPORT * HEIGHT_SUPPORT * HEIGHT_SUPPORT * HEIGHT_SUPPORT)
 
+const Network = preload("res://world_law/capabilities/solid_network.gd")
+var structure: Network
+var sections := {} # measured, oriented load sections keyed by stable serial
 var dispersed := Dispersed.new()
 var material: Constitution
 var gravity := Vector3(0., -9.81, 0.)
@@ -159,7 +162,9 @@ func integrate(dt: float) -> void:
 		_applied.resize(3 * (bulk + air))
 	for substep in steps:
 		_dv.fill(gravity * h)
-		_stress(h)
+		# An entirely connected set has no free pair. Keep all external
+		# forces and contacts, restore pairs immediately after a break.
+		if not structure or not structure.one_island(bulk): _stress(h)
 		if air: dispersed.free_motion(h)
 		if not fields.is_empty():
 			_applied.fill(0)
@@ -188,8 +193,11 @@ func integrate(dt: float) -> void:
 			for field in fields:
 				field.account(free_v, initial, delta, shares, unit_kg)
 		if air: dispersed.move(h, _applied, bulk, strain)
+		if structure: structure.predict(self,h)
 		_move(h)
-		_connect(substep == steps-1)
+		if structure: structure.support(self,h)
+		if substep == steps-1 or not structure or not structure.one_island(bulk):
+			_connect(substep == steps-1)
 
 
 # Weakly compressible pressure with a compact normalized poly6 kernel.
@@ -206,13 +214,31 @@ func _stress(dt: float) -> void:
 	for i in position.size():
 		var rho := _density[i]
 		_pressure[i] = c2 * maxf(0., rho - .92) / maxf(.8464, rho*rho)
+	# Most pairs inside an already rigid cluster require no pair solve.
+	# Keep the same pressure kernel for the still-mobile fraction.
+	var bound := PackedFloat32Array()
+	var group := PackedInt32Array()
+	var range_m := PackedFloat32Array()
+	if structure:
+		bound = structure.fraction
+		group = structure.components
+		range_m = structure.contact_bound
 	for pair: int in _neighbours:
 		var i := pair >> 32
 		var j := pair & 0xffffffff
+		var both := false
+		if structure:
+			both = bound[i] > 0. and bound[j] > 0.
+			if both and group[i] == group[j]: continue
 		var d := position[j] - position[i]
 		var r2 := d.length_squared()
 		var distance := sqrt(maxf(.00000001, r2))
 		var direction := d / distance
+		if structure and (bound[i] > 0. or bound[j] > 0.):
+			if distance <= range_m[i]+range_m[j]:
+				structure.resist(self,i,j,direction,distance,dt)
+			if both or bound[i] == 1. or bound[j] == 1.: continue
+		if r2*inv_h2 >= 1.: continue
 		var q := distance / spacing
 		var fall := 1. - r2 * inv_h2
 		var grad := GRAD * fall * fall * q / spacing
@@ -249,6 +275,8 @@ func _stress(dt: float) -> void:
 		var stress := direction * (cohesion * weight - push + damp * weight * closing)
 		var mixing := shear + .22 * approach + .225 * maxf(0., v.length() / spacing - 2.6)
 		var impulse := (stress + mixing * weight * v) * dt
+		if structure:
+			impulse *= (1.-bound[i])*(1.-bound[j])
 		_dv[i] += impulse * weights[j]
 		_dv[j] -= impulse * weights[i]
 
@@ -260,6 +288,7 @@ func _move(dt: float) -> void:
 	var empty: Array[AABB] = []
 	for i in position.size():
 		var radius := spacing * .47 * _diameter[i]
+		if structure: radius = structure.contact_radius(self,i,Vector3.DOWN,radius)
 		var v := velocity[i] + _dv[i]
 		var pt := position[i] + v * dt
 		var floor_level := bed_y
@@ -294,10 +323,12 @@ func _move(dt: float) -> void:
 		if pt.y <= bed_y + radius:
 			grounded = true
 			pt.y = bed_y + radius
-			_record_contact(i, pt - Vector3.UP*radius, v, -v.y)
-			v.x *= wall_slip
-			v.z *= wall_slip
-			v.y = -minf(0., v.y) * material.restitution
+			# Never cancel a separating velocity at a near-bed source.
+			if v.y < 0.:
+				_record_contact(i, pt - Vector3.UP*radius, v, -v.y)
+				v.x *= wall_slip
+				v.z *= wall_slip
+				v.y *= -material.restitution
 		support_y[i] = floor_level
 		contact[i] = int(grounded)
 		position[i] = pt
@@ -305,7 +336,7 @@ func _move(dt: float) -> void:
 
 
 func _record_contact(i: int, point: Vector3, incoming: Vector3, speed: float) -> void:
-	if contact[i] == 0 and speed > 0.:
+	if contact[i] == 0 and speed > 0. and (not structure or structure.fraction[i] == 0.):
 		impacts.append({"position": point, "velocity": incoming, "speed_m_s": speed,
 			"serial": serials[i], "mass_mg": roundi(weights[i] * unit_kg * 1.e6),
 			"impulse_Ns": (1.+material.restitution)*speed*unit_kg*weights[i]})
@@ -330,7 +361,17 @@ func _connect(final := true) -> void:
 	var cutoff2 := cutoff * cutoff
 	var contact2 := (spacing * CONTACT_RADII) ** 2
 	var film2 := (spacing * 1.74) ** 2
-	var factor := 4096. / cutoff
+	# A cross-section may be wider than a fluid kernel. Enlarge the
+	# contact search only. Additional pairs carry no pressure or flux.
+	var search := cutoff
+	var reach := PackedFloat32Array()
+	if not sections.is_empty():
+		reach.resize(n)
+		for i in n:
+			var s: Dictionary = sections.get(serials[i],{})
+			reach[i] = Network.Faces.bound(Vector3(s.width,s.length,s.depth),s.get("slope",Vector2.ZERO)) if not s.is_empty() else spacing*_diameter[i]
+			search = maxf(search,2.*reach[i])
+	var factor := 4096. / search
 	# Keep the original row in the low bits, including for negative x/y/z.
 	var stride := nearest_po2(n)
 	var mask := stride-1
@@ -348,7 +389,10 @@ func _connect(final := true) -> void:
 			if next - code >= bin_limit: break
 			var j := next & mask
 			var d2 := p.distance_squared_to(position[j])
-			if d2 >= cutoff2: continue
+			if d2 >= cutoff2:
+				if not reach.is_empty() and d2 < (reach[i]+reach[j])**2:
+					_neighbours.append((i << 32) | j)
+				continue
 			_neighbours.append((i << 32) | j)
 			var f := 1. - d2 / cutoff2
 			var amount := W0 * f * f * f

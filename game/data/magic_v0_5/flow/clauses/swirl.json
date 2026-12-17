@@ -1,0 +1,191 @@
+{
+  "version": "0.5",
+  "id": "swirl",
+  "label": "切向旋流",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "distributed_liquid",
+    "intent": "只在局部圆柱轴周围施加切向力，保留液体沿轴与径向的来流和离散。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "guide_velocity"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "aim": {
+        "type": "Locus"
+      },
+      "matter": {
+        "type": "MaterialHandle"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      },
+      "scope": {
+        "kind": "spatial_extent",
+        "choices": {
+          "core": {
+            "geometry": {
+              "shape": "cylinder",
+              "radius_m": 0.063,
+              "half_length_m": 0.28
+            }
+          },
+          "broad": {
+            "geometry": {
+              "shape": "cylinder",
+              "radius_m": 0.48,
+              "half_length_m": 0.61
+            }
+          }
+        }
+      },
+      "pace": {
+        "kind": "guide_response",
+        "choices": {
+          "fast": {
+            "speed_m_s": 2.3,
+            "response_s": 0.095,
+            "reach_m": 0.26
+          },
+          "turn": {
+            "speed_m_s": 3.71,
+            "response_s": 0.091,
+            "reach_m": 0.47
+          }
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "matter",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "切向旋流",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "liquid",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "liquid",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "cylinder",
+            "radius_m": 0.095,
+            "half_length_m": 0.16
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Drive",
+              "ability": "guide_velocity",
+              "mode": "swirl",
+              "speed_m_s": 1.45,
+              "response_s": 0.135,
+              "reach_m": 0.24,
+              "max_force_n": 6500,
+              "max_accel_m_s2": 42,
+              "axis": "aim",
+              "target": "region_0",
+              "phase": "liquid"
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

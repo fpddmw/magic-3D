@@ -6,7 +6,7 @@ from graphlib import CycleError, TopologicalSorter
 
 from tools.magic_dsl_v0_3.schema import REG
 
-from . import flow, legacy
+from . import flow, legacy, material_process
 from .schema import PortType, amount, identifier, port_type, require
 from .world import Body, Locus, Target
 
@@ -122,6 +122,7 @@ def _effective_selector(data, modifiers, restrictions):
             allowed = frozenset(group) if allowed is None else allowed & frozenset(group)
     excluded = frozenset(semantic["excluded_media"]) | restrictions.excluded_media
     mode = scale = None
+    flow_slots = {}
     slots = data["execution_boundary"]["modifier_slots"]
     require(type(modifiers) is dict and all(isinstance(name, str) for name in modifiers),
             "modifiers", "expected named modifier attachments", "INVALID_MODIFIER")
@@ -130,7 +131,10 @@ def _effective_selector(data, modifiers, restrictions):
                 name, "modifier is absent from the declared slot", "INVALID_MODIFIER")
         slot = slots[name]
         effect = slot["choices"][choice]
-        if slot["kind"] == "media_filter":
+        if slot["kind"] in flow.FLOW_SLOTS:
+            require(not (flow_slots.keys() & effect.keys()), name, "overlapping material modifiers", "INVALID_MODIFIER")
+            flow_slots.update(deepcopy(effect))
+        elif slot["kind"] == "media_filter":
             allowed = frozenset(effect) if allowed is None else allowed & frozenset(effect)
         elif slot["kind"] == "recipe_scale":
             require(scale is None or scale == effect, name, "conflicting scale modifiers", "INVALID_MODIFIER")
@@ -144,7 +148,7 @@ def _effective_selector(data, modifiers, restrictions):
         require(allowed, source["input"], "selector and restrictions admit no common media",
                 "SEMANTIC_CONFLICT")
     return Selection(source["input"], allowed, excluded, frozenset(source["tags_all"]),
-                     source.get("radius_m")), mode, scale
+                     source.get("radius_m")), mode, scale, flow_slots
 
 
 def _forbidden_mechanisms(data, restrictions):
@@ -188,7 +192,7 @@ class ClauseLinker:
         self.library = library
 
     def compose(self, uses, *, world, actor, mana_budget, context="combat",
-                constraints=Constraints(), co_groups=()):
+                constraints=Constraints(), co_groups=(), processes=None):
         if co_groups:
             require(False, "CoGroup",
                     "unstudied semantic fusion requires altar study; invoke the resulting learned clause",
@@ -250,8 +254,12 @@ class ClauseLinker:
                         self.library.matches(by_key[prior].clause, exe["conflicts"])):
                     require(False, key, "clauses have a declared execution conflict", "CLAUSE_CONFLICT")
 
-            selection, aim_mode, scale = _effective_selector(
+            selection, aim_mode, scale, flow_slots = _effective_selector(
                 data, use.modifiers if use.modifiers is not None else {}, constraints)
+            if flow_slots:
+                # Operate on the renamed private copy only. The normal
+                # combined six-face admission prices the result below.
+                flow.apply_flow_slots(parts[key], next(legacy.delivery_ops(parts[key]))[1], flow_slots)
             if scale is not None:
                 parts[key]["scale"] = scale
             targets = {}
@@ -290,7 +298,7 @@ class ClauseLinker:
                 require(len(bodies) <= REG["limits"]["targets"], key,
                         "selection exceeds the frozen target ceiling", "OVER_BUDGET")
                 selected = Target(PortType.BODY_SET, bodies, selected.position, selected.address)
-            elif selected.type == flow.FLOW:
+            elif selected.type in flow.PORTS:
                 require(selected.right == "act" and selected.signature in (selection.media or ()),
                         key, "flow selection is not controlled or is out of scope", "CONTROL_REQUIRED")
                 for _, op in legacy.delivery_ops(data["recipe"]):
@@ -315,7 +323,7 @@ class ClauseLinker:
             address = selected.address
             # Flow acts only submit bounded contributions to one solver. Its
             # single inlet owns the actual write and is checked above.
-            if address and selected.type not in (PortType.LOCUS, flow.FLOW) and selection.radius_m is None:
+            if address and selected.type not in (PortType.LOCUS, *flow.PORTS) and selection.radius_m is None:
                 resources.add((address.kind, address.key, address.generation))
             for prior, claimed in writes.items():
                 require(prior in ancestors[key] or not resources & claimed, key,
@@ -437,6 +445,9 @@ class ClauseLinker:
                                   tuple((port, produced[key, port][0].type.value) for port, _ in output_ports))
 
         recipe = _merge(parts, order, links)
+        if processes is not None:
+            require(recipe["version"] == flow.EDITION, "processes", "expected learned material operations")
+            material_process.arrange(recipe, plans, processes)
         admitted = legacy.admit(recipe, "composed")
         require(reserve_key is None or admitted.charge_node is None, "reserves",
                 "one recipe cannot use both internal charge and a live reserve", "RESERVE_CONFLICT")

@@ -3,7 +3,7 @@ extends RefCounted
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
 
-const FUSION_UJ_PER_MG := 334_000
+const FUSION_UJ_PER_MG := preload("res://world_law/capabilities/phase_constitution.gd").WATER_FUSION_J_KG
 const ICE_DENSITY := 917_000_000.0
 const YIELD_POROSITY := 0.60
 const CELL_M := 0.16
@@ -270,7 +270,7 @@ func deposit_yield_step(book: Ledger, body: RigidBody3D, source: Ledger.WorldRec
 ## Deposit aerial crystallized snow (from vapor/mist) conservatively onto the physical support beneath.
 func deposit_precipitated(book: Ledger, space: PhysicsDirectSpaceState3D, vapor_ids: Array,
 		drop_center: Vector3, drop_radius: float, requested_mg: int, phi: float,
-		exclude_rids: Array[RID] = [], wind := Vector3.ZERO) -> Dictionary:
+		exclude_rids: Array[RID] = [], wind := Vector3.ZERO, spread := 0.) -> Dictionary:
 	if requested_mg <= 0 or vapor_ids.is_empty() or space == null:
 		return {}
 	var eff_phi := clampf(phi, YIELD_POROSITY, 0.90)
@@ -371,6 +371,14 @@ func deposit_precipitated(book: Ledger, space: PhysicsDirectSpaceState3D, vapor_
 		var dist := (offset - tail * downwind * (1.0 - 1.0 / (1.0 + wind.length()))).length()
 		var rn := clampf(dist / maxf(footprint, CELL_M), 0.0, 1.0)
 		var w := maxf(0.25, 1.0 - 0.55 * rn * rn)
+		# A bounded fall footprint can taper to zero before its support
+		# ends. Normalisation occurs before assigning integer shares.
+		if spread>0.:
+			var along := offset.dot(tail)
+			var deflection := wind.length()/(1.+wind.length())
+			var transverse := offset-along*tail
+			var n := (transverse*(1.+deflection*.96)+tail*along*(1.+deflection*(.65 if along<0. else .04))).length()/footprint
+			w = pow(maxf(0.,1.-n*n),spread)
 		weights[i] = w
 		w_sum += w
 	var allocated := 0
@@ -571,6 +579,8 @@ func melt(book: Ledger, account: Ledger.AccountRecord, operation: String, center
 				break
 		for i: int in shares:
 			patch.cells[i].mass_mg -= shares[i]
+			if patch.get("open_supply",false):
+				patch.cells[i].wet_mg = int(patch.cells[i].get("wet_mg",0)) + int(shares[i])
 		_publish_patch(book, id, patch)
 		if wettable:
 			Flow.set_film_capacity(water, maxi(int(water.components.surface.get("film_capacity_mg", 0)), Flow.wet_mass_mg(water) + melted))
@@ -582,7 +592,7 @@ func melt(book: Ledger, account: Ledger.AccountRecord, operation: String, center
 		sample.melted_mg = melted
 		sample.spent_micro_J = melted * fusion_uJ_mg
 		changes.append(sample)
-		if left == 0:
+		if left == 0 and not patch.get("open_supply",false):
 			_remove_host_patch(id, patch)
 			patches.erase(id)
 	return changes

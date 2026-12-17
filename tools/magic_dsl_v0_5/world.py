@@ -122,7 +122,7 @@ class WorldSnapshot:
             require(isinstance(pin, WorldAddress) and pin.kind != "knot" and type(pin.generation) is int,
                     path, "knot must pin a particular live generation", "INVALID_KNOT")
             return self._resolve_address(pin, actor)
-        require(view in ("handle", "position", "members"), path, "unknown world address view", "INVALID_BINDING")
+        require(view in ("handle", "position", "members") or (kind == "flow" and view == "material"), path, "unknown world address view", "INVALID_BINDING")
         require(type(generation) is int and generation >= 0, path,
                 "live address needs an explicit generation", "INVALID_BINDING")
         if kind == "world":
@@ -138,10 +138,10 @@ class WorldSnapshot:
                 "handle is absent, retired, or from a different generation", "STALE_HANDLE")
         require(handle.controller == actor, path, "caller lacks control of live handle", "CONTROL_REQUIRED")
         if handle.type == flow.FLOW:
-            require(view == "handle" and type(handle.lot) is str and handle.lot
-                    and handle.right in ("draw", "create", "intercept", "act") and handle.signature == "water"
+            require((view == "handle" or (view == "material" and handle.right == "act")) and type(handle.lot) is str and handle.lot
+                    and handle.right in ("draw", "create", "intercept", "act") and handle.signature in flow.MATERIALS
                     and not handle.members and generation > 0, path, "unusable material handle", "INVALID_BINDING")
-            return Target(flow.FLOW, address=address, signature=handle.signature, lot=handle.lot, right=handle.right,
+            return Target(flow.MATERIAL if view == "material" else flow.FLOW, address=address, signature=handle.signature, lot=handle.lot, right=handle.right,
                           outlets=handle.outlets)
         if view == "position":
             require(isinstance(handle.position, Locus) and handle.type != PortType.RESERVE,

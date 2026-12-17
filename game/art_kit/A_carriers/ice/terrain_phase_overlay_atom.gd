@@ -4,6 +4,9 @@ extends Node3D
 ## Supports both packed field textures and single-atom orthogonal uniform previews. Zero child FX!
 
 const TERRAIN_MATERIAL := preload("res://art_kit/B_media/ice/ice_terrain_phase.tres")
+const Support := preload("res://art_kit/A_carriers/ice/surface_support.glb")
+var subject := ""
+var _measured: ImageTexture
 const GRID_W := 160
 const GRID_H := 160
 
@@ -50,7 +53,7 @@ func ensure_initialized() -> void:
 	noise_seed.resize(n)
 	field_bytes.resize(n * 4)
 	aux_bytes.resize(n * 4)
-	_reseed_grid()
+	if subject.is_empty(): _reseed_grid()
 
 	field_image = Image.create_from_data(GRID_W, GRID_H, false, Image.FORMAT_RGBA8, field_bytes)
 	field_texture = ImageTexture.create_from_image(field_image)
@@ -64,13 +67,13 @@ func ensure_initialized() -> void:
 	mat.set_shader_parameter("field_origin_xz", field_origin_xz)
 	mat.set_shader_parameter("field_size_xz", field_size_xz)
 
-	var pm := PlaneMesh.new()
-	pm.size = field_size_xz
-	pm.subdivide_width = 160
-	pm.subdivide_depth = 160
+	var support := Support.instantiate()
+	var pm: Mesh = support.find_children("*","MeshInstance3D",true,false)[0].mesh
+	support.free()
 	mesh_inst = MeshInstance3D.new()
 	mesh_inst.name = "TerrainPhaseOverlayMesh"
 	mesh_inst.mesh = pm
+	mesh_inst.scale = Vector3(field_size_xz.x,1.,field_size_xz.y)
 	mesh_inst.material_override = mat
 	mesh_inst.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -92,8 +95,7 @@ func configure_bounds(rects_xz: Array[Vector4], base_y := 0.0) -> void:
 	field_size_xz = (high - low).max(Vector2(0.5, 0.5))
 	floor_y = base_y
 	ensure_initialized()
-	if mesh_inst.mesh is PlaneMesh:
-		(mesh_inst.mesh as PlaneMesh).size = field_size_xz
+	mesh_inst.scale = Vector3(field_size_xz.x,1.,field_size_xz.y)
 	var center_xz := field_origin_xz + field_size_xz * 0.5
 	var wp := Vector3(center_xz.x, floor_y + 0.004, center_xz.y)
 	if mesh_inst.is_inside_tree():
@@ -102,7 +104,7 @@ func configure_bounds(rects_xz: Array[Vector4], base_y := 0.0) -> void:
 		mesh_inst.position = wp
 	mat.set_shader_parameter("field_origin_xz", field_origin_xz)
 	mat.set_shader_parameter("field_size_xz", field_size_xz)
-	_reseed_grid()
+	if subject.is_empty(): _reseed_grid()
 	set_support_rects(rects_xz)
 	clear_field()
 
@@ -137,8 +139,29 @@ func set_patch_preview(center_world: Vector3, radius_m: float, dry_frost := 0.0,
 	mat.set_shader_parameter("slush_amount", clampf(slush, 0.0, 1.0))
 
 
+## Distributed support in metres. Keep snow thickness and retained melt
+## separate. No per-texel search over the list of all snow cells.
+func read_bed(kind: StringName, packet: Dictionary) -> void:
+	if kind!=&"surface_deposit" or packet.world_id!=subject or not packet.has("depth_grid"): return
+	var g: Dictionary = packet.depth_grid
+	var cols: Vector2i = g.shape
+	var bounds := Vector2(cols)*float(g.pitch)
+	var start := Vector2(g.lower.x,g.lower.z)
+	if not _measured or not field_origin_xz.is_equal_approx(start) or not field_size_xz.is_equal_approx(bounds) or not is_equal_approx(floor_y,g.lower.y):
+		configure_bounds([Vector4(start.x,start.y,start.x+bounds.x,start.y+bounds.y)],g.lower.y)
+		mesh_inst.position.y = floor_y+.0003
+		var measured := Image.create(cols.x,cols.y,false,Image.FORMAT_RGF)
+		_measured = ImageTexture.create_from_image(measured)
+		mat.set_shader_parameter("depths",_measured)
+		mat.set_shader_parameter("measured",true)
+	var image := Image.create_from_data(cols.x,cols.y,false,Image.FORMAT_RGF,g.depths.to_byte_array())
+	_measured.update(image)
+
+
 func clear_field() -> void:
 	ensure_initialized()
+	_measured = null
+	mat.set_shader_parameter("measured",false)
 	mat.set_shader_parameter("use_field_textures", true)
 	_snow_patches.clear()
 	wet_buf.fill(0.0)

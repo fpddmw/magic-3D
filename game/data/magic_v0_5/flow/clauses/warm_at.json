@@ -1,0 +1,241 @@
+{
+  "version": "0.5",
+  "id": "warm_at",
+  "label": "随域给热",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "material_phase",
+    "intent": "按实际选中相态和参照范围给热。丢失材料参照时停下。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "exchange_heat"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "matter": {
+        "type": "MaterialHandle"
+      },
+      "heater": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      },
+      "follow": {
+        "kind": "material_reference",
+        "choices": {
+          "material": {
+            "track": "material",
+            "seek_m": 0.18
+          },
+          "surface": {
+            "track": "surface",
+            "seek_m": 0.18
+          },
+          "leading": {
+            "track": "leading",
+            "seek_m": 0.18
+          }
+        }
+      },
+      "scope": {
+        "kind": "spatial_extent",
+        "choices": {
+          "near": {
+            "geometry": {
+              "shape": "sphere",
+              "radius_m": 0.245
+            }
+          },
+          "tube": {
+            "geometry": {
+              "shape": "cylinder",
+              "radius_m": 0.22,
+              "half_length_m": 0.64
+            }
+          },
+          "layer": {
+            "geometry": {
+              "shape": "box",
+              "half_m": [
+                0.84,
+                0.42,
+                0.105
+              ]
+            }
+          },
+          "sweep": {
+            "geometry": {
+              "shape": "path",
+              "radius_m": 0.118,
+              "points_m": [
+                [
+                  -0.7,
+                  -0.315,
+                  0
+                ],
+                [
+                  -0.55,
+                  0.22,
+                  0.035
+                ],
+                [
+                  -0.25,
+                  0.405,
+                  0.075
+                ],
+                [
+                  0.05,
+                  0.44,
+                  0.03
+                ],
+                [
+                  0.38,
+                  0.32,
+                  -0.04
+                ],
+                [
+                  0.61,
+                  0.04,
+                  -0.055
+                ],
+                [
+                  0.74,
+                  -0.315,
+                  -0.02
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "matter",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "heater"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "随域给热",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "substance",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "substance",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "sphere",
+            "radius_m": 0.105
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Exchange",
+              "ability": "exchange_heat",
+              "direction": "supply",
+              "selection": "region",
+              "power_w": 1900000,
+              "axis": "aim",
+              "target": "region_0",
+              "phase": "solid"
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 12,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

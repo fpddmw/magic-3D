@@ -15,7 +15,7 @@ layout(set=0,binding=2,std430) buffer Counts { uint histogram[128]; };
 // No feedback from these images into dynamics or the volume histogram.
 layout(set=0,binding=3,std430) readonly buffer Motion {
 	vec4 movement[128];
-	vec4 sample_info[128]; // stable pigment seed, local ground height, reserved, newly admitted
+	vec4 sample_info[128]; // stable pigment seed, local ground height, kelvin, newly admitted
 	vec4 bed; // elevation, number of world-space boxes
 	vec4 limits[32];
 };
@@ -30,7 +30,7 @@ layout(set=0,binding=10,rg16f) uniform writeonly image3D waves;
 layout(set=0,binding=11) uniform sampler3D wave_history;
 // Share the spatial culling work with the surface shader.
 layout(set=0,binding=12,rgba32f) uniform writeonly image3D charts;
-layout(set=0,binding=13,rg16f) uniform writeonly image3D interval_map;
+layout(set=0,binding=13,rgba16f) uniform writeonly image3D interval_map;
 layout(push_constant,std430) uniform Pass {
 	vec4 mode; // pass, elapsed world time, surviving count, islands
 	vec4 prior_min;
@@ -430,6 +430,7 @@ void main() {
 	float closest = 1e10;
 	float span = 0.;
 	float resolved = 0.;
+	float kelvin = 0.;
 	vec3 offset_sum=vec3(0.);
 	float work=0.;
 	uint owner=0u;
@@ -468,6 +469,7 @@ void main() {
 			if (p.stretch.w>1.001) radial=rest_radius2(d,p,r);
 			float support = cubic(min(d2 / (1.56 * 1.56),radial));
 			kernel += support;
+			kelvin += support * sample_info[sample_id].z;
 			motion += support * movement[sample_id];
 			offset_sum += support*d;
 			work += support*dot(d,movement[sample_id].xyz);
@@ -515,7 +517,7 @@ void main() {
 	// Preserve all four original channels for the receiver and inspector.
 	// Remove ONLY the sweep represented by finite section intersections.
 	imageStore(field,cell,vec4(terms,density));
-	imageStore(interval_map,cell,vec4(solid || cut<.5 ? 0. : span,resolved*cut*(1.+crest),0.,0.));
+	imageStore(interval_map,cell,vec4(solid || cut<.5 ? 0. : span,resolved*cut*(1.+crest),kelvin/max(.00001,kernel),sample_info[owner].z));
 	uint bin = uint(min(127.,floor(density * 160.)));
 	if (bin>0u) atomicAdd(bins[bin],1u);
 	barrier();

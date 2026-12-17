@@ -1,13 +1,13 @@
 # 水 · 冰 · 霜 · 雪与 $\text{H}_2\text{O}$ 全物态相变工程规范（`v2.7 · Stage R1 单消费者收敛、固相着色大一统与宿主表面解绑规范`）
 
 > **上游权威**：[atomic_presentation_blueprint.md](atomic_presentation_blueprint.md) · [gs1_gs4_modulation_and_spectacle_contract.md](gs1_gs4_modulation_and_spectacle_contract.md) · [visual_style_spec_v0.md](../../v0.4/visual_style_spec_v0.md) · [registry_v2.csv](registry_v2.csv) · [lexicon_v1.json](../../../game/data/magic_v0_5/language/lexicon_v1.json)  
-> **方法论与文档约束**：严格遵循 [AGENTS.md](../../../AGENTS.md) 与 [v2 总入口](README.md) 确立的 **「宏观因果状态映射（禁实时 PDE / 禁穷举特判）· 语义 AI 隔离 · 四必须三严禁 · 单批单焦点双审闭环」**。本文档**只定义模块路径、贴图/顶点通道、`WorldLaw → SpellReadoutBus → Presentation` 单向数据流、反事实边界与实机验收红线**；所有材质/粒子旋钮的具体取值一律在礼拜堂中庭实机看图调优后定版，绝不纸面瞎编死参数，亦绝不在表现层另起炉灶私造脱离账本的假物理状态与假秒表动画。
+> 本文保留水冰工艺、视觉通道与专项反事实要求。单件先在 AtomicStudio 审白模、参考光与连续响应，正式切片另验。沿用 `WorldLaw → SpellReadoutBus → Presentation`，不得由表现层补写物理状态或时序。
 
 ---
 
-## 现行技术入口 · 2026-12-12
+## 旧路径对照 · 2026-12-12
 
-物质演化和美术工艺继续沿用下文的约束。A–E 归位后，旧目录、整包控制器、测试脚本和派工记录只用于追溯。遇到旧路径时从下表进入。当前任务见[水冰研究稿](side_view_water_ice_study.md)。
+下文只在所述宿主与版本内解释。旧目录、整包控制器、脚本和派工记录只用于追溯。[侧视研究](side_view_water_ice_study.md)保留当时的实验。当前物质演化、局部受力、相变与支撑以[固液主干](matter_foundation.md)及其专项合同为准。不能把旧水池代理、阈值或固定播放阶段套到新物质域。项目先后见[主线计划](execution_roadmap.md)。
 
 | 世界发生的事 | 现在从何处核对 |
 |---|---|

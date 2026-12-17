@@ -1,5 +1,7 @@
 # 05 · Godot 4 技术架构与验证切片计划
 
+> 历史选型和原切片计划。引擎与镜头按[视觉规范](v0.4/visual_style_spec_v0.md)，运行与准入按[工程基座](v0.5/engineering_foundation.md)，排期见[主线计划](art_assets/v2/execution_roadmap.md)。
+
 2026-11-26 · 明确面向 **Apple M6 (32GB) 开发机** 与 **普通玩家中端显卡** 的 Godot 4 工程选型与算力预算；各项能力的离线与实机证据见 [当前验证范围](v0.3/验收.md)。
 
 ---

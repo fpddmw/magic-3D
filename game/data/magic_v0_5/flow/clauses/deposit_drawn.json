@@ -1,0 +1,226 @@
+{
+  "version": "0.5",
+  "id": "deposit_drawn",
+  "label": "取水凝生",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "material_phase",
+    "intent": "从可取用的同批存水向既有固体表面输运。逐份承担入水显热和凝固潜热，未接触、缺水或无法取热时停止。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "metered_gather"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "matter": {
+        "type": "MaterialHandle"
+      },
+      "source": {
+        "type": "FlowHandle"
+      },
+      "receiver": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      },
+      "roots": {
+        "kind": "seed_layout",
+        "choices": {
+          "row": {
+            "count": 5,
+            "span_m": 0.308,
+            "spread_rad": 0
+          },
+          "fan": {
+            "count": 5,
+            "span_m": 0.134,
+            "spread_rad": 0.685
+          },
+          "wide": {
+            "count": 9,
+            "span_m": 0.46,
+            "spread_rad": 0.34
+          }
+        }
+      },
+      "section": {
+        "kind": "cross_section",
+        "choices": {
+          "thin": {
+            "section_m": [
+              0.088,
+              0.038
+            ],
+            "taper_m_inv": 0.11
+          },
+          "narrow": {
+            "section_m": [
+              0.084,
+              0.076
+            ],
+            "taper_m_inv": 0.6
+          },
+          "oval": {
+            "section_m": [
+              0.142,
+              0.117
+            ],
+            "taper_m_inv": 0.36
+          }
+        }
+      },
+      "spread": {
+        "kind": "face_mobility",
+        "choices": {
+          "axial": {
+            "lateral_ratio": 0.126
+          },
+          "open": {
+            "lateral_ratio": 0.32
+          }
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "matter",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "receiver"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "取水凝生",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "substance",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "substance",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "sphere",
+            "radius_m": 2.6
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Transport",
+              "ability": "metered_gather",
+              "axis": "aim",
+              "supply": "source",
+              "launch": "local",
+              "rate_kg_s": 5.0,
+              "speed_m_s": 0.0,
+              "offset_m": 0,
+              "target": "region_0",
+              "front": {
+                "count": 1,
+                "span_m": 0,
+                "spread_rad": 0,
+                "section_m": [
+                  0.155,
+                  0.132
+                ],
+                "taper_m_inv": 0.59,
+                "bend_rad_m": 0,
+                "attachment": "solid"
+              }
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}

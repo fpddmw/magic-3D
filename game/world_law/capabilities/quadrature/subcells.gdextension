@@ -1,0 +1,8 @@
+[configuration]
+entry_symbol = "material_cells_init"
+compatibility_minimum = "4.5"
+reloadable = false
+
+[libraries]
+macos.arm64 = "res://world_law/capabilities/quadrature/bin/material_cells.dylib"
+linux.x86_64 = "res://world_law/capabilities/quadrature/bin/material_cells.so"

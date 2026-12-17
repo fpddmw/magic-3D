@@ -1,19 +1,31 @@
 extends "res://world_law/capabilities/fluid_motion.gd"
-## Water ledger binding. A new index is admitted only after an exact debit of
+## Material ledger binding. A new index is admitted only after an exact debit of
 ## its mass. Stable serials survive compaction on collection and fission.
 const Inlet = preload("res://world_law/capabilities/water_inlet.gd")
 const Incident = preload("res://world_law/capabilities/incident_flux.gd")
 const Exchange = preload("res://world_law/capabilities/liquid_coalescence.gd")
 const ContactBed = preload("res://world_law/capabilities/film_contact.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
-const WATER_MOTION := "res://world_law/capabilities/water_motion.tres"
 const MAX_SAMPLES := 128
 # Leave room for intervals in flight, cut surfaces and small remainders.
 const BULK_SAMPLES := 80
 
+const Custody = preload("res://world_law/capabilities/solid_custody.gd")
+var custody: Custody
+var solids: Custody.Sections
+var _begun := -1
+const Selection = preload("res://world_law/capabilities/material_selection.gd")
+const PhaseField = preload("res://world_law/capabilities/parcel_phase.gd")
+const Quadrature = preload("res://world_law/capabilities/parcel_quadrature.gd")
+var quadrature: Quadrature
+var refinement_accuracy := 2048
+var observations: Array[Dictionary] = []
+
+var phase: PhaseField
 var flow: Flow
 var world_id: String
 var lot: String
+var substance: String
 var generation: int
 var mass_mg: int
 var parcel_mg: int # upper bound on a numerical cell, never a transfer quantum
@@ -33,16 +45,49 @@ var step_s := 0.
 var _paid := {}
 
 
-func offer_paid(id: String, field: Influence, dt: float, mass_limit_mg: int) -> void:
-	_paid[id] = {"field": field, "dt": dt, "limit": mass_limit_mg}
+## Opt in before the first transfer. The coarse rows remain the accounting
+## and addressing units, never a second independently moving copy.
+func resolve_interfaces(accuracy: int) -> bool:
+	if quadrature or custody or not current(): return false
+	var local := Quadrature.new()
+	if not local.configure(self,accuracy): return false
+	quadrature = local
+	return true
+
+
+## A single step boundary. Coalescence has already accounted for the
+## mobile share. Residual air keeps its existing identities and trajectories.
+func refine_mobile(accuracy: int) -> bool:
+	if quadrature or custody or structure or not phase or not current() or not _paid.is_empty() or not phase._offers.is_empty(): return false
+	var local := Quadrature.new()
+	if not local.refine_mobile(self,accuracy): return false
+	quadrature = local
+	flow.publish(world_id,world_id,"material_refinement","material",{},
+		{"lot":lot,"generation":generation},{"transferred_mg":0,"resolved_mg":mass_mg,"dispersed_mg":dispersed.mass_mg})
+	return true
+
+
+func enable_phase(profile: PhaseField.Constitution, source: String, sink: String, ambient: String) -> bool:
+	if phase or not current(): return false
+	var next := PhaseField.new()
+	if not next.attach(self,profile,source,sink,ambient): return false
+	phase = next
+	if quadrature and not quadrature.initialize(self):
+		phase = null
+		return false
+	return true
+
+
+func offer_paid(id: String, field: Influence, dt: float, mass_limit_mg: int, claim := {}) -> void:
+	_paid[id] = {"field": field, "dt": dt, "limit": mass_limit_mg, "claim":claim}
 
 
 func _attach(provider: Flow, holder_id: String, batch: String, floor_y: float, unit_mg: float) -> bool:
-	if flow or not provider.ledger.is_alive(holder_id) or unit_mg < 1. \
-			or provider.ledger.lot_origin(batch).get("medium_profile") != "water":
-		return false
-	var substance: Constitution = load(WATER_MOTION)
-	if not configure(substance, unit_mg / (1.e6 * substance.density_kg_m3), floor_y):
+	if flow or not provider.ledger.is_alive(holder_id) or unit_mg < 1.: return false
+	substance = provider.ledger.lot_origin(batch).get("medium_profile","")
+	if Flow.cell(provider.ledger.world(holder_id)).get("substance","water") != substance: return false
+	var fluid: Constitution = Flow.Registry.motion(substance)
+	if not fluid or not configure(fluid, unit_mg / (1.e6 * fluid.density_kg_m3), floor_y):
 		return false
 	flow = provider
 	world_id = holder_id
@@ -59,7 +104,7 @@ func bind(provider: Flow, holder_id: String, batch: String, samples: PackedVecto
 	for p in samples:
 		if not p.is_finite():
 			return false
-	var mg := provider.liquid_mg(provider.ledger.world(holder_id), batch)
+	var mg := provider.mobile_mg(provider.ledger.world(holder_id), batch)
 	if not _attach(provider, holder_id, batch, floor_y, float(mg) / samples.size()):
 		return false
 	mass_mg = mg
@@ -73,11 +118,11 @@ func bind(provider: Flow, holder_id: String, batch: String, samples: PackedVecto
 ## Open a finite, initially empty domain. The destination has a single lot.
 func begin(provider: Flow, holder_id: String, batch: String, floor_y: float, unit_mg := 0) -> bool:
 	var holder := provider.ledger.world(holder_id)
-	if not holder or not holder.components.has("water_cell") or not holder.content.lot.is_empty():
+	if not holder or Flow.cell(holder).is_empty() or not holder.content.lot.is_empty():
 		return false
 	var adaptive := unit_mg == 0
 	if adaptive:
-		unit_mg = ceili(float(holder.components.water_cell.capacity_mg) / BULK_SAMPLES)
+		unit_mg = ceili(float(Flow.cell(holder).capacity_mg) / BULK_SAMPLES)
 	if not _attach(provider, holder_id, batch, floor_y, unit_mg):
 		return false
 	nominal_mg = unit_mg
@@ -85,20 +130,53 @@ func begin(provider: Flow, holder_id: String, batch: String, floor_y: float, uni
 	return true
 
 
+## Resolve an existing mobile lot in place. The bounds of its elliptical
+## footprint are never a boundary, emitter or constraint during integration.
+func bind_layer(provider: Flow, holder_id: String, batch: String, floor_y: float,
+		footprint: Rect2, accuracy: int) -> bool:
+	if not footprint.has_area() or not footprint.is_finite() or not is_finite(floor_y): return false
+	var holder := provider.ledger.world(holder_id)
+	if not holder or Flow.cell(holder).is_empty() or holder.content.lot.size()!=1: return false
+	var mg := provider.mobile_mg(holder,batch)
+	var capacity: int = Flow.cell(holder).capacity_mg
+	if mg<=0 or mg>capacity or mg!=Flow.total_mg(holder.content.lot): return false
+	var unit := ceili(float(capacity)/BULK_SAMPLES)
+	if not _attach(provider,holder_id,batch,floor_y,unit): return false
+	nominal_mg = unit
+	parcel_mg = ceili(1.45*unit)
+	var local := Quadrature.new()
+	if not local.configure(self,accuracy): return false
+	mass_mg = mg
+	quadrature = local
+	quadrature.footprint = footprint
+	# Each accounting row gets its own spatial samples once the thermal
+	# profile is attached. No tap, transfer receipt or inherited velocity.
+	var count := ceili(float(mg)/unit)
+	var center := footprint.get_center()
+	for i in count:
+		@warning_ignore("integer_division")
+		var part := mg/(count-i)
+		mg -= part
+		sample_mg.append(part)
+		carried_mg.append(part)
+		add_sample(Vector3(center.x,floor_y,center.y),Vector3.ZERO,0,float(part)/unit)
+	return current()
+
+
 # Unused resolution is a back-pressure limit, never a second inventory.
 func headroom_mg(contract_mg: int) -> int:
-	if parcel_mg <= 0 or not current(): return 0
-	var cap: int = flow.ledger.world(world_id).components.water_cell.capacity_mg
+	if custody or parcel_mg <= 0 or not current(): return 0
+	var cap: int = Flow.cell(flow.ledger.world(world_id)).capacity_mg
 	return maxi(0, mini(mini(cap, contract_mg) - active_mg(), (MAX_SAMPLES - position.size()) * nominal_mg))
 
 
 func active_mg() -> int:
-	return mass_mg + dispersed.mass_mg
+	return mass_mg + dispersed.mass_mg + (phase.air.mg if phase else 0)
 
 
 func sparse_room_mg(contract_mg: int) -> int:
-	if parcel_mg <= 0 or not current() or not dispersed.room(): return 0
-	var capacity: int = flow.ledger.world(world_id).components.water_cell.capacity_mg
+	if custody or parcel_mg <= 0 or not current() or not dispersed.room(): return 0
+	var capacity: int = Flow.cell(flow.ledger.world(world_id)).capacity_mg
 	return maxi(0, mini(capacity, contract_mg) - active_mg())
 
 
@@ -120,20 +198,28 @@ func admit(source_id: String, at: Vector3, velocity_m_s: Vector3, mg := -1, dura
 ## Check the entire transfer before issuance. One world step makes one
 ## ledger transfer, regardless of how finely the inlet was sampled.
 func fits(slices: Array, amount: int) -> bool:
-	if amount <= 0 or slices.is_empty() or not current() or position.size() + slices.size() > MAX_SAMPLES:
+	if custody or amount <= 0 or slices.is_empty() or not current() or position.size() + slices.size() > MAX_SAMPLES:
 		return false
 	var dest := flow.ledger.world(world_id)
-	if Flow.total_mg(dest.content.lot) + amount > dest.components.water_cell.capacity_mg: return false
+	if Flow.total_mg(dest.content.lot) + amount > Flow.cell(dest).capacity_mg: return false
 	var total := 0
 	for part: Dictionary in slices:
 		if part.mg < 1 or part.mg > parcel_mg or not part.centroid.is_finite() or not part.velocity.is_finite() \
 				or not is_finite(part.duration) or part.duration < 0. or part.duration > .1:
 			return false
 		total += int(part.mg)
-	return total == amount
+	if total != amount: return false
+	if not quadrature: return true
+	# The runner may trim a proposal before charging. An ordinary world
+	# transfer has already promised its exact amount. Check that proposal
+	# in full before splitting the lot, without editing the caller's data.
+	if phase and phase.solid_mg>0 and not slices.all(func(part): return part.has("seed_serial")):
+		if quadrature.open_slices(self,slices.duplicate(true))!=amount: return false
+	return quadrature.has_space(slices)
 
 
 func fits_dispersed(parts: Array, amount: int) -> bool:
+	if quadrature: return false
 	if amount <= 0 or parts.is_empty() or parts.size() > dispersed.room() or sparse_room_mg(amount + active_mg()) < amount:
 		return false
 	var total := 0
@@ -177,13 +263,13 @@ func admit_slices(source_id: String, slices: Array, amount: int, outlet := "") -
 	if source_id == world_id or not fits(slices, amount): return false
 	var source := flow.ledger.world(source_id)
 	var dest := flow.ledger.world(world_id)
-	if not source or not flow.ledger.is_alive(source_id) or flow.liquid_mg(source, lot) < amount:
+	if not source or not flow.ledger.is_alive(source_id) or flow.mobile_mg(source, lot) < amount:
 		return false
 	for other: String in source.content.lot:
-		if other != lot and flow.liquid_mg(source, other) > 0:
+		if other != lot and flow.mobile_mg(source, other) > 0:
 			return false
-	var move := flow.ledger.commit_advected_gather([source_id], world_id, amount, flow)
-	if move.lots.get(lot, 0) != amount: return false
+	if not flow.ledger.split_lot(source_id, world_id, lot, amount): return false
+	flow.refresh_profile(source)
 	flow.refresh_profile(dest)
 	# Two mouths can spend the same grant without sharing a stream.
 	var inlet := outlet if not outlet.is_empty() else source_id
@@ -193,6 +279,7 @@ func admit_slices(source_id: String, slices: Array, amount: int, outlet := "") -
 		sample_mg.append(mg)
 		carried_mg.append(mg)
 		add_sample(part.centroid, part.velocity, 0, float(mg) / nominal_mg)
+		if quadrature: quadrature.admit(issued,part)
 		intervals[-1] = part.duration
 		if _inlet_id == inlet and revision - _inlet_revision <= 1:
 			through[-1] = _inlet_serial
@@ -216,6 +303,7 @@ func _coarsen() -> bool:
 	for k in range(0, links.size(), 2):
 		var i := links[k]
 		var j := links[k+1]
+		if phase and not phase.may_merge(serials[i],serials[j]): continue
 		if sample_mg[i] + sample_mg[j] > parcel_mg or contact[i] != contact[j] \
 				or support_y[i] != support_y[j]:
 			continue
@@ -262,6 +350,7 @@ func _coarsen() -> bool:
 	else:
 		intervals[b] = 0.
 		through[b] = 0
+	if phase: phase.merge(serials[a],serials[b],sample_mg[a],sample_mg[b])
 	carried_mg[b] += carried_mg[a]
 	sample_mg[b] = amount
 	set_mass_ratio(b, float(amount)/nominal_mg)
@@ -297,6 +386,7 @@ func _refine() -> void:
 		if opening < .5 or r + opening*step_s/spacing < 1.19: continue
 		for side in 2:
 			var index := i if side == 0 else j
+			if phase and phase.frozen.has(serials[index]): continue
 			if weights[index] < .65 or intervals[index] > 0. or contact[index] or _density[index] > .61 or sample_mg[index] < 2: continue
 			var score := r * opening * weights[index] * (1.-_density[index])
 			if score > best:
@@ -320,6 +410,7 @@ func _refine() -> void:
 	intervals[chosen] = 0.
 	through[chosen] = 0
 	add_sample(p + offset * (2.*(1.-t)), speed, serials[chosen], float(part) / nominal_mg)
+	if phase: phase.split(serials[chosen],serials[-1],part,sample_mg[chosen]+part)
 	sample_mg.append(part)
 	carried_mg.append(share)
 	support_y[-1] = support_y[chosen]
@@ -337,9 +428,11 @@ func collect(target_id: String, receiver: AABB) -> Array[Dictionary]:
 	if not sink.components.has("water_cell"):
 		return hits
 	var headroom: int = sink.components.water_cell.capacity_mg - Flow.total_mg(sink.content.lot)
+	if quadrature: return quadrature.collect(self,target_id,receiver,headroom)
 	var indices := PackedInt32Array()
 	var accepted := 0
 	for i in position.size():
+		if phase and phase.frozen.has(serials[i]): continue
 		if velocity[i].y < 0. and receiver.has_point(position[i]) and headroom >= sample_mg[i]:
 			indices.append(i)
 			headroom -= sample_mg[i]
@@ -352,6 +445,7 @@ func collect(target_id: String, receiver: AABB) -> Array[Dictionary]:
 	flow.refresh_profile(flow.ledger.world(world_id))
 	flow.refresh_profile(sink)
 	for i in indices:
+		if phase: phase.leave(serials[i], sample_mg[i], sample_mg[i])
 		var pt := position[i]
 		pt.y = receiver.end.y
 		hits.append({"receiver_id": target_id, "position": pt, "velocity": velocity[i],
@@ -365,7 +459,7 @@ func collect(target_id: String, receiver: AABB) -> Array[Dictionary]:
 
 ## Call once the world's first-contact receivers have claimed their shares.
 func coalesce() -> int:
-	if not dispersed.mass_mg: return 0
+	if quadrature or not dispersed.mass_mg: return 0
 	var amount := Exchange.exchange(self)
 	if amount > 0:
 		coalesced_mg += amount
@@ -377,47 +471,121 @@ func coalesce() -> int:
 
 func settle(bed: ContactBed) -> bool:
 	if not current() or not bed: return false
+	if quadrature: return true # free shallow layer stays in the active inventory
 	var before := mass_mg
 	if not bed.settle(self): return false
 	if mass_mg != before: _connect()
 	return current()
 
 
+func delegate_motion(parent: Node3D, actor: String, pin: Dictionary) -> bool:
+	if custody or quadrature: return false
+	var lease := Custody.new()
+	if not lease.begin(self,parent,actor,pin): return false
+	custody = lease
+	return true
+
+
+func resume_motion(actor: String) -> bool:
+	if not custody or not custody.finish(self,actor): return false
+	custody = null
+	return true
+
+
 func current() -> bool:
+	if custody: return custody.current(self)
 	if parcel_mg > 0:
 		if sample_mg.size() != position.size() or carried_mg.size() != sample_mg.size(): return false
 		var total := 0
-		for mg in sample_mg:
-			if mg <= 0 or mg > parcel_mg: return false
+		for i in sample_mg.size():
+			var mg := sample_mg[i]
+			if mg <= 0 or (mg > parcel_mg and not (quadrature and quadrature.front_rows.has(serials[i]))): return false
 			total += mg
 		if total != mass_mg: return false
 	elif position.size() != _closed_count:
 		return false
+	if phase:
+		if (phase.law.can_vaporize and not phase.air.current(self)) or not flow.ledger.is_alive(world_id): return false
+		var frozen: Dictionary = Flow.solids(flow.ledger.world(world_id))
+		if frozen.get(lot,0) != phase.solid_mg: return false
 	return flow != null and flow.ledger.is_alive(world_id) \
 		and flow.ledger.current_world_generation(world_id) == generation \
-		and flow.liquid_mg(flow.ledger.world(world_id), lot) == active_mg()
+		and flow.mobile_mg(flow.ledger.world(world_id), lot) == mass_mg + dispersed.mass_mg - (phase.solid_mg if phase else 0)
+
+
+## Bind once at the physics-world boundary, before an inlet is sampled.
+func couple_solids(parent: Node3D, mirror_bed := true) -> bool:
+	if not quadrature or not phase or not current() or is_instance_valid(solids) or not parent or not parent.is_inside_tree():
+		return false
+	solids = Custody.Sections.new()
+	solids.attach(self,parent,mirror_bed)
+	if solids.publish_shapes(self): return true
+	parent.remove_child(solids)
+	solids.queue_free()
+	solids = null
+	return false
+
+
+func begin_world_step() -> bool:
+	if not is_instance_valid(solids) or _begun==revision: return true
+	if not solids.begin_step(self): return false
+	_begun = revision
+	return true
 
 
 func advance(dt: float) -> bool:
+	if not begin_world_step(): return false
+	# All runners have sampled the same previous commit at this boundary.
+	observations.clear()
+	if is_instance_valid(solids): solids.commit_contacts(self,dt)
 	var contributions := _paid
 	_paid = {}
 	if not current() or dt <= 0. or not is_finite(dt) or dt > .1:
 		return false
+	if custody:
+		if not contributions.is_empty() or not custody.follow(self): return false
+		step_s = dt
+		revision += 1
+		return true
 	var sources := contributions.keys()
 	sources.sort()
 	for id in sources:
 		var payment: Dictionary = contributions[id]
-		if active_mg() > payment.limit: continue
+		if not Selection.within(self,payment.limit,payment.claim): continue
 		var field: Influence = payment.field
 		field.strength *= minf(1., payment.dt / dt)
 		offer(field)
-	if parcel_mg > 0:
+	if parcel_mg > 0 and not quadrature:
 		var desired := 17 + ceili(.96 * mass_mg / nominal_mg)
 		if position.size() > desired and (maxi(_inlet_revision, _contact_revision) == revision or position.size() >= MAX_SAMPLES-8):
 			_coarsen()
 		elif maxi(_inlet_revision, _contact_revision) < revision and maxi(_inlet_revision, _contact_revision) >= 0:
 			_refine()
-	integrate(dt)
+	if quadrature:
+		if not phase or not phase.advance(self,dt): return false
+		var fields := _offered
+		_offered = []
+		if not quadrature.integrate(self,fields): return false
+		if dispersed.mass_mg: dispersed.advance_free(gravity,dt)
+		if is_instance_valid(solids) and not solids.publish_shapes(self): return false
+	elif phase:
+		if not phase.advance(self,dt): return false
+		if phase.solid_mg:
+			if not structure: structure = Network.new()
+			if _neighbours.is_empty(): _connect(false)
+			structure.prepare(self,phase.frozen,phase.law.solid_density,phase.law.tensile_pa)
+		else:
+			structure = null
+			sections.clear()
+	# Evaluate phase membership after exchange and before any force. The
+	# selected shares contribute to the same force and impulse ceilings.
+	for row: Dictionary in contributions.values():
+		var applied: Influence = row.field
+		if applied.phase.is_empty(): continue
+		applied.participation.clear()
+		if structure:
+			for i in serials.size(): applied.participation[serials[i]] = structure.fraction[i]
+	if not quadrature: integrate(dt)
 	for id in sources:
 		var field: Influence = contributions[id].field
 		if field.requested_ns <= 0.: continue
@@ -433,22 +601,33 @@ func publish(bus: Object) -> bool:
 	var valid := current()
 	if valid and not issued:
 		return true
+	if quadrature:
+		return valid and phase != null and phase.publish(self,bus)
 	# The receipt has already committed. Publishing the state never moves it.
-	return bus.publish(&"flow_transfer", {"world_id": world_id, "world_generation": generation,
-		"phenomenon_id": world_id, "stream_id": world_id, "medium": "water", "transferred_mg": 0,
+	var packet := {"world_id": world_id, "world_generation": generation,
+		"phenomenon_id": world_id, "stream_id": world_id, "medium": substance, "transferred_mg": 0,
 		"active": valid and mass_mg > 0, "liquid_samples": {"lot": lot, "revision": revision, "bed_y": bed_y,
 			"vacant": valid and mass_mg == 0, "density_kg_m3": material.density_kg_m3, "gravity_m_s2": gravity,
 			"support_y": support_y if valid else PackedFloat32Array(), "boundaries": obstacles,
 			"serials": serials if valid else PackedInt64Array(), "issued": issued,
 			"parent_serials": parents if valid else PackedInt64Array(),
-			"mass_mg": mass_mg if valid else 0, "unit_mg": parcel_mg, "dt_s": step_s,
+			"mass_mg": mass_mg if valid else 0, "unit_mg": parcel_mg, "spacing_m":spacing, "dt_s": step_s,
 			"intervals_s": intervals if valid else PackedFloat32Array(),
 			"predecessors": through if valid else PackedInt64Array(),
 			"masses_mg": sample_mg if valid else PackedInt64Array(),
 			"position": position if valid else PackedVector3Array(),
 			"velocity": velocity if valid else PackedVector3Array(), "contact": contact if valid else PackedByteArray(),
-			"links": links if valid else PackedInt64Array()}})
+			"links": links if valid else PackedInt64Array()}}
+	if phase and valid:
+		if not phase.publish(self,bus): return false
+		packet.liquid_samples.bound_serials = PackedInt64Array()
+		if phase.solid_mg > 0:
+			packet.liquid_samples = packet.liquid_samples.duplicate(true)
+			phase.filter_liquid(packet.liquid_samples)
+			packet.active = packet.liquid_samples.mass_mg > 0
+		packet.liquid_samples.temperature_k = phase.temperatures(packet.liquid_samples)
+	return bus.publish(&"flow_transfer",packet)
 
 
 func allows_flow(book: RefCounted, key: String, batch: String, right: String) -> bool:
-	return flow != null and flow.ledger == book and world_id == key and lot == batch and right == "act" and current()
+	return not custody and flow != null and flow.ledger == book and world_id == key and lot == batch and right == "act" and current()

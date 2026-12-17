@@ -7,16 +7,22 @@ const Ledger = preload("res://world_law/world_ledger.gd")
 var flow: Flow
 var holder: Ledger.WorldRecord
 var capacity_mg: int
+var substance := "water"
 var _grant := ""
 var _payer := ""
 var _outlets: Array[Dictionary] = []
 
 
-func _init(provider: Flow, id: String, limit_mg: int) -> void:
+func _init(provider: Flow, id: String, limit_mg: int, medium := "water") -> void:
 	flow = provider
 	holder = flow.ledger.create_world(id, "inlet")
 	capacity_mg = maxi(0, limit_mg)
-	holder.components.water_cell = {"capacity_mg": capacity_mg, "ice_lots": {}, "outlets": []}
+	substance = medium
+	if medium == "water":
+		holder.components.water_cell = {"capacity_mg": capacity_mg, "ice_lots": {}, "outlets": []}
+	else:
+		holder.components.material_cell = {"capacity_mg": capacity_mg, "substance": medium, "solid_lots": {}}
+	flow.refresh_profile(holder)
 	holder.natural_capabilities.append("material_flow")
 
 
@@ -25,11 +31,13 @@ func _headroom(request_mg: int) -> int:
 
 
 func borrow(source_ids: Array, request_mg: int) -> int:
+	if substance != "water": return 0
 	var move := flow.ledger.commit_advected_gather(source_ids, holder.world_id, _headroom(request_mg), flow)
 	return move.transferred_mg
 
 
 func manifest(account_id: String, operation: String, request_mg: int) -> int:
+	if substance != "water": return 0
 	var issue := flow.ledger.commit_arcane_creation(account_id, operation, holder.world_id,
 		holder.world_id + "/water/" + account_id, "water", _headroom(request_mg))
 	return issue.created_mg
@@ -47,7 +55,7 @@ func authorize_creation(payer: String, batch: String, unit_cost: int, ports: Arr
 		var pin := book.world_address(key, "position")
 		if pin.is_empty(): return false
 		pins.append(pin)
-	if not book.reserve_creation_lot(holder.world_id, batch, "water", payer, unit_cost):
+	if Flow.Registry.pair(substance).is_empty() or not book.reserve_creation_lot(holder.world_id, batch, substance, payer, unit_cost):
 		return false
 	_grant = batch
 	_payer = payer

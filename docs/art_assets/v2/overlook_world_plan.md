@@ -1,6 +1,6 @@
 # 方案 A（暮夜交界 / 冷月残霞）开阔 3D 风格化世界场景施工计划与验收台账
 
-> 状态：进行中（`/goal` 连续推进） · 基线提交：`411b1e7`（`feat/world-assembly-0.1`） · 视觉基准：[visual_style_spec_v0.md](../../v0.4/visual_style_spec_v0.md)
+> 独立场景工作单。原 `/goal` 记录只对该场景有效，不变更正式视角或[项目主线](execution_roadmap.md) · 基线提交：`411b1e7`（`feat/world-assembly-0.1`） · 视觉基准：[visual_style_spec_v0.md](../../v0.4/visual_style_spec_v0.md)
 
 ## 一、核心目标与方案 A 定调
 

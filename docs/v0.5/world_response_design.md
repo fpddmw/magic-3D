@@ -1,4 +1,6 @@
-# 语义原生魔法总纲 · 河流记得旧路
+# 河流记得旧路 · 语义原生魔法体验提案
+
+> 研究提案。保留当时的假设与例句，具体交互、用词和实施顺序未获采纳。现行边界见[语言与编译规范](magic_language_and_compilation_spec.md)，阶段安排见[主线计划](../art_assets/v2/execution_roadmap.md)。
 
 2026-12-12　设计提案。与[语言规范](magic_language_and_compilation_spec.md)和[工程基座](engineering_foundation.md)一起读。[明渠实验](../art_assets/v2/river_study.md)验证来水和去向。[连续流体白模](../art_assets/v2/continuous_water.md)验证局部液体怎样在受力、中断和接触时延续。二者尚未互相移交库存。下文“冬天”的段落描述目标，旧冷源与承重设计已退回。横版是实验镜头。诗体、研究界面和成长规则还未替代 v0.5 的正式合同。
 

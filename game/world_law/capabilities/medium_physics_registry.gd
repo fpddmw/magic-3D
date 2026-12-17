@@ -2,7 +2,21 @@ class_name MediumPhysicsRegistry
 extends RefCounted
 ## Shared physical profiles for world materials and presentation identifiers.
 
+# The registry pairs phases by lot identity. The flow compiler reads only
+# the registered names and the enthalpy debit, never presentation metadata.
+const PHASE_PAIRS = preload("res://data/magic_v0_5/flow/materials.json")
+# Scripted .tres instances must load after GDScript has initialized
+# their exported properties. The pair check limits names to registered IDs.
+const MotionLaw = preload("res://world_law/capabilities/fluid_constitution.gd")
+const HeatLaw = preload("res://world_law/capabilities/phase_constitution.gd")
 const _PROFILES := {
+	"molten_metal": {
+		"density_mg_m3": 7_300_000_000.0, "friction": 0.07, "bounce": 0.0,
+		"linear_damp": 0.68, "angular_damp": 0.86, "structural_tier": "loose",
+		"strength_factor_N_m2": 0.0, "puncture_limit_Pa": 25000.0,
+		"fracture_law": {"mode": "fluid_disperse", "stump_saddle_ratio": 0.0, "max_aspect_ratio": 4.0},
+		"presentation_pack": {}, "melt_product_medium": "", "latent_heat_J_mg": 0.0,
+	},
 	"ice": {
 		"density_mg_m3": 917_000_000.0, "friction": 0.06, "bounce": 0.18,
 		"linear_damp": 0.02, "angular_damp": 0.15, "structural_tier": "crystalline_ice",
@@ -86,6 +100,24 @@ static func release_cache_owner() -> void:
 	_cache_owners = maxi(0, _cache_owners - 1)
 	if _cache_owners == 0:
 		clear_static_caches()
+
+
+static func pair(medium: String) -> Dictionary:
+	return PHASE_PAIRS.data.get(medium, {})
+
+
+static func motion(medium: String) -> MotionLaw:
+	if pair(medium).is_empty(): return null
+	return load("res://world_law/capabilities/%s_motion.tres" % medium)
+
+
+static func phase_law(medium: String) -> HeatLaw:
+	var spec := pair(medium)
+	if spec.is_empty(): return null
+	var law: HeatLaw = load("res://world_law/capabilities/%s_phase.tres" % medium)
+	if not law or not law.valid() or law.sensible(law.inlet_k) + law.fusion_j_kg != spec.solid_entry_j_kg:
+		return null
+	return law
 
 
 static func canonical(medium: String) -> String:

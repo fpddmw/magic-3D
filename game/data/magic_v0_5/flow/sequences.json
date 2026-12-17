@@ -1,0 +1,1657 @@
+{
+  "hold_departure": {
+    "uses": {
+      "lift": "offset_weight",
+      "edge": "keep_liquid",
+      "turn": "orbit_liquid",
+      "chill": "chill_at",
+      "drift": "offset_weight",
+      "feed": "steady_outflow",
+      "brake": "match_motion"
+    },
+    "processes": {
+      "lift": {
+        "duration_s": 6
+      },
+      "edge": {
+        "duration_s": 6
+      },
+      "turn": {
+        "duration_s": 6,
+        "rise_s": 0.32,
+        "select": "once",
+        "after": {
+          "feed": "ready"
+        },
+        "gain": 0.44
+      },
+      "chill": {
+        "after": {
+          "turn": "release"
+        },
+        "duration_s": 1.12,
+        "rise_s": 0.15,
+        "gain": 0.12,
+        "selected_by": "turn"
+      },
+      "drift": {
+        "after": {
+          "lift": "release"
+        },
+        "duration_s": 0.94,
+        "gain": 0.85,
+        "fade_s": 0.42
+      },
+      "feed": {
+        "duration_s": 2.4,
+        "until": {
+          "fact": "received_kg",
+          "at": 7.6
+        }
+      },
+      "brake": {
+        "after": {
+          "feed": "ready"
+        },
+        "duration_s": 0.36,
+        "fade_s": 0.17
+      }
+    },
+    "outlet": "fixed"
+  },
+  "hold_station": {
+    "uses": {
+      "lift": "offset_weight",
+      "edge": "keep_liquid",
+      "turn": "orbit_liquid",
+      "chill": "chill_at",
+      "drift": "offset_weight",
+      "feed": "steady_outflow",
+      "brake": "match_motion"
+    },
+    "processes": {
+      "lift": {
+        "duration_s": 6
+      },
+      "edge": {
+        "duration_s": 6
+      },
+      "turn": {
+        "duration_s": 6,
+        "rise_s": 0.32,
+        "select": "once",
+        "after": {
+          "feed": "ready"
+        },
+        "gain": 0.44
+      },
+      "chill": {
+        "after": {
+          "turn": "release"
+        },
+        "duration_s": 1.12,
+        "rise_s": 0.15,
+        "gain": 0.12
+      },
+      "drift": {
+        "after": {
+          "lift": "release"
+        },
+        "duration_s": 0.94,
+        "gain": 0.85,
+        "fade_s": 0.42
+      },
+      "feed": {
+        "duration_s": 2.4,
+        "until": {
+          "fact": "received_kg",
+          "at": 7.6
+        }
+      },
+      "brake": {
+        "after": {
+          "feed": "ready"
+        },
+        "duration_s": 0.36,
+        "fade_s": 0.17
+      }
+    },
+    "outlet": "fixed"
+  },
+  "incoming_still": {
+    "uses": {
+      "rain": "receive_fall",
+      "lift": "offset_weight:tracking=fixed",
+      "pause": "match_motion:tracking=fixed",
+      "edge": "keep_inside:tracking=fixed",
+      "pull": "align_inward:tracking=fixed"
+    },
+    "processes": {
+      "rain": {
+        "duration_s": 6
+      },
+      "lift": {
+        "duration_s": 6
+      },
+      "pause": {
+        "duration_s": 0.83,
+        "rise_s": 0.11,
+        "fade_s": 0.126
+      },
+      "edge": {
+        "duration_s": 5,
+        "after": {
+          "pause": "timeout"
+        },
+        "rise_s": 0.11
+      },
+      "pull": {
+        "duration_s": 5,
+        "after": {
+          "pause": "timeout"
+        },
+        "rise_s": 0.32
+      }
+    },
+    "outlet": "weather"
+  },
+  "passing_still": {
+    "uses": {
+      "rain": "receive_fall",
+      "lift": "offset_weight:tracking=fixed",
+      "pause": "match_motion:tracking=fixed",
+      "edge": "keep_inside:tracking=fixed",
+      "pull": "align_inward:tracking=fixed"
+    },
+    "processes": {
+      "rain": {
+        "duration_s": 6,
+        "incident": "present"
+      },
+      "lift": {
+        "duration_s": 6
+      },
+      "pause": {
+        "duration_s": 0.83,
+        "rise_s": 0.11,
+        "fade_s": 0.126
+      },
+      "edge": {
+        "duration_s": 5,
+        "after": {
+          "pause": "timeout"
+        },
+        "rise_s": 0.11
+      },
+      "pull": {
+        "duration_s": 5,
+        "after": {
+          "pause": "timeout"
+        },
+        "rise_s": 0.32
+      }
+    },
+    "outlet": "weather"
+  },
+  "moving_still": {
+    "uses": {
+      "rain": "receive_fall",
+      "lift": "offset_weight",
+      "pause": "match_motion",
+      "edge": "keep_inside",
+      "pull": "align_inward"
+    },
+    "processes": {
+      "rain": {
+        "duration_s": 6
+      },
+      "lift": {
+        "duration_s": 6
+      },
+      "pause": {
+        "duration_s": 0.83,
+        "rise_s": 0.11,
+        "fade_s": 0.126
+      },
+      "edge": {
+        "duration_s": 5,
+        "after": {
+          "pause": "timeout"
+        },
+        "rise_s": 0.11
+      },
+      "pull": {
+        "duration_s": 5,
+        "after": {
+          "pause": "timeout"
+        },
+        "rise_s": 0.32
+      }
+    },
+    "outlet": "weather"
+  },
+  "rain_exchange": {
+    "uses": {
+      "inlet": "receive_fall",
+      "lift": "offset_weight",
+      "edge": "keep_inside",
+      "draw": "align_inward",
+      "frost": "chill_region",
+      "drift": "offset_weight",
+      "settle": "match_motion"
+    },
+    "processes": {
+      "inlet": {
+        "duration_s": 4.2,
+        "select": "delivered",
+        "until": {
+          "fact": "received_kg",
+          "at": 5.6
+        }
+      },
+      "draw": {
+        "duration_s": 6,
+        "fade_s": 0.5
+      },
+      "lift": {
+        "duration_s": 6
+      },
+      "edge": {
+        "duration_s": 6
+      },
+      "settle": {
+        "duration_s": 0.88,
+        "after": {
+          "inlet": "ready"
+        },
+        "delay_s": 0.52,
+        "fade_s": 0.18
+      },
+      "frost": {
+        "duration_s": 1.4,
+        "after": {
+          "draw": "release",
+          "inlet": "ready",
+          "settle": "timeout"
+        },
+        "selected_by": "inlet",
+        "gain": 0.064,
+        "rise_s": 0.12
+      },
+      "drift": {
+        "after": {
+          "lift": "release"
+        },
+        "duration_s": 1.53,
+        "fade_s": 0.55
+      }
+    },
+    "outlet": "weather"
+  },
+  "cold_contact": {
+    "uses": {
+      "touch": "chill_at"
+    },
+    "processes": {
+      "touch": {
+        "duration_s": 6,
+        "frame": "impact",
+        "when": {
+          "mode": "each",
+          "fact": "contact",
+          "times": 18,
+          "hold_s": 0.117,
+          "gap_s": 0.15
+        },
+        "gain": 0.19
+      }
+    }
+  },
+  "follow_medium": {
+    "uses": {
+      "cool": "chill_at"
+    },
+    "processes": {
+      "cool": {
+        "duration_s": 2.65,
+        "frame": "front",
+        "speed_m_s": 1.22,
+        "gain": 0.25,
+        "rise_s": 0.08
+      }
+    }
+  },
+  "broken_measure": {
+    "uses": {
+      "cool": "chill_at"
+    },
+    "processes": {
+      "cool": {
+        "duration_s": 2.65,
+        "frame": "front",
+        "speed_m_s": 1.22,
+        "gain": 0.25,
+        "rise_s": 0.08,
+        "period_s": 0.301,
+        "on_s": 0.137
+      }
+    }
+  },
+  "recall_trace": {
+    "uses": {
+      "anchor": "offset_weight",
+      "cool": "chill_at:scope=sweep"
+    },
+    "processes": {
+      "anchor": {
+        "duration_s": 1.43,
+        "gain": 0.012
+      },
+      "cool": {
+        "duration_s": 1.6,
+        "gain": 0.24,
+        "frame_from": "anchor",
+        "frame": "trace",
+        "after": {
+          "anchor": "timeout"
+        },
+        "rise_s": 0.4
+      }
+    }
+  },
+  "live_span": {
+    "uses": {
+      "anchor": "offset_weight",
+      "cool": "chill_at:scope=sweep"
+    },
+    "processes": {
+      "anchor": {
+        "duration_s": 3.25,
+        "gain": 0.012
+      },
+      "cool": {
+        "duration_s": 3.11,
+        "gain": 0.385,
+        "frame_from": "anchor",
+        "frame": "span",
+        "rise_s": 0.21
+      }
+    }
+  },
+  "arrive_cold": {
+    "uses": {
+      "deposit": "supply_surface:size=round,profile=even",
+      "bias": "bias_growth",
+      "warm": "warm_at",
+      "cool": "chill_region"
+    },
+    "processes": {
+      "deposit": {
+        "duration_s": 3.9,
+        "until": {
+          "fact": "received_kg",
+          "at": 9.0
+        },
+        "rise_s": 0.28
+      },
+      "bias": {
+        "duration_s": 2.5,
+        "direction": "radial_out",
+        "gain": 0.94,
+        "fade_s": 0.43
+      },
+      "warm": {
+        "duration_s": 1.9,
+        "after": {
+          "deposit": "ready"
+        },
+        "gain": 0.42,
+        "delay_s": 0.18,
+        "until": {
+          "fact": "liquid_fraction",
+          "at": 0.22
+        }
+      },
+      "cool": {
+        "duration_s": 1.14,
+        "after": {
+          "warm": "ready"
+        },
+        "gain": 0.42,
+        "delay_s": 0.14,
+        "rise_s": 0.18
+      }
+    },
+    "outlet": "fixed"
+  },
+  "arrive_alloy": {
+    "uses": {
+      "deposit": "supply_metal:size=round,profile=even",
+      "bias": "bias_metal",
+      "warm": "remelt",
+      "cool": "cool_melt"
+    },
+    "processes": {
+      "deposit": {
+        "duration_s": 3.9,
+        "until": {
+          "fact": "received_kg",
+          "at": 67.0
+        },
+        "rise_s": 0.28
+      },
+      "bias": {
+        "duration_s": 2.5,
+        "direction": "radial_out",
+        "gain": 0.94,
+        "fade_s": 0.43
+      },
+      "warm": {
+        "duration_s": 1.9,
+        "after": {
+          "deposit": "ready"
+        },
+        "gain": 0.98,
+        "delay_s": 0.18,
+        "until": {
+          "fact": "liquid_fraction",
+          "at": 0.22
+        }
+      },
+      "cool": {
+        "duration_s": 1.14,
+        "after": {
+          "warm": "ready"
+        },
+        "gain": 0.98,
+        "delay_s": 0.14,
+        "rise_s": 0.18
+      }
+    },
+    "outlet": "fixed"
+  },
+  "arrive_turn": {
+    "uses": {
+      "deposit": "supply_surface:size=round,profile=even",
+      "bias": "bias_growth",
+      "warm": "warm_at",
+      "cool": "chill_region"
+    },
+    "processes": {
+      "deposit": {
+        "duration_s": 3.9,
+        "until": {
+          "fact": "received_kg",
+          "at": 9.0
+        },
+        "rise_s": 0.28
+      },
+      "bias": {
+        "duration_s": 2.5,
+        "direction": "tangent",
+        "gain": 0.94,
+        "fade_s": 0.43
+      },
+      "warm": {
+        "duration_s": 1.9,
+        "after": {
+          "deposit": "ready"
+        },
+        "gain": 0.42,
+        "delay_s": 0.18,
+        "until": {
+          "fact": "liquid_fraction",
+          "at": 0.22
+        }
+      },
+      "cool": {
+        "duration_s": 1.14,
+        "after": {
+          "warm": "ready"
+        },
+        "gain": 0.42,
+        "delay_s": 0.14,
+        "rise_s": 0.18
+      }
+    },
+    "outlet": "fixed"
+  },
+  "arrive_close": {
+    "uses": {
+      "deposit": "supply_surface:size=round,profile=even",
+      "bias": "bias_growth",
+      "warm": "warm_at",
+      "cool": "chill_region"
+    },
+    "processes": {
+      "deposit": {
+        "duration_s": 3.9,
+        "until": {
+          "fact": "received_kg",
+          "at": 9.0
+        },
+        "rise_s": 0.28
+      },
+      "bias": {
+        "duration_s": 2.5,
+        "direction": "radial_in",
+        "gain": 0.94,
+        "fade_s": 0.43
+      },
+      "warm": {
+        "duration_s": 1.9,
+        "after": {
+          "deposit": "ready"
+        },
+        "gain": 0.42,
+        "delay_s": 0.18,
+        "until": {
+          "fact": "liquid_fraction",
+          "at": 0.22
+        }
+      },
+      "cool": {
+        "duration_s": 1.14,
+        "after": {
+          "warm": "ready"
+        },
+        "gain": 0.42,
+        "delay_s": 0.14,
+        "rise_s": 0.18
+      }
+    },
+    "outlet": "fixed"
+  },
+  "bearing_failure": {
+    "uses": {
+      "feed": "supply_surface:size=across,profile=sheet",
+      "axis": "bias_outlet",
+      "lift": "support_solid",
+      "heat": "warm_at:scope=near",
+      "cool": "chill_region"
+    },
+    "processes": {
+      "feed": {
+        "duration_s": 4.86,
+        "rise_s": 0.392,
+        "until": {
+          "fact": "received_kg",
+          "at": 103
+        }
+      },
+      "axis": {
+        "duration_s": 5.4
+      },
+      "lift": {
+        "duration_s": 7.4,
+        "until": {
+          "fact": "fracture"
+        }
+      },
+      "heat": {
+        "duration_s": 3.97,
+        "after": {
+          "feed": "ready"
+        },
+        "frame": "impact",
+        "when": {
+          "fact": "fracture",
+          "mode": "first",
+          "hold_s": 0.88
+        },
+        "gain": 0.38
+      },
+      "cool": {
+        "duration_s": 2.15,
+        "after": {
+          "lift": "ready",
+          "feed": "ready"
+        },
+        "gain": 0.41,
+        "delay_s": 1.04,
+        "rise_s": 0.49
+      }
+    },
+    "outlet": "fixed"
+  },
+  "sample_once": {
+    "uses": {
+      "touch": "chill_at",
+      "cool": "chill_region"
+    },
+    "processes": {
+      "touch": {
+        "duration_s": 1.94,
+        "select": "once",
+        "gain": 0.0015
+      },
+      "cool": {
+        "duration_s": 1.65,
+        "gain": 0.42,
+        "selected_by": "touch",
+        "after": {
+          "touch": "timeout"
+        },
+        "rise_s": 0.27,
+        "until": {
+          "fact": "solid_fraction",
+          "at": 0.991
+        }
+      }
+    }
+  },
+  "sample_incoming": {
+    "uses": {
+      "touch": "chill_at",
+      "cool": "chill_region"
+    },
+    "processes": {
+      "touch": {
+        "duration_s": 1.94,
+        "select": "entering",
+        "gain": 0.0015
+      },
+      "cool": {
+        "duration_s": 1.65,
+        "gain": 0.42,
+        "selected_by": "touch",
+        "after": {
+          "touch": "timeout"
+        },
+        "rise_s": 0.27,
+        "until": {
+          "fact": "solid_fraction",
+          "at": 0.991
+        }
+      }
+    }
+  },
+  "free_face": {
+    "uses": {
+      "cap": "chill_at:scope=near"
+    },
+    "processes": {
+      "cap": {
+        "duration_s": 1.25,
+        "delay_s": 0.41,
+        "gain": 0.024,
+        "via": "surface",
+        "flux_w_m2": 232000000
+      }
+    }
+  },
+  "on_support": {
+    "uses": {
+      "cap": "chill_at:scope=near"
+    },
+    "processes": {
+      "cap": {
+        "duration_s": 1.25,
+        "delay_s": 0.41,
+        "gain": 0.024,
+        "via": "bed",
+        "flux_w_m2": 232000000
+      }
+    }
+  },
+  "filled_zone": {
+    "uses": {
+      "cap": "chill_at:scope=near"
+    },
+    "processes": {
+      "cap": {
+        "duration_s": 1.25,
+        "delay_s": 0.41,
+        "gain": 0.024
+      }
+    }
+  },
+  "only_joint": {
+    "uses": {
+      "cap": "chill_at:scope=near"
+    },
+    "processes": {
+      "cap": {
+        "duration_s": 1.25,
+        "delay_s": 0.41,
+        "gain": 0.024,
+        "via": "phase",
+        "flux_w_m2": 232000000
+      }
+    }
+  },
+  "under_skin": {
+    "uses": {
+      "cap": "chill_at:scope=near",
+      "drive": "push_liquid"
+    },
+    "processes": {
+      "cap": {
+        "duration_s": 1.25,
+        "delay_s": 0.41,
+        "gain": 0.024,
+        "via": "surface",
+        "flux_w_m2": 232000000
+      },
+      "drive": {
+        "duration_s": 0.87,
+        "after": {
+          "cap": "timeout"
+        },
+        "gain": 0.063,
+        "rise_s": 0.18,
+        "fade_s": 0.26
+      }
+    }
+  },
+  "phase_link": {
+    "uses": {
+      "cap": "chill_at:scope=near",
+      "extend": "chill_region"
+    },
+    "processes": {
+      "cap": {
+        "duration_s": 1.25,
+        "delay_s": 0.41,
+        "gain": 0.024,
+        "via": "surface",
+        "flux_w_m2": 232000000
+      },
+      "extend": {
+        "duration_s": 1.3,
+        "after": {
+          "cap": "timeout"
+        },
+        "via": "phase",
+        "flux_w_m2": 5200000,
+        "rise_s": 0.16
+      }
+    }
+  },
+  "open_skin": {
+    "uses": {
+      "cap": "chill_at:scope=near",
+      "open": "warm_at"
+    },
+    "processes": {
+      "cap": {
+        "duration_s": 1.25,
+        "delay_s": 0.41,
+        "gain": 0.024,
+        "via": "surface",
+        "flux_w_m2": 232000000
+      },
+      "open": {
+        "duration_s": 1.38,
+        "delay_s": 0.2,
+        "after": {
+          "cap": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 6900000,
+        "rise_s": 0.22
+      }
+    }
+  },
+  "wet_exchange": {
+    "uses": {
+      "touch": "chill_at"
+    },
+    "processes": {
+      "touch": {
+        "duration_s": 6,
+        "when": {
+          "mode": "while",
+          "fact": "contact"
+        },
+        "frame": "impact",
+        "gain": 0.19,
+        "via": "contact",
+        "flux_w_m2": 405000000
+      }
+    }
+  },
+  "cool_exterior": {
+    "uses": {
+      "deposit": "supply_metal:size=round,profile=even",
+      "bias": "bias_metal",
+      "warm": "remelt",
+      "cool": "cool_melt"
+    },
+    "processes": {
+      "deposit": {
+        "duration_s": 3.9,
+        "until": {
+          "fact": "received_kg",
+          "at": 67.0
+        },
+        "rise_s": 0.28
+      },
+      "bias": {
+        "duration_s": 2.5,
+        "direction": "radial_out",
+        "gain": 0.94,
+        "fade_s": 0.43
+      },
+      "warm": {
+        "duration_s": 1.9,
+        "after": {
+          "deposit": "ready"
+        },
+        "gain": 0.98,
+        "delay_s": 0.18,
+        "until": {
+          "fact": "liquid_fraction",
+          "at": 0.22
+        }
+      },
+      "cool": {
+        "duration_s": 1.14,
+        "after": {
+          "warm": "ready"
+        },
+        "gain": 0.98,
+        "delay_s": 0.14,
+        "rise_s": 0.18,
+        "via": "surface",
+        "flux_w_m2": 56000000
+      }
+    },
+    "outlet": "fixed"
+  },
+  "enclosed_surface": {
+    "uses": {
+      "chill": "chill_at"
+    },
+    "processes": {
+      "chill": {
+        "duration_s": 0.25,
+        "via": "surface",
+        "flux_w_m2": 3500000
+      }
+    }
+  },
+  "enclosed_bed": {
+    "uses": {
+      "chill": "chill_at"
+    },
+    "processes": {
+      "chill": {
+        "duration_s": 0.25,
+        "via": "bed",
+        "flux_w_m2": 3500000
+      }
+    }
+  },
+  "enclosed_volume": {
+    "uses": {
+      "chill": "chill_at"
+    },
+    "processes": {
+      "chill": {
+        "duration_s": 0.25,
+        "via": "volume"
+      }
+    }
+  },
+  "surface_turn": {
+    "uses": {
+      "drive": "push_liquid:scope=broad",
+      "spin": "orbit_liquid:scope=wide,pace=surge",
+      "guide": "swirl:scope=broad,pace=turn",
+      "cold": "chill_at:scope=layer"
+    },
+    "processes": {
+      "drive": {
+        "duration_s": 0.333,
+        "delay_s": 0.083,
+        "gain": 0.52
+      },
+      "guide": {
+        "duration_s": 1.164,
+        "delay_s": 0.167,
+        "rise_s": 0.26,
+        "fade_s": 0.17,
+        "gain": 0.51
+      },
+      "spin": {
+        "duration_s": 1.1,
+        "delay_s": 0.4,
+        "rise_s": 0.3,
+        "fade_s": 0.15,
+        "gain": 0.71
+      },
+      "cold": {
+        "duration_s": 1.27,
+        "delay_s": 0.72,
+        "rise_s": 0.053,
+        "gain": 0.94,
+        "via": "surface",
+        "flux_w_m2": 195000000
+      }
+    }
+  },
+  "surface_core": {
+    "uses": {
+      "guide": "keep_liquid",
+      "spin": "swirl",
+      "lift": "offset_weight",
+      "cold": "chill_region",
+      "heat": "warm_solid",
+      "again": "chill_at:scope=near",
+      "drive": "push_liquid"
+    },
+    "processes": {
+      "guide": {
+        "duration_s": 2.05,
+        "gain": 1,
+        "delay_s": 0.01667,
+        "rise_s": 0.23333,
+        "fade_s": 0.16667
+      },
+      "spin": {
+        "duration_s": 2.03333,
+        "gain": 0.16,
+        "delay_s": 0.8,
+        "rise_s": 0.5,
+        "fade_s": 0.2
+      },
+      "lift": {
+        "duration_s": 4.51667,
+        "gain": 1,
+        "delay_s": 0.08333,
+        "rise_s": 0.31667,
+        "fade_s": 0.08333
+      },
+      "cold": {
+        "duration_s": 2.11667,
+        "gain": 0.32,
+        "delay_s": 1.71667,
+        "rise_s": 0.05,
+        "via": "surface",
+        "flux_w_m2": 225000000
+      },
+      "heat": {
+        "duration_s": 1.16667,
+        "gain": 0.84,
+        "delay_s": 0.33333,
+        "after": {
+          "cold": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 260000000
+      },
+      "again": {
+        "duration_s": 1.0,
+        "gain": 0.5,
+        "delay_s": 0.23333,
+        "after": {
+          "heat": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 295000000
+      },
+      "drive": {
+        "duration_s": 1.75,
+        "gain": 0.086,
+        "delay_s": 0.76667,
+        "rise_s": 0.13333,
+        "fade_s": 0.33333,
+        "after": {
+          "guide": "timeout"
+        }
+      }
+    }
+  },
+  "chilled_jet": {
+    "uses": {
+      "intake": "round_inlet",
+      "drive": "push_liquid:scope=tube",
+      "lift": "sustain_liquid",
+      "cold": "chill_at:scope=near",
+      "heat": "supply_heat",
+      "again": "chill_at:scope=layer"
+    },
+    "outlet": "fixed",
+    "processes": {
+      "intake": {
+        "duration_s": 2.06667,
+        "gain": 0.96,
+        "rise_s": 0.18333,
+        "fade_s": 0.21667
+      },
+      "lift": {
+        "duration_s": 2.11667,
+        "gain": 0.38,
+        "fade_s": 0.33333
+      },
+      "drive": {
+        "duration_s": 1.83333,
+        "gain": 0.446,
+        "delay_s": 0.28333,
+        "rise_s": 0.2,
+        "fade_s": 0.16667
+      },
+      "cold": {
+        "duration_s": 1.03333,
+        "gain": 0.42,
+        "delay_s": 0.65,
+        "via": "surface",
+        "flux_w_m2": 420000000
+      },
+      "heat": {
+        "duration_s": 0.45,
+        "gain": 0.81,
+        "delay_s": 0.01667,
+        "after": {
+          "cold": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 270000000
+      },
+      "again": {
+        "duration_s": 0.56667,
+        "gain": 0.54,
+        "delay_s": 0.03333,
+        "after": {
+          "heat": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 385000000
+      }
+    }
+  },
+  "leaving_guide": {
+    "uses": {
+      "intake": "release_section:size=small,flux=steady",
+      "guide": "along_path:scope=bend,pace=swift",
+      "lift": "sustain_liquid",
+      "cold": "chill_at:scope=near",
+      "heat": "supply_heat",
+      "again": "chill_at:scope=near"
+    },
+    "outlet": "fixed",
+    "processes": {
+      "intake": {
+        "duration_s": 1.53333,
+        "gain": 0.887,
+        "rise_s": 0.13333,
+        "fade_s": 0.21667
+      },
+      "lift": {
+        "duration_s": 1.96667,
+        "gain": 0.51,
+        "fade_s": 0.15
+      },
+      "guide": {
+        "duration_s": 1.95,
+        "gain": 0.744,
+        "rise_s": 0.06667,
+        "fade_s": 0.06667
+      },
+      "cold": {
+        "duration_s": 1.4,
+        "gain": 0.47,
+        "delay_s": 1.21667,
+        "via": "surface",
+        "flux_w_m2": 425000000
+      },
+      "heat": {
+        "duration_s": 0.41667,
+        "gain": 0.165,
+        "delay_s": 0.03333,
+        "after": {
+          "cold": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 310000000
+      },
+      "again": {
+        "duration_s": 0.4,
+        "gain": 0.74,
+        "delay_s": 0.1,
+        "after": {
+          "heat": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 385000000
+      }
+    }
+  },
+  "orbital_thaw": {
+    "uses": {
+      "intake": "release_section:size=small,flux=steady",
+      "guide": "along_path:scope=loop,pace=swift",
+      "lift": "offset_weight",
+      "cold": "chill_region",
+      "heat": "supply_heat",
+      "again": "chill_region"
+    },
+    "outlet": "fixed",
+    "processes": {
+      "lift": {
+        "duration_s": 3.61667,
+        "gain": 1
+      },
+      "intake": {
+        "duration_s": 1.61667,
+        "gain": 0.955,
+        "rise_s": 0.06667,
+        "fade_s": 0.18333
+      },
+      "guide": {
+        "duration_s": 2.15,
+        "gain": 0.85,
+        "fade_s": 0.28333
+      },
+      "cold": {
+        "duration_s": 2.38333,
+        "gain": 0.86,
+        "delay_s": 1.63333,
+        "via": "surface",
+        "flux_w_m2": 375000000
+      },
+      "heat": {
+        "duration_s": 0.68333,
+        "gain": 0.804,
+        "delay_s": 0.01667,
+        "after": {
+          "cold": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 440000000
+      },
+      "again": {
+        "duration_s": 0.55,
+        "gain": 0.75,
+        "delay_s": 0.1,
+        "after": {
+          "heat": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 295000000
+      }
+    }
+  },
+  "cold_sheet": {
+    "uses": {
+      "intake": "release_section:size=slit,profile=sheet",
+      "boundary": "bound_section:scope=capsule,side=outside,phase=liquid",
+      "lift": "offset_weight",
+      "cold": "chill_at:scope=layer",
+      "heat": "supply_heat",
+      "again": "chill_at:scope=layer"
+    },
+    "outlet": "fixed",
+    "processes": {
+      "intake": {
+        "duration_s": 2.2,
+        "gain": 1,
+        "rise_s": 0.06667,
+        "fade_s": 0.06667
+      },
+      "lift": {
+        "duration_s": 2.35,
+        "gain": 0.846,
+        "fade_s": 0.16667
+      },
+      "boundary": {
+        "duration_s": 1.93333,
+        "gain": 1
+      },
+      "cold": {
+        "duration_s": 1.03333,
+        "gain": 0.61,
+        "delay_s": 0.71667,
+        "via": "surface",
+        "flux_w_m2": 440000000
+      },
+      "heat": {
+        "duration_s": 0.53333,
+        "gain": 0.34,
+        "delay_s": 0.03333,
+        "after": {
+          "cold": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 440000000
+      },
+      "again": {
+        "duration_s": 0.43333,
+        "gain": 0.55,
+        "delay_s": 0.06667,
+        "after": {
+          "heat": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 415000000
+      }
+    }
+  },
+  "returning_crest": {
+    "uses": {
+      "drive": "push_liquid:scope=broad",
+      "spin": "orbit_liquid:scope=wide,pace=surge",
+      "guide": "swirl:scope=broad,pace=turn",
+      "cold": "chill_at:scope=layer",
+      "heat": "supply_heat",
+      "again": "chill_at:scope=near"
+    },
+    "processes": {
+      "drive": {
+        "duration_s": 0.333,
+        "delay_s": 0.083,
+        "gain": 0.52
+      },
+      "guide": {
+        "duration_s": 1.164,
+        "delay_s": 0.167,
+        "rise_s": 0.26,
+        "fade_s": 0.17,
+        "gain": 0.51
+      },
+      "spin": {
+        "duration_s": 1.1,
+        "delay_s": 0.4,
+        "rise_s": 0.3,
+        "fade_s": 0.15,
+        "gain": 0.71
+      },
+      "cold": {
+        "duration_s": 1.26667,
+        "gain": 0.94,
+        "delay_s": 0.7,
+        "rise_s": 0.05,
+        "via": "surface",
+        "flux_w_m2": 283000000
+      },
+      "heat": {
+        "duration_s": 0.71667,
+        "gain": 0.66,
+        "delay_s": 0.06667,
+        "after": {
+          "cold": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 155000000
+      },
+      "again": {
+        "duration_s": 0.73333,
+        "gain": 0.55,
+        "delay_s": 0.1,
+        "after": {
+          "heat": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 340000000
+      }
+    }
+  },
+  "wet_current": {
+    "uses": {
+      "touch": "chill_at",
+      "drive": "push_liquid:scope=broad",
+      "melt": "warm_solid",
+      "again": "chill_at:scope=near"
+    },
+    "processes": {
+      "drive": {
+        "duration_s": 1.28333,
+        "gain": 0.087,
+        "delay_s": 0.48333,
+        "rise_s": 0.23333,
+        "fade_s": 0.35
+      },
+      "touch": {
+        "duration_s": 2.08333,
+        "gain": 0.19,
+        "via": "contact",
+        "flux_w_m2": 405000000,
+        "frame": "impact",
+        "when": {
+          "fact": "contact",
+          "mode": "while"
+        }
+      },
+      "melt": {
+        "duration_s": 0.63333,
+        "gain": 0.14,
+        "delay_s": 0.01667,
+        "after": {
+          "touch": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 190000000
+      },
+      "again": {
+        "duration_s": 0.66667,
+        "gain": 0.064,
+        "delay_s": 0.03333,
+        "after": {
+          "melt": "timeout"
+        },
+        "via": "phase",
+        "flux_w_m2": 170000000
+      }
+    }
+  },
+  "recurring_front": {
+    "uses": {
+      "lift": "offset_weight",
+      "spin": "swirl",
+      "gather": "keep_liquid",
+      "cold": "chill_region",
+      "heat": "supply_heat",
+      "spread": "keep_liquid:scope=line",
+      "join": "keep_liquid:pace=fast",
+      "turn": "swirl"
+    },
+    "processes": {
+      "lift": {
+        "duration_s": 5.66667,
+        "gain": 1,
+        "delay_s": 0.08333,
+        "rise_s": 0.31667,
+        "fade_s": 0.08333
+      },
+      "spin": {
+        "duration_s": 1.63333,
+        "gain": 0.42,
+        "delay_s": 0.75,
+        "rise_s": 0.38333,
+        "fade_s": 0.11667
+      },
+      "gather": {
+        "duration_s": 2.18333,
+        "gain": 1,
+        "delay_s": 0.01667,
+        "rise_s": 0.25,
+        "fade_s": 0.18333
+      },
+      "cold": {
+        "duration_s": 3.9,
+        "gain": 0.3,
+        "delay_s": 0.06667,
+        "after": {
+          "spin": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 246000000,
+        "period_s": 1.63333,
+        "on_s": 0.46667
+      },
+      "heat": {
+        "duration_s": 4.5,
+        "gain": 0.608,
+        "delay_s": 2.23333,
+        "via": "surface",
+        "flux_w_m2": 395000000,
+        "period_s": 1.63333,
+        "on_s": 0.63333
+      },
+      "spread": {
+        "duration_s": 1.91667,
+        "gain": 0.91,
+        "delay_s": 0.06667,
+        "rise_s": 0.2,
+        "fade_s": 0.13333,
+        "after": {
+          "gather": "timeout"
+        }
+      },
+      "join": {
+        "duration_s": 1.25,
+        "gain": 1,
+        "delay_s": 0.06667,
+        "rise_s": 0.23333,
+        "fade_s": 0.1,
+        "after": {
+          "spread": "timeout"
+        }
+      },
+      "turn": {
+        "duration_s": 0.78333,
+        "gain": 0.45,
+        "delay_s": 0.03333,
+        "rise_s": 0.13333,
+        "fade_s": 0.18333,
+        "after": {
+          "heat": "timeout"
+        }
+      }
+    }
+  },
+  "free_return": {
+    "uses": {
+      "guide": "keep_liquid",
+      "spin": "swirl",
+      "lift": "offset_weight",
+      "cold": "chill_region",
+      "heat": "supply_heat"
+    },
+    "processes": {
+      "guide": {
+        "duration_s": 2.05,
+        "gain": 1,
+        "delay_s": 0.01667,
+        "rise_s": 0.23333,
+        "fade_s": 0.16667
+      },
+      "spin": {
+        "duration_s": 2.03333,
+        "gain": 0.25,
+        "delay_s": 0.8,
+        "rise_s": 0.5,
+        "fade_s": 0.2
+      },
+      "lift": {
+        "duration_s": 2.41667,
+        "gain": 1,
+        "delay_s": 0.08333,
+        "rise_s": 0.31667
+      },
+      "cold": {
+        "duration_s": 2.31667,
+        "gain": 1,
+        "delay_s": 1.5,
+        "via": "volume"
+      },
+      "heat": {
+        "duration_s": 0.8,
+        "gain": 0.56,
+        "delay_s": 0.33333,
+        "after": {
+          "cold": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 280000000
+      }
+    }
+  },
+  "wet_pulse": {
+    "uses": {
+      "touch": "chill_at",
+      "drive": "push_liquid:scope=broad",
+      "melt": "warm_solid",
+      "again": "chill_at:scope=near"
+    },
+    "processes": {
+      "drive": {
+        "duration_s": 1.28333,
+        "gain": 0.087,
+        "delay_s": 0.48333,
+        "rise_s": 0.23333,
+        "fade_s": 0.35
+      },
+      "touch": {
+        "duration_s": 2.08333,
+        "gain": 0.19,
+        "via": "contact",
+        "flux_w_m2": 405000000,
+        "frame": "impact",
+        "when": {
+          "fact": "contact",
+          "mode": "while"
+        },
+        "period_s": 0.244,
+        "on_s": 0.102
+      },
+      "melt": {
+        "duration_s": 0.63333,
+        "gain": 0.14,
+        "delay_s": 0.01667,
+        "after": {
+          "touch": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 190000000
+      },
+      "again": {
+        "duration_s": 0.66667,
+        "gain": 0.064,
+        "delay_s": 0.03333,
+        "after": {
+          "melt": "timeout"
+        },
+        "via": "phase",
+        "flux_w_m2": 170000000
+      }
+    }
+  },
+  "partial_loop": {
+    "uses": {
+      "intake": "release_section:size=small,flux=steady",
+      "guide": "along_path:scope=loop,pace=swift",
+      "lift": "offset_weight",
+      "cold": "chill_region",
+      "heat": "supply_heat",
+      "again": "chill_region"
+    },
+    "outlet": "fixed",
+    "processes": {
+      "lift": {
+        "duration_s": 3.61667,
+        "gain": 1
+      },
+      "intake": {
+        "duration_s": 1.61667,
+        "gain": 0.955,
+        "rise_s": 0.06667,
+        "fade_s": 0.18333
+      },
+      "guide": {
+        "duration_s": 2.15,
+        "gain": 0.85,
+        "fade_s": 0.28333
+      },
+      "cold": {
+        "duration_s": 2.38333,
+        "gain": 0.128,
+        "delay_s": 1.63333,
+        "via": "surface",
+        "flux_w_m2": 375000000
+      },
+      "heat": {
+        "duration_s": 0.68333,
+        "gain": 0.804,
+        "delay_s": 0.01667,
+        "after": {
+          "cold": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 440000000
+      },
+      "again": {
+        "duration_s": 0.55,
+        "gain": 0.75,
+        "delay_s": 0.1,
+        "after": {
+          "heat": "timeout"
+        },
+        "via": "surface",
+        "flux_w_m2": 295000000
+      }
+    }
+  },
+  "wet_rim": {
+    "uses": {
+      "intake": "release_section:size=thread,profile=even,pace=run,flux=small",
+      "lift": "support_solid",
+      "brake": "trail_solid",
+      "cold": "chill_at:scope=near"
+    },
+    "outlet": "fixed",
+    "processes": {
+      "intake": {
+        "duration_s": 5
+      },
+      "lift": {
+        "duration_s": 5,
+        "select": "once"
+      },
+      "brake": {
+        "duration_s": 5,
+        "select": "once"
+      },
+      "cold": {
+        "duration_s": 5,
+        "via": "phase",
+        "flux_w_m2": 336000000
+      }
+    }
+  },
+  "chill_skin": {
+    "uses": {
+      "intake": "release_section:size=thread,profile=even,pace=run,flux=small",
+      "lift": "support_solid",
+      "brake": "trail_solid",
+      "cold": "chill_at:scope=near"
+    },
+    "outlet": "fixed",
+    "processes": {
+      "intake": {
+        "duration_s": 5
+      },
+      "lift": {
+        "duration_s": 5,
+        "select": "once"
+      },
+      "brake": {
+        "duration_s": 5,
+        "select": "once"
+      },
+      "cold": {
+        "duration_s": 5,
+        "via": "surface",
+        "flux_w_m2": 444000000
+      }
+    }
+  },
+  "wet_sheet": {
+    "uses": {
+      "intake": "release_section:size=narrow,profile=sheet,pace=seep,flux=small",
+      "lift": "support_solid",
+      "brake": "trail_solid",
+      "cold": "chill_at:scope=near"
+    },
+    "outlet": "fixed",
+    "processes": {
+      "intake": {
+        "duration_s": 5
+      },
+      "lift": {
+        "duration_s": 5,
+        "select": "once"
+      },
+      "brake": {
+        "duration_s": 5,
+        "select": "once"
+      },
+      "cold": {
+        "duration_s": 5,
+        "via": "phase",
+        "flux_w_m2": 113000000
+      }
+    }
+  }
+}

@@ -19,6 +19,9 @@ uniform vec3 stone_albedo_tint : source_color = vec3(0.32, 0.37, 0.41);
 uniform vec3 patch_center_world = vec3(0.0, 0.0, 0.0);
 uniform float patch_radius_m : hint_range(0.2, 8.0) = 2.4;
 
+uniform sampler2D depths : repeat_disable, filter_linear;
+uniform bool measured = false;
+#include "res://art_kit/B_media/matter/local_occlusion.gdshaderinc"
 uniform bool use_field_textures = false;
 uniform sampler2D phase_field_tex : repeat_disable, filter_linear; // R=wet, G=glaze, B=dry_frost, A=snow
 uniform sampler2D phase_aux_tex : repeat_disable, filter_linear;   // R=slush_ratio, G=sublimate_heat, B=seed
@@ -56,6 +59,7 @@ float inside_support_mask(vec2 xz) {
 }
 
 float eval_snow_mound_h(vec2 fuv, float sup) {
+	if(measured) return textureLod(depths,fuv,0.).r*sup;
 	vec4 pf = textureLod(phase_field_tex, fuv, 0.0);
 	vec4 pa = textureLod(phase_aux_tex, fuv, 0.0);
 	float dome_a = smoothstep(0.04, 0.96, pf.a);
@@ -74,6 +78,7 @@ void vertex() {
 	if (use_field_textures) {
 		vec2 fuv = clamp((wp.xz - field_origin_xz) / max(field_size_xz, vec2(0.1)), vec2(0.001), vec2(0.999));
 		vec4 pf = textureLod(phase_field_tex, fuv, 0.0);
+		if(measured) pf.a = 1.0-exp(-textureLod(depths,fuv,0.).r/.008);
 		v_radial_u = 0.0;
 		float h_snow = eval_snow_mound_h(fuv, sup);
 		float h_glaze = 0.003 * pf.g * sup;
@@ -154,6 +159,12 @@ void fragment() {
 		vec4 pf = texture(phase_field_tex, fuv);
 		vec4 pa = texture(phase_aux_tex, fuv);
 		local_slush = clamp(pa.r, 0.0, 1.0);
+		vec2 column=vec2(0.);
+		if(measured){
+			column=texture(depths,fuv).rg;
+			pf=vec4(1.-exp(-column.g/.00055),0.,0.,1.-exp(-column.r/.009));
+			local_slush=clamp(column.g/(column.r*.35+column.g+.00015),0.,1.);
+		}
 
 		// Strict zero gates so 0-value dry stone pixels NEVER leak ghost mortar lines!
 		float w_gate = smoothstep(0.018, 0.085, pf.r);
@@ -164,6 +175,7 @@ void fragment() {
 		// R: Wet film — creeps farther along sunken mortar channels vs damp-satin stone tops
 		float wet_field = pf.r - (drift_env - 0.48) * 0.24 + mortar_depth * 0.28 * w_gate;
 		wet_mask = smoothstep(0.09, 0.28, wet_field) * w_gate;
+		if(measured) wet_mask=smoothstep(.07,.6,pf.r+(.34*drift_env-.18)+.08*(grain_fine.g-.5))*w_gate;
 
 		// G: Clear smooth glaze — tight jagged crystal-slab cutout matching wet footprint closely (ZERO wide grey skirt!)
 		float shard_break = (slab_cut - 0.50) * 0.22 + (drift_env - 0.50) * 0.20 + (mortar_depth - 0.35) * 0.12;
@@ -183,6 +195,7 @@ void fragment() {
 		float edge_env = 1.0 - smoothstep(0.14, 0.38, pf.a);
 		float wind_warp_pa = clamp(pf.a * (1.0 + (dune_lo - 0.48) * 0.56 * edge_env) + (dune_lo - 0.45) * 0.065 * smoothstep(0.02, 0.16, pf.a) * edge_env, 0.0, 1.0);
 		float raw_snow_h = wind_warp_pa * snow_max_height_m * (1.0 - local_slush * 0.66);
+		if(measured) raw_snow_h = column.r*(1.+.17*(dune_lo-.48));
 		float edge_fade_a = smoothstep(0.03, 0.14, wind_warp_pa);
 		snow_eff_m = max(0.0, raw_snow_h) * edge_fade_a;
 		float eff_h_stone = h_stone_m * 0.45 * (1.0 - smoothstep(0.08, 0.24, wind_warp_pa));
@@ -236,8 +249,16 @@ void fragment() {
 		discard;
 	}
 
+	float shade=1.;
+	if(measured && populated){
+		vec3 ground=v_world_pos+vec3(0.,pitch*.21,0.);
+		vec2 occlusion=trace(ground,light_direction);
+		shade=1.-.71*occlusion.x-.19*occlusion.y;
+		shade*=mix(.32,1.,smoothstep(-.19,1.52,nearby(ground)));
+	}
 	if (debug_view_mode == 1) {
-		ALBEDO = vec3(0.56, 0.58, 0.62);
+		if(measured && texture(depths,(v_world_pos.xz-field_origin_xz)/field_size_xz).r<.0008) discard;
+		ALBEDO = (measured?.63:1.)*shade*vec3(0.56, 0.58, 0.62);
 		ROUGHNESS = 0.65;
 		SPECULAR = 0.20;
 		METALLIC = 0.0;
@@ -294,7 +315,18 @@ void fragment() {
 
 		col = mix(col, glaze_tint, glaze_mask);
 		col = mix(col, frost_col, frost_mask);
-		col = mix(col, snow_or_slush, snow_cov);
+		if(measured){
+			float ridge=smoothstep(.001,.03,snow_eff_m);
+			float pearl=clamp(.11+.58*ridge+.31*(drift_mid-.4)+.3*(crumb_val-.4),0.,1.);
+			vec3 raised=mix(vec3(.025,.06,.13),vec3(.32,.45,.54),pearl);
+			snow_or_slush=mix(raised,slush_col*.48,eff_slush);
+			float grain=clamp((drift_env-.45)*.43+(sc_a.r-.4)*.32+(crumb_val-.42)*.17,-.34,.35);
+			float cover=smoothstep(.0,.011,snow_eff_m+grain*.011);
+			snow_cov*=mix(cover,1.,smoothstep(.012,.026,snow_eff_m));
+			if(snow_cov+wet_mask<.12) discard;
+			col=wet_tint*.37;
+		}
+		col = mix(col, snow_or_slush, snow_cov)*mix(vec3(.45,.68,.94),vec3(1.),shade)*shade;
 		ALBEDO = col;
 
 		// Broad sculpted snow-dune normal + mortar-pooled mirror water vs damp satin stone faces!
@@ -316,7 +348,7 @@ void fragment() {
 		nrm = mix(nrm, mix(flat_n, vec3(0.5 + (slab_cut - 0.5) * 0.10, 0.5 + (drift_mid - 0.5) * 0.10, 1.0), 0.38), glaze_mask);
 		nrm = mix(nrm, frost_grain_n, frost_mask * 0.85);
 		nrm = mix(nrm, mix(mix(flat_n, stone_n, 0.08 * (1.0 - depth_ratio)), snow_micro_n, 0.92 * (1.0 - eff_slush * 0.78)), snow_cov);
-		NORMAL_MAP = nrm;
+		NORMAL_MAP = measured?mix(flat_n,nrm,mix(.07,.9,snow_cov)):nrm;
 		NORMAL_MAP_DEPTH = mix(0.95, 0.42, max(wet_mask * (0.20 + 0.55 * pool_crack), glaze_mask * 0.72)) + snow_cov * (1.0 - eff_slush) * 0.55;
 
 		float r_stone = clamp(tool.a, 0.55, 0.85);
@@ -343,6 +375,12 @@ void fragment() {
 		float snow_contact_ao = mix(0.50, 1.0, smoothstep(0.0, 0.018, snow_eff_m)) * mix(0.68, 1.0, drift_lo);
 		float stone_ao = clamp(paint.a, 0.45, 1.0);
 		AO = mix(stone_ao, snow_contact_ao, snow_cov);
+		if(measured){
+			ROUGHNESS = max(.39,ROUGHNESS);
+			CLEARCOAT *= .08;
+			CLEARCOAT_ROUGHNESS = .36;
+			SPECULAR = .14*shade;
+		}
 		METALLIC = 0.0;
 		EMISSION = vec3(0.0);
 	}

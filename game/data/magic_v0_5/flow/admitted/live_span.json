@@ -1,0 +1,419 @@
+{
+  "actor": "adventurer",
+  "budget": {
+    "external_reserve": [],
+    "mana": {
+      "max_paid_mana": 6.258026,
+      "rates": {
+        "c0_d3": 0.604235,
+        "c1_d3": 0.975647
+      },
+      "tariff_version": "flow-2",
+      "upfront_mana": 1.26
+    },
+    "minimum_mana": 6.258026,
+    "minimum_start_mana": 6.258026,
+    "physics": {
+      "acceleration_ceiling_m_s2": 12.0,
+      "heat_w": 27000000.0,
+      "launch_j_s": 0,
+      "launch_ns_s": 0,
+      "live": 2,
+      "sustained_force_ceiling_n": 10200.0,
+      "transport_kg_s": 0
+    },
+    "rates": {
+      "c0_d3": 0.604235,
+      "c1_d3": 0.975647
+    },
+    "reserve_obligations": [],
+    "tariff_version": "flow-2",
+    "upfront_mana": 1.26
+  },
+  "cast_profile": {
+    "max_channel_s": 3.25,
+    "min_commit_s": 0.25,
+    "sustain_mode": "sustained_channel",
+    "tier": 2
+  },
+  "concepts": [
+    {
+      "id": "c0_d1",
+      "nature": "water"
+    },
+    {
+      "id": "c1_d2",
+      "nature": "water"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "c0_d0",
+      "mass_kg": 1000,
+      "max_s": 3.25,
+      "process": {
+        "gain": 0.012
+      },
+      "provider": "@caster"
+    },
+    {
+      "id": "c1_d0",
+      "mass_kg": 1000,
+      "max_s": 3.11,
+      "process": {
+        "frame": "span",
+        "frame_from": "c0_d3",
+        "gain": 0.385,
+        "rise_s": 0.21
+      },
+      "provider": "@caster"
+    }
+  ],
+  "edges": [
+    {
+      "event": "release",
+      "from": "c0_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "release",
+      "from": "c1_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c0_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c1_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "focus",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d3",
+        "port": "aim",
+        "rule": "anchor"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "sink",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c1_d3",
+        "port": "sink",
+        "rule": "cool"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "suspension",
+        "kind": "world_handle",
+        "namespace": "flow",
+        "view": "handle"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d3",
+        "port": "water",
+        "rule": "anchor"
+      },
+      "type": "FlowHandle"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "suspension",
+        "kind": "world_handle",
+        "namespace": "flow",
+        "view": "material"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c1_d3",
+        "port": "matter",
+        "rule": "cool"
+      },
+      "type": "MaterialHandle"
+    }
+  ],
+  "entry": [
+    "c0_d3",
+    "c1_d3"
+  ],
+  "expression": [],
+  "format": "magic_dag_v0_5",
+  "id": "live_span",
+  "nodes": [
+    {
+      "active": [
+        {
+          "ability": "counter_gravity",
+          "axis": "aim",
+          "max_accel_m_s2": 12.0,
+          "max_force_n": 10200.0,
+          "op": "Drive",
+          "target": "c0_d2"
+        }
+      ],
+      "contract": "c0_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c0_d3",
+      "join": "all"
+    },
+    {
+      "active": [
+        {
+          "ability": "exchange_heat",
+          "axis": "aim",
+          "direction": "extract",
+          "op": "Exchange",
+          "phase": "liquid",
+          "power_w": 27000000.0,
+          "selection": "region",
+          "target": "c1_d1"
+        }
+      ],
+      "contract": "c1_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c1_d3",
+      "join": "all"
+    }
+  ],
+  "port_types": [
+    "Locus",
+    "BodySet",
+    "FieldHandle",
+    "RelationHandle",
+    "ReserveHandle",
+    "FlowHandle",
+    "MaterialHandle"
+  ],
+  "ports": {
+    "anchor": {
+      "completion": {
+        "event": "timeout",
+        "node": "c0_d3"
+      },
+      "entry": "c0_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        },
+        "water": {
+          "lot": "cistern/0",
+          "medium": "water",
+          "right": "act",
+          "type": "FlowHandle"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c0_d3"
+      ]
+    },
+    "cool": {
+      "completion": {
+        "event": "timeout",
+        "node": "c1_d3"
+      },
+      "entry": "c1_d3",
+      "inputs": {
+        "matter": {
+          "lot": "cistern/0",
+          "medium": "water",
+          "right": "act",
+          "type": "MaterialHandle"
+        },
+        "sink": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c1_d3"
+      ]
+    }
+  },
+  "recipe_version": "0.5.flow.2",
+  "relations": [],
+  "scale": "medium",
+  "scope": {
+    "anchor": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "water",
+          "index": 0,
+          "node": "c0_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "water",
+        "media": [
+          "water"
+        ],
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "FlowHandle"
+      },
+      "mechanisms": [
+        "counter_gravity"
+      ]
+    },
+    "cool": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "sink",
+          "external_alias": null,
+          "filter_input": "matter",
+          "index": 0,
+          "node": "c1_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "checked_binding",
+        "excluded_media": [],
+        "input": "matter",
+        "media": [
+          "water"
+        ],
+        "mode": "bound",
+        "radius_m": null,
+        "tags_all": [],
+        "target_type": "MaterialHandle"
+      },
+      "mechanisms": [
+        "exchange_heat"
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "concept": "c0_d1",
+      "id": "c0_d2",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "@flow"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "radius_m": 2.5,
+          "shape": "sphere"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    },
+    {
+      "concept": "c1_d2",
+      "id": "c1_d1",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "@flow"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "points_m": [
+            [
+              -0.7,
+              -0.315,
+              0
+            ],
+            [
+              -0.55,
+              0.22,
+              0.035
+            ],
+            [
+              -0.25,
+              0.405,
+              0.075
+            ],
+            [
+              0.05,
+              0.44,
+              0.03
+            ],
+            [
+              0.38,
+              0.32,
+              -0.04
+            ],
+            [
+              0.61,
+              0.04,
+              -0.055
+            ],
+            [
+              0.74,
+              -0.315,
+              -0.02
+            ]
+          ],
+          "radius_m": 0.118,
+          "shape": "path"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    }
+  ],
+  "version": "0.5"
+}

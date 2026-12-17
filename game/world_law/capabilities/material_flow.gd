@@ -2,6 +2,7 @@ extends RefCounted
 ## Ledger lots are the only mass inventory. Ice and surface films earmark shares
 ## of a holder's inventory; neither is available to a liquid outlet.
 const Ledger = preload("res://world_law/world_ledger.gd")
+const Registry = preload("res://world_law/capabilities/medium_physics_registry.gd")
 const MG_PER_KG := 1_000_000
 const DEFAULT_FILM_MG := 1000
 
@@ -15,14 +16,27 @@ func _init(book: Ledger, queue := ChannelReceipt.TickQueue.new()) -> void:
 	receipts = queue
 
 
+## Water cells keep their existing storage contract. Other materials never
+## enter the water outlet, rain, wet-film or legacy pool accounting paths.
+static func cell(holder: Ledger.WorldRecord) -> Dictionary:
+	if not holder: return {}
+	return holder.components.get("material_cell", holder.components.get("water_cell", {}))
+
+
+static func solids(holder: Ledger.WorldRecord) -> Dictionary:
+	var storage := cell(holder)
+	return storage.get("solid_lots", storage.get("ice_lots", {}))
+
+
+func mobile_mg(holder: Ledger.WorldRecord, lot: String) -> int:
+	var storage := cell(holder)
+	if storage.is_empty(): return 0
+	if ledger.lot_origin(lot).get("medium_profile") != storage.get("substance","water"): return 0
+	return maxi(0, int(holder.content.lot.get(lot,0)) - int(solids(holder).get(lot,0)) - int(film_lots(holder).get(lot,0)))
+
+
 func liquid_mg(holder: Ledger.WorldRecord, lot: String) -> int:
-	if not holder or not holder.components.has("water_cell"):
-		return 0
-	if ledger.lot_origin(lot).get("medium_profile") != "water":
-		return 0
-	var frozen: int = holder.components.water_cell.ice_lots.get(lot, 0)
-	var film: int = film_lots(holder).get(lot, 0)
-	return maxi(0, int(holder.content.lot.get(lot, 0)) - frozen - film)
+	return mobile_mg(holder,lot) if holder and holder.components.has("water_cell") else 0
 
 
 static func film_lots(holder: Ledger.WorldRecord) -> Dictionary:
@@ -59,14 +73,15 @@ static func total_mg(lots: Dictionary) -> int:
 ## The bulk profile may change when the last liquid share drains away
 ## or when fresh water enters a previously all-ice cell.
 func refresh_profile(holder: Ledger.WorldRecord) -> void:
-	if not holder.components.has("water_cell"):
-		return
-	holder.components.medium_profile = "water"
-	if not holder.components.water_cell.ice_lots.is_empty():
+	var storage := cell(holder)
+	if storage.is_empty(): return
+	var pair := Registry.pair(storage.get("substance","water"))
+	if pair.is_empty(): return
+	holder.components.medium_profile = pair.liquid_profile
+	if not solids(holder).is_empty():
 		for lot: String in holder.content.lot:
-			if liquid_mg(holder, lot) > 0:
-				return
-		holder.components.medium_profile = "ice"
+			if mobile_mg(holder, lot) > 0: return
+		holder.components.medium_profile = pair.solid_profile
 
 
 func advance(record: Ledger.WorldRecord) -> Dictionary:

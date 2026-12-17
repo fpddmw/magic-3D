@@ -2,10 +2,56 @@
 
 Run from the repository root. The compiler uses the Python runtime and pinned dependency from `tools/magic_dsl_v0_3/requirements.txt`.
 
-## Liquid sources and motion in AtomicStudio
+## Local flow and independent anchors
+
+The [liquid motion example](../../docs/v0.5/flow_contract.md#flow-motion) rebuilds a curved stream with custom occurrence names. Use `--aim eddy=pivot` with `--study` to move just the axial `swirl` influence to an independent locus. The clause must expose a compatible `aim` input. Supply, material rights, heat ports and pricing remain subject to full admission. [Studio observations and limitations](../../docs/art_assets/evidence/liquid_motion/README.md) cover desks 81–88.
+
+## Material processes in Atomic Studio
+
+`0.5.flow.2` adds bounded process contracts to existing learned material operations. Use
+[the process reference](../../docs/v0.5/material_processes.md) and
+[source assemblies](../../game/data/magic_v0_5/flow/sequences.json).
+Each occurrence on the left of `=` must appear exactly once in the process map.
+References use these local names. The linker resolves them before full admission.
+This example works on desk 49 with a shallow water stock.
+
+```sh
+work=$(mktemp -d)
+printf '%s\n' '{"freeze":{"duration_s":2.65,"frame":"front","speed_m_s":1.22,"gain":0.25,"rise_s":0.08}}' > "$work/processes.json"
+python3 -B -m tools.magic_dsl_v0_5.exporter --flow --processes "$work/processes.json" \
+  --study freeze=chill_at > "$work/custom.json"
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- \
+  --desk 49 --flow-study "$work/custom.json"
+```
+
+The study needs an existing matching domain and the engine needs a current
+[quadrature build](../../game/world_law/capabilities/quadrature/build.sh).
+`--weather` binds an existing incident stream. `--outlet` requests a permitted creation outlet.
+An omitted process map retains the previous scoped edition. A malformed one is rejected.
+
+## Heat at an interface
+
+On an `exchange_heat` occurrence, `via` defaults to `volume`. The four boundary modes
+`surface`, `bed`, `phase` and `contact` require `0 < flux_w_m2 <= 500000000`.
+They restrict the original paid power. The active `contact` mode requires a spherical
+scope, a live `impact` frame and a `while` contact condition. Desk 68 supplies
+the rolling visitor. Desks 69, 70, 79 and 80 use the same graph with different
+physical inputs. A body with its own temperature can exchange heat without a graph.
+See the [interface contract](../../docs/v0.5/thermal_interfaces.md).
+
+```sh
+work=$(mktemp -d)
+printf '%s\n' '{"touch":{"duration_s":6,"frame":"impact","when":{"mode":"while","fact":"contact"},"via":"contact","flux_w_m2":405000000,"gain":0.19}}' > "$work/processes.json"
+python3 -B -m tools.magic_dsl_v0_5.exporter --flow --processes "$work/processes.json" \
+  --study touch=chill_at > "$work/custom.json"
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- \
+  --desk 68 --flow-study "$work/custom.json"
+```
+
+## Liquid sources, motion and thermal exchange in AtomicStudio
 
 The opt-in `0.5.flow.1` edition adds `FlowPort.HANDLE` only to fluid graphs.
-Use `--flow --check` to check the eleven scoped exports. The original
+Use `--flow --check` to check the scoped exports in `flow/assemblies.json` and `flow/sequences.json`. The original
 `--check` still addresses the 29 older DAGs. One-off assemblies go to stdout
 and never modify the fixtures. Every right-hand name must be a registered
 clause. Keys on the left can be renamed.
@@ -13,11 +59,34 @@ clause. Keys on the left can be renamed.
 ```sh
 python3 -B -m tools.magic_dsl_v0_5.exporter --flow --study \
     channel=draw_liquid ceiling=keep_inside anchor=draw_near buoyancy=balance_weight
+python3 -B -m tools.magic_dsl_v0_5.exporter --flow --study \
+    shove=push_liquid arc=orbit_liquid extract=chill_region
 python3 -B -m tools.magic_dsl_v0_5.exporter --flow --weather --study \
     intake=receive_fall ceiling=keep_inside anchor=align_inward buoyancy=balance_weight
 python3 -B -m tools.magic_dsl_v0_5.exporter --flow --outlet overhead --study \
     intake=scatter ceiling=keep_inside anchor=align_inward buoyancy=balance_weight
 ```
+
+The second example uses an existing lot with no inlet. In [PhaseFrontStudio](../../game/README.md#固液相界检视台),
+desk 1 opens with that water on the bed. An explicit draw still uses an
+upstream reservoir. `push_liquid` applies `accelerate` with a `tapered`
+spatial distribution. The same force and acceleration ceilings apply.
+
+For [surface supply and phase changes](../../docs/v0.5/flow_contract.md#已有表面与定向供料),
+`draw_surface` requires draw rights, a receiving locus, an existing solid
+and a heat sink. `supply_surface:surface=attached` needs creation rights
+and the same contact check. `draw_section` and `release_section` feed
+liquid through the same section profiles. The receiving surface confers
+no supply rights. A study requiring contact waits in an empty domain.
+`bias_growth` can independently influence new formation in a local region.
+Its absence leaves ordinary surface accretion and in-place freezing available.
+The fine domain rejects legacy `front` descriptions. Use the original
+coarse fluid bench for those studies.
+
+`extract_heat` and `supply_heat` sample the live region on each step.
+`cool_share` and `warm_share` select existing material on first activation.
+Each takes a controlled lot and a separate thermal locus. Phase changes and
+load-bearing contacts are resolved by the world. See the [phase handoff](../../docs/art_assets/v2/matter_phase.md).
 
 The [lab snapshot](../../game/data/magic_v0_5/flow/assemblies.json)
 supplies the live addresses used at link time. The ledger checks the

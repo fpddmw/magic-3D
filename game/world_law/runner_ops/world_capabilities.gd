@@ -62,7 +62,7 @@ func area_gravity(rule: Dictionary) -> bool:
 
 
 func apply(node: Dictionary, rule: Dictionary, job: Dictionary, dt: float) -> String:
-	if rule.selection_type == "FlowHandle":
+	if rule.selection_type in ["FlowHandle", "MaterialHandle"]:
 		return FlowOps.apply(node, rule, job, dt, runner)
 	var op: Dictionary = job.op
 	var geometry: Dictionary = op.subject.get("spatial", {}).get("geometry", {})

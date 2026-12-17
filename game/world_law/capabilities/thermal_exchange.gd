@@ -4,7 +4,7 @@ extends RefCounted
 ## mg of work remain with the film until an entire ledger mg can evaporate.
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Flow = preload("res://world_law/capabilities/material_flow.gd")
-const VAPORIZATION_UJ_PER_MG := 2_260_000
+const VAPORIZATION_UJ_PER_MG := preload("res://world_law/capabilities/phase_constitution.gd").WATER_VAPORIZATION_J_KG
 const HEAT_TRACE_TICKS := 30
 const MAX_MICRO_J := 0x7fffffffffffffff
 
@@ -31,6 +31,15 @@ static func configure(holder: Ledger.WorldRecord, temperature_K: float, heat_cap
 		"film_latent_micro_J": 0, "combustible": ignition_K > 0., "ignition_K": ignition_K,
 		"burning": false, "trace_until_tick": -1}
 	holder.natural_capabilities.append("thermal_exchange")
+	return true
+
+
+## Independent from the caster. A body must explicitly have a physical
+## temperature and a contact coefficient. Zero decouples the interface.
+static func contact_conductance(holder: Ledger.WorldRecord, w_m2_k: float) -> bool:
+	if not holder or not holder.components.has("thermal") or not is_finite(w_m2_k) or w_m2_k<0.:
+		return false
+	holder.components.thermal.contact_w_m2_k = w_m2_k
 	return true
 
 

@@ -72,6 +72,7 @@ func settle(water) -> bool:
 	var radius: float = water.spacing * .85
 	var span := ceili(radius / pitch)
 	for i in water.position.size():
+		if water.phase and water.phase.frozen.has(water.serials[i]): continue
 		if not water.contact[i] or not is_equal_approx(water.support_y[i], origin.y): continue
 		# Residual-mass approximation: a kernel cannot shed more than five
 		# percent of its received share without conservative resampling.
@@ -102,6 +103,7 @@ func settle(water) -> bool:
 	for k: int in growth:
 		cells[k] += growth[k]
 	for i: int in draws:
+		if water.phase: water.phase.leave(water.serials[i],int(draws[i]),water.sample_mg[i])
 		water.sample_mg[i] -= int(draws[i])
 		water.set_mass_ratio(i, float(water.sample_mg[i]) / water.nominal_mg)
 	water.mass_mg -= total

@@ -291,3 +291,41 @@ static func convert_share(flow: Flow, holder: Ledger.WorldRecord, lot: String, m
 		{"medium_profile": "ice" if freezing else "water", "ice_delta_mg": ice_delta,
 			"sensible_micro_J": sensible, "latent_micro_J": -latent if freezing else latent}, account_id)
 	return "committed"
+
+
+## Condensed moving samples have individual temperatures. They have already
+## planned both sensible and latent work, so convert_share's bulk temperature
+## approximation must not charge a second time. A single synchronous commit
+## also moves the boiling share to its vapour holder. Caller publishes only
+## after updating the matching samples.
+static func commit_mobile(flow: Flow, holder_id: String, lot: String, old_ice: int, new_ice: int,
+		vapour: String, boiled: int, account_id: String, operation: String, cost: int, peer := {}) -> bool:
+	var book := flow.ledger
+	var rec := book.world(holder_id)
+	if not book.is_alive(holder_id) or (boiled and (not book.is_alive(vapour) or holder_id == vapour)) \
+			or operation.is_empty() or cost<1 \
+			or new_ice < 0 or boiled < 0 or Flow.cell(rec).is_empty():
+		return false
+	var frozen: Dictionary = Flow.solids(rec)
+	if frozen.get(lot, 0) != old_ice or flow.mobile_mg(rec,lot) + old_ice < new_ice + boiled:
+		return false
+	if peer:
+		if boiled or not account_id.is_empty() or peer.world==holder_id or cost>peer.limit \
+				or not book.is_alive(peer.world) or book.current_world_generation(peer.world)!=peer.generation:
+			return false
+		var thermal: Dictionary = book.world(peer.world).components.get("thermal",{})
+		if thermal.get("sensible_micro_J")!=peer.before or thermal.get("contact_w_m2_k",0.)<=0.: return false
+		var incoming := cost if peer.cooling else -cost
+		if incoming < -int(peer.before) or incoming>Thermal.MAX_MICRO_J-int(peer.before): return false
+		Thermal.add_sensible(thermal,incoming)
+	else:
+		var account := book.account(account_id)
+		if Thermal.budget_status(account,operation,cost)!="committed": return false
+		if not account.spend(operation, "thermal_J", cost): return false
+	# Both distinct endpoints and the full lot were verified above. There is
+	# no yield, notification or engine callback between the two changes.
+	if boiled and not book.split_lot(holder_id, vapour, lot, boiled): return false
+	if new_ice == 0: frozen.erase(lot)
+	else: frozen[lot] = new_ice
+	flow.refresh_profile(rec)
+	return true

@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://art_lab/atomic_studio/hydric/continuity_studio.gd" id="1"]
 [ext_resource type="PackedScene" path="res://art_kit/A_carriers/water/LiquidSkin.tscn" id="2"]
@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://art_kit/C_dynamics/droplets/Shower.tscn" id="Shower"]
 [ext_resource type="PackedScene" path="res://art_kit/C_dynamics/droplets/Beads.tscn" id="Beads"]
 [ext_resource type="PackedScene" path="res://art_kit/C_dynamics/droplets/Streaks.tscn" id="Streaks"]
+
+[sub_resource type="WorldBoundaryShape3D" id="support_plane"]
 
 [sub_resource type="ShaderMaterial" id="backdrop"]
 shader = ExtResource("5")
@@ -143,3 +145,8 @@ other_receivers = PackedStringArray("masonry")
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [connection signal="ready" from="Bed" to="." method="_mount_bed" binds=[SubResource("bed")]]
+
+[node name="SupportPlane" type="StaticBody3D" parent="."]
+
+[node name="BedShape" type="CollisionShape3D" parent="SupportPlane"]
+shape = SubResource("support_plane")

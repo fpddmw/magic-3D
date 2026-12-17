@@ -1,0 +1,257 @@
+{
+  "version": "0.5",
+  "id": "keep_liquid",
+  "label": "收束流体",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "distributed_liquid",
+    "intent": "把流动部分收拢到边界附近，保留边界内的自由运动。"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "water"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "guide_velocity"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "aim": {
+        "type": "Locus"
+      },
+      "matter": {
+        "type": "MaterialHandle"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      },
+      "scope": {
+        "kind": "spatial_extent",
+        "choices": {
+          "wide": {
+            "geometry": {
+              "shape": "sphere",
+              "radius_m": 0.53
+            }
+          },
+          "disc": {
+            "geometry": {
+              "shape": "cylinder",
+              "radius_m": 0.655,
+              "half_length_m": 0.032
+            }
+          },
+          "line": {
+            "geometry": {
+              "shape": "path",
+              "radius_m": 0.066,
+              "points_m": [
+                [
+                  -0.626,
+                  -0.058,
+                  -0.035
+                ],
+                [
+                  0,
+                  0.052,
+                  0.052
+                ],
+                [
+                  0.625,
+                  -0.02,
+                  0.018
+                ]
+              ],
+              "round_m": 0.86
+            }
+          },
+          "loop": {
+            "geometry": {
+              "shape": "path",
+              "radius_m": 0.092,
+              "points_m": [
+                [
+                  -0.61,
+                  -0.12,
+                  0.045
+                ],
+                [
+                  -0.33,
+                  0.31,
+                  -0.46
+                ],
+                [
+                  0.22,
+                  0.27,
+                  -0.57
+                ],
+                [
+                  0.71,
+                  0.06,
+                  -0.14
+                ],
+                [
+                  0.5,
+                  -0.18,
+                  0.43
+                ],
+                [
+                  -0.15,
+                  -0.35,
+                  0.53
+                ],
+                [
+                  -0.61,
+                  -0.12,
+                  0.045
+                ]
+              ],
+              "round_m": 0.52
+            }
+          }
+        }
+      },
+      "pace": {
+        "kind": "guide_response",
+        "choices": {
+          "soft": {
+            "speed_m_s": 3.0,
+            "response_s": 0.105,
+            "reach_m": 1.9
+          },
+          "fast": {
+            "speed_m_s": 4.25,
+            "response_s": 0.046,
+            "reach_m": 1.75
+          }
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "matter",
+      "media": [
+        "water"
+      ],
+      "tags_all": [],
+      "acquire": false
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "收束流体",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "liquid",
+        "nature": "water"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "liquid",
+        "kind": "Material",
+        "source": {
+          "kind": "Borrow",
+          "ref": "@flow"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "sphere",
+            "radius_m": 0.36
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Drive",
+              "ability": "guide_velocity",
+              "mode": "align",
+              "speed_m_s": 3.9,
+              "response_s": 0.062,
+              "reach_m": 1.7,
+              "max_force_n": 6500,
+              "max_accel_m_s2": 68.0,
+              "axis": "aim",
+              "target": "region_0",
+              "phase": "liquid"
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 30,
+        "mass_kg": 1000
+      }
+    ],
+    "Expression": []
+  }
+}
