@@ -1,0 +1,613 @@
+{
+  "unit": "mm, Blender 4.5.3; pose on native multires grids and correction drivers",
+  "inputs": {
+    "before": "S B12 opened as R00",
+    "fresh": "from S B12, kept operations only",
+    "shipped": "FemaleMage-C23.blend",
+    "returned": "two new children with edit_000 0 then 1"
+  },
+  "portable_sha256": "e2db018c89cd9fc050b3fcab0addc8a8896ce09c67839ef9bb08efadf1164a7a",
+  "r00_matches_original": true,
+  "r08_reopens": {
+    "returned": {
+      "fields_matching_R08": [
+        "mesh",
+        "bind",
+        "action",
+        "weights",
+        "parts",
+        "frames",
+        "levels"
+      ],
+      "diff0": 0.0,
+      "diff3": 0.0
+    },
+    "fresh": {
+      "fields_matching_R08": [
+        "mesh",
+        "bind",
+        "action",
+        "weights",
+        "parts",
+        "frames",
+        "levels"
+      ],
+      "diff0": 0.0,
+      "diff3": 0.0
+    },
+    "shipped": {
+      "fields_matching_R08": [
+        "mesh",
+        "bind",
+        "action",
+        "weights",
+        "parts",
+        "frames",
+        "levels"
+      ],
+      "diff0": 0.0,
+      "diff3": 0.0
+    }
+  },
+  "bones": 62,
+  "locked_control": 4177,
+  "color_buffers_matched": [
+    "Arch.L",
+    "Arch.R",
+    "Globe.L",
+    "Globe.R",
+    "Hair_Arcs",
+    "Hair_Braid",
+    "Hair_Cascade",
+    "Hair_Crest",
+    "Hair_Current",
+    "Hair_Drift",
+    "Hair_Forelock",
+    "Hair_Knot",
+    "Hair_Nape",
+    "Hair_Part",
+    "Hair_Rapids",
+    "Hair_Relief",
+    "Hair_Rim",
+    "Hair_Silk",
+    "Hair_Spill",
+    "Hair_Strays",
+    "Hair_Sweeps",
+    "Hair_Temples",
+    "Hair_Turn",
+    "Hair_Under",
+    "Hair_Whorl",
+    "Hair_Zephyr",
+    "Lower.L",
+    "Lower.R",
+    "S · 01b / 33b",
+    "Upper.L",
+    "Upper.R"
+  ],
+  "altered_bone_channels": [
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftHandIndex1",
+    "LeftHandIndex2",
+    "LeftHandIndex3",
+    "LeftHandMiddle1",
+    "LeftHandMiddle2",
+    "LeftHandMiddle3",
+    "LeftHandPinky1",
+    "LeftHandPinky2",
+    "LeftHandPinky3",
+    "LeftHandRing1",
+    "LeftHandRing2",
+    "LeftHandRing3",
+    "LeftHandThumb1",
+    "LeftHandThumb2",
+    "LeftHandThumb3",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "RightHandIndex1",
+    "RightHandIndex2",
+    "RightHandIndex3",
+    "RightHandMiddle1",
+    "RightHandMiddle2",
+    "RightHandMiddle3",
+    "RightHandPinky1",
+    "RightHandPinky2",
+    "RightHandPinky3",
+    "RightHandRing1",
+    "RightHandRing2",
+    "RightHandRing3",
+    "RightHandThumb1",
+    "RightHandThumb2",
+    "RightHandThumb3"
+  ],
+  "common_action_curves": 434,
+  "native_open": {
+    "blender": "4.5.3 LTS",
+    "filename": "FemaleMage-C23.blend",
+    "external_libraries": 0,
+    "images": [
+      [
+        "Render Result",
+        "VIEWER",
+        ""
+      ]
+    ],
+    "texts": 0,
+    "template_paths": 63,
+    "blender_append_id_references": 63,
+    "unique_non_history_paths": [],
+    "native_count": [
+      44,
+      1
+    ],
+    "armature": [
+      [
+        "S · 05 / pose study",
+        62
+      ]
+    ]
+  },
+  "layers": [
+    {
+      "name": "肩 · 侧束向止点收拢",
+      "kind": "surface",
+      "level": 0,
+      "weight": 1.0
+    },
+    {
+      "name": "肱骨两侧 · 肌腹和肘上渐收",
+      "kind": "surface",
+      "level": 0,
+      "weight": 1.0
+    },
+    {
+      "name": "胸廓 · 外缘回收接外侧肋弓",
+      "kind": "surface",
+      "level": 0,
+      "weight": 1.0
+    },
+    {
+      "name": "三级 · 前腋向肩前束过渡",
+      "kind": "surface",
+      "level": 3,
+      "weight": 1.0
+    },
+    {
+      "name": "腰背 · 肋弓转入髂嵴",
+      "kind": "surface",
+      "level": 0,
+      "weight": 1.0
+    },
+    {
+      "name": "三级 · 脐上缓面与短折",
+      "kind": "surface",
+      "level": 3,
+      "weight": 1.0
+    },
+    {
+      "name": "膝后 · 大腿和小腿的权重过渡",
+      "kind": "weights",
+      "weight": 1.0
+    },
+    {
+      "name": "右膝 · 屈曲后侧转面",
+      "kind": "corrective",
+      "level": 0,
+      "weight": 1.0
+    },
+    {
+      "name": "左膝 · 屈曲后侧转面",
+      "kind": "corrective",
+      "level": 0,
+      "weight": 1.0
+    },
+    {
+      "name": "肘内修订 · 柔和交接",
+      "kind": "weights",
+      "weight": 1.0
+    },
+    {
+      "name": "右臂 · 肘弯内侧渐入",
+      "kind": "corrective",
+      "level": 0,
+      "weight": 1.0
+    },
+    {
+      "name": "左臂 · 肘弯内侧渐入",
+      "kind": "corrective",
+      "level": 0,
+      "weight": 1.0
+    },
+    {
+      "name": "掌面接拇指近节 · 沿面权重",
+      "kind": "weights",
+      "weight": 1.0
+    },
+    {
+      "name": "换重两臂 · 肘后腕前",
+      "kind": "pose",
+      "weight": 1.0,
+      "range": [
+        581,
+        761
+      ]
+    },
+    {
+      "name": "待机空臂 · 微迟",
+      "kind": "pose",
+      "weight": 1.0,
+      "range": [
+        781,
+        961
+      ]
+    },
+    {
+      "name": "握高空臂 · 同起手",
+      "kind": "pose",
+      "weight": 1.0,
+      "range": [
+        981,
+        981
+      ]
+    },
+    {
+      "name": "抬手时 · 对侧腕",
+      "kind": "pose",
+      "weight": 1.0,
+      "range": [
+        1141,
+        1301
+      ]
+    },
+    {
+      "name": "换重 · 指尖弧",
+      "kind": "pose",
+      "weight": 1.0,
+      "range": [
+        581,
+        761
+      ]
+    },
+    {
+      "name": "呼吸 · 指尖",
+      "kind": "pose",
+      "weight": 1.0,
+      "range": [
+        781,
+        961
+      ]
+    },
+    {
+      "name": "握高 · 空手",
+      "kind": "pose",
+      "weight": 1.0,
+      "range": [
+        981,
+        981
+      ]
+    },
+    {
+      "name": "抬手 · 末节",
+      "kind": "pose",
+      "weight": 1.0,
+      "range": [
+        1141,
+        1301
+      ]
+    },
+    {
+      "name": "右手 · 四指离杖、卸力与归握",
+      "kind": "pose",
+      "weight": 1.0,
+      "range": [
+        461,
+        568
+      ]
+    }
+  ],
+  "before": {
+    "0": {
+      "points": 11214,
+      "fingerprint": "1463477c5506cd6cb872e2333dc8127f4f1396e200ccc2ad8eacba94a12eadd3",
+      "top_z": 1668.2374477386475,
+      "bottom_z": -0.4723735910374671,
+      "change_from_B12": {
+        "points": 11214,
+        "max": 0.0,
+        "p95": 0.0,
+        "rms": 0.0
+      },
+      "fixed_M0": {
+        "points": 4177,
+        "max": 0.0,
+        "p95": 0.0,
+        "rms": 0.0
+      }
+    },
+    "1": {
+      "points": 44858,
+      "fingerprint": "873cb23d8ba7e41a40559e83ce20178b453c3dd7128ab281db3fd1137125dbbe",
+      "top_z": 1666.7824983596802,
+      "bottom_z": 0.0143299694173038,
+      "above_plain": {
+        "points": 44858,
+        "max": 9.78381904861143,
+        "p95": 4.441384062444235,
+        "rms": 1.859876552082288
+      }
+    },
+    "2": {
+      "points": 179426,
+      "fingerprint": "8f984fc2f3deab1bf04ea0a6c3e62bf5a3fed21202eb8f16620cb2023370ad6d",
+      "top_z": 1666.7824983596802,
+      "bottom_z": 0.014077377272769809,
+      "above_plain": {
+        "points": 179426,
+        "max": 9.801661402189225,
+        "p95": 4.447956254293237,
+        "rms": 1.8588031730645431
+      }
+    },
+    "3": {
+      "points": 717698,
+      "fingerprint": "f884fca41292b659ef2b9d02dc94676adcc021d0c79b47c2503996c0d93eba04",
+      "top_z": 1666.7824983596802,
+      "bottom_z": 0.014064644346944988,
+      "above_plain": {
+        "points": 717698,
+        "max": 9.825941935073226,
+        "p95": 4.44717198297812,
+        "rms": 1.8583576623314542
+      },
+      "change_from_B12": {
+        "points": 717698,
+        "max": 0.0,
+        "p95": 0.0,
+        "rms": 0.0
+      },
+      "rest_above_1449mm": {
+        "points": 266618,
+        "max": 0.0,
+        "p95": 0.0,
+        "rms": 0.0
+      }
+    }
+  },
+  "delivered": {
+    "0": {
+      "points": 11214,
+      "fingerprint": "2e6dc83ebe285740ce55140a198208586241d88cdcf277a56f5c98616da33a5a",
+      "top_z": 1668.2374477386475,
+      "bottom_z": -0.4723735910374671,
+      "change_from_B12": {
+        "points": 11214,
+        "max": 12.704728966438541,
+        "p95": 2.3203665638335793,
+        "rms": 1.386270127880256
+      },
+      "fixed_M0": {
+        "points": 4177,
+        "max": 0.0,
+        "p95": 0.0,
+        "rms": 0.0
+      }
+    },
+    "1": {
+      "points": 44858,
+      "fingerprint": "e6daf916f7122a8ecab53a99021129bc39d951ae10460bb29c3cee8faa2de788",
+      "top_z": 1666.7824983596802,
+      "bottom_z": 0.014330027624964714,
+      "above_plain": {
+        "points": 44858,
+        "max": 10.05531909564669,
+        "p95": 4.438528429876039,
+        "rms": 1.8594104466906716
+      }
+    },
+    "2": {
+      "points": 179426,
+      "fingerprint": "00c11c7b5167509eeef050bce2d6ead30743cb073f800747b4616ad5353aaf25",
+      "top_z": 1666.7824983596802,
+      "bottom_z": 0.014077391824685037,
+      "above_plain": {
+        "points": 179426,
+        "max": 10.131625905230086,
+        "p95": 4.444531658362062,
+        "rms": 1.8583339371043508
+      }
+    },
+    "3": {
+      "points": 717698,
+      "fingerprint": "d01c232475060426b2468533fe721c0120f51b37cc06aa10b6a10fbfd110ec3d",
+      "top_z": 1666.7824983596802,
+      "bottom_z": 0.014064644346944988,
+      "above_plain": {
+        "points": 717698,
+        "max": 10.14194072740804,
+        "p95": 4.443901053347009,
+        "rms": 1.857886055302211
+      },
+      "change_from_B12": {
+        "points": 717698,
+        "max": 12.155352916563462,
+        "p95": 2.3308172425579516,
+        "rms": 1.3483953875563701
+      },
+      "rest_above_1449mm": {
+        "points": 266618,
+        "max": 0.00023888560196770134,
+        "p95": 0.0,
+        "rms": 1.4859247205127184e-05
+      }
+    }
+  },
+  "poses": {
+    "781": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.00030012532005326134,
+        "p95": 5.912930973129211e-05,
+        "rms": 3.8242467672189634e-05
+      },
+      "foot_max": 4.8426767912915e-05,
+      "bare_crown": 1660.5913639068604,
+      "vs_saved_R08": 6.319722828917378e-05
+    },
+    "581": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.0002999926478415686,
+        "p95": 5.9129505148544504e-05,
+        "rms": 3.826080548304111e-05
+      },
+      "foot_max": 5.0773434372099524e-05,
+      "bare_crown": 1665.0097370147705,
+      "vs_saved_R08": 6.156199016554377e-05
+    },
+    "623": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.0002998289004556646,
+        "p95": 5.9128889143189326e-05,
+        "rms": 3.837959857310179e-05
+      },
+      "foot_max": 4.8426767912915e-05,
+      "bare_crown": 1660.2767705917358,
+      "vs_saved_R08": 6.285947774764917e-05
+    },
+    "257": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.0002993012719005223,
+        "p95": 5.913965337947854e-05,
+        "rms": 3.853697376737573e-05
+      },
+      "foot_max": 7.569041271438405e-05,
+      "bare_crown": 1654.1032791137695,
+      "vs_saved_R08": 6.286026899950563e-05
+    },
+    "1057": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.000304231122236097,
+        "p95": 5.913974686846183e-05,
+        "rms": 3.852769830119668e-05
+      },
+      "foot_max": 4.302679266652612e-05,
+      "bare_crown": 1654.103398323059,
+      "vs_saved_R08": 6.29612696466588e-05
+    },
+    "1215": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.0004065964770303976,
+        "p95": 5.9129798191800445e-05,
+        "rms": 3.8350394249128566e-05
+      },
+      "foot_max": 3.8135014928535865e-05,
+      "bare_crown": 1660.3764295578003,
+      "vs_saved_R08": 6.330327566789177e-05
+    },
+    "981": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.0002995532813413811,
+        "p95": 5.9131478341215054e-05,
+        "rms": 3.832890901419531e-05
+      },
+      "foot_max": 4.9447557526913724e-05,
+      "bare_crown": 1660.7166528701782,
+      "vs_saved_R08": 6.327543297612217e-05
+    },
+    "475": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.000299060478281982,
+        "p95": 5.912939985692492e-05,
+        "rms": 3.826507800543585e-05
+      },
+      "foot_max": 4.9447557526913724e-05,
+      "bare_crown": 1660.7537269592285,
+      "vs_saved_R08": 6.318497194958616e-05
+    },
+    "505": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.000299060478281982,
+        "p95": 5.912939985692492e-05,
+        "rms": 3.826507800543585e-05
+      },
+      "foot_max": 4.9447557526913724e-05,
+      "bare_crown": 1660.7537269592285,
+      "vs_saved_R08": 6.319228106206072e-05
+    },
+    "547": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.000299060478281982,
+        "p95": 5.912939985692492e-05,
+        "rms": 3.826507800543585e-05
+      },
+      "foot_max": 4.9447557526913724e-05,
+      "bare_crown": 1660.7537269592285,
+      "vs_saved_R08": 6.326184398905226e-05
+    },
+    "835": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.00029979736231918483,
+        "p95": 5.913057898796532e-05,
+        "rms": 3.8312241047315e-05
+      },
+      "foot_max": 4.018567065510171e-05,
+      "bare_crown": 1661.4701747894287,
+      "vs_saved_R08": 6.32224081706016e-05
+    },
+    "710": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.00029926740624550385,
+        "p95": 5.912968525385588e-05,
+        "rms": 3.8350440682845606e-05
+      },
+      "foot_max": 3.901574356886297e-05,
+      "bare_crown": 1659.814953804016,
+      "vs_saved_R08": 6.284266129046665e-05
+    },
+    "381": {
+      "vsB12_head": {
+        "points": 266618,
+        "max": 0.000298599930906038,
+        "p95": 5.912976035808245e-05,
+        "rms": 3.825867274631297e-05
+      },
+      "foot_max": 4.980641297572805e-05,
+      "bare_crown": 1660.7539653778076,
+      "vs_saved_R08": 6.324847676572202e-05
+    }
+  },
+  "pose_note": "M3 measured in mm against archived float32 samples of R00 and R08. Selection by R00 rest Z >1449 / <70. Bare crown is highest body vertex, without hair.",
+  "documented_replay": {
+    "R08": {
+      "diff0": 0.0,
+      "diff3": 0.0,
+      "different": []
+    },
+    "shoulder-off": {
+      "diff0": 9.431012723226724,
+      "diff3": 8.912789252787505,
+      "different": [
+        "mesh",
+        "frames",
+        "levels"
+      ]
+    },
+    "returned": {
+      "diff0": 0.0,
+      "diff3": 0.0,
+      "different": []
+    }
+  }
+}

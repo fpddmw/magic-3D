@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>风过衣袖 · 旧海之下</title>
+<link rel="stylesheet" href="review.css">
+<script src="review.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="#viewer" class="brand"><svg viewBox="-21 -21 42 42" width="40" height="40" aria-hidden="true">
+    <circle r="18" fill="none"/><circle r="15" fill="none" stroke-dasharray="1 2.14"/>
+    <path d="M0-12 2-4 9-9 4-2 12 0 4 2 9 9 2 4 0 12-2 4-9 9-4 2-12 0-4-2-9-9-2-4Z" stroke="none"/>
+    <circle r="2" class="eye"/></svg>旧海之下<span>女法师　/　重新试穿</span></a>
+  <nav><a href="#viewer">看动作</a><a href="#evolution">看结构</a><a href="#bench">试衣间</a></nav>
+</header>
+<main>
+  <section id="viewer">
+    <div class="heading">
+      <h1>风过衣袖</h1>
+      <p>Godot 4.5.1　/　保留肩披与发束材质，其余为运动白模</p>
+    </div>
+    <div class="theatre">
+      <div class="screen">
+        <video controls playsinline muted preload="metadata" poster="steps/cover.jpg" src="breeze.mp4" aria-label="女法师在横风中走跑与停步">
+          <a href="breeze.mp4">直接打开双机位短片</a>
+        </video>
+        <div class="tools" aria-label="播放选项">
+          <div class="group"><button id="previous" title="上一帧">−1 帧</button><button id="next" title="下一帧">+1 帧</button><output id="counter">0.00 s</output></div>
+          <div class="group" id="rates"><button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1" aria-pressed="true">1×</button></div>
+          <a href="breeze.mp4" id="source">打开原片 ↗</a>
+        </div>
+      </div>
+      <aside>
+        <p class="caption">连续实机影像</p>
+        <div class="reels" id="reels" aria-label="选择片段"></div>
+      </aside>
+    </div>
+    <div class="note">
+      <div><h2 id="label">穿过横风</h2><p id="desc" aria-live="polite">全身与肩后近景同步。留意收步后发尾的余势。</p></div>
+      <div id="chapters" aria-label="跳至动作节点"></div>
+    </div>
+    <noscript><p>可直接打开 <a href="wind.mp4">侧风</a>、<a href="walk.mp4">连续走跑</a>、<a href="turns.mp4">折返</a>、<a href="compare.mp4">前版对照</a>。</p></noscript>
+  </section>
+  <section id="evolution">
+    <div class="heading"><h2>从纸样到试穿</h2><p>点图查看大图。在同一台相机下，分别看体积、接触与受光。</p></div>
+    <div id="plates"></div>
+  </section>
+  <section id="bench">
+    <div class="heading"><h2>亲手试一次</h2><p>在访达双击下方目录内的 View.command</p></div>
+    <div class="desk">
+      <a href="steps/desk.jpg"><img loading="lazy" src="steps/desk.jpg" width="1440" height="900" alt="Godot 试衣间完整界面"></a>
+      <div>
+        <h3>先站着，等风来</h3>
+        <p><kbd>3</kbd> 看后发，<kbd>J</kbd> 送出一阵风。<kbd>Shift + J</kbd> 从另一侧吹来。用 <kbd>Y</kbd> 依次试持续风、反向和撤风。</p>
+        <h3>自己挑时机收步</h3>
+        <p><kbd>8</kbd> 看背面全身。按住 <kbd>W</kbd> 走，配合 <kbd>Shift</kbd> 慢跑、<kbd>Ctrl</kbd> 快跑。<kbd>A D</kbd> 转弯，<kbd>Q E</kbd> 回身，<kbd>S</kbd> 收步。<kbd>K</kbd> 关闭空气后再来一趟。</p>
+        <p class="links"><a href="../../../../../../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/refit/">本机入口目录 ↗</a><a href="README.md">试穿记录 ↗</a></p>
+      </div>
+    </div>
+  </section>
+  <footer><p>旧海之下　/　衣发动力学</p><a href="../../../workbench/tailoring/dynamics/README.md">D1–D7 独立试件 ↗</a><a href="#viewer">回到影片 ↑</a></footer>
+</main>
+<dialog aria-label="大图">
+  <div class="topline"><strong></strong><a id="full" target="_blank" rel="noopener">打开原图 ↗</a><button id="close" aria-label="关闭大图">关闭 ×</button></div>
+  <img alt="">
+</dialog>
+</body>
+</html>

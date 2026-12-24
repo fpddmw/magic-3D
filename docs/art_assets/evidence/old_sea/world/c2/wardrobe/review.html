@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧海之下 · 女法师试衣 / C2.5</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15383c;background:#f5f2e9;font:15px/1.65 system-ui,"PingFang SC",sans-serif}
+main{max-width:1430px;margin:auto;padding:22px 4vw 68px}header,nav,.row{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #c7c6b9;padding-bottom:15px}h1{font:600 29px/1.45 "Songti SC",serif;letter-spacing:.1em;margin:1px 0}small{letter-spacing:.15em;font-size:12px;color:#82603b}nav{margin:15px 0}a{color:inherit;text-underline-offset:4px}button,select{font:inherit;cursor:pointer;border:1px solid #c2c9bf;color:#183e43;background:transparent;border-radius:4px;padding:6px 12px}button:hover,a:hover{color:#ad6220}button[aria-pressed=true]{color:#fff;background:#1e464a;border-color:#1e464a}
+nav button{border:none;font-size:16px}#tabs{gap:8px}#tabs button{font-size:14px}p{max-width:96ch;margin:12px 0 15px}img,video{display:block;max-width:100%;max-height:76vh;margin:auto}#art{background:#252f30}video{width:100%}#art img{cursor:zoom-in}#art.large img{max-height:none;width:100%}#art.large{overflow:auto}#bar{justify-content:center;margin:10px auto}footer{border-top:1px solid #c7c6b9;padding-top:15px;margin-top:20px;font-size:14px}#credit{margin-top:10px;color:#55706b;font-size:14px}select{max-width:85vw}b{color:#825326}
+@media(max-width:740px){main{padding:12px}nav,.row{gap:6px}h1{font-size:22px}button,select,nav button{padding:5px 8px;font-size:14px}#art.large img{min-width:1000px}}
+</style>
+<main>
+<header><div><small>旧海之下　/　角色制作　　C2.5</small><h1>女法师　穿衣白模</h1></div><div class="row"><a href="../design/dress/review.html">八组设计</a><a href="process.md">逐版记录</a><a href="README.md">工程说明</a></div></header>
+<nav id="nav"></nav><div id="tabs" class="row"></div>
+<p id="caption"></p><div id="art"></div><div id="bar" class="row"></div><div id="credit"></div>
+<footer>R14b　·　7.8 头身　·　05 普通待机　·　M10 动作库　　<b>整套已退回 · 历史对照</b>　　当前使用试杆和检视色。原画与三维仅可比较造型。点击图片放大，按左右方向键翻页。</footer>
+</main>
+<script>
+const ids=["D00","D01","D01b","D01c","D01d","D02","D02b","D02c","D03","D04","D04b","D05","D05b","D06","D07","D07b","D08","D09","D09g","D10"],names=["05 · 原身","短靴与贴身层","鞋跟与肩线","肘与束踝","肩袖合口","蓝裙落布","腰口收量","裙下摆","束腰交带","前后外襟","错层与侧量","肩披与扣坯","回腰与发尾","双侧垂袖","牵拉与褶向","两层间距","织金与肩扣","网格与随动","后肩与靴底","穿衣白模"],notes={"D00":"原件正面前卷在她右边，左前看到握杖臂后的空间，背面发梢落到腰上，持杖侧杆足紧靠前脚的投影。它们决定靴头余量和垂袖方向。","D01":"从 D00 依 02、03 的窄袖和短靴。正面领下、左前肩和右袖下露出灰蓝，背面两肘和后腰穿出，右侧足缘有白点。肩颈横断面收得过快，单个圆截面也容不下手肘和足外缘。D01b 从 D00 重新量各段支撑，保留内袢和握位，复查上述四向。","D01b":"足缘与背肘补齐，前臂弯折仍有鼓包。正面领侧有两个尖角，左前看肩与袖山相叠，背面肩窝仍露两道细缝，持杖侧仍可看到手指和杆。D01c 取 D01b 的裁片参数重裁肩线，给袖山后侧留量，收肘外侧并把靴口的水平绕带错开。","D01c":"正面踝带错开了，左前肩顶仍有小尖口，背面右肘的检视衣又露出来，持杖侧能见肘角恰在两段轴的转弯处。D01d 从 D01c 的原型修臂弯内外侧半径并给肩口平顺过渡，保留袖口到腕的止点。","D01d":"正面浅领较平，左前袖山与领片有一条窄搭边，背面肘尖补足，持杖侧屈肘布量偏圆。先在 D02 观察裤脚、靴底与蓝裙的关系。D05、06 要让肩线连续，保留撤掉外层时的搭接缝。","D02":"781 下摆露靴，背面竖褶连贯，前与左前见底衣下缘从蓝裙穿出。动作台第 9 帧快跑后腿露出，静息的右侧裙围也被顶成折角。原短裙的骨盆坐标沿用静止骨轴，长裙把误差放大到脚边。D02b 保留裙长，收底衣余角至腰头内，分开实测的试衣轴和原骨架轴，复查走、跑、收步。","D02b":"正面腰头改善，背面底衣仍露三小块。右前膝在快跑时冲出，左前和侧面行走已有前膝幅度。按 781 试衣骨盆变换换算每片的高和角，分开前后放量，前膝的横向扭转随实际屈膝朝向。D02c 继续收衣尾，调整后摆弧，改从底衣裁片重算。","D02c":"正面大步膝盖留在裙内，左前和杖侧露靴量基本够用。背面腰头仍有窄段相交。B07 接重时后摆飞起有折角，杆尾与侧边在侧视相交。D03 先给后腰加贴体余量，腰带的上、下两道各自压回。","D03":"正面分开胸与腰，左前能读到交带厚度，背面起初三处底衣露点消失，持杖侧手离开上带。M10 的 B02 后斜看到发和带之间仍有空间。腰稍厚，D04 检查外层上口能否塞进带下。","D04":"正面前襟和内襟交叉露出竖条，左前空手陷进髋侧，背面底褶连续但大片平，持杖侧弧顶偏圆。动作台跑步侧视杖杆中段消失。D04b 从 D01d 的平面重新穿 D02c、D03 与 D04，分开两襟的根部与自由段，左髋压向支撑面，收内裙下围。动作台补手与杖的空间约束，身体和动作不动。","D04b":"正面右搭线恢复，左前能看到五指，背片仍平，侧面像一整片围裹。先试杆外压时手侧过度压进前腿，随后按实际骨位加回髋侧开量。快跑前膝不再露出，但接重偏撑，交 D09 继续。D05 以左肩扣为高点，前后向右腰收，核对撤发时的肩线。","D05":"正面前卷被胸披截断，左前看到扣半陷在布内，后发被背披切断，持杖侧衣下缘和带交替穿出。D05b 从 D04b 派生，压低颈侧高边，斜披在带外跨过，给发尾加可撤的衣外余量。只使用本副本的发形键，不改母版。","D05b":"正面前卷与左扣都可辨，左前肩顶待外袖接合，背面发尖到右腰的斜线恢复。持杖侧仍能看见交带下面两小块浅色，D07 改交叠。M10 右臂活动时肩峰处还空。D06 从此版加肩袖，先让两侧前臂露出再比长角和手的空间。","D06":"正面肩和垂角连起来了，左前袖口可见，背面发与披袖各自成组。持杖侧下垂角太接近杆，跑动左臂前摆时袖尖和杖的投影相叠。腰下沿露白且前襟缺少斜褶。D07 回到 D01d，按 D02b → D03 → D04b 的定稿裁片顺序重新实穿，先收腰，随后修每片的褶再把它作为后片支撑。","D07":"正面腰带下缘干净，左前斜褶有了发力方向。左腰到膝上、背面及右后侧能看到细小的穿插，跑动会放大。D07b 仅把前襟内陷处与下层隔开，保持原上口、肩与步幅。","D07b":"左前不再有原先的细竖口，侧面和背后能顺着斜褶追到腰。正面腰下边变得略波浪，跑姿背后堆量还硬。D08 用同一工序从 D01d 重新落布，支撑修正止于带下，重排外襟和垂袖末五排经线，按原面分出双线。肩扣从坯件改为一枚放射纹扣。","D08":"正面腰位重新平顺，左前能分出两道袖线，背面后襟与下层层次可读，右侧短边随肘弯起。对照画稿，靴仍偏厚，金线在前襟上端向腰收窄。B02 接重时膝前和臀后同时向外顶，袖角暂时只跟臂转。D09 先保留同一穿衣源件，导出带回折和厚度的网格，加垂袖随动；在完整动作包上调整裙围对屈膝的让位。","D09":"781 源件与 D08 相同。首次减面使两靴各出现一组重复面，保留靴身原网后导出。Godot 正面能读斜襟，背侧双线连贯，持杖侧即使不动也有膝前突起。连续检视约 7.5 秒右后靴在摆内露出，手经过髋部时会间歇被吃掉。D09b 改围量分配，站立尽量还原落布，保持同一包、机位与接续。","D09b":"约 0.4 秒的正侧膝前鼓包收住，右后视角 7.47–7.53 秒靴底随小腿折上来时仍从裙面穿出。下一版 D09c 保留腰围，在小腿屈起时更早把后段交给脚踝，向上提自由边，再复核膝前。","D09c":"同一后足现在能从下边沿露出，急跑的后缘尖而平。7.20 与 7.53 秒前腿收回时短暂出现灰蓝膝面。小腿提前接管了仍需护膝的段。D09d 对膝与小腿分别求所需裙围，先满足较大者；离开支撑后让布量短暂留在原处，复查连帧。","D09d":"侧面两帧的膝盖已收回，换正面看 B02/5 和 /9 仍有大腿穿过左襟，右后可见靴底白点和肩后小缝。下版增加大腿上段的侧前开量，检查双膝经过和整根杆，保留原人体以辨认穿插。","D09e":"侧前开量缓解了上段问题，左膝屈起后小腿经过前片的局部仍有穿入。继续扩大整圈会加重待机和行走的僵硬感。D09f 按前膝的实际方向和高度局部托起支撑点，再连续查同一段。","D09f":"正面原来明显露膝的 B02/5、/8 和 /9 已被包住，侧面快跑的第一道折角仍略硬，空手偶尔陷入侧襟。D09g 用 D09 工程，单独修肩后覆盖和两靴过趾处的底厚。核水平地面、后脚高抬及肩胛线。","D09g":"同相位的后肩缝和靴底亮点已收住，正面提杖时有时只剩半截窄袖可见。静态检查发现两靴底最低点比原平面低 6 mm，尚有底衣、袖、束带及内裙和身体交叠。1215 极端伸臂把整片右袖提平。保留这些反例。D10 沿用这版剪裁和修形，三层共用一套下摆支撑，另存并复核全套，保持母版独立。","D10":"正面肩扣、深腰与灰蓝竖褶层次清楚，斜前看暖白外襟顺腰向对侧落，背面后发压住斜披，右侧腕到杖有空间。慢跑换重时能看出裙摆换边。快跑大步时前膝仍偏尖，后摆展开略像一片硬布，侧前看手、杆和斜襟偶有短暂交叠。接重后袖角回落早于发尾。高握尚可，伸臂极限单列。保留原版本和已发现的交面，停在用户评审。"}
+const books={
+'定稿候选':[
+['全身','opening.jpg',notes.D10],
+['八向','turn.jpg','从正面向她的左侧绕行。看肩扣、斜襟、两种袖长和裙侧开量。'],
+['原身与白模 Ⅰ','details/compare0.jpg','上排 R14b，中排穿衣白泥，下排分区色。固定在同一 781 帧与 1.85 米正交窗。'],
+['原身与白模 Ⅱ','details/compare1.jpg','背到右前。留意发尾、肩后开口与右边袖角离杖的空间。'],
+['360°','orbit.mp4','Godot 的 A01 首姿固定，镜头转过一周。只看造型。']],
+'连续动作':[
+['穿衣前后','walk.mp4','左侧 R14b，右侧 D10。相同的 501 帧，固定侧向跟随根位移。快跑后左转，所以后半段从角色背后看。'],
+['换两个方向','action/turn.mp4','同一段连续输入，从近正面和右后方同时看。建议停在 7.5 秒看后足，9.5 秒看进弯。'],
+['急停与回身','action/reversal.mp4','右脚起跑，左脚制动，转身后换脚再跑。2.50–4.83 秒给衣片侧风，发束风力未开。'],
+['三分之一速','action/slow.mp4','左为初版 D09，右为 D10。取主路线 6.83–10.23 秒，固定右后，逐帧降速。'],
+['初版','action/D09.mp4','退修记录。看待机时膝前的凸起与后靴怎样穿过外襟。'],
+['相位','action/D10.jpg','同一 Godot 工作台。定帧从各片开头起算，连走有前序动作带来的惯性。']],
+'结构与光':[
+['肩披','details/yoke.jpg','同角度撤发与复发。衣外余量只在穿衣副本生效。'],
+['织金与靴','details/seams.jpg','放射纹单扣、开袖、双线、短靴和背后的斜襟。'],
+['高握与抬臂','details/reach.jpg','781、981、1215。高握有效，极端伸臂仍会把袖角提平。'],
+['站姿换光','details/lighting0.jpg','Godot 白泥、固定参考光、侧光。对齐 A01 第一帧。'],
+['慢跑换光','details/lighting1.jpg','Godot 同一慢跑步幅。注意背披和袖角的交叠。'],
+['纸样','details/paper.svg','原始工作台展片。可打开原图查看边号，造型片不含缝份。']],
+'逐版演进':ids.map((id,i)=>[id+'  '+names[i],i?'history/'+id+'.jpg':'history/turn/D00.jpg',notes[id]]),
+'最弱相位':[
+['后摆与靴','action/leg.jpg',notes.D09c],
+['正面左膝','action/knee.jpg',notes.D09d],
+['手与杖 Ⅰ','action/repress.jpg','D04b 的外压尝试。手侧和杆侧余量相互影响。'],
+['手与杖 Ⅱ','action/repress2.jpg','同一组镜头，继续查跨步前膝和右后杆尾。'],
+['手与杖 Ⅲ','action/repress3.jpg','保留早期修订的局部过压。最后回到完整片库复核。'],
+['极端伸臂','details/reach.jpg',notes.D09g]]}
+const $=s=>document.getElementById(s),titles=Object.keys(books)
+let section=0,index=0,variant=0
+function button(parent,label,handler,selected=false){let el=document.createElement('button');el.textContent=label;el.onclick=handler;el.setAttribute('aria-pressed',String(selected));$(parent).append(el);return el}
+function go(s,i=0,v=0){location.hash=[s,i,v].join('-')}
+function flip(delta){let size=books[titles[section]].length;go(section,(index+delta+size)%size,variant)}
+function draw(){
+ let state=location.hash.slice(1).split('-').map(Number)
+ section=titles[state[0]]?state[0]:0
+ let group=books[titles[section]]
+ index=group[state[1]]?state[1]:0
+ variant=state[2]||0
+ for(let key of ['nav','tabs','art','bar','credit'])$(key).replaceChildren()
+ $('art').className=''
+ titles.forEach((t,i)=>button('nav',t,()=>go(i),i===section))
+ let [title,path,caption]=group[index]
+ if(section===3){
+  let sel=document.createElement('select');sel.setAttribute('aria-label','几何版本')
+  group.forEach((entry,i)=>sel.add(new Option(entry[0],i)))
+  sel.value=index;sel.onchange=()=>go(3,+sel.value,variant);$('tabs').append(sel)
+  button('tabs','上一版',()=>flip(-1));button('tabs','下一版',()=>flip(1))
+  let id=ids[index],can=index>=5 && id!=='D09g'
+  if(variant===2&&!can)variant=1
+  if(index)button('tabs','与前版并排',()=>go(3,index,0),variant===0)
+  button('tabs','八向',()=>go(3,index,1),variant===1)
+  if(can)button('tabs','动作帧',()=>go(3,index,2),variant===2)
+  if(variant===1)path='history/turn/'+id+'.jpg'
+  if(variant===2)path='action/'+id+'.jpg'
+  $('credit').textContent='四向并排按评图次序排列。中间版本的另四向为重开补拍。D09b–f 沿用同一几何，见最弱相位。'
+ }else group.forEach((entry,i)=>button('tabs',entry[0],()=>go(section,i),i===index))
+ $('caption').textContent=caption
+ let video=path.endsWith('.mp4'),media=document.createElement(video?'video':'img')
+ media.src=path
+ if(video){
+  media.controls=true;media.playsInline=true;media.preload='metadata'
+  for(let r of [.25,.5,1])button('bar',r+'×',()=>media.playbackRate=r)
+  let step=path.endsWith('slow.mp4')?.1:1/30
+  for(let n of [-1,1])button('bar',n<0?'前帧':'后帧',()=>{media.pause();media.currentTime+=step*n})
+ }else{media.alt=title;media.onclick=()=>$('art').classList.toggle('large')}
+ $('art').append(media)
+ let a=document.createElement('a');a.href=path;a.textContent=video?'打开影片':'查看原图';a.target='_blank';$('bar').append(a)
+}
+onhashchange=draw;onkeydown=e=>{if(['SELECT','VIDEO'].includes(e.target.tagName))return;if(e.key==='ArrowRight')flip(1);if(e.key==='ArrowLeft')flip(-1)}
+draw()
+</script></html>

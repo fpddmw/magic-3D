@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>旧海之下 · 女法师 / 第一次看样</title>
+<style>
+*{box-sizing:border-box}html{--ink:#12383a;--muted:#536a68;--line:#c7d0c9;--accent:#945029;--teal:#14645f;--paper:#f7f5ee;background:var(--paper);color:var(--ink);font:15px/1.55 "PingFang SC","Source Han Sans SC",system-ui,sans-serif}
+body{max-width:1840px;padding:0 3.3vw;margin:0 auto}
+a{text-decoration:none;color:var(--teal)}a:hover{text-decoration:underline;text-underline-offset:5px}
+button,a,select,input{font:inherit;touch-action:manipulation}
+button,select{padding:8px 12px;background:none;color:inherit;border-radius:4px;border:1px solid var(--line);cursor:pointer;line-height:1.32;max-width:100%}
+button:hover,select:hover{border-color:var(--teal)}:focus-visible{outline:3px solid #b76c32;outline-offset:3px}
+button[aria-pressed=true],.cta{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.35;cursor:default}
+.cta{padding:10px 17px;border-radius:4px;letter-spacing:.04em;font-size:15px;white-space:nowrap}.cta:hover{background:var(--ink);text-decoration:none}
+header{min-height:83px;padding:15px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--ink)}
+.kicker,small,.title small{font:600 13px/1.4 "PingFang SC",system-ui,sans-serif;letter-spacing:.09em;color:var(--accent)}small{font-size:12px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:24px;letter-spacing:.055em;font-weight:600}
+nav{display:flex;gap:5px;justify-content:center}nav button{border-color:transparent;padding:9px 15px}nav button[aria-pressed=true]{background:#d7e6df;color:var(--ink);border-color:transparent}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,480px);align-items:start;gap:3.1vw;padding:24px 0}
+.art{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+#duo{display:grid;grid-template-columns:1fr 1fr;width:min(100%,calc(100dvh - 219px));min-width:min(470px,100%);gap:10px}
+.caption{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;gap:8px;flex-wrap:wrap}
+.caption strong{font-size:16px;font-weight:600;letter-spacing:.03em}.caption span{font-size:13px;color:var(--muted)}
+.still{background:#546068 no-repeat;aspect-ratio:1/2;position:relative;background-size:400% 200%;overflow:hidden;cursor:zoom-in;outline-offset:0}
+.still:after{content:"＋";position:absolute;bottom:10px;right:10px;font-size:19px;line-height:1.3;color:white;background:#1b38396b;padding:2px 5px;opacity:0;border-radius:5px}
+.still:hover:after{opacity:1}.big .still{cursor:zoom-out}.big .still:after{content:"－";opacity:1}
+#angles,.choices{display:flex;gap:6px;flex-wrap:wrap}
+#angles{justify-content:center;margin-top:2px}
+#angles button{padding:8px clamp(9px,1.1vw,20px);font-size:14px}aside{min-width:0;padding-top:4px}
+h2{font-size:clamp(27px,2.2vw,35px);line-height:1.37;letter-spacing:.04em;margin:8px 0 11px;font-weight:620}
+p{color:var(--muted);line-height:1.85}h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.part{border-top:1px solid var(--line);margin-top:19px;padding-top:17px}
+#ob{color:var(--ink);font-size:16px;min-height:3.5em}
+.choices button{white-space:nowrap;flex:auto;font-size:14px}
+.labels{display:flex;gap:15px;align-items:center;justify-content:space-between}
+.notes{padding-left:15px;border-left:2px solid var(--accent);margin:20px 0 12px}
+.notes p{line-height:1.7;font-size:15px;color:var(--ink);margin-top:6px}
+p.minor{font-size:13px;margin-top:9px;line-height:1.7}#go{display:flex;flex-wrap:wrap;gap:9px 17px;margin-top:15px;font-size:14px}
+select{width:100%;font-size:15px;background:#fffdf6}#rev{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;list-style:none;margin:0;padding:0}
+#rev button{padding:7px 3px;line-height:1.1;display:block;font-size:13px;color:var(--muted);background:#fffdf6}
+#rev button[aria-pressed=true]{background:#dceee8;color:var(--ink);border:1px solid var(--teal);box-shadow:0 0 0 1px var(--teal)}
+#rev button:before{content:"";background:var(--thumb) no-repeat var(--x) var(--y)/400% 200%;display:block;width:65%;margin:0 auto 5px auto;aspect-ratio:1/2;border-radius:2px}
+#rev button[data-n="7"]{color:#904728}#rev button[aria-pressed=true]:before{outline:1px solid var(--teal)}
+#duo[hidden],.art[hidden],main[hidden],[hidden]{display:none!important}
+#reel{width:min(100%,calc(100dvh - 185px));min-width:min(470px,100%)}video{width:100%;background:#546068;aspect-ratio:1;object-fit:contain;display:block}
+#lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:29px 22px;padding:25px 0}
+.card{display:block}.card:hover img{outline:2px solid var(--teal)}.card img{width:100%;height:auto;aspect-ratio:1.5;object-fit:contain;display:block;background:#eeece3;border:1px solid #dedbcf;margin-bottom:10px}
+.card strong{font-size:16px}.card p{font-size:13px;line-height:1.6}
+footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);padding:16px 0 20px;font-size:13px}footer div{display:flex;gap:15px;flex-wrap:wrap}
+.scrub{margin-top:14px;display:flex;gap:10px;align-items:center}.scrub input{width:100%;accent-color:var(--teal)}#clock{font-variant-numeric:tabular-nums}
+@media(max-width:1150px){body{padding:0 2.5vw}main{gap:2.2vw}nav{gap:1px}nav button{padding:9px 10px}h1{font-size:21px}#angles{gap:4px}#angles button{padding:8px 9px}h2{font-size:26px}}
+@media(max-width:905px){header{display:grid;grid-template-columns:1fr auto;gap:12px;padding:11px 0 9px}nav{grid-row:2;grid-column:1/-1;gap:5px}nav button{flex:auto;padding:8px 3px}.kicker{font-size:12px}.cta{font-size:14px;padding:8px 12px}main{grid-template-columns:minmax(0,1fr) minmax(255px,34%);padding:16px 0}.caption span{font-size:12px}#duo{gap:5px}.caption strong{font-size:14px}#angles button{font-size:13px;padding:7px}footer{font-size:12px}p{font-size:14px}#ob{font-size:15px}.part{padding-top:13px;margin-top:13px}.choices button{font-size:13px;padding:8px}}
+@media(max-width:710px){main{display:flex;flex-direction:column;gap:16px}.art,aside{width:100%}.art{gap:10px}body{padding:0 16px}.caption{padding-bottom:6px;gap:4px;align-items:start;flex-direction:column}.caption span{line-height:1.2}.caption strong{font-size:14px}h1{font-size:18px}h2{font-size:24px;margin:4px 0 5px}#ob{min-height:auto}.kicker{font-size:11px}#duo{width:min(100%,61dvh);min-width:0}#angles{width:100%;gap:3px}#angles button{flex:1;padding:7px 2px;white-space:nowrap}nav button{font-size:14px}#rev button:before{width:60%}}
+@media(max-width:400px){body{padding:0 10px}nav button{font-size:13px;padding:8px 0}nav{gap:2px}#angles button{font-size:12px}.cta{padding:7px 8px}.title small{font-size:11px}}
+</style></head>
+<body>
+<header>
+<div class="title"><small>旧海之下　 /　 看样 01</small><h1>女法师 · 服装立体粗样</h1></div>
+<nav id="tabs" aria-label="看样页签"></nav>
+<a class="cta" href="layers.html">自由旋转 ↗</a>
+</header>
+<main>
+<article class="art">
+<div id="duo">
+<figure><figcaption class="caption"><strong id="a"></strong><span id="pa"></span></figcaption><div class="still" id="before" role="button" tabindex="0" aria-label="同步放大两图"></div></figure>
+<figure><figcaption class="caption"><strong id="b"></strong><span id="pb"></span></figcaption><div class="still" id="after" role="button" tabindex="0" aria-label="同步放大两图"></div></figure>
+</div>
+<div id="angles"></div>
+<div id="reel" hidden>
+<div class="caption"><strong>白模　 /　 浅色与灰蓝</strong><span id="clock">0°</span></div>
+<video src="orbit.mp4" loop muted controls playsinline preload="none" aria-label="同一个 L12 以两套检视色旋转一周"></video>
+</div>
+</article>
+<aside>
+<small id="title"></small>
+<h2 id="topic"></h2>
+<p id="ob"></p>
+<section id="options"></section>
+<div id="detail" class="notes"><small id="obtitle"></small><p id="obtext"></p></div>
+<div id="go"></div>
+</aside>
+</main>
+<section id="lineup" hidden></section>
+<footer><span>33b / R14b　 ·　 7.8 头身　 ·　 05 待机，第 781 帧　 ·　 固定正交相机，绕人物取景</span><div><a href="README.md">看样记录</a><a href="history.md">版本与退修</a><a href="../../../../../../v2/old_sea_character_production.md#dress-form">四次看样规程</a></div></footer>
+<script>'use strict'
+const E=id=>document.getElementById(id),sel=q=>document.querySelector(q), video=sel('video'),nm=['正面','左前','左侧','左后','背面','右后','右侧','右前']
+const historyData={"L02":{"notes":{"aim":"底衫、窄袖、靴楦和内裙","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"左臂内侧薄收，先保住真实肩、腕和接地。灰蓝内裙让出靴面，腰头留给外层，左右净空不对称。","seen":{"front":"蓝裙在靴面上方收边","other":"腕口未吞掉空手","left":"内衫袖口贴近腕背","back":"没有外襟时腰下全是同一种颜色","rear":"腰带下沿有一条平的暗线","side":"肘前暂时无遮挡","three":"看得见反绕的两段蓝带"},"weak":"back"},"state":"keep","key":"17632a3ccacd453dc873df1faa641b0f45e3723d4218b544732b91b7dc5d9a56"},"L03":{"notes":{"aim":"腰下 · 双襟与短回边","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"正面照着 05 排出两道斜边，后面补一张低位反向短裾。让开左手指和前臂，分片存放","seen":{"front":"白襟前口先收后开","other":"高回边在前腰下面还有一小段直边","left":"手指压住靠外的衣面投影","back":"左下的短裾与右裾反向","rear":"右髋上方两片边交得生硬","side":"垂在持杖肘下的短边太直","three":"近侧白边遮住蓝裙大半"},"weak":"rear"},"state":"keep","key":"041772b44ce42ba8e9d800bc18281a6e035a0b5e1103464ee7d3e60c29f158ae"},"L04":{"notes":{"aim":"顺着束带改腰头和落角","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"对齐深色束带下沿和襟角，在手下收窄短襟，解除指尖与前臂的顶撞","seen":{"front":"腰带下沿分成左右两向","other":"短白边转向髋侧","left":"空手旁保留叠边，手未改","back":"下方有两道错边，上方还缺斜披","rear":"髋后相邻衣边仍偏垂直","side":"腰头顺髋落下，原本支出的折角不在了","three":"反向搭口从束带下开始"},"weak":"back"},"state":"keep","key":"5fdb2f2b65f354a728618ae9dceb9e35ed75b4f444ab78975d1b635fcbcacbd9"},"L05":{"notes":{"aim":"左肩扣与前身长斜边","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"左肩聚合，留右侧布角过束带。原发束下压窄，保留从背面能复查的空肩","seen":{"front":"左肩向右腰斜压，露一小块蓝色","other":"点扣可见，肩顶还没有回到背面","left":"前胸大面从这里看与底衣分得很开","back":"没有背披，肩后不接续","rear":"肘下右腰有一个小角","side":"腕下的前披末端遮住束腰一角","three":"发束压住上缘，斜向仍可追踪"},"weak":"left"},"state":"keep","key":"08b7bd1f1243a9ff3ebed0bff437122d48e4794f5692c267c4a12c61ac362117"},"L06":{"notes":{"aim":"从左前肩跨过后腰到右腿","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"让长边过腰，给右腰露出位置。背上的短片从右肩垂入长披下，分别观察加发与撤发","seen":{"front":"扣上方出现越肩的衣面","other":"短披从肩顶延续到背面","left":"髋后的披角和下层分开偏远","back":"长角过了腰带，落在右腿外","rear":"能从肩后沿暖色衣面看到大腿","side":"长角在肘后，没贴在手上","three":"右肩小披边露在发后"},"weak":"left"},"state":"keep","key":"ce690dfaaadf73148964ff43ea1f0c0f2203989ac81e3476f0526d10c78a4cec"},"L07":{"notes":{"aim":"左开袖 · 让出空手和前臂","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"袖山与下角自交。绕臂路径只对到外缘，内侧在肩后和折返点穿回本片。保留后重排控制行，同时复核窄袖和内披。","seen":{"front":"左腕可以从袖口伸出","other":"肩根和袖山相接处发硬，细查有回穿","left":"左侧后角收成过小的弯钩","back":"左袖后角窄，右边正待匹配","rear":"内侧折线靠近下层，需撤袖复看","side":"右臂仍只有底衫","three":"杖边未装外袖，左边已明显增宽"},"weak":"other"},"state":"rework","key":"6f9501c1c60e95124c44a9e67214e852775ea15c7eb6469249e3dfdca8b57e83"},"L08":{"notes":{"aim":"重排左开袖并接长底衫","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"按 02 恢复髋下衣长，左侧在手与髋之间收紧。另排肘窝、袖角和短披边，消除折回自身的薄面","seen":{"front":"空手和衣边之间的负形打开","other":"肩口移到背披下，轮廓顺了","left":"左下角偏圆，前腕仍露得少","back":"长角离手，留足正后方的肩背","rear":"袖尖不再卷回去","side":"持杖一侧仍只有内袖","three":"左侧的内开口能看见腕背"},"weak":"left"},"state":"keep","key":"e4a9282974b9d53ca4ba9ef418d62df26bd52fc2aa06647da710a7844b64e22e"},"L09":{"notes":{"aim":"整身初合 · 持杖袖入位","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"用现有 05 弯臂另放右侧袖长，肩后接在短披之上。先看整身，再标出离 C0 最远的边和支点","seen":{"front":"整身初合，领下与披边间空隙偏大","other":"腰下高斜线有一段横着出去","left":"手后方的两处白边仍挨得近","back":"背披到髋部才开始向右转","rear":"右袖暗部和斜披抢同一块位置","side":"杖侧肘下只有一整块圆弧，缺少设定的折返","three":"腕与杖分开，袖子的长角却读起来很厚"},"weak":"side"},"state":"keep","key":"454efba33463e50d54f0c759f801b5a87027f72bb9620856a4a2d404d14974a8"},"L10":{"notes":{"aim":"整身复改 · 肩口与四道斜线","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"用初合投影的四组批注改回三维。袖山贴近扣边，高襟与底襟分开，收回腰后回弯，保持手杖间隙","seen":{"front":"肩扣下的暗缝收窄，反绕带仍露出","other":"腰下两道斜线有高低之分","left":"后髋的长边缺少贴合感","back":"长斜边起点提高，底下有独立短边","rear":"右袖在这里仍像一个圆袋","side":"长角前段的轮廓仍鼓圆","three":"能透过手臂下方看见后角的里面"},"weak":"side"},"state":"keep","key":"30414fa5d8d1984d8cb6783a79bddc2b91ca26bfa98fcb1b7d0c5de80392722c"},"L11":{"notes":{"aim":"收拢后披，展开两袖下角","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"收窄斜后方的暗缝。保留系点和落角。拉开袖尖与裙摆，转到另一面看持杖袖的内侧","seen":{"front":"两肩体量留住了，左腕外侧露出偏短","other":"近侧的悬角没有遮住指节","left":"侧看后披与腰的空隙变小","back":"长边收回到髋侧，越过束带","rear":"能看见袖后的折角和腰侧露出的蓝带","side":"与 06A 对比，持杖袖前缘太圆，开口缺一道斜边","three":"袖底和腰有距离，回边内面略窄"},"weak":"side"},"state":"keep","key":"c016fa39bc774db92183805f6a778e456d0aca3b06369b0b0be19f8c0af9fbfa"},"L12":{"notes":{"aim":"开袖绕肘，放低两处长角","reference":"C0 dress / 05 / C2.4 01–08","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"保留原母版，按 06A 整理袖口，复核穿法与层序。225° 袖角压住背披，330° 开袖变窄。只送评全身定姿粗样，未制版或解算。","seen":{"front":"肩扣下接宽斜面，腰下反向相叠，窄口露出内裙","other":"空手开口提高，手腕上留有窄袖","left":"前臂外缘顺到长角，髋前没有水平硬台","back":"原发挡住上端，长披出发后越过束带落到右腿，另有两级短边","rear":"杖侧袖角和背披在投影里重叠，两个浅色面容易读成一片","side":"肘下转两折，长角向后，前腕与杖分开","three":"斜看持杖袖的最下端仍显薄直，转台中保留这个角度"},"weak":"rear"},"state":"submit","key":"8a3d1942e225577d40407b0d6607dca6ee6bc31a6c80731783dd6dc02d9008e2"},"L01":{"state":"base","notes":{"aim":"原杆撤挂，锁定 05","reference":"R14b / C2.4 01C / 781 / Staff.glb","protect":"33b / R14b / 7.8 / 05 781 / Staff","reason":"解除练习杆的场景链接，保留原动画和正式杖。以重开的 781 定姿为本批起点。","seen":{},"weak":""},"key":"aff3c8d6da618a9be62946b9de865846dd060cc8e8c97bdd46cdc6b22403a4fd"}}
+const drafts={"f01":{"parent":"L01","title":"内衫与长裙起形","reason":"先看肩腰和鞋口的体量","main":"","source":"studies/f01/study.json","sha256":"7143f43ec01ef0d0538550e2853017265ca4e7308a9ef647f0c054ad0f10db6b","observed":["A1 × hair","D1 × D2","skin × A2","skin × A3"]},"f02":{"parent":"L01","title":"内衫与长裙起形","reason":"先看肩腰和鞋口的体量","main":"","source":"studies/f02/study.json","sha256":"9da4a02e12dc290763ecd20e7e81593ac17bf5aaa96807a2f3d6655f9d3cad91","observed":["B1 × D1","skin × A1","skin × A2","skin × A3"]},"f03":{"parent":"L01","title":"内衫与长裙起形","reason":"先看肩腰和鞋口的体量","main":"","source":"studies/f03/study.json","sha256":"4796fbf536554aae7704206f23e8544814f0b2fb35feca77e0393f1bf21e210d","observed":["D1 × D2"]},"f04":{"parent":"L01","title":"内衫与长裙起形","reason":"先看肩腰和鞋口的体量","main":"L02","source":"studies/f04/study.json","sha256":"00dacdb974ea283559cb9a69d85c0e1bcae6cc4d00c99727638277cbc6f36bf2","observed":[]},"c01":{"parent":"L02","title":"双襟两片","reason":"先留一条穿过中心的缝，寻找反向开口","main":"","source":"studies/c01/study.json","sha256":"9009c4669b1e286e2d0dd6a02173811aa63b239ef6e2540c5d0f5290435cbfc1","observed":[]},"c02":{"parent":"L02","title":"折回的两道衣边","reason":"以宽度和高低区分下垂和回折，观察转角时能否读出层次","main":"","source":"studies/c02/study.json","sha256":"dba3af227f6f2820fbe2ffbc629751e3ac518b554855bfd0b339c6d6aaa9871a","observed":["A1 × C3","D1 × C4","skin × C3"]},"c03":{"parent":"c02","title":"右襟朝腿外放","reason":"左边缘从手臂下方让开，收回腰头厚度，参照 05 重新定角高和落点","main":"","source":"studies/c03/study.json","sha256":"a2ab1c71df5b92cac82331b320e2df5ff86e4c64cdc90447e5df7fe446622f6a","observed":["C1 × C3"]},"c04":{"parent":"c03","title":"右侧腰回边与背后短裾","reason":"依照 C0 前襟重建一段高斜边，在背后留下向下的第二线","main":"","source":"studies/c04/study.json","sha256":"d080d38c78cdb789b5229c8afd6cf770aff3397ff21ab2908f7278c585d1a81f","observed":["C1 × C3","C1 × C6","C2 × C6","C3 × C6","D1 × C5"]},"c05":{"parent":"c04","title":"回边接缝与叠口","reason":"按相邻边受约束的转折重新分配控制行，给贴近手指的回边独立落差","main":"L03","source":"studies/c05/study.json","sha256":"6219425d61421ff169b004e561957b9f0cbda3cef7c7516de177ed92d5d6435c","observed":[]},"c06":{"parent":"L03","title":"束带的交叉与裙面","reason":"弱化硬直腰下沿，顺双襟与短裾坐向给出不同的大面转折","main":"","source":"studies/c06/study.json","sha256":"1b6f6724c691829a1331faa3960bfbc0319f23d55fb2d5ab66c40437ef1608b7","observed":["A1 × D1","C2 × C3","D1 × C4","D1 × C5","D1 × C6","D2 × D3"]},"c07":{"parent":"c06","title":"统一下叠区域的走向","reason":"内外襟在交叠处共用体量，束带从人体和衣面各留一线余地","main":"","source":"studies/c07/study.json","sha256":"455deb3b557cd8e43ce242e331b90c1de969955146bd741d2c6edbab04a3d069","observed":["D1 × D2"]},"c08":{"parent":"c07","title":"落角的层次","reason":"略抬受压的第二圈束带，打散回角和低垂的齐边","main":"L04","source":"studies/c08/study.json","sha256":"1bc295613b39b004a8d8bd835f385f9ba40397d627c388990ea1b385117d5317","observed":[]},"e01":{"parent":"L04","title":"前肩的斜披","reason":"从左肩到右腰先铺整片，检查腰侧和发下余量","main":"","source":"studies/e01/study.json","sha256":"9e39f3db6f51a93c2d414ae4c479512b45506617460706960e348e0c2de2107c","observed":["D2 × E1","D3 × E1","E1 × hair"]},"e02":{"parent":"e01","title":"压下发梢处的过量布宽","reason":"用真实腰带截面回转收口，锁定原发型下的厚度","main":"","source":"studies/e02/study.json","sha256":"d84c91351fc468dd739153fa23c6aa4a7ff2b0f21bc206a54b5c22aeb9a62022","observed":[]},"e03":{"parent":"e02","title":"改斜披的方向","reason":"放低跨胸那道面，抹平束带顶起的硬折角，给肩口和边缘留出不同宽度","main":"","source":"studies/e03/study.json","sha256":"ffbfa6d4717c793ba3b0726a0f34160423c75cce892fc9cf05661cb01c396851","observed":[]},"e04":{"parent":"e03","title":"落扣和腰侧的轮廓","reason":"合上左肩扣的占位体，长边遮在腰带末端之前，保留正中的蓝色","main":"L05","source":"studies/e04/study.json","sha256":"70265e5ce4e49acec3a692b40313b20ce05c3de11648a1259a09e793b527a5cf","observed":[]},"b01":{"parent":"L05","title":"长角第一次接到实肩","reason":"从左前肩越过腰带，试到右大腿后再回看露出的束带","main":"","source":"studies/b01/study.json","sha256":"cf54ec483f260eb26e11af44438f460f900cb5a3c0d9dcf40fbc6af6b4c3ac6c","observed":["A1 × F1","F1 × hair","skin × F1"]},"b02":{"parent":"b01","title":"双肩的交会和小披","reason":"拉近肩顶，短披从领下接入，腰口不遮住右后方的束带","main":"","source":"studies/b02/study.json","sha256":"8e151cb538a958862020680ce0496a0ecd75a6462e1bd98c03db8254c16d5103","observed":["A1 × F1","F2 × hair","skin × F1"]},"b03":{"parent":"b02","title":"长披另收肩顶","reason":"把前肩与背发两侧的贴合分开，在后裾上留出沿斜边垂下的面","main":"","source":"studies/b03/study.json","sha256":"9851ffceb313079a18044d8710c6e3516742c8cd9a7cc8b80dd5bc4c68e9b863","observed":["A1 × F1"]},"b04":{"parent":"b03","title":"打开背上半幅","reason":"加宽过肩的一片，减少后腰突然缩窄的问题，保留下摆的尖角","main":"","source":"studies/b04/study.json","sha256":"e026ac578d99ca0de359d19b61fb4e0513118389270382457100130123bb1294","observed":["F1 × F2"]},"b05":{"parent":"b04","title":"重画过腰线","reason":"沿受力方向从肩胛牵到右腰，避免背面中段在束带处突然反弯","main":"L06","source":"studies/b05/study.json","sha256":"b53cd4214648b5d7527f1ddf038871b68216d8cb63724a07914682effceeeef3","observed":[]},"g01":{"parent":"L06","title":"先围空手侧的开袖","reason":"左腕留在外面，肩下到肘后只放一张布，先看外轮廓和手掌距离","main":"","source":"studies/g01/study.json","sha256":"09a2e4a08adfccebed0b3388a372c71e845513ea40308a9f83ce1ea1a08c126e","observed":["D1 × G1","D2 × G1","F1 × G1"]},"g02":{"parent":"g01","title":"收袖角和肩带接合","reason":"测左臂根部断面，在背披下收住袖山。给开口几段不同的落差","main":"","source":"studies/g02/study.json","sha256":"5dd012ae6382c876426a20de8e8993e00980607a310aad49e661a5877ad7498a","observed":["F1 × G1"]},"g03":{"parent":"g02","title":"随肘窝折回","reason":"把肩口收在长披下面，拉开肘下的两次转面，侧后能见袖角与指尖距离","main":"","source":"studies/g03/study.json","sha256":"b24d46c6918404c323f9bd0898a67412d925ecc07f804c6d76ef54b5b6d8ae5f","observed":["D3 × G1"]},"g04":{"parent":"g03","title":"袖口离开腰带","reason":"缓解左肘内侧与反绕带衔接处的挤入，手指后面折出分离的长角","main":"L07","source":"studies/g04/study.json","sha256":"66106f78c2f080844a0b06eaf0f83cdcb354a446b69f7b3db8cfc2cd7e58d41c","observed":["A1 × A1","F2 × F2","G1 × G1"]},"g05":{"parent":"L07","title":"消除袖山和垂角的回穿","reason":"沿开口重新分配控制行，同时清理右肘窝与背后短披的内侧折叠","main":"","source":"studies/g05/study.json","sha256":"c457790c4ab0146402ccb3989c8065d5701c0114970857631398e5f9e6641c29","observed":["A1 × A1"]},"g06":{"parent":"g05","title":"内衫贴合","reason":"肘窝和两侧腋下收短窄袖内面，减小临时薄边厚度","main":"","source":"studies/g06/study.json","sha256":"48017ba6c46be9d8ec9582d64d8ca51ac042b28b0dd904df3c09343eef66f3dd","observed":[]},"g07":{"parent":"g06","title":"补足束带内的衣身","reason":"照 02 贴身层恢复到髋下的长度，与内裙分开，腰部继续用同一组控制点","main":"","source":"studies/g07/study.json","sha256":"57fc6f95e71c744c91dca01987b41d2b0c8b763be9575feada61783b716c7014","observed":["skin × A1"]},"g08":{"parent":"g07","title":"对齐底衫、内裙交接","reason":"按 R14b 大腿和髋骨弧度，放出网格细分会吃掉的一点内衫余量","main":"","source":"studies/g08/study.json","sha256":"7e7559addd7ddc5bdc4b153dd7f5be1f03eed4c4fa9d5cfd4c547a2f334cceb9","observed":["A1 × B1"]},"g09":{"parent":"g08","title":"髋外侧的叠层","reason":"在髋部余量最小处缩窄内衫，穿上内裙后复查手臂到腰的空隙","main":"L08","source":"studies/g09/study.json","sha256":"55ecc56be32365d9ea1220375c7ac4a86c2e1b44bd09578cd0b28a5f82f3f0be","observed":[]},"r01":{"parent":"L08","title":"弯肘上的右开袖","reason":"小臂外侧回垂，杖杆和虎口前面留空。袖山往肩后收，内臂侧开","main":"","source":"studies/r01/study.json","sha256":"543e7b12642f02ff8035b93c0c0904ef51b2cbf01d964500ad05d5c4cec64533","observed":["A1 × G2","C5 × C5","F2 × G2","G2 × G2"]},"r02":{"parent":"r01","title":"收袖尾和肩头","reason":"右肩前后跨过内衫，将长角向肘后收。让袖面和前臂之间留出分离","main":"","source":"studies/r02/study.json","sha256":"9be8351cf58066f7b284853bd67e472690c2054ae73761db63e9d3cb43154204","observed":["F2 × G2","G2 × G2"]},"r03":{"parent":"r02","title":"重画肘后的落向","reason":"用沿肘后方向的连续边线替换翻回去的局部，抬起右肩后沿越过内披","main":"","source":"studies/r03/study.json","sha256":"3a5b77218f553a15bcf8428fae192468452cb1cd6ed28a08152850e056a955f1","observed":["F2 × G2"]},"r04":{"parent":"r03","title":"右肩跨接重排","reason":"按底衫和肩后短片的完整高度重新铺右袖顶，检查肩后的插接","main":"","source":"studies/r04/study.json","sha256":"dfc45d941babc75f516945582ae344a98bc14f290b5d415a6870fc6110b09271","observed":["F2 × G2","G2 × G2"]},"r05":{"parent":"r04","title":"重新划定右肩后搭接","reason":"改从领边开始放袖，不再沿短披窄边压紧。肘前、袖底留出两个转折","main":"L09","source":"studies/r05/study.json","sha256":"10fb292a6f792e4f78022ee90b7a329cda4292f7101430b7408e1fd3f89c4ced","observed":[]},"s01":{"parent":"L09","title":"按整身四处批注修回三维","reason":"肩口放开，腰下换向，背上起斜，杖侧袖角折回。复查遮挡和紧贴之处","main":"","source":"studies/s01/study.json","sha256":"726cbadcf8775cb11c7753ff35523df5240ece0f24d9ed34772772dcf241520f","observed":["C4 × C5","C5 × C5","E1 × hair","F1 × F1","G1 × G1","G2 × G2"]},"s02":{"parent":"s01","title":"让开交点并重新放顺落向","reason":"收住背披和袖口返折的量，在发梢下沿用初合的净空。腰下的改动止在束带外","main":"","source":"studies/s02/study.json","sha256":"60ff59a24b75a25127f69441e8f4a168f4728e2ea5fad1facd09ad3964f24a5e","observed":["G1 × G1"]},"s03":{"parent":"s02","title":"放顺最后一段自由角","reason":"袖面由折转处至下角顺排。保住侧面开口和后方的折返，整圈检查","main":"L10","source":"studies/s03/study.json","sha256":"88ec07cd2c063140c38053e0a0f681f58627aad58c0e07fb1de469eaf56bb769","observed":[]},"t01":{"parent":"s03","title":"顺后披、开袖角","reason":"把背披外缘向里收，持杖袖在肘后另起一道转折，空手侧顺肩向下放开","main":"","source":"studies/t01/study.json","sha256":"1719e4d52765c4ed71ed9eaf2c4c2fad329a131f164578df3d2902ef3a0fe34c","observed":["F1 × F1"]},"t02":{"parent":"t01","title":"保留系点和尾角","reason":"恢复腰上转折和最下角，只让披缘向臀侧收","main":"","source":"studies/t02/study.json","sha256":"ba28176eddf49c2cbfd1a84638b155aa1a525d13e54f1825a68b2661825a7aea","observed":[]},"t03":{"parent":"t02","title":"放下两侧的角","reason":"两袖的底角拉长，持杖侧的开口离裙身再远一点，留出空隙","main":"L11","source":"studies/t03/study.json","sha256":"2f95306a4e741dc080570afac3af13624a6d5dd50c84358963a55862c1d0b1be","observed":[]},"u01":{"parent":"t03","title":"提高左袖，右侧斜下两折","reason":"按 06A 再展开肘下的两道斜边，不给圆弧加厚。试左腕要露多少","main":"","source":"studies/u01/study.json","sha256":"dd687abeeb926c15e0e4944512261fd4b1f736ef4517f530ca40a81b012b4c08","observed":["G2 × G2"]},"u02":{"parent":"u01","title":"拉开肘下折线","reason":"将向内转折与向外下垂的布面分开，再退回左腕多露的一点","main":"","source":"studies/u02/study.json","sha256":"597681874468a68623389cda98d91520c0f44143cae6ff4a308cf3006a8fc574","observed":[]},"u03":{"parent":"u02","title":"放软两道长边","reason":"保留两处转向。顺着前臂下方向内扣回，外侧折下去，空手侧沿用 u02","main":"","source":"studies/u03/study.json","sha256":"b0731b0904e236518f32831ed715e30d9657def3496f09e40d6b0f45a5b41a17","observed":[]},"v01":{"parent":"u03","title":"重排开口上方","reason":"撤回空手侧突兀的悬角。让袖沿随前臂下降，持杖袖前缘稍让出杖身","main":"L12","source":"studies/v01/study.json","sha256":"90c0e98da15babf156ff65b8a4830be286dab30147c0a3686644bd7cefe9bec3","observed":[]}}
+const keys=Object.keys(drafts)
+const pages={ref:'对原画',steps:'逐版',studies:'试改',pieces:'撤件',video:'转台',atlas:'图册'}
+const captions=['从左肩扣到右腰','前后两条斜边','腰前的侧影','后髋的留量','背披经过束腰','袖角与披角','握杖的手臂','斜看袖口']
+const observation=['宽披压住一段束腰。腰下白襟反向交叠，窄口下才露出灰蓝内裙。','沿侧前方看，肩扣下的披面和腰下高回边各有自己的转向。','空手前方保留间隙。下摆随髋部向下展开，比较旧版腹前的硬折台。','过腰的长角靠在外襟之外。靠近髋部的一段还能看见细缝。','灰蓝束腰只露出两小段。左肩长披继续垂到右腿，外襟上还留着反向短边。','持杖侧的外袖部分挡住长披。浅色下容易读成一片，这是本版最弱的方向。','前臂露在开袖之外，长角留在肘后。肩到肘仍比 06A 画得贴臂。','从这个角度看，持杖袖下端偏薄直。转动后能看到它有两次换向。']
+const figures=[
+ ['compare','C0 与 L12','先认前后两条斜线。'],['design/01a','01A · 正面到左后','C2.4 设定与同方向粗样。'],['design/01b','01B · 背面到右前','看肩后到束腰的走向。'],
+ ['design/route','穿法与支点','扣、腰、自由角与开袖的投影。'],['design/sections','腰髋剖面','同高度对照旧反襟和新衣面。'],['previous','P08 与 L12','退回版和新版同姿、同角白模。'],
+ ['views/white','八向白模','在统一检视光下只看形体。'],['views/full','八向分层','按衣面分色，辨认长角和短边。'],['views/wash','八向浅色','观察合并色块之后的方向。'],
+ ['layers','整套分层','同一版逐层显隐。'],['weak','右后方 225°','分别撤袖和撤披。'],['views/around','32 向检视','包括八个俯视与仰视角。'],
+ ['progress','从原始定姿到整装','六个关键版本，正面与背面。'],['design/L09-notes','初合前后','L09 未改网格时的投影批注。'],['design/L11-notes','两袖复改','依据 06A 重定开口。'],['edits','整身改形','并排复拍 L09 至 L12。']]
+const pieceLabels=['撤去原发','只留内衫与靴','内衫、靴与内裙','加外襟与束带','撤去背披两件','撤去两侧开袖','撤去前披与肩扣','撤去内裙','撤去全部外襟','白模 · 撤袖、发与杖','分层 · 撤袖、发与杖','只看披、扣与腰带','只留内衫、靴和两袖','底衣、靴、内裙与腰带','只撤右襟高回边','只撤背后短裾','只撤持杖侧袖','只撤长背披','白模 · 只撤持杖袖']
+let mode='ref',ref='painting',rev=12,left='parent',view=0,part=0,study=0,style='white',refStyle='wash'
+const metainfo={wash:'检视浅色',white:'白模',full:'分层检视'}
+const pr=(b,state)=>b.setAttribute('aria-pressed',String(state)),tag=n=>'L'+String(n).padStart(2,'0')
+const offLists=['hair','B C D E F G H','C D E F G H','E F G H','F','G','E H','B','C','G hair rod','G hair rod','A B C G hair','B C D E F H','C E F G H','C5','C6','G2','F1','G2']
+const turnLink=sel('.cta')
+function transfer(){
+ const az=mode==='video'?Math.round(video.currentTime*30)%360:view*45
+ const mat=mode==='ref'?refStyle:mode==='steps'?style:mode==='studies'?'full':mode==='pieces'?([9,18].includes(part)?'white':'full'):'wash'
+ const omit=mode==='pieces'?'/'+offLists[part].replaceAll(' ','.'):''
+ turnLink.href='layers.html#angle/'+az+'/'+mat+omit
+ turnLink.title='在 '+az+'° 转看 L12'+(omit?'，右侧保留当前撤件':'')
+ turnLink.textContent=['steps','studies'].includes(mode)?'转看 L12 ↗':'自由旋转 ↗'
+}
+turnLink.addEventListener('click',transfer)
+let expanded=false
+function btn(node,name,action,selected){
+ let b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=action
+ if(selected!=null)pr(b,selected);node.append(b);return b
+}
+const tabs=Object.entries(pages).map(([k,v])=>[k,btn(E('tabs'),v,()=>openTab(k))])
+function openTab(k){
+ if(!Object.hasOwn(pages,k))k='ref'
+ if(mode==='video'&&k!=='video')video.pause()
+ mode=k;zoom(false)
+ if(mode==='ref'&&ref==='painting'&&![0,4].includes(view))ref='design'
+ if((mode==='studies'||mode==='pieces')&&view%2)view=view<7?view+1:0
+ if(mode==='video'){video.preload='auto';video.play().catch(()=>{})}
+ paint()
+}
+function setframe(id,s,cols,rows,k,t1,t2){
+ const e=E(id);e.style.backgroundImage='url("steps/'+s+'.webp")'
+ e.dataset.cols=cols;e.dataset.rows=rows;e.dataset.cell=k
+ e.title=t1+' · '+t2+'，点击同步放大'
+ let t=id==='before'?'a':'b';E(t).textContent=t1;E('p'+t).textContent=t2
+}
+function moveFocus(x=.5,y=.48){
+ const z=expanded?1.94:1
+ for(const b of document.querySelectorAll('.still')){
+  const n=+b.dataset.cols,m=+b.dataset.rows,k=+b.dataset.cell
+  b.style.backgroundSize=n*z*100+'% '+m*z*100+'%'
+  b.style.backgroundPosition=(n*z===1?0:(k%n*z+(z-1)*x)/(n*z-1)*100)+'% '+(m*z===1?0:(Math.floor(k/n)*z+(z-1)*y)/(m*z-1)*100)+'%'
+ }
+}
+function zoom(state){expanded=state;E('duo').classList.toggle('big',state);moveFocus()}
+for(let b of document.querySelectorAll('.still')){
+ function pointer(e){const bb=b.getBoundingClientRect();moveFocus(Math.max(0,Math.min(1,(e.clientX-bb.left)/bb.width)),Math.max(0,Math.min(1,(e.clientY-bb.top)/bb.height)))}
+ b.onclick=ev=>{zoom(!expanded);if(expanded)pointer(ev)}
+ b.onpointermove=ev=>{if(expanded)pointer(ev)}
+ b.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();zoom(!expanded)}}
+}
+function words(a,b,c,d,e){for(let [id,text] of Object.entries({title:a,topic:b,ob:c,obtitle:d,obtext:e}))E(id).textContent=text}
+function links(list){E('go').replaceChildren();for(let [v,s] of list){let a=document.createElement('a');a.textContent=v+' ↗';a.href=s;E('go').append(a)}}
+function partBox(title,note,build){
+ let root=document.createElement('div')
+ root.className='part'
+ if(title){let t=document.createElement('h3');t.textContent=title;root.append(t)}
+ build(root)
+ if(note){let hint=document.createElement('p');hint.className='minor';hint.textContent=note;root.append(hint)}
+ E('options').append(root)
+}
+function choices(node,items,val,act){
+ let d=document.createElement('div');d.className='choices'
+ for(let [v,text] of Object.entries(items))btn(d,text,()=>{act(v);paint()},v===val)
+ node.append(d)
+}
+function select(node,items,value,fn){
+ let s=document.createElement('select')
+ s.setAttribute('aria-label',node.querySelector('h3')?.textContent||'选择版本')
+ items.forEach((v,i)=>s.add(new Option(v,i)))
+ s.selectedIndex=value;s.onchange=()=>{fn(s.selectedIndex);paint()};node.append(s)
+}
+function camera(){
+ E('angles').replaceChildren()
+ let g=mode==='ref'&&ref==='painting'?[0,4]:['pieces','studies'].includes(mode)?[0,2,4,6]:nm.map((_,i)=>i)
+ if(!g.includes(view))view=g[0]
+ if(['video','atlas'].includes(mode))return
+ g.forEach(i=>{let b=btn(E('angles'),nm[i],()=>{view=i;paint()},i===view);b.title=nm[i]+' · '+i*45+'°'})
+}
+function paint(){
+ const t=mode==='video',atlas=mode==='atlas'
+ for(let [k,b] of tabs)pr(b,k===mode)
+ sel('main').hidden=atlas;E('lineup').hidden=!atlas;E('duo').hidden=t;E('reel').hidden=!t;E('options').replaceChildren()
+ camera()
+ const key=mode==='steps'?tag(rev):mode==='studies'?keys[study]:mode==='pieces'?part:mode==='ref'?ref:null
+ const address=key===null?mode:[mode,key,view*45,...(mode==='steps'?[style,left]:mode==='ref'?[refStyle]:[])].join('/')
+ if(location.hash!=='#'+address)history.replaceState(null,'','#'+address)
+ transfer()
+ if(atlas)return
+ const dir=nm[view]+'  '+(view*45)+'°', no='点击图片同步放大，移动指针查看局部。方向键切换角度。'
+ if(mode==='ref'){
+  let c=ref==='painting'
+  setframe('before',ref,c?2:4,c?1:2,c?view/4:view,c?'C0   /   原画':'C2.4   /   0'+(view<4?'1A':'1B'),nm[view])
+  setframe('after','L12-'+refStyle,4,2,view,'L12   /   '+metainfo[refStyle],dir)
+  words('1.4　 /　 穿法与体量',captions[view],observation[view],'这次看什么','原画按方向参照，三维沿用 05 的脚位、肩高和握杖位置。肩扣与靴暂定体量，衣面未制版、未解算。')
+  partBox('选择依据','C0 有正面和背面两幅。换到 C2.4 可以绕看八个方向。',n=>choices(n,{painting:'C0   正背',design:'C2.4   八向'},ref,v=>{ref=v;if(ref==='painting')view=view>=2&&view<7?4:0}))
+  partBox('粗样显示',no,n=>choices(n,{wash:'浅色',white:'白模',full:'分层'},refStyle,v=>refStyle=v))
+  links([['正背并排','compare.jpg'],['看穿法','design/route.jpg'],['最弱方向','weak.jpg']])
+ }else if(mode==='steps'){
+  const k=tag(rev),h=historyData[k],j=left==='previous'?'p08':left==='latest'?'L12':tag(Math.max(1,rev-1)),cmp=rev===1&&left==='parent'?'p08':j
+  setframe('before',cmp+'-'+style,4,2,view,cmp==='p08'?'P08   /   退回':cmp+'   /   对照',dir)
+  setframe('after',k+'-'+style,4,2,view,k+'   /   '+({base:'起点',keep:'保留',submit:'待评',rework:'退修'})[h.state],dir)
+  let weak={other:'左前',left:'左侧',back:'背面',side:'右侧',three:'右前',front:'正面',rear:'右后'}
+  words('1.3　 /　 工作台版本',h.notes.aim,h.notes.reason,h.notes.weak?'在工作台核过的弱角  ·  '+weak[h.notes.weak]:'起点',h.notes.seen[h.notes.weak]||'原生身体、手与杖已入位。此版尚未加入新衣面。')
+  partBox('选右图 · 红字标记退修版本','切换角度时保留版本。↑ ↓ 顺序换版。',node=>{
+   let row=document.createElement('div');row.id='rev'
+   for(let i=1;i<=12;i++){
+    let b=btn(row,tag(i),()=>{rev=i;paint()},rev===i)
+    b.dataset.n=i;b.title=historyData[tag(i)].notes.aim
+    b.style.setProperty('--thumb','url(steps/'+tag(i)+'-'+style+'.webp)')
+    b.style.setProperty('--x',view%4*100/3+'%');b.style.setProperty('--y',view<4?'0%':'100%')
+   }
+   node.append(row)
+  })
+  partBox('选左图',cmp==='p08'?'旧版取原交付源，保留短练习杆。新版本用原法杖。':'同一人体、机位和光线。L01 无衣装父版，以 P08 作对照。',n=>choices(n,{parent:'上一版',previous:'退回 P08',latest:'送评 L12'},left,v=>left=v))
+  partBox('',null,n=>choices(n,{white:'白模',full:'各版检视色'},style,v=>style=v))
+  links([['原始记录','history.md#'+k],['改前批注','design/L09-notes.jpg'],['肩袖复改','design/L11-notes.jpg']])
+ }else if(mode==='studies'){
+  let key=keys[study],d=drafts[key],p=d.parent
+  const render=(id,k)=>{
+   const i=keys.indexOf(k)
+   if(i<0)setframe(id,k+'-full',4,2,view,k+'   /   起点',dir)
+   else setframe(id,'draft-'+Math.floor(i/5),4,5,i%5*4+view/2,k+'   /   '+(id==='before'?'来源':(drafts[k].main||'试改')),dir)
+  }
+  render('before',p);render('after',key)
+  words('1.3　 /　 试改 '+(study+1)+' / '+keys.length,d.title,d.reason,d.observed.length?'当时检出的交叠':'当前去向',d.observed.length?d.observed.join('、')+'。仅列当时检查到的部位。':d.main?'在 '+d.main+' 留下完整工作台副本。':'保留源件和改前画面供追踪。没有记录交叠不等于无穿插。')
+  partBox('选择试改记录','左侧是当时记录的来源。早期并行试法可追到共同起点。',n=>select(n,keys.map(k=>k+'   '+drafts[k].title),study,i=>study=i))
+  partBox('',no,n=>{
+   let row=document.createElement('div');row.className='choices'
+   for(let [v,txt] of [[-1,'前一次'],[1,'后一次']])btn(row,txt,()=>{study+=v;paint()}).disabled=!keys[study+v]
+   n.append(row)
+  })
+  links([['退修依据','history.md#changes']])
+ }else if(mode==='pieces'){
+  let st=[9,18].includes(part)?'white':'full'
+  setframe('before','L12-'+st,4,2,view,'L12   /   整装',dir)
+  setframe('after','off-'+part,4,1,view/2,'L12   /   当前选择',dir)
+  words('1.3　 /　 逐层撤件',pieceLabels[part],'保持姿势、镜头和其余衣面不变，只切换右边能看见的物件。','空隙和厚度','这里观察定姿下的前后关系。撤件不会让其他衣层重新落下，活动时的开量与接触留待后续检验。')
+  partBox('右图显示',no,n=>select(n,pieceLabels,part,i=>part=i))
+  partBox('常用对照','自由旋转页还可以组合显示任意单件。',n=>choices(n,{0:'撤发',16:'撤右袖',17:'撤长披',14:'撤高回边',15:'撤短裾',9:'看侧影'},String(part),v=>part=+v))
+  links([['任意组合',turnLink.href],['穿衣顺序','layers.jpg'],['截线','design/sections.jpg']])
+ }else if(mode==='video'){
+  words('1.4　 /　 360°','同一件衣服转一周','左边只看体量，右边区分浅色外衣和灰蓝腰裙。只有相机在动，原发、身体与所有衣件都停在 781。','建议暂停在 225°','注意持杖袖角和斜披边的重合。转到 330° 看袖口变窄的地方。暂停后点「自由旋转」可以从此角度拆看衣层。')
+  partBox('跳到关键方向','点视频或使用播放控件暂停。12 秒一周，每帧一度。',n=>{
+   let row=document.createElement('div');row.className='choices'
+   for(let t of [0,90,180,225,270,330])btn(row,t+'°',()=>{video.pause();video.currentTime=t/30})
+   n.append(row)
+  })
+  links([['打开视频','orbit.mp4'],['撤去右袖','layers.html#overlap'],['32 向','views/around.jpg']])
+ }
+ moveFocus()
+}
+video.ontimeupdate=video.onseeking=video.onseeked=video.onpause=()=>{E('clock').textContent=Math.round(video.currentTime*30)%360+'°';if(mode==='video')transfer()}
+video.onerror=()=>{E('clock').textContent='本地视频不可用，见 32 向图与自由旋转'}
+for(const [src,title,note] of figures){
+ const a=document.createElement('a');a.className='card';a.href=src+'.jpg'
+ a.innerHTML='<img alt="'+title+'" loading="lazy" src="'+a.href+'"><strong>'+title+'</strong><p>'+note+'</p>'
+ E('lineup').append(a)
+}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||['SELECT','VIDEO','INPUT'].includes(e.target.tagName))return
+ if(e.key==='Escape')return zoom(false)
+ if(mode==='atlas'||mode==='video')return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  const btns=[...E('angles').children],i=btns.findIndex(b=>b.ariaPressed==='true')
+  btns[(i+(e.key==='ArrowRight'?1:-1)+btns.length)%btns.length].click();e.preventDefault()
+ }else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+  let n=e.key==='ArrowUp'?-1:1
+  if(mode==='steps')rev=Math.max(1,Math.min(12,rev+n))
+  else if(mode==='studies')study=Math.max(0,Math.min(keys.length-1,study+n))
+  else return
+  e.preventDefault();paint()
+ }
+})
+function loadLink(){
+ const [tab,k,angle,color,compare]=location.hash.slice(1).split('/')
+ if(tab==='steps'&&Object.hasOwn(historyData,k)){
+  rev=Number(k.slice(1));style=color==='full'?'full':'white'
+  left=['latest','previous'].includes(compare)?compare:'parent'
+ }
+ if(tab==='studies'&&keys.includes(k))study=keys.indexOf(k)
+ if(tab==='pieces'&&Object.hasOwn(pieceLabels,k)&&/^\d+$/.test(k))part=+k
+ if(tab==='ref'&&['painting','design'].includes(k)){
+  ref=k;refStyle=Object.hasOwn(metainfo,color)?color:'wash'
+ }
+ if(angle!==undefined&&nm[Number(angle)/45])view=Number(angle)/45
+ openTab(tab)
+}
+window.addEventListener('hashchange',loadLink)
+loadLink()
+
+</script></body></html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧海之下 · 女法师全身试衣</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#193d42;background:#f5f2eb;font:16px/1.72 system-ui,"PingFang SC",sans-serif;--line:#c7cabe;--accent:#944820}
+body{margin:0}main{width:min(1190px,92%);margin:auto}a{color:#20626a;text-underline-offset:4px}
+header,nav,.bar,.halves{display:flex;gap:10px 21px;flex-wrap:wrap;align-items:center}
+header,.halves{justify-content:space-between}header{padding:24px 0 15px;border-bottom:1px solid var(--line)}header b,.num{color:var(--accent);letter-spacing:.1em}
+h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif;line-height:1.36;letter-spacing:.05em;margin:.5em 0 .23em}
+h1{font-size:clamp(32px,4vw,50px)}h2{font-size:clamp(23px,2.4vw,32px)}p{max-width:820px;margin:5px 0 12px}figure{margin:14px 0}
+section{border-top:1px solid var(--line);margin-top:36px;padding-top:23px}img,video{width:100%;height:auto;display:block}img{cursor:zoom-in}video{background:#a6a5a3;aspect-ratio:2/1;max-height:72vh;object-fit:contain}
+#first img{max-height:74vh;object-fit:contain}summary{cursor:pointer;font-weight:600}details{border-top:1px solid var(--line);padding:14px 0}details[open] summary{margin-bottom:10px}
+.bar{gap:8px;margin:12px 0}.halves{padding:0 2px 7px;font-size:15px;font-weight:650}.halves span:last-child{color:var(--accent)}
+button{border:1px solid #a9b5ac;background:transparent;color:#193d42;border-radius:4px;padding:6px 11px;font:inherit;cursor:pointer}button:hover,button[aria-pressed=true]{color:white;background:#1a5055;border-color:#1a5055}output{font-variant-numeric:tabular-nums;color:var(--accent);margin-left:auto}
+.num{font:600 13px/1.6 system-ui}figcaption,small,footer{font-size:14px;color:#486163}figcaption{margin-top:9px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair figure{min-width:0}.pair figcaption{margin:0 0 8px}
+footer{padding:24px 0 55px;border-top:1px solid var(--line);margin-top:16px}button:focus-visible,a:focus-visible{outline:3px solid #bd7326}
+@media(max-width:650px){.pair{display:block}.halves{font-size:13px}button{font-size:14px}.bar{gap:5px}section{margin-top:20px}output{margin-left:0}}
+
+video{aspect-ratio:1260/930} .pair video{aspect-ratio:630/930;max-height:65vh;background:#d8d6ce}
+a img{margin-top:9px} .bar output{margin-left:auto} input{width:100%;accent-color:#1a5055}
+header b{font-size:14px} summary{color:#1a5055}.note{border-left:3px solid #a56935;padding-left:16px;margin-top:19px}
+</style></head>
+<body><main>
+<header><b>旧海之下　/　G03–10</b><nav><a href="#film">连续走跑</a><a href="#turn">转台</a><a href="#clay">白泥与光照</a><a href="#cut">制作过程</a><a href="#fit">穿插复查</a></nav></header>
+<h1>女法师 · 全身试衣</h1>
+<p>05 待机　／　B 前斜披 · A 持杖袖　／　R14b 与原步态</p>
+<figure id="first"><img src="preview.jpg" alt="白色斜披、深蓝腰束、交叠外襟与蓝裙"><figcaption>Blender 定姿。分区色标明衣层与边饰。点击任一图可看原尺寸。</figcaption></figure>
+<section id="film"><div class="num">01　GODOT　/　30 FPS</div><h2>从静息到回身，再回到静息</h2>
+<p>左侧斜前，右侧斜后。两路跟随角色朝向，逐帧同步。先原速看一遍，再点下方动作定位。</p>
+<video id="walk" controls playsinline muted preload="metadata" src="motion.mp4"></video>
+<input type="range" min="0" max="500" value="0" id="seek" aria-label="动作帧">
+<div class="bar" id="actions"><output id="current">000 / 500</output></div>
+<div class="bar"><button id="prev">上一帧</button><button id="next">下一帧</button><button id="speed">慢放 0.5×</button><a href="motion.mp4">单独播放</a></div>
+<p class="note">第 222 帧留意画面左下的杖尾和蓝裙。第 297 帧看回身抬起的后摆。这里的布层运动仍偏整齐，个别角度杖尾与下摆有短暂重叠。</p>
+<details><summary>查看起停、换速与转向的同帧对照</summary><img loading="lazy" src="transition.jpg" alt="提杖、起步、慢跑、快跑、转弯、刹车与落杖"><img loading="lazy" src="extra.jpg" alt="上排为右脚收快跑，下排为原地左回身"></details>
+</section>
+<section id="turn"><div class="num">02　360°</div><h2>两次定姿环看</h2>
+<div class="pair"><figure><figcaption>Blender 高模 · 05 站姿，12 帧每秒</figcaption><video muted controls playsinline loop preload="metadata" src="high.mp4"></video></figure>
+<figure><figcaption>Godot 游戏面 · 低握待机，24 帧每秒</figcaption><video muted controls playsinline loop preload="metadata" src="turn.mp4"></video></figure></div>
+<p>两边各转一圈用时六秒。待机姿势和灯光有差异，同机位对照见下方。</p></section>
+<section id="clay"><div class="num">03　BLENDER　/　781</div><h2>先看体块和布边，再看衣层</h2>
+<img loading="lazy" src="light.jpg" alt="四向，上排白泥，下排参考光分区色">
+<details><summary>另一侧与背后，撤发撤饰，换光看褶面</summary><img loading="lazy" src="reverse.jpg" alt="四向白泥和分区色"><img loading="lazy" src="stripped.jpg" alt="撤发撤饰、完整白泥与反侧光"></details>
+<details><summary>肩扣、腕口、束腰、靴楦与低角度</summary><img loading="lazy" src="details.jpg" alt="肩扣、腰带和靴口"><img loading="lazy" src="grazing.jpg" alt="仰视与俯视剖看"></details>
+</section>
+<section id="cut"><div class="num">04　S0 → S5</div><h2>从落布到装配</h2>
+<p>先看 <a href="../../design/dress/sheets/03.jpg">裁片依据</a>、<a href="../g02/review.html">两种披袖</a>。以下依次为工作台原解、轮廓收量、主褶和边口雕刻。每一步均保留同机位。</p>
+<img loading="lazy" src="history/pleats.jpg" alt="四个阶段的正、斜、侧、背面">
+<details><summary>第一轮挂手、第二轮穿叠、第三轮落布和第一版修形</summary><img loading="lazy" src="history/stages.jpg" alt="三次落布和初修"></details>
+<details><summary>压收腰头、加入短靴与织边、还原贴袖</summary><img loading="lazy" src="history/cuts.jpg" alt="腰头处理前后"><img loading="lazy" src="history/before.jpg" alt="保留衣片、加入腰带与短靴、加入边饰"><img loading="lazy" src="history/whole.jpg" alt="全身装配三次迭代"></details>
+</section>
+<section id="fit"><div class="num">05　GODOT　/　试衣复查</div><h2>运动中暴露了什么</h2>
+<p>同一段快跑。上排的内衫只继承蒙皮，肘尖穿出。下排衬衣同时继承屈肘和体积修形。</p>
+<img loading="lazy" src="history/elbow.jpg" alt="肘后修形前后">
+<details><summary>手、杖与髋部的让位过程</summary><img loading="lazy" src="history/motion.jpg" alt="同帧四版前襟"><img loading="lazy" src="history/hip.jpg" alt="斜侧腰髋三轮试衣"></details>
+<details><summary>鞋底弯折与靴口接触</summary><img loading="lazy" src="history/boot.jpg" alt="靴底处理前后"><img loading="lazy" src="history/shin.jpg" alt="小腿支撑前后"><img loading="lazy" src="hem.jpg" alt="斜侧和后视"></details>
+<details><summary>依次撤随动、撤接触、撤右袖姿态修形，再看完整驱动</summary><img loading="lazy" src="switches.jpg" alt="四行同帧开关"></details>
+<details><summary>快跑第 237 帧 · 四个高度的 32 向白泥</summary><img loading="lazy" src="grid.jpg" alt="八方位四俯仰"></details>
+</section>
+<footer>Godot 4.5.1 · Metal · Apple M6　/　<a href="README.md">制作与实测记录</a>　/　<a href="timing.csv">两轮帧时</a>　/　<a href="#first">回到全身</a></footer>
+</main>
+<script>
+const film=document.querySelector('#walk'),read=document.querySelector('#current'),seek=document.querySelector('#seek')
+function point(t){
+ const f=Math.max(0,Math.min(500,Math.round(t)))
+ read.value=String(f).padStart(3,'0')+' / 500'
+ seek.value=f
+}
+function jump(f){
+ film.pause()
+ point(f)
+ film.currentTime=(Number(seek.value)+.1)/30
+}
+for(const [label,f] of [['静息',0],['提杖',35],['起步',51],['迈步',96],['慢跑',142],['快跑',213],['杖尾',222],['换脚',237],['回身',297],['收步',422],['落杖',455],['站稳',476]]){
+ const el=document.createElement('button')
+ el.textContent=label
+ el.onclick=()=>jump(f)
+ read.before(el)
+}
+seek.oninput=()=>jump(+seek.value)
+document.querySelector('#prev').onclick=()=>jump(+seek.value-1)
+document.querySelector('#next').onclick=()=>jump(+seek.value+1)
+document.querySelector('#speed').onclick=function(){
+ film.playbackRate=film.playbackRate===1 ? .5 : 1
+ this.textContent=film.playbackRate===1?'慢放 0.5×':'原速 1×'
+}
+film.ontimeupdate=()=>point(Math.floor(film.currentTime*30))
+for(const im of document.images){
+ const link=document.createElement('a')
+ link.href=im.getAttribute('src')
+ link.target='_blank'
+ im.before(link)
+ link.append(im)
+}
+</script>
+</body></html>

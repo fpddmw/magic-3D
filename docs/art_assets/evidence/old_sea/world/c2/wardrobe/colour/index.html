@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧海之下 · 女法师　/　珠白与灰蓝</title>
+<style>
+:root{color-scheme:light;--paper:#f5f1e7;--ink:#183b3e;--muted:#506460;--brass:#885921;--line:#bcb8a8;--sand:#eae5d9;--sea:#184549}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1790px;padding:clamp(16px,2.4vw,34px) clamp(20px,3.6vw,72px);background:var(--paper);color:var(--ink);font:15px/1.55 "PingFang SC","Noto Sans CJK SC",sans-serif}
+[hidden]{display:none!important}h1,h2,p,figure,figcaption{margin:0}
+h1,h2,.title{font:650 clamp(32px,2.85vw,46px)/1.3 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.035em}
+h2{font-size:24px}small{letter-spacing:.14em;color:var(--brass);font-size:12px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--brass)}
+header,.line,footer,nav,.tools,.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.head,footer{justify-content:space-between}
+header{padding-bottom:12px;border-bottom:1px solid var(--line)}
+header>div{display:flex;gap:24px;align-items:center}
+.symbol{width:52px;height:64px;flex:none}
+header small{font-size:12.5px;letter-spacing:.22em}
+nav{gap:7px}nav button{position:relative;font-size:16px;padding:10px 17px}
+button,select{font:inherit;color:var(--ink);cursor:pointer;background:transparent;border:0;border-radius:2px;padding:7px 10px}
+button:hover,button:focus-visible{background:#e5d7c0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b57523;outline-offset:2px}
+button.on,button[aria-pressed=true]{color:#fff8e9;background:var(--sea)}
+i,.n{font:italic 18px/1.4 Georgia,serif;letter-spacing:.02em;color:var(--brass)}
+.on i,button[aria-pressed=true] i{color:#edc587}
+select{border:1px solid #b9b3a4;border-radius:2px;max-width:100%;font-size:14px;padding:8px;background:#fff6}
+input{accent-color:var(--sea);cursor:pointer;min-width:0;width:100%;margin:0}
+main{margin:21px 0 26px}
+.page{display:grid;grid-template-columns:minmax(0,1fr) clamp(245px,21vw,328px);gap:clamp(15px,1.8vw,34px);align-items:start}
+.main{min-width:0}
+aside{border-left:1px solid var(--line);padding-left:clamp(10px,1.55vw,27px)}
+aside h2{margin:0 0 8px}
+aside p{font-size:14px;color:var(--muted);margin-top:9px;line-height:1.7}
+aside strong{font-weight:600}
+.tally{font:italic 20px Georgia,serif;color:var(--brass)}
+.summary,.tools{font-size:14px;line-height:1.68;color:var(--muted)}
+.summary{margin:13px 0 0;padding:11px 0 3px;border-top:1px solid var(--line)}
+.summary strong{color:var(--ink)}
+.tools{gap:5px;justify-content:flex-start;margin:11px 0}
+.tools a{margin-left:auto}
+.tools button{background:var(--sand);padding:6px 12px;font-size:14px}
+.tools button:hover{background:#d9cdb8}
+.tools button[aria-pressed=true]{background:var(--sea)}
+.card{display:flex;gap:13px;width:100%;align-items:center;text-align:left;padding:5px 10px;line-height:1.45}
+.card .n{width:28px}
+.card.on .n{color:#f0c487}
+.card .duration{margin-left:auto;font-size:12px;opacity:.78;font-variant-numeric:tabular-nums}
+.group{border-top:1px solid var(--line);padding-top:11px;margin:10px 0 4px;display:block;letter-spacing:.15em}
+#book .group:first-child,#filmList .group:first-child{margin-top:0;border:0;padding-top:0}
+#board{display:block;width:100%;max-height:calc(100vh - 205px);min-height:330px;object-fit:contain}
+#large{display:block;cursor:zoom-in}
+#book .line{justify-content:space-between;gap:5px}
+#book .line span{font-size:13px;color:var(--muted)}
+#artLink{margin-left:6px}
+.head{padding-bottom:12px}
+.pairs{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;width:100%;min-height:240px}
+.pairs a{display:block;position:relative;min-width:0;background:#e6e1d6;cursor:zoom-in}
+.pairs img{width:100%;height:100%;display:block;max-height:calc(100vh - 316px);min-height:290px;object-fit:contain}
+.pairs a span{position:absolute;bottom:12px;left:12px;background:#18383bd9;color:#fbf6e9;padding:4px 11px;font-size:13px;letter-spacing:.04em}
+.pairs a:last-of-type span{left:auto;right:12px}
+.pairs.slide{display:block;background:#e6e1d6}
+.pairs.slide #left{position:absolute;inset:0;z-index:1;clip-path:inset(0 calc(100% - var(--amount)) 0 0)}
+#divider{display:none}
+.pairs.slide #divider{display:block;position:absolute;z-index:2;top:0;bottom:0;width:2px;left:var(--amount);background:var(--paper);box-shadow:0 0 0 1px #22403f52;pointer-events:auto;touch-action:none;cursor:ew-resize}
+.pairs.slide #divider:before{content:"";position:absolute;left:-11px;top:0;bottom:0;width:24px}
+.pairs.slide #divider:after{content:"◀　▶";position:absolute;white-space:nowrap;top:50%;left:-23px;color:var(--paper);font:12px/34px sans-serif;background:#194246cb;padding:0 8px}
+#compare aside label,.stack{display:block;color:var(--muted);font-size:13px;margin:11px 0}
+#compare select{display:block;width:100%;margin-top:5px}
+#quick{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#quick button{font-size:14px;background:#e5dfd1;padding:6px 3px}
+#quick button:hover{background:#d9cdb8}
+.scale{display:flex;gap:16px;margin:13px 0;align-items:center}
+.scale output,.scale label{min-width:72px;white-space:nowrap;font-size:14px;color:var(--brass);font-variant-numeric:tabular-nums}
+#movie{width:100%;max-height:calc(100vh - 285px);min-height:240px;background:#182524;display:block}
+#cinema aside button{padding:7px 8px}
+#cinema aside .n{font-size:16px}
+#marks{display:flex;gap:7px;flex-wrap:wrap}
+#marks button{padding:5px 11px;font-size:14px;background:#e7dfce;color:#624b2e}
+#marks button:hover{background:#ddcba5}
+#whichFrame{font:italic 16px Georgia,serif;color:var(--brass);min-width:108px}
+footer{border-top:1px solid var(--line);padding:16px 0 12px;gap:20px;font-size:13px;color:var(--muted)}
+footer .line{gap:19px}
+#ref{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--brass);font-size:13px;margin:16px 0 0}
+.minor{font-size:13px;line-height:1.6;color:var(--muted)}
+@media(max-height:815px){.card{padding-top:3px;padding-bottom:3px}.group{margin:6px 0;padding-top:6px}body{padding-top:20px}#cinema aside button{padding-top:4px;padding-bottom:4px}}
+@media(max-width:940px){.page{grid-template-columns:1fr}aside{border:0;padding:0;border-top:1px solid var(--line);padding-top:12px}#board{min-height:0}header>div{gap:9px}.symbol{width:32px;height:53px}nav{gap:3px}nav button{padding:6px 9px;font-size:14px}.card{width:50%;display:inline-flex;font-size:14px;gap:4px}#filmList .card{width:100%}#quick{grid-template-columns:repeat(4,1fr)}#compare aside label{display:inline-block;width:49%}#sceneList{min-width:200px}#movie,.pairs img{min-height:0}.pairs{min-height:0}.pairs a span{font-size:11px;bottom:4px;left:4px;padding:2px 5px}.pairs a:last-of-type span{right:4px}.head{gap:4px}h2{font-size:20px}main{margin-top:12px}}
+@media(max-width:470px){body{padding:14px}h1{font-size:29px}header small{font-size:11px}.card{font-size:13px;padding-left:2px}.duration{font-size:11px}.tools{gap:4px}.tools button{padding:5px 7px}.scale{gap:8px}#compare aside label{display:block;width:100%}.pairs img{min-height:210px}.pairs.slide img{height:360px}#board{max-height:none}#quick{grid-template-columns:1fr 1fr}nav button{padding:7px}nav i{font-size:14px}footer .line{gap:10px}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<svg class="symbol" viewBox="0 0 62 76" fill="none" stroke="#946932" stroke-width="1.05" aria-hidden="true">
+<circle cx="31" cy="35" r="28"/><circle cx="31" cy="35" r="25"/><circle cx="31" cy="35" r="7.6" fill="#bd9457"/>
+<g id="rays"><path d="M31 11 Q35 22 31 27 Q27 22 31 11Z" fill="#b58d51"/><path d="M39 16 34 27"/></g>
+<use href="#rays" transform="rotate(45 31 35)"/><use href="#rays" transform="rotate(90 31 35)"/><use href="#rays" transform="rotate(135 31 35)"/><use href="#rays" transform="rotate(180 31 35)"/><use href="#rays" transform="rotate(225 31 35)"/><use href="#rays" transform="rotate(270 31 35)"/><use href="#rays" transform="rotate(315 31 35)"/>
+</svg>
+<div><small>旧海之下　/　女法师　　4.1.1 — 4.1.2</small><h1>珠白与灰蓝</h1></div>
+</div>
+<nav aria-label="切换看样方式">
+<button data-page="book"><i>I</i>　图板</button>
+<button data-page="compare"><i>II</i>　同机位试色</button>
+<button data-page="cinema"><i>III</i>　原速试穿</button>
+</nav>
+</header>
+<main>
+<section id="book" class="page">
+<div class="main">
+<a id="large" href="plates/07-pair.jpg" target="_blank"><img id="board" src="plates/07-pair.jpg" alt="原画与实机正背" decoding="sync"></a>
+<div class="tools"><button id="prevBoard" aria-label="上一张图板">← 上一张</button><button id="nextBoard" aria-label="下一张图板">下一张 →</button>
+<a id="fullLink" target="_blank">打开大图 ↗</a><a id="artLink" target="_blank">原始画稿 ↗</a></div>
+<div class="summary" id="caption" aria-live="polite"></div>
+</div>
+<aside><div id="boards"></div></aside>
+</section>
+<section id="compare" class="page" hidden>
+<div class="main">
+<div class="head"><h2 id="compareTitle">正面</h2><span class="minor">固定时刻与镜头　·　点图放大</span></div>
+<div class="pairs" id="pairs" style="--amount:50%"><a id="left" target="_blank"><img alt="左侧试穿"><span></span></a><a id="right" target="_blank"><img alt="右侧试穿"><span></span></a><b id="divider"></b></div>
+<div class="scale" id="moveDivider" hidden><label for="split">移动分界</label><input type="range" id="split" min="0" max="100" value="50"></div>
+<div class="scale" id="rotate"><button id="back" aria-label="前一个方向">←</button><input type="range" id="angle" min="0" max="31" step="1" value="0" aria-label="32 个方向"><button id="next" aria-label="后一个方向">→</button><output id="deg"></output></div>
+<p class="summary" id="notes"></p>
+</div>
+<aside>
+<small>REFIT 21 　 / 　 同帧对照</small>
+<label>机位与光线<select id="sceneList"></select></label>
+<label>左图<select id="a"></select></label>
+<label>右图<select id="b"></select></label>
+<div class="tools"><button id="wipe" aria-pressed="false">重叠对照</button><button id="exchange">交换左右</button></div>
+<small class="group">从这几处看起</small><div id="quick"></div><div class="minor" style="margin-top:13px"><a href="plates/17-six.jpg" target="_blank">并排看六版正背 ↗</a></div>
+<p>拖动角度条可看 32 个方向。每隔 45° 可以再切白模、分区与六份色稿。只拍了两张的机位保留原版和本轮候选。</p>
+</aside></section>
+<section id="cinema" class="page" hidden>
+<div class="main">
+<div class="head"><h2 id="filmTitle"></h2><a id="saveFilm" class="minor" target="_blank">单独打开影片 ↗</a></div>
+<video id="movie" playsinline controls preload="metadata"></video>
+<div class="tools"><button id="playSwitch">播放</button><button id="stepLeft">← 前帧</button><button id="stepRight">后帧 →</button><span id="whichFrame"></span>
+<select id="speed" aria-label="播放速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select></div>
+<div id="marks"></div><div class="summary" id="filmNote"></div><div id="ref"><a href="plates/15-sole.jpg" target="_blank">低角度查靴底 ↗</a><a href="plates/16-lap.jpg" target="_blank">看腰侧交叠 ↗</a></div>
+</div>
+<aside><div id="filmList"></div><p>每秒 60 帧。选择时间点会暂停。按左右键逐帧检查。服装和发束由 Godot 按原输入逐步求解，影片未变速。</p></aside>
+</section>
+<noscript>交互对照需要 JavaScript。可直接打开 <a href="plates/07-pair.jpg">总览</a> 或 <a href="motion/walk.mp4">试穿影片</a>。</noscript>
+</main>
+<footer>
+<div class="line"><a href="frames/desk-fitting.png" target="_blank">Godot 界面</a><a href="../../../workbench/tailoring/finishing/index.html">三件独立试样 ↗</a><a href="../refit/index.html">Refit21 原试衣间</a><a href="README.md">交付记录</a></div>
+<span>色稿 05　/　待看样　·　未进入 4.1.3</span>
+</footer>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const plates=[
+ ['01-palette','全身配色稿','原画中最亮的面积从左肩开始，向右腰落下。右侧色票是第一轮取色。实际试穿经过 00 到 05 共六稿。','art/full.png'],
+ ['02-static','定姿与材料分区','这张工程图来自工作台的 05 待机定姿，第 781 帧。后续 Godot 试色使用 Refit21 的 A01 低握，二者分开看。','../../design/dress/review.html'],
+ ['03-weave','双线与织样','建议沿用 A 的细双线。B 水波和 C 叶纹是另外两种选择。三种都还没有铺到全身。','art/weaving.png'],
+ ['04-fittings','肩扣、耳饰与法杖','沿用左肩日轮与原杖。单珠耳坠是尺寸提案，尚未装配。扣面的宽窄瓣和背销以原模型为准。','art/metalwork.png'],
+ ['05-section','扣座与转角','对照扣座原剖面和肩袖织带的名义间距。裙襟转角、耳坠高度与发束间隙仍需实物验证。'],
+ ['06-zones','十二组实机分区','识别色用于认出衣片。右栏标的是 05 色稿中各组的一个代表色。实机按 53 个显示对象的 65 个材料槽装配。'],
+ ['07-pair','原画与实机正背','先看披肩的白、腰带的暗和裙底的蓝。角色保持原来的低握，正背用同一款法杖。肩扣、手腕与衣边的位置按三维母版。','../../../c0/approved/dress.png'],
+ ['08-stages','原版、白模与色稿','左边是原来的局部材质，右边是同一套衣装撤去纹理后的整体色块。两者在同一帧下切换。'],
+ ['09-orbit','八向转看','从持杖侧转向后背，发束挡住肩扣，蓝裙变窄。到同机位试色页可连续切换 32 个方向。'],
+ ['10-lights','五组试衣间灯光','配色、曝光和世界灯位固定，只有观察方向改变。灯名以正面为准。此处没有使用 W1 场景。'],
+ ['11-values','背披明度修订','冷光下，04 的背披和外襟容易并在一起。05 提亮背披，背回片偏暖偏暗。右侧两张为原帧转灰阶。'],
+ ['12-layers','分层显隐','按实际衣层依次显隐。被隐藏的部分还在提供接触。这里看穿法，不能据此认定已经支持任意换装。'],
+ ['13-camera','正式相机距离','19.5 m，俯角 52.5°，视场 30°。点开原图，以原尺寸看肩扣、手足和裙底。'],
+ ['14-stride','提杖、走和跑','对照同一时刻的原版和底色。内裙的露量跟着交叠和步幅变化。原速试穿页可逐帧查看。'],
+ ['15-sole','左靴露底','走跑第 9 秒。原版、底色、识别色与撤去人体之后的鞋底对照。问题留给 4.1.5，未涂改或修补原件。'],
+ ['16-lap','腰与叠襟','在第 8.8、9.0、9.8 秒，腰侧和斜披附近能看到里衫。这里保留原有交叠问题。'],
+ ['17-six','六稿正背总览','00 把浅布合并，01 试取色，02 压低裙底，03 分出白层，04 收回暖色，05 拉开披布和背回片的明度。']
+]
+let board=6,sceneID='00',a='legacy',b='05',film=0,page='book'
+const n2=n=>String(n).padStart(2,'0')
+function link(el,path){el.href=path; el.rel='noopener'}
+function choose(list,i){Array.from(list.querySelectorAll('button')).forEach((node,q)=>{node.classList.toggle('on',i===q);node.setAttribute('aria-pressed',String(i===q))})}
+function line(parent,text){let e=document.createElement('small');e.textContent=text;e.className='group';parent.append(e)}
+function btn(parent,label,callback,css='card'){
+ const e=document.createElement('button');e.className=css;e.innerHTML=label;e.addEventListener('click',callback);parent.append(e);return e
+}
+function showBoard(n){
+ board=(n+plates.length)%plates.length
+ const [filename,title,comment,art]=plates[board], url='plates/'+filename+'.jpg'
+ choose($('boards'),board)
+ $('board').src=url;$('board').alt=title
+ link($('large'),url);link($('fullLink'),url)
+ $('caption').textContent=comment
+ $('artLink').hidden=!art
+ if(art){link($('artLink'),art);$('artLink').textContent=(board===1?'C2.4 原设定':board===6?'C0 原图':'原始画稿')+' ↗'}
+}
+plates.forEach((p,i)=>{
+ if(i===0)line($('boards'),'4.1.1　/　设计依据')
+ if(i===5)line($('boards'),'4.1.2　/　实机试色')
+ if(i===14)line($('boards'),'保留的问题')
+ if(i===16)line($('boards'),'色稿记录')
+ btn($('boards'),'<span class="n">'+n2(i+1)+'</span>'+p[1],()=>showBoard(i))
+})
+$('prevBoard').onclick=()=>showBoard(board-1)
+$('nextBoard').onclick=()=>showBoard(board+1)
+
+const labels={'00':'00　合并大色','01':'01　取色初稿','02':'02　腰与裙','03':'03　白布分层','04':'04　珠白与灰蓝','05':'05　背披与发色',legacy:'Refit21 原版',clay:'整身白模',mask:'分区识别色',base:'05　无灯色卡'}
+const whole=['legacy','clay','mask','base','00','01','02','03','04','05'],small=['legacy','05'],local=['legacy','clay','mask','05']
+const views=new Map()
+let area
+function group(name){
+ area=document.createElement('optgroup');area.label=name;$('sceneList').append(area)
+}
+function add(id,title,options,body,path){
+ const e=new Option(title,id);area.append(e)
+ views.set(id,{title,options,body,path:path||((key)=>'frames/'+id+'-'+key+(['mask','base'].includes(key)?'.png':'.jpg'))})
+}
+group('转看全身　/　每格 11.25°')
+for(let i=0;i<32;i++){
+ const sub=['正面','左前','左侧','左后','背面','右后','持杖侧','右前']
+ add(n2(i),i*11.25+'°　'+(i%4?'全身':sub[i/4]),i%4?small:whole,
+ 'A01 第 1 帧，正交投影。灯光始终固定在世界中。'+(i%4?'此方向留存原版和色稿 05。':'原版保留局部材质。试色撤去纹理。无灯色卡显示各槽的主色，不显示眼区与发束的顶点渐变。'))
+}
+group('俯仰与斜侧')
+;[['three','斜前'],['back','斜后'],['high','高看肩腰'],['upper','高看后发'],['low','低看左袖'],['under','低看杖侧'],['south','低看背后'],['staff','持杖侧']].forEach(s=>add(s[0],s[1],local,'保持原有立体结构。部分仰角低于地面，供检查靴楦和衣摆。'))
+group('换光　/　同一曝光')
+;['右侧掠光','身后逆光','暖天光','冷廊光'].forEach((title,k)=>{
+ for(let n of [0,45,180])add('light'+(k+1)+'-'+n,title+'　'+['正面','左前','背面'][[0,45,180].indexOf(n)],n===45?small:['legacy','01','03','04','05'],'灯位按正面命名。照明与材质分开，不针对观察方向调整底色。')
+})
+group('局部与拆层')
+;['肩扣与领口','持杖手与束腰','裙底与靴','肩后与发辫','面部与蓝石','侧看靴楦','背回片'].forEach((title,i)=>add('detail'+i,title,local,'材质槽识别色能分辨细小的搭接。脸部、手和鞋只查底色，留待后续制作。'))
+;['整装','撤发束与袖','撤披与扣','撤外襟'].forEach((title,i)=>add('peel'+i,title,['mask','05'],'拆层只控制显示，不改衣片受力。黄色为里衫，蓝色为内裙。'))
+group('斜俯视　/　19.5 m')
+;[0,35,172,261].forEach(n=>add('cam-'+n,'正式距离　'+n+'°',local,'原幅 1920 × 1080，点击看全尺寸。白布与裙底还可辨认，扣上纹样已不可读。',k=>'frames/cam-'+n+'-'+k+'.png'))
+function options(node,keys,value){
+ node.replaceChildren(...keys.map(key=>new Option(labels[key],key)));node.value=value
+}
+function showView(id,first=a,second=b){
+ const v=views.get(id)
+ if(!v)return
+ sceneID=id
+ $('sceneList').value=id
+ const keys=v.options
+ a=keys.includes(first)?first:keys[0];b=keys.includes(second)?second:keys.at(-1)
+ if(a===b&&first!==second){if(a===keys[0])b=keys.at(-1);else a=keys[0]}
+ options($('a'),keys,a);options($('b'),keys,b)
+ $('compareTitle').textContent=v.title
+ for(const [key,src] of [['left',a],['right',b]]){
+  const el=$(key),p=v.path(src)
+  link(el,p)
+  el.querySelector('img').src=p
+  el.querySelector('img').alt=v.title+'　'+labels[src]
+  el.querySelector('span').textContent=labels[src]
+ }
+ $('notes').textContent=v.body
+ $('rotate').hidden=!/^\d\d$/.test(id)
+ if(!$('rotate').hidden){$('angle').value=+id;$('deg').textContent=(+id)*11.25+'°'}
+}
+function shift(n){if(!$('rotate').hidden)showView(n2((+sceneID+32+n)%32))}
+$('angle').oninput=()=>showView(n2($('angle').value))
+$('sceneList').onchange=e=>showView(e.target.value)
+$('a').onchange=e=>showView(sceneID,e.target.value,b)
+$('b').onchange=e=>showView(sceneID,a,e.target.value)
+$('back').onclick=()=>shift(-1)
+$('next').onclick=()=>shift(1)
+$('exchange').onclick=()=>showView(sceneID,b,a)
+$('wipe').onclick=()=>{
+ const on=$('pairs').classList.toggle('slide')
+ $('moveDivider').hidden=!on;$('wipe').setAttribute('aria-pressed',String(on));$('wipe').textContent=on?'并排对照':'重叠对照'
+}
+$('split').oninput=()=>$('pairs').style.setProperty('--amount',$('split').value+'%')
+$('divider').onpointerdown=e=>{e.preventDefault();$('divider').setPointerCapture(e.pointerId)}
+$('divider').onpointermove=e=>{
+ if(!$('divider').hasPointerCapture(e.pointerId))return
+ const rect=$('pairs').getBoundingClientRect()
+ $('split').value=100*(e.clientX-rect.x)/rect.width
+ $('split').oninput()
+}
+;[['原版与试色','00','legacy','05'],['斜披分区','three','mask','05'],['六稿起点','00','00','05'],['背披修订','light4-180','04','05'],['反向看光','light2-0','01','05'],['领口与扣','detail0','legacy','05'],['拆到内裙','peel3','mask','05'],['正式距离','cam-35','legacy','05']].forEach(([title,id,x,y])=>btn($('quick'),title,()=>showView(id,x,y),''))
+const films=[
+ ['orbit','整身转台',600,'转一周，看两侧腰带、发尾和裙口各自消失的位置。',[[0,'正面'],[150,'空手侧'],[300,'背面'],[450,'持杖侧']]],
+ ['walk','提杖与走跑',1004,'8.80–9.80 秒保留了原有的腰侧问题。低后方的靴底对照见第 15 张图板。',[[72,'提杖'],[166,'步行'],[286,'慢跑'],[428,'快跑'],[528,'腰侧'],[540,'第 9 秒'],[588,'转身'],[846,'收步']]],
+ ['turn','转向与急停',1230,'从横向看起跑、折返和制动。随身体转向的观察位置只改变相机。',[[42,'撤步'],[384,'折返'],[531,'收慢跑'],[782,'收快跑'],[832,'回身']]],
+ ['air','原地反风',720,'看开袖与散发的先后。风停后继续保留重力、惯性和接触。',[[42,'阵风'],[245,'持续风'],[332,'反向'],[423,'停风'],[500,'反向阵风']]],
+ ['crosswind','横风行进',1150,'抬腿、折返时看膝前开量。停步和转身后，布与发仍沿原有运动继续。',[[42,'左脚起跑'],[280,'变向'],[456,'再出发'],[569,'快跑'],[801,'急停'],[865,'回身']]],
+ ['return','走跑，正背同看',1004,'左为斜前，右为后背。两侧都在看候选色稿。',[[180,'走'],[360,'跑'],[504,'前襟打开'],[540,'靴底'],[588,'左转'],[912,'落杖']]],
+ ['breeze','背披与开袖',720,'左为背后逆光组，右为斜前柔光组。同步看反向受风与发尾落回。',[[90,'掠过'],[245,'侧风'],[332,'反风'],[423,'停风'],[548,'回吹']]],
+ ['hair','横风与发束',1150,'左为侧面全身，右为背披近景。留意背长披与发梢何时分开。',[[72,'跨步'],[330,'行走'],[646,'快跑'],[788,'收步'],[946,'持杖']]],
+ ['halt','急停，侧后同看',1230,'左为侧方，右为冷光下的背面。看靴后、腰下和袖尖在停步后的走向。',[[360,'转向'],[486,'慢跑'],[782,'急停'],[820,'停后'],[1004,'再走']]]
+]
+const movie=$('movie')
+let target=null
+function selectFilm(i){
+ film=i;movie.pause();target=null
+ const [key,title,frames,note,marks]=films[i]
+ choose($('filmList'),film)
+ const src='motion/'+key+'.mp4'
+ movie.poster='motion/'+key+'.jpg'
+ movie.src=src
+  link($('saveFilm'),src)
+ $('ref').hidden=!(key==='walk'||key==='return')
+ $('filmTitle').textContent=title
+ $('filmNote').textContent=(i<5?'左边是 Refit21 原版，右边是色稿 05。':'')+note
+ $('whichFrame').textContent='0 / '+(frames-1)
+ $('marks').replaceChildren()
+ marks.forEach(([tick,text])=>btn($('marks'),text+'　'+(tick/60).toFixed(2)+' s',()=>seek(tick),''))
+}
+function seek(tick){
+ movie.pause()
+ const n=Math.max(0,Math.min(films[film][2]-1,tick))
+ target=n
+ if(movie.readyState>0)movie.currentTime=(n+.12)/60
+ $('whichFrame').textContent=n+' / '+(films[film][2]-1)
+}
+function report(){
+ if(movie.seeking)return
+ const last=films[film][2]-1
+ $('whichFrame').textContent=Math.min(last,Math.floor(movie.currentTime*60+.005))+' / '+last
+}
+function step(d){seek((target??Math.floor(movie.currentTime*60+.005))+d)}
+movie.onloadedmetadata=()=>{movie.playbackRate=+$('speed').value;if(target!==null)seek(target)}
+movie.onplay=()=>{target=null;$('playSwitch').textContent='暂停'}
+movie.onpause=()=>{$('playSwitch').textContent='播放'}
+$('playSwitch').onclick=()=>{if(movie.paused)movie.play();else movie.pause()}
+movie.onseeked=()=>{target=null;report()}
+movie.ontimeupdate=report
+$('stepLeft').onclick=()=>step(-1)
+$('stepRight').onclick=()=>step(1)
+$('speed').onchange=()=>{movie.playbackRate=+$('speed').value}
+films.forEach((f,i)=>{
+ if(i===0)line($('filmList'),'原版　 / 　色稿 05')
+ if(i===5)line($('filmList'),'色稿 05　 / 　两处机位')
+ btn($('filmList'),'<span class="n">'+n2(i+1)+'</span>'+f[1]+'<span class="duration">'+(f[2]/60).toFixed(1)+' s</span>',()=>selectFilm(i))
+})
+function route(p){
+ page=p
+ for(let e of document.querySelectorAll('.page'))e.hidden=e.id!==p
+ for(let e of document.querySelectorAll('[data-page]'))e.setAttribute('aria-pressed',String(e.dataset.page===p))
+ if(p!=='cinema')movie.pause()
+ else if(!movie.getAttribute('src'))selectFilm(film)
+}
+document.querySelectorAll('[data-page]').forEach(e=>e.onclick=()=>route(e.dataset.page))
+document.addEventListener('keydown',e=>{
+ if(['INPUT','SELECT','VIDEO'].includes(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return
+ const stepBy=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
+ if(stepBy){e.preventDefault();if(page==='book')showBoard(board+stepBy);else if(page==='compare')shift(stepBy);else step(stepBy)}
+ if(e.code==='Space'&&page==='cinema'&&!['BUTTON','A'].includes(e.target.tagName)){
+  e.preventDefault()
+  if(movie.paused)movie.play()
+  else movie.pause()
+ }
+})
+showBoard(board);showView(sceneID)
+function jump(){
+ const [p,id,n]=location.hash.slice(1).split('/')
+ const i=films.findIndex(f=>f[0]===id)
+ if(p==='film'&&i>=0){selectFilm(i);route('cinema');if(n&&Number.isInteger(+n))seek(+n)}
+ else if(p==='pair'){showView(views.has(id)?id:'00');route('compare')}
+ else{if(p==='plate'&&+id>=1&&+id<=plates.length&&Number.isInteger(+id))showBoard(+id-1);route('book')}
+}
+window.addEventListener('hashchange',jump);jump()
+</script>
+</body></html>

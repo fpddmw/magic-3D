@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>左肩与开袖 · 旧海之下</title>
+  <link rel="stylesheet" href="book.css">
+  <script defer src="atlas.js"></script>
+  <script defer src="takes.js"></script>
+  <script defer src="book.js"></script>
+</head>
+<body>
+  <header>
+    <a class="mark" href="#home/front" aria-label="旧海之下，回到原画对照">
+      <svg viewBox="0 0 48 48" width="37" height="37" fill="none" stroke="currentColor" aria-hidden="true">
+        <defs><ellipse id="petal" cx="24" cy="12" rx="2.8" ry="5.2"/>
+        <g id="quarter"><use href="#petal"/><use href="#petal" transform="rotate(22.5 24 24)"/><use href="#petal" transform="rotate(45 24 24)"/><use href="#petal" transform="rotate(67.5 24 24)"/></g></defs>
+        <circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="6"/>
+        <use href="#quarter"/><use href="#quarter" transform="rotate(90 24 24)"/><use href="#quarter" transform="rotate(180 24 24)"/><use href="#quarter" transform="rotate(270 24 24)"/>
+      </svg>
+      旧海之下
+    </a>
+    <nav aria-label="看样章节">
+      <a href="#home/front">原画对照</a>
+      <a href="#ring/warm/45">环看</a>
+      <a href="#film/walk/0">动作</a>
+      <a href="#light/light/3">光与工艺</a>
+      <a href="#trail/C07/45">制作过程</a>
+      <a href="#pages/comparison">图版</a>
+    </nav>
+    <button type="button" id="guide">亲手试走 <span aria-hidden="true">↗</span></button>
+  </header>
+  <main id="view">
+    <noscript>请启用浏览器脚本，或打开<a href="plates/reference.jpg">原画对照</a>、<a href="film/walk.mp4">实机动作</a>和<a href="README.md">版本记录</a>。</noscript>
+  </main>
+  <footer>
+    <span>女法师　/　第三次看样　·　3.1 至 3.3</span>
+    <div><a href="README.md">交接单</a><a href="history.md">逐版记录</a><a href="../stride/index.html">回看 S3</a></div>
+  </footer>
+  <dialog id="reader" aria-label="放大图片">
+    <div class="controls"><button data-go="-1">← 上一张</button><strong></strong><button data-go="1">下一张 →</button>
+      <button data-zoom>放大</button><a target="_blank" rel="noopener">原图 ↗</a><button data-close>关闭 ×</button></div>
+    <div class="pan"></div>
+  </dialog>
+  <dialog id="help" aria-labelledby="helptitle">
+    <div><button type="button" data-close>关闭 ×</button><small>GODOT　/　4.5.1</small>
+      <h2 id="helptitle">在动作台亲手试走</h2>
+      <p>在本机仓库双击 <a class="launch">View.command</a>。打开后会从 05 走一遍。下方可复制命令到终端，点「精看」使用送评图的 4× 抗锯齿。</p>
+      <div class="tools"><button data-run="">试走</button><button data-run=" --msaa4">精看</button><button data-run=" --compare">与 S3 并排</button></div>
+      <div id="copy"><code tabindex="0"></code><button>复制</button></div>
+      <dl>
+        <dt>看近处</dt><dd>左拖旋转，右拖平移，滚轮缩放。4 跟肩扣，5 跟开袖，6 看发束。2 和 8 回全身。</dd>
+        <dt>试动作</dt><dd>V 开关连看。W 走，配合 Shift 慢跑、Ctrl 快跑。A / D 转向，S 收步，Q / E 回身，F 提落杖。</dd>
+        <dt>试材料</dt><dd>L 换光，M 看白模，X 撤掉双线和浮雕。再次按下还原。用下拉菜单单独检查衣片、扣座和散发。</dd>
+        <dt>看衔接</dt><dd>空格暂停，→ 逐帧，T 调速，Tab 隐藏界面。并排时用 ↑ ↓ 换片，C 切回单看。</dd>
+      </dl>
+      <p class="note">需要本机试穿包。左肩为人物左侧，正面画面中在右手边。尚未铺全身材质。</p>
+      <a class="manual">制作源、依赖和复开方式 ↗</a>
+    </div>
+  </dialog>
+</body>
+</html>
