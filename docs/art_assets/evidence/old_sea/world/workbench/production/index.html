@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧海之下 · 造型工作台实拍</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131e21;color:#eef0e8;font:15px/1.6 "PingFang SC",sans-serif}
+main{max-width:1600px;margin:auto;padding:16px clamp(12px,3vw,50px)}header,nav,footer,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{padding:4px 0 12px;border-bottom:1px solid #35454a}header b,em{color:#ebc58d;font-style:normal}
+h1{margin:0;font-size:22px;font-weight:550;letter-spacing:1px}header span{color:#c1c9c8;margin-left:10px;font-size:14px}nav{margin:15px 0 12px}
+a{color:#9ed7ce;text-decoration:none}button,a.link{font:inherit;font-size:14px;color:#d6e1df;background:#213236;border:1px solid #36494c;padding:5px 13px;border-radius:5px;cursor:pointer}
+button:hover,a:hover{color:#fff;background:#334548}button[aria-pressed=true]{background:#e9c489;border-color:#e9c489;color:#132125}
+.row{margin-bottom:12px}#angles{display:flex;gap:6px;flex-wrap:wrap}#angles button{padding:3px 11px;background:none;color:#bbcfce;border-color:transparent}
+#angles button[aria-pressed=true]{background:#304746;color:#e0fffb;border-color:#456262}.push{margin-left:auto}
+#plates{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;justify-items:stretch;min-height:240px}
+figure{margin:0;min-width:0;background:#30393e;display:flex;flex-direction:column;justify-content:center}
+figure a{display:block;margin:auto;width:100%}figure img{display:block;width:100%;height:auto;object-fit:contain;max-height:max(280px,calc(100vh - 346px))}
+.svg figure{background:#fbfaf5}.svg img{height:calc(100vh - 345px)}figcaption{color:#eff2ee;background:#223035;text-align:center;padding:7px;font-size:14px}
+figcaption b{margin-right:12px;color:#e7c381}#foot{display:grid;grid-template-columns: minmax(0,1fr) auto;gap:16px;margin:16px 1px 9px}
+h2{margin:0;color:#e9c896;font-weight:500;font-size:17px}p{margin:4px 0 0;color:#c1cfce}footer{font-size:13px;color:#96aeaf;padding-top:10px;border-top:1px solid #35454a}#open{align-self:center}
+@media(max-width:760px){header .push{width:100%}#foot{display:block}#open{display:inline-block;margin-top:8px}header span{margin:0}button,a.link,#angles button{font-size:13px;padding:4px 6px}#plates{min-height:140px}.svg img{height:240px}figcaption{font-size:12px}figcaption b{margin-right:4px}.row>.push{margin-left:0}#plates.single img{max-height:none}}
+</style>
+<main>
+<header><h1><b>旧海之下</b>　造型工作台</h1><span>独立试件　/　Blender 4.5.3 LTS</span><a class="push" href="README.md">记录与限制 ↗</a></header>
+<nav id="groups" aria-label="工序"></nav>
+<div class="row"><div id="angles"></div><div class="push"></div><button id="prev" aria-label="上一组">←</button><button id="next" aria-label="下一组">→</button></div>
+<div id="plates"></div>
+<div id="foot"><section><h2 id="title"></h2><p id="notes"></p></section><a id="open" class="link" target="_blank" rel="noopener"></a></div>
+<footer>人物档案独立保存。此处仅用公共底网和试片检查工具。<span class="push">方向键翻组　·　点图打开原幅　·　本机工程需同一份 .local</span></footer>
+</main>
+<script>
+const $=s=>document.getElementById(s),base="../../../../../../../.local/old_sea_workbench/studies/production/";
+const paired=(key,root)=>["A","B"].map(l=>root+"/"+key+"-"+l+".jpg");
+const shots=(labels,files)=>files.map((f,i)=>[labels[i],f]);
+const views=(list,cols,root)=>list.map(([name,key])=>[name,shots(cols,paired(key,root))]);
+const screen=(title,file,subtitle=title)=>[title,[[subtitle,"ui/"+file+".jpg"]]];
+const sections=[
+ ["bench","工作区","沿用「旧海」侧栏","首页「全身造型」按 5、6 打开 Studio 写实底网，按 7 分层编辑 hm08，按 8 接已有工程。按 9 在工具试件区新开独立试穿。","sewing/desk.html",[
+ screen("全身入口","launcher","Blender 首页　·　不会自动读取人物"),
+ screen("制衣","launcher2","独立试穿　·　主视图与腕部旁窗"),
+ screen("分层","layers","更换过头颈的 Studio 试件　·　最高层"),
+ screen("接合","port-new","原 Studio 身体　·　另选头部来源"),
+ screen("变形","rig","关节试件　·　第 16 帧"),
+ screen("对照","compare","指定帧、截面与离线对照")
+ ]],
+ ["levels","低网与原雕刻","检查同一份 Studio 写实底网","留意髌骨下缘、肩胛内侧和锁骨。中、右两图同为 677,442 点。中图只做普通细分，右图读原生三级位移。","native/history.html",[
+ ...[["双膝","knee"],["肩背","spine"],["肩胸","shoulder"]].map(([n,k])=>[n,shots(["低网　10,582","普通细分　L3","原生雕刻　M3"],["cage","plain","full"].map(v=>"body/"+v+"-"+k+".jpg"))]),
+ ["单笔撤回",shots(["接后关闭肩部笔触","最高层　肩部笔触开启"],["unbrush","brush"].map(v=>"body/"+v+"-shoulder.jpg"))]
+ ]],
+ ["join","异网接合","58 点的身体颈口与 44 点的上段","同一身体接入 hm08 公共头和双眼。白泥三列从单排桥面到两种不同的松弛次数。只检验接合方式，保留头身比例差。","port-pair/desk.html",[
+ ...[["接后斜侧","side"],["后斜","rear"],["正斜","neck"],["背面","back"]].map(([n,k])=>[n,shots(["单排桥面","过渡环　22 次","过渡环　10 次"],["graft","transition","soft"].map(v=>"neck/"+v+"_"+k+".png"))]),
+ ...[["分色","neck"],["全身正面","front"],["全身侧面","side"],["全身背面","back"]].map(([n,k])=>[n,shots(["Studio 原件","更换上段　·　保留身段"],["source","blend"].map(v=>"body/"+v+"-"+k+".jpg"))])
+ ]],
+ ["joint","关节与贴合","右臂前抬时的肩头体积","同在第 16 帧，左边不加关节修形，右边由上臂局部转角带动。刻意放大肩部差异，回到两端修形归零。袜口试验保留原脚面，加隙后仍需检查地面。","driven/desk.html",[
+ ...views([["右肩","shoulder"],["背侧","spine"]],["关节层关闭","关节层随转角生效"],"body"),
+ ...views([["MHCLO 袜口","sole-reference"]],["原始贴合","沿布面法向增加 3 mm"],"cloth")
+ ]],
+ ["paper","纸样与缝边","同号缝线按片组配对","彩点对齐缝线起端，红点表示固定点。弧长按原曲线计算，按纸样摊平，虚线是收褶控制线。点图查看物理尺寸。","sewing/paper.svg",[
+ ["袖、下摆、覆片",[["原比例 SVG　·　按片组区分边号","cloth/paper.svg"]]],
+ ["换体型与收褶",[["两片四道缝　·　六笔","cloth/six.svg"]]],
+ ["外部输入",[["GarmentCode Panel.assembly　·　原样读入一片，尚未落布","cloth/pocket.jpg"]]]
+ ]],
+ ["drape","穿戴与持杆","以第 6 帧为落布姿势","右图依次落下摆、前覆及试袖。手臂与杆都是实际碰撞面。切到逐帧页可拆看各层。31 帧中仍有身体自身交面。","sewing/desk.html",[
+ ...views([["斜前","three-reference"],["侧面","side-reference"],["手腕","palm-reference"],["下摆与覆片","lap"]],["撤下原试片","单姿势落布后蒙皮"],"cloth"),
+ screen("全程页","sewmain","浏览器预览　·　点击「Blender 原图」可看离线渲染"),
+ screen("中间帧","sewgrip","试杆、腕与袖　·　同帧查看独立部件"),
+ screen("离线原图","sewcompare","网页里的同机位对照")
+ ]],
+ ["fold","褶皱与撤回","另一种身体与松量，另起六道褶","M1 求形，M3 检查。两边同一份落布，右图加入六笔。所有笔触归零后回到同一网格。末页保留折线和质量设置不匹配的两次失败。","pleat-curve/desk.html",[
+ ...views([["下摆侧光","hem-rake"],["换视角","pelvis-rake"],["下摆参考光","hem-reference"],["腰髋参考光","pelvis-reference"]],["落布原形","按展开图收褶"],"cloth"),
+ ["退回样本",shots(["14 mm 网距　·　斜褶折尖","9 mm 网距　·　自由边卷起","调整后　·　轻量窄间隙"],["cloth/crease-rough.png","cloth/gathering.png","cloth/hem-rake-B.jpg"])]
+ ]]
+];
+let group=0,part=0;
+function choose(i,j=0){location.hash=sections[i][0]+"/"+j}
+function menu(id,items,active,fn){let box=$(id);box.replaceChildren();items.forEach((name,i)=>{const b=document.createElement('button');b.setAttribute("aria-pressed",String(active===i));b.textContent=name;b.onclick=()=>fn(i);box.append(b)})}
+function show(){
+ let [key,k]=location.hash.substring(1).split('/');
+ group=Math.max(0,sections.findIndex(a=>a[0]===key));
+ let [,label,title,notes,open,rows]=sections[group];part=rows[Number(k)]?Number(k):0;
+ menu("groups",sections.map(v=>v[1]),group,i=>choose(i));menu("angles",rows.map(v=>v[0]),part,j=>choose(group,j));
+ $("title").textContent=title;$("notes").textContent=notes;$("open").href=base+open;
+ $("open").textContent=open.endsWith("svg")?"展开原纸样 ↗":open.includes("history")?"本机版本树 ↗":"本机旋转与复查 ↗";
+ let pics=rows[part][1],box=$("plates");box.replaceChildren();box.style.setProperty("--n",pics.length);
+ box.className=(pics.length===1?"single ":"")+(pics[0][1].endsWith("svg")?"svg":"");
+ pics.forEach(([caption,f],i)=>{
+  let frame=document.createElement('figure'),a=document.createElement("a"),img=new Image(),cap=document.createElement("figcaption"),b=document.createElement("b");
+  a.href=f;a.target="_blank";a.rel="noopener";img.src=f;img.alt=caption;a.append(img);b.textContent=pics.length>1?"ABC"[i]:label;
+  cap.append(b,caption);frame.append(a,cap);box.append(frame)
+ })
+}
+function step(d){let i=group,j=part+d;if(j<0){i=(i+sections.length-1)%sections.length;j=sections[i][5].length-1}else if(j>=sections[i][5].length){i=(i+1)%sections.length;j=0}choose(i,j)}
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+addEventListener('keydown',e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}});
+addEventListener("hashchange",show);show();
+</script></html>

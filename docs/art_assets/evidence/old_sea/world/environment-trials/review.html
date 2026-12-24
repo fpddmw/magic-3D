@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>旧海之下 · 环境试装 02</title>
+<style>
+:root{--paper:#f8f6ee;--ink:#183d3d;--muted:#4e6764;--quiet:#60736d;--teal:#146461;--rust:#963f23;--gold:#b78b51;--hair:#c9d3c9;--mist:#eaf0e9;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd,ul{margin:0}
+html{background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;scroll-padding-top:5rem;font-variant-numeric:tabular-nums}
+body{overflow-wrap:anywhere}
+::selection{background:#e5d1ab;color:#163839}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover,summary:hover{color:var(--rust)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+header,main,.bar,footer{width:min(92%,1296px);margin-inline:auto}
+nav{position:sticky;top:0;z-index:7;background:var(--paper);border-bottom:1px solid var(--hair)}
+.bar,.links,.meta,.caption,.chapterhead,.eyebrow{display:flex;align-items:center;gap:1rem}
+.bar{min-height:60px;justify-content:space-between;line-height:1.35}
+.bar a{text-decoration:none;white-space:nowrap;font-size:.84rem}
+.bar .brand{font-family:var(--serif);font-size:1.08rem;font-weight:bold;color:var(--ink);display:flex;align-items:center;gap:.65rem}
+.bar .brand svg{width:37px;height:30px}
+.links{gap:clamp(1rem,2.25vw,2.4rem)}
+.links a[aria-current]{text-decoration:underline;text-underline-offset:8px;color:var(--rust)}
+.small,.meta,figcaption,.eyebrow,.caption,small{font-size:.825rem;color:var(--muted);line-height:1.65}
+.sans{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.meta,.caption{justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.hold,.rust{color:var(--rust)}
+.eyebrow{font-size:.76rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;gap:.74rem}
+.eyebrow:before{content:"";width:2.6rem;border-top:2px solid var(--gold)}
+header{padding:clamp(2.3rem,4.4vw,4rem) 0 .5rem}
+.hero{display:grid;grid-template-columns:.84fr 1.36fr;gap:clamp(1.8rem,4.4vw,5rem);align-items:center}
+h1,h2,h3,.date,.toc b{font-family:var(--serif);font-weight:700;line-height:1.36}
+h1{font-size:clamp(3.5rem,6vw,5.25rem);letter-spacing:.05em;margin:.65rem 0}
+h2{font-size:clamp(1.9rem,3.4vw,2.8rem);text-wrap:balance}
+h3{font-size:1.46rem;margin:.4rem 0 .45rem}
+.lead{font-size:1.07rem;line-height:1.85;max-width:36em}
+.intro .meta{margin-top:1.35rem;justify-content:start;gap:1.25rem}
+.paper{background:#e8eee9}
+img,video{width:100%;max-width:100%;display:block;height:auto}
+figure>a{display:block;cursor:zoom-in}
+figcaption,.caption{margin:.55rem 0 0}
+.caption a,.meta a{white-space:nowrap}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;isolation:isolate;background:#ced9d7;--part:50%}
+.scene img{position:absolute;inset-block:0;max-width:none;height:100%;width:200.329%;pointer-events:none}
+.scene .day{right:0}
+.scene .claybox{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 calc(100% - var(--part)) 0 0)}
+.scene .clay{left:0}
+.scene .cut{height:100%;width:2px;background:#fffdf5;position:absolute;left:var(--part);top:0;transform:translateX(-50%);pointer-events:none}
+.scene .cut:after{content:"↔";position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:2.35rem;height:2.35rem;background:#fffdf5;border-radius:50%;color:var(--ink);font:600 1.14rem/1 sans-serif;box-shadow:0 2px 12px #152d3444}
+.scene input{opacity:0;position:absolute;inset:0;margin:0;height:100%;width:100%;cursor:ew-resize;touch-action:pan-y}
+.scene:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.label{position:absolute;bottom:.8rem;left:.9rem;color:white;background:#163334da;font-size:.76rem;line-height:1.8;letter-spacing:.08em;padding:2px 10px}
+.label.right{right:.9rem;left:auto}
+.toc{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--hair);margin:2.2rem 0 0}
+.toc a{padding:1.12rem 1.1rem 1.15rem;text-decoration:none;color:var(--ink);border-left:1px solid var(--hair)}
+.toc a:first-child{border-left:none;padding-left:0}
+.toc a:hover{background:var(--mist)}
+.toc span,.toc small{display:block}
+.toc span{font-size:.79rem;letter-spacing:.07em;color:var(--teal);margin-bottom:.34rem}
+.toc b{font-size:1.21rem}
+.toc small{margin-top:.32rem}
+article{padding:clamp(2.5rem,5vw,4.4rem) 0 3.4rem;border-bottom:1px solid var(--hair)}
+.chapterhead{justify-content:space-between;align-items:end;gap:1.6rem;margin-bottom:1.45rem}
+.chapterhead h2{margin-top:.38rem}
+.chapterhead .meta{flex-shrink:0}
+.duo{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(1.25rem,3.25vw,3.1rem);align-items:center}
+.duo.wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.bite{font-size:1.06rem;line-height:1.85}
+.bite strong,.point strong{font-weight:600}
+.point{color:var(--muted);margin-top:1rem;line-height:1.82;font-size:.94rem}
+.conclusion{font-size:.96rem;margin-top:1.1rem;padding:.85rem 1rem;border-left:3px solid var(--gold);background:#eeeadd}
+.meta2{display:flex;gap:1em;flex-wrap:wrap;margin:1.1rem 0 .35rem}
+.meta2 a{font-size:.86rem}
+.video{background:#193736}
+.frames{margin:.5rem 0 0;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.frames button,.frames select{border:1px solid var(--hair);background:none;color:var(--teal);padding:.3rem .58rem;line-height:1.45;font-size:.81rem;border-radius:.2rem;cursor:pointer;min-height:34px;font-family:inherit}
+.frames button:hover,.frames select:hover{background:var(--mist)}
+.frames button:disabled{color:var(--muted);opacity:.6;cursor:default}
+.frames output{font-size:.82rem;min-width:5.5em;text-align:center;color:var(--muted)}
+.frames span{color:var(--rust);font-size:.79rem;padding:0 .25rem}
+@media(max-width:600px){.frames span{width:100%}}
+.frames select{margin-left:auto;max-width:100%;background:var(--mist)}
+.frames button.resume{background:var(--teal);color:var(--paper)}
+@media(max-width:600px){.frames{gap:.32rem}.frames button,.frames select{min-height:39px;flex:1 0 auto}.frames output{flex:1}.frames select{width:100%}}
+.panels{display:flex;align-items:center;flex-wrap:wrap;gap:.42rem;margin:0 0 .6rem}
+.panels span{font-size:.8rem;color:var(--muted);margin-right:.32rem}
+.panels button{font:inherit;font-size:.84rem;line-height:1.45;background:transparent;color:var(--teal);padding:.3rem .8rem;border:1px solid var(--hair);border-radius:.22rem;cursor:pointer;min-height:34px}
+.panels button:hover{border-color:var(--teal)}
+.panels button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.film figcaption{display:flex;justify-content:space-between;gap:1em;align-items:start}
+.film figcaption a{white-space:nowrap}
+.sources{display:flex;flex-wrap:wrap;gap:.35rem .9rem;justify-content:end}
+@media(min-width:660px){.sources{flex-shrink:0}}
+.unavailable{font-size:.84rem;color:var(--rust);padding:.5rem 0 0}
+.framehead{margin:2.1rem 0 .8rem}
+.framehead>p{max-width:60em;font-size:.96rem;color:var(--muted)}
+.group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.8rem}
+.group>*{min-width:0}
+.group figure,.block figure{margin-top:1.45rem}
+.block{padding:0 0 1rem}
+details{border-top:1px solid var(--hair);margin:1.8rem 0 0}
+summary{display:flex;cursor:pointer;align-items:center;justify-content:space-between;color:var(--teal);font-size:.94rem;font-weight:600;list-style:none;padding-top:1rem;gap:1.5rem}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";font-size:1.35rem;font-weight:400;line-height:1}
+details[open]>summary:after{content:"−"}
+details .block{padding-inline:.1rem}
+summary+div>p:first-child{margin-top:1rem}
+figure strong{color:var(--ink)}
+.metrics{border-block:1px solid var(--hair);display:grid;grid-template-columns:repeat(3,1fr);margin:1.6rem 0 1.25rem;padding:1.15rem 0}
+.metrics b{font:700 2rem/1.25 var(--serif);color:var(--ink);display:block}
+.metrics small{display:block}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:.85rem;line-height:1.55;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid var(--hair);padding:.56rem .6rem}
+th{font-size:.8rem;color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left;padding-left:.25rem}
+tr.candidate{background:var(--mist)}
+.scroller{overflow-x:auto;margin:0 0 1rem}
+.scroller table{min-width:480px}
+.final{padding:2.5rem 0}
+.final ul{padding-left:1.25rem;margin-top:1rem}
+.final li{margin:.5rem 0}
+footer{padding:1rem 0 3rem}
+footer .meta{justify-content:start;gap:1.4rem}
+@media(max-width:980px){html{font-size:16px}.hero{grid-template-columns:.9fr 1.1fr;gap:1.6rem}.toc a{padding-inline:.7rem}.toc b{font-size:1.1rem}.duo,.duo.wide{grid-template-columns:1fr}.duo .notes{display:grid;grid-template-columns:1fr 1fr;column-gap:1.5rem}.duo .notes .point{margin-top:0}.notes .conclusion,.notes .meta2{grid-column:1/-1}}
+@media(max-width:760px){.bar{min-height:49px;gap:.25rem}.bar .brand{font-size:.9rem}.bar .brand svg{width:25px}.links{gap:1rem}.bar a{font-size:.8rem}.bar>.hold{display:none}.hero,.group{grid-template-columns:1fr}.group{gap:0}.hero{gap:1.4rem}.intro .meta{margin-top:.8rem}.toc{grid-template-columns:1fr 1fr;margin-top:1.4rem}.toc a:nth-child(odd){padding-left:0;border-left:0}.toc a:nth-child(n+3){border-top:1px solid var(--hair)}.chapterhead{display:block}.chapterhead .meta{justify-content:start;margin-top:.6rem}.duo .notes{display:block}.duo .notes .point{margin-top:.75rem}.metrics{gap:.6rem}.metrics b{font-size:1.7rem}.chapterhead{margin-bottom:1rem}.film figcaption{gap:.55rem}.meta2{gap:.8rem}h1{font-size:3.4rem}.hideSmall{display:none}article{padding-bottom:2rem}.scene .cut:after{width:2rem;height:2rem}.label{font-size:.72rem;bottom:.5rem;left:.6rem}.label.right{right:.6rem}.caption{font-size:.75rem}.toc small{font-size:.8rem}.bar .brand svg{display:none}}
+@media(max-width:500px){.panels span{display:none}.panels button{min-height:40px;flex-grow:1;padding-inline:.25rem}.toc b{font-size:1.02rem}.toc a{padding-inline:.55rem}h2{font-size:1.65rem}}
+@media(max-width:359px){.links{gap:.8rem}.toc b{font-size:.96rem}.toc span{font-size:.73rem}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media print{nav,.scene input{display:none}article{break-before:page}figure,table,.duo{break-inside:avoid}details>*{display:block}header,main,footer{width:100%}}
+</style>
+</head>
+<body id="top">
+
+<nav aria-label="页内导航"><div class="bar">
+<a href="#top" class="brand"><svg aria-hidden="true" viewBox="0 0 44 36" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 26V13L41 5V26M8 26V20C8 11 20 10 20 20V26M25 26V15C25 6 36 6 36 15V26M1 26H43M7 31H20M24 31H37"/></svg>旧海之下</a>
+<div class="links"><a href="#stone">甲<span class="hideSmall">　原石</span></a><a href="#pool">乙<span class="hideSmall">　干池</span></a><a href="#rebuild">丙<span class="hideSmall">　复作</span></a><a href="#wind">丁<span class="hideSmall">　草树</span></a><a href="#cost">帧时</a><a href="#decision">讨论</a></div>
+<span class="small hold">第二批 · 待评议</span></div></nav>
+<header>
+<div class="hero">
+<div class="intro"><div class="eyebrow">World　/　环境试装　02</div>
+<h1>旧海之下</h1>
+<p class="lead">同一块石头，连座移到远处，为什么会自己碎开？沿用工坊和旧海实景，逐项检查原石、干池、环廊和风。</p>
+<div class="meta"><span>2026.12.21</span><span>Godot 4.5.1　·　W1 r02</span><span class="hold">W2 未启动</span></div></div>
+<figure><div class="scene" id="comparison">
+<img class="day" src="views/c-arch.webp" width="2436" height="684" alt="南廊第七跨，参考光下的低路与水位参照">
+<div class="claybox"><img class="clay" src="views/c-arch.webp" width="2436" height="684" alt="同机位白模"></div>
+<div class="cut"></div><span class="label">白模</span><span class="label right">参考光</span>
+<input type="range" min="0" max="100" value="46" aria-label="拖动比较南廊白模和参考光">
+</div>
+<figcaption class="caption"><span>南廊 07　拖动分界线比较同一机位</span><a href="views/c-arch.webp" target="_blank" rel="noopener">并排查看 ↗</a></figcaption></figure>
+</div>
+<div class="toc" aria-label="四组结论">
+<a href="#stone"><span>甲　/　身份与支撑</span><b>石头带走了什么</b><small>旧纹随行，远处出现自裂</small></a>
+<a href="#pool"><span>乙　/　底壁与下游</span><b>撤件后谁在托底</b><small>开口成立，休眠件可能悬空</small></a>
+<a href="#rebuild"><span>丙　/　岸线与环廊</span><b>改岸会动到哪里</b><small>岸角影响两件，调级影响三件</small></a>
+<a href="#wind"><span>丁　/　尺度与来风</span><b>转身后风往哪吹</b><small>风向可修，树根和远景露缝</small></a>
+</div>
+</header>
+<main>
+<article id="stone"><div class="chapterhead"><div><div class="eyebrow">甲　/　原石与砌石</div><h2>同一块石头，水平移远</h2></div><div class="meta"><a href="a-stone.md">技术记录 ↗</a></div></div>
+<figure class="film"><video class="video" controls muted playsinline preload="none" style="aspect-ratio:32/9" poster="views/poster-a-translation.webp" aria-label="AtomicStudio 独立检视架。左为近点，右为水平移远。两处同高，同石同座，零初速" src="motion/a-translation.mp4"><a href="motion/a-translation.mp4">观看影片</a></video><figcaption><span>AtomicStudio 独立检视架。左为近点，右为水平移远。两处同高，同石同座，零初速 · 2.20 秒</span><span class="sources"><a class="still" href="views/strip-a-translation.webp" target="_blank" rel="noopener" title="录像第 4、14、31、132 帧，自上而下。左近点，右远点。">静帧 ↗</a><a class="local" href="motion/a-translation.mp4" target="_blank" rel="noopener">本机原片 ↗</a></span></figcaption></figure>
+<div class="group"><div class="notes"><h3>没有撞击，远处仍会碎</h3>
+<p>左侧在 (0, 60, 0)，右侧在 (231, 60, −552)。右侧第 4 步登记为 2 片，第 14 步达到 84 片，直到第 132 步仍为 84 片。登记总量保持在 346.893 kg。第 31 步已可看见顶部碎片分离。另一次先留 35 帧再放行的复测中，两块石头都没有开裂。</p></div>
+<div><h3>第一步以前已有差别</h3><p>远点初始读出的表面里，约 1.30 m² 的三角面重心离原表面超过 1 mm。移去支座仍然存在。表面差异与自裂各自留证，两者是否同因尚未确定。</p></div></div>
+<div class="meta2"><a href="a-stone.md#translation">最小复现</a><a href="views/a-same.webp" target="_blank" rel="noopener">未裂复测 · 第 132 步</a><a href="records/a-motion.csv">逐步片数与库存</a><a href="records/a-shift.csv">同高平移记录</a><a href="records/a-workbench.csv">工坊复测</a></div>
+<div class="framehead"><h3>把石头从原座上带走</h3></div>
+<div class="duo"><figure class="film"><video class="video" controls muted playsinline preload="none" style="aspect-ratio:16/9" poster="views/poster-a-transfer.webp" aria-label="带原库存交接。第 43 帧放行，向右滑落，再从侧面查看接触" src="motion/a-transfer.mp4"><a href="motion/a-transfer.mp4">观看影片</a></video><figcaption><span>带原库存交接。第 43 帧放行，向右滑落，再从侧面查看接触 · 4.30 秒</span><span class="sources"><a class="still" href="views/strip-a-transfer.webp" target="_blank" rel="noopener" title="录像第 42、66、219 帧。交接前、滑出、侧看接触。">静帧 ↗</a><a class="local" href="motion/a-transfer.mp4" target="_blank" rel="noopener">本机原片 ↗</a></span></figcaption></figure>
+<div class="notes"><p class="bite">石面旧纹随动作保留。原底心竖射线只打到座面，移后中心能再次命中同一份材料。</p><p class="point">直接拿旧砌石场景移交，网格旁边的旧碰撞会留在原地。改用一个明确的碰撞祖先，复查时只剩一个主体。</p><div class="conclusion"><strong>保留原件和检视架。</strong> 活动物体须逐件交清占位，远处材料接管先交复现。</div></div></div>
+<details><summary>展开工坊、场地落座与第二处反例</summary><div class="block"><figure class=""><a href="views/a-bench.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/a-bench.webp" width="2180" height="612" alt="独立检视架　相同原件，白模与检视架灯光。"></a><figcaption><strong>独立检视架</strong>　相同原件，白模与检视架灯光。</figcaption></figure><figure class=""><a href="views/a-block.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/a-block.webp" width="3080" height="576" alt="砌石　白模、按原件中心取纹、刚交给材料成员。"></a><figcaption><strong>砌石</strong>　白模、按原件中心取纹、刚交给材料成员。</figcaption></figure><figure class=""><a href="views/a-stone.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/a-stone.webp" width="3080" height="576" alt="杂砂岩　同样三步。可以跟踪右侧浅色层理和顶面。"></a><figcaption><strong>杂砂岩</strong>　同样三步。可以跟踪右侧浅色层理和顶面。</figcaption></figure><div class="group"><figure class=""><a href="views/a-seat.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/a-seat.webp" width="2020" height="568" alt="保持形状和高度，窄座 0.72 m，宽座 1.60 m。"></a><figcaption>保持形状和高度，窄座 0.72 m，宽座 1.60 m。</figcaption></figure><figure class=""><a href="views/a-balance.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/a-balance.webp" width="2084" height="586" alt="保留输入。向东偏心 49 cm 后，石件搭上低台。"></a><figcaption>保留输入。向东偏心 49 cm 后，石件搭上低台。</figcaption></figure></div><figure class=""><a href="views/a-site.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/a-site.webp" width="2308" height="648" alt="P 西座　白模和参考光。"></a><figcaption><strong>P 西座</strong>　白模和参考光。</figcaption></figure><figure class=""><a href="views/a-shift.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/a-shift.webp" width="2436" height="684" alt="相邻岩台也在受力　左为居中，右向西移 11.5 cm。稳定后倾角从约 3.52° 降到 0.66°。"></a><figcaption><strong>相邻岩台也在受力</strong>　左为居中，右向西移 11.5 cm。稳定后倾角从约 3.52° 降到 0.66°。</figcaption></figure><figure class=""><a href="views/a-quay.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/a-quay.webp" width="3032" height="568" alt="D 码头杂砂岩　原件、第 65 步、第 154 步。零初速，未施加冲击。"></a><figcaption><strong>D 码头杂砂岩</strong>　原件、第 65 步、第 154 步。零初速，未施加冲击。</figcaption></figure><div class="meta2"><a href="records/a-layout.csv">碰撞归属</a><a href="records/a-intake.csv">拒绝与撤回</a><a href="records/a-motion.csv">逐步运动</a><a href="records/a-surface.csv">网格差异</a></div></div></details>
+</article>
+<article id="pool"><div class="chapterhead"><div><div class="eyebrow">乙　/　池底、唇石与下游</div><h2>撤掉支撑，石头却悬空</h2></div><div class="meta"><a href="b-dry.md">技术记录 ↗</a></div></div>
+<figure class="film"><video class="video" controls muted playsinline preload="none" style="aspect-ratio:48/9" poster="views/poster-b-support.webp" aria-label="左为休眠普通件，中为撤件时唤醒，右为共同材料成员。第 40 步移唇，第 102 步撤第一阶" src="motion/b-support.mp4"><a href="motion/b-support.mp4">观看影片</a></video><figcaption><span>左为休眠普通件，中为撤件时唤醒，右为共同材料成员。第 40 步移唇，第 102 步撤第一阶 · 3.43 秒</span><span class="sources"><a class="still" href="views/b-probe.webp" target="_blank" rel="noopener" title="第 90 步对照。左为休眠普通件，中为撤件唤醒，右为材料件。">静帧 ↗</a><a class="local" href="motion/b-support.mp4" target="_blank" rel="noopener">本机原片 ↗</a></span></figcaption></figure>
+<div class="group"><div><h3>看得见的开口</h3><p>三壁之间真实净宽 1.20 m。封口时唇顶 +1.38 m，撤去后第一阶仍在 +0.88 m，末阶降至 −0.14 m。水位参照开关不影响碰撞。</p></div><div><h3>看不见的托底</h3><p>左列在撤件前已经睡眠。其余两列先落到下一阶，再落到 −4 m 的诊断底界。若将公共底床抬到 0 m，末阶就会被盖住。</p></div></div>
+<div class="conclusion"><strong>保留 14 件可拆几何。</strong> 装配时逐件核实唤醒、转向和底界。跨缝还存在托管差异。此处全程干态，未验证存水、来料或输运。</div>
+<details><summary>从上游、下游和接收端查看拆件</summary><div class="block"><figure class=""><a href="views/b-source.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/b-source.webp" width="2372" height="666" alt="原始封口　同机位白模和参考光。"></a><figcaption><strong>原始封口</strong>　同机位白模和参考光。</figcaption></figure><figure class=""><a href="views/b-above.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/b-above.webp" width="2696" height="504" alt="上游看向下游　封口、撤唇、再撤掉池底。"></a><figcaption><strong>上游看向下游</strong>　封口、撤唇、再撤掉池底。</figcaption></figure><figure class=""><a href="views/b-reverse.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/b-reverse.webp" width="2984" height="558" alt="折返看唇底　封口、移唇、再撤掉池底与第一阶。"></a><figcaption><strong>折返看唇底</strong>　封口、移唇、再撤掉池底与第一阶。</figcaption></figure><figure class=""><a href="views/b-route.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/b-route.webp" width="3080" height="576" alt="复用同一件　下游保持开放、接收件放在 Z 0.25、改到 Z 1.75。"></a><figcaption><strong>复用同一件</strong>　下游保持开放、接收件放在 Z 0.25、改到 Z 1.75。</figcaption></figure><div class="meta2"><a href="records/b-bodies.csv">14 件边界</a><a href="records/b-rays.csv">实测射线</a><a href="records/b-loads.csv">105 次输入</a><a href="records/b-motion.csv">逐步记录</a></div></div></details>
+</article>
+
+<article id="rebuild"><div class="chapterhead"><div><div class="eyebrow">丙　/　局部重建</div><h2>改一处接头，保住另一头</h2></div><div class="meta"><a href="c-build.md">技术记录 ↗</a></div></div>
+<div class="duo"><figure class="film"><video class="video" controls muted playsinline preload="none" style="aspect-ratio:16/9" poster="views/poster-c-arcade.webp" aria-label="沿低路穿过南 07，抬头看拱腹，再回望原来的孔" src="motion/c-arcade.mp4"><a href="motion/c-arcade.mp4">观看影片</a></video><figcaption><span>沿低路穿过南 07，抬头看拱腹，再回望原来的孔 · 6.00 秒</span><span class="sources"><a class="still" href="views/strip-c-arcade.webp" target="_blank" rel="noopener" title="录像第 1、186、360 帧。看向南 07、拱腹、穿过后回望。">静帧 ↗</a><a class="local" href="motion/c-arcade.mp4" target="_blank" rel="noopener">本机原片 ↗</a></span></figcaption></figure>
+<div class="notes"><p class="bite">两条环廊各有 392 级，同到 +60 m。南 07 有 17 级，北 07 有 26 级。两处能共用生成规则，整跨无法原样复制。</p><p class="point">把南 07 和南 08 之间的接头提高 15 cm。前跨加一级、后跨减一级，只改变两跨与一座桥脚。北廊和终点高程都保住了。</p>
+<div class="conclusion"><strong>继续用现有管线。</strong> 手摆留在生成层之外，验证重点放在接头、排除区和恢复。</div></div></div>
+<div class="metrics"><div><b>528</b><small>原样复作的部件</small></div><div><b>2 / 3</b><small>改岸角 / 调级影响的部件</small></div><div><b>0</b><small>需要重摆的试件</small></div></div>
+<figure class=""><a href="views/c-shore.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/c-shore.webp" width="3080" height="576" alt="同一处岸角　左为原版，中间收掉约 1.28 m²，右为恢复。深色砌石留在原地。"></a><figcaption><strong>同一处岸角</strong>　左为原版，中间收掉约 1.28 m²，右为恢复。深色砌石留在原地。</figcaption></figure>
+<details><summary>看切孔、两处手摆、踏面、背面和撤跨</summary><div class="block"><figure class=""><a href="views/c-cut.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/c-cut.webp" width="2792" height="522" alt="临时关掉同一块岸石的显示，检查床面孔洞。没有靠隐藏画面验证碰撞。"></a><figcaption>临时关掉同一块岸石的显示，检查床面孔洞。没有靠隐藏画面验证碰撞。</figcaption></figure><figure class=""><a href="views/c-hands.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/c-hands.webp" width="2888" height="540" alt="两处手摆来自独立父节点。重挂后实例、材质、变换和脚下命中一致。"></a><figcaption>两处手摆来自独立父节点。重挂后实例、材质、变换和脚下命中一致。</figcaption></figure><figure class=""><a href="views/c-steps.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/c-steps.webp" width="3080" height="576" alt="南 07 原版、相邻接头升高 15 cm、北 07 对应方向。"></a><figcaption>南 07 原版、相邻接头升高 15 cm、北 07 对应方向。</figcaption></figure><figure class=""><a href="views/c-gap.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/c-gap.webp" width="2244" height="630" alt="正向撤掉南 07。下方低路仍在，另一侧独立的北廊可以看见。"></a><figcaption>正向撤掉南 07。下方低路仍在，另一侧独立的北廊可以看见。</figcaption></figure><div class="group"><figure class=""><a href="views/c-back.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/c-back.webp" width="2116" height="594" alt="从背面核对撤件前后。"></a><figcaption>从背面核对撤件前后。</figcaption></figure><figure class=""><a href="views/c-void.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/c-void.webp" width="1956" height="550" alt="从拱腹下再看一次。"></a><figcaption>从拱腹下再看一次。</figcaption></figure></div><figure class=""><a href="views/c-length.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/c-length.webp" width="1988" height="558" alt="退到约 84 米，确认远处没有残留的桥面。"></a><figcaption>退到约 84 米，确认远处没有残留的桥面。</figcaption></figure><figure class=""><a href="views/c-s05.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/c-s05.webp" width="2888" height="540" alt="南 05、T 点、北 07。T 正中单射线有漏过表面的风险，实测宽度 0.64 m 的球仍同时接触两跨。"></a><figcaption>南 05、T 点、北 07。T 正中单射线有漏过表面的风险，实测宽度 0.64 m 的球仍同时接触两跨。</figcaption></figure><div class="meta2"><a href="records/c-rebuild.csv">逐组重建</a><a href="records/c-parts.csv">部件差异</a><a href="records/c-footprint.csv">覆盖与切孔</a><a href="records/c-stairs.csv">踏级</a><a href="records/c-contact.csv">接缝</a><a href="records/c-underpass.csv">低路净高</a></div></div></details>
+</article>
+<article id="wind"><div class="chapterhead"><div><div class="eyebrow">丁　/　草、树和来风</div><h2>地形和风向，哪一部分能直接借用</h2></div><div class="meta"><a href="d-wind.md">技术记录 ↗</a></div></div>
+<figure class="film"><video class="video" controls muted playsinline preload="none" style="aspect-ratio:32/9" poster="views/poster-d-wind.webp" aria-label="同样偏航 90° 的草和穗。左为旧式，右为把世界位移换回局部。依次起风、反向、停止" src="motion/d-wind.mp4"><a href="motion/d-wind.mp4">观看影片</a></video><figcaption><span>同样偏航 90° 的草和穗。左为旧式，右为把世界位移换回局部。依次起风、反向、停止 · 4.00 秒</span><span class="sources"><a class="still" href="views/d-tips.webp" target="_blank" rel="noopener" title="相同偏航的俯视补拍。左两图用旧式，右两图用试式。各自比较两个风向。">静帧 ↗</a><a class="local" href="motion/d-wind.mp4" target="_blank" rel="noopener">本机原片 ↗</a></span></figcaption></figure>
+<div class="group"><div><h3>草转了，风向也跟着转</h3><p>旧式直接把世界方向加到局部顶点。相同向东的输入，旋转后草和高穗偏向 +Z，树冠偏向 −Z。试式只改位移换算，保留原来的权重、波形和图集。</p></div><div><h3>只借装配方法，根要重新落地</h3><p>照搬旧地形公式，11,200 处落点平均错高 4.11 m。改读 W1 床面后，保留原实例变换方法。到另一处约 20° 的坡面，树根一侧仍悬起 32 cm。</p></div></div>
+<div class="framehead"><h3>草场里的横移和回头</h3></div>
+<div class="duo"><figure class="film"><video class="video" controls muted playsinline preload="none" style="aspect-ratio:16/9" poster="views/poster-d-turn.webp" aria-label="32 米分块。朝树横移、转向湖面、折返，保留高穗挡住机位的时刻" src="motion/d-turn.mp4"><a href="motion/d-turn.mp4">观看影片</a></video><figcaption><span>32 米分块。朝树横移、转向湖面、折返，保留高穗挡住机位的时刻 · 6.00 秒</span><span class="sources"><a class="still" href="views/strip-d-turn.webp" target="_blank" rel="noopener" title="录像第 23、180、331 帧。靠近树冠、掠过树根、转向水面。">静帧 ↗</a><a class="local" href="motion/d-turn.mp4" target="_blank" rel="noopener">本机原片 ↗</a></span></figcaption></figure>
+<div class="notes"><p class="bite">草和穗离得近时，交叉片、穗的重复和草根摆动都能看见。即使把风向统一，也没有消除这些问题。</p><p class="point">三种布局共用 8,800 簇草、2,400 组高穗和同一棵树。读回的实例变换与颜色一致。旧海这次仅装配 96 × 96 m 的局部样区。</p></div></div>
+<details><summary>展开白模、根、穗、冠和保留坡位</summary><div class="block"><figure class=""><a href="views/d-tuft.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-tuft.webp" width="2244" height="630" alt="单组　保留透明裁剪的白模与原图集。"></a><figcaption><strong>单组</strong>　保留透明裁剪的白模与原图集。</figcaption></figure><figure class=""><a href="views/d-tree.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-tree.webp" width="2436" height="684" alt="场地　同一观察位的白模与参考光。"></a><figcaption><strong>场地</strong>　同一观察位的白模与参考光。</figcaption></figure><figure class=""><a href="views/d-tips.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-tips.webp" width="2956" height="414" alt="俯看偏航后的草簇　左两图旧式，右两图试式。每组依次向左、向右给风。"></a><figcaption><strong>俯看偏航后的草簇</strong>　左两图旧式，右两图试式。每组依次向左、向右给风。</figcaption></figure><figure class=""><a href="views/d-phase.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-phase.webp" width="3212" height="450" alt="静止、向东、向西、停止。试式的五处停风帧与各自初静帧均重合。"></a><figcaption>静止、向东、向西、停止。试式的五处停风帧与各自初静帧均重合。</figcaption></figure><figure class=""><a href="views/d-change.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-change.webp" width="2956" height="414" alt="偏航 90°、同方向放大到 1.35 倍、坡地、最后才检查的陌生坡面。"></a><figcaption>偏航 90°、同方向放大到 1.35 倍、坡地、最后才检查的陌生坡面。</figcaption></figure><figure class=""><a href="views/d-crown.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-crown.webp" width="2212" height="622" alt="同一棵树，左旧式，右试式。主干不随冠片弯动。"></a><figcaption>同一棵树，左旧式，右试式。主干不随冠片弯动。</figcaption></figure><figure class=""><a href="views/d-stance.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-stance.webp" width="3032" height="568" alt="近水平地、已知坡、保留坡。树保持竖直。"></a><figcaption>近水平地、已知坡、保留坡。树保持竖直。</figcaption></figure><figure class=""><a href="views/d-slant.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-slant.webp" width="1956" height="550" alt="保留坡两侧。整树下移会令另一侧埋得更深。"></a><figcaption>保留坡两侧。整树下移会令另一侧埋得更深。</figcaption></figure><figure class=""><a href="views/d-pitch.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-pitch.webp" width="2984" height="558" alt="顺光、逆光和贴近穗尖。"></a><figcaption>顺光、逆光和贴近穗尖。</figcaption></figure><div class="meta2"><a href="records/d-geometry.csv">权重</a><a href="records/d-direction.csv">顶点复算</a><a href="records/d-roots.csv">根部高度</a><a href="records/frame-pairs.csv">停风画面</a></div></div></details>
+<div class="framehead"><h3>离开草场，谁来接上远景</h3><p>看下方三列草场靠近水面的边缘。相机加速退远，穿过原有的 215 米显示范围，再折回来。</p></div>
+<figure class="film"><video class="video" controls muted playsinline preload="none" style="aspect-ratio:48/9" poster="views/poster-d-range.webp" aria-label="从左到右为整片、32 米、8 米。三列只换分组，位置、颜色、风和观察路线固定" src="motion/d-range.mp4"><a href="motion/d-range.mp4">观看影片</a></video><figcaption><span>从左到右为整片、32 米、8 米。三列只换分组，位置、颜色、风和观察路线固定 · 6.00 秒</span><span class="sources"><a class="still" href="views/d-tiles.webp" target="_blank" rel="noopener" title="同轨远处对照。整片、32 米与 8 米。">静帧 ↗</a><a class="local" href="motion/d-range.mp4" target="_blank" rel="noopener">本机原片 ↗</a></span></figcaption></figure>
+<div class="conclusion"><strong>先保留 32 米作比较基准。</strong> 整片会一起消失，细分后仍有成排截断。远图中 8 米分组的绘制提交中位数达到 512 次，32 米为 311 次。两者都需要远处覆盖来接替草簇。</div>
+<details><summary>看近远切换、过绘与 A 点回望 O</summary><div class="block"><figure class=""><a href="views/d-spread.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-spread.webp" width="1600" height="900" alt="样区边缘是本轮人工限定范围。中央斜向留白含道路与低草通视带。"></a><figcaption>样区边缘是本轮人工限定范围。中央斜向留白含道路与低草通视带。</figcaption></figure><figure class=""><a href="views/d-close.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-close.webp" width="2792" height="522" alt="约 2、8、35 米。近处高穗挡住树干。"></a><figcaption>约 2、8、35 米。近处高穗挡住树干。</figcaption></figure><figure class=""><a href="views/d-distance.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-distance.webp" width="1924" height="540" alt="约 100 和 215 米。只有原件，没有新做远景替换模型。"></a><figcaption>约 100 和 215 米。只有原件，没有新做远景替换模型。</figcaption></figure><figure class=""><a href="views/d-tiles.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-tiles.webp" width="3176" height="594" alt="整片、32 米、8 米。先看最左侧，再看另外两列剩下的草带。"></a><figcaption>整片、32 米、8 米。先看最左侧，再看另外两列剩下的草带。</figcaption></figure><figure class=""><a href="views/d-debug.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-debug.webp" width="3020" height="424" alt="Godot 过绘模式。W1 空场、整片、32 米、8 米。近处重叠的亮带仍在。"></a><figcaption>Godot 过绘模式。W1 空场、整片、32 米、8 米。近处重叠的亮带仍在。</figcaption></figure><figure class=""><a href="views/d-wide.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-wide.webp" width="2148" height="604" alt="A 点回望 O　44° 视场。左为白模场地，右为放入试验草场。"></a><figcaption><strong>A 点回望 O</strong>　44° 视场。左为白模场地，右为放入试验草场。</figcaption></figure><figure class=""><a href="views/d-cover.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-cover.webp" width="2372" height="666" alt="同点缩至 10° 查缺口。上部可见，低处仍被原来的缓脊挡住。"></a><figcaption>同点缩至 10° 查缺口。上部可见，低处仍被原来的缓脊挡住。</figcaption></figure><div class="meta2"><a href="records/d-layout.csv">实际实例</a><a href="records/d-sight.csv">视线</a><a href="records/cameras.csv">相机表</a></div></div></details>
+</article>
+
+<article id="cost"><div class="chapterhead"><div><div class="eyebrow">实机记录　/　独立计时</div><h2>画面间隔和物理更新分别看</h2></div><div class="meta"><a href="run.md">技术记录 ↗</a></div></div>
+<p class="lead">Apple M6 · Forward+ · Metal 3.2 · Jolt · 1920 × 1080。下表取两轮相反顺序的对照，每行 720 帧。录片与计时分开。</p>
+<div class="scroller"><table>
+<thead><tr><th>固定模拟步长</th><th>中位 ms</th><th>P95 ms</th><th>最大 ms</th><th>超 16.6 ms</th><th>提交中位</th></tr></thead>
+<tbody>
+<tr><td>P 原白模</td><td>1.95</td><td>9.02</td><td>18.26</td><td>1</td><td>206.5</td></tr>
+<tr><td>P 材料接管</td><td>2.23</td><td>6.41</td><td>18.55</td><td>4</td><td>206.5</td></tr>
+<tr><td>池口撤支撑</td><td>1.68</td><td>6.12</td><td>17.33</td><td>3</td><td>147.5</td></tr>
+<tr><td>南 07 低路</td><td>1.66</td><td>7.13</td><td>18.68</td><td>3</td><td>204</td></tr>
+<tr><td>南 07 撤跨</td><td>1.58</td><td>8.55</td><td>19.32</td><td>12</td><td>199</td></tr>
+<tr><td>近处 · 整片</td><td>6.27</td><td>7.78</td><td>12.91</td><td>0</td><td>156</td></tr>
+<tr class="candidate"><td>近处 · 32 m</td><td>6.32</td><td>7.81</td><td>15.84</td><td>0</td><td>166</td></tr>
+<tr><td>近处 · 8 m</td><td>6.13</td><td>7.22</td><td>16.06</td><td>0</td><td>270</td></tr>
+<tr><td>远处 · 整片</td><td>6.20</td><td>11.52</td><td>15.73</td><td>0</td><td>303</td></tr>
+<tr class="candidate"><td>远处 · 32 m</td><td>5.36</td><td>9.24</td><td>11.96</td><td>0</td><td>311</td></tr>
+<tr><td>远处 · 8 m</td><td>5.61</td><td>8.76</td><td>15.05</td><td>0</td><td>512</td></tr>
+</tbody></table></div>
+<div class="group"><div><h3>另起进程，按真实时间运行</h3><p>到首幅 P 试装约 1.27 秒，其中场景挂入到首幅 694 ms。再挂同一组约 278 ms。物理按 60 Hz 推进。池口 3 秒内记录 1,450 次绘制、181 个物理步，其中有 9 帧超过 16.6 ms。</p></div>
+<div><h3>没有签收整图性能</h3><p>引擎总显存采样在切换时最高约 289 MiB。GPU 分项为零，纹理子项出现负值，均不采信。这批没有正式资产、角色、实水或大规模干预。</p></div></div>
+<div class="meta2"><a href="records/frame-times.csv">全部 17 组</a><a href="records/frame-samples.csv">固定步长逐帧</a><a href="records/realtime.csv">实时时钟</a><a href="records/inputs.csv">源文件指纹</a></div>
+<details><summary>计时排除项和图像来源</summary><div class="block"><figure class=""><a href="views/d-invalid.webp" target="_blank" rel="noopener"><img loading="lazy" src="views/d-invalid.webp" width="1412" height="396" alt="最初一次切换临时着色器后发生黑片。第一轮整套数据作废。右图是共用同一临时着色器后复拍的参考光。未将问题归因于旧资产。"></a><figcaption>最初一次切换临时着色器后发生黑片。第一轮整套数据作废。右图是共用同一临时着色器后复拍的参考光。未将问题归因于旧资产。</figcaption></figure><p class="point">本页全为实际引擎画面。录像在固定步长下录制，离线按 60 fps 编码，无配乐。并排录像可选单列放大。用前一帧、后一帧或定位菜单可停在指定帧，点播放恢复。帧号从 1 起，按帧中点定位，片数以逐步记录为准。比较图可点击放大。转向和加速退远由环境观察位完成，未启用人物、魔法或有限水源。</p></div></details>
+</article>
+<section class="final" id="decision"><div class="eyebrow">停在第二批</div><h2>留给讨论的三个决定</h2>
+<ul><li><strong>石件能动到哪一步。</strong> 建议保留静态复用与近处单件试装，把远处自裂和重复碰撞分别交回共享层与 World。</li>
+<li><strong>场地从哪里继续。</strong> 建议保留现有测线、拆件和外置手摆。池口先保留干态，支撑与接收条件另验。</li>
+<li><strong>植被投入顺序。</strong> 建议先查根部和远处覆盖，再定分块尺寸与近叶细节。</li></ul>
+<p class="conclusion">四组技术验证已交。人物视角仍暂停，审美与玩家实测待确认。未开始 W2。</p></section>
+</main>
+<footer><div class="meta"><a href="#top">回到开头 ↑</a><a href="README.md">本批索引</a><a href="../environment-study/review.html">第一批研究</a><a href="../../../../v2/old_sea.md#environment-trials">交付清单</a><a href="../../../../v2/execution_roadmap.md#playable-world">主线停点</a></div></footer>
+<script>
+const slider=document.querySelector('#comparison input')
+function moveDivider(){
+  const box=slider.parentElement
+  box.style.setProperty('--part',slider.value+'%')
+  box.querySelector('.label').hidden=slider.value<22
+  box.querySelector('.label.right').hidden=slider.value>75
+  slider.setAttribute('aria-valuetext','白模 '+slider.value+'%，参考光 '+(100-slider.value)+'%')
+}
+slider.addEventListener('input',moveDivider)
+moveDivider()
+const movies=[...document.querySelectorAll('video')]
+// a-motion.csv 的 show_h1 从第 14 到 132 步均为 84 片，show_q1 全程为 1 片。
+const distantCounts=[1,1,1,2,2,4,11,20,30,43,57,68,80,84]
+const frameMarks={
+  'a-translation':[132,{3:'首裂前',4:'记录为 2 片',10:'记录为 43 片',14:'首次达到 84 片',31:'顶部碎片分离'}],
+  'a-transfer':[258,{42:'交接前',43:'首次放行',66:'移动后',172:'侧看接触'}],
+  'b-support':[206,{39:'撤唇前',40:'撤唇',90:'比较停面',102:'撤第一阶',175:'俯看下游'}],
+  'c-arcade':[360,{97:'进入拱前',186:'拱心下方',296:'转身回看'}],
+  'd-wind':[240,{61:'向东',146:'向西',221:'停风'}],
+  'd-turn':[360,{90:'靠近树干',181:'横移尽头',292:'折返途中'}],
+  'd-range':[360,{90:'约 218 米',181:'最远处',271:'回程约 218 米'}]
+}
+function inspectFrames(clip,key){
+  const [total,marks]=frameMarks[key]
+  const bar=document.createElement('div')
+  bar.className='frames'
+  bar.setAttribute('role','group')
+  bar.setAttribute('aria-label','按每秒 60 帧检查影片')
+  bar.innerHTML='<button type="button">前一帧</button><output aria-live="off"></output><button type="button">后一帧</button><button type="button" hidden class="resume">播放</button><select aria-label="跳到关键帧"><option value="">定位关键帧</option></select>'
+  const [back,next,resume]=bar.querySelectorAll('button')
+  const label=bar.querySelector('output'),jump=bar.querySelector('select')
+  for(const [frame,note] of Object.entries({1:'起点',...marks,[total]:'末帧'})){
+    jump.add(new Option(frame+'　'+note,frame))
+  }
+  let pieceNote=null
+  if(key==='a-translation'){
+    pieceNote=document.createElement('span')
+    pieceNote.className='small'
+    pieceNote.hidden=true
+    bar.insertBefore(pieceNote,jump)
+  }
+  let frame=1
+  function read(){
+    label.textContent=frame+' / '+total+' 帧'
+    back.disabled=frame===1
+    next.disabled=frame===total
+    if(pieceNote){
+      pieceNote.hidden=clip.controls
+      pieceNote.textContent='登记片数　近点 1　·　远点 '+distantCounts[Math.min(frame,14)-1]
+    }
+  }
+  function move(to){
+    frame=Math.max(1,Math.min(total,to))
+    clip.pause()
+    clip.controls=false
+    resume.hidden=false
+    read()
+    if(clip.readyState===0){
+      clip.preload='auto'
+      clip.addEventListener('loadedmetadata',()=>{clip.currentTime=(frame-.5)/60},{once:true})
+    }else clip.currentTime=(frame-.5)/60
+  }
+  function sync(){
+    if(!clip.controls)return
+    frame=Math.min(total,Math.floor(clip.currentTime*60)+1)
+    read()
+  }
+  back.onclick=()=>move(frame-1)
+  next.onclick=()=>move(frame+1)
+  jump.onchange=()=>{
+    if(jump.value)move(Number(jump.value))
+    jump.value=''
+  }
+  resume.onclick=()=>{
+    clip.controls=true
+    read()
+    if(frame===total)clip.currentTime=0
+    resume.hidden=true
+    clip.play().catch(()=>{clip.controls=true})
+  }
+  clip.addEventListener('timeupdate',sync)
+  clip.addEventListener('pause',sync)
+  clip.addEventListener('seeked',sync)
+  clip.addEventListener('play',()=>{clip.controls=true;resume.hidden=true;sync()})
+  clip.after(bar)
+  read()
+}
+const columns={
+  'a-translation':['近点','远点'],
+  'b-support':['休眠','唤醒','材料'],
+  'd-wind':['旧式','试式'],
+  'd-range':['整片','32 米','8 米']
+}
+for(const clip of movies){
+  const key=clip.getAttribute('src').split('/').pop().split('.')[0]
+  function fallback(){
+    const fig=clip.closest('.film')
+    const still=fig.querySelector('.still')
+    const picture=document.createElement('img')
+    picture.src=still.href
+    picture.alt=still.title
+    const enlarge=still.cloneNode(false)
+    enlarge.append(picture)
+    const note=document.createElement('p')
+    note.className='unavailable'
+    note.textContent='本机录像不可用，改看静帧。'+still.title
+    fig.querySelectorAll('.panels,.frames,.sources').forEach(item=>item.remove())
+    clip.replaceWith(enlarge,note)
+  }
+  if(clip.error){fallback();continue}
+  clip.addEventListener('error',fallback,{once:true})
+  if(frameMarks[key])inspectFrames(clip,key)
+  const names=columns[key]
+  if(!names)continue
+  const ratio=clip.style.aspectRatio
+  const bar=document.createElement('div')
+  bar.className='panels'
+  bar.setAttribute('role','group')
+  bar.setAttribute('aria-label','切换并排或放大单列，保留当前进度')
+  const title=document.createElement('span')
+  title.textContent='画面'
+  bar.append(title)
+  function select(i){
+    clip.style.aspectRatio=i===0?ratio:'16 / 9'
+    clip.style.objectFit=i===0?'contain':'cover'
+    clip.style.objectPosition=i===0?'center':100*(i-1)/(names.length-1)+'% center'
+    bar.querySelectorAll('button').forEach((item,k)=>item.setAttribute('aria-pressed',String(k===i)))
+  }
+  for(const [i,name] of ['并排',...names].entries()){
+    const item=document.createElement('button')
+    item.type='button'
+    item.textContent=name
+    item.addEventListener('click',()=>select(i))
+    bar.append(item)
+  }
+  clip.before(bar)
+  select(matchMedia('(max-width:600px)').matches?1:0)
+}
+movies.forEach(clip=>clip.addEventListener('play',()=>movies.forEach(other=>{if(other!==clip)other.pause()})))
+const sectionLinks=[...document.querySelectorAll('.links a')]
+function highlight(){
+  let focus=null
+  for(const link of sectionLinks){
+    const section=document.querySelector(link.hash)
+    if(section.getBoundingClientRect().top<Math.min(190,innerHeight*.33))focus=link
+  }
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-5)focus=sectionLinks.at(-1)
+  for(const link of sectionLinks)if(link===focus)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')
+}
+document.addEventListener('scroll',highlight,{passive:true})
+window.addEventListener('resize',highlight)
+highlight()
+</script>
+</body>
+</html>

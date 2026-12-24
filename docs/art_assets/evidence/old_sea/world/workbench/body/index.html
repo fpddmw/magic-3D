@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>旧海之下 · 全身造型工具实拍</title>
+<style>
+*{box-sizing:border-box}
+:root{--sea:#151f22;--paper:#f8f3e7;--line:#354849;--note:#b7c8c7;--jade:#97d8c8;--brass:#ebc98e}
+body{margin:0;background:var(--sea);color:var(--paper);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1340px;margin:auto}
+h1,h2,h3,p,figure{margin:0}h1,h2{font:600 clamp(24px,3vw,36px)/1.45 "Songti SC","STSong",serif;letter-spacing:.06em}
+h2{font-size:27px} h3{font-size:17px;font-weight:550}
+a{color:var(--jade);text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:#659b8d}
+a:hover,button:hover{color:white;border-color:var(--jade)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+section,footer{padding:34px 4%;border-top:1px solid var(--line)}
+#overview{border:0;background:#19262a;padding-top:28px;padding-bottom:25px}
+.row,nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.kicker{font:500 13px/1.5 -apple-system,"PingFang SC",sans-serif;color:var(--brass);letter-spacing:.15em;justify-content:space-between;margin-bottom:15px}
+p,.hint,footer{color:var(--note)}p{margin-top:8px}
+#overview>p{margin:5px 0 22px;font-size:17px}
+.hero{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:18px}
+img{display:block;width:100%;height:auto}
+.hero img{object-fit:contain;background:#2f383e}
+figcaption{padding-top:11px;line-height:1.5}
+figcaption b{color:var(--brass);font-weight:550;font-size:17px}
+figcaption span{display:block;font-size:14px;color:var(--note);margin-top:4px}
+.hero figure:last-child b,.accent{color:var(--jade)}
+#actions{padding-top:24px;padding-bottom:24px}
+nav{gap:9px}nav a,button{display:inline-block;border:1px solid #48605f;background:#1f3034;border-radius:5px;cursor:pointer;font:inherit;font-size:14px;line-height:1.5;color:var(--paper);text-decoration:none;padding:7px 13px}
+a.primary,button[aria-pressed=true]{background:var(--jade);color:var(--sea);border-color:var(--jade);font-weight:550}
+.hint{font-size:14px}
+#choices,#panels{margin:18px 0 15px;gap:7px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pair img{aspect-ratio:1;object-fit:contain;background:#30393e}
+.pair figure{position:relative}
+.pair figcaption{position:absolute;top:12px;left:12px;border-radius:4px;background:#1c282bea;padding:6px 12px;color:var(--paper);font-size:14px}
+#reading,#instruction{min-height:3.5em;margin:14px 0 0}
+#work{border:1px solid var(--line);aspect-ratio:1410/930;object-fit:contain}
+.aside{margin-left:auto} .heading{gap:18px;justify-content:space-between}
+.motion{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:23px 0 4px}
+.motion h3{border-top:1px solid var(--line);padding-top:18px;color:var(--brass)}
+.motion a{display:inline-block;margin:12px 18px 0 0}
+.motion a.screen{display:block;margin:15px 0 14px}.screen img{border:1px solid var(--line);aspect-ratio:1440/940;object-fit:contain}
+footer{font-size:14px;padding-bottom:46px}footer a{margin:0 12px 0 0}
+@media(max-width:830px){
+ .hero{gap:10px}figcaption b{font-size:15px}figcaption span{font-size:13px}
+ .pair{gap:5px}.pair figcaption{position:static;background:none;padding:6px 0}
+}
+@media(max-width:680px){
+ body{font-size:15px}section{padding:22px 5%}.hero,.motion{grid-template-columns:1fr;gap:22px}.hero img{max-height:350px}
+ .kicker{font-size:11px;gap:5px}#overview>p{font-size:15px}
+ .pair figcaption{font-size:12px}.heading{gap:8px}button,nav a{font-size:13px;padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<main>
+<section id="overview">
+<div class="row kicker"><span>旧海之下　/　人物造型工作台</span><span>工具实拍　·　2026.12.21</span></div>
+<h1>女法师留档与全身试件</h1>
+<p>女法师的头模保持原样。右图从 MPFB 自带的整身起步，脸和身体都只用于检查工具。</p>
+<div class="hero">
+<figure><a href="../../c1/r06/game/open.jpg"><img src="../../c1/r06/game/open.jpg" width="1440" height="1440" alt="女法师第六阶段 33b 的原 Godot 画面"></a>
+<figcaption><b>女法师　·　原头模 33b</b><span>Godot 原图，素面 30 等版本一并保留</span></figcaption></figure>
+<figure><a href="../../c2/design/review.html#idle"><img src="../../c2/design/05-idle.png" alt="已采用的 05 普通待机正侧背线稿"></a>
+<figcaption><b>女法师　·　普通待机 05</b><span>平视、松肩、右手轻持杖。脚位另按俯视图修订</span></figcaption></figure>
+<figure><a href="#compare"><img src="front-a.jpg" width="736" height="736" alt="MPFB 通用底网和试杆，未载入女法师"></a>
+<figcaption><b>工具试件　·　MPFB hm08</b><span>原胚身高 166.6 厘米，人物身高待定</span></figcaption></figure>
+</div>
+</section>
+<section id="actions">
+<nav aria-label="本页与本机检视">
+<a class="primary" href="../../../../../../../.local/old_sea_workbench/studies/bench-motion/desk.html">旋转、播放 31 帧 ↗</a>
+<a href="../../../../../../../.local/old_sea_workbench/studies/bench-body/inspections/01-proportion/studio/desk.html">同步旋转两版 ↗</a>
+<a href="#compare">同机位原图</a><a href="#blender">Blender 实拍</a>
+<a href="../../c2/design/stance.svg">05 脚位修订</a><a href="protected.json">原件校验</a>
+</nav>
+<p class="hint">标有 ↗ 的交互页保存在制作机的 .local 目录。其余图片可随仓库直接查看。上面三图注明各自来源，下面的 A、B 才是同条件对照。</p>
+</section>
+<section id="compare">
+<div class="row heading"><h2>同一机位，看一次改动</h2>
+<a id="live" href="../../../../../../../.local/old_sea_workbench/studies/bench-body/history.html#01-proportion/front">查看两版记录 ↗</a></div>
+<p>两张图共用相机、光照与动作帧。试件穿分色练习衣，手里是带标记的直杆。点图片可看大图。</p>
+<nav id="choices" aria-label="比较内容"></nav>
+<div class="pair">
+<figure><a id="openA" href="front-a.jpg"><img id="A" src="front-a.jpg" alt="试件原比例正面"></a><figcaption id="noteA">A　原比例</figcaption></figure>
+<figure><a id="openB" href="front-b.jpg"><img id="B" src="front-b.jpg" alt="试件改肩距与腿长正面"></a><figcaption id="noteB">B　改肩距与腿长</figcaption></figure>
+</div>
+<p id="reading" aria-live="polite"></p>
+</section>
+<section id="blender">
+<div class="row heading"><h2>在原工作台里编辑</h2><a href="../../../../../../../tools/asset_pipeline/old_sea_world/workbench/README.md#body">操作说明与复作命令</a></div>
+<p>双击工作台目录下的 <a href="../../../../../../../tools/asset_pipeline/old_sea_world/workbench/studio.command">studio.command</a>，保持「工具试件」。在首页按 3 看比例，按 4 试裁片与持物。</p>
+<nav id="panels" aria-label="工作台实拍"></nav>
+<a id="original" href="shape.jpg"><img id="work" src="shape.jpg" alt="Blender 工作台实际界面"></a>
+<p id="instruction" aria-live="polite"></p>
+</section>
+<section id="motion">
+<h2>用动作暴露静帧看不到的问题</h2>
+<div class="motion">
+<div><h3>跨步时，腿穿过下摆</h3><a class="screen" href="motion11.jpg"><img src="motion11.jpg" alt="第 11 帧，红色标记落在腿与下摆的交面附近"></a><p>从第 6 帧点「下一处」，第 11 帧出现首次交面。点相交部件可转到问题位置。第 15 至 17 帧各有 41 对面相交，至第 22 帧才分开。隐藏裙片可看腿，记录仍保留。</p>
+<a href="../../../../../../../.local/old_sea_workbench/studies/bench-motion/desk.html">逐帧看跨步 ↗</a>
+<a href="../../../../../../../.local/old_sea_workbench/studies/bench-hand/conflict/desk.html">换步幅与杆角 ↗</a></div>
+<div><h3>换身高后，脚底落到地面以下</h3><a class="screen" href="walk23.jpg"><img src="walk23.jpg" alt="第 23 帧，两侧足底最低点和离地曲线"></a><p>换成第二组比例和 UAL 步行，检查全长 41 帧。点「足底最低帧」看第 23 帧，左脚低过地面约 15.4 毫米。工作台保留这个误差，后续绑定时再处理脚底接触。</p>
+<a href="../../../../../../../.local/old_sea_workbench/studies/bench-walk/desk.html">看脚底曲线 ↗</a>
+<a href="observations.json">引擎往返记录</a></div>
+</div>
+</section>
+<footer><a href="README.md">实测范围与局限</a><a href="../body-research/README.md">上游资料</a><a href="../../c1/r06/plates/portrait.jpg">旧头模对照</a><a href="../../c2/design/review.html#shape">人体结构设定</a>
+<p>人物停在 C2.1，尚未选择女法师身体或制作头身接合。临时骨架、试杆与静态裁片只用于检查工作台。</p></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const studies="../../../../../../../.local/old_sea_workbench/studies/bench-";
+const comparisons=[
+ ["front","正面","肩关节中心距从 335.4 增至 373.3 毫米，身高从 1665.9 增至 1754.7 毫米。量的是关节中心，外轮廓另看图。"],
+ ["side","右侧","大腿和小腿加长。以脚底为基准，骨盆随之抬高。头形保持原样，随颈根整体向上移动。"],
+ ["back","背面","两版髋关节间距都为 220.7 毫米。看肩线变宽时，上臂、背部和两腿的相对位置。"],
+ ["other","左斜","镜头没有追着人移动。杖尾在这一个姿势点地，握高随比例重新校准，右手随身体升高。"],
+ ["neck","肩颈","两版用同一部近景相机。B 的头顶贴近上沿，这组只读颈根和肩线。保护范围属于试件自己的头。"],
+ ["palm","腕手","两版手臂长度相同。重新量一次点地握高，从 1152.0 变为 1240.9 毫米，运动中不会逐帧吸地。"],
+ ["sole","足底","双脚都落在同一平面。站距来自校准姿势，05 的修订脚位另见上方俯视图。"],
+ ["hand","杆径与手腕","同时改变直径与偏腕角，保持握高。指间空隙仍清楚可见，交面检查无法判断握持力度。","16 毫米 · −12°","36 毫米 · −24°","hand/pair"],
+ ["offset","故意穿掌","两版都是 24 毫米杆。推入后手掌测点比杆面深约 10 毫米，杆与皮肤有 130 对面相交。单看这个角度很容易漏掉。","原握点","向掌内移 13 毫米","hand/penetrate"],
+ ["drape","落布前后","对同一张纸样先求开口袖、活动下摆，再求肩披。比较背部褶皱、下缘和袖口。这里只求静止形状。","初始包覆","三片分别落布","cloth/pair"],
+ ["belt","放开腰束","腰束放开，袖缝比例改为 55%，再求形。衣片均可撤回。肩披会随下层的形状一起改变。","束腰 · 全袖缝","放腰 · 短袖缝","cloth/waist"]
+];
+const shots=[
+ ["homebody","首页","工具和人物分开存放。新建全身使用通用头身。右侧列出本类别上次的工作，切换类别不会把人物头移到新试件。"],
+ ["shape","比例","左上角注明底网。右侧调肩、肢体与手足，点「应用更改」才更新几何。旁窗钉住握点，主窗可以自由转。"],
+ ["grip","持物","调手腕、手指、杆径和握高。用一次点地校准检查这个姿势下的杆长与手的位置。"],
+ ["cloth","裁片","在选择的动作帧上改针点、缝边和下摆。原纸样、初始包覆与落布副本分开存放。"],
+ ["compare","对照","记住 A 后继续改 B。换机位、开关层、复查动作中的接触，或导出能同步旋转的检视页。"],
+ ["versions","版本","保留可编辑源和每次改动的理由。相机、动作帧或可见层不一致的图片不能当作同条件对照。"]
+];
+function choose(id,items,selected,render){
+ const host=el(id);
+ items.forEach(row=>{
+  const b=document.createElement("button");
+  b.textContent=row[1];b.type="button";
+  b.onclick=()=>{
+   for(const item of host.children)item.setAttribute("aria-pressed",String(item===b));
+   render(...row);
+  };
+  host.append(b);
+ });
+ host.children[selected].click();
+}
+choose("choices",comparisons,0,(slug,label,text,a="原比例",b="改肩距与腿长",path)=>{
+ for(const [id,name] of [["A",a],["B",b]]){
+  const file=slug+"-"+id.toLowerCase()+".jpg";
+  el("open"+id).href=el(id).src=file;
+  el(id).alt=label+" · "+name;el("note"+id).textContent=id+"　"+name;
+ }
+ el("reading").textContent=text;
+ el("live").textContent=path?"同步旋转两版 ↗":"查看两版记录 ↗";
+ el("live").href=studies+(path?path+"/desk.html":"body/history.html#01-proportion/"+slug);
+});
+choose("panels",shots,1,(slug,label,text)=>{
+ el("original").href=el("work").src=slug+".jpg";
+ el("work").alt="工作台实拍 · "+label;
+ el("instruction").textContent=text;
+});
+</script>
+</body>
+</html>

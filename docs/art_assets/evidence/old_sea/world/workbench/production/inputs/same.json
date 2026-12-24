@@ -1,0 +1,9 @@
+{
+  "operations": [
+    {"tool":"detach","piece":"sleeve"},
+    {"tool":"detach","piece":"skirt"},
+    {"tool":"detach","piece":"cape"},
+    {"tool":"graft","source":"donor/edit.blend","object":"OS.Body","body":{"height_mm":1400},"head":{"height_mm":1420},"gap_mm":24,"slot":1,"carry":["Eye.R","Eye.L"],"omit":["Eye.L","Eye.R"],"anchor":"Head"},
+    {"tool":"inflate","mask":{"center":[203,20,1290],"radius":[88,88,85]},"mm":4,"level":"top","name":"接合后重新编辑"}
+  ]
+}

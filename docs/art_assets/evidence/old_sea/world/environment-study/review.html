@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>旧海之下 · 环境研究第一批</title>
+<style>:root{--paper:#faf8f2;--ink:#183c41;--muted:#486166;--edge:#b5c9c5;--teal:#126566;--rust:#9d4723;--mist:#e7efea;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;scroll-padding-top:4.5rem;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p,figure,ul,ol,dl,dd{margin:0}
+body{overflow-wrap:anywhere}
+main,header,footer,.nav{max-width:1300px;width:92%;margin:auto}
+a{color:var(--teal);text-underline-offset:.25em;text-decoration-thickness:1px}
+a:hover{color:var(--rust)}
+a:focus-visible,label:focus-visible,summary:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+img{display:block;width:100%;height:auto}
+figure a{display:block;cursor:zoom-in}
+figcaption,.sm{color:var(--muted);font-size:.84rem;line-height:1.75}
+figcaption{margin-top:.64rem}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--edge)}
+.nav{display:flex;gap:2rem;align-items:center;min-height:3.5rem;line-height:1.3}
+.nav a{text-decoration:none;font-size:.86rem;white-space:nowrap}
+.nav .name{margin-right:auto;font-weight:700;font-size:1.02rem;letter-spacing:.14em;color:var(--ink)}
+.nav .last{font-weight:650;color:var(--rust)}
+header{display:grid;grid-template-columns:1fr 1.65fr;gap:3.6%;align-items:center;padding:4rem 0 3rem}
+.tag{font-size:.8rem;line-height:1.65;letter-spacing:.1em;font-weight:650;color:var(--teal)}
+h1,h2,h3,.large{font-family:var(--serif);font-weight:700;text-wrap:balance;letter-spacing:.02em}
+h1{font-size:clamp(3em,6vw,5.35em);line-height:1.25;margin:.25em 0}
+h2{font-size:clamp(1.7em,3vw,2.52em);line-height:1.35}
+h3,.large{font-size:1.35rem;line-height:1.55}
+.lede{font-size:1.07rem;max-width:24em}
+.action{display:flex;align-items:center;gap:1.35rem;flex-wrap:wrap;margin-top:1.6rem;font-size:.92rem}
+.action a:first-child{padding:.55em 1.18em;background:var(--teal);color:white;text-decoration:none;border-radius:2px}
+.action a:first-child:hover{background:var(--ink)}
+.call{padding:1.35rem 1.8rem;background:var(--mist);border-left:3px solid var(--teal);font-size:.98rem}
+.call strong{color:var(--teal)}
+.call a{white-space:nowrap}p{text-wrap:pretty}
+section,footer{margin-top:3.4rem;border-top:2px solid var(--ink);padding:1.6rem 0 1rem}
+.title{display:grid;grid-template-columns:4.3rem 1fr;align-items:baseline;margin-bottom:1.15rem}
+.no{font-family:Georgia,serif;font-size:1.85rem;line-height:1.4;color:var(--rust)}
+.intro{grid-column:2;margin:.64rem 0 .3rem;max-width:46rem;color:var(--muted)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin:1.15rem 0 1.7rem}
+.notes p,.story p,.column p{margin-top:.55em}
+.notes strong,.tip,.story strong,.column strong{color:var(--rust);font-weight:650}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative}
+.tabs input{position:absolute;left:1rem;opacity:0;pointer-events:none}
+.tabs label{display:block;text-align:center;cursor:pointer;border-bottom:1px solid var(--edge);background:var(--mist);letter-spacing:.05em;padding:.64rem .15rem;font-weight:600}
+.tabs label:hover{background:#d2e3df}
+.tabs input:checked+label{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tabs input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.panel{grid-column:1/-1;display:none;margin-top:1.2rem}
+.panel h3{font-size:1.16rem}
+#lake:checked~.lake,#meadow:checked~.meadow,#return:checked~.return{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2.6rem;margin:1.6rem 0}
+.two>div{padding:1.25rem 0;border-top:1px solid var(--edge)}
+.story{line-height:1.82}
+.story p{color:var(--muted)}
+.source{font-size:.87rem;display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem}
+.board{border:1px solid var(--edge);border-radius:2px}
+.sheet{margin-top:1.45rem}
+details{padding:.75rem 0 .9rem;border-top:1px solid var(--edge)}
+summary{cursor:pointer;font-size:1rem;font-weight:600;color:var(--teal)}
+summary:hover{color:var(--rust)}
+details p{padding:.55em 0 .3em;max-width:55em}
+.measure{margin:1.7rem 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--mist);padding:1.5rem 0}
+.measure>div{padding:.1rem 1.45rem;border-right:1px solid var(--edge)}
+.measure>div:last-child{border-right:0}
+.bignum{font-family:Georgia,serif;font-size:2.05rem;line-height:1.2;display:block;color:var(--teal)}
+.measure small{font-size:.74rem;letter-spacing:.05em;margin-left:.3rem;color:var(--muted)}
+.measure dd{font-size:.87rem;margin-top:.4rem}
+.row{display:grid;grid-template-columns:1fr 2.2fr 2.2fr;gap:1.8rem;padding:1rem 0;border-bottom:1px solid var(--edge)}
+.row h3{font:650 1.03rem/1.7 -apple-system,"PingFang SC",sans-serif;color:var(--teal)}
+.row p{font-size:.95rem}
+.row p:last-child{color:var(--muted)}
+.border{border-top:1px solid var(--edge)}
+.hint{font-size:.9rem;line-height:1.75;color:var(--muted);margin:.9rem 0}
+.column{padding:1.2rem 0}
+.column>p{max-width:52rem}
+footer{display:flex;justify-content:space-between;padding-bottom:4rem;color:var(--muted);font-size:.88rem}
+@media(max-width:1000px){
+html{font-size:16px}.nav{gap:1.2rem}header{padding:2.6rem 0 1.9rem;grid-template-columns:1fr 1.4fr}.measure>div{padding:0 .8rem}.row{gap:1.15rem}.two{gap:1.5rem}.action{gap:.9rem}
+}
+@media(max-width:770px){
+html{scroll-padding-top:3.5rem}nav{position:static}.nav{flex-wrap:wrap;gap:.55rem 1.12rem;padding:.78rem 0}.nav .name{flex-basis:100%}
+header,.two,.notes{grid-template-columns:1fr;gap:1rem}header{padding:1.8rem 0 1.1rem}
+h1{font-size:3.2em;line-height:1.18}
+h2{font-size:1.6em}.no{font-size:1.35rem}.title{grid-template-columns:2.6rem 1fr}.intro{grid-column:1/-1}
+.lede{font-size:1rem;max-width:100%}.action{margin-top:1rem}.call{padding:.95rem 1rem}
+section,footer{margin-top:2.3rem;padding:1.15rem 0 .4rem}
+.measure{grid-template-columns:repeat(2,1fr);row-gap:1.5rem;margin:1rem 0}
+.measure>div:nth-child(even){border:0}.bignum{font-size:1.7rem}.measure dd{font-size:.8rem}
+.tabs label{font-size:.89rem;letter-spacing:0}
+.two{gap:.55rem;margin:1rem 0}.two>div{padding:.95rem 0}.row{display:block}.row p{margin-top:.6rem}.row p:last-child{border-left:2px solid var(--edge);padding-left:.65rem}
+footer{display:block;padding-bottom:2rem}
+}
+@media print{
+@page{size:A4;margin:13mm}html{font-size:10.5pt;background:white}nav,.action,summary,.tabs input,.tabs label,.source,footer{display:none}
+main,header{width:100%;margin:0 auto}header,section{padding:8pt 0}section{break-before:page;margin:0}
+.tabs{display:block}.panel{display:block;break-before:page}.panel.lake{break-before:auto}
+figure,.notes,.row,.sheet,.two{break-inside:avoid}.panel figure img,.sheet img{max-height:146mm;object-fit:contain}
+a{color:inherit;text-decoration:none}
+}</style>
+</head><body id="top">
+<nav aria-label="评阅章节"><div class="nav">
+<a class="name" href="#top">旧海之下</a>
+<a href="#views">六图</a><a href="#routes">选型</a><a href="#reuse">旧库</a><a href="#land">地理</a><a href="#kit">构件</a><a href="#world">交接</a><a href="#light">光色</a><a class="last" href="#review">讨论</a>
+</div></nav>
+<header>
+<div><p class="tag">环境研究　/　第一批　 2026.12.21</p>
+<h1>旧海之下</h1>
+<p class="lede">在岸边看见湖心的缺环，转身看见被风吹开的草海。登上环顶，再认出水退去以前的岸。</p>
+<div class="action"><a href="#views">看三组对照 ↓</a><a href="#review">先看待讨论的取舍</a></div></div>
+<figure><a href="../../../../../art_research/studies/old_sea/01a-horizon.png"><img src="../../../../../art_research/studies/old_sea/01a-horizon.png" width="1672" height="941" alt="01A 定调原画，近处是黑岩，远处是水天之间的缺环。"></a><figcaption>01A　岸边望湖　·　原始定调图　/　点击图片可看原尺寸</figcaption></figure>
+</header>
+<main>
+<p class="call"><strong>送评范围　</strong>本页对读六张原画、W1 历史画面与五张新研究图。本批没有新增实机画面或改动资产。<a href="README.md">查看八项正文与文件索引</a></p>
+<section id="views">
+<div class="title"><span class="no">01</span><h2>同一座湖的三个方向</h2>
+<p class="intro">切换下方视线。每组自左向右为原画、W1 白模和 W1 参考光。后两列来自同机位，保留旧人物作为历史记录。原画的相机参数未知，比较重心、遮挡和空间关系。</p></div>
+<div class="tabs" role="group" aria-label="三向画面对照">
+<input type="radio" name="view" id="lake" aria-controls="lake-panel" checked><label for="lake">岸边望湖</label>
+<input type="radio" name="view" id="meadow" aria-controls="meadow-panel"><label for="meadow">原地转身</label>
+<input type="radio" name="view" id="return" aria-controls="return-panel"><label for="return">登高回望</label>
+<div id="lake-panel" class="panel lake">
+<figure><a href="../10-lake.jpg"><img src="../10-lake.jpg" width="3272" height="1836" alt="原图与 W1 历史实机并排。岸石与宽台，两种距离下看湖心环廊"></a>
+<figcaption>岸石与宽台，两种距离下看湖心环廊　·　<a style="display:inline" href="../../../../../art_research/studies/old_sea/01a-horizon.png">原图 01A</a>　<a style="display:inline" href="../../../../../art_research/studies/old_sea/01b-sanctuary.png">原图 01B</a></figcaption></figure>
+<div class="notes"><div><h3>01A　视线先到堤，还是先到湖心</h3><p>白模中的连续亮边抢走了注意力。先撤去参照水面，看围边在哪些里程露出。改变透底或倒影，不能消除露在空气中的石边。</p></div><div><h3>01B　走近后看得见它怎样立起来</h3><p>从岸石到宽台，遗迹主体占画幅从约 19% 增至 51%。先保这个变化。柱根、拱洞与残端要有前后层次，宽台不用再造岸边的树和池。</p></div></div>
+</div>
+<div id="meadow-panel" class="panel meadow">
+<figure><a href="../11-turn.jpg"><img src="../11-turn.jpg" width="3272" height="1836" alt="原图与 W1 历史实机并排。同一块岸石原地转身，面对根、环、草和远拱"></a>
+<figcaption>同一块岸石原地转身，面对根、环、草和远拱　·　<a style="display:inline" href="../../../../../art_research/studies/old_sea/02a-high-water.png">原图 02A</a>　<a style="display:inline" href="../../../../../art_research/studies/old_sea/02b-inland.png">原图 02B</a></figcaption></figure>
+<div class="notes"><div><h3>02A　树根、耳座和铜环各有支点</h3><p>树根抱住落石，铜环受力处有磨痕。撤树后耳座仍能说明用途。远方的悬水在有来源和去向之前留作设想。</p></div><div><h3>02B　草海先为旧拱留一条视线</h3><p>朝旧拱中孔看，历史探测里高程 +8.6 m 仍被地形挡住，+8.8 m 才可见。先保低草和树群间的缺口，再调穗高与风浪。</p></div></div>
+</div>
+<div id="return-panel" class="panel return">
+<figure><a href="../12-return.jpg"><img src="../12-return.jpg" width="3272" height="1836" alt="原图与 W1 历史实机并排。高处望向旧海岸和来路，前景有实际遮挡"></a>
+<figcaption>高处望向旧海岸和来路，前景有实际遮挡　·　<a style="display:inline" href="../../../../../art_research/studies/old_sea/03a-old-shore.png">原图 03A</a>　<a style="display:inline" href="../../../../../art_research/studies/old_sea/03b-causeway.png">原图 03B</a></figcaption></figure>
+<div class="notes"><div><h3>03A　先让人找到旧岸在哪儿断开</h3><p>回望台离旧码头约 1.16 km。按历史取景，12 m 的正对宽度约占 13 像素。坡口、明暗与成组树影比单块砌石更有助于辨认。</p></div><div><h3>03B　沿桩列找出刚才走过的堤</h3><p>俯看要能分清水下的堤顶和更深的堤肩。最近的一段允许被拱廊挡住。移到侧面时，走过的弯道应能重新接起来。</p></div></div>
+</div>
+</div>
+<div class="source"><a href="01-views.md">逐图分析</a><a href="../assembly.md#views">W1 原始观察与机位</a></div>
+</section>
+<section id="routes">
+<div class="title"><span class="no">02</span><h2>哪些成熟方法适合这张地图</h2><p class="intro">选型时先问一件事。改一段路、移走一块石头，别处已经完成的工作还能不能留下来。</p></div>
+<div class="two story">
+<div><h3>山坡会改，母件要留得住</h3><p>借 <a href="https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn">Guerrilla 的布置经验</a>，让路、坡与植被排除范围一起更新。沿用现有测线和离线分块。活动石件保留自己的身份，手工摆放的树根保留局部调整。</p></div>
+<div><h3>先把两条廊拼回同一处</h3><p>借 <a href="https://www.gamedeveloper.com/design/skyrim-s-modular-approach-to-level-design">Bethesda 的模块闭合试验</a>。沿旧海的弧线分别计算端面和高差，检查两廊会合及低路净空。压顶与断端随后再精修。</p></div>
+<div><h3>风吹过同一块地</h3><p>从 <a href="https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis">整体弯曲和叶片响应</a>分开看起。按 <a href="https://docs.godotengine.org/en/4.5/tutorials/performance/using_multimesh.html">Godot 的整组裁剪方式</a>，让相同分布换几种分块，比较折返跳变、过绘和提交。</p></div>
+<div><h3>一条地平线，一轮太阳</h3><p>借<a href="https://www.advances.realtimerendering.com/s2021/jpatry_advances2021/index.html">整场照明经验</a>。从静置天光开始。用平望、俯看、转身和移出画面比较水与天空。新增反射视图和体积效果逐项算代价。</p></div>
+</div>
+<details><summary>什么时候值得增加生产工具</summary><p>先量一次改动牵连了多少地块、手工位置、碰撞与烘焙。若源端反复编辑仍明显受限，再拿同一地段做工具导入与回写比较。Terrain3D 暂作候选，尚无安装或迁移决定。</p></details>
+<div class="source"><a href="02-methods.md">阅读选型对照与一手资料</a></div>
+</section>
+<section id="reuse">
+<div class="title"><span class="no">03</span><h2>旧海岸留下了哪些能继续用的东西</h2><p class="intro">静态追溯 44 件模型、12 组预制组合与已知调用方。原件、生成源、导入设置和既有引用均保留。清点没有给任何文件下删除结论。</p></div>
+<dl class="measure"><div><dt class="bignum">9<small>件</small></dt><dd>植物、根与草簇</dd></div><div><dt class="bignum">7<small>件</small></dt><dd>地质与旧地形</dd></div><div><dt class="bignum">21<small>件</small></dt><dd>砌体与拱券</dd></div><div><dt class="bignum">7<small>件</small></dt><dd>水工构件</dd></div></dl>
+<div class="row border"><h3>旧砌石</h3><p>工坊已有原料入口。原尺寸宽约 0.845 m，P 处平座宽 0.72 m。原文件是单壳，含 44 个三角面。</p><p>先换宽座和小座，查落点、悬出与真实接触。不能把缩放过的样本直接当作原尺结果。</p></div>
+<div class="row"><h3>三壳落石</h3><p>一个模型含三个彼此分离的闭壳，面数各 88、88、112。工坊里的这件走普通刚体。</p><p>保留其外观与刚体参考价值。当前单一闭合凸体入口无法整件接管。不能用凸包把空处填成库存。</p></div>
+<div class="row"><h3>旧直渠与池</h3><p>直渠碰撞净宽 0.90 m，P 要 1.20 m。钙华池的碰撞是一只整盒。</p><p>底壁分件与矿缘造型可借。空口、池底和承托须从实际净腔核对。</p></div>
+<div class="row"><h3>草簇与高穗</h3><p>旧场景直接读两份模型，按旧盆地分布。薄场景查不到上级引用，也不能据此判闲置。</p><p>保留草形和叶片权重。根部、方向、分布和裁剪重回当前地形检查。</p></div>
+<details><summary>附表之外，一份旧桥段有三个实际使用方</summary><p>旧海岸 8 处、眺望场景 4 处、工坊蓄水廊 2 处，共同引用同一份河谷桥段。完整跨与残端分开组合。这个例子也说明了为什么退役旧场景前要分开查共享件。<a href="03-reuse.md#viaduct">查看源件和实例位置</a></p></details>
+<div class="source"><a href="03-reuse.md">从源件到工坊</a><a href="03-parts.md">逐件追溯附表</a></div></section>
+
+<section id="land">
+<div class="title"><span class="no">04</span><h2>从原来的地面到真正踩着的地方</h2><p class="intro">A 是现岸，D 是旧码头，F 是环廊起点，H 是回望台。旧海面高出今日湖面 16 m。只在裸露岩层和相应高程的交线上保留旧痕，经过谷口时断开。</p></div>
+<figure class="sheet"><a href="04-site.svg"><img class="board" src="04-site.svg" alt="场地与改动传播，橙色标出堤面已入水而围边可能露出的里程。"></a><figcaption>图 04　按 W0 样线与 W1 地理索引重绘。剖面沿浅堤里程展开，竖向放大。</figcaption></figure>
+<div class="notes"><div><h3>约 93 m 的堤边值得先查</h3><p>全堤约 625 m，静水下约 421 m。按中线与 11 cm 围边估算，其中约 93 m 可能堤面已入水而边沿仍露出。这是筛查范围，尚未扣除缺口和端部。</p></div><div><h3>同一坐标上可以有三种高度</h3><p>池底中央的原床为 +1.291 m，切开后底板为 +1.10 m，标面为 +1.32 m。若散布、透底和碰撞全读原床，22 cm 水深就只剩约 3 cm。</p></div></div>
+<div class="source"><a href="04-site.md">查看坐标与修改影响</a><a href="../alignments.csv">原始样线</a></div></section>
+<section id="kit">
+<div class="title"><span class="no">05</span><h2>哪些部分必须能单独离开</h2><p class="intro">看池口和一整跨。尺寸相同未必能共用整个构件，外形不同也可以共用接头。拆下一个部分时，支撑、碰撞、近远显示和留在原处的东西要一起核对。</p></div>
+<figure class="sheet"><a href="05-pool.svg"><img class="board" src="05-pool.svg" alt="P 浅池的俯视与剖面，出口、三阶下游和旧构件对照。"></a><figcaption>图 05a　独立唇石的下方有真实底板。移唇后保留第一阶，并可另设有实物的接收边界。</figcaption></figure>
+<div class="column"><h3>528 升只是图纸上的量</h3><p>1.20 × 2.00 m 的矩形池，22 cm 深时约 528 L。现有一条初始化路径在同样的外包里铺椭圆，同量折算约 28 cm 深，几乎吃完 6 cm 余高。正式判断仍要看真实初态和运动。先在干态检查出口及底床。</p></div>
+<figure class="sheet"><a href="05-arcade.svg"><img class="board" src="05-arcade.svg" alt="南 07 立面及两廊、拱下通路的平面关系。"></a><figcaption>图 05b　按 W1 接头复算。踏段和支承的拆分仅为设计候选。</figcaption></figure>
+<div class="column"><h3>同样约 11.025 m 的轴距，两侧差了 9 级</h3><p>南侧第七跨上升 2.55 m，北侧上升 3.90 m。保持每级 15 cm，分别需要 17 级与 26 级。先共用端面、支点和砌筑方法。踏段按坡势重排，还须留足低路穿过南 07、南 05 的净空。</p></div>
+<div class="source"><a href="05-kit.md">七组构件、接头与第二种用法</a></div></section>
+<section id="world">
+<div class="title"><span class="no">06</span><h2>石头搬走以后，原来的位置要空出来</h2><p class="intro">能显示、能站立、能作为普通刚体运动、能移交给共享物质系统，需要分别证明。现有白模把碰撞主体挂在网格下，接管入口沿网格的祖先找原主体。照搬可能留下第二份碰撞。</p></div>
+<figure class="sheet"><a href="06-handoff.svg"><img class="board" src="06-handoff.svg" alt="从原物到交接、注册、共同物理步及退出的流程图。"></a><figcaption>图 06　依现有接口整理的顺序。尚未在旧海完成实体接管。</figcaption></figure>
+<div class="notes"><div><h3>石件失去原来画的纹理怎么办</h3><p>接管后的表面会重建顶点、面法线和新面标记。原贴图坐标与顶点色不会自动保留。先检查同一块石的层理能否跟着旧面转动，断面能否延续同一层矿脉。</p></div><div><h3>哪一步失败决定保留什么</h3><p>几何准入前被拒，原物应完好。若绑定后失败，旧碰撞可能已退出，账上也可能已有记录。停止并核对本次装配，不能直接再接管一次。</p></div></div>
+<details><summary>为什么去掉无限平面，还要再查下游</summary><p>Jolt 的可选碰撞地面与材料求解读的共同下界是两件事。撤掉前者，后者仍可能托住本应下落的物质。下游末端低于湖面 14 cm，照抄零高床面会截断真实底床。</p></details>
+<div class="source"><a href="06-handoff.md">查看源代码依据和边界</a></div></section>
+<section id="light">
+<div class="title"><span class="no">07</span><h2>从岸上看见天空，从高处看见来路</h2><p class="intro">石堤不动，仰俯角变了，水面反光与水下能看见的部分都会变。先用无风平面查清数量级，再决定哪一种简化值得在实景里试。</p></div>
+<figure class="sheet"><a href="07-water.svg"><img class="board" src="07-water.svg" alt="22 cm 水深下的平面折射、屏幕直线段和反射率估算。"></a><figcaption>图 07　理想水面推演，未计浑浊、遮挡、波浪及曝光。依据为 PBRT 第 4 版的折射与界面反射。</figcaption></figure>
+<div class="notes"><div><h3>一轮太阳，两个整场条件</h3><p>先试珍珠灰天光，再试雨后低角度金光。一次行走里全场共享同一个时刻。撤去雾与倒影，拱脚厚度、谷口缺口和两道岸线仍须成立。</p></div><div><h3>同一股风，转过 90° 的草</h3><p>旧材质用世界坐标取波相，又把风向位移加在局部顶点上。换一个摆放角度，风可能跟着转。先用同一根点和两种朝向分辨方向与摆幅。</p></div></div>
+<details><summary>已经退回的水冰效果怎样处理</summary><p>主线工坊正在修正短光程过蓝和局部光照缺失。旧海先提供真实底床、天光和遮挡条件，等材料接口交付再验证同一薄层在不同环境里是否能读清。旧效果不作为画面标准。</p></details>
+<div class="source"><a href="07-look.md">分层、换光与光路推算</a><a href="https://pbr-book.org/4ed/Reflection_Models/Specular_Reflection_and_Transmission">PBRT 光路依据</a></div></section>
+<section id="review">
+<div class="title"><span class="no">08</span><h2>讨论第二批之前，先划清四个小问题</h2><p class="intro">建议用现成的件、测线与公共接口做最小对照。凡是第二次换用还要复制源件、重修整张图或按地点写特殊规则的做法，都要再评估。</p></div>
+<div class="row border"><h3>甲　石件换手</h3><p>原尺放在宽座和小座。换一块形状不同的石，再换一个没参与校调的落点。</p><p>看接触、位置、层理与身份是否连续。另查三壳落石被拒时，原物是否仍完整。</p></div>
+<div class="row"><h3>乙　干态撤唇</h3><p>独立撤掉唇石，换接收端，核池底和三阶下游的实际开口。分别查静态碰撞与材料支撑。</p><p>只确认有证据的几何与支承。实水需要另外确认初始形状、有限来源和接收去向。</p></div>
+<div class="row"><h3>丙　局部重建</h3><p>改一段岸线与一段踏步，重建再恢复。检查手工摆放、两廊闭合和拱下支路。</p><p>记录每次必须重摆、重导、重烘的范围。手工内容留不住就先解决覆盖问题。</p></div>
+<div class="row"><h3>丁　跨坡来风</h3><p>同一批草和树换朝向、坡度与风。控制总量不变，整组与分块对照。</p><p>检查最差背光和折返时的跳变、根部、风向与真实帧时。先不全图铺设。</p></div>
+<p class="hint">性能参考限于当时的工况。W1 历史 6,720 帧中，帧间隔 P95 为 6.63 ms，最慢 23.58 ms，有 9 帧超过 16.6 ms。工坊的固定步与真实时钟另计，不能把两边的耗时直接相加或相减。</p>
+<div class="call"><strong>当前停点　</strong>八项研究已交，第二批等讨论确认。建议保留原工具和旧件，先验证这四项。暂缓人物视角、正式资产、实水和魔法。</div>
+<div class="source"><a href="08-trials.md">验证条件与退回依据</a><a href="README.md">全部八项</a><a href="../../../../v2/old_sea.md#environment">技术路线</a><a href="../../../../v2/execution_roadmap.md#playable-world">主线停点</a></div>
+</section></main>
+<footer><span>旧海之下　/　World Session　·　环境研究第一批</span><a href="#top">回到页首 ↑</a></footer>
+</body></html>

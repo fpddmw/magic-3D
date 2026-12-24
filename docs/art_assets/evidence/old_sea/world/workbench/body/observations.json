@@ -1,0 +1,1024 @@
+{
+  "date": "2026-12-21",
+  "type": "tool only",
+  "subject": "MPFB hm08. No character file loaded.",
+  "measurement": "Godot GLTFDocument, imported static axes and hierarchy, decoded animation with a BoneAttachment3D under StaffSocket. CPU reference from imported weights, 61 skin points including all nine with 5 influences. The rod was attached in the harness even when hidden. Not a runtime scene or GPU capture.",
+  "exporter": "Blender 4.5.3 macOS. primitive_extract.py:73 matmul warnings also reproduced on a new one-bone UV sphere in factory settings. Checked all GLB float accessors, normals, indices, joint indices and normalized skin sums before reporting. Warnings not suppressed.",
+  "matmul_on_probe_reexport": {
+    "calls": 12,
+    "vectors": 92749,
+    "max_abs_diff_from_einsum": 0.0,
+    "identity_matrices": true
+  },
+  "library": {
+    "body.json": "9030a7de4e501c74c9a933d9e241a2546d3b0026d28d448f4ff0c54175897acb",
+    "body.npz": "d55fb8c178a1a76b74e514b24ef669b5dd0deee47b9919356605b06591428c10"
+  },
+  "paired_views": {
+    "front": {
+      "setup_sha256": "8ff3825e6ad43fb56a76eff9b9d652d2798befc17fc0c296cc3d24dbf528f108",
+      "original_png": [
+        "fe9e8c05d04600418421127f7e7848a1d2f7f9d2a4112e34f0d1d77555572deb",
+        "6fd4e537daab222e2e0472e50c66992f874796227d0a37912a93fcee80cdfe57"
+      ]
+    },
+    "other": {
+      "setup_sha256": "bc981ecec3e63475ad80eee54b99e3b26066d8265db0bfc514a99e20f92ba41d",
+      "original_png": [
+        "2afcf91c65ab73b7a08362e87b15e42bc48ba28f960a9e3402cddf2c0f0d4bab",
+        "d3859f843c5a336d262a3b7e35ab74f378b2f7c3bd36dc1b440a09a187eb36b9"
+      ]
+    },
+    "side": {
+      "setup_sha256": "257e06d65997dd61df2b21f86d86a87253a6fb7a72544a7730740a0bb3bb56f0",
+      "original_png": [
+        "b9c05980e923a2aa1d3bbeca669b86cb3e4e581b773538170e6eece2d8f712c4",
+        "5ef17fa07a99eb7d6ea758381d0bebdaa35baeac40a20ff1bef15092b6c0e1cb"
+      ]
+    },
+    "back": {
+      "setup_sha256": "e2fe52deedb7c51b33117804cce5497c39b5691cb36bd7218047d4107ebca887",
+      "original_png": [
+        "5960751f96e72f113819821510b167affc3103da389419c7abc4eb21ec0e53dc",
+        "d7dcf2767af1f57117b92c5bbf8144237689bb4b0d28e90b19e1df45c3cbd488"
+      ]
+    },
+    "neck": {
+      "setup_sha256": "882d5886637c26f86057e59c4895f6297b9658c2ae3b25977ccef79c07c9b4c8",
+      "original_png": [
+        "2f2b4ffa9e5c998b505c54c7271da629f1514f3ed13b37fa796c4b6424edc275",
+        "1cdc871f87a3d204add5ccb465a0572d54658b557f5ba75cc1d5b3551d2e652f"
+      ]
+    },
+    "palm": {
+      "setup_sha256": "2edc9aec27039ebd47065838e1708171ec844f76269eb97abb61dad6080fbeb2",
+      "original_png": [
+        "4a4479744bc32ec1b22d007f2d132bfaaabd0da3cb30b6880ce15363bcb43d3d",
+        "ce28e929c9f8795aa38044109e114d2fce6f01c0521f119859dc6320cf9547e2"
+      ]
+    },
+    "sole": {
+      "setup_sha256": "92a579fdef847745c73118c493598d9f389e2c274aae6bcd1a51dac6acc8cc5c",
+      "original_png": [
+        "f79996dd3f7a63c8bb213a82cd431faf3d43d37c791f8f11bb865eb417ce789e",
+        "31a3f6e348582051d601bb127ad3833d33fa855976347507207256020a8d2b56"
+      ]
+    }
+  },
+  "probe_head": {
+    "vertices": 4364,
+    "movement_mm": [
+      0.0,
+      0.0,
+      88.851997
+    ],
+    "after_translation_max_mm": 0.0
+  },
+  "round_trip": {
+    "neutral": {
+      "pose": "rest",
+      "fps": 30,
+      "clothing": [],
+      "rod_visible": false,
+      "files": {
+        "body.glb": "8da3e4f7b912ef4484b21816085b9ad828f7c18baff7f469bac61e97e43e0e85",
+        "rod.glb": "1a1e3158a798053e2808b69f09b89d2b34a6f72449b7507c1cb005bbdd7ff1d9"
+      },
+      "body.glb": {
+        "accessors": 217,
+        "checked_floats": 280987,
+        "meshes": 3
+      },
+      "rod.glb": {
+        "accessors": 6,
+        "checked_floats": 1728,
+        "meshes": 1
+      },
+      "frames": 1,
+      "root_travel_m": 0.0,
+      "blender": {
+        "version": "4.5.3 LTS",
+        "points": 61,
+        "bones": 54,
+        "joints_mm": 0.0005553557024474211,
+        "skin_rest_mm": 0.00047869616537354887,
+        "skin_mm": 0.0006336060650786549
+      },
+      "godot": {
+        "engine": "4.5.1-stable (official)",
+        "bones": 52,
+        "rig": 54,
+        "axes": 9.80216782409116e-07,
+        "rest_m": 3.7133503383302e-07,
+        "skin": {
+          "histogram": {
+            "2": 20,
+            "3": 23,
+            "4": 9,
+            "5": 9
+          },
+          "points": 61,
+          "rest_mm": 0.0,
+          "worst_mm": 0.0643473613308743
+        },
+        "max_joint_mm": 0.00049712741656549,
+        "rod_mm": [
+          0.000337174782316652,
+          0.000400949232925996
+        ]
+      }
+    },
+    "probe": {
+      "pose": "probe",
+      "fps": 30,
+      "clothing": [
+        "cape",
+        "skirt",
+        "sleeve"
+      ],
+      "rod_visible": true,
+      "files": {
+        "body.glb": "2c228771f3f613a1a443de4d7eb4244e26c55602178ec69fb663546b3d1b73e7",
+        "rod.glb": "1a1e3158a798053e2808b69f09b89d2b34a6f72449b7507c1cb005bbdd7ff1d9"
+      },
+      "body.glb": {
+        "accessors": 248,
+        "checked_floats": 310570,
+        "meshes": 6
+      },
+      "rod.glb": {
+        "accessors": 6,
+        "checked_floats": 1728,
+        "meshes": 1
+      },
+      "frames": 31,
+      "root_travel_m": 0.0,
+      "blender": {
+        "version": "4.5.3 LTS",
+        "points": 61,
+        "bones": 54,
+        "joints_mm": 0.0010163695259414642,
+        "skin_rest_mm": 0.00047869616537354887,
+        "skin_mm": 0.0010094368192219703
+      },
+      "godot": {
+        "engine": "4.5.1-stable (official)",
+        "bones": 52,
+        "rig": 54,
+        "axes": 9.80216782409116e-07,
+        "rest_m": 3.7133503383302e-07,
+        "skin": {
+          "histogram": {
+            "2": 20,
+            "3": 23,
+            "4": 9,
+            "5": 9
+          },
+          "points": 61,
+          "rest_mm": 0.0,
+          "worst_mm": 0.0645972468191758
+        },
+        "max_joint_mm": 0.000619429613379907,
+        "rod_mm": [
+          0.00099246653917362,
+          0.000536441802978516
+        ]
+      }
+    },
+    "height_and_cloth": {
+      "pose": "probe",
+      "fps": 30,
+      "clothing": [
+        "cape",
+        "skirt",
+        "sleeve"
+      ],
+      "rod_visible": true,
+      "files": {
+        "body.glb": "8fa5692582f3fdaf6dcf1f9ca447acde32dd1b842627808369f9283a6ce4aa15",
+        "rod.glb": "b6feff5aa987dd27af89b0f8496a6f3d4123e386c4fbaef8e474890dfeca1ebd"
+      },
+      "body.glb": {
+        "accessors": 247,
+        "checked_floats": 310477,
+        "meshes": 6
+      },
+      "rod.glb": {
+        "accessors": 6,
+        "checked_floats": 1728,
+        "meshes": 1
+      },
+      "frames": 31,
+      "root_travel_m": 0.0,
+      "blender": {
+        "version": "4.5.3 LTS",
+        "points": 61,
+        "bones": 54,
+        "joints_mm": 0.0012028477234012225,
+        "skin_rest_mm": 0.000838711684991722,
+        "skin_mm": 0.0012028477234012225
+      },
+      "godot": {
+        "engine": "4.5.1-stable (official)",
+        "bones": 52,
+        "rig": 54,
+        "axes": 3.43651913681242e-06,
+        "rest_m": 6.21104220499546e-07,
+        "skin": {
+          "histogram": {
+            "2": 20,
+            "3": 23,
+            "4": 9,
+            "5": 9
+          },
+          "points": 61,
+          "rest_mm": 0.0,
+          "worst_mm": 0.0670531444484368
+        },
+        "max_joint_mm": 0.000872958821673819,
+        "rod_mm": [
+          0.00101503053429042,
+          0.00110911093997856
+        ]
+      }
+    },
+    "walk": {
+      "pose": "Walk_Loop",
+      "fps": 30,
+      "clothing": [],
+      "rod_visible": false,
+      "files": {
+        "body.glb": "be4f0dda7a09d9c80586e2dfc869760e05f65aadbaf7992af8cf1c6635cc9324",
+        "rod.glb": "1a1e3158a798053e2808b69f09b89d2b34a6f72449b7507c1cb005bbdd7ff1d9"
+      },
+      "body.glb": {
+        "accessors": 231,
+        "checked_floats": 302669,
+        "meshes": 3
+      },
+      "rod.glb": {
+        "accessors": 6,
+        "checked_floats": 1728,
+        "meshes": 1
+      },
+      "frames": 41,
+      "root_travel_m": 0.0,
+      "blender": {
+        "version": "4.5.3 LTS",
+        "points": 61,
+        "bones": 54,
+        "joints_mm": 0.0021742933756645727,
+        "skin_rest_mm": 0.0004009492329259956,
+        "skin_mm": 0.0024342313626747533
+      },
+      "godot": {
+        "engine": "4.5.1-stable (official)",
+        "bones": 52,
+        "rig": 54,
+        "axes": 3.24232973980543e-06,
+        "rest_m": 6.57049952224042e-07,
+        "skin": {
+          "histogram": {
+            "2": 20,
+            "3": 23,
+            "4": 9,
+            "5": 9
+          },
+          "points": 61,
+          "rest_mm": 0.0,
+          "worst_mm": 0.0691161330905743
+        },
+        "max_joint_mm": 0.00196713676814397,
+        "rod_mm": [
+          0.00139148448852211,
+          0.000769107828091364
+        ]
+      }
+    },
+    "roll": {
+      "pose": "Roll_RM",
+      "fps": 30,
+      "clothing": [],
+      "rod_visible": false,
+      "files": {
+        "body.glb": "06225d1a51c03f65d0b81fdcc3ad9e8e60e7a6431ca71483a45196b713a46066",
+        "rod.glb": "1a1e3158a798053e2808b69f09b89d2b34a6f72449b7507c1cb005bbdd7ff1d9"
+      },
+      "body.glb": {
+        "accessors": 231,
+        "checked_floats": 304833,
+        "meshes": 3
+      },
+      "rod.glb": {
+        "accessors": 6,
+        "checked_floats": 1728,
+        "meshes": 1
+      },
+      "frames": 45,
+      "root_travel_m": 4.832365,
+      "blender": {
+        "version": "4.5.3 LTS",
+        "points": 61,
+        "bones": 54,
+        "joints_mm": 0.004749147585605755,
+        "skin_rest_mm": 0.0009660864179750206,
+        "skin_mm": 0.004649544357837771
+      },
+      "godot": {
+        "engine": "4.5.1-stable (official)",
+        "bones": 52,
+        "rig": 54,
+        "axes": 3.7008917388448e-06,
+        "rest_m": 7.52892844957387e-07,
+        "skin": {
+          "histogram": {
+            "2": 20,
+            "3": 23,
+            "4": 9,
+            "5": 9
+          },
+          "points": 61,
+          "rest_mm": 0.0,
+          "worst_mm": 0.233572223805822
+        },
+        "max_joint_mm": 0.00395028519051266,
+        "rod_mm": [
+          0.00378254753741203,
+          0.00375189824808331
+        ]
+      }
+    }
+  },
+  "ual_frames": {
+    "A_TPose": 6,
+    "Crouch_Fwd_Loop": 61,
+    "Crouch_Idle_Loop": 89,
+    "Dance_Loop": 31,
+    "Death01": 72,
+    "Driving_Loop": 51,
+    "Fixing_Kneeling": 156,
+    "Hit_Chest": 11,
+    "Hit_Head": 13,
+    "Idle_Loop": 76,
+    "Idle_Talking_Loop": 89,
+    "Idle_Torch_Loop": 39,
+    "Interact": 61,
+    "Jog_Fwd_Loop": 29,
+    "Jump_Land": 39,
+    "Jump_Loop": 76,
+    "Jump_Start": 41,
+    "PickUp_Table": 26,
+    "Pistol_Aim_Down": 6,
+    "Pistol_Aim_Neutral": 6,
+    "Pistol_Aim_Up": 6,
+    "Pistol_Idle_Loop": 51,
+    "Pistol_Reload": 51,
+    "Pistol_Shoot": 20,
+    "Punch_Cross": 31,
+    "Punch_Enter": 26,
+    "Punch_Jab": 26,
+    "Push_Loop": 81,
+    "Roll": 45,
+    "Roll_RM": 45,
+    "Sitting_Enter": 40,
+    "Sitting_Exit": 31,
+    "Sitting_Idle_Loop": 51,
+    "Sitting_Talking_Loop": 89,
+    "Spell_Simple_Enter": 16,
+    "Spell_Simple_Exit": 13,
+    "Spell_Simple_Idle_Loop": 63,
+    "Spell_Simple_Shoot": 16,
+    "Sprint_Loop": 21,
+    "Swim_Fwd_Loop": 41,
+    "Swim_Idle_Loop": 101,
+    "Sword_Attack": 46,
+    "Sword_Attack_RM": 46,
+    "Sword_Idle": 51,
+    "Walk_Formal_Loop": 41,
+    "Walk_Loop": 41
+  },
+  "faults": {
+    "crop_written": 4318,
+    "edge_excluded": 46,
+    "drift_mm": 0.0,
+    "hidden": [
+      {
+        "parts": [
+          "skin",
+          "skirt"
+        ],
+        "pairs": 87,
+        "at": [
+          -142.948,
+          167.475,
+          835.622
+        ],
+        "faces": [
+          4128,
+          156
+        ],
+        "visible": false
+      }
+    ],
+    "refused": {
+      "wrong-profile": "工程类型、来源、量纲或版本不符 · profile",
+      "out-of-range": "动作相位超出 probe · 1–31",
+      "locked": "头部已锁定。只在副本明确解除保护后再打开",
+      "crop-m": "只接收带原点号的 MPFB 头部位移",
+      "crop-gnm": "只接收带原点号的 MPFB 头部位移",
+      "id-swap": "点序、面或左右映射已变，未写入原件",
+      "unit": "工程必须是米制，1 Blender 单位 = 1 米",
+      "fps": "动作时基或相位不符",
+      "mirrored": "原始部件、静止轴、权重、挂点或动作轨已改变，保留副本",
+      "root-offset": "原始部件、静止轴、权重、挂点或动作轨已改变，保留副本",
+      "socket-doubled": "骨段姿势存在额外变换或约束",
+      "rod-offset": "原始部件、静止轴、权重、挂点或动作轨已改变，保留副本",
+      "wrong-bind": "原始部件、静止轴、权重、挂点或动作轨已改变，保留副本",
+      "root-track": "原始部件、静止轴、权重、挂点或动作轨已改变，保留副本",
+      "curve": "动作轨插值已改变",
+      "hidden": "分层与方案不符，请从侧栏切换 · sleeve",
+      "seam": "缝边交叉、反向或错接 · sleeve",
+      "edge": "裁片绕序或边的方向错误 · skirt",
+      "paper": "纸样的源人体、动作或单位不符。换形后请重排裁片",
+      "drape": "落布缓存与源体、裁片或相位不符 · cape。先撤去落布",
+      "drape-edit": "落布形体与原裁片不符",
+      "wrist-axis": "原始部件、静止轴、权重、挂点或动作轨已改变，保留副本",
+      "missing-toe": "缺失骨段或附加了未登记骨段"
+    },
+    "mismatch": [
+      "本版正面 · 未生成",
+      "本版右侧 · 未生成",
+      "本版背面 · 未生成",
+      "左斜 · 父版和本版的机位、动作帧、方向、光照、可见层或出图条件不符",
+      "缺少修改目标、依据、保护项、决定理由",
+      "未记观察 · 正面",
+      "未记观察 · 右侧",
+      "未记观察 · 背面",
+      "未记观察 · 左斜",
+      "请从必要视角中指出最弱画面"
+    ]
+  },
+  "camera_probe": {
+    "point": 3931,
+    "results": {
+      "all-back": {
+        "marks": {
+          "背部": [
+            -19.834,
+            -40.715,
+            1224.372
+          ]
+        },
+        "occlusion": {
+          "背部": [
+            "cape"
+          ]
+        },
+        "crossings": []
+      },
+      "all-side": {
+        "marks": {
+          "背部": [
+            -19.834,
+            -40.715,
+            1224.372
+          ]
+        },
+        "occlusion": {},
+        "crossings": []
+      },
+      "all-front": {
+        "marks": {
+          "背部": [
+            -19.834,
+            -40.715,
+            1224.372
+          ]
+        },
+        "occlusion": {},
+        "crossings": []
+      },
+      "below-back": {
+        "marks": {
+          "背部": [
+            -19.834,
+            -40.715,
+            1224.372
+          ]
+        },
+        "occlusion": {},
+        "crossings": []
+      },
+      "below-side": {
+        "marks": {
+          "背部": [
+            -19.834,
+            -40.715,
+            1224.372
+          ]
+        },
+        "occlusion": {},
+        "crossings": []
+      },
+      "below-front": {
+        "marks": {
+          "背部": [
+            -19.834,
+            -40.715,
+            1224.372
+          ]
+        },
+        "occlusion": {},
+        "crossings": []
+      }
+    }
+  },
+  "observed": {
+    "motion": {
+      "pose": "probe",
+      "shown": [
+        "cape",
+        "guide",
+        "rod",
+        "skirt",
+        "sleeve"
+      ],
+      "mm": {
+        "height": 1665.89,
+        "shoulders": 335.43,
+        "hips": 220.73,
+        "upper_arm": 227.61,
+        "forearm": 226.32,
+        "thigh": 421.28,
+        "shin": 381.73
+      },
+      "mesh": {
+        "open_edges": 0,
+        "nonmanifold": 0,
+        "bad_winding": 0,
+        "collapsed": 0,
+        "collar": 46
+      },
+      "frame": 6,
+      "palm": {
+        "point": [
+          -298.7,
+          403.842,
+          1219.415
+        ],
+        "gap": 1.505,
+        "id": 3164
+      },
+      "crossings": [],
+      "visible_pairs_by_frame": {
+        "11": 20,
+        "12": 30,
+        "13": 36,
+        "14": 38,
+        "15": 41,
+        "16": 41,
+        "17": 41,
+        "18": 38,
+        "19": 36,
+        "20": 30,
+        "21": 20
+      },
+      "lowest_skin_mm_and_frame": [
+        -0.0,
+        1
+      ]
+    },
+    "walk": {
+      "pose": "Walk_Loop",
+      "shown": [
+        "guide"
+      ],
+      "mm": {
+        "height": 1754.74,
+        "shoulders": 373.27,
+        "hips": 220.73,
+        "upper_arm": 227.61,
+        "forearm": 226.32,
+        "thigh": 480.63,
+        "shin": 412.32
+      },
+      "mesh": {
+        "open_edges": 0,
+        "nonmanifold": 0,
+        "bad_winding": 0,
+        "collapsed": 0,
+        "collar": 46
+      },
+      "frame": 8,
+      "palm": {
+        "point": [
+          -231.734,
+          253.217,
+          983.008
+        ],
+        "gap": 1.505,
+        "id": 3164
+      },
+      "crossings": [
+        {
+          "parts": [
+            "rod",
+            "skin"
+          ],
+          "pairs": 40,
+          "at": [
+            -213.374,
+            260.041,
+            1008.209
+          ],
+          "faces": [
+            101,
+            3128
+          ],
+          "visible": false
+        },
+        {
+          "parts": [
+            "rod",
+            "skirt"
+          ],
+          "pairs": 26,
+          "at": [
+            -289.333,
+            68.265,
+            698.519
+          ],
+          "faces": [
+            52,
+            440
+          ],
+          "visible": false
+        },
+        {
+          "parts": [
+            "skin",
+            "skirt"
+          ],
+          "pairs": 134,
+          "at": [
+            278.052,
+            86.842,
+            852.229
+          ],
+          "faces": [
+            8240,
+            230
+          ],
+          "visible": false
+        },
+        {
+          "parts": [
+            "skin",
+            "sleeve"
+          ],
+          "pairs": 40,
+          "at": [
+            -104.361,
+            74.151,
+            1119.51
+          ],
+          "faces": [
+            3769,
+            0
+          ],
+          "visible": false
+        },
+        {
+          "parts": [
+            "skirt",
+            "sleeve"
+          ],
+          "pairs": 21,
+          "at": [
+            -141.137,
+            15.516,
+            1093.975
+          ],
+          "faces": [
+            22,
+            18
+          ],
+          "visible": false
+        }
+      ],
+      "visible_pairs_by_frame": {},
+      "lowest_skin_mm_and_frame": [
+        -15.409,
+        23
+      ]
+    },
+    "hand/pair": {
+      "pose": "grasp",
+      "shown": [
+        "guide",
+        "rod"
+      ],
+      "mm": {
+        "height": 1665.89,
+        "shoulders": 335.43,
+        "hips": 220.73,
+        "upper_arm": 227.61,
+        "forearm": 226.32,
+        "thigh": 421.28,
+        "shin": 381.73
+      },
+      "mesh": {
+        "open_edges": 0,
+        "nonmanifold": 0,
+        "bad_winding": 0,
+        "collapsed": 0,
+        "collar": 46
+      },
+      "frame": 1,
+      "palm": {
+        "point": [
+          -315.797,
+          372.108,
+          1174.772
+        ],
+        "gap": 1.309,
+        "id": 3164
+      },
+      "crossings": [],
+      "visible_pairs_by_frame": {},
+      "lowest_skin_mm_and_frame": [
+        -0.0,
+        1
+      ]
+    },
+    "hand/penetrate": {
+      "pose": "grasp",
+      "shown": [
+        "guide",
+        "rod"
+      ],
+      "mm": {
+        "height": 1665.89,
+        "shoulders": 335.43,
+        "hips": 220.73,
+        "upper_arm": 227.61,
+        "forearm": 226.32,
+        "thigh": 421.28,
+        "shin": 381.73
+      },
+      "mesh": {
+        "open_edges": 0,
+        "nonmanifold": 0,
+        "bad_winding": 0,
+        "collapsed": 0,
+        "collar": 46
+      },
+      "frame": 1,
+      "palm": {
+        "point": [
+          -301.928,
+          378.454,
+          1174.256
+        ],
+        "gap": -9.964,
+        "id": 3138
+      },
+      "crossings": [
+        {
+          "parts": [
+            "rod",
+            "skin"
+          ],
+          "pairs": 130,
+          "at": [
+            -309.869,
+            374.546,
+            1115.998
+          ],
+          "faces": [
+            48,
+            3485
+          ],
+          "visible": true
+        }
+      ],
+      "visible_pairs_by_frame": {
+        "1": 130
+      },
+      "lowest_skin_mm_and_frame": [
+        -0.0,
+        1
+      ]
+    },
+    "hand/conflict": {
+      "pose": "probe",
+      "shown": [
+        "cape",
+        "guide",
+        "rod",
+        "skirt",
+        "sleeve"
+      ],
+      "mm": {
+        "height": 1665.89,
+        "shoulders": 335.43,
+        "hips": 220.73,
+        "upper_arm": 227.61,
+        "forearm": 226.32,
+        "thigh": 421.28,
+        "shin": 381.73
+      },
+      "mesh": {
+        "open_edges": 0,
+        "nonmanifold": 0,
+        "bad_winding": 0,
+        "collapsed": 0,
+        "collar": 46
+      },
+      "frame": 16,
+      "palm": {
+        "point": [
+          -299.671,
+          458.184,
+          1333.839
+        ],
+        "gap": 1.504,
+        "id": 3164
+      },
+      "crossings": [
+        {
+          "parts": [
+            "rod",
+            "skirt"
+          ],
+          "pairs": 26,
+          "at": [
+            -228.26,
+            166.811,
+            554.68
+          ],
+          "faces": [
+            48,
+            347
+          ],
+          "visible": true
+        },
+        {
+          "parts": [
+            "rod",
+            "sleeve"
+          ],
+          "pairs": 32,
+          "at": [
+            -279.117,
+            371.789,
+            1125.982
+          ],
+          "faces": [
+            48,
+            100
+          ],
+          "visible": true
+        },
+        {
+          "parts": [
+            "skin",
+            "skirt"
+          ],
+          "pairs": 87,
+          "at": [
+            -142.948,
+            167.475,
+            835.622
+          ],
+          "faces": [
+            4128,
+            156
+          ],
+          "visible": true
+        }
+      ],
+      "visible_pairs_by_frame": {
+        "1": 16,
+        "2": 16,
+        "3": 16,
+        "4": 16,
+        "5": 16,
+        "6": 12,
+        "7": 8,
+        "8": 8,
+        "9": 75,
+        "10": 107,
+        "11": 138,
+        "12": 183,
+        "13": 151,
+        "14": 146,
+        "15": 147,
+        "16": 145,
+        "17": 147,
+        "18": 146,
+        "19": 151,
+        "20": 183,
+        "21": 138,
+        "22": 107,
+        "23": 75,
+        "24": 8,
+        "25": 8,
+        "26": 12,
+        "27": 16,
+        "28": 16,
+        "29": 16,
+        "30": 16,
+        "31": 16
+      },
+      "lowest_skin_mm_and_frame": [
+        -0.0,
+        1
+      ]
+    },
+    "cloth/pair": {
+      "pose": "grasp",
+      "shown": [
+        "cape",
+        "guide",
+        "rod",
+        "skirt",
+        "sleeve"
+      ],
+      "mm": {
+        "height": 1665.89,
+        "shoulders": 335.43,
+        "hips": 220.73,
+        "upper_arm": 227.61,
+        "forearm": 226.32,
+        "thigh": 421.28,
+        "shin": 381.73
+      },
+      "mesh": {
+        "open_edges": 0,
+        "nonmanifold": 0,
+        "bad_winding": 0,
+        "collapsed": 0,
+        "collar": 46
+      },
+      "frame": 1,
+      "palm": {
+        "point": [
+          -298.919,
+          374.523,
+          1174.772
+        ],
+        "gap": 1.504,
+        "id": 3164
+      },
+      "crossings": [],
+      "visible_pairs_by_frame": {},
+      "lowest_skin_mm_and_frame": [
+        -0.0,
+        1
+      ]
+    },
+    "cloth/waist": {
+      "pose": "grasp",
+      "shown": [
+        "cape",
+        "guide",
+        "rod",
+        "skirt",
+        "sleeve"
+      ],
+      "mm": {
+        "height": 1665.89,
+        "shoulders": 335.43,
+        "hips": 220.73,
+        "upper_arm": 227.61,
+        "forearm": 226.32,
+        "thigh": 421.28,
+        "shin": 381.73
+      },
+      "mesh": {
+        "open_edges": 0,
+        "nonmanifold": 0,
+        "bad_winding": 0,
+        "collapsed": 0,
+        "collar": 46
+      },
+      "frame": 1,
+      "palm": {
+        "point": [
+          -298.919,
+          374.523,
+          1174.772
+        ],
+        "gap": 1.504,
+        "id": 3164
+      },
+      "crossings": [],
+      "visible_pairs_by_frame": {},
+      "lowest_skin_mm_and_frame": [
+        -0.0,
+        1
+      ]
+    }
+  }
+}

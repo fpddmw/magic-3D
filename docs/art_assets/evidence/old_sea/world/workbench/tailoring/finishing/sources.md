@@ -1,0 +1,19 @@
+# 整装工艺 · 上游审阅与落地
+
+[回到三件实物](README.md) · [工作台](../../../../../../../../tools/asset_pipeline/old_sea_world/workbench/README.md#finish) · [打包的源件和声明](../../../../../../../../tools/asset_pipeline/old_sea_world/workbench/library/finish-source.zip)
+
+以本轮实际读到的源文件、调用和输出为准。工具离线生成源件与交换包。游戏端只读 glTF、材料表、贴图和来源关系，不嵌入 Blender、展片器、MaterialX 或 Filament 运行时。
+
+| 上游 / 取舍 | 接入与保留 | 复核 |
+|---|---|---|
+| [Blender 4.5 Multires](https://docs.blender.org/manual/en/4.5/modeling/modifiers/generate/multiresolution.html) 与 [Mesh 数据](https://docs.blender.org/api/4.5/bpy.types.Mesh.html) | 本机 4.5.3 LTS。继续用现有 [multires](../../../../../../../../tools/asset_pipeline/old_sea_world/workbench/studio/multires.py) 的 Catmull-Clark、同序 Reshape 和依赖图。工作台以程序笔道新旧差量写回顶层。保留手改和低级笼。复开用工作台原有的追加副本 | [工艺入口](../../../../../../../../tools/asset_pipeline/old_sea_world/workbench/finishing/forge.py)。编辑前后的指纹和高层位置随版次。Blender 保留外部程序方式。手工改层不要求应用修改器 |
+| [xatlas f700c779](https://github.com/jpcy/xatlas/tree/f700c7790aaa030e794b52ba7791a05c085faf0c/source/xatlas) | 直接编译原始 `xatlas.cpp/h`。外来无 UV 件走 AddMesh，保留每一角的 xref。已有连续经纬域走 AddUvMesh，用实际尺寸和密度排整个外框，避免把织边重新切碎。代价是空白占比更大。对比不带 UV 的[弯环](frames/new-input.jpg)，它是接入检查件 | [适配器](../../../../../../../../tools/asset_pipeline/old_sea_world/workbench/finishing/surface.cpp) 校验单图集和同序。MIT，Jonathan Young。`xatlas/LICENSE` 连同随源声明在原包内。独立域必须各持有自己的坐标缓冲 |
+| [meshoptimizer v0.23](https://github.com/zeux/meshoptimizer/blob/v0.23/src/meshoptimizer.h) | 直接使用现有 [wardrobe.reduce_patch](../../../../../../../../tools/asset_pipeline/old_sea_world/workbench/studio/wardrobe.py) 和 [固定子集](../../../../../../../../tools/asset_pipeline/old_sea_world/workbench/library/meshoptimizer-0.23.zip)。自由线与外来件先锁 UV 开口两岸，面翻转时回参数域。完整格网按弧弦与法线误差选行列。保留原表面顶点索引 | 不为了面数跨接。若无可靠减面则保留源级，查看 `forms.json` 的实际面数。上游 MIT 许可随旧子集 |
+| [MikkTSpace 3e895b49](https://github.com/mmikk/MikkTSpace/tree/3e895b49d05ea07e4c2133156cfa94369e19e409) | 原样编译 C 源。按面角接入，分裂符号或基向量不相同的角。高模法线投到每一档低模自己的切空间，独立保存手性。法线和材料域一同变化 | [烘焙](../../../../../../../../tools/asset_pipeline/old_sea_world/workbench/finishing/bake.py) 与 [着色](../../../../../../../../game/art_lab/old_sea/motion/finishing/plate.gdshader)。Morten S. Mikkelsen 的宽松许可和免责原文随 `mikk/mikktspace.h` 与 `.c` |
+| [MaterialX 1.39.6 Standard Surface](https://github.com/AcademySoftwareFoundation/MaterialX/blob/v1.39.6/libraries/bxdf/standard_surface.mtlx) | 使用官方 Python 轮子和定义库生成标准表面节点，校验后重读。交换线性底色、镜面、粗糙、金属度、绒光及其颜色。其余工艺由源表和纹理保留，不宣称全节点或 DCC 外观无损转换 | [交换](../../../../../../../../tools/asset_pipeline/old_sea_world/workbench/finishing/pigment.py)。本机模块 Apache-2.0，仅装在工作台本地目录。`exchange.mtlx` 可单独打开 |
+| [Filament 的织物受光](https://github.com/google/filament/blob/e617d5e7de692885c60b940c521f4a9c4eb25e39/shaders/src/surface_shading_model_cloth.fs) 与 [BRDF](https://github.com/google/filament/blob/e617d5e7de692885c60b940c521f4a9c4eb25e39/shaders/src/surface_brdf.fs) | 研究其 Charlie 分布与 Neubelt 可见项和缎面选择。依据数学表达在 Godot 自行实现柔和绒光，和沿经纬的各向异性高光分开。铸件由粗糙度、凸缘和反射环境响应。没有装入 Filament 源码或渲染器 | [工艺着色器](../../../../../../../../game/art_lab/old_sea/motion/finishing/plate.gdshader)。Filament 为 Apache-2.0。厚涂笔触按物料坐标排布，不依照片投影或屏幕空间 |
+| [Godot Image 4.5](https://docs.godotengine.org/en/4.5/classes/class_image.html) | 直接调用 [Image 生成 mip 和 BC7](../../../../../../../../game/art_lab/old_sea/motion/finishing/press.gd)。保留无损线性 PNG，设备不支持 BPTC 则取 PNG 重新生成 mip。共用 MotionStage 与 AgX。只在检视台按需切换 | [显示柜](../../../../../../../../game/art_lab/old_sea/motion/finishing/cabinet.gd) 查发布摘要、换档、识别错配。旋转、灯光、遮罩和贴图独立可撤，不修改物理输入 |
+
+**来源锁定**　原样打包的两个库 SHA-256 为 `7b0d9025fd397fcbf4a74652b9d4c440bb2f228204d60247346d36022699189e`。在 `.local/old_sea_workbench/finishing/research/` 保留此轮审阅的实际源文件与许可。MaterialX 本机 CPython 3.11、macOS arm64 轮子为 `6f8bb3e1116f97e38b57962135a5330e3dddaec813265516bd2002eca1bef7ed`。其它平台按固定版本取匹配的官方二进制包，未做跨平台实测。
+
+**取舍**　不把肩袖旧版按片号配色的脚本扩展成整装工具。沿用同域回投、以压缩前后检查方向和同机位撤项的方法。固定材料图与静态高模不负责输送应力。近远档是实物试验的显示网，换装、动态上的全身 UV、重新蒙皮与正式运行预算仍由对应 WBS 单独验收。

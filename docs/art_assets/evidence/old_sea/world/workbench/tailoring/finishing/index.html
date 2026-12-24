@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧海之下　·　织造与金工</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:34px clamp(18px,4vw,64px) 58px;max-width:1650px;background:#f4f0e6;color:#173637;font:15px/1.6 "PingFang SC","Noto Sans CJK SC",sans-serif}
+header,nav,.line,footer,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #a6a190;padding-bottom:17px}h1,h2,p,figure{margin:0}h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif;font-weight:600;letter-spacing:.04em}h1{font-size:40px}h2{font-size:28px}small,small a{font-size:12px;letter-spacing:.17em;color:#906236}a{color:inherit;text-underline-offset:4px}
+nav,.row{display:grid;grid-template-columns:1fr 1fr 1.26fr;gap:14px;margin:18px 0 25px}button,select{cursor:pointer;background:transparent;border:none;color:inherit;font:inherit;padding:6px 10px}nav button{display:grid;grid-template-columns:35% auto;align-items:center;gap:16px;padding:0 14px 0 0;text-align:left;background:#e7e3d8}nav button b{display:block;font:600 20px "Songti SC",serif}nav img{width:100%;height:95px;object-fit:cover}
+button.active,button:hover,select:focus{background:#184042;color:#fff6dd}nav button.active small{color:#edca93}select{border:1px solid #b0ab9f;border-radius:2px}
+article p{color:#435755;margin:6px 0 12px}#pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}#pair img,#loop{display:block;width:100%;max-height:65vh;background:#928c85;object-fit:contain}figcaption{display:flex;align-items:center;gap:12px;margin:0 0 8px}#loop{display:none;background:#1c2726}.tools{justify-content:flex-start;border-top:1px solid #bdb6a5;padding:9px 0;margin-top:14px;gap:5px}.tools button{font-size:14px}footer{margin-top:38px;border-top:1px solid #a6a190;padding-top:12px;font-size:13px}.code{font:italic 18px Georgia,serif;color:#916334}.tool{margin:10px 0;display:block;width:100%}
+@media(max-width:780px){h1{font-size:31px}nav{grid-template-columns:1fr;gap:6px}nav button{grid-template-columns:85px 1fr}nav img{height:50px}nav button b{font-size:16px}.tools{gap:0}#pair{grid-template-columns:1fr}small{letter-spacing:.02em}}
+</style></head>
+<body>
+<header><div><small>旧海之下　 /　造型工作台　　F6 — F10</small><h1>织造与金工</h1></div>
+<div><a href="plates/01-proofs.jpg">三件总览</a>　<a href="desk.jpg">实机操作台</a>　<a href="sources.md">来源与许可</a>　<a href="README.md">操作说明</a></div></header>
+<nav id="cases"></nav>
+<article><div class="line"><h2 id="title"></h2><a id="package" download>下载可编辑模型与运行包 ↓</a></div><p id="desc"></p>
+<div class="tools" id="tools"></div>
+<div id="pair"></div><video controls muted loop playsinline id="loop"></video>
+<p id="remark"></p>
+</article><footer><span>Blender 4.5.3　 ·　 Godot 4.5.1　 ·　 Metal / Forward+　 ·　 仅独立试样</span><span>单击画面打开原图　 /　 空格播放转台</span></footer>
+<script>
+const $=s=>document.getElementById(s);
+const items=[
+ ['fold','翻口与双织线','压线、收边与翻里','两股绞线沿弧长排布。另存版放宽控制网并换成浅麻，原边上的十二组纹样重新排成十三组。','最窄一褶的花纹会被透视挤窄。选“反面贴边”检查背后的收口。'],
+ ['inlay','棕榈纹镶扣','冲压、錾刻与镶嵌','看凸叶上的凹脉怎样随侧光移动。另存版加高上方一叶，调整一侧叶筋和珠点，取下孔雀石。','近看叶脉时，减面后的小刻痕会变浅。换源面和烘回查看差别。底座没有制作穿针。'],
+ ['swatch','同一曲面 · 四种材料','亚麻、薄绸、厚毛织、鞣革','四件来自相同的控制网与雕刻。看转过掠光时，亚麻的经纬、绸面的亮带、毛织的散光和皮革的颗粒。','逆光下浅色之间的反差最小。另存版对换了第二和第四片，第一片使用翻边布的海松色材料。']]
+const labels={distance:'正式距离 · 18 m',front:'近景 · BC7',source:'源面',clay:'源面白泥 · 侧光',nearclay:'近景白泥 · 侧光',raw:'关闭法线烘回',far:'远景网格',side:'右侧掠光',rim:'身后逆光',warm:'暖天光',cool:'冷廊光',back:'背面 · 冷光',angle:'斜下 · 侧光',png:'近景 · PNG',bare:'仅主体',remove:'撤织线或镶嵌',micro:'撤微纹',brush:'撤笔触',colour:'无灯固有色',source_detail:'源面 · 局部',unbaked_detail:'未烘 · 局部',close:'烘回 · 局部',edit:'另存版正面',edit_side:'另存版侧光'}
+let pick=0,mode=0;function show(i,j=0){
+ pick=i;mode=j;const [key,title,tag,desc,note]=items[i];$('title').textContent=title;$('desc').textContent=desc;$('remark').textContent=note;$('package').href='packages/'+key+'.tar.xz'
+ $('cases').replaceChildren(...items.map(([k,t,h],n)=>{let b=document.createElement('button');b.className=n==i?'active':'';b.innerHTML='<img src="frames/'+k+'-front.jpg"><div><small>0'+(n+1)+'　 '+h+'</small><b>'+t+'</b></div>';b.onclick=()=>show(n);return b}))
+ let names={...labels},tabs=[['同机位另存','front','edit'],['高低白泥','clay','nearclay'],['烘回前后','unbaked_detail','close'],['高模与烘回','source_detail','close'],['近远','front','far'],['压缩','png','front'],['侧光与逆光','side','rim'],['冷暖','cool','warm'],['撤笔触','brush','front'],['撤微纹','micro','front']]
+ if(i!=2)tabs.push(['撤项','bare','front'],['撤饰','remove','front'])
+ if(i==0){tabs.push(['反面贴边','no-facing','back']);Object.assign(names,{'no-facing':'撤反面贴边',below:'斜下回看'})}
+ tabs.push(['360° 转台'])
+ $('tools').replaceChildren(...tabs.map(([label],n)=>{let b=document.createElement('button');b.textContent=label;b.className=n==j?'active':'';b.onclick=()=>show(i,n);return b}))
+ let vid=$('loop');vid.pause();vid.style.display='none';$('pair').replaceChildren()
+ if(tabs[j].length==1){vid.src='motion/'+key+'.mp4';vid.style.display='block';vid.play().catch(()=>{});return}
+ for(let k=1;k<=2;k++){
+  let fig=document.createElement('figure');fig.innerHTML='<figcaption><span class="code">'+(k==1?'A':'B')+'</span><select aria-label="画面对照 '+k+'"></select></figcaption><a target="_blank"><img></a>'
+  let s=fig.querySelector('select');for(let [v,title] of Object.entries(names))s.add(new Option(title,v))
+  s.value=tabs[j][k];s.onchange=()=>{let url='frames/'+key+'-'+s.value+'.jpg';fig.querySelector('img').src=url;fig.querySelector('img').alt=names[s.value];fig.querySelector('a').href=url};s.onchange();$('pair').append(fig)
+ }}
+show(0)
+document.addEventListener('keydown',ev=>{if(ev.code=='Space'&&ev.target.tagName!='SELECT'){ev.preventDefault();if($('loop').style.display=='block'){if($('loop').paused)$('loop').play();else $('loop').pause()}else $('tools').lastChild.click()}})
+</script></body></html>

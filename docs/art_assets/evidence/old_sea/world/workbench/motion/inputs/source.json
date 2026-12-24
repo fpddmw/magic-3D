@@ -1,0 +1,59 @@
+{
+  "operations": [
+    {
+      "tool": "motion_import",
+      "kind": "action",
+      "name": "01 本地抬臂",
+      "first": 1,
+      "last": 31,
+      "events": [
+        {
+          "name": "抬臂",
+          "frame": 16
+        }
+      ]
+    },
+    {
+      "tool": "motion_import",
+      "kind": "ual",
+      "clip": "Jog_Fwd_Loop",
+      "name": "02 慢跑",
+      "loop": true
+    },
+    {
+      "tool": "motion_import",
+      "kind": "accad",
+      "clip": "B02_WalkToStandT2",
+      "name": "03 收步",
+      "first": 58,
+      "last": 148,
+      "events": [
+        {
+          "name": "右支撑",
+          "frame": 48
+        },
+        {
+          "name": "双支撑",
+          "frame": 66
+        },
+        {
+          "name": "落稳",
+          "frame": 82
+        }
+      ],
+      "contacts": [
+        {
+          "part": "Right.ball",
+          "start": 48,
+          "end": 91
+        },
+        {
+          "part": "Left.heel",
+          "start": 66,
+          "end": 91
+        }
+      ],
+      "frame": 82
+    }
+  ]
+}
