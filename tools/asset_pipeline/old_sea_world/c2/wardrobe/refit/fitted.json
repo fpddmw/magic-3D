@@ -1,0 +1,1667 @@
+{
+  "schema": 1,
+  "fitting_basis": "sample_05",
+  "edition": "21  ·  衣发重穿",
+  "source": "../../../../../../.local/old_sea_characters/dress/fibula/actors/Fit05",
+  "solver": {
+    "hz": 180,
+    "passes": 3,
+    "margin": 0.006
+  },
+  "materials": {
+    "wool": {
+      "density": 0.292,
+      "thickness": 0.0026000000000000003,
+      "warp": 8800,
+      "weft": 5600,
+      "bias": 580,
+      "bend": 0.000285,
+      "fold": 0.75,
+      "loss": 0.0004,
+      "bend_loss": 0.0009,
+      "friction": 0.08560799999999999,
+      "pressure": 0.63,
+      "skin": 0.012,
+      "tether_slack": 0.015,
+      "straightening": 0.13,
+      "packing": 0.03571428571428571
+    },
+    "linen": {
+      "density": 0.191,
+      "thickness": 0.00234,
+      "warp": 6600,
+      "weft": 5400,
+      "bias": 400,
+      "bend": 0.000125,
+      "fold": 0.56,
+      "loss": 0.0004,
+      "bend_loss": 0.0009,
+      "friction": 0.0732424,
+      "pressure": 0.53,
+      "skin": 0.016,
+      "tether_slack": 0.012,
+      "straightening": 0.13,
+      "packing": 0.03571428571428571
+    },
+    "silk": {
+      "density": 0.115,
+      "thickness": 0.001768,
+      "warp": 5200,
+      "weft": 4600,
+      "bias": 270,
+      "bend": 5.2e-05,
+      "fold": 0.58,
+      "loss": 0.0004,
+      "bend_loss": 0.0009,
+      "friction": 0.0632548,
+      "pressure": 0.47,
+      "skin": 0.019,
+      "tether_slack": 0.012,
+      "straightening": 0.13,
+      "packing": 0.03571428571428571
+    },
+    "veil": {
+      "density": 0.109,
+      "thickness": 0.0016640000000000001,
+      "warp": 4500,
+      "weft": 4200,
+      "bias": 245,
+      "bend": 2.8e-05,
+      "fold": 0.48,
+      "loss": 0.0004,
+      "bend_loss": 0.0009,
+      "friction": 0.05707199999999999,
+      "pressure": 0.49,
+      "skin": 0.018,
+      "tether_slack": 0.014,
+      "straightening": 0.13,
+      "packing": 0.03571428571428571
+    }
+  },
+  "sheets": [
+    {
+      "key": "fabric.B1",
+      "paper": "cuts/paper-01.npz",
+      "formed": "cuts/B1.npz",
+      "material": "wool",
+      "spacing": 0.043,
+      "attach": "Spine1",
+      "holds": [],
+      "detail": 35.0,
+      "falloff": 0.74,
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.7
+    },
+    {
+      "key": "fabric.C1",
+      "paper": "cuts/paper-02.npz",
+      "formed": "cuts/C1.npz",
+      "material": "linen",
+      "spacing": 0.039,
+      "attach": "Spine1",
+      "holds": [],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.3
+    },
+    {
+      "key": "fabric.C2",
+      "paper": "cuts/paper-03.npz",
+      "formed": "cuts/C2.npz",
+      "material": "linen",
+      "spacing": 0.039,
+      "attach": "Spine1",
+      "holds": [],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.3
+    },
+    {
+      "key": "fabric.C3",
+      "paper": "cuts/paper-04.npz",
+      "formed": "cuts/C3.npz",
+      "material": "linen",
+      "spacing": 0.034,
+      "attach": "Spine1",
+      "holds": [],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.3
+    },
+    {
+      "key": "fabric.C4",
+      "paper": "cuts/paper-05.npz",
+      "formed": "cuts/C4.npz",
+      "material": "linen",
+      "spacing": 0.036,
+      "attach": "Spine1",
+      "holds": [],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.3
+    },
+    {
+      "key": "fabric.C5",
+      "paper": "cuts/paper-06.npz",
+      "formed": "cuts/C5.npz",
+      "material": "silk",
+      "spacing": 0.032,
+      "attach": "Spine1",
+      "holds": [],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.3
+    },
+    {
+      "key": "fabric.C6",
+      "paper": "cuts/paper-07.npz",
+      "formed": "cuts/C6.npz",
+      "material": "silk",
+      "spacing": 0.036,
+      "attach": "Spine1",
+      "holds": [],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.3
+    },
+    {
+      "key": "fabric.E1",
+      "paper": "cuts/paper-11.npz",
+      "formed": "cuts/E1.npz",
+      "material": "silk",
+      "spacing": 0.023,
+      "attach": "Spine2",
+      "holds": [
+        {
+          "bone": "LeftShoulder",
+          "ids": [
+            0,
+            1,
+            37
+          ]
+        },
+        {
+          "bone": "Spine2",
+          "ids": [
+            28,
+            29
+          ]
+        },
+        {
+          "bone": "",
+          "ids": [
+            7
+          ]
+        },
+        {
+          "bone": "Spine1",
+          "ids": [
+            14,
+            15,
+            21,
+            22,
+            133,
+            134,
+            136,
+            137,
+            138
+          ]
+        }
+      ],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.25
+    },
+    {
+      "key": "fabric.F2",
+      "paper": "cuts/paper-13.npz",
+      "formed": "cuts/F2.npz",
+      "material": "veil",
+      "spacing": 0.024,
+      "attach": "Spine2",
+      "holds": [
+        {
+          "ids": [
+            0,
+            1
+          ],
+          "bone": "RightShoulder"
+        },
+        {
+          "ids": [
+            8
+          ],
+          "bone": "LeftShoulder"
+        }
+      ],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.25
+    },
+    {
+      "key": "fabric.F1",
+      "paper": "cuts/paper-12.npz",
+      "formed": "cuts/F1.npz",
+      "material": "silk",
+      "spacing": 0.032,
+      "attach": "Spine2",
+      "holds": [
+        {
+          "bone": "LeftShoulder",
+          "ids": [
+            0,
+            1,
+            55
+          ]
+        },
+        {
+          "bone": "Spine1",
+          "ids": [
+            42,
+            43
+          ]
+        }
+      ],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.25
+    },
+    {
+      "key": "fabric.G1",
+      "paper": "cuts/paper-14.npz",
+      "formed": "cuts/G1.npz",
+      "material": "veil",
+      "spacing": 0.027,
+      "attach": "Spine2",
+      "holds": [
+        {
+          "bone": "LeftForeArm",
+          "ids": [
+            43,
+            42
+          ]
+        },
+        {
+          "bone": "LeftShoulder",
+          "ids": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.25
+    },
+    {
+      "key": "fabric.G2",
+      "paper": "cuts/paper-15.npz",
+      "formed": "cuts/G2.npz",
+      "material": "veil",
+      "spacing": 0.027,
+      "attach": "Spine2",
+      "holds": [
+        {
+          "bone": "RightForeArm",
+          "ids": [
+            44,
+            45
+          ]
+        },
+        {
+          "bone": "",
+          "ids": [
+            126
+          ]
+        },
+        {
+          "bone": "RightShoulder",
+          "ids": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "register": 0.58,
+      "loft": 0.74,
+      "developed": 0.25
+    }
+  ],
+  "mirrors": [
+    "attached.A1"
+  ],
+  "obstacles": [
+    {
+      "frames": [
+        "LeftUpLeg",
+        "LeftUpLeg"
+      ],
+      "points": [
+        [
+          0.121,
+          0.8260000000000001,
+          -0.041
+        ],
+        [
+          0.123,
+          0.71,
+          -0.039
+        ]
+      ],
+      "radius": [
+        0.093,
+        0.08600000000000001
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftUpLeg",
+        "LeftLeg"
+      ],
+      "points": [
+        [
+          0.123,
+          0.71,
+          -0.039
+        ],
+        [
+          0.11800000000000001,
+          0.493,
+          -0.054
+        ]
+      ],
+      "radius": [
+        0.08600000000000001,
+        0.064
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftLeg",
+        "LeftLeg"
+      ],
+      "points": [
+        [
+          0.121,
+          0.465,
+          -0.073
+        ],
+        [
+          0.11800000000000001,
+          0.354,
+          -0.1
+        ]
+      ],
+      "radius": [
+        0.064,
+        0.061
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftLeg",
+        "LeftFoot"
+      ],
+      "points": [
+        [
+          0.11800000000000001,
+          0.354,
+          -0.1
+        ],
+        [
+          0.099,
+          0.1,
+          -0.1
+        ]
+      ],
+      "radius": [
+        0.061,
+        0.046
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftFoot",
+        "LeftToeBase"
+      ],
+      "points": [
+        [
+          0.096,
+          0.057,
+          -0.111
+        ],
+        [
+          0.11800000000000001,
+          0.035,
+          0.054
+        ]
+      ],
+      "radius": [
+        0.052000000000000005,
+        0.049
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftFoot",
+        "LeftFoot"
+      ],
+      "points": [
+        [
+          0.09,
+          0.036000000000000004,
+          -0.116
+        ],
+        [
+          0.11,
+          0.036000000000000004,
+          -0.111
+        ]
+      ],
+      "radius": [
+        0.043000000000000003,
+        0.043000000000000003
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightUpLeg",
+        "RightUpLeg"
+      ],
+      "points": [
+        [
+          -0.04,
+          0.8220000000000001,
+          -0.014
+        ],
+        [
+          -0.054,
+          0.7030000000000001,
+          0.015
+        ]
+      ],
+      "radius": [
+        0.094,
+        0.08700000000000001
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightUpLeg",
+        "RightLeg"
+      ],
+      "points": [
+        [
+          -0.054,
+          0.7030000000000001,
+          0.015
+        ],
+        [
+          -0.076,
+          0.494,
+          0.045
+        ]
+      ],
+      "radius": [
+        0.08700000000000001,
+        0.065
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightLeg",
+        "RightLeg"
+      ],
+      "points": [
+        [
+          -0.083,
+          0.463,
+          0.03
+        ],
+        [
+          -0.091,
+          0.355,
+          0.0
+        ]
+      ],
+      "radius": [
+        0.064,
+        0.061
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightLeg",
+        "RightFoot"
+      ],
+      "points": [
+        [
+          -0.091,
+          0.355,
+          0.0
+        ],
+        [
+          -0.096,
+          0.099,
+          -0.012
+        ]
+      ],
+      "radius": [
+        0.061,
+        0.046
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightFoot",
+        "RightToeBase"
+      ],
+      "points": [
+        [
+          -0.1,
+          0.057,
+          -0.024
+        ],
+        [
+          -0.124,
+          0.035,
+          0.14200000000000002
+        ]
+      ],
+      "radius": [
+        0.052000000000000005,
+        0.049
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightFoot",
+        "RightFoot"
+      ],
+      "points": [
+        [
+          -0.091,
+          0.036000000000000004,
+          -0.029
+        ],
+        [
+          -0.111,
+          0.036000000000000004,
+          -0.024
+        ]
+      ],
+      "radius": [
+        0.043000000000000003,
+        0.043000000000000003
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Hips",
+        "Hips"
+      ],
+      "points": [
+        [
+          -0.005,
+          0.889,
+          -0.032
+        ],
+        [
+          0.098,
+          0.886,
+          -0.047
+        ]
+      ],
+      "radius": [
+        0.106,
+        0.109
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Hips",
+        "Hips"
+      ],
+      "points": [
+        [
+          -0.009000000000000001,
+          0.926,
+          -0.03
+        ],
+        [
+          0.095,
+          0.925,
+          -0.04
+        ]
+      ],
+      "radius": [
+        0.099,
+        0.101
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Hips",
+        "Spine"
+      ],
+      "points": [
+        [
+          0.02,
+          0.984,
+          -0.013000000000000001
+        ],
+        [
+          0.038,
+          1.02,
+          -0.006
+        ]
+      ],
+      "radius": [
+        0.096,
+        0.091
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Hips",
+        "Hips"
+      ],
+      "points": [
+        [
+          -0.011,
+          0.985,
+          -0.007
+        ],
+        [
+          0.094,
+          0.979,
+          -0.012
+        ]
+      ],
+      "radius": [
+        0.082,
+        0.082
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Spine",
+        "Spine1"
+      ],
+      "points": [
+        [
+          0.0,
+          1.022,
+          0.0
+        ],
+        [
+          0.0,
+          1.11,
+          -0.004
+        ]
+      ],
+      "radius": [
+        0.08,
+        0.083
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Spine",
+        "Spine1"
+      ],
+      "points": [
+        [
+          0.075,
+          1.0230000000000001,
+          -0.003
+        ],
+        [
+          0.06,
+          1.107,
+          -0.006
+        ]
+      ],
+      "radius": [
+        0.08,
+        0.083
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Spine1",
+        "Spine2"
+      ],
+      "points": [
+        [
+          0.0,
+          1.125,
+          -0.01
+        ],
+        [
+          -0.007,
+          1.233,
+          -0.031
+        ]
+      ],
+      "radius": [
+        0.089,
+        0.1
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Spine1",
+        "Spine2"
+      ],
+      "points": [
+        [
+          0.056,
+          1.125,
+          -0.011
+        ],
+        [
+          0.07,
+          1.234,
+          -0.034
+        ]
+      ],
+      "radius": [
+        0.089,
+        0.098
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Spine2",
+        "Spine2"
+      ],
+      "points": [
+        [
+          -0.024,
+          1.219,
+          0.038
+        ],
+        [
+          0.082,
+          1.22,
+          0.033
+        ]
+      ],
+      "radius": [
+        0.074,
+        0.078
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Spine2",
+        "Spine2"
+      ],
+      "points": [
+        [
+          -0.025,
+          1.238,
+          0.033
+        ],
+        [
+          0.083,
+          1.237,
+          0.033
+        ]
+      ],
+      "radius": [
+        0.07100000000000001,
+        0.075
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Spine2",
+        "Neck"
+      ],
+      "points": [
+        [
+          0.026000000000000002,
+          1.254,
+          -0.026000000000000002
+        ],
+        [
+          0.037,
+          1.367,
+          -0.056
+        ]
+      ],
+      "radius": [
+        0.105,
+        0.074
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightArm",
+        "Spine2"
+      ],
+      "points": [
+        [
+          -0.114,
+          1.324,
+          -0.064
+        ],
+        [
+          0.041,
+          1.31,
+          -0.034
+        ]
+      ],
+      "radius": [
+        0.054,
+        0.08700000000000001
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftArm",
+        "Spine2"
+      ],
+      "points": [
+        [
+          0.18,
+          1.31,
+          -0.056
+        ],
+        [
+          0.041,
+          1.31,
+          -0.034
+        ]
+      ],
+      "radius": [
+        0.052000000000000005,
+        0.088
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Neck",
+        "Head"
+      ],
+      "points": [
+        [
+          0.038,
+          1.381,
+          -0.058
+        ],
+        [
+          0.037,
+          1.467,
+          -0.045
+        ]
+      ],
+      "radius": [
+        0.068,
+        0.065
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Head",
+        "Head"
+      ],
+      "points": [
+        [
+          0.036000000000000004,
+          1.547,
+          -0.075
+        ],
+        [
+          0.036000000000000004,
+          1.545,
+          0.0
+        ]
+      ],
+      "radius": [
+        0.091,
+        0.065
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftArm",
+        "LeftForeArm"
+      ],
+      "points": [
+        [
+          0.185,
+          1.3,
+          -0.053
+        ],
+        [
+          0.232,
+          1.06,
+          -0.068
+        ]
+      ],
+      "radius": [
+        0.059000000000000004,
+        0.043000000000000003
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftForeArm",
+        "LeftHand"
+      ],
+      "points": [
+        [
+          0.234,
+          1.06,
+          -0.069
+        ],
+        [
+          0.245,
+          0.856,
+          0.037
+        ]
+      ],
+      "radius": [
+        0.044,
+        0.029
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftHand",
+        "LeftHand"
+      ],
+      "points": [
+        [
+          0.245,
+          0.856,
+          0.038
+        ],
+        [
+          0.243,
+          0.766,
+          0.051000000000000004
+        ]
+      ],
+      "radius": [
+        0.03,
+        0.029
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "LeftHand",
+        "LeftHand"
+      ],
+      "points": [
+        [
+          0.243,
+          0.766,
+          0.051000000000000004
+        ],
+        [
+          0.249,
+          0.7020000000000001,
+          0.035
+        ]
+      ],
+      "radius": [
+        0.029,
+        0.021
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightArm",
+        "RightForeArm"
+      ],
+      "points": [
+        [
+          -0.125,
+          1.315,
+          -0.067
+        ],
+        [
+          -0.186,
+          1.091,
+          -0.116
+        ]
+      ],
+      "radius": [
+        0.058,
+        0.044
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightForeArm",
+        "RightHand"
+      ],
+      "points": [
+        [
+          -0.186,
+          1.091,
+          -0.116
+        ],
+        [
+          -0.232,
+          1.135,
+          0.108
+        ]
+      ],
+      "radius": [
+        0.043000000000000003,
+        0.034
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "RightHand",
+        "RightHand"
+      ],
+      "points": [
+        [
+          -0.232,
+          1.135,
+          0.108
+        ],
+        [
+          -0.254,
+          1.1460000000000001,
+          0.164
+        ]
+      ],
+      "radius": [
+        0.038,
+        0.046
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Hips",
+        "Hips"
+      ],
+      "points": [
+        [
+          -0.036000000000000004,
+          0.908,
+          0.003
+        ],
+        [
+          0.128,
+          0.906,
+          0.0
+        ]
+      ],
+      "radius": [
+        0.074,
+        0.065
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Hips",
+        "Hips"
+      ],
+      "points": [
+        [
+          0.016,
+          0.897,
+          -0.062
+        ],
+        [
+          0.097,
+          0.889,
+          -0.069
+        ]
+      ],
+      "radius": [
+        0.08700000000000001,
+        0.091
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Hips",
+        "Hips"
+      ],
+      "points": [
+        [
+          -0.023,
+          0.9520000000000001,
+          -0.009000000000000001
+        ],
+        [
+          0.109,
+          0.9460000000000001,
+          -0.005
+        ]
+      ],
+      "radius": [
+        0.082,
+        0.075
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "Hips",
+        "Hips"
+      ],
+      "points": [
+        [
+          -0.034,
+          0.908,
+          -0.045
+        ],
+        [
+          0.121,
+          0.892,
+          -0.044
+        ]
+      ],
+      "radius": [
+        0.081,
+        0.083
+      ],
+      "friction": 0.08819999999999999
+    },
+    {
+      "frames": [
+        "StaffSocket",
+        "StaffSocket"
+      ],
+      "radius": 0.011,
+      "local": [
+        [
+          0.008697589600229746,
+          -1.0396146508429103,
+          0.21734705615467229
+        ],
+        [
+          0.0007099575989511758,
+          0.5306630574287721,
+          -0.11940228184029048
+        ]
+      ],
+      "friction": 0.09911999999999999
+    }
+  ],
+  "fibres": {
+    "braid": {
+      "density": 0.0175,
+      "width": 0.024,
+      "thickness": 0.024,
+      "stretch": 3600.0,
+      "rigidity": 0.00056,
+      "torsion": 0.00025,
+      "drag": 0.82,
+      "friction": 0.18,
+      "spin_loss": 0.25
+    },
+    "curl": {
+      "density": 0.0058,
+      "width": 0.017,
+      "thickness": 0.014,
+      "stretch": 3600.0,
+      "rigidity": 0.000105,
+      "torsion": 6.8e-05,
+      "drag": 1.03,
+      "friction": 0.105,
+      "spin_loss": 0.25
+    },
+    "strand": {
+      "density": 0.0025,
+      "width": 0.009,
+      "thickness": 0.007,
+      "stretch": 3600.0,
+      "rigidity": 3.7e-05,
+      "torsion": 1.4e-05,
+      "drag": 1.08,
+      "friction": 0.135,
+      "spin_loss": 0.25
+    },
+    "filament": {
+      "density": 0.00044,
+      "width": 0.0042,
+      "thickness": 0.00215,
+      "stretch": 3600.0,
+      "rigidity": 4.2e-06,
+      "torsion": 2.45e-06,
+      "drag": 1.1,
+      "friction": 0.082,
+      "spin_loss": 1.55
+    },
+    "wisp": {
+      "density": 0.000143,
+      "width": 0.0028,
+      "thickness": 0.00126,
+      "stretch": 3600.0,
+      "rigidity": 1.15e-06,
+      "torsion": 5.5e-07,
+      "drag": 1.22,
+      "friction": 0.075,
+      "spin_loss": 1.8
+    },
+    "ringlet": {
+      "density": 0.00074,
+      "width": 0.0031,
+      "thickness": 0.0026,
+      "stretch": 3600.0,
+      "rigidity": 1.9e-05,
+      "torsion": 1.3e-05,
+      "drag": 0.95,
+      "friction": 0.09,
+      "spin_loss": 1.15
+    }
+  },
+  "accessories": [
+    {
+      "path": "../../../../../../.local/old_sea_characters/dress/fibula/actors/Fit05/locks.glb",
+      "group": "hair",
+      "roots": [
+        {
+          "bone": "OnSpine2",
+          "source": "Spine2"
+        },
+        {
+          "bone": "OnHead",
+          "source": "Head"
+        }
+      ],
+      "curves": [
+        {
+          "source": "Spine2",
+          "joints": [
+            "WakeM0",
+            "WakeM1",
+            "WakeM2",
+            "WakeM3"
+          ],
+          "material": "braid",
+          "subdivide": 2,
+          "fixed_to": "Head",
+          "lead": [
+            [
+              0.04,
+              1.49,
+              -0.177
+            ],
+            [
+              0.047,
+              1.458,
+              -0.185
+            ]
+          ]
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "WakeR0",
+            "WakeR1",
+            "WakeR2",
+            "WakeR3"
+          ],
+          "material": "braid",
+          "subdivide": 2,
+          "fixed_to": "Head",
+          "lead": [
+            [
+              -0.003,
+              1.487,
+              -0.156
+            ],
+            [
+              -0.007,
+              1.458,
+              -0.165
+            ]
+          ]
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "WakeL0",
+            "WakeL1",
+            "WakeL2",
+            "WakeL3"
+          ],
+          "material": "braid",
+          "subdivide": 2,
+          "fixed_to": "Head",
+          "lead": [
+            [
+              0.083,
+              1.487,
+              -0.162
+            ],
+            [
+              0.084,
+              1.457,
+              -0.165
+            ]
+          ]
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "LiftR0",
+            "LiftR1",
+            "LiftR2",
+            "LiftR3"
+          ],
+          "material": "curl",
+          "subdivide": 2,
+          "fixed_to": "Head",
+          "lead": [
+            [
+              0.007,
+              1.489,
+              -0.185
+            ],
+            [
+              -0.004,
+              1.456,
+              -0.185
+            ]
+          ]
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "LiftL0",
+            "LiftL1",
+            "LiftL2",
+            "LiftL3"
+          ],
+          "material": "curl",
+          "subdivide": 2,
+          "fixed_to": "Head",
+          "lead": [
+            [
+              0.076,
+              1.491,
+              -0.182
+            ],
+            [
+              0.084,
+              1.457,
+              -0.192
+            ]
+          ]
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "Fall0",
+            "Fall1",
+            "Fall2"
+          ],
+          "material": "curl",
+          "subdivide": 2,
+          "fixed_to": "Head",
+          "lead": [
+            [
+              -0.058,
+              1.461,
+              -0.07200000000000001
+            ],
+            [
+              -0.06,
+              1.43,
+              -0.051000000000000004
+            ],
+            [
+              -0.063,
+              1.3960000000000001,
+              -0.013000000000000001
+            ]
+          ]
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "Edge0",
+            "Edge1",
+            "Edge2"
+          ],
+          "material": "strand",
+          "subdivide": 2,
+          "fixed_to": "Head",
+          "lead": [
+            [
+              -0.073,
+              1.452,
+              -0.062
+            ],
+            [
+              -0.084,
+              1.42,
+              -0.043000000000000003
+            ],
+            [
+              -0.094,
+              1.3960000000000001,
+              -0.01
+            ]
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "mesh": "Flow_Foam",
+          "source": "Spine2",
+          "anchor": "OnSpine2",
+          "material": "filament",
+          "fraction": 0.566,
+          "length": 0.23255999999999996,
+          "spacing": 0.033,
+          "join": 0.12,
+          "blend": 0.062,
+          "islands": [
+            0,
+            1,
+            4,
+            7,
+            10,
+            13,
+            16,
+            18,
+            20
+          ]
+        },
+        {
+          "mesh": "Flow_Foam",
+          "source": "Spine2",
+          "anchor": "OnSpine2",
+          "material": "wisp",
+          "fraction": 0.621,
+          "length": 0.2622,
+          "spacing": 0.032,
+          "join": 0.12,
+          "blend": 0.062,
+          "islands": [
+            2,
+            3,
+            5,
+            6,
+            8,
+            9,
+            11,
+            12,
+            14,
+            15,
+            17,
+            19,
+            21
+          ]
+        },
+        {
+          "mesh": "Flow_Tendril",
+          "source": "Spine2",
+          "anchor": "OnSpine2",
+          "material": "filament",
+          "fraction": 0.5559999999999999,
+          "length": 0.1482,
+          "spacing": 0.026,
+          "join": 0.12,
+          "blend": 0.062,
+          "islands": [
+            7,
+            11,
+            13,
+            16,
+            18,
+            22,
+            24,
+            26
+          ]
+        },
+        {
+          "mesh": "Flow_Tendril",
+          "source": "Spine2",
+          "anchor": "OnSpine2",
+          "material": "wisp",
+          "fraction": 0.5559999999999999,
+          "length": 0.1482,
+          "spacing": 0.026,
+          "join": 0.12,
+          "blend": 0.062,
+          "islands": [
+            8,
+            9,
+            10,
+            12,
+            14,
+            15,
+            17,
+            19,
+            20,
+            25,
+            27
+          ]
+        },
+        {
+          "mesh": "Flow_Tendril",
+          "source": "Head",
+          "anchor": "OnHead",
+          "root": "Head",
+          "material": "ringlet",
+          "fraction": 1.0,
+          "length": 0.48,
+          "spacing": 0.024,
+          "islands": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            21
+          ]
+        }
+      ],
+      "transfer": [
+        {
+          "source": "Spine2",
+          "anchor": "OnSpine2",
+          "guides": [
+            "WakeM0",
+            "WakeR0",
+            "WakeL0",
+            "LiftR0",
+            "LiftL0",
+            "Fall0",
+            "Edge0"
+          ],
+          "radius": 0.058
+        }
+      ]
+    }
+  ],
+  "mounts": [
+    {
+      "key": "fabric.D1",
+      "from": "Hips",
+      "bone": "Spine1"
+    },
+    {
+      "key": "fabric.D2",
+      "from": "Hips",
+      "bone": "Spine1"
+    },
+    {
+      "key": "fabric.D3",
+      "from": "Hips",
+      "bone": "Spine1"
+    }
+  ],
+  "assembly": {
+    "stack": [
+      "fabric.B1",
+      "fabric.C1",
+      "fabric.C2",
+      "fabric.C3",
+      "fabric.C4",
+      "fabric.C5",
+      "fabric.C6",
+      "fabric.F2",
+      "fabric.F1",
+      "fabric.E1",
+      "fabric.G1",
+      "fabric.G2"
+    ],
+    "loft": 0.43,
+    "room": 0.00145,
+    "limit": 0.015,
+    "smoothing": 0.025,
+    "solids": true
+  }
+}

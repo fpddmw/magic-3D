@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="air_sound.gd" id="1"]
+[ext_resource type="AudioStream" path="draft.ogg" id="2"]
+[ext_resource type="AudioStream" path="rush.ogg" id="3"]
+[ext_resource type="AudioStream" path="buffet.ogg" id="4"]
+
+[node name="AirSound" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Draft" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2")
+unit_size = 6.0
+max_db = -9.0
+volume_db = -80.0
+
+[node name="Rush" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3")
+unit_size = 6.0
+max_db = -15.0
+volume_db = -80.0
+
+[node name="Compression" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4")
+unit_size = 7.0
+max_db = -4.0
+volume_db = -80.0

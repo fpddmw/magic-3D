@@ -24,7 +24,64 @@
     "id": "receiving_surface",
     "generation": 1
   },
+  "organize": {
+    "radial_follow": {
+      "on":"bend",
+      "body":{"cadence":"coil_snap","prepare":{"all":[{"act":"distance"},{"act":"bend"}]},
+              "trigger":{"bend":"release"},"release":{"act":"tap"}}
+    },
+    "track_guide": {
+      "on":"draw",
+      "body":{"cadence":"coil_snap","prepare":{"act":"draw"},
+              "trigger":{"draw":"release"},"release":{"act":"return"}}
+    },
+    "gather_guide": {
+      "on":"draw",
+      "body":{"cadence":"coil_snap","prepare":{"act":"draw"},
+              "trigger":{"draw":"release"},"release":{"act":"return"}}
+    }
+  },
   "programs": {
+    "radial_follow": {"balance":"balance","altitude":"altitude","bend":"bend","distance":"distance","tap":"thrust"},
+    "track_guide": {
+      "feed":"supply_flame",
+      "lift":"regional_pull:receiver=incoming@pivot",
+      "draw":"regional_pull:receiver=incoming@pivot",
+      "return":"regional_guide:receiver=incoming@pivot"
+    },
+    "gather_guide": {
+      "feed":"supply_flame",
+      "lift":"regional_pull:receiver=incoming@pivot",
+      "draw":"regional_pull:receiver=present@pivot",
+      "return":"regional_guide:receiver=incoming@pivot"
+    },
+    "borrow_local": {
+      "hand": "energize_region@pivot"
+    },
+    "borrow_cross": {
+      "hand": "energize_region@pivot",
+      "cross": "air_push"
+    },
+    "borrow_motion": {
+      "turn": "air_turn",
+      "hand": "air_turn@pivot",
+      "warm": "heat_liquid"
+    },
+    "borrow_excess": {
+      "hand": "energize_region@pivot"
+    },
+    "borrow_compete": {
+      "hand": "energize_region@pivot",
+      "peer": "energize_region@pivot"
+    },
+    "borrow_compare": {
+      "hand": "energize_region@pivot",
+      "feed": "energize_region"
+    },
+    "borrow_residual": {
+      "hand": "energize_region@pivot",
+      "feed": "energize_region"
+    },
     "contain": {
       "intake": "draw_liquid",
       "lift": "balance_weight",
@@ -259,6 +316,10 @@
       "heat": "remelt",
       "lift": "support_metal"
     },
+    "heat_exchange": {
+      "cold": "cool_stock",
+      "heat": "remelt"
+    },
     "anneal": {
       "cold": "cool_melt",
       "heat": "remelt",
@@ -309,6 +370,12 @@
       "lift": "sustain_liquid",
       "guide": "keep_liquid",
       "cold": "chill_region"
+    },
+    "hold_solid": {
+      "lift": "support_solid",
+      "brake": "trail_solid",
+      "cold": "chill_region",
+      "heat": "warm_solid"
     },
     "part_flow": {
       "lift": "offset_weight",
@@ -561,6 +628,340 @@
       "lift": "support_solid",
       "brake": "trail_solid",
       "cold": "chill_region"
+    },
+    "heating_only": {
+      "heat": "energize_region"
+    },
+    "chemical_supply": {
+      "fuel": "disperse_fuel"
+    },
+    "heated_feed": {
+      "fuel": "disperse_fuel",
+      "heat": "energize_region"
+    },
+    "cross_wind": {
+      "fuel": "disperse_fuel",
+      "heat": "energize_region",
+      "wind": "air_push@pivot"
+    },
+    "thermal_span": {
+      "heat": "energize_region"
+    },
+    "shared_air": {
+      "left": "disperse_fuel",
+      "init": "energize_region",
+      "right": "disperse_fuel@pivot",
+      "second": "energize_region@pivot"
+    },
+    "mixed_band": {
+      "fuel": "disperse_fuel",
+      "heat": "energize_region@pivot"
+    },
+    "rain_contact": {
+      "inlet": "round_inlet"
+    },
+    "shared_wash": {
+      "inlet": "round_inlet",
+      "heat": "energize_region@pivot"
+    },
+    "bent_support": {
+      "heat": "energize_region"
+    },
+    "turning_transfer": {
+      "heat": "energize_region",
+      "turn": "air_turn@pivot"
+    },
+    "brief_jet": {
+      "fuel": "disperse_fuel",
+      "heat": "energize_region"
+    },
+    "coincident_sources": {
+      "fuel": "disperse_fuel",
+      "heat": "energize_region"
+    },
+    "recovery": {
+      "fuel": "disperse_fuel",
+      "heat": "energize_region",
+      "cold": "energize_region@pivot"
+    },
+    "paired_supply": {
+      "near": "energize_region",
+      "far": "energize_region@pivot",
+      "feed": "disperse_fuel"
+    },
+    "local_release": {
+      "out": "supply_flame"
+    },
+    "draw_present": {
+      "draw": "regional_pull:receiver=present@pivot"
+    },
+    "early_present": {
+      "out": "supply_flame",
+      "push": "air_push:receiver=present@pivot"
+    },
+    "draw_incoming": {
+      "draw": "regional_pull:receiver=incoming@pivot"
+    },
+    "early_incoming": {
+      "out": "supply_flame",
+      "push": "air_push:receiver=incoming@pivot"
+    },
+    "mixed_input": {
+      "out": "supply_flame",
+      "draw": "regional_pull:receiver=incoming@pivot"
+    },
+    "side_release": {
+      "out": "supply_flame:tracking=fixed",
+      "left": "regional_pull:receiver=incoming",
+      "right": "regional_pull:receiver=incoming@pivot"
+    },
+    "paired_motion": {
+      "out": "supply_flame",
+      "limit": "regional_limit:receiver=incoming@pivot",
+      "turn": "air_turn:receiver=incoming@pivot"
+    },
+    "constant_air": {
+      "draw": "regional_pull@pivot"
+    },
+    "carry_once": {
+      "edge": "regional_limit:receiver=present@pivot",
+      "turn": "air_turn:receiver=present@pivot"
+    },
+    "carry_incoming": {
+      "edge": "regional_limit:receiver=incoming@pivot",
+      "turn": "air_turn:receiver=incoming@pivot"
+    },
+    "turn_fixed": {
+      "edge": "regional_limit:receiver=incoming,tracking=fixed@pivot",
+      "turn": "air_turn:receiver=incoming,tracking=fixed@pivot"
+    },
+    "turn_open": {
+      "turn": "air_turn:receiver=incoming@pivot"
+    },
+    "line_release": {
+      "out": "supply_flame",
+      "edge": "regional_limit:receiver=incoming@pivot",
+      "turn": "air_turn:receiver=incoming@pivot"
+    },
+    "line_brake": {
+      "out": "supply_flame",
+      "edge": "regional_limit:receiver=incoming@pivot",
+      "turn": "air_turn:receiver=incoming@pivot",
+      "rest": "air_brake:receiver=present@pivot"
+    },
+    "high_feed": {
+      "out": "supply_flame",
+      "turn": "air_turn:receiver=incoming@pivot"
+    },
+    "loose_turn": {
+      "out": "supply_flame",
+      "spin": "air_turn:receiver=incoming@pivot",
+      "wall": "regional_limit:receiver=incoming@pivot"
+    },
+    "check_turn": {
+      "out": "supply_flame",
+      "spin": "air_turn:receiver=incoming@pivot",
+      "wall": "regional_limit:receiver=incoming@pivot",
+      "stop": "air_brake:receiver=incoming@pivot"
+    },
+    "local_bend": {
+      "out": "supply_flame",
+      "stream": "regional_guide:receiver=incoming@pivot",
+      "rim": "regional_limit:receiver=incoming@pivot"
+    },
+    "forward_flow": {
+      "stream": "regional_guide@pivot",
+      "rim": "regional_limit@pivot"
+    },
+    "reverse_flow": {
+      "stream": "regional_guide@pivot",
+      "rim": "regional_limit@pivot"
+    },
+    "passage_free": {
+      "out": "supply_flame",
+      "stream": "regional_guide:receiver=incoming@pivot"
+    },
+    "passage_edge": {
+      "out": "supply_flame",
+      "stream": "regional_guide:receiver=incoming@pivot",
+      "rim": "regional_limit:receiver=incoming@pivot"
+    },
+    "passage_draw": {
+      "out": "supply_flame",
+      "stream": "regional_guide:receiver=incoming@pivot",
+      "rim": "regional_pull:receiver=incoming@pivot"
+    },
+    "passage_gap": {
+      "out": "supply_flame",
+      "stream": "regional_guide:receiver=incoming@pivot",
+      "rim": "regional_exclude:receiver=incoming@pivot"
+    },
+    "swept_current": {
+      "out": "supply_flame",
+      "feed": "supply_flame",
+      "stream": "regional_guide:receiver=incoming@pivot",
+      "rim": "regional_limit:receiver=incoming@pivot"
+    },
+    "rising_current": {
+      "out": "supply_flame",
+      "feed": "supply_flame",
+      "stream": "regional_guide:receiver=incoming@pivot",
+      "rim": "regional_limit:receiver=incoming@pivot"
+    },
+    "directed_source": {
+      "feed": "supply_flame"
+    },
+    "overlapping_sources": {
+      "lead": "supply_flame",
+      "follow": "supply_flame"
+    },
+    "opposed_currents": {
+      "spark": "supply_flame",
+      "out": "supply_flame",
+      "train": "regional_guide:receiver=incoming@pivot",
+      "back": "regional_guide:receiver=incoming@pivot"
+    },
+    "guided_pulls": {
+      "take": "regional_pull:receiver=present",
+      "lift": "regional_pull:receiver=present",
+      "sweep": "regional_guide:receiver=incoming@pivot",
+      "feed": "supply_flame"
+    },
+    "pull_present": {
+      "hand": "regional_pull:receiver=present"
+    },
+    "pull_incoming": {
+      "hand": "regional_pull:receiver=incoming"
+    },
+    "turn_and_guide": {
+      "edge": "regional_limit:receiver=present",
+      "roll": "air_turn:receiver=present",
+      "path": "regional_guide:receiver=incoming@pivot"
+    },
+    "admit_and_turn": {
+      "edge": "regional_limit:receiver=incoming",
+      "roll": "air_turn:receiver=incoming",
+      "path": "regional_guide:receiver=incoming@pivot"
+    },
+    "turn_and_return": {
+      "edge": "regional_limit:receiver=present",
+      "roll": "air_turn:receiver=present",
+      "path": "regional_guide:receiver=incoming@pivot"
+    },
+    "paired_pulls": {
+      "one": "regional_pull:receiver=present",
+      "other": "regional_pull:receiver=present@pivot"
+    },
+    "small_outlet": {
+      "feed": "supply_flame"
+    },
+    "two_windows": {
+      "kindle": "supply_flame@pivot",
+      "breeze": "air_push"
+    },
+    "open_push": {
+      "breeze": "air_push"
+    },
+    "free_inside": {
+      "carry": "regional_limit:receiver=present"
+    },
+    "open_inside": {
+      "carry": "regional_limit:receiver=incoming"
+    },
+    "inner_pull": {
+      "carry": "regional_pull:receiver=present"
+    },
+    "two_selections": {
+      "carry": "regional_limit:receiver=incoming",
+      "other": "regional_limit:receiver=present@pivot"
+    },
+    "paired_limits": {
+      "carry": "regional_limit:receiver=present",
+      "opposite": "regional_limit:receiver=present@pivot"
+    },
+    "instant_inside": {
+      "carry": "regional_limit:receiver=present"
+    },
+    "straight_turn": {
+      "steer": "air_turn:receiver=incoming@pivot",
+      "edge": "regional_limit:receiver=incoming@pivot",
+      "feed": "supply_flame",
+      "push": "regional_guide:receiver=incoming"
+    },
+    "turn_draw": {
+      "steer": "air_turn:receiver=incoming@pivot",
+      "edge": "regional_pull:receiver=incoming@pivot",
+      "feed": "supply_flame"
+    },
+    "moving_axis": {
+      "steer": "air_turn:receiver=incoming@pivot",
+      "feed": "supply_flame"
+    },
+    "turn_limit": {
+      "steer": "air_turn:receiver=incoming@pivot",
+      "edge": "regional_limit:receiver=incoming@pivot",
+      "feed": "supply_flame"
+    },
+    "lateral_draw": {
+      "feed": "supply_flame",
+      "lift": "regional_pull:receiver=incoming@pivot",
+      "return": "regional_guide:receiver=incoming@pivot",
+      "draw": "regional_pull:receiver=present@pivot"
+    },
+    "point_focus": {
+      "feed": "supply_flame",
+      "lift": "regional_pull:receiver=incoming@pivot",
+      "return": "regional_guide:receiver=incoming@pivot",
+      "draw": "regional_pull:receiver=present@pivot"
+    },
+    "line_focus": {
+      "feed": "supply_flame",
+      "lift": "regional_pull:receiver=incoming@pivot",
+      "return": "regional_guide:receiver=incoming@pivot",
+      "draw": "regional_pull:receiver=present@pivot"
+    },
+    "wide_origin": {
+      "feed": "supply_flame",
+      "lift": "regional_pull:receiver=incoming@pivot",
+      "return": "regional_guide:receiver=incoming@pivot",
+      "draw": "regional_pull:receiver=present@pivot"
+    },
+    "still_guides": {
+      "feed": "supply_flame",
+      "lift": "regional_pull:receiver=incoming@pivot",
+      "return": "regional_guide:receiver=incoming@pivot"
+    },
+    "open_line": {
+      "emit": "supply_flame"
+    },
+    "radial_and_axial": {
+      "pull": "regional_pull:receiver=incoming@pivot",
+      "back": "regional_guide:receiver=incoming@pivot"
+    },
+    "take_local": {
+      "take": "regional_pull:receiver=present@pivot"
+    },
+    "two_axes": {
+      "push": "air_push@pivot",
+      "turn": "air_turn@pivot"
+    },
+    "open_section": {
+      "feed": "release_section:size=oval,profile=even,flux=rush"
+    },
+    "carry_stock": {
+      "carry": "along_path:scope=straight,pace=fast@pivot",
+      "lift": "sustain_liquid@pivot",
+      "turn": "swirl:scope=long@axial"
+    },
+    "carry_issued": {
+      "carry": "along_path:scope=straight,pace=fast@pivot",
+      "lift": "sustain_liquid@pivot",
+      "turn": "swirl:scope=long@axial"
+    },
+    "move_bulk": {
+      "balance": "balance@pivot",
+      "draw": "gather@pivot",
+      "swirl": "eddy@pivot"
     }
   },
   "creation": {
@@ -587,6 +988,8 @@
     }
   },
   "bindings": {
+    "open_section": "moving",
+    "carry_issued": "moving",
     "jet": "moving",
     "drive_layer": "fixed",
     "spring": "fixed",
@@ -620,10 +1023,12 @@
     "reclaim": "fixed",
     "pour": "fixed",
     "anneal": "fixed",
+    "heat_exchange": "fixed",
     "reclaim_rain": "weather",
     "rotate_flow": "fixed",
     "lift_flow": "fixed",
     "confine_flow": "fixed",
+    "hold_solid": "fixed",
     "part_flow": "fixed",
     "divide_flow": "fixed",
     "release_flow": "fixed",
@@ -654,7 +1059,9 @@
     "feed_volume": "fixed",
     "feed_contact": "fixed",
     "feed_film": "fixed",
-    "stream_film": "fixed"
+    "stream_film": "fixed",
+    "rain_contact": "fixed",
+    "shared_wash": "fixed"
   },
   "weather": {
     "source": {
@@ -680,6 +1087,7 @@
     }
   },
   "loci": {
+    "axial": {"id": "axial", "generation": 1},
     "pivot": {
       "id": "pivot",
       "generation": 1
@@ -734,6 +1142,391 @@
     },
     "free_return": {
       "spin": "pivot"
+    }
+  },
+  "regions": {
+    "curve": {"shape": "path", "radius_m": 0.105, "points_m": [[-0.64398, -0.14454, 0], [-0.517, -0.41026, 0], [-0.28708, -0.5943, 0], [0.0, -0.66, 0], [0.28708, -0.5943, 0], [0.517, -0.41026, 0], [0.64398, -0.14454, 0]]},
+    "origin": {"shape": "sphere", "radius_m": 0.113},
+    "segment": {"shape": "path", "radius_m": 0.096, "points_m": [[-0.81, 0, 0], [0.81, 0, 0]]},
+    "high_feed_line": {"shape":"path","radius_m":0.21,"points_m":[[-2.5,0.13,0.24],[-1.3,0.02,0.11],[-0.55,0.05,0.06],[0.5,0.13,-0.12],[1.8,-0.06,0.1],[2.5,0,0.27]]},
+    "loose_turn_line": {"shape":"path","radius_m":0.26,"points_m":[[-0.24,-0.09,-0.68],[0.28,0.19,-0.13],[0.84,-0.18,0.07],[1.59,0.04,0.4],[2.27,-0.24,0.19]]},
+    "local_bend_line": {"shape":"path","radius_m":0.257,"points_m":[[-0.29,0.12,-0.49],[0.04,-0.11,-0.22],[0.21,-0.045,0.19],[0.43,0.08,0.52]]},
+    "local_bend_guide": {"shape":"path","radius_m":1.358,"points_m":[[-3.13,-0.88,0.82],[-2.06,-0.26,-0.12],[-0.8,0.28,-1.1],[1.68,-0.08,-1.18],[2.77,-0.19,0.61],[2.24,1.19,1.51]],"round_m":1.75},
+    "reverse_flow_guide": {"shape":"path","radius_m":1.358,"points_m":[[2.24,1.19,1.51],[2.77,-0.19,0.61],[1.68,-0.08,-1.18],[-0.8,0.28,-1.1],[-2.06,-0.26,-0.12],[-3.13,-0.88,0.82]],"round_m":1.75},
+    "passage_free_line": {"shape":"path","radius_m":0.24,"points_m":[[-0.19,0.34,-0.49],[-0.06,-0.19,-0.16],[0.19,0.08,0.32],[0.1,0.03,0.62]]},
+    "passage_free_guide": {"shape":"path","radius_m":1.222,"points_m":[[-5.94,-1.3,0.14],[-3.59,-1.25,-1.3],[0.18,-1.35,-0.96],[3.95,-1.18,-0.74],[4.94,-0.18,-0.22],[4.7,1.49,0.5],[3.48,2.04,0.02],[2.85,1.62,-0.2]],"round_m":2.48},
+    "swept_current_line": {"shape":"path","radius_m":0.28,"points_m":[[-4.78,0.18,0.86],[-4.52,-0.21,-0.47],[-3.7,0.02,-1.58],[-2.38,0.09,-2.07],[-0.63,-0.04,-2.63]]},
+    "swept_current_secondary": {"shape":"path","radius_m":0.255,"points_m":[[0.04,0.04,-1.7],[1.18,-0.21,-2.22],[2.18,0.24,-2.16],[3.56,0.01,-1.55],[4.88,0.18,0.1]]},
+    "swept_current_guide": {"shape":"path","radius_m":1.207,"points_m":[[-4.83,-0.33,1.1],[-4.18,0.11,-1.22],[-2.56,0.2,-2.56],[0.53,-0.23,-2.62],[3.47,0.09,-2.19],[4.84,0.36,0.14],[4.54,1.34,1.69]],"round_m":2.35},
+    "rising_current_line": {"shape":"path","radius_m":0.28,"points_m":[[-5.24,0.08,0.79],[-4.57,-0.26,-0.53],[-4.05,0.03,-1.5],[-2.67,0.05,-1.8],[-1.83,0.07,-1.76]]},
+    "rising_current_secondary": {"shape":"path","radius_m":0.255,"points_m":[[-3.43,0.04,-1.49],[-2.46,-0.19,-2.14],[-1.28,0.28,-1.92],[0.98,0.03,-1.86],[2.61,0.09,-1.58]]},
+    "rising_current_guide": {"shape":"path","radius_m":1.26,"points_m":[[-5.1,-0.7,0.67],[-4.39,0.32,-1.65],[-1.38,0.82,-2.58],[1.08,0.21,-2.49],[3.96,-0.28,-1.16],[5.14,0.49,0.15],[4.25,2.21,1.44]],"round_m":1.94},
+    "directed_source_mouth": {"shape":"sphere","radius_m":0.239},
+    "overlapping_sources_shoal": {"shape":"path","radius_m":0.27,"points_m":[[-2.49,-0.08,0.19],[-2.19,0.02,-0.3],[-1.87,0.07,-0.28],[-0.76,-0.18,0.61],[0.44,-0.11,0.32],[2.12,-0.04,-0.31]]},
+    "overlapping_sources_seam": {"shape":"path","radius_m":0.235,"points_m":[[-2.36,-0.04,0.63],[-1.03,0.08,0.29],[0.15,-0.08,-0.11],[0.82,-0.08,-0.63],[1.94,-0.01,0.18]]},
+    "opposed_currents_lip": {"shape":"path","radius_m":0.387,"points_m":[[-1.0,-0.61,0.44],[-0.36,-0.53,-0.73],[0.51,0.24,-0.58],[0.34,1.02,0.03],[0.86,0.63,0.9]]},
+    "opposed_currents_bend": {"shape":"path","radius_m":1.27,"points_m":[[-2.18,-1.16,-0.65],[4.17,-0.92,-1.14],[4.48,1.17,-0.41]],"round_m":1.63},
+    "opposed_currents_reach": {"shape":"path","radius_m":1.457,"points_m":[[4.22,-0.17,-0.93],[4.27,2.73,-0.18],[1.15,2.48,0.41],[-4.18,0.29,0.08]],"round_m":1.99},
+    "opposed_currents_palm": {"shape":"sphere","radius_m":0.158},
+    "ascent": {"shape":"path","radius_m":1.376,"points_m":[[-2.64,-1.16,-0.115],[2.35,-1.05,0.175],[3.78,0.304,-0.502],[3.39,2.13,-0.703],[1.12,2.55,-0.13],[-2.9,1.189,0.63]],"round_m":1.84},
+    "scoop": {"shape":"path","radius_m":0.741,"points_m":[[0.18,-0.156,0.116],[1.6,0.22,-0.211],[1.74,1.11,0.052],[0.69,1.305,0.297]],"round_m":0.838},
+    "returning": {"shape":"path","radius_m":0.741,"points_m":[[0.69,1.305,0.297],[1.74,1.11,0.052],[1.6,0.22,-0.211],[0.18,-0.156,0.116]],"round_m":0.838},
+    "pip": {"shape":"sphere","radius_m":0.065},
+    "short_lane": {"shape":"path","radius_m":1.2,"points_m":[[-0.65,0,0],[3.5,0,0]]},
+    "short_opening": {"shape":"path","radius_m":0.4,"points_m":[[0,0,-0.65],[0,0,0.65]]},
+    "broad_opening": {"shape":"path","radius_m":0.4,"points_m":[[0,0,-1],[0,0,1]]},
+    "upper_lane": {"shape":"path","points_m":[[3,1,0],[-3,1,0]],"radius_m":1.5},
+    "short_axis": {"shape":"path","points_m":[[-0.5,0,0],[0.5,0,0]],"radius_m":2.5},
+    "crossbar": {"shape":"path","points_m":[[0,0,-1],[0,0,1]],"radius_m":2.5}
+  },
+  "parameters": {
+    "track_guide": {
+      "feed": {"region":"short_opening","power_w":3000000,"total_j":10500000.0,"velocity_m_s":[8,0,0],"window_s":[0.5,4],"rise_s":0.5,"fade_s":0.25},
+      "lift": {"region":"origin","radius_m":2.75,"target_radius_m":1,"speed_m_s":8,"response_s":0.25,"rise_s":0.35,"window_s":[1.5,4]},
+      "return": {"region":"upper_lane","speed_m_s":11,"response_s":0.09,"rise_s":0.06,"window_s":[0,0.62]},
+      "draw": {"region":"short_axis","guide_frame":"path","target_radius_m":0.25,"speed_m_s":8,"response_s":0.15,"rise_s":0.1,"window_s":[2.55,5.5]}
+    },
+    "gather_guide": {
+      "feed": {"region":"short_opening","power_w":3000000,"total_j":10500000.0,"velocity_m_s":[8,0,0],"window_s":[0.5,4],"rise_s":0.5,"fade_s":0.25},
+      "lift": {"region":"origin","radius_m":2.75,"target_radius_m":1,"speed_m_s":8,"response_s":0.25,"rise_s":0.35,"window_s":[1.5,4]},
+      "return": {"region":"upper_lane","speed_m_s":11,"response_s":0.09,"rise_s":0.06,"window_s":[0,0.62]},
+      "draw": {"region":"short_axis","guide_frame":"path","target_radius_m":0.25,"speed_m_s":8,"response_s":0.15,"rise_s":0.1,"window_s":[2.55,5.5]}
+    },
+    "borrow_local": {
+      "hand": {"region":"origin","radius_m":0.37,"holding":{"width_m":0.058,"evidence":"reaction","charge_s":1.84,"draw_w":93500,"capacity_j":155000,"release_w":68000,"response_s":0.048,"speed_m_s":5},"transfer":"excitation","window_s":[0.31,8],"power_w":250000,"total_j":220000}
+    },
+    "borrow_cross": {
+      "hand": {"region":"origin","radius_m":0.37,"holding":{"width_m":0.058,"evidence":"reaction","charge_s":1.84,"draw_w":93500,"capacity_j":155000,"release_w":68000,"response_s":0.048,"speed_m_s":5},"transfer":"excitation","window_s":[0.31,8],"power_w":250000,"total_j":220000},
+      "cross": {"region":"origin","radius_m":0.669,"window_s":[2.74,3.37]}
+    },
+    "borrow_motion": {
+      "turn": {"region":"origin","radius_m":1.52,"window_s":[0,1.4]},
+      "hand": {"region":"origin","radius_m":1.28,"holding":{"width_m":0.781,"evidence":"rotation","charge_s":0.208,"draw_w":1550,"capacity_j":450,"release_w":48.4,"response_s":0.064,"speed_m_s":5},"window_s":[1.4,8]}
+    },
+    "borrow_excess": {
+      "hand": {"region":"origin","radius_m":0.37,"holding":{"width_m":0.055,"evidence":"excess","charge_s":1.62,"draw_w":71500,"capacity_j":155000,"release_w":45800,"response_s":0.095,"speed_m_s":5},"transfer":"excitation","window_s":[0.48,8],"power_w":250000,"total_j":220000}
+    },
+    "borrow_compete": {
+      "hand": {"region":"origin","radius_m":0.37,"holding":{"width_m":0.058,"evidence":"reaction","charge_s":0.15,"draw_w":890000,"capacity_j":94000,"release_w":87000,"response_s":0.065,"speed_m_s":5},"transfer":"excitation","window_s":[0.48,2.55],"power_w":950000,"total_j":220000},
+      "peer": {"region":"origin","radius_m":0.37,"holding":{"width_m":0.058,"evidence":"reaction","charge_s":0.15,"draw_w":445000,"capacity_j":94000,"release_w":87000,"response_s":0.065,"speed_m_s":5},"transfer":"excitation","window_s":[0.48,2.55],"power_w":950000,"total_j":220000}
+    },
+    "borrow_compare": {
+      "hand": {"region":"origin","radius_m":0.37,"holding":{"width_m":0.058,"evidence":"reaction","charge_s":1.84,"draw_w":93500,"capacity_j":155000,"release_w":68000,"response_s":0.048,"speed_m_s":5},"transfer":"excitation","window_s":[0.31,8],"power_w":250000,"total_j":220000},
+      "feed": {"region":"origin","radius_m":0.177,"power_w":336000,"transfer":"excitation","window_s":[0,1.318]}
+    },
+    "borrow_residual": {
+      "hand": {"region":"origin","radius_m":0.37,"holding":{"width_m":0.058,"evidence":"excess","charge_s":1.84,"draw_w":93500,"capacity_j":155000,"release_w":68000,"response_s":0.048,"speed_m_s":5},"transfer":"excitation","window_s":[0.31,8],"power_w":250000,"total_j":220000},
+      "feed": {"region":"origin","radius_m":0.177,"power_w":336000,"transfer":"excitation","window_s":[0,1.318]}
+    },
+    "heating_only": {
+      "heat": {"region": "origin", "transfer": "excitation"}
+    },
+    "chemical_supply": {
+      "fuel": {"region": "origin", "radius_m": 0.122}
+    },
+    "heated_feed": {
+      "fuel": {"region": "origin", "radius_m": 0.122},
+      "heat": {"region": "origin", "radius_m": 0.124, "transfer": "excitation", "power_w": 420000, "total_j": 77500}
+    },
+    "cross_wind": {
+      "fuel": {"region": "origin", "radius_m": 0.122},
+      "heat": {"region": "origin", "radius_m": 0.124, "transfer": "excitation", "power_w": 420000, "total_j": 77500}
+    },
+    "thermal_span": {
+      "heat": {"region": "segment", "transfer": "excitation", "power_w": 2280000, "total_j": 13680000}
+    },
+    "shared_air": {
+      "left": {"region": "origin", "radius_m": 0.122},
+      "init": {"region": "origin", "radius_m": 0.124, "transfer": "excitation", "power_w": 420000, "total_j": 77500},
+      "right": {"region": "origin", "radius_m": 0.122},
+      "second": {"region": "origin", "radius_m": 0.124, "transfer": "excitation", "power_w": 420000, "total_j": 77500}
+    },
+    "mixed_band": {
+      "fuel": {"region": "segment", "radius_m": 0.101, "rate_kg_s": 0.105, "total_kg": 0.63, "velocity_m_s": [0, 0, 0]},
+      "heat": {"region": "origin", "radius_m": 0.124, "transfer": "excitation", "power_w": 420000, "total_j": 77500}
+    },
+    "shared_wash": {
+      "heat": {"region": "origin", "transfer": "excitation"}
+    },
+    "bent_support": {
+      "heat": {"region": "curve", "transfer": "excitation", "power_w": 2770000, "total_j": 16620000}
+    },
+    "turning_transfer": {
+      "heat": {"region": "curve", "transfer": "excitation", "power_w": 2770000, "total_j": 16620000}
+    },
+    "brief_jet": {
+      "fuel": {"region": "origin", "radius_m": 0.186, "rate_kg_s": 0.097, "total_kg": 0.02, "velocity_m_s": [3.8, 0.5, 0]},
+      "heat": {"region": "origin", "radius_m": 0.124, "transfer": "excitation", "power_w": 420000, "total_j": 77500}
+    },
+    "coincident_sources": {
+      "fuel": {"region": "curve", "radius_m": 0.094, "rate_kg_s": 0.049, "total_kg": 0.29400000000000004, "velocity_m_s": [0, 0, 0]},
+      "heat": {"region": "curve", "transfer": "excitation", "power_w": 2770000, "total_j": 16620000}
+    },
+    "recovery": {
+      "fuel": {"region": "origin", "radius_m": 0.122},
+      "heat": {"region": "origin", "transfer": "excitation"},
+      "cold": {"region": "origin", "radius_m": 0.34, "transfer": "heat", "direction": "extract", "power_w": 1200000, "total_j": 7200000}
+    },
+    "paired_supply": {
+      "near": {"region": "curve", "transfer": "excitation", "power_w": 2770000, "total_j": 16620000},
+      "far": {"region": "curve", "transfer": "excitation", "power_w": 2770000, "total_j": 16620000},
+      "feed": {"region": "curve", "radius_m": 0.094, "rate_kg_s": 0.049, "total_kg": 0.29400000000000004, "velocity_m_s": [0, 0, 0]}
+    },
+    "local_release": {
+      "out": {"region": "origin", "radius_m": 0.151, "power_w": 420000, "total_j": 680400, "window_s": [0.15, 1.77], "velocity_m_s": [0, 0, 0]}
+    },
+    "draw_present": {
+      "draw": {"region": "origin", "radius_m": 0.655, "window_s": [1.05, 2.12]}
+    },
+    "early_present": {
+      "out": {"region": "origin", "radius_m": 0.13, "power_w": 123000, "total_j": 140220, "window_s": [0.7, 1.8399999999999999], "velocity_m_s": [0, 0.3, 0]},
+      "push": {"region": "origin", "radius_m": 0.782, "window_s": [0.24, 1.53]}
+    },
+    "draw_incoming": {
+      "draw": {"region": "origin", "radius_m": 0.655, "window_s": [1.05, 2.12]}
+    },
+    "early_incoming": {
+      "out": {"region": "origin", "radius_m": 0.13, "power_w": 123000, "total_j": 140220, "window_s": [0.7, 1.8399999999999999], "velocity_m_s": [0, 0.3, 0]},
+      "push": {"region": "origin", "radius_m": 0.782, "window_s": [0.24, 1.53]}
+    },
+    "mixed_input": {
+      "out": {"region": "origin", "radius_m": 0.14, "power_w": 180000, "total_j": 212400, "window_s": [0.41, 1.5899999999999999], "velocity_m_s": [0, 0.44, 0]},
+      "draw": {"region": "origin", "radius_m": 0.98, "window_s": [1.03, 2.14]}
+    },
+    "side_release": {
+      "out": {"region": "segment", "radius_m": 0.098, "line_weights": [0.5, 1.0], "window_s": [0.15, 1.28], "power_w": 421000, "total_j": 475730, "velocity_m_s": [0, 0.34, 0]},
+      "left": {"region": "origin", "radius_m": 0.51, "window_s": [0.73, 2.24]},
+      "right": {"region": "origin", "radius_m": 0.51, "window_s": [0.73, 2.24]}
+    },
+    "paired_motion": {
+      "out": {"region": "curve", "radius_m": 0.083, "window_s": [0.15, 1.38], "power_w": 428000, "total_j": 526440, "velocity_m_s": [0, 0.15, 0]},
+      "limit": {"region": "origin", "radius_m": 1.13, "window_s": [0.28, 2.03]},
+      "turn": {"region": "origin", "radius_m": 0.99, "window_s": [0.76, 1.78]}
+    },
+    "constant_air": {
+      "draw": {"region": "origin", "radius_m": 0.655, "window_s": [1.05, 2.12]}
+    },
+    "carry_once": {
+      "edge": {"region": "origin", "window_s": [0.8, 2.92], "radius_m": 1.25, "target_radius_m": 0.36, "rise_s": 0.23, "response_s": 0.168, "speed_m_s": 3.6},
+      "turn": {"region": "origin", "window_s": [0.8, 2.92], "radius_m": 1.25, "speed_m_s": 1.9, "rise_s": 0.37, "response_s": 0.141}
+    },
+    "carry_incoming": {
+      "edge": {"region": "origin", "window_s": [0.8, 2.92], "radius_m": 1.25, "target_radius_m": 0.36, "rise_s": 0.23, "response_s": 0.168, "speed_m_s": 3.6},
+      "turn": {"region": "origin", "window_s": [0.8, 2.92], "radius_m": 1.25, "speed_m_s": 1.9, "rise_s": 0.37, "response_s": 0.141}
+    },
+    "turn_fixed": {
+      "edge": {"region": "origin", "window_s": [0.8, 2.92], "radius_m": 1.25, "target_radius_m": 0.36, "rise_s": 0.23, "response_s": 0.168, "speed_m_s": 3.6},
+      "turn": {"region": "origin", "window_s": [0.8, 2.92], "radius_m": 1.25, "speed_m_s": 1.9, "rise_s": 0.37, "response_s": 0.141}
+    },
+    "turn_open": {
+      "turn": {"region": "origin", "window_s": [0.8, 2.92], "radius_m": 1.25, "speed_m_s": 1.9, "rise_s": 0.37, "response_s": 0.141}
+    },
+    "line_release": {
+      "out": {"region": "segment", "window_s": [0.075, 1.54], "radius_m": 0.093, "power_w": 892000, "total_j": 1306780, "velocity_m_s": [0.8, 0.35, 0]},
+      "edge": {"region": "origin", "window_s": [0.26, 1.65], "radius_m": 1.21, "target_radius_m": 0.73, "rise_s": 0.285, "response_s": 0.135, "speed_m_s": 3.36},
+      "turn": {"region": "origin", "window_s": [0.26, 1.65], "radius_m": 1.21, "speed_m_s": 3.2, "rise_s": 0.397, "response_s": 0.112}
+    },
+    "line_brake": {
+      "out": {"region": "segment", "window_s": [0.075, 1.54], "radius_m": 0.093, "power_w": 892000, "total_j": 1306780, "velocity_m_s": [0.8, 0.35, 0]},
+      "edge": {"region": "origin", "window_s": [0.26, 1.65], "radius_m": 1.21, "target_radius_m": 0.73, "rise_s": 0.285, "response_s": 0.135, "speed_m_s": 3.36},
+      "turn": {"region": "origin", "window_s": [0.26, 1.65], "radius_m": 1.21, "speed_m_s": 3.2, "rise_s": 0.397, "response_s": 0.112},
+      "rest": {"region": "origin", "radius_m": 1.23, "window_s": [1.65, 2.18], "response_s": 0.068, "rise_s": 0.055}
+    },
+    "high_feed": {
+      "out": {"region":"high_feed_line","window_s":[0.1,1.95],"power_w":3760000,"total_j":6956000,"velocity_m_s":[0.3,3.7,0.25]},
+      "turn": {"region":"origin","window_s":[0.16,2.48],"rise_s":0.44,"response_s":0.154,"speed_m_s":7.7,"radius_m":3.72}
+    },
+    "loose_turn": {
+      "out": {"region":"loose_turn_line","window_s":[0.1,2.03],"power_w":3940000,"total_j":7604200,"velocity_m_s":[0.63,3.97,-0.14],"line_weights":[0.24,1,0.43,0.14,0.29]},
+      "spin": {"region":"origin","window_s":[0.04,2.36667],"rise_s":0.31,"response_s":0.065,"speed_m_s":9.56,"radius_m":2.89},
+      "wall": {"region":"origin","window_s":[0.08,2.36667],"rise_s":0.19,"response_s":0.104,"speed_m_s":10.2,"target_radius_m":1.76,"radius_m":2.89}
+    },
+    "check_turn": {
+      "out": {"region":"loose_turn_line","window_s":[0.1,2.03],"power_w":3940000,"total_j":7604200,"velocity_m_s":[0.63,3.97,-0.14],"line_weights":[0.24,1,0.43,0.14,0.29]},
+      "spin": {"region":"origin","window_s":[0.04,2.36667],"rise_s":0.31,"response_s":0.065,"speed_m_s":9.56,"radius_m":2.89},
+      "wall": {"region":"origin","window_s":[0.08,2.36667],"rise_s":0.19,"response_s":0.104,"speed_m_s":10.2,"target_radius_m":1.76,"radius_m":2.89},
+      "stop": {"region":"origin","window_s":[2.36667,3.25],"rise_s":0.04,"response_s":0.051,"radius_m":2.89}
+    },
+    "local_bend": {
+      "out": {"region":"local_bend_line","window_s":[0.1,2.2],"power_w":3980000,"total_j":8358000,"velocity_m_s":[3.48,2.1,-2.8],"line_weights":[0.16,0.68,1,0.23]},
+      "stream": {"region":"local_bend_guide","window_s":[0.09,2.88],"rise_s":0.44,"response_s":0.094,"speed_m_s":9.86},
+      "rim": {"region":"local_bend_guide","window_s":[0.12,2.88],"rise_s":0.29,"response_s":0.107,"speed_m_s":7.6,"target_radius_m":0.79,"guide_frame":"path"}
+    },
+    "forward_flow": {
+      "stream": {"region":"local_bend_guide","window_s":[0.09,2.88],"rise_s":0.44,"response_s":0.094,"speed_m_s":9.86},
+      "rim": {"region":"local_bend_guide","window_s":[0.12,2.88],"rise_s":0.29,"response_s":0.107,"speed_m_s":7.6,"target_radius_m":0.79,"guide_frame":"path"}
+    },
+    "reverse_flow": {
+      "stream": {"region":"reverse_flow_guide","window_s":[0.09,2.88],"rise_s":0.44,"response_s":0.094,"speed_m_s":9.86},
+      "rim": {"region":"reverse_flow_guide","window_s":[0.12,2.88],"rise_s":0.29,"response_s":0.107,"speed_m_s":7.6,"target_radius_m":0.79,"guide_frame":"path"}
+    },
+    "passage_free": {
+      "out": {"region":"passage_free_line","window_s":[0.1,2.65],"power_w":3990000,"total_j":10174500,"velocity_m_s":[7.89,0.48,-1.09],"line_weights":[0.48,0.22,1,0.15]},
+      "stream": {"region":"passage_free_guide","window_s":[0.04,3.83],"rise_s":0.28,"response_s":0.07,"speed_m_s":11.97}
+    },
+    "passage_edge": {
+      "out": {"region":"passage_free_line","window_s":[0.1,2.65],"power_w":3990000,"total_j":10174500,"velocity_m_s":[7.89,0.48,-1.09],"line_weights":[0.48,0.22,1,0.15]},
+      "stream": {"region":"passage_free_guide","window_s":[0.04,3.83],"rise_s":0.28,"response_s":0.07,"speed_m_s":11.97},
+      "rim": {"region":"passage_free_guide","window_s":[0.12,3.42],"rise_s":0.29,"response_s":0.17,"speed_m_s":7.22,"target_radius_m":0.32,"guide_frame":"path"}
+    },
+    "passage_draw": {
+      "out": {"region":"passage_free_line","window_s":[0.1,2.65],"power_w":3990000,"total_j":10174500,"velocity_m_s":[7.89,0.48,-1.09],"line_weights":[0.48,0.22,1,0.15]},
+      "stream": {"region":"passage_free_guide","window_s":[0.04,3.83],"rise_s":0.28,"response_s":0.07,"speed_m_s":11.97},
+      "rim": {"region":"passage_free_guide","window_s":[0.12,3.42],"rise_s":0.29,"response_s":0.17,"speed_m_s":7.22,"target_radius_m":0.32,"guide_frame":"path"}
+    },
+    "passage_gap": {
+      "out": {"region":"passage_free_line","window_s":[0.1,2.65],"power_w":3990000,"total_j":10174500,"velocity_m_s":[7.89,0.48,-1.09],"line_weights":[0.48,0.22,1,0.15]},
+      "stream": {"region":"passage_free_guide","window_s":[0.04,3.83],"rise_s":0.28,"response_s":0.07,"speed_m_s":11.97},
+      "rim": {"region":"passage_free_guide","window_s":[0.12,3.42],"rise_s":0.29,"response_s":0.17,"speed_m_s":7.22,"target_radius_m":0.32,"guide_frame":"path"}
+    },
+    "swept_current": {
+      "out": {"region":"swept_current_line","window_s":[0.1,2.34],"power_w":3940000,"total_j":8825600,"velocity_m_s":[1.38,3.52,-1.29],"line_weights":[0.28,0.66,1,0.1,0.6]},
+      "feed": {"region":"swept_current_secondary","window_s":[0.6,2.82],"power_w":3920000,"total_j":8702400,"velocity_m_s":[2.41,4.22,0.42],"line_weights":[0.38,0.84,0.15,1,0.15]},
+      "stream": {"region":"swept_current_guide","window_s":[0.04,3.83],"rise_s":0.51,"response_s":0.098,"speed_m_s":10.7},
+      "rim": {"region":"swept_current_guide","window_s":[0.12,3.42],"rise_s":0.32,"response_s":0.134,"speed_m_s":5.1,"target_radius_m":0.77,"guide_frame":"path"}
+    },
+    "rising_current": {
+      "out": {"region":"rising_current_line","window_s":[0.1,2.34],"power_w":3940000,"total_j":8825600,"velocity_m_s":[2.81,3.32,-2.45],"line_weights":[0.28,0.66,1,0.1,0.6]},
+      "feed": {"region":"rising_current_secondary","window_s":[0.6,2.82],"power_w":3920000,"total_j":8702400,"velocity_m_s":[4.18,4.46,0.45],"line_weights":[0.33,0.13,1,0.33,0.45]},
+      "stream": {"region":"rising_current_guide","window_s":[0.04,3.83],"rise_s":0.35,"response_s":0.073,"speed_m_s":11.93},
+      "rim": {"region":"rising_current_guide","window_s":[0.12,3.42],"rise_s":0.32,"response_s":0.142,"speed_m_s":5.1,"target_radius_m":0.69,"guide_frame":"path"}
+    },
+    "directed_source": {
+      "feed": {"region":"directed_source_mouth","window_s":[0.135,2.03],"power_w":555000,"total_j":1051725,"velocity_m_s":[5.2,-0.41,0.19]}
+    },
+    "overlapping_sources": {
+      "lead": {"region":"overlapping_sources_shoal","window_s":[0.12,1.58],"power_w":1490000,"total_j":2175400,"velocity_m_s":[1.56,0.42,0.39],"line_weights":[0.36,1,0.17,0.12,0.27,0.41]},
+      "follow": {"region":"overlapping_sources_seam","window_s":[0.37,2.12],"power_w":715000,"total_j":1251250,"velocity_m_s":[1.85,-0.61,0.13],"line_weights":[0.23,0.08,0.27,0.49,1]}
+    },
+    "opposed_currents": {
+      "spark": {"region":"opposed_currents_palm","window_s":[0.245,3.68],"power_w":975000,"total_j":3349125,"velocity_m_s":[5.1,0.18,-0.38]},
+      "out": {"region":"opposed_currents_lip","window_s":[0.86,3.82],"power_w":3770000,"total_j":11159200,"velocity_m_s":[0.47,0.72,0.67],"line_weights":[1,0.43,0.14,0.97,0.62]},
+      "train": {"region":"opposed_currents_bend","window_s":[1.56,3.47],"speed_m_s":11.31,"response_s":0.097,"rise_s":0.21},
+      "back": {"region":"opposed_currents_reach","window_s":[2.72,4.35],"speed_m_s":11.97,"response_s":0.06,"rise_s":0.25}
+    },
+    "guided_pulls": {
+      "take": {"region":"origin","window_s":[1.0,2.767],"radius_m":1.09,"target_radius_m":0.071,"speed_m_s":8.99,"response_s":0.042,"rise_s":0.127},
+      "lift": {"region":"origin","window_s":[4.767,6.483],"radius_m":0.955,"target_radius_m":0.055,"speed_m_s":8.99,"response_s":0.046,"rise_s":0.093},
+      "sweep": {"region":"ascent","window_s":[7.733,11.617],"speed_m_s":11.47,"response_s":0.071,"rise_s":0.254},
+      "feed": {"region":"opposed_currents_lip","window_s":[8.85,11.05],"power_w":3860000,"total_j":8492000,"velocity_m_s":[2.12,0.77,-0.2],"line_weights":[1,0.44,0.15,0.65,0.94]}
+    },
+    "pull_present": {
+      "hand": {"region":"origin","window_s":[0,7.5],"radius_m":1.12,"target_radius_m":0.058,"speed_m_s":9.26,"response_s":0.042,"rise_s":0.11}
+    },
+    "pull_incoming": {
+      "hand": {"region":"origin","window_s":[0,7.5],"radius_m":1.12,"target_radius_m":0.058,"speed_m_s":9.26,"response_s":0.042,"rise_s":0.11}
+    },
+    "turn_and_guide": {
+      "edge": {"region":"origin","window_s":[0.986,2.63],"radius_m":1.14,"target_radius_m":0.27,"speed_m_s":6.7,"response_s":0.066,"rise_s":0.17},
+      "roll": {"region":"origin","radius_m":1.14,"speed_m_s":2.16,"window_s":[0.986,2.63],"rise_s":0.17,"response_s":0.115},
+      "path": {"region":"scoop","window_s":[2.38,3.21],"speed_m_s":7.32,"response_s":0.066,"rise_s":0.12}
+    },
+    "admit_and_turn": {
+      "edge": {"region":"origin","window_s":[0.986,2.63],"radius_m":1.14,"target_radius_m":0.27,"speed_m_s":6.7,"response_s":0.066,"rise_s":0.17},
+      "roll": {"region":"origin","radius_m":1.14,"speed_m_s":2.16,"window_s":[0.986,2.63],"rise_s":0.17,"response_s":0.115},
+      "path": {"region":"scoop","window_s":[2.38,3.21],"speed_m_s":7.32,"response_s":0.066,"rise_s":0.12}
+    },
+    "turn_and_return": {
+      "edge": {"region":"origin","window_s":[0.986,2.63],"radius_m":1.14,"target_radius_m":0.27,"speed_m_s":6.7,"response_s":0.066,"rise_s":0.17},
+      "roll": {"region":"origin","radius_m":1.14,"speed_m_s":2.16,"window_s":[0.986,2.63],"rise_s":0.17,"response_s":0.115},
+      "path": {"region":"returning","window_s":[2.38,3.21],"speed_m_s":7.32,"response_s":0.066,"rise_s":0.12}
+    },
+    "paired_pulls": {
+      "one": {"region":"origin","window_s":[1.15,2.57],"radius_m":0.64,"target_radius_m":0.14,"speed_m_s":11.23,"response_s":0.052,"rise_s":0.093},
+      "other": {"region":"origin","window_s":[1.15,2.57],"radius_m":0.64,"target_radius_m":0.14,"speed_m_s":11.23,"response_s":0.052,"rise_s":0.093}
+    },
+    "small_outlet": {
+      "feed": {"region":"pip","window_s":[0.12,1.542],"power_w":318000,"total_j":452196,"velocity_m_s":[1.42,-0.34,0]}
+    },
+    "two_windows": {
+      "kindle": {"region":"origin","radius_m":0.15,"velocity_m_s":[0,0,0],"window_s":[0.1,0.9],"power_w":800000,"total_j":640000,"rise_s":0.2,"fade_s":0.2},
+      "breeze": {"region":"origin","radius_m":1.16,"window_s":[3,4]}
+    },
+    "open_push": {
+      "breeze": {"region":"origin","radius_m":1.16,"window_s":[0.6,3.65]}
+    },
+    "free_inside": {
+      "carry": {"region":"origin","radius_m":0.6,"window_s":[1,3],"rise_s":0.15,"response_s":0.1,"target_radius_m":0.3,"speed_m_s":6}
+    },
+    "open_inside": {
+      "carry": {"region":"origin","radius_m":0.6,"window_s":[1,3],"rise_s":0.15,"response_s":0.1,"target_radius_m":0.3,"speed_m_s":6}
+    },
+    "inner_pull": {
+      "carry": {"region":"origin","radius_m":0.6,"window_s":[1,3],"rise_s":0.15,"response_s":0.1,"target_radius_m":0.07,"speed_m_s":6}
+    },
+    "two_selections": {
+      "carry": {"region":"origin","radius_m":0.6,"window_s":[1,3],"rise_s":0.15,"response_s":0.1,"target_radius_m":0.3,"speed_m_s":6},
+      "other": {"region":"origin","radius_m":0.6,"window_s":[5,6.5],"rise_s":0.15,"response_s":0.1,"target_radius_m":0.3,"speed_m_s":6}
+    },
+    "paired_limits": {
+      "carry": {"region":"origin","radius_m":0.6,"window_s":[1,3],"rise_s":0.15,"response_s":0.1,"target_radius_m":0.3,"speed_m_s":6},
+      "opposite": {"region":"origin","radius_m":0.6,"window_s":[1,3],"rise_s":0.15,"response_s":0.1,"target_radius_m":0.3,"speed_m_s":6}
+    },
+    "instant_inside": {
+      "carry": {"region":"origin","radius_m":0.6,"window_s":[0,2],"rise_s":0.15,"response_s":0.1,"target_radius_m":0.3,"speed_m_s":6}
+    },
+    "straight_turn": {
+      "steer": {"region":"origin","radius_m":2.8,"speed_m_s":8,"window_s":[1,5],"rise_s":0.4,"response_s":0.125},
+      "edge": {"region":"origin","radius_m":2.8,"window_s":[1,5],"rise_s":0.4,"response_s":0.17,"speed_m_s":8,"target_radius_m":2},
+      "feed": {"region":"origin","power_w":3000000,"total_j":10500000,"velocity_m_s":[0,0,0],"window_s":[1,4.5],"radius_m":0.4,"rise_s":0.5,"fade_s":0.5},
+      "push": {"region":"short_lane","window_s":[1,5],"rise_s":0.4,"speed_m_s":7.5,"response_s":0.115}
+    },
+    "turn_draw": {
+      "steer": {"region":"origin","radius_m":2.75,"speed_m_s":7,"window_s":[1,4.8],"rise_s":0.35,"response_s":0.14},
+      "edge": {"region":"origin","radius_m":2.75,"window_s":[1,4.8],"rise_s":0.35,"response_s":0.25,"speed_m_s":7,"target_radius_m":1},
+      "feed": {"region":"short_opening","power_w":3000000,"total_j":9000000,"velocity_m_s":[0,0,0],"window_s":[1,4],"rise_s":0.5,"fade_s":0.5}
+    },
+    "moving_axis": {
+      "steer": {"region":"origin","radius_m":2.75,"speed_m_s":7,"window_s":[1,4.8],"rise_s":0.35,"response_s":0.14},
+      "feed": {"region":"short_opening","power_w":3000000,"total_j":9000000,"velocity_m_s":[0,0,0],"window_s":[1,4],"rise_s":0.5,"fade_s":0.5}
+    },
+    "turn_limit": {
+      "steer": {"region":"origin","radius_m":2.75,"speed_m_s":8.5,"window_s":[1,4.8],"rise_s":0.35,"response_s":0.14},
+      "edge": {"region":"origin","radius_m":2.75,"window_s":[1,4.8],"rise_s":0.35,"response_s":0.17,"speed_m_s":8.5,"target_radius_m":2},
+      "feed": {"region":"broad_opening","power_w":3000000,"total_j":9000000,"velocity_m_s":[0,0,0],"window_s":[1,4],"rise_s":0.5,"fade_s":0.5}
+    },
+    "lateral_draw": {
+      "feed": {"region":"short_opening","power_w":3000000,"total_j":10500000.0,"velocity_m_s":[8,0,0],"window_s":[0.5,4],"rise_s":0.5,"fade_s":0.25},
+      "lift": {"region":"origin","radius_m":2.75,"target_radius_m":1,"speed_m_s":8,"response_s":0.25,"rise_s":0.35,"window_s":[1.5,4]},
+      "return": {"region":"upper_lane","speed_m_s":8,"response_s":0.15,"rise_s":0.35,"window_s":[2.5,5.5]},
+      "draw": {"region":"short_axis","guide_frame":"path","target_radius_m":0.25,"speed_m_s":8,"response_s":0.15,"rise_s":0.1,"window_s":[4,5.5]}
+    },
+    "point_focus": {
+      "feed": {"region":"short_opening","power_w":3000000,"total_j":10500000.0,"velocity_m_s":[8,0,0],"window_s":[0.5,4],"rise_s":0.5,"fade_s":0.25},
+      "lift": {"region":"origin","radius_m":2.5,"target_radius_m":1,"speed_m_s":8,"response_s":0.25,"rise_s":0.35,"window_s":[1.5,4]},
+      "return": {"region":"upper_lane","speed_m_s":8,"response_s":0.15,"rise_s":0.35,"window_s":[2.5,5.5]},
+      "draw": {"region":"short_axis","guide_frame":"path","target_radius_m":0.25,"speed_m_s":8,"response_s":0.15,"rise_s":0.1,"window_s":[4,5.5]}
+    },
+    "line_focus": {
+      "feed": {"region":"short_opening","power_w":3000000,"total_j":10500000.0,"velocity_m_s":[8,0,0],"window_s":[0.5,4],"rise_s":0.5,"fade_s":0.25},
+      "lift": {"region":"crossbar","target_radius_m":1,"speed_m_s":8,"response_s":0.25,"rise_s":0.35,"window_s":[1.5,4],"guide_frame":"path"},
+      "return": {"region":"upper_lane","speed_m_s":8,"response_s":0.15,"rise_s":0.35,"window_s":[2.5,5.5]},
+      "draw": {"region":"short_axis","guide_frame":"path","target_radius_m":0.25,"speed_m_s":8,"response_s":0.15,"rise_s":0.1,"window_s":[4,5.5]}
+    },
+    "wide_origin": {
+      "feed": {"region":"broad_opening","power_w":3000000,"total_j":10500000.0,"velocity_m_s":[8,0,0],"window_s":[0.5,4],"rise_s":0.5,"fade_s":0.25},
+      "lift": {"region":"origin","radius_m":2.75,"target_radius_m":1,"speed_m_s":8,"response_s":0.25,"rise_s":0.35,"window_s":[1.5,4]},
+      "return": {"region":"upper_lane","speed_m_s":8,"response_s":0.15,"rise_s":0.35,"window_s":[2.5,5.5]},
+      "draw": {"region":"short_axis","guide_frame":"path","target_radius_m":0.25,"speed_m_s":8,"response_s":0.15,"rise_s":0.1,"window_s":[4,5.5]}
+    },
+    "still_guides": {
+      "feed": {"region":"short_opening","power_w":3000000,"total_j":10500000.0,"velocity_m_s":[8,0,0],"window_s":[0.5,4],"rise_s":0.5,"fade_s":0.25},
+      "lift": {"region":"origin","radius_m":2.75,"target_radius_m":1,"speed_m_s":8,"response_s":0.25,"rise_s":0.35,"window_s":[0.5,4]},
+      "return": {"region":"upper_lane","speed_m_s":8,"response_s":0.15,"rise_s":0.35,"window_s":[0.5,4]}
+    },
+    "open_line": {
+      "emit": {"region":"short_opening","power_w":3000000,"total_j":18000000,"velocity_m_s":[8,0,0],"rise_s":0.24}
+    },
+    "radial_and_axial": {
+      "pull": {"region":"origin","radius_m":2.75,"target_radius_m":1,"speed_m_s":8,"response_s":0.25,"rise_s":0.22},
+      "back": {"region":"upper_lane","speed_m_s":8,"response_s":0.15,"rise_s":0.24}
+    },
+    "take_local": {
+      "take": {"region":"origin","radius_m":1.25,"target_radius_m":0.13,"speed_m_s":8,"response_s":0.1,"rise_s":0.1}
+    },
+    "two_axes": {
+      "push": {"region":"origin","radius_m":1.5},
+      "turn": {"region":"origin","radius_m":1.8}
     }
   }
 }

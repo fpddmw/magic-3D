@@ -12,12 +12,14 @@ varying vec3 entry;
 instance uniform bool planar = false;
 varying vec3 plane_normal;
 varying vec4 formation;
+varying float corner_k;
 #endif
 
 void vertex(){
 #ifdef MATERIAL_PLANES
 	plane_normal = NORMAL;
 	formation = CUSTOM0;
+	corner_k = CUSTOM1.x;
 	if (!planar)
 #endif
 	VERTEX = lower+((VERTEX-vec3(0.,.5,0.))*1.16+.5)*extent;

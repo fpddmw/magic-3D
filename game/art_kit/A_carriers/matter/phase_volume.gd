@@ -49,7 +49,8 @@ func _allocate() -> void:
 	_chart = rd.texture_create(desc,RDTextureView.new())
 	volume.texture_rd_rid = _grid
 	coordinates.texture_rd_rid = _chart
-	_rows = rd.storage_buffer_create(4*(8 + LIMIT*(Sections.STRIDE+LIMIT)))
+	var capacity := 4096*16 if channel=="aerosol" else LIMIT*(Sections.STRIDE+LIMIT)
+	_rows = rd.storage_buffer_create(4*(8+capacity))
 	var uniforms: Array[RDUniform] = []
 	for rid: RID in [_rows,_grid,_chart]:
 		var u := RDUniform.new()
@@ -124,13 +125,22 @@ func read_phase(kind: StringName, packet: Dictionary) -> void:
 		var r: float = field.radii[i]
 		var v: float = float(field.masses_mg[i])*1.e-6 / (field.density_kg_m3 if condensed else .60)
 		var support := r*(2.70 if condensed else 1.67)
+		var strain: Vector3 = field.stretch[i] if not condensed and field.has("stretch") else Vector3.ZERO
+		var aspect := 1.+1.08*smoothstep(.035,1.62,strain.length())
+		# A cooling wake scatters over its entrained width when
+		# local shear subsides. Renormalise below at the same volume.
+		if not condensed and field.has("stretch"):
+			var damp := smoothstep(.23,.74,field.wet[i])*(1.-smoothstep(.08,1.1,strain.length()))
+			damp *= smoothstep(1.,4.,p.distance_to(field.rest[i])/maxf(.0001,r))
+			support += r*damp*1.06
+			aspect = lerpf(aspect,.56,damp)
 		var anchor: Vector3 = field.rest[i]
 		if condensed and field.grain_ids[i]:
 			var spin: Vector4 = field.spin[i]
 			anchor += Quaternion(spin.x,spin.y,spin.z,spin.w)*(p-points[i])
 		total += v
 		radius_sum += r*v
-		var half := Vector3.ONE*support
+		var half := Vector3.ONE*(support*aspect)
 		for j in 3:
 			values[offset+j] = p[j]
 			values[offset+4+j] = anchor[j]
@@ -140,6 +150,21 @@ func read_phase(kind: StringName, packet: Dictionary) -> void:
 		values[offset+9] = r
 		values[offset+10] = field.piece[i] if condensed else field.velocity[i].y
 		values[offset+11] = 0.
+		if not condensed and field.has("stretch"):
+			var axis := strain.normalized()
+			# As the rising wake slows, its broad side opens across the
+			# travelled direction. Both shapes meet at unit aspect.
+			if aspect<1.:
+				axis = (p-anchor).normalized()
+				if axis.is_zero_approx(): aspect = 1.
+			# Exact axis-aligned extent of the ellipsoid in support_field.
+			# The previous bounding sphere left fewer depth samples across
+			# a narrow stream when one pocket was heavily stretched.
+			for j in 3:
+				values[offset+12+j] = axis[j]
+				half[j] = support*sqrt(1./aspect+(aspect*aspect-1./aspect)*axis[j]*axis[j])
+			values[offset+15] = aspect
+			values[offset+3] = support*maxf(aspect,1./sqrt(aspect))
 		if condensed:
 			for k in 4: values[offset+12+k] = field.spin[i][k]
 			half = profile.encode(field,i,values,offset)

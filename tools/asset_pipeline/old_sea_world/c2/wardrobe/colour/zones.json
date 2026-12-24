@@ -1,0 +1,438 @@
+{
+  "schema": 1,
+  "source": {
+    "body.glb": "da276c143b22ef91f5fd909cbc602f2f016932e221fa2504ae7d5ce6996c0c45",
+    "locks.glb": "33fe5e16cbf20d4b3d4ae48c1c83c7bf6e9b7570507ce8252c47dc459e97f65c",
+    "motion.json": "cc26651332fa48d760eb8d39a14cb0f51ff641c58f77994e07210cdce9036264",
+    "dynamics.f32": "3fd8d3aee006a26d2063675f126d9233054b3fdeb58fab6997e8be604d8502f1"
+  },
+  "groups": {
+    "under": {
+      "id": "01",
+      "name": "贴袖里衫",
+      "parts": "A1",
+      "mask": "dfa34b",
+      "intent": "浅麦色细麻，腕口和浅领比斜披暗半级"
+    },
+    "shell": {
+      "id": "02",
+      "name": "外襟与背回片",
+      "parts": "C1–C6",
+      "mask": "bf6657",
+      "intent": "壳白麻绉，错开长边与短回边的温度"
+    },
+    "sweep": {
+      "id": "03",
+      "name": "前斜披与背披",
+      "parts": "E1 · F1 · F2",
+      "mask": "41afa5",
+      "intent": "珍珠白薄丝麻，肩扣到对腰最亮"
+    },
+    "sleeve": {
+      "id": "04",
+      "name": "左右开袖",
+      "parts": "G1 · G2",
+      "mask": "9f86c9",
+      "intent": "略冷的白，留出可读的袖里和内腕"
+    },
+    "belt": {
+      "id": "05",
+      "name": "三层束腰",
+      "parts": "D1–D3",
+      "mask": "253451",
+      "intent": "炭蓝哑光，整身最深的布"
+    },
+    "skirt": {
+      "id": "06",
+      "name": "内裙",
+      "parts": "B1",
+      "mask": "447fc6",
+      "intent": "低彩灰蓝，褶顶比束腰浅"
+    },
+    "boot": {
+      "id": "07",
+      "name": "短靴",
+      "parts": "A2 · A3",
+      "mask": "90633f",
+      "intent": "灰褐旧皮，先压住足底的亮度"
+    },
+    "metal": {
+      "id": "08",
+      "name": "日轮扣与杖托",
+      "parts": "H1 · 杖",
+      "mask": "f1cc55",
+      "intent": "旧金点缀，座暗、凸起稍亮"
+    },
+    "wood": {
+      "id": "09",
+      "name": "杖杆",
+      "parts": "杖",
+      "mask": "68434a",
+      "intent": "深棕木色，杖身保持最窄的暗线"
+    },
+    "stone": {
+      "id": "10",
+      "name": "海蓝石",
+      "parts": "杖",
+      "mask": "23bcd9",
+      "intent": "保留唯一一处较亮而饱和的蓝"
+    },
+    "skin": {
+      "id": "11",
+      "name": "头、手与眉眼",
+      "parts": "33b · R14b",
+      "mask": "e6b59e",
+      "intent": "保留原有眼区，整张脸先看肤色块"
+    },
+    "lock": {
+      "id": "12",
+      "name": "发冠与发束",
+      "parts": "24 组",
+      "mask": "a57149",
+      "intent": "深蜜金，辫心与散绺分层"
+    }
+  },
+  "tones": {
+    "shirt": {
+      "group": "under",
+      "base": "d5c6b3"
+    },
+    "boot": {
+      "group": "boot",
+      "base": "90785f"
+    },
+    "blue": {
+      "group": "skirt",
+      "base": "667286"
+    },
+    "lap": {
+      "group": "shell",
+      "base": "e2d6c4"
+    },
+    "lip": {
+      "group": "shell",
+      "base": "e7dacf"
+    },
+    "wrap": {
+      "group": "shell",
+      "base": "e9ddca"
+    },
+    "backlap": {
+      "group": "shell",
+      "base": "ded1c0"
+    },
+    "belt": {
+      "group": "belt",
+      "base": "343844"
+    },
+    "belt_inner": {
+      "group": "belt",
+      "base": "404452"
+    },
+    "belt_outer": {
+      "group": "belt",
+      "base": "484955"
+    },
+    "gather": {
+      "group": "sweep",
+      "base": "f0e6d9"
+    },
+    "hanging": {
+      "group": "sweep",
+      "base": "e9ded2"
+    },
+    "underlap": {
+      "group": "sweep",
+      "base": "ddcdbc"
+    },
+    "turned": {
+      "group": "sweep",
+      "base": "e2d3be"
+    },
+    "sleeve": {
+      "group": "sleeve",
+      "base": "eae3db"
+    },
+    "hem": {
+      "group": "sleeve",
+      "base": "decfba"
+    },
+    "seat": {
+      "group": "metal",
+      "base": "865728"
+    },
+    "bronze": {
+      "group": "metal",
+      "base": "b2894e"
+    },
+    "gold": {
+      "group": "metal",
+      "base": "c99849"
+    },
+    "bead": {
+      "group": "metal",
+      "base": "d7af66"
+    },
+    "cut": {
+      "group": "metal",
+      "base": "75431f"
+    },
+    "shaft": {
+      "group": "wood",
+      "base": "48302a"
+    },
+    "gem": {
+      "group": "stone",
+      "base": "235584"
+    },
+    "skin": {
+      "group": "skin",
+      "base": "e2b79d"
+    },
+    "lining": {
+      "group": "under",
+      "base": "c5b6a8"
+    },
+    "pupil": {
+      "group": "skin",
+      "base": "292733"
+    },
+    "brow": {
+      "group": "skin",
+      "base": "806147"
+    },
+    "lash": {
+      "group": "skin",
+      "base": "4d362b"
+    },
+    "lower": {
+      "group": "skin",
+      "base": "b48773"
+    },
+    "iris": {
+      "group": "skin",
+      "base": "75828d"
+    },
+    "sclera": {
+      "group": "skin",
+      "base": "d8c7b7"
+    },
+    "root": {
+      "group": "lock",
+      "base": "71503b"
+    },
+    "twist": {
+      "group": "lock",
+      "base": "a37753"
+    },
+    "hair": {
+      "group": "lock",
+      "base": "b5865c"
+    },
+    "light": {
+      "group": "lock",
+      "base": "cfa478"
+    }
+  },
+  "slots": {
+    "skin": [
+      "skin",
+      "lining",
+      "lining"
+    ],
+    "rod": [
+      "bead",
+      "shaft",
+      "gold",
+      "cut",
+      "gem"
+    ],
+    "eye.Upper.R": [
+      "lash"
+    ],
+    "eye.Upper.L": [
+      "lash"
+    ],
+    "eye.Lower.R": [
+      "lower"
+    ],
+    "eye.Lower.L": [
+      "lower"
+    ],
+    "eye.Arch.R": [
+      "brow"
+    ],
+    "eye.Arch.L": [
+      "brow"
+    ],
+    "eye.Globe.R": [
+      "iris"
+    ],
+    "eye.Globe.L": [
+      "iris"
+    ],
+    "attached.A1": [
+      "shirt"
+    ],
+    "attached.A2": [
+      "boot"
+    ],
+    "attached.A3": [
+      "boot"
+    ],
+    "fabric.B1": [
+      "blue"
+    ],
+    "fabric.C1": [
+      "lap"
+    ],
+    "fabric.C2": [
+      "wrap"
+    ],
+    "fabric.C3": [
+      "lip"
+    ],
+    "fabric.C4": [
+      "lip"
+    ],
+    "fabric.C5": [
+      "wrap"
+    ],
+    "fabric.C6": [
+      "backlap"
+    ],
+    "fabric.D1": [
+      "belt"
+    ],
+    "fabric.D2": [
+      "belt_inner"
+    ],
+    "fabric.D3": [
+      "belt_outer"
+    ],
+    "fabric.E1": [
+      "gather",
+      "turned"
+    ],
+    "fabric.F2": [
+      "underlap",
+      "turned"
+    ],
+    "fabric.F1": [
+      "hanging",
+      "turned"
+    ],
+    "fabric.G1": [
+      "sleeve",
+      "hem"
+    ],
+    "fabric.G2": [
+      "sleeve",
+      "hem"
+    ],
+    "attached.H1": [
+      "seat",
+      "bronze"
+    ],
+    "hair/Flow_Arcs": [
+      "light"
+    ],
+    "hair/Flow_Braid": [
+      "twist"
+    ],
+    "hair/Flow_Cap": [
+      "root"
+    ],
+    "hair/Flow_Cascade": [
+      "hair"
+    ],
+    "hair/Flow_Crest": [
+      "twist"
+    ],
+    "hair/Flow_Current": [
+      "hair"
+    ],
+    "hair/Flow_Drift": [
+      "hair"
+    ],
+    "hair/Flow_Forelock": [
+      "hair"
+    ],
+    "hair/Flow_Knot": [
+      "twist"
+    ],
+    "hair/Flow_Nape": [
+      "root"
+    ],
+    "hair/Flow_Part": [
+      "twist"
+    ],
+    "hair/Flow_Rapids": [
+      "twist"
+    ],
+    "hair/Flow_Relief": [
+      "hair"
+    ],
+    "hair/Flow_Rim": [
+      "light"
+    ],
+    "hair/Flow_Silk": [
+      "light"
+    ],
+    "hair/Flow_Spill": [
+      "hair"
+    ],
+    "hair/Flow_Strays": [
+      "light"
+    ],
+    "hair/Flow_Sweeps": [
+      "twist"
+    ],
+    "hair/Flow_Temples": [
+      "hair"
+    ],
+    "hair/Flow_Turn": [
+      "hair"
+    ],
+    "hair/Flow_Whorl": [
+      "hair"
+    ],
+    "hair/Flow_Zephyr": [
+      "light"
+    ],
+    "hair/Flow_Foam": [
+      "light"
+    ],
+    "hair/Flow_Tendril": [
+      "light"
+    ]
+  },
+  "ramps": {
+    "iris": [
+      [
+        0.008,
+        "pupil"
+      ],
+      [
+        0.042,
+        "pupil"
+      ],
+      [
+        0.089,
+        "iris"
+      ],
+      [
+        0.201,
+        "iris"
+      ],
+      [
+        0.241,
+        "sclera"
+      ],
+      [
+        0.42,
+        "sclera"
+      ]
+    ]
+  }
+}

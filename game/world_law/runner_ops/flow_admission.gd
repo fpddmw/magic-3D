@@ -3,10 +3,15 @@ extends RefCounted
 ## It uses the same named ports, scopes, topological checks, accounts and runner.
 const ProcessAdmission = preload("res://world_law/runner_ops/process_admission.gd")
 var timed := false
+const ORGANIZED := "0.5.flow.3"
+var organized := false
 const TARIFF = preload("res://data/magic_v0_5/flow/tariff.json")
 const MATERIALS = preload("res://data/magic_v0_5/flow/materials.json")
+const MOTION = preload("res://data/magic_v0_5/flow/motion_contract.json")
+const REGISTRY = preload("res://data/magic_v0_3/registry.json")
 const SUPPLIES := {"metered_gather": "draw", "metered_create": "create", "intercept_flux": "intercept"}
-const EXTRA := ["bias_growth", "exchange_heat", "intercept_flux", "metered_gather", "metered_create", "guide_velocity", "counter_gravity", "normal_boundary"]
+const GAS = preload("res://data/magic_v0_5/flow/mixture_contract.json")
+const EXTRA := ["metered_dispersion", "bias_growth", "exchange_heat", "intercept_flux", "metered_gather", "metered_create", "guide_velocity", "counter_gravity", "normal_boundary"]
 const OPS := {
 	"bias_growth": ["Constrain", "direction", "strength"],
 	"exchange_heat": ["Exchange", "selection", "direction", "power_w"],
@@ -99,18 +104,183 @@ static func _front(f: Variant, radius: float) -> bool:
 		and (f.count > 1 or (f.span_m == 0 and f.spread_rad == 0))
 
 
+static func _reach(geo: Dictionary) -> float:
+	var reach := 0.
+	for point in geo.get("points_m",[]): reach = maxf(reach,_distance(point,[0.,0.,0.]))
+	return reach+geo.radius_m
+
+
+static func _measure_valid(op: Dictionary, geo: Dictionary) -> bool:
+	if op.has("motion"):
+		var law: Dictionary = op.motion
+		if law.has("guide_frame") and (law.guide_frame!="path" or op.get("mode") not in ["radial","inside","outside"]): return false
+		if op.get("mode")=="along" or law.has("guide_frame"):
+			return geo.shape=="path" and not op.has("line_weights") and not op.has("holding") and not law.has("follow") \
+				and law.get("members")==1 and law.get("allocation")=="mass" and law.get("support")=="distributed"
+	if geo.shape not in ["sphere","path"] or geo.has("round_m"): return false
+	if not op.has("line_weights"): return true
+	var w: Variant = op.line_weights
+	if geo.shape!="path" or not w is Array or w.size()!=geo.points_m.size(): return false
+	return w.all(func(x): return _size(x,1.,-1.) and x>=0.) and w.max()==1. \
+		and (geo.points_m.front()!=geo.points_m.back() or w.front()==w.back())
+
+
+func _holding_price(op: Dictionary, subject: Dictionary, duration: float) -> float:
+	var h = op.holding
+	if not h is Dictionary or h.size()!=8 or not h.get("evidence") is String \
+			or subject.spatial.geometry.get("shape")!="sphere": return -1.
+	if not _size(h.get("width_m"),subject.spatial.geometry.radius_m,.039): return -1.
+	var kinetic := op.has("motion")
+	if kinetic:
+		if op.ability=="impulse" or op.motion.selection!="once" or h.get("evidence")!="rotation": return -1.
+	elif op.get("selection")!="mixture" or op.ability!="exchange_heat" or op.direction!="supply" \
+			or h.get("evidence") not in ["reaction","excess"]: return -1.
+	var cap: float = MOTION.data.total_energy_j if kinetic else op.total_j
+	if not _size(h.get("charge_s"),duration,.033) or h.charge_s>=duration or not _size(h.get("capacity_j"),cap) \
+			or not _size(h.get("draw_w"),op.power_w) or not _size(h.get("release_w"),op.power_w) \
+			or not _size(h.get("response_s"),2.,.039) or not _size(h.get("speed_m_s"),tariff.max_speed_m_s): return -1.
+	var cost: float = MOTION.data.per_watt if kinetic else tariff.per_heat_w
+	return tariff.binding+tariff.guide_per_speed*h.speed_m_s+cost*(h.draw_w+h.capacity_j/duration)
+
+
+func _mechanical_price(op: Dictionary, subj: Dictionary, volume: float) -> float:
+	var spec: Dictionary = MOTION.data
+	var kind: Variant = op.get("mode",op.get("ability"))
+	if not kind is String or not spec.modes.has(kind) or not op.motion is Dictionary: return -1.
+	var signature: Array = spec.modes[kind]
+	var pulse: bool = kind=="impulse"
+	var required := ["op","ability","target","axis","motion"]+signature.slice(2)
+	required.append_array(["max_impulse_ns","energy_j"] if pulse else ["max_force_n","max_accel_m_s2","power_w"])
+	for key in ["window_s","line_weights","holding"]:
+		if op.has(key): required.append(key)
+	if op.size()!=required.size() or not op.has_all(required) or op.op!=signature[0] or op.ability!=signature[1]: return -1.
+	var m: Dictionary = op.motion
+	var geo: Dictionary = subj.spatial.geometry
+	if not _measure_valid(op,geo) or subj.spatial.reference.size()!=2 or m.get("selection") not in ["once","entering"] \
+			or m.get("allocation") not in ["mass","equal","radial"] or m.get("support") not in ["bulk","distributed","patch"] \
+			or not _size(m.get("members"),REGISTRY.data.limits.targets) or floor(m.members)!=m.members \
+			or not _size(m.get("rise_s"),5.,-1.) or m.rise_s<0. \
+			or (pulse and (m.rise_s!=0 or m.selection!="once")) or (kind=="attitude" and m.support!="distributed"): return -1.
+	var anchored := false
+	var fields := 5+int(m.has("guide_frame"))
+	if m.has("channel"):
+		if m.channel!="flame" or m.has("follow") or op.has("holding") or kind=="attitude" \
+				or m.support!="distributed" or m.allocation!="mass" or m.members!=1: return -1.
+		fields += 1
+	if m.has("follow"):
+		fields += 1
+		if not m.follow is Dictionary or kind=="attitude": return -1.
+		var follow: Dictionary = m.follow
+		if follow.get("basis") not in ["original","component","current"] or follow.get("phase") not in ["any","liquid","solid"] \
+				or (follow.basis!="current" and m.selection!="once"): return -1.
+		anchored = follow.basis=="component"
+		if anchored:
+			if follow.size()!=5 or follow.phase!="solid" or follow.get("frame") not in ["body","aim"] \
+					or not _vec(follow.get("offset_m"),8.,-9.) or not _size(follow.get("seek_m"),geo.radius_m) \
+					or _distance(follow.offset_m,[0,0,0])+follow.seek_m>geo.radius_m: return -1.
+		elif follow.size()!=2: return -1.
+	if m.support=="patch":
+		fields += 1
+		if not _size(m.get("patch_m"),geo.radius_m,.01): return -1.
+		if not anchored:
+			fields += 2
+			if m.get("frame") not in ["body","aim"] or (m.has("follow") and m.frame!="aim") \
+					or not _vec(m.get("offset_m"),8.,-9.) or _distance(m.offset_m,[0,0,0])>geo.radius_m: return -1.
+	if m.size()!=fields: return -1.
+	if op.has("direction") and (not _vec(op.direction,8.,-9.) or absf(_distance(op.direction,[0,0,0])-1.)>=.0001): return -1.
+	if op.has("response_s") and (not _size(op.response_s,5.) or op.response_s<spec.minimum_response_s): return -1.
+	if op.has("speed_m_s") and not _size(op.speed_m_s,tariff.max_speed_m_s): return -1.
+	if op.has("radius_m") and (not _size(op.radius_m,geo.radius_m,-1.) or op.radius_m<0.): return -1.
+	totals.live += int(subj.spatial.reference.bind=="live")
+	var price: float = tariff.provider_base+tariff.volume_per_m3*volume+spec.per_member*m.members
+	if m.has("follow"): price += m.members*(spec.per_material_scope+(spec.per_material_point if anchored else 0.))
+	if pulse:
+		if not _size(op.max_impulse_ns,spec.total_impulse_ns) or not _size(op.energy_j,spec.total_energy_j): return -1.
+		totals.impulse_ns = totals.get("impulse_ns",0.)+op.max_impulse_ns
+		totals.energy_j = totals.get("energy_j",0.)+op.energy_j
+		if totals.impulse_ns>spec.total_impulse_ns or totals.energy_j>spec.total_energy_j: return -1.
+	else:
+		if not _size(op.max_force_n,tariff.max_force_n) or not _size(op.max_accel_m_s2,tariff.max_accel_m_s2) \
+				or not _size(op.power_w,spec.max_power_w): return -1.
+		totals.power_w = totals.get("power_w",0.)+op.power_w
+		if totals.power_w>spec.total_power_w: return -1.
+		totals.sustained_force_ceiling_n += op.max_force_n
+		totals.acceleration_ceiling_m_s2 += op.max_accel_m_s2
+		price += tariff.force_per_n*op.max_force_n+tariff.acceleration_per_unit*op.max_accel_m_s2+spec.per_watt*op.power_w
+	if m.members==1: price += spec.per_focus
+	return price+tariff.guide_per_speed*op.get("speed_m_s",0.)
+
+
+func _gas_price(op: Dictionary, subject: Dictionary, volume: float) -> float:
+	var spec: Dictionary = GAS.data
+	var geo: Dictionary = subject.spatial.geometry
+	if timed or op.has("motion") or not _measure_valid(op,geo) or subject.spatial.reference.size()!=2: return -1.
+	var fields := 8+int(op.has("window_s"))+int(op.has("line_weights"))+int(op.has("holding"))
+	for key in ["rise_s","fade_s"]:
+		if op.has(key):
+			if op.has("holding") or not _size(op[key],5.,-1.) or op[key]<0.: return -1.
+			fields += 1
+	totals.live += int(subject.spatial.reference.bind=="live")
+	var price: float = tariff.volume_per_m3 * volume
+	if _media[op.target]=="air":
+		if op.size()!=fields+int(op.has("transfer")) or op.get("op")!="Exchange" or op.get("ability")!="exchange_heat" \
+				or op.get("transfer","heat") not in ["heat","excitation"] \
+				or (op.get("transfer")=="excitation" and op.get("direction")!="supply") \
+				or op.get("direction") not in ["supply","extract"] or not _size(op.get("power_w"),spec.max_feed_w) \
+				or not _size(op.get("total_j"),spec.max_release_j): return -1.
+		totals.heat_w = totals.get("heat_w",0.)+op.power_w
+		return price+tariff.provider_base+op.power_w*tariff.per_heat_w
+	if _media[op.target]=="flame":
+		if op.size()!=fields or op.get("op")!="Create" or op.get("ability")!="metered_dispersion" \
+				or op.has("holding") or not _size(op.get("power_w"),spec.max_feed_w) \
+				or not _size(op.get("total_j"),spec.max_release_j) or not _vec(op.get("velocity_m_s"),8.,-9.): return -1.
+		var launch := _distance(op.velocity_m_s,[0.,0.,0.])
+		if launch>tariff.max_speed_m_s: return -1.
+		totals.heat_w = totals.get("heat_w",0.)+op.power_w
+		return price+tariff.pump_base+op.power_w*tariff.per_heat_w+launch*tariff.guide_per_speed
+	if op.size()!=fields or op.get("op")!="Create" or op.get("ability")!="metered_dispersion" \
+			or not _size(op.get("rate_kg_s"),spec.max_gas_kg_s) or not _size(op.get("total_kg"),spec.max_gas_kg) \
+			or op.total_kg<.000001 or not _vec(op.get("velocity_m_s"),8.,-9.): return -1.
+	var speed := _distance(op.velocity_m_s,[0.,0.,0.])
+	if speed>tariff.max_speed_m_s: return -1.
+	var rate: float = op.rate_kg_s
+	var stored: float = rate * spec.volatile_j_kg
+	totals.transport_kg_s += rate
+	totals.creation_kg_s = totals.get("creation_kg_s",0.)+rate
+	totals.creation_kg = totals.get("creation_kg",0.)+op.total_kg
+	totals.chemical_w = totals.get("chemical_w",0.)+stored
+	totals.launch_ns_s += rate*speed
+	totals.launch_j_s += rate*speed*speed*.5
+	return price+tariff.pump_base+stored*tariff.per_heat_w+rate*(tariff.transport_per_kg
+			+speed*tariff.momentum_per_ns+speed*speed*.5*tariff.work_per_j)
+
+
 func _price(op: Dictionary, subjects: Dictionary, concepts: Dictionary) -> float:
 	var creating: bool = op.get("ability") == "metered_create"
 	var origin := {"kind": "Create", "ref": "@caster"} if creating else {"kind": "Borrow", "ref": "@flow"}
 	var spec: Array = OPS.get(op.get("ability"), [])
+	var mixture: bool = op.get("selection")=="mixture"
+	var mechanical := op.has("motion")
+	if mixture:
+		if mechanical or not op.has("op") or not op.has("ability"): return -1.
+		origin = {"kind":"Create","ref":"@caster"} if op.ability=="metered_dispersion" else {"kind":"Borrow","ref":"@selection"}
+		spec = [op.op]
+	if mechanical:
+		if timed: return -1.
+		origin = {"kind":"Borrow","ref":"@selection"}
+		spec = [op.get("op")]
 	var subj: Dictionary = subjects.get(op.get("target"), {})
 	if spec.is_empty() or op.get("op") != spec[0] or op.get("axis") != "aim" or subj.size() != 5 \
 			or subj.get("kind") != "Material" or subj.get("source") != origin \
 			or _targets.has(op.get("target")) or not subj.get("spatial") is Dictionary:
 		return -1.
 	var concept: Dictionary = concepts.get(subj.get("concept"), {})
-	if concept.size() != 2 or not MATERIALS.data.has(concept.get("nature")):
-		return -1.
+	if concept.size()!=2: return -1.
+	if mixture:
+		if op.ability=="metered_dispersion":
+			if concept.get("nature") not in ["volatile","flame"]: return -1.
+		elif concept.get("nature")!="air": return -1.
+	elif (concept.get("nature")!="inertia" if mechanical else not MATERIALS.data.has(concept.get("nature"))): return -1.
 	_concepts[subj.concept] = true
 	_media[subj.id] = concept.nature
 	_targets[op.target] = true
@@ -120,6 +290,8 @@ func _price(op: Dictionary, subjects: Dictionary, concepts: Dictionary) -> float
 	if volume <= 0. or not ref is Dictionary or ref.get("anchor") != "aim" \
 			or ref.get("bind") not in ["live", "enter", "cast"] or space.get("carrier") != "Region" or space.size() != 3:
 		return -1.
+	if mixture: return _gas_price(op,subj,volume)
+	if mechanical: return _mechanical_price(op,subj,volume)
 	var tracking := 0.
 	if ref.has("track"):
 		if ref.size()!=4 or ref.track not in ["material","surface","leading"] \
@@ -264,8 +436,8 @@ func audit(dag: Dictionary, limits: Dictionary, subjects: Dictionary, concepts: 
 	if dag.get("port_types") != kinds \
 			or not dag.get("actor") is String or dag.actor.is_empty() or dag.budget.get("external_reserve") != [] \
 			or not dag.budget.get("physics") is Dictionary \
-			or dag.budget.mana.size() != 4 or dag.get("scale") != "medium" or dag.relations != [] or dag.get("expression") != [] or dag.budget.reserve_obligations != [] \
-			or (not timed and n != dag.entry.size()) or n != contracts.size() or n != dag.contracts.size() or n != dag.ports.size() \
+			or dag.budget.mana.size() != 4 or dag.get("scale") != "medium" or dag.relations != [] or (not organized and dag.get("expression") != []) or dag.budget.reserve_obligations != [] \
+			or (not timed and not organized and n != dag.entry.size()) or n != contracts.size() or n != dag.contracts.size() or n != dag.ports.size() \
 			or subjects.size() != dag.subjects.size() or subjects.size() > limits.subjects or subjects.is_empty() \
 			or concepts.size() != dag.concepts.size() or dag.cast_profile.sustain_mode != "sustained_channel":
 		return false
@@ -288,11 +460,31 @@ func audit(dag: Dictionary, limits: Dictionary, subjects: Dictionary, concepts: 
 			return false
 		used[row.contract] = true
 		var rate := 0.
+		var policies := {}
 		for op in row.active:
 			if not op is Dictionary: return false
+			if op.has("window_s"):
+				var interval: Variant = op.window_s
+				if not interval is Array or interval.size()!=2 or not _size(interval[0],contract.max_s,-1.) \
+						or interval[0]<0. or not _size(interval[1],contract.max_s,interval[0]): return false
 			var price := _price(op, subjects, concepts)
 			if price < 0.: return false
+			if op.get("selection")=="mixture" and (op.has("rise_s") or op.has("fade_s")):
+				var gate: Array = op.get("window_s",[0.,contract.max_s])
+				if op.get("rise_s",0.)+op.get("fade_s",0.)>gate[1]-gate[0]+1.e-9: return false
+			if op.has("holding"):
+				if row.active.size()!=1: return false
+				var span: Array = op.get("window_s",[0.,contract.max_s])
+				var support := _holding_price(op,subjects[op.target],span[1]-span[0])
+				if support<0.: return false
+				rate += support
 			rate += price
+			policies[[op.motion.members,op.motion.selection,op.motion.get("channel")] if op.has("motion") else []] = true
+			if op.has("motion") and op.motion.get("follow")!=row.active[0].get("motion",{}).get("follow"): return false
+		if policies.size()!=1: return false
+		if row.active[0].has("motion") and row.active[0].motion.members==1:
+			totals.focused = totals.get("focused",0)+1
+			if totals.focused>MOTION.data.focused_controls: return false
 		if timed: rate += ProcessAdmission.SPEC.data.listen_per_s
 		prices[row.id] = rate * (1. + pow(contract.mass_kg / tariff.max_mass_kg, 2.))
 		durations[row.id] = contract.max_s
@@ -302,6 +494,7 @@ func audit(dag: Dictionary, limits: Dictionary, subjects: Dictionary, concepts: 
 	var mana: Dictionary = dag.budget.mana
 	var per_entry: float = tariff.entry + (ProcessAdmission.SPEC.data.setup_per_record if timed else 0.)
 	var upfront: float = tariff.setup + n * per_entry + totals.live * tariff.binding
+	upfront += tariff.work_per_j*totals.get("energy_j",0.)+tariff.momentum_per_ns*totals.get("impulse_ns",0.)
 	if not _same(mana.upfront_mana, upfront) or mana.rates.size() != n or dag.budget.get("rates") != mana.rates \
 			or not _same(dag.budget.get("upfront_mana"), upfront) or dag.budget.get("tariff_version") != (ProcessAdmission.SPEC.data.version if timed else tariff.version):
 		return false
@@ -318,7 +511,7 @@ func audit(dag: Dictionary, limits: Dictionary, subjects: Dictionary, concepts: 
 
 
 func capacities(physics: Dictionary) -> bool:
-	if physics.size()!=totals.size() or totals.get("heat_w",0.)+totals.get("solid_entry_w",0.)>tariff.sum_heat_w \
+	if physics.size()!=totals.size() or totals.get("heat_w",0.)+totals.get("solid_entry_w",0.)+totals.get("chemical_w",0.)>tariff.sum_heat_w \
 			or totals.sustained_force_ceiling_n>tariff.sum_force_n or totals.transport_kg_s>tariff.max_rate_kg_s \
 			or totals.acceleration_ceiling_m_s2>tariff.sum_accel_m_s2: return false
 	for key in totals:
@@ -326,21 +519,106 @@ func capacities(physics: Dictionary) -> bool:
 	return true
 
 
+## The release destination is not a fifth simultaneous entry. It is a
+## separately priced action. Check the exact edge, host, and scoped drives.
+func check_cadence(dag: Dictionary, nodes: Dictionary, rules: Dictionary) -> bool:
+	var c: Variant = dag.get("cadence")
+	if not c is Dictionary or c.size()!=3 or not c.get("prepare") is Array \
+			or not c.get("trigger") in c.prepare or not nodes.has(c.get("trigger")) \
+			or not nodes.has(c.get("release")) or c.release in c.prepare: return false
+	if dag.get("expression") != [{"cadence":"coil_snap.1","prepare":c.prepare,
+			"trigger":c.trigger,"release":c.release}]: return false
+	var host: Dictionary = rules[nodes[c.trigger].rule]
+	var modes := {}
+	var previous := ""
+	for key in c.prepare:
+		if not key is String or key<=previous or not nodes.has(key): return false
+		previous = key
+	for n: Dictionary in nodes.values():
+		var rule: Dictionary = rules[n.rule]
+		if n.operations.active.size()!=1 or not rule.has("regional"): return false
+		var op: Dictionary = n.operations.active[0]
+		if not op.has("motion") and not rule.has("mixture"): return false
+		if not n.routes.any(func(e): return e.event=="timeout" and e.to==null): return false
+		var destination: Variant = c.release if n.id==c.trigger else null
+		if not n.routes.any(func(e): return e.event=="release" and e.to==destination and e.handoff.is_empty()): return false
+		var participant: bool = n.id in c.prepare or n.id==c.release
+		if rule.has("mixture"):
+			if participant or not host.has("flame"): return false
+			continue
+		if rule.has("flame")!=host.has("flame"): return false
+		if participant and rule.bindings[rule.input]!=host.bindings[host.input]: return false
+		var geo: Dictionary = op.subject.spatial.geometry
+		if rule.has("flame"):
+			if geo.shape!="sphere" and (geo.shape!="path" or geo.points_m.size()!=2): return false
+		elif op.motion.support!="bulk" or op.motion.selection!="once" or op.motion.has("follow") or rule.has("air"):
+			return false
+		var mode: String = op.get("mode",op.ability)
+		if n.id==c.release:
+			if mode!=("along" if host.has("flame") else "impulse") or op.get("window_s",[0])[0]!=0: return false
+			n.follow_release = c.trigger
+			continue
+		if n.id in c.prepare:
+			if mode not in ["tangent","radial"]: return false
+			n.coil = true
+		elif host.has("flame"):
+			if mode!="radial" or geo.shape!="sphere": return false
+		elif mode not in ["plane","counter_gravity"]: return false
+		var role := mode+"/"+str(geo.shape)
+		if modes.has(role): return false
+		modes[role] = true
+	return true
+
+
 func scopes(rules: Dictionary, nodes: Dictionary) -> bool:
 	for rule: Dictionary in rules.values():
-		if rule.collateral != "physical_transfer" or rule.selection_type not in ["FlowHandle", "MaterialHandle"] or rule.members.size() != 1 or not rule.outputs.is_empty():
+		if rule.collateral != "physical_transfer" or rule.selection_type not in ["FlowHandle", "MaterialHandle","BodySet"] or rule.members.size() != 1 or not rule.outputs.is_empty():
 			return false
+		var mechanical: bool = rule.selection_type=="BodySet"
 		var material: Dictionary = rule.targets[rule.input]
-		if not _flow_port(material, "act") or rule.predicate != {"medium_profile": [material.medium]} \
+		if mechanical:
+			if timed or material.size()!=1: return false
+			rule.regional = true
+			if "air" in rule.predicate.get("medium_profile",[]):
+				if rule.predicate.medium_profile!=["air"] or rule.radius==null: return false
+				rule.air = true
+		elif not _flow_port(material, "act") or rule.predicate != {"medium_profile": [material.medium]} \
 				or material.medium in rule.excluded: return false
 		var node: Dictionary = nodes[rule.entry]
 		if (not timed and node.routes.size() != 2) or rule.completion[0] != rule.entry:
 			return false
 		for e in node.routes:
-			if not timed and (e.to != null or e.event not in ["release", "timeout"] or e.when != "always"): return false
+			if not timed and ((not organized and e.to != null) or e.event not in ["release", "timeout"] or e.when != "always"): return false
 		var inputs := {rule.input: true}
 		var mechanisms := {}
 		for op: Dictionary in node.operations.active:
+			if op.get("selection")=="mixture":
+				if not rule.get("air",false) or node.operations.active.size()!=1 or op.scope.get("external_alias")!=null \
+						or op.scope.aim_input!=rule.input or op.scope.aim_binding!=op.subject.spatial.reference.bind: return false
+				var geo: Dictionary = op.subject.spatial.geometry
+				if not _same(rule.radius,_reach(geo)): return false
+				rule.mixture = true
+				if geo.shape=="path": rule.tube = geo
+				mechanisms[op.ability] = true
+				continue
+			if mechanical:
+				if not op.has("motion") or _media.get(op.target)!="inertia" or op.scope.get("external_alias")!=null \
+						or (op.motion.selection=="entering" and rule.radius==null) \
+						or not op.scope.aim_input is String or op.scope.aim_binding!=op.subject.spatial.reference.bind \
+						or (not rule.get("air",false) and (op.subject.spatial.geometry.shape!="sphere" \
+						or op.has("line_weights") or op.has("window_s") or op.has("holding") \
+						or (rule.radius!=null and rule.radius>op.subject.spatial.geometry.radius_m))): return false
+				if op.motion.has("channel"):
+					if not rule.get("air",false): return false
+					rule.flame = true
+				if rule.get("air",false) and (op.motion.members!=1 or op.motion.support!="distributed" \
+						or op.motion.allocation!="mass" or op.motion.has("follow") or op.get("mode")=="attitude" \
+						or op.scope.aim_input!=rule.input or not _same(rule.radius,_reach(op.subject.spatial.geometry))): return false
+				if rule.get("air",false) and op.subject.spatial.geometry.shape=="path" and node.operations.active.size()==1:
+					rule.tube = op.subject.spatial.geometry
+				inputs[op.scope.aim_input] = true
+				mechanisms[op.get("mode",op.ability)] = true
+				continue
 			if _media.get(op.target) != material.medium or (material.type != "MaterialHandle" \
 					and (material.medium != "water" or op.has("front") or op.has("phase") or op.has("aperture") \
 				or op.ability=="bias_growth" or op.subject.spatial.reference.has("track") or op.subject.spatial.geometry.shape in ["cylinder","path"])): return false

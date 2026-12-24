@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>旧海之下 · 造型工作台</title>
+<style>/*@style*/</style>
+</head>
+<body>
+<header>
+  <div class="wordmark">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+      <circle cx="24" cy="24" r="18"/><path d="M4 27Q24 5 44 27M7 30Q24 20 41 30M12 33Q24 29 36 33M24 1V24"/>
+      <path fill="currentColor" d="M24 10l2 5-2 5-2-5z"/>
+    </svg>
+    <div><strong>旧海之下</strong><small>OLD SEA</small></div>
+  </div>
+  <h1>造型工作台</h1><span class="muted sub" id="source"></span>
+  <div class="tools">
+    <button id="openFile">读取方案</button><input type="file" accept=".json" id="file" hidden>
+    <button id="download" class="gold"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>保存方案</button>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="三维检视">
+    <canvas id="clay" tabindex="0" aria-label="拖动旋转、滚轮缩放、方向键微调"></canvas>
+    <canvas id="guide" aria-hidden="true"></canvas>
+    <div id="proof" hidden><div id="frames"></div><p id="plateTitle"></p></div>
+    <div id="load">正在读取本地网格</div>
+    <div class="float top">
+      <div class="bar" id="views"></div>
+      <div class="bar"><button id="spin" title="自动旋转或暂停">转台</button><button id="dual" title="同一机位显示两份网格">并排</button><button id="silhouette">轮廓</button></div>
+    </div>
+    <div id="compare"><span id="a">A　原始基准</span><span>B　当前造型</span></div>
+    <div id="heatkey" hidden><span>B 相对 A　0</span><i></i>
+      <label>≥ <select id="heatLimit" aria-label="位移色阶上限"><option value="0.25">0.25 mm</option><option value="1">1 mm</option><option value="2">2 mm</option><option value="4" selected>4 mm</option><option value="8">8 mm</option></select></label>
+    </div>
+    <div class="float bottom">
+      <div class="bar" id="styles"><button data-mode="clay">素模</button><button data-mode="eyes">眉眼</button><button data-mode="full">带发</button></div>
+      <div class="bar"><button id="ortho">正交</button><button id="marks">标点</button><button id="cut">剖面</button><button id="lines">结构线</button></div>
+      <div class="bar"><button id="heat">位移图</button><button id="hold">按住看原形</button></div>
+    </div>
+    <div id="caption"><span class="dot"></span><span id="name"></span><span id="angle"></span></div>
+    <div id="help">拖动旋转　滚轮缩放　双击复位</div>
+    <div id="legend" hidden><i></i>A　<i></i>B　同机位轮廓</div>
+  </section>
+  <aside>
+    <div class="switcher" id="deskModes">
+      <button data-tab="controls">调形</button><button data-tab="readout">测量对照</button><button data-tab="lighting">光照图版</button>
+    </div>
+    <div class="headlinks">
+      <button class="text" id="cardEditor">原图标注</button>
+      <button class="text" id="licenses" hidden>来源与许可</button>
+    </div>
+    <div id="controls">
+    <div class="section-head"><h2>形体控制</h2><button id="reset" class="text">全部回零</button></div>
+    <div id="samples"></div>
+    <nav id="groups" aria-label="形变分组"></nav>
+    <div id="knobs"></div>
+    <div class="foot">
+      <div><span id="count"></span><button id="anchor" class="text">记住当前为 A</button></div>
+      <p id="note">拖动微调，双击滑杆回零。方案可在 Blender 工作台中继续编辑。</p>
+    </div>
+    </div>
+    <div id="readout" hidden>
+      <div class="section-head"><h2>头部坐标</h2><button class="text" id="baseA">恢复对照 A</button></div>
+      <p id="basisLabel"></p>
+      <div id="railLegend" hidden><span>上睑 / 上唇</span><span>下睑 / 下唇</span><p>色线取自控制网边缘。墨线来自法线和深度变化，仅供辨认形体。</p></div>
+      <div class="block" id="cutControl">
+        <div class="section-head"><strong>剖切平面</strong><output id="planeMM"></output></div>
+        <div id="planes" class="switcher"><button data-axis="0">矢状 X</button><button data-axis="2">水平 Z</button><button data-axis="1">冠状 Y</button></div>
+        <div id="cutRange"><input type="range" id="offset" min="-145" max="125" step=".5" value="0"><button class="text" id="centerCut">归零</button></div>
+        <canvas id="section" aria-label="A 与 B 的实际剖切线"></canvas>
+      </div>
+      <details id="refPanel" hidden>
+        <summary>原图与对齐</summary><img id="original" alt="未拉伸的原图">
+        <p id="credit"></p><p id="fit"></p>
+        <button id="align">整图叠合</button><input type="range" id="opacity" min="0" max="1" step=".01" value=".4" aria-label="原图透明度">
+      </details>
+      <table id="readings"><thead><tr><th>实测</th><th>A</th><th>B</th><th>设计值</th></tr></thead><tbody></tbody></table>
+      <p class="hint">毫米与角度取自控制网。点击读数看定义与设计依据。空白表示没有可信目标。</p>
+      <div class="block"><strong>B · 输入参数</strong><div id="inputs"></div>
+        <details><summary>A · 输入参数</summary><div id="beforeInputs"></div></details>
+      </div>
+      <details id="rows"><summary>逐点坐标 · X / Y / Z</summary><div id="positions"></div></details>
+    </div>
+    <div id="lighting" hidden>
+      <h2>检视灯</h2><p>实时网格预览。灯位固定在视口，转动头部可观察面转折。</p>
+      <div id="lamps" class="switcher"><button data-lamp="0">参考</button><button data-lamp="1">侧掠</button><button data-lamp="2">顶光</button></div>
+      <div class="block"><strong>Blender · Cycles 原图</strong><p id="proofInfo"></p><div id="proofList"></div></div>
+      <div class="block" id="turnPlayer" hidden>
+        <div class="section-head"><strong>固定灯位转台</strong><output id="turnLabel"></output></div>
+        <input type="range" id="turnStep" step="1" min="0" value="0" aria-label="转台帧">
+        <div class="switcher"><button id="turnBack">上一帧</button><button id="turnPlay">播放</button><button id="turnNext">下一帧</button></div>
+      </div>
+      <button id="exitProof" hidden>返回实时网格</button>
+    </div>
+  </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="cardDialog">
+  <div class="section-head"><h2>原图标注</h2><button id="closeCard">关闭</button></div>
+  <div id="cardLayout">
+    <div id="plateWrap"><canvas id="cardCanvas" aria-label="单击设标点，按住 Shift 拖动裁框"></canvas></div>
+    <div class="fields">
+      <button id="pickImage">选择本机 PNG 或 JPEG</button><input type="file" accept="image/jpeg,image/png" id="imageFile" hidden>
+      <label>来源说明<input id="cardName" type="text"></label>
+      <label>对应机位<select id="cardView"></select></label>
+      <label>估计角度 · 偏航、俯仰、滚转<input id="estimate" placeholder="不确定可空，例 0, -5, 0"></label>
+      <label>各角度的 ± 范围<input id="uncertainty" placeholder="例 5, 5, 3"></label>
+      <label>置信程度<select id="confidence"><option value="unknown">未知</option><option value="low">低</option><option value="medium">中</option><option value="high">高</option></select></label>
+      <label>结构点 · 左右按人物自身<select id="editPoint"></select></label>
+      <div class="section-head"><button id="deletePoint">移除本点</button><button id="uncrop">原幅</button></div>
+      <p id="cardStatus"></p>
+      <p>单击设点，按住 Shift 拖出裁框。至少两个点可整图叠合。原件保持完整。</p>
+      <button id="applyCard" class="gold">应用并下载参照卡</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="sourceDialog"><div class="section-head"><h2>来源与许可</h2><button id="closeLicense">关闭</button></div><pre id="notice"></pre></dialog>
+<script id="meta" type="application/json">@metadata@</script>
+<script id="dat" type="application/octet-stream">@binary@</script>
+<script>/*@app*/</script>
+</body>
+</html>

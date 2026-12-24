@@ -4,33 +4,44 @@ namespace matter {
 // Reads the last committed domain, never a tessellated or LOD surface.
 // A bit is allocated by the phase owner. Dead slots are cleared at the shared commit.
 // A plain read returns 64 bytes regardless of the number of cells.
-static Bytes survey_material(Domain& d,Reader& r){
-    Region zone;zone.read_region(r);
+static Bytes survey_material(Domain& d,Reader& r,uint64_t ticket){
+    bool whole=r.left==4*sizeof(double);
+    Region zone;
+    if(!whole)zone.read_region(r);
     unsigned bit=unsigned(r.real());
     bool mark=r.integer(1);
     bool reset=r.integer(1);
+    // Mechanical ownership can be captured on a whole existing lot or
+    // on the component under the cursor. The index is used once, on the
+    // same committed version, and never stored as a persistent address.
+    uint32_t body=whole?r.integer(point_limit):0;
+    check(!whole||(mark&&reset));
     check(!r.left&&(!(mark||reset)||bit)&&(!bit||!(bit&(bit-1))));
     struct Measures {int64_t mg=0,ice=0,local=0;Vec p,v,inside;float specific=0;} m;
     static_assert(sizeof(Measures)==64);
-    int64_t sensible=0;
+    int64_t sensible=0,cold=0;
     for(auto& c:d.a){
-        bool inside=zone.contains(c.p);
+        bool inside=whole?(!body||(c.solid()&&c.body==body)):zone.contains(c.p);
         if(reset)c.material_mask&=~bit;
         if(mark&&inside)c.material_mask|=bit;
         if(bit&&!(c.material_mask&bit))continue;
         if(inside){m.local+=c.mg;m.inside+=c.p*float(c.mg);}
         if(!bit&&!inside)continue;
         m.mg+=c.mg;
-        if(c.solid())m.ice+=c.mg;
+        if(c.solid()){
+            m.ice+=c.mg;
+            cold+=std::min<int64_t>(0,c.energy+c.mg*d.par.latent);
+        }
         else sensible+=std::max<int64_t>(0,c.energy);
         m.p+=c.p*float(c.mg);
         m.v+=c.v*float(c.mg);
     }
     if(m.mg>m.ice)m.specific=float(double(sensible)/(m.mg-m.ice));
+    else if(m.ice)m.specific=float(double(cold)/m.ice);
     if(m.local)m.inside=m.inside/float(m.local);
     if(m.mg){m.p=m.p/float(m.mg);m.v=m.v/float(m.mg);}
     Bytes bytes;
-    if(mark||reset)bytes=d.save();
+    if(mark||reset)bytes=d.save(ticket);
     auto at=bytes.size();
     bytes.resize(at+sizeof m);
     std::memcpy(bytes.data()+at,&m,sizeof m);

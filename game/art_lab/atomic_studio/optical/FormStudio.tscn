@@ -1,0 +1,54 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://art_lab/atomic_studio/optical/form_studio.gd" id="1"]
+[ext_resource type="Shader" path="res://art_lab/atomic_studio/desaturate_post.gdshader" id="2"]
+
+[sub_resource type="Environment" id="Studio"]
+background_mode = 1
+background_color = Color(0.107, 0.133, 0.18, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.55, 0.69, 1)
+ambient_light_energy = 0.13
+tonemap_mode = 4
+
+[sub_resource type="ShaderMaterial" id="Gray"]
+shader = ExtResource("2")
+
+[node name="FormStudio" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Studio")
+
+[node name="Wall" type="Node3D" parent="."]
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-38, -69, 0)
+light_color = Color(1, 0.86, 0.72, 1)
+light_energy = 0.80
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 26.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-12, 46, 0)
+light_color = Color(0.61, 0.77, 1, 1)
+light_energy = 0.12
+
+[node name="View" type="Camera3D" parent="."]
+current = true
+fov = 30.0
+near = 0.05
+far = 48.0
+
+[node name="Luminance" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="OnlyValues" type="ColorRect" parent="Luminance"]
+material = SubResource("Gray")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

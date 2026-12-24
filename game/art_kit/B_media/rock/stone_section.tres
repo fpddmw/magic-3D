@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/B_media/rock/stone_section.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/rock/textures/slate_brush_stylized.png" id="2"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/rock/textures/fresh_split.png" id="3"]
+[ext_resource type="Texture2D" path="res://art_kit/B_media/rock/textures/fresh_split_orm.png" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/patina = ExtResource("2")
+shader_parameter/grain = ExtResource("3")
+shader_parameter/relief = ExtResource("4")
+metadata/sample_stock = true
+metadata/min_glow_k = 744.0

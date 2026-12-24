@@ -2,6 +2,10 @@
 
 Run from the repository root. The compiler uses the Python runtime and pinned dependency from `tools/magic_dsl_v0_3/requirements.txt`.
 
+## Mechanical contributions
+
+Use `python3 -m tools.magic_dsl_v0_5.exporter --motion --check` to check the [mechanical studies](../../game/data/magic_v0_5/motion/assemblies.json). The [contract and working example](../../docs/v0.5/flow_contract.md#motion) cover the shared flow linker, ordinary bodies, material handles, the optional `@pivot` binding and how to load an independent study in Godot.
+
 ## Local flow and independent anchors
 
 The [liquid motion example](../../docs/v0.5/flow_contract.md#flow-motion) rebuilds a curved stream with custom occurrence names. Use `--aim eddy=pivot` with `--study` to move just the axial `swirl` influence to an independent locus. The clause must expose a compatible `aim` input. Supply, material rights, heat ports and pricing remain subject to full admission. [Studio observations and limitations](../../docs/art_assets/evidence/liquid_motion/README.md) cover desks 81–88.

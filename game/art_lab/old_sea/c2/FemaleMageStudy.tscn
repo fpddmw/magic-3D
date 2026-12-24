@@ -1,0 +1,125 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://art_lab/old_sea/c2/female_mage_study.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/c2/FemaleMage.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/c2/OldSeaStaff.glb" id="3_staff"]
+[ext_resource type="Shader" path="res://art_lab/old_sea/c2/study_floor.gdshader" id="4_floor"]
+
+[sub_resource type="Environment" id="Environment_Sea"]
+background_mode = 1
+background_color = Color(0.196, 0.233, 0.269, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.862, 0.93, 1, 1)
+ambient_light_energy = 0.233
+tonemap_mode = 4
+ssao_enabled = true
+ssao_radius = 0.046
+ssao_intensity = 3.5
+ssao_power = 2.0
+ssao_detail = 2.5
+ssao_sharpness = 0.86
+ssao_light_affect = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Material_Clay"]
+albedo_color = Color(0.809, 0.789, 0.752, 1)
+roughness = 0.671
+metallic_specular = 0.272
+cull_mode = 2
+
+[sub_resource type="ShaderMaterial" id="Material_Scale"]
+resource_local_to_scene = true
+shader = ExtResource("4_floor")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_Stand"]
+material = SubResource("Material_Scale")
+size = Vector2(60, 60)
+
+[node name="FemaleMageStudy" type="Node3D"]
+script = ExtResource("1_script")
+clay = SubResource("Material_Clay")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_Sea")
+
+[node name="Turntable" type="Node3D" parent="."]
+
+[node name="Track" type="MeshInstance3D" parent="Turntable"]
+mesh = SubResource("PlaneMesh_Stand")
+cast_shadow = 0
+
+[node name="Traveller" type="Node3D" parent="Turntable"]
+
+[node name="Model" parent="Turntable/Traveller" instance=ExtResource("2_model")]
+
+[node name="Staff" parent="Turntable/Traveller" instance=ExtResource("3_staff")]
+
+[node name="Dolly" type="Node3D" parent="."]
+
+[node name="Key" type="SpotLight3D" parent="Dolly"]
+position = Vector3(-1.79, 3.31, 2.72)
+light_color = Color(1, 0.956, 0.893, 1)
+light_energy = 16.9
+light_size = 0.051
+light_specular = 0.38
+shadow_enabled = true
+shadow_bias = 0.00082
+shadow_normal_bias = 0.69
+shadow_blur = 1.0
+spot_range = 7.6
+spot_angle = 24.0
+spot_angle_attenuation = 0.164
+
+[node name="Bounce" type="SpotLight3D" parent="Dolly"]
+position = Vector3(2.22, 2.19, 2.35)
+light_color = Color(0.828, 0.921, 1.0, 1)
+light_energy = 4.1
+light_size = 0.137
+light_specular = 0.15
+shadow_enabled = true
+shadow_bias = 0.0007
+shadow_normal_bias = 0.72
+spot_range = 6.75
+spot_angle = 24.0
+spot_angle_attenuation = 0.23
+
+[node name="Sea" type="SpotLight3D" parent="Dolly"]
+position = Vector3(1.76, 2.64, -1.88)
+light_color = Color(0.76, 0.892, 1.0, 1)
+light_energy = 19.5
+light_size = 0.11
+light_specular = 0.58
+shadow_enabled = true
+shadow_bias = 0.00087
+shadow_normal_bias = 0.65
+spot_range = 6.7
+spot_angle = 25.0
+spot_angle_attenuation = 0.19
+
+[node name="Sun" type="SpotLight3D" parent="Dolly"]
+position = Vector3(-1.85, 2.77, -1.56)
+light_color = Color(1.0, 0.866, 0.692, 1)
+light_energy = 21.9
+light_size = 0.068
+light_specular = 0.68
+shadow_enabled = true
+shadow_bias = 0.00083
+shadow_normal_bias = 0.54
+spot_range = 6.8
+spot_angle = 24.0
+spot_angle_attenuation = 0.15
+
+[node name="Glint" type="DirectionalLight3D" parent="Dolly"]
+rotation_degrees = Vector3(-17, -18, 0)
+light_color = Color(1, 0.968, 0.926, 1)
+light_energy = 0.104
+light_specular = 7.1
+light_angular_distance = 6.1
+
+[node name="Camera3D" type="Camera3D" parent="Dolly"]
+position = Vector3(0, 0.874, 6.9)
+near = 0.013
+far = 37.0
+fov = 16.142
+
+[node name="Guide" type="CanvasLayer" parent="."]
+

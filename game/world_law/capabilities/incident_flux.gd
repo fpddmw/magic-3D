@@ -57,7 +57,17 @@ func emit(dt: float, density: float) -> bool:
 	if not origin.is_finite() or not flow.ledger.split_lot(upstream.world_id, holder.world_id, batch, amount):
 		return false
 	released_mg += amount
-	_sample_phase += Cloud.MAX_BIRTHS_PER_S * dt
+	# A footprint larger than a wind cell cannot resolve both sides
+	# of a shear layer. Refine the incident quadrature, with unchanged
+	# paid inflow and a fixed number of in-flight rows. Reserve room
+	# for slow, recirculating parcels; never retire an old one early.
+	var frequency := Cloud.MAX_BIRTHS_PER_S
+	if is_instance_valid(airborne.air_volume):
+		var pitch: float = airborne.air_volume.h
+		var refinement := clampf(2.*radius_m*Cloud.FOOTPRINT_SCALE/pitch,1.,3.)
+		var headroom := smoothstep(.12,.38,float(airborne.room())/Cloud.LIMIT)
+		frequency *= lerpf(1.,refinement,headroom)
+	_sample_phase += frequency * dt
 	var count := mini(mini(airborne.room(), amount), maxi(1, floori(_sample_phase + 1.e-7)))
 	_sample_phase = maxf(0., _sample_phase - floori(_sample_phase + 1.e-7))
 	var left := amount

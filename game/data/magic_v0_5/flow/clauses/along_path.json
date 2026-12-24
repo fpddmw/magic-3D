@@ -67,6 +67,13 @@
       "scope": {
         "kind": "spatial_extent",
         "choices": {
+          "straight": {
+            "geometry": {
+              "shape": "path",
+              "radius_m": 0.48,
+              "points_m": [[-1.8, 0, 0], [1.8, 0, 0]]
+            }
+          },
           "tube": {
             "geometry": {
               "shape": "cylinder",
@@ -167,6 +174,11 @@
       "pace": {
         "kind": "guide_response",
         "choices": {
+          "fast": {
+            "speed_m_s": 3.8,
+            "response_s": 0.072,
+            "reach_m": 0.38
+          },
           "swift": {
             "speed_m_s": 2.55,
             "response_s": 0.032,

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火流　原速检视</title>
+<style>
+  :root { color-scheme:light dark; --ink:CanvasText; --line:color-mix(in srgb,var(--ink) 18%,Canvas);
+    --accent:light-dark(#913910,#ffb882); --quiet:color-mix(in srgb,var(--ink) 72%,Canvas) }
+  * { box-sizing:border-box }
+  body { margin:0 auto; padding:0 clamp(12px,3vw,38px) 28px; max-width:1340px;
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; color:var(--ink); background:Canvas }
+  header,nav,footer,.row { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+  header,footer,.row { justify-content:space-between }
+  header { padding:16px 0 12px }
+  h1 { font:600 clamp(23px,3.2vw,32px)/1.3 "Songti SC",serif; margin:0 }
+  small,footer { color:var(--quiet); font-size:13px; font-variant-numeric:tabular-nums }
+  a { color:var(--accent); text-underline-offset:4px }
+  button,select { color:inherit; background:transparent; border:1px solid var(--line); border-radius:4px; font:inherit;
+    padding:6px 12px; font-variant-numeric:tabular-nums; max-width:100% }
+  button:hover { border-color:var(--accent) }
+  button[aria-pressed=true] { background:var(--ink); color:Canvas; font-weight:500 }
+  select { width:100%; font-weight:500 }
+  option { background:Canvas; color:var(--ink) }
+  nav { padding:12px 0; border-top:1px solid var(--line) }
+  nav button { flex:1 1 auto }
+  .screen { background:light-dark(#121516,#090b10); display:grid; place-items:center; border-radius:5px; overflow:hidden }
+  video,img { display:block; width:100%; object-fit:contain; max-height:68vh; aspect-ratio:16/9 }
+  video[hidden],img[hidden] { display:none }
+  #note { color:var(--quiet); margin:9px 0 15px }
+  #cues { padding:12px 0 0; display:flex; flex-wrap:wrap; gap:6px }
+  #cues button { color:var(--accent); font-size:14px }
+  footer { border-top:1px solid var(--line); padding:12px 0; gap:10px }
+  @media(min-width:820px) { select { margin-left:auto; width:auto } nav button { flex:none } }
+  @media(pointer:coarse) { button,select { min-height:44px; font-size:16px } }
+  @media(prefers-color-scheme:dark) { body { color-scheme:dark } }
+</style>
+<main>
+  <header><h1>一股火的去向</h1><small>Godot 4.5.1　/　工坊 441–464　/　60 帧每秒</small></header>
+  <nav aria-label="影片">
+    <button data-view="wave" aria-pressed="true">实色</button>
+    <button data-view="velocity" aria-pressed="false">速度</button>
+    <button data-view="clay" aria-pressed="false">白模</button>
+    <button data-view="layers" aria-pressed="false">四路同屏</button>
+    <select aria-label="对照片">
+      <option value="">选择对照片段</option>
+      <option value="comparison">改动前后与撤掉引导</option>
+      <option value="hands">停供、抓空与再次借力</option>
+      <option value="actual">全程固定与斜侧实色</option>
+      <option value="space">纵深、挡板与火力边界</option>
+      <option value="wood">木料引燃与顺风传火</option>
+    </select>
+  </nav>
+  <div class="screen">
+    <video controls playsinline muted preload="none" src="wave.mp4" poster="wave.jpg" aria-label="固定出口原速记录"></video>
+    <img hidden alt="对应片段的工坊画面">
+  </div>
+  <div id="cues" aria-label="跳到片中时刻"></div>
+  <p id="note" aria-live="polite"></p>
+  <footer>
+    <span>前三路和同屏首段可保留时间切换。四路从 7.1 秒起换组。</span>
+    <a id="direct" href="wave.mp4">单独打开影片</a>
+    <a href="README.md">分组、操作与实测</a>
+  </footer>
+</main>
+<script>
+const video=document.querySelector('video'), still=document.querySelector('img')
+const views=[...document.querySelectorAll('[data-view]')], select=document.querySelector('select')
+const note=document.getElementById('note'), cues=document.getElementById('cues')
+const main=[[0,'起手'],[1.5,'牵引'],[2.5,'反向引导'],[4.02,'停供收拢'],[5.5,'松手']]
+const cuts={
+  wave:['wave','441　出口始终在低处。火头越过来流，最后只收还在燃烧的部分。',main],
+  velocity:['layers','蓝线表示活火位置与速度。橙线表示有一次选取记录，松手后也可能保留。',main],
+  clay:['layers','去色的体积焰面。看前端的厚薄、撕开的边缘和折回处的空隙。',main],
+  layers:['layers','左上看运动，右上看当步放热，左下看白模，右下看实色。',[[0,'441 分步'],[4.02,'收拢'],[7.1,'442 全程固定'],[14.2,'451 斜侧']]],
+  comparison:['before','每一对左右使用相同输入。最后一段只改施力，出口全程固定。',[[0,'运动与实色'],[7.1,'白模与固定引导'],[14.2,'逐项撤去']]],
+  hands:['miss','先看收拢和抓空，再看松手后余火怎样受另一次引导改变。',[[0,'错过与早松'],[3.8,'重新引导'],[7.6,'提前停供和减量']]],
+  actual:['depth','四段连续原速实色。第二段从斜侧观察同一片火的纵深。',[[0,'442 同时施力'],[7.1,'451 横线'],[14.2,'462 斜向'],[21.3,'449 重新引导']]],
+  space:['wall','从正面和出口对面比较宽度，最后两段保留了上方引导只够到一小部分火的情形。',[[0,'点与线'],[7.1,'挡板'],[14.2,'转向'],[21.3,'提高牵引位置'],[25.3,'低处与采样']]],
+  wood:['wood','同一根木料从不同位置点燃，再看已有炉火与停供后由风带走的火。',[[0,'起火位置'],[7,'改动前后'],[14,'无风、隔挡、湿木'],[21,'采样、反向、间隔']]]
+}
+let current='wave'
+function jump(t){
+  video.currentTime=t
+  video.play().catch(()=>{})
+}
+function label(name){
+  const [image,description,points]=cuts[name]
+  note.textContent=description
+  document.getElementById('direct').href=name+'.mp4'
+  still.src=image+'.jpg'
+  views.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===name?'true':'false'))
+  select.value=views.some(b=>b.dataset.view===name)?'':name
+  cues.replaceChildren(...points.map(([t,part])=>{
+    const b=document.createElement('button')
+    b.textContent=t.toFixed(2)+' s　'+part
+    b.onclick=()=>jump(t)
+    return b
+  }))
+}
+function switchTo(name){
+  if(name===current&&!video.error)return
+  const primary=k=>views.some(b=>b.dataset.view===k)
+  const retain=primary(current)&&primary(name)&&video.currentTime<7.1
+  const at=retain?video.currentTime:0
+  const play=!video.paused
+  current=name
+  video.pause()
+  video.hidden=false
+  still.hidden=true
+  label(name)
+  video.style.aspectRatio=['wave','velocity','clay','actual'].includes(name)?'16/9':'16/10'
+  video.removeAttribute('poster')
+  video.preload='auto'
+  video.src=name+'.mp4'
+  video.currentTime=at
+  if(play)video.play().catch(()=>{})
+}
+video.addEventListener('error',()=>{
+  video.hidden=true
+  still.hidden=false
+  cues.replaceChildren()
+  note.textContent='当前浏览器无法读取本地影片。这里显示同组静帧，原片保留在录制工作区。'
+})
+views.forEach(b=>b.onclick=()=>switchTo(b.dataset.view))
+select.onchange=()=>switchTo(select.value||'wave')
+label(current)
+</script>
+</html>

@@ -8,6 +8,7 @@ const PHASE_PAIRS = preload("res://data/magic_v0_5/flow/materials.json")
 # Scripted .tres instances must load after GDScript has initialized
 # their exported properties. The pair check limits names to registered IDs.
 const MotionLaw = preload("res://world_law/capabilities/fluid_constitution.gd")
+const SolidLaw = preload("res://world_law/capabilities/solid_constitution.gd")
 const HeatLaw = preload("res://world_law/capabilities/phase_constitution.gd")
 const _PROFILES := {
 	"molten_metal": {
@@ -117,6 +118,17 @@ static func phase_law(medium: String) -> HeatLaw:
 	var law: HeatLaw = load("res://world_law/capabilities/%s_phase.tres" % medium)
 	if not law or not law.valid() or law.sensible(law.inlet_k) + law.fusion_j_kg != spec.solid_entry_j_kg:
 		return null
+	return law
+
+
+## A solid need not have a liquid phase in the game. Unknown media do
+## not inherit fracture/heat capabilities from a display fallback.
+static func solid_law(medium: String) -> SolidLaw:
+	if pair(medium): return phase_law(medium)
+	var paths := {"rock":"rock_solid","stone":"rock_solid","wood":"wood_solid"}
+	if not paths.has(medium): return null
+	var law: SolidLaw = load("res://world_law/capabilities/%s.tres" % paths[medium])
+	if not law or not law.valid() or law.solid_density*1.e6!=density_mg_m3(medium): return null
 	return law
 
 

@@ -1,0 +1,14 @@
+{
+  "operations": [
+    {"tool":"detach","piece":"sleeve"},
+    {"tool":"detach","piece":"skirt"},
+    {"tool":"detach","piece":"cape"},
+    {"tool":"cut","piece":"下摆","paper":"hem.json"},
+    {"tool":"sew","piece":"下摆","steps":20},
+    {"tool":"fold","piece":"下摆","name":"由腰往左侧放出","panel":"front","path":[[-38,-12],[-82,-170],[-168,-393]],"width":66,"height":22,"pinch":0.28},
+    {"tool":"cut","piece":"前覆","paper":"flap.json"},
+    {"tool":"sew","piece":"前覆","steps":22,"support":["下摆"]},
+    {"tool":"cut","piece":"袖","paper":"sleeve.json"},
+    {"tool":"sew","piece":"袖","steps":20}
+  ]
+}

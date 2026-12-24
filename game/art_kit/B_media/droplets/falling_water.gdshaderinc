@@ -59,10 +59,11 @@ void vertex() {
 	vec3 ray = speed > .0001 ? path / speed : vec3(0.,-1.,0.);
 	float tight = 1.-smoothstep(.028,.31,current.w);
 	float slant = smoothstep(.22,2.15,length(path.xz)+max(0.,path.y)*.65);
-	float wet = clamp(sqrt(share.x/.016),0.,1.75);
+	float wet = clamp(pow(max(0.,share.x)/.016,.37),0.,1.75);
+	float fine = 1.-smoothstep(.001,.045,current.w);
 	vec3 p;
 	float radius;
-	float lum = .48 + .54*size;
+	float lum = .59 + .61*size;
 	coverage = 0.;
 	leading = VERTEX.y+.5;
 #ifdef RAINDROP
@@ -77,7 +78,7 @@ void vertex() {
 	// Distribute the exposure inside the measured interval. A glancing
 	// reflection may retain a narrow highlight but not a parallel bundle.
 	float glint = hash1(key+16.);
-	float lag = (.024*z + behind*mix(.012,.083,size*size)) / max(.001,share.y);
+	float lag = (.024*z + behind*mix(.012,.083,size*size)) * (1.-.64*fine) / max(.001,share.y);
 	vec3 tail = point_at(cell(row,1),jitter);
 	vec3 second = point_at(cell(row,2),jitter);
 	vec3 middle = point_at(cell(row,3),jitter);
@@ -89,15 +90,15 @@ void vertex() {
 	vec3 span = mix(head-tail,second-middle,smoothstep(.5,3.,lag));
 	span = mix(span,middle-first,smoothstep(3.,6.,lag));
 	if (dot(span,span)>.0000001) ray = normalize(span);
-	radius = (.040+.059*glint)*(.68+.53*tight);
+	radius = (.040+.059*glint)*(.68+.53*tight)*(1.-.62*fine);
 	coverage = (.018+.30*max(slant,tight)) * (.23+.77*glint*glint) * smoothstep(.24,2.1,speed);
 #else
 	float lag = min(2.,(.004*x + behind * (.003 + .026 * size) * (1.-.53*slant)) / max(.001,share.y));
 	vec3 last = point_at(cell(row,1),jitter);
 	p = mix(head,last,min(1.,lag));
 	p = mix(p,point_at(cell(row,2),jitter),max(0.,lag-1.));
-	radius = (.034+.033*size) * (1.-.24*tight);
-	coverage = (.11+.175*y+.145*size*size) * smoothstep(.06,2.5,speed) * (1.-.48*tight);
+	radius = (.034+.033*size) * (1.-.24*tight)*(1.-.43*fine);
+	coverage = (.14+.20*y+.175*size*size) * smoothstep(.06,2.5,speed) * (1.-.48*tight);
 #endif
 #endif
 	// Taper the world-space footprint and protect the near lens.
@@ -125,7 +126,7 @@ void vertex() {
 void fragment() {
 	vec3 n = normalize(wall_normal);
 	if (clay) {
-		ALBEDO = vec3(.25,.28,.30) * (.31+.74*max(0.,dot(n,normalize(vec3(-.5,.6,.3)))));
+		ALBEDO = vec3(.44,.48,.52) * (.43+.78*max(0.,dot(n,normalize(vec3(-.5,.6,.3)))));
 		ALPHA = clamp(coverage*9.,0.,1.);
 	} else {
 		vec3 paint = texture(glaze,UV).rgb;

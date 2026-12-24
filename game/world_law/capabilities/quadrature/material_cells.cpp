@@ -1,10 +1,15 @@
 #include "cells.hpp"
+#include "mechanics.hpp"
+#include "air.hpp"
 #include "aperture.hpp"
 #include "wet_contact.hpp"
 #include "reference.hpp"
 #include "surface_observation.hpp"
 #include "material_scope.hpp"
+#include "material_span.hpp"
 #include <numeric>
+#include <atomic>
+#include <memory>
 namespace matter {
 
 Domain::Domain(const Params& s,const uint8_t* src,size_t length) : par(s) {
@@ -18,35 +23,58 @@ Domain::Domain(const Params& s,const uint8_t* src,size_t length) : par(s) {
     size_t regions=hdr.dirty>>1;
     size_t seams=end+regions*sizeof(Crystal);
     const size_t tail=seams+hdr.joint_edges*sizeof(uint64_t);
-    check(regions<=facet_limit&&tail<=length);
-    if(length!=tail){
-        check(length>=tail+sizeof(uint32_t));
-        uint32_t n;
-        std::memcpy(&n,src+tail,4);
-        check(n&&tail+4+sizeof(uint64_t)*n==length);
-        open_edges.resize(n);
-        std::memcpy(open_edges.data(),src+tail+4,n*sizeof(uint64_t));
-        check(std::is_sorted(open_edges.begin(),open_edges.end()));
-    }
+    check(regions<=facet_limit&&tail+sizeof(mechanics)<=length);
+    std::memcpy(&mechanics,src+length-sizeof(mechanics),sizeof(mechanics));
+    auto cuts=tail+size_t(mechanics.open)*sizeof(uint64_t);
+    check(cuts+size_t(mechanics.history)*sizeof(Seam)+sizeof(mechanics)==length);
+    open_edges.resize(mechanics.open);
+    if(!open_edges.empty())std::memcpy(open_edges.data(),src+tail,open_edges.size()*sizeof(uint64_t));
+    check(std::is_sorted(open_edges.begin(),open_edges.end()));
+    this->seams.resize(mechanics.history);
+    if(!this->seams.empty())std::memcpy(this->seams.data(),src+cuts,this->seams.size()*sizeof(Seam));
     joint_edges.resize(hdr.joint_edges);
     if(hdr.joint_edges)std::memcpy(joint_edges.data(),src+seams,hdr.joint_edges*sizeof(uint64_t));
+    check(std::is_sorted(joint_edges.begin(),joint_edges.end()));
     facets.resize(regions);
     if(regions)std::memcpy(facets.data(),src+end,regions*sizeof(Crystal));
     for(auto& f:facets){
         const Shell& s=f.shell;
         check(s.count>=4&&s.count<=wall_limit&&s.size>=12&&s.size<=6*wall_limit&&s.radius>0&&s.center.valid()
             &&f.prior.count>=0&&f.prior.count<=wall_limit&&f.pinned>=0&&f.pinned<=s.count);
-        for(int k=0;k<s.count;k++)check(s.ends[k]>=s.start(k)+3&&s.ends[k]<=s.size);
+        check(s.ends[s.count-1]==s.size&&s.volume>0&&s.area>0&&std::isfinite(s.radius)&&
+            f.axes.x.valid()&&f.axes.y.valid()&&f.axes.z.valid()&&f.chart.valid()&&f.site.valid()&&
+            f.aimed.valid()&&f.preferred.valid()&&f.slope.valid()&&f.transverse.valid());
+        for(int k=0;k<s.count;k++)check(s.ends[k]>=s.start(k)+3&&s.ends[k]<=s.size&&
+                s.planes[k].n.valid()&&std::isfinite(s.planes[k].d));
+        for(int k=0;k<s.size;k++)check(s.points[k].valid());
+        for(int k=0;k<f.prior.count;k++)check(f.prior.plane[k].n.valid()&&std::isfinite(f.prior.plane[k].d));
     }
     a.resize(hdr.count);
     rows.resize(hdr.parents);
     if(hdr.count)std::memcpy(a.data(),src+prefix,sizeof(Cell)*hdr.count);
     if(hdr.parents)std::memcpy(rows.data(),src+sizeof hdr,sizeof(Summary)*hdr.parents);
+    check(hdr.next_id&&hdr.islands<=point_limit);
+    vector<uint32_t> ids;
+    ids.reserve(a.size());
     for(auto& c:a){
+        // A body points at a representative cell, not a dense island id.
+        // After a local edit the pending connectivity rebuild can move it.
+        check(c.uid&&c.uid<hdr.next_id&&c.source_chart<=c.uid&&(!c.source_chart||c.facet)&&
+            c.body<=((hdr.dirty&1)?point_limit:hdr.count)&&
+            (!par.dry||c.solid())&&c.feed_origin.valid()&&c.feed_axis.valid()&&c.chart_normal.valid()&&
+            c.tangent.valid()&&c.cleavage.valid()&&std::isfinite(c.air+c.strain+c.wet+c.delay+c.scar)&&
+            std::isfinite(c.cap_plus+c.cap_minus+c.bond_area+c.cut_offset));
+        check(c.bound.basis<=2000000000u&&c.bound.raw<=c.bound.basis&&
+              int64_t(c.bound.raw)+c.bound.carbon+c.bound.moisture<=c.mg&&(!c.bound.basis||par.dry)&&
+              c.bound.skin>0&&c.bound.skin<=1&&c.bound.recent_j>=0&&std::isfinite(c.bound.recent_j));
+        ids.push_back(c.uid);
         check(c.facet<=regions&&(!c.facet||c.solid())&&c.serial<hdr.parents&&c.mg>0&&c.mg<=2000000000&&c.p.valid()&&c.v.valid()&&
-            c.normal.valid()&&c.rest.valid()&&c.angular.valid()&&std::isfinite(c.contact_flux)&&c.contact_flux>=0&&
+            std::isfinite(c.surface_work)&&c.normal.valid()&&c.rest.valid()&&c.angular.valid()&&c.cap_plus>=0&&c.cap_minus>=0&&
+            c.flex.valid()&&c.plastic>=0&&c.plastic<=1&&std::isfinite(c.stress)&&c.damage>=0&&c.damage<=1&&
             std::isfinite(c.area)&&c.area>=0&&c.energy>-4000000000000000LL&&c.energy<4000000000000000LL);
     }
+    std::sort(ids.begin(),ids.end());
+    check(std::adjacent_find(ids.begin(),ids.end())==ids.end());
     next_id=hdr.next_id;
     islands=hdr.islands;
     dirty=hdr.dirty&1;
@@ -64,7 +92,31 @@ void Domain::compact_facets(){
     }
     facets.swap(kept);
 }
-Bytes Domain::save() {
+void Domain::stage(const Params& p,const Domain* src){
+    par=p;
+    sides.clear();indexed=0;spent.clear();tractions.clear();exchange=0;
+    if(src){
+        supports=src->supports;sections=src->sections;
+        a=src->a;rows=src->rows;facets=src->facets;
+        joint_edges=src->joint_edges;open_edges=src->open_edges;seams=src->seams;
+        mechanics=src->mechanics;next_id=src->next_id;islands=src->islands;dirty=src->dirty;
+    }else{
+        supports.reset();sections.reset();
+        a.clear();rows.clear();facets.clear();joint_edges.clear();open_edges.clear();seams.clear();
+        mechanics={};next_id=1;islands=0;dirty=false;
+    }
+}
+static void include_cell(const Domain& d,const Cell& c,Vec& low,Vec& high){
+    low=lo(low,c.p);high=hi(high,c.p);
+    if(c.facet){
+        const auto& f=d.facets[c.facet-1];
+        for(int i=0;i<f.shell.size;i++){
+            Vec pt=f.vertex(c,i);
+            low=lo(low,pt);high=hi(high,pt);
+        }
+    }
+}
+Bytes Domain::save(uint64_t ticket) {
     compact_facets();
     Header hdr;
     for(auto& c:a)if(!c.uid)c.uid=next_id++;
@@ -86,14 +138,7 @@ Bytes Domain::save() {
         row.mg+=c.mg;
         row.energy+=c.energy;
         hdr.mass+=c.mg;hdr.heat+=c.energy;
-        hdr.low=lo(hdr.low,c.p);hdr.high=hi(hdr.high,c.p);
-        if(c.facet){
-            auto& f=facets[c.facet-1];
-            for(int i=0;i<f.shell.size;i++){
-                Vec pt=f.vertex(c,i);
-                hdr.low=lo(hdr.low,pt);hdr.high=hi(hdr.high,pt);
-            }
-        }
+        include_cell(*this,c,hdr.low,hdr.high);
         if(c.solid()){
             hdr.ice+=c.mg;
             row.ice+=c.mg;
@@ -109,22 +154,29 @@ Bytes Domain::save() {
             row.v=row.v/float(row.mg-row.ice);
         }else{row.p=row.ip;row.v=row.iv;}
     }
-    Bytes dst(sizeof hdr+sizeof(Summary)*hdr.parents+sizeof(Work)*hdr.fields+sizeof(Cell)*hdr.count+sizeof(Crystal)*facets.size()+sizeof(uint64_t)*joint_edges.size());
+    mechanics.open=uint32_t(open_edges.size());
+    mechanics.history=uint32_t(seams.size());
+    const size_t tail=sizeof hdr+sizeof(Summary)*hdr.parents+sizeof(Work)*hdr.fields+
+        sizeof(Cell)*hdr.count+sizeof(Crystal)*facets.size()+sizeof(uint64_t)*joint_edges.size();
+    const size_t cuts=tail+open_edges.size()*sizeof(uint64_t);
+    const size_t prefix=sizeof hdr+rows.size()*sizeof(Summary)+spent.size()*sizeof(Work);
+    Bytes dst((ticket?prefix+sizeof(ticket):cuts+seams.size()*sizeof(Seam))+sizeof(mechanics));
     auto p=dst.data();
     std::memcpy(p,&hdr,sizeof hdr);p+=sizeof hdr;
     if(!rows.empty()){std::memcpy(p,rows.data(),rows.size()*sizeof(Summary));p+=rows.size()*sizeof(Summary);}
     if(!spent.empty()){std::memcpy(p,spent.data(),spent.size()*sizeof(Work));p+=spent.size()*sizeof(Work);}
+    if(ticket){
+        std::memcpy(p,&ticket,sizeof(ticket));
+        std::memcpy(p+sizeof(ticket),&mechanics,sizeof(mechanics));
+        return dst;
+    }
     if(!a.empty())std::memcpy(p,a.data(),a.size()*sizeof(Cell));
     if(!facets.empty())std::memcpy(p+a.size()*sizeof(Cell),facets.data(),sizeof(Crystal)*facets.size());
     if(!joint_edges.empty())std::memcpy(p+a.size()*sizeof(Cell)+sizeof(Crystal)*facets.size(),
         joint_edges.data(),sizeof(uint64_t)*joint_edges.size());
-    if(!open_edges.empty()){
-        const size_t end=dst.size();
-        const uint32_t count=uint32_t(open_edges.size());
-        dst.resize(end+4+sizeof(uint64_t)*count);
-        std::memcpy(dst.data()+end,&count,4);
-        std::memcpy(dst.data()+end+4,open_edges.data(),sizeof(uint64_t)*count);
-    }
+    if(!open_edges.empty())std::memcpy(dst.data()+tail,open_edges.data(),sizeof(uint64_t)*open_edges.size());
+    if(!seams.empty())std::memcpy(dst.data()+cuts,seams.data(),sizeof(Seam)*seams.size());
+    std::memcpy(dst.data()+dst.size()-sizeof(mechanics),&mechanics,sizeof(mechanics));
     return dst;
 }
 
@@ -156,7 +208,9 @@ void Domain::layer(Reader& r) {
         check(n>=.5f&&n<=point_limit);
         return int(std::round(n));
     };
-    int nx=size(width),ny=size(depth),nz=size(span);
+    // A bed thinner than half a support still occupies one stratum,
+    // with its actual mass and depth. No minimum dose is manufactured.
+    int nx=size(width),ny=size(std::max(depth,par.h)),nz=size(span);
     check(int64_t(nx)*ny*nz<=2*point_limit);
     vector<int> columns;
     for(int k=0;k<nx*nz;++k){
@@ -291,6 +345,14 @@ void Domain::receive(Reader& r,Bytes* quote) {
             if(depth>pitch*.89f&&minor<pitch)time_rows=std::max(2,time_rows);
         }
         int stride=1;
+        if(time_rows){
+            // Interleave the full emission interval even for a thick
+            // opening. A few synchronous planes become a visible comb
+            // once the stream accelerates. A permutation preserves its
+            // centroid, including the incomplete last spatial column.
+            stride=std::max(1,int(std::round(.381966f*n)));
+            while(std::gcd(stride,n)>1)++stride;
+        }
         for(int j=0;j<n;j++){
             Cell c;
             int layer=(j*layers)/n;
@@ -307,10 +369,9 @@ void Domain::receive(Reader& r,Bytes* quote) {
                 q=socket.world(inlet.uniform_section(u,transverse_span*(2*v-1)));
                 // Stagger neighbouring columns without grouping all of
                 // their releases at the same instant. Keep mean age exact.
-                int begin=(j/time_rows)*time_rows;
-                int rows_here=std::min(time_rows,n-begin);
-                float jitter=.21f*(stratified(stamp+11*j)-stratified(stamp+11*(n-1-j)));
-                along=(row+.5f)/rows_here-.5f+jitter/time_rows;
+                int slot=int((uint64_t(j)*stride+stamp)%n);
+                float jitter=.23f*(stratified(stamp+11*j)-stratified(stamp+11*(n-1-j)));
+                along=(slot+.5f+jitter)/n-.5f;
             }else if(inlet.kind){
                 if(n%2==0||j<n-1){
                     auto code=Grid::hash(seed,j/2+1,1);
@@ -381,9 +442,137 @@ void Domain::receive(Reader& r,Bytes* quote) {
         rows.back().serial=serial;
     }
 }
+inline void append_vapour(Bytes& out,const Domain::Vaporize& vapor){
+    for(auto& e:vapor.groups){
+        Air::append(out,e.p);Air::append(out,e.v);
+        Air::append(out,e.mg);Air::append(out,e.mask);
+    }
+    Air::append(out,uint32_t(vapor.groups.size()));
+}
+
+static Bytes execute(Domain& domain,Reader& input,int op,uint64_t ticket){
+    if(domain.par.dry)check(op==2||op==9||op==12||op==13||op==14||op==15||op==16||op==18||op==24||op==25||op==28||op==31||op==32);
+    switch(op){
+        case 31: return observe_span(domain,input);
+        case 32:{
+            int maximum=input.integer(point_limit);
+            check(!input.left);
+            const auto& sites=domain.tractions;
+            size_t count=maximum?std::min(sites.size(),size_t(maximum)):sites.size();
+            // Include the number observed before the display limit.
+            // This query cannot change any physical contact, even when
+            // a busy frame has many more sites than can be rendered.
+            Bytes out(sizeof(uint32_t)+count*sizeof(SurfaceTraction));
+            auto observed=uint32_t(sites.size());
+            std::memcpy(out.data(),&observed,sizeof observed);
+            if(!count)return out;
+            // The contact precedes a possible split. Re-map its material
+            // witness to the *surviving* island. No result of an earlier
+            // solve, including a stale array index, is used as a pose.
+            vector<size_t> order;
+            if(count<sites.size()){
+                order.reserve(sites.size());
+                for(size_t i=0;i<sites.size();++i)order.push_back(i);
+                std::partial_sort(order.begin(),order.begin()+count,order.end(),[&](size_t x,size_t y){
+                    const auto& a=sites[x];const auto& b=sites[y];
+                    float e=a.normal_j+a.shear_j,f=b.normal_j+b.shear_j;
+                    return e!=f?e>f:(a.normal_ns!=b.normal_ns?a.normal_ns>b.normal_ns:x<y);
+                });
+            }
+            // Select before resolving identities. Only allocate one lookup
+            // per requested witness, even for a sparsely contacted volume.
+            vector<uint32_t> keys(domain.a.size()+1);
+            std::unordered_map<uint32_t,uint32_t> groups;
+            groups.reserve(count);
+            for(size_t i=0;i<count;++i)groups.emplace(sites[order.empty()?i:order[i]].uid,0);
+            for(const auto& c:domain.a)if(c.solid()&&c.body&&c.body<keys.size()){
+                uint32_t& k=keys[c.body];
+                if(!k||k>c.uid)k=c.uid;
+                auto it=groups.find(c.uid);
+                if(it!=groups.end())it->second=c.body;
+            }
+            for(size_t i=0;i<count;++i){
+                auto row=sites[order.empty()?i:order[i]];
+                row.uid=keys[groups.at(row.uid)];
+                std::memcpy(out.data()+sizeof observed+i*sizeof row,&row,sizeof row);
+            }
+            return out;
+        }
+        case 28:{
+            // Reconcile an already paid bulk change from the existing
+            // sensible reservoir. No source position was observed.
+            // Add heat by capacity, remove by available sensible heat.
+            check(domain.par.dry&&!domain.a.empty());
+            double target=input.real();
+            check(target>=0&&target==std::floor(target));
+            int64_t total=0,mass=0;
+            for(auto& c:domain.a){
+                check(c.solid()&&c.energy>=0);
+                total+=c.energy;
+                mass+=c.mg;
+            }
+            int64_t remaining=int64_t(target)-total;
+            bool supply=remaining>0;
+            int64_t denominator=supply?mass:total;
+            for(auto& c:domain.a){
+                if(!remaining)break;
+                int64_t weight=supply?c.mg:c.energy;
+                if(!weight)continue;
+                int64_t part=denominator==weight?remaining:
+                    int64_t((__int128(remaining)*weight)/denominator);
+                c.energy+=part;
+                check(c.energy>=0);
+                denominator-=weight;
+                remaining-=part;
+            }
+            check(!remaining);
+            break;
+        }
+        case 24: domain.stock(input);break;
+        case 25: return domain.stock_surface(input);
+        case 0: domain.receive(input);break;
+        case 20:{
+            Bytes shares;
+            domain.receive(input,&shares);
+            check(!input.left);
+            return shares;
+        }
+        case 1: domain.exchange_heat(input);break;
+        case 2: domain.move(input);break;
+        case 3:{
+            Bytes output=domain.sample(input.left&&input.integer(1));
+            if(input.left)observe_surface(domain,input,output);
+            return output;
+        }
+        case 4: return domain.probe(input);
+        case 5: domain.withdraw(input);break;
+        case 6: domain.layer(input);break;
+        case 7: domain.deposit(input);break;
+        case 8: return domain.boundaries(input);
+        case 9: return domain.surface_hit(input);
+        case 15: return sweep_segments(domain,input);
+        case 16: return survey_material(domain,input,ticket);
+        case 17: refine_rows(domain,input);break;
+        case 18:{
+            const auto bits=input.real();
+            check(bits>=1&&bits<=UINT32_MAX&&bits==std::floor(bits));
+            for(auto& c:domain.a)c.material_mask&=~uint32_t(bits);
+            break;
+        }
+        case 10: return domain.reference(input);
+        case 12: return domain.rigid_sections(input);
+        case 13: domain.restore_motion(input);break;
+        case 14: return domain.contact_sites(input);
+        default: return {};
+    }
+    check(!input.left);
+    return domain.save(ticket);
+}
 Bytes evaluate(const uint8_t *old,size_t n,const uint8_t *cmd,size_t k){
     Reader input{cmd,k};
-    int op=input.integer(20);
+    int op=input.integer(30);
+    if(op==30){check(!n);return rigid_request(input);}
+    check(op<=25);
     if(op==19){
         // Test event positions and dispersed shares against exactly the
         // same trimmed path as the forces. No snapshot or cell mutation.
@@ -406,44 +595,130 @@ Bytes evaluate(const uint8_t *old,size_t n,const uint8_t *cmd,size_t k){
     }
     Params p(input);
     Domain domain(p,old,n);
-    switch(op){
-        case 0: domain.receive(input);break;
-        case 20:{
-            Bytes shares;
-            domain.receive(input,&shares);
-            check(!input.left);
-            return shares;
-        }
-        case 1: domain.exchange_heat(input);break;
-        case 2: domain.move(input);break;
-        case 3:{
-            Bytes output=domain.sample(input.left&&input.integer(1));
-            if(input.left)observe_surface(domain,input,output);
-            return output;
-        }
-        case 4: return domain.probe(input);
-        case 5: domain.withdraw(input);break;
-        case 6: domain.layer(input);break;
-        case 7: domain.deposit(input);break;
-        case 8: return domain.boundaries(input);
-        case 9: return domain.surface_hit(input);
-        case 15: return sweep_segments(domain,input);
-        case 16: return survey_material(domain,input);
-        case 17: refine_rows(domain,input);break;
-        case 18:{
-            const auto bits=input.real();
-            check(bits>=1&&bits<=UINT32_MAX&&bits==std::floor(bits));
-            for(auto& c:domain.a)c.material_mask&=~uint32_t(bits);
-            break;
-        }
-        case 10: return domain.reference(input);
-        case 12: return domain.rigid_sections(input);
-        case 13: domain.restore_motion(input);break;
-        case 14: return domain.contact_sites(input);
-        default: return {};
+    return execute(domain,input,op,0);
+}
+// Serial numbers live outside the simulation, including its snapshots.
+// A packet from an identically sized, equally old owner must fail too.
+static uint64_t next_ticket(){
+    static std::atomic<uint64_t> count{0};
+    return count.fetch_add(1,std::memory_order_relaxed)+1;
+}
+struct ReactingAir;
+struct Resident {
+    std::shared_ptr<ReactingAir> gas,proposal,spare;
+    std::unique_ptr<Air> air;
+    uint64_t air_generation=0;
+    vector<Air::Transfer> reactions;
+    std::unique_ptr<Domain> live,trial;
+    uint64_t pending=0;
+    Bytes offered;
+    std::shared_ptr<int> joint;
+    int slot=0;
+};
+Resident* create(){return new Resident;}
+void destroy(Resident* owner){delete owner;}
+Bytes transact(Resident& owner,const uint8_t* arg,size_t n,const uint8_t* cmd,size_t k){
+    Reader input{cmd,k};
+    int op=input.integer(45);
+    if(op==45){
+        check(!input.left&&!n&&owner.live&&owner.live->par.dry);
+        return owner.live->stock_state();
     }
-    check(!input.left);
-    return domain.save();
+    if(op==40){
+        check(!n&&!input.left);
+        Bytes samples;
+        if(owner.live)for(auto& c:owner.live->a)if(c.dispersed()){
+            Air::append(samples,c.uid);Air::append(samples,int32_t(c.mg));
+            Air::append(samples,c.p);Air::append(samples,c.v);Air::append(samples,-c.surface_work);
+        }
+        return samples;
+    }
+    if(op>=33&&op!=41)return air_command(owner.air,op,input,arg,n);
+    auto& live=owner.live;
+    if(op==21){
+        check(!input.left&&!n);
+        return live?live->save():Bytes{};
+    }
+    if(op==22||op==29){
+        check(!input.left&&owner.pending&&owner.trial&&!owner.joint&&n>0&&
+            n==owner.offered.size()&&!std::memcmp(arg,owner.offered.data(),n));
+        if(op==22){
+            owner.pending=0;
+            owner.offered.clear();
+            live.swap(owner.trial);
+        }
+        return {1};
+    }
+    Params p(input);
+    // The server can finish the interval before its rigid nodes are
+    // synchronized. Sample the completed poses in a private view, exactly
+    // as in observe_span. Never consume a physics receipt or a trial here.
+    if(n&&(op==3||op==8||op==25)){
+        check(live&&!live->a.empty());
+        Reader poses{arg,n};
+        Domain view(p,nullptr,0);
+        view.stage(p,live.get());
+        view.restore_motion(poses);
+        check(!poses.left);
+        Bytes out=execute(view,input,op,0);
+        if(op==3){
+            // The old envelope can clip the new leading face.
+            Vec bounds[2]={view.a.front().p,view.a.front().p};
+            for(const auto& c:view.a)include_cell(view,c,bounds[0],bounds[1]);
+            const auto size=out.size();
+            out.resize(size+sizeof bounds);
+            std::memcpy(out.data()+size,bounds,sizeof bounds);
+        }
+        return out;
+    }
+    // Observations see the committed version, including while a debit
+    // is being checked. Spatial scratch is local to this owner.
+    if(op==3||op==4||op==8||op==9||op==10||op==12||op==14||op==15||op==25||op==31||op==32){
+        check(!n);
+        if(!live)live=std::make_unique<Domain>(p,nullptr,0);
+        live->par=p;
+        return execute(*live,input,op,0);
+    }
+    auto& other=owner.trial;
+    owner.pending=0;owner.joint.reset();owner.offered.clear();
+    if(!other)other=std::make_unique<Domain>(p,nullptr,0);
+    if(op==23){
+        // Explicit recovery goes through the same snapshot validator.
+        check(!input.left&&n&&!live);
+        other=std::make_unique<Domain>(p,arg,n);
+        Header h;
+        std::memcpy(&h,arg,sizeof h);
+        other->spent.resize(h.fields);
+        if(h.fields)std::memcpy(other->spent.data(),arg+sizeof h+sizeof(Summary)*h.parents,h.fields*sizeof(Work));
+        other->exchange=h.exchange;
+        // Check the reconstructed bounds and per-serial records as
+        // well as the packed size before accepting a recovery image.
+        Bytes canonical=other->save();
+        check(canonical.size()==n&&!std::memcmp(arg,canonical.data(),n));
+    }else{
+        check(!n);
+        other->stage(p,live.get());
+    }
+    uint64_t ticket=next_ticket();
+    if(op==41){
+        // Same heat stencil, same atomic debit. The immutable suffix
+        // supplies the new owners' positions, velocities and selections.
+        Domain::Vaporize vapor{int64_t(input.real()),int64_t(input.real()),input.integer(4096),{}};
+        check(vapor.latent<=100000000&&vapor.hot<=100000000&&!p.dry);
+        other->exchange_heat(input,&vapor);
+        check(!input.left);
+        owner.offered=other->save(ticket);owner.pending=ticket;
+        Bytes out=owner.offered;
+        append_vapour(out,vapor);
+        return out;
+    }
+    Bytes out=op==23?other->save(ticket):execute(*other,input,op,ticket);
+    size_t extra=op==16?64:0;
+    if(op!=20&&out.size()>extra){
+        owner.offered.assign(out.begin(),out.end()-extra);
+        owner.pending=ticket;
+    }
+    return out;
 }
 }
 #include "space.hpp"
@@ -455,4 +730,8 @@ Bytes evaluate(const uint8_t *old,size_t n,const uint8_t *cmd,size_t k){
 #include "front.hpp"
 #include "erosion.hpp"
 #include "boundary.hpp"
-#include "bearing.hpp"
+#include "stock.hpp"
+
+#include "air_material.hpp"
+#include "combustion.hpp"
+#include "material_interface.hpp"

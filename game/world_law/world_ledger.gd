@@ -188,13 +188,15 @@ func lot_origin(lot_id: String) -> Dictionary:
 	return _issued.get(lot_id, {}).duplicate()
 
 
+func can_split_lot(source: String, receiver: String, lot_id: String, mass_mg: int) -> bool:
+	return source!=receiver and _worlds.has(source) and _worlds.has(receiver) \
+		and mass_mg>0 and mass_mg<=_worlds[source]._lots.get(lot_id,0)
+
+
 func split_lot(source: String, receiver: String, lot_id: String, mass_mg: int) -> bool:
-	if source == receiver or not _worlds.has(source) or not _worlds.has(receiver):
-		return false
+	if not can_split_lot(source,receiver,lot_id,mass_mg): return false
 	var held := _worlds[source]._lots
-	var available: int = held.get(lot_id, 0)
-	if mass_mg <= 0 or mass_mg > available:
-		return false
+	var available: int = held[lot_id]
 	if mass_mg == available:
 		held.erase(lot_id)
 	else:
@@ -542,6 +544,36 @@ func owns_flow_destination(pin: Dictionary, actor: String, domain: RefCounted, l
 		and live_body(h._endpoint_pins[0]) != null
 
 
+## A mechanical selection cannot turn an open inlet, a remote controller
+## or a retired flow grant into a claimable object. Inspect the live pin
+## without invalidating or transferring the flow handle.
+func motion_access(key: String, actor: String) -> Dictionary:
+	var flow: RuntimeHandle = _handles.get("flow:"+key)
+	if flow and flow.active:
+		var pin := {"kind":"flow","key":key,"view":"handle","generation":flow.generation}
+		if flow.right!="act" or live_handle(pin,actor)!=flow: return {}
+		return {"flow_pin":pin,"material":flow.endpoint.get_ref()}
+	var record := world(key)
+	if not record: return {}
+	var volume: WeakRef = record.components.get("air_volume")
+	if volume:
+		var air = volume.get_ref()
+		if air and air.current() and air.world_id==key: return {"air":air}
+		return {}
+	var ref: WeakRef = record.components.get("material_owner")
+	if ref:
+		var owner = ref.get_ref()
+		if owner and owner.current() and owner.world_id==key: return {"material":owner}
+		return {}
+	if record.components.has("solid_motion"): return {}
+	if record.engine_binding is RigidBody3D:
+		# A second name cannot lend a contested body its own control ticket.
+		var body := record.engine_binding
+		if _bound_records.get(body.get_instance_id(),[]).size()!=1 or body.has_meta("material_claim"): return {}
+		return {"rigid":body}
+	return {}
+
+
 func live_handle(pin: Dictionary, actor: String) -> RuntimeHandle:
 	var handle := _pinned_handle(pin)
 	if not handle or not handle.active or handle.controller != actor:
@@ -720,30 +752,15 @@ func stage_body_set_handoff(knot_id: String, actor: String, body_pins: Array,
 	h_pin.view = "members"
 	_knots[knot_id] = h_pin.duplicate()
 	_mutable_knots[knot_id] = true
-	var stasis := {}
-	for pin: Dictionary in live_pins:
-		var bid := String(pin.get("key", ""))
-		var body := live_body(pin) as RigidBody3D
-		if is_instance_valid(body):
-			stasis[bid] = body.gravity_scale
-			body.gravity_scale = 0.0
-			body.linear_velocity *= 0.15
+	# A lease reserves authority. Motion requires a separate admitted
+	# intervention, including any arrest or support during windup.
 	_handoff_leases[knot_id] = {
 		"actor": actor,
 		"pin": h_pin.duplicate(),
 		"tickets": issued,
 		"ttl_s": maxf(0.05, ttl_s),
-		"stasis": stasis,
 	}
 	return h_pin
-
-
-func _restore_handoff_stasis(lease: Dictionary) -> void:
-	var saved: Dictionary = lease.get("stasis", {})
-	for body_id: String in saved:
-		var rec := world(body_id)
-		if rec and is_instance_valid(rec.engine_binding) and rec.engine_binding is RigidBody3D:
-			(rec.engine_binding as RigidBody3D).gravity_scale = float(saved[body_id])
 
 
 func reserve_handoff_windup(knot_id: String, actor: String, min_ttl_s := 0.90) -> bool:
@@ -762,7 +779,6 @@ func consume_handoff_lease(knot_id: String, actor: String) -> bool:
 	var lease: Dictionary = _handoff_leases[knot_id]
 	if String(lease.get("actor", "")) != actor:
 		return false
-	_restore_handoff_stasis(lease)
 	_handoff_leases.erase(knot_id)
 	return true
 
@@ -776,7 +792,6 @@ func advance_handoff_leases(dt: float) -> void:
 		lease.ttl_s = rem
 		if rem > 0.0:
 			continue
-		_restore_handoff_stasis(lease)
 		var tickets: Dictionary = lease.get("tickets", {})
 		for body_id: String in tickets:
 			revoke_control(body_id, tickets[body_id])
@@ -792,7 +807,6 @@ func advance_handoff_leases(dt: float) -> void:
 func clear_knot(id: String) -> void:
 	if _handoff_leases.has(id):
 		var lease: Dictionary = _handoff_leases[id]
-		_restore_handoff_stasis(lease)
 		var tickets: Dictionary = lease.get("tickets", {})
 		for body_id: String in tickets:
 			revoke_control(body_id, tickets[body_id])

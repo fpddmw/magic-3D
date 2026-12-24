@@ -53,6 +53,7 @@ var selection_token := 0
 var membership := {}
 var requested_ns := 0.
 var applied_ns := 0.
+var liquid_ns := 0.
 var work_j := 0.
 var _gain := 0.
 var _history := {}
@@ -119,6 +120,7 @@ func offer(pose: Transform3D, gain: float, dt: float, oldest_serial: int) -> voi
 	strength = clampf(gain, 0., 1.)
 	requested_ns = 0.
 	applied_ns = 0.
+	liquid_ns = 0.
 	work_j = 0.
 
 
@@ -231,6 +233,7 @@ func contribute(points: PackedVector3Array, free: PackedVector3Array, ids: Packe
 	var inverse := _basis.transposed()
 	var limit := acceleration * dt
 	var demand := 0.
+	var liquid := 0.
 	var first_air := points.size() - strain.size()
 	var gravity_delta := (-gravity * dt).limit_length(limit)
 	var slip_sum := Vector3.ZERO
@@ -263,17 +266,20 @@ func contribute(points: PackedVector3Array, free: PackedVector3Array, ids: Packe
 		elif action == LIMIT:
 			_history.erase(ids[i])
 		if i >= first_air: impulse *= active[i-first_air]
+		var solid: float = participation.get(ids[i], 0.)
 		if not phase.is_empty():
-			var solid: float = participation.get(ids[i], 0.)
 			impulse *= solid if phase == "solid" else 1.-solid
 		_trial[i] = impulse
-		demand += impulse.length() * weights[i]
+		var requested := impulse.length() * weights[i]
+		demand += requested
+		if phase != "solid": liquid += requested * (1.-solid if phase.is_empty() else 1.)
 	if entrain:
 		slip = (slip+slip_sum*(dt/observed)).limit_length(reach) if observed>0. else Vector3.ZERO
 	if demand <= 0.: return
 	_gain = strength * minf(1., force_n * dt / (unit_kg * demand))
 	requested_ns += demand * strength * unit_kg
 	applied_ns += demand * _gain * unit_kg
+	liquid_ns += liquid * _gain * unit_kg
 	var scale := _gain * UNITS_PER_M_S
 	for i in points.size():
 		var v := _trial[i]

@@ -1,0 +1,9 @@
+{
+  "name": "轮廓试验 · 固定五官",
+  "controls": {"cheek": 0.78, "ridge": 0.45, "jaw": -0.73, "temple": 0.33},
+  "locks": ["features"],
+  "layers": [
+    {"name": "颧弓下缘", "tool": "move", "mask": {"center": [55, 55, -34], "radius": [21, 28, 21]}, "vector": [0.94, 0.8, 0.5]},
+    {"name": "颊颌同动时缓收", "tool": "plane", "mask": "jaw", "pivot": [54, 40, -70], "axis": [0.9, 0.34, -0.3], "strength": 0.19, "when": {"cheek": 1, "jaw": -1}}
+  ]
+}

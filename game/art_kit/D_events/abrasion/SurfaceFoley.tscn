@@ -1,0 +1,12 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="surface_foley.gd" id="1"]
+[ext_resource type="AudioStream" path="res://art_kit/B_media/ice/audio/ice_scrape.wav" id="2"]
+[ext_resource type="AudioStream" path="res://art_kit/B_media/ice/audio/ice_impact.wav" id="3"]
+[ext_resource type="AudioStream" path="res://art_kit/B_media/rock/audio/rock_scrape.wav" id="4"]
+[ext_resource type="AudioStream" path="res://art_kit/B_media/rock/audio/rock_impact.wav" id="5"]
+
+[node name="SurfaceFoley" type="Node3D"]
+script = ExtResource("1")
+sliding = {"ice":ExtResource("2"), "water":ExtResource("2"), "rock":ExtResource("4")}
+striking = {"ice":ExtResource("3"), "water":ExtResource("3"), "rock":ExtResource("5")}

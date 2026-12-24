@@ -1,0 +1,52 @@
+// Optics may consult the completed barrier bits, never change them.
+// Coordinates in cells. Bit pairs are (-,+) for each axis, exactly
+// as in Air::closed_faces. A closed face can have open cells on both sides.
+int face(ivec3 d){
+    return int(d.x<0)+2*int(d.x>0)+4*int(d.y<0)+8*int(d.y>0)+16*int(d.z<0)+32*int(d.z>0);
+}
+
+int gates(ivec3 location,ivec3 n){
+    int base=4*(location.x+n.x*(location.y+n.y*location.z));
+    return values[base].w<0.?63:int(values[base+1].w);
+}
+
+// A backtrace can cross several host cells in one step. Walk the faces
+// in order, not just the two endpoints. For simultaneous crossings all
+// the corresponding incident faces must be open.
+bool clear_path(vec3 a,vec3 b,ivec3 n){
+    ivec3 cell=ivec3(a),last=ivec3(b);
+    if(all(equal(cell,last)))return true;
+    vec3 delta=b-a;
+    ivec3 step_dir=ivec3(sign(delta));
+    vec3 interval=1./max(abs(delta),vec3(1.e-7));
+    vec3 next=mix(fract(a),1.-fract(a),greaterThanEqual(delta,vec3(0.)))*interval;
+    int mask=gates(cell,n);
+    ivec3 remaining=abs(last-cell);
+    int count=remaining.x+remaining.y+remaining.z;
+    for(int k=0;k<count;k++){
+        vec3 t=mix(vec3(2.),next,notEqual(cell,last));
+        float first=min(min(t.x,t.y),t.z);
+        ivec3 crossing=ivec3(lessThanEqual(t,vec3(first)))*step_dir;
+        if((mask&face(crossing))!=0)return false;
+        cell+=crossing;
+        mask=gates(cell,n);
+        if((mask&face(-crossing))!=0)return false;
+        if(all(equal(cell,last)))return true;
+        next+=vec3(abs(crossing))*interval;
+    }
+    return false;
+}
+
+// Clamp a trilinear lookup on the open side of thin barriers. The
+// half-texel inset depends on the texture being read.
+vec3 tap_inside(vec3 point,vec3 n,ivec3 size){
+    vec3 p=clamp(point*n,vec3(.0001),n-.0001);
+    ivec3 cell=ivec3(p);
+    int mask=gates(cell,ivec3(n));
+    vec3 radius=.5*n/vec3(size);
+    vec3 lower=vec3(cell)+radius;
+    vec3 upper=vec3(cell+1)-radius;
+    p=mix(p,max(p,lower),notEqual(mask&ivec3(1,4,16),ivec3(0)));
+    p=mix(p,min(p,upper),notEqual(mask&ivec3(2,8,32),ivec3(0)));
+    return p/n;
+}

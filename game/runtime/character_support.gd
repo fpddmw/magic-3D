@@ -1,55 +1,87 @@
 extends RefCounted
-## Keep the motor in charge of floors, slopes and snapping. Only the change
-## in incoming normal speed on first contact is an additional impact.
+## The motor alone moves the capsule. Animation and visible sole geometry
+## have no vote in whether a load is applied.
+const Contact = preload("res://world_law/capabilities/world_contact.gd")
+
+
 static func move(body: CharacterBody3D, mass_kg: float, dt: float) -> void:
 	var arriving := not body.is_on_floor()
-	var approach := body.velocity - body.get_gravity() * dt
+	# Gravity over this interval is already accounted for by steady weight.
+	var approach := body.velocity-body.get_gravity()*dt
+	var up := body.up_direction
+	var carrier := body.get_platform_velocity() if not arriving else Vector3.ZERO
+	var snap := body.floor_snap_length
+	var layers := body.platform_floor_layers
+	var descending := -carrier.dot(up)*dt>body.safe_margin*.25
+	if descending:
+		# Do not let an automatically followed floor pull the motor down
+		# faster than free fall. Travel on the last known velocity and let
+		# the new surface stop the capsule only if it actually catches it.
+		body.platform_floor_layers = 0
+		body.floor_snap_length = 0.
+		body.velocity += carrier
+		approach += carrier
 	body.move_and_slide()
-	after_slide(body, mass_kg, approach, arriving)
+	if descending:
+		body.platform_floor_layers = layers
+		body.floor_snap_length = snap
+		if body.is_on_floor(): body.velocity -= carrier.slide(up)
+	after_slide(body, mass_kg, approach, arriving or descending)
 
 
-static func _floors(body: CharacterBody3D, hit: KinematicCollision3D, feet: Dictionary) -> void:
-	var limit := cos(body.floor_max_angle + .01)
+static func footprint(body: CharacterBody3D) -> Array[Dictionary]:
+	var feet: Array[Dictionary] = []
+	if not body.is_on_floor(): return feet
+	# The long motor snap can search for a new floor. Once the motor has
+	# stopped, only a near contact at the final pose can carry weight.
+	var hit := KinematicCollision3D.new()
+	var skin := maxf(body.safe_margin,.0005)
+	var up := body.up_direction
+	if not body.test_move(body.global_transform,-up*skin*2.,hit,skin,true,24): return feet
+	var limit := cos(body.floor_max_angle+.01)
 	for i in hit.get_collision_count():
 		var n := hit.get_normal(i)
-		var alignment := n.dot(body.up_direction)
-		if alignment < limit: continue
 		var floor_body := hit.get_collider(i) as PhysicsBody3D
-		if not floor_body: continue
-		var id := floor_body.get_instance_id()
-		# Jolt can report several convex parts of the same physical body.
-		# Give it one share, including ordinary ground under the other foot.
-		if feet.has(id) and feet[id].alignment >= alignment: continue
-		feet[id] = {"surface":floor_body, "normal":n, "at":hit.get_position(i),
-			"speed":hit.get_collider_velocity(i), "alignment":alignment}
+		if not floor_body or n.dot(up)<limit: continue
+		var at := hit.get_position(i)
+		var duplicate := false
+		for site in feet:
+			if site.surface==floor_body and at.distance_squared_to(site.at)<skin*skin and n.dot(site.normal)>.999:
+				duplicate = true
+				break
+		if duplicate: continue
+		var shape := hit.get_local_shape(i) as CollisionShape3D
+		var radius := 0.
+		if shape and (shape.shape is CapsuleShape3D or shape.shape is SphereShape3D):
+			radius = shape.shape.radius*shape.global_basis.x.length()
+		feet.append({"surface":floor_body,"at":at,"normal":n,"velocity":hit.get_collider_velocity(i),
+			"curvature_m":radius,"section_shape":hit.get_collider_shape_index(i)})
+	return feet
 
 
 static func after_slide(body: CharacterBody3D, mass_kg: float, approach := Vector3.ZERO, arriving := false) -> void:
-	if not body.is_on_floor() or mass_kg <= 0.: return
-	var feet := {}
-	for i in body.get_slide_collision_count():
-		_floors(body, body.get_slide_collision(i), feet)
-	# Sample the final footprint. A slide can have started on a surface
-	# already behind the actor, or ended on two separate pieces at a seam.
-	var snap := KinematicCollision3D.new()
-	var down := -body.up_direction * maxf(body.safe_margin * 3., body.floor_snap_length)
-	if body.test_move(body.global_transform, down, snap, body.safe_margin, true, 16):
-		var final := {}
-		_floors(body, snap, final)
-		if not final.is_empty(): feet = final
-	var sum := 0.
-	for site: Dictionary in feet.values(): sum += site.alignment
-	if sum <= 0.: return
-	for site: Dictionary in feet.values():
+	if mass_kg<=0.: return
+	var feet := footprint(body)
+	var weights := Contact.shares(feet,body.global_position,body.up_direction)
+	# Contact tessellation changes the number of arms but cannot make the
+	# supported mass lighter at each of them for the inverse mass solve.
+	var on_surface := {}
+	for i in feet.size():
+		var support: PhysicsBody3D = feet[i].surface
+		on_surface[support] = on_surface.get(support,0.)+mass_kg*weights[i]
+	for i in feet.size():
+		var site := feet[i]
 		var surface: PhysicsBody3D = site.surface
-		if not surface.has_meta("mechanical_support"): continue
+		if not surface.has_meta("mechanical_support") or weights[i]<=0.: continue
 		var support = surface.get_meta("mechanical_support")
-		var share: float = mass_kg * site.alignment / sum
+		var share := mass_kg*weights[i]
 		if support.has_method("foot_load"):
+			site.supported_kg = on_surface[surface]
+			var normal: Vector3 = site.normal
 			var removed := 0.
 			if arriving:
-				removed = maxf(0., minf((site.speed - approach).dot(site.normal),
-						(body.velocity - approach).dot(site.normal)))
-			support.foot_load(body, share, site.at, site.normal, removed)
+				removed = maxf(0., minf((site.velocity-approach).dot(normal),
+						(body.velocity-approach).dot(normal)))
+			support.foot_load(body,share,site,approach,removed)
 		else:
-			support.character_contact(body, share, site.at, site.normal)
+			support.character_contact(body,share,site.at,site.normal)

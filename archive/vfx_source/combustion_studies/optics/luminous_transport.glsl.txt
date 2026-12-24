@@ -1,0 +1,92 @@
+#[compute]
+#version 450
+// Advect only optical detail. One shared Air sample lattice supplies
+// resolved velocity, temperature, local release, soot and vapour.
+// No feedback from this refinement into fuel or propagation.
+layout(local_size_x=8,local_size_y=4,local_size_z=4) in;
+layout(set=0,binding=0,std430) readonly buffer Field {vec4 values[];};
+layout(set=0,binding=1) uniform sampler3D old;
+layout(set=0,binding=2,rgba16f) uniform writeonly image3D current;
+layout(push_constant,std430) uniform Options {vec4 cells_h;vec4 tick;};
+vec3 curl(vec3 p){
+    // Periodic, solenoidal small-scale eddies in material coordinates.
+    vec3 a=sin(p),b=cos(p.yzx*1.81+p.zxy*.61);
+    return a.yzx+b-a.zxy*.48;
+}
+void main(){
+    ivec3 index=ivec3(gl_GlobalInvocationID);
+    ivec3 size=imageSize(current);
+    if(any(greaterThanEqual(index,size)))return;
+    vec3 uv=(vec3(index)+.5)/vec3(size);
+    vec3 extent=cells_h.xyz*cells_h.w;
+    vec3 q=uv*cells_h.xyz-.5;
+    ivec3 lo=ivec3(floor(q)),n=ivec3(cells_h.xyz);
+    vec3 t=fract(q);
+    int base=lo.x+n.x*(lo.y+n.y*lo.z);
+    vec4 gas=vec4(0.);
+    vec4 content=vec4(0.);
+    float closed=0.,release=0.;
+    for(int b=0;b<8;b++){
+        ivec3 corner=ivec3(b&1,(b>>1)&1,b>>2);
+        ivec3 site=lo+corner;
+        if(any(lessThan(site,ivec3(0)))||any(greaterThanEqual(site,n)))continue;
+        int i=3*(base+corner.x+n.x*(corner.y+n.y*corner.z));
+        vec3 w=mix(1.-t,t,vec3(corner));
+        float f=w.x*w.y*w.z;
+        vec4 m=values[i];
+        if(m.w<0.){closed+=f;continue;}
+        gas+=m*f;
+        vec4 species=values[i+1];
+        content+=species*f;
+        if(species.x>0.){
+            vec3 d=t-vec3(corner)-values[i+2].xyz;
+            // Compact subcell deposition. Accumulate emitted energy
+            // before mapping to a visible front, including overlaps.
+            // Overlap across adjacent burning sites. A grid plane or a
+            // point crossing one must never bead a continuous ignition.
+            vec3 window=1.-smoothstep(vec3(.73),vec3(1.),abs(t-vec3(corner)));
+            release+=species.x*.57*exp(-3.45*dot(d,d))*window.x*window.y*window.z;
+        }
+    }
+    float dt=tick.x;
+    vec3 p=uv*extent;
+    vec3 moving=p-gas.xyz*min(.065,2.*dt);
+    moving.y-=tick.y*.81;
+    vec3 swirl=curl(moving*15.1+tick.y*vec3(.7,.31,-.83))+
+                .47*curl(moving.zxy*31.1+tick.y*vec3(-1.3,1.77,.56));
+    // Fluctuating entrainment wrinkles the mixed layer only where
+    // sensible heat or the resolved flow can sustain it.
+    float turn=smoothstep(0.,430.,gas.w);
+    float speed=length(gas.xyz);
+    // Entrainment across a hot shear layer breaks up the plume.
+    // Coherent detail travels with the gas, never with a source or eye.
+    vec3 roll=curl(moving*5.9+tick.y*vec3(1.21,.97,-.52));
+    vec3 direction=gas.xyz+swirl*(.026+.31*turn)
+        +roll*(.23*min(speed,4.)*turn);
+    vec3 prev=uv-direction*dt/extent;
+    vec4 wake=vec4(0.);
+    if(tick.z>0.&&all(greaterThan(prev,vec3(0.)))&&all(lessThan(prev,vec3(1.))))
+        wake=textureLod(old,prev,0.);
+    float power=release*1.e-6;
+    float hot=clamp(gas.w/1270.,0.,2.);
+    float shear=dot(swirl,vec3(.42,-.13,.29));
+    float fresh=(1.-exp(-sqrt(power)*.30))*(.9+.27*shear);
+    // An emitting eddy has a finite cooling time and a finite
+    // mixing length. High speed alone cannot stretch it indefinitely.
+    float horizon=(.055+.26*sqrt(hot))/(1.+.085*speed*speed);
+    // Decay follows cooling and transport, with no event clock or
+    // occupancy shape stored by the source. The green channel follows soot.
+    float light=max(fresh,wake.x*exp(dt*(shear*2.73-1./horizon))-dt*.28);
+    float smog=mix(wake.g*exp(-dt*.82),1.-exp(-content.y*.00081),min(1.,dt*6.));
+    float mist=mix(wake.a*exp(-dt*.92),(1.-exp(-content.z*.000095))*
+                (1.-smoothstep(31.,145.,gas.w)),min(1.,dt*7.));
+    // Resolve the emitting region separately from the downstream
+    // cooling plume. Saturated absorption does not mean more light.
+    // Optical extinction tapers at the unbounded atmosphere, leaving
+    // the ground and interior solid contacts alone. No matter is removed.
+    vec3 edge=min(uv,1.-uv)*cells_h.xyz;
+    if(tick.w>0.)edge.y=(1.-uv.y)*cells_h.y;
+    float blend=smoothstep(.0,2.5,min(edge.x,min(edge.y,edge.z)));
+    vec4 plume=vec4(light,smog,hot,mist);
+    imageStore(current,index,plume*blend*(1.-smoothstep(.29,.72,closed)));
+}

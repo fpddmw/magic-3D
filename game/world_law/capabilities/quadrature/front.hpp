@@ -50,7 +50,7 @@ struct TangentFit {
         return confidence;
     }
 };
-void Domain::exchange_heat(Reader& r) {
+void Domain::exchange_heat(Reader& r,Vaporize* gas) {
     ThermalSite site(r);
     bool mark=r.integer(1)!=0;
     // Parse the optional selection first; a sensible-only contact
@@ -72,7 +72,19 @@ void Domain::exchange_heat(Reader& r) {
         }
     }
     const bool boundary=via.kind!=HeatInterface::Volume;
-    const bool sensible_only=via.equilibrium>=0;
+    if(gas)check(site.phase==1&&!site.cooling&&via.equilibrium==-1&&gas->hot>=0&&gas->latent>0);
+    // A same-phase request beyond the phase interval has to name that
+    // phase. Ordinary extraction from a mixed region still advances the
+    // front; it cannot silently spend the rest supercooling old material.
+    const bool solid_sensible=site.phase==2&&(site.cooling||via.equilibrium< -1);
+    const bool liquid_sensible=site.phase==1&&(!site.cooling||via.equilibrium>=0);
+    const bool sensible_only=solid_sensible||liquid_sensible;
+    const double endpoint=via.equilibrium!=-1?via.equilibrium:
+        (solid_sensible?-double(par.latent)-double(par.cp_solid)*par.melt:double(par.cp)*(par.boil-par.melt));
+    auto eligible=[&](const Cell& c){
+        if((site.phase==1&&c.solid())||(site.phase==2&&!c.solid()))return false;
+        return sensible_only||site.cooling!=c.solid();
+    };
     if(!sensible_only&&(mark||!site.tag))refine_hot_zone(site);
     if(mark){
         int64_t last=issued;
@@ -84,7 +96,7 @@ void Domain::exchange_heat(Reader& r) {
     // A stationary source can be open long before moving material arrives.
     // An empty intersection spends no heat and needs no neighbour stencil.
     if(std::none_of(a.begin(),a.end(),[&](const Cell& c){
-        return (sensible_only?!c.solid():site.cooling!=c.solid())&&site.member(c);
+        return eligible(c)&&site.member(c);
     }))return;
     const int n=int(a.size());
     vector<Vec> normal(n),contact(n),air_side(n);
@@ -119,9 +131,14 @@ void Domain::exchange_heat(Reader& r) {
             else contact[i]+=delta*w;
             if(x.serial!=y.serial||x.material_mask!=y.material_mask)return;
             if(site.cooling==x.solid())std::swap(i,j);
+            if(site.cooling&&a[j].scar>0) return;
             float d=std::sqrt(d2);
-            if(d<best[i]&&d<1.36f*h){
-                best[i]=d;
+            // A continuing phase front follows a local donor, even if
+            // an older neighbour happens to have a slightly closer COM.
+            bool continuing=a[j].feed_base==a[i].uid&&a[i].uid&&!a[j].feed_key;
+            float score=continuing?d*.22f:d;
+            if(score<best[i]&&d<1.36f*h&&wet_pair(*this,x,y)){
+                best[i]=score;
                 partner[i]=j;
             }
         }
@@ -130,8 +147,7 @@ void Domain::exchange_heat(Reader& r) {
     for(int i=0;i<n;i++){
         Cell& c=a[i];
         if(!site.member(c))continue;
-        if(sensible_only?c.solid():site.cooling==c.solid())continue;
-        if((site.phase==1&&c.solid())||(site.phase==2&&!c.solid()))continue;
+        if(!eligible(c))continue;
         if(boundary){
             grid.nearby(c.p,reach,[&](int j){
                 if(i==j)return;
@@ -200,7 +216,7 @@ void Domain::exchange_heat(Reader& r) {
             const auto& c=a[i];
             int64_t capacity=site.cooling?c.energy+c.mg*par.latent:-c.energy;
             if(sensible_only){
-                double change=via.equilibrium*c.mg-c.energy;
+                double change=(gas?double(gas->hot+gas->latent):endpoint)*c.mg-c.energy;
                 capacity=int64_t(std::clamp(site.cooling?-change:change,0.,double(site.amount)));
             }
             if(boundary)capacity=int64_t(std::min<double>(capacity,via.fluence*face[i].area*face[i].coupling));
@@ -217,6 +233,21 @@ void Domain::exchange_heat(Reader& r) {
         auto& c=a[i];
         int64_t work=assign[i];
         int64_t e=c.energy+(site.cooling?-work:work);
+        if(gas){
+            const auto sensible=c.mg*gas->hot;
+            // Round down at integer milligrams, and refund work which
+            // cannot leave the source. No superheating or assumed loss.
+            int64_t vapor=gas->offer(c,e,2.6f*h);
+            int64_t spent=std::clamp<int64_t>(sensible-c.energy+gas->latent*vapor,0,work);
+            // Volume lost per unit projected area. This drives the
+            // existing small free-surface mode only, never bulk thrust.
+            if(vapor&&vapor<c.mg&&!c.dispersed())
+                c.flex.z+=float(vapor)/float(c.mg)*std::cbrt(par.volume(c));
+            c.mg-=vapor;
+            c.energy+=spent-vapor*(gas->hot+gas->latent);
+            exchange+=spent;
+            continue;
+        }
         if(sensible_only){c.energy=e;exchange+=work;continue;}
         int64_t bound=std::clamp<int64_t>((-e)/par.latent,0,c.mg);
         int64_t transfer=site.cooling?bound:c.mg-bound;
@@ -238,9 +269,22 @@ void Domain::exchange_heat(Reader& r) {
             if(!transfer){c.energy=e;exchange+=work;continue;}
         }
         int dst=partner[i];
+        if(dst>=0&&(c.facet||!wet_pair(*this,c,a[dst])||
+            (site.cooling&&(a[dst].scar>0||a[dst].facet))))dst=-1;
         // Limit the footprint of a persistent patch. A deepening layer
         // starts a new face when the old one is too far from the fluid.
         if(dst>=0&&(a[dst].mg+transfer)>2.1f*par.rho*h*h*h*1.e6f)dst=-1;
+        // A sub-resolution melt fraction with no receiving water stays
+        // in the local enthalpy exactly as it does under passive heating.
+        // It is not a mobile drop. A resolved fraction leaves immediately
+        // and never needs a minimum size to continue falling. Freezing can
+        // still form a much thinner, finite lamina on a resolved surface.
+        // A volumetric grant does not create a physical substrate.
+        // Match passive conduction in the bulk. Actual surface contacts
+        // and attached growth still use their full interface resolution.
+        if(dst<0&&(!site.cooling||!boundary)&&!par.resolves_split(c,transfer)){
+            c.energy=e;exchange+=work;continue;
+        }
         if(dst<0&&a.size()>=point_limit&&transfer<c.mg)continue;
         Vec separation,spin;
         if(c.solid()&&transfer<c.mg)spin=local_spin(*this,c);
@@ -293,7 +337,9 @@ void Domain::exchange_heat(Reader& r) {
                 if(!y.mg||y.solid()||y.serial!=c.serial||y.material_mask!=c.material_mask||
                     y.mg+transfer>2.1f*par.rho*h*h*h*1.e6f)continue;
                 float r2=(moved.p-y.p).norm2();
-                if(r2<nearest){nearest=r2;dst=j;}
+                if(r2<nearest&&r2<=sq(par.reach(moved)+par.reach(y)+weld_epsilon)){
+                    nearest=r2;dst=j;
+                }
             }
         }else{
             moved.area=0;
@@ -310,7 +356,8 @@ void Domain::exchange_heat(Reader& r) {
         exchange+=work;
         distribute(i,dst,moved,e,separation,spin);
     }
-    a.erase(std::remove_if(a.begin(),a.end(),[](auto& x){return x.mg==0;}),a.end());
+    if(gas&&!gas->groups.empty())compact_rows();
+    else a.erase(std::remove_if(a.begin(),a.end(),[](auto& x){return x.mg==0;}),a.end());
 }
 
 // Preserve the first moment as a layer changes phase. Material identity
@@ -320,22 +367,33 @@ void Domain::distribute(int i,int dst,Cell moved,int64_t e,Vec separation,Vec sp
     // Reacquire the actual surface after any local retreat or transfer.
     c.feed_key=moved.feed_key=0;
     moved.stress=moved.damage=moved.scar=moved.bond_area=0;
+    moved.plastic=0;moved.revision=0;
     moved.anchor=moved.motion=moved.face_id=0;
     moved.cleavage={};moved.cut_offset=0;moved.cohort=0;
+    moved.region=0;moved.flex={};moved.surface_work=0;
     const int64_t transfer=moved.mg;
     dirty=true;
     moved.body=0;
     moved.contact_bits=0;
-    moved.feed_base=0;
-    moved.contact_flux=0;
+    moved.feed_base=c.uid;
+    moved.cap_plus=moved.cap_minus=0;
+    // Changing phase retires the old geometric witness. Serial, captured
+    // selection and advected inclusions remain properties of the mass.
+    moved.uid=0;moved.source_chart=0;
     if(c.mg>transfer){
-        moved.uid=0;
         // Subtract the first moment in local coordinates. Amplifying the
         // difference of two rounded world positions can eject a tiny remnant.
-        c.p-=separation*(float(transfer)/c.mg);
+        Vec retreat=separation*(float(transfer)/c.mg);
+        c.p-=retreat;
+        if(c.solid()&&!c.facet){
+            c.rest-=carrier_axes(*this,c).local(retreat);
+            auto& cap=separation.dot(c.normal)>=0?c.cap_plus:c.cap_minus;
+            cap=std::max(0.f,cap-retreat.length()*2);
+        }
         c.mg-=transfer;
         c.energy=e-moved.energy;
         if(c.solid()){
+            c.motion|=Cell::reshaped;
             c.wet=1;
             // A receding face leaves with the velocity at its own centre.
             // Model its unresolved rotation with the released film volume.
@@ -352,76 +410,24 @@ void Domain::distribute(int i,int dst,Cell moved,int64_t e,Vec separation,Vec sp
         // shared centroid. Splitting a cell carries the same specific spin.
         prev.angular+=(moved.angular-prev.angular)*blend+
             (moved.p-prev.p).cross(moved.v-prev.v)*(blend*(1-blend));
-        prev.p+=(moved.p-prev.p)*blend;
+        Vec advance=(moved.p-prev.p)*blend;
+        prev.p+=advance;
         prev.v+=(moved.v-prev.v)*blend;
         prev.delay+=(moved.delay-prev.delay)*blend;
         prev.air+=(moved.air-prev.air)*blend;
         prev.strain+=(moved.strain-prev.strain)*blend;
         if(prev.solid()){
+            prev.motion|=Cell::reshaped;
+            float depth=par.depth(prev);
             prev.area=std::max(prev.area,std::pow((prev.mg+transfer)*1.e-6f/par.solid_rho,2.f/3.f));
             prev.wet=1;
-            // Fresh material can bridge its neighbours. A dry contact
-            // of two previously separate rigid regions cannot.
-            prev.body=0;
+            prev.rest+=carrier_axes(*this,prev).local(advance);
+            float growth=std::max(0.f,.5f*((prev.mg+transfer)*1.e-6f/(par.solid_rho*prev.area)-depth));
+            prev.cap_plus+=std::max(0.f,growth+advance.dot(prev.normal));
+            prev.cap_minus+=std::max(0.f,growth-advance.dot(prev.normal));
         }
         prev.energy+=moved.energy;prev.mg+=transfer;
     }else if(!c.mg)c=moved;
     else a.push_back(moved);
-}
-
-// Same pairwise exchange as on coarse parcels. Evaluate at the beginning
-// of the mechanical step. Only positive sensible heat can leave the donor.
-// Wait for the neighbour loop to finish before changing any masses.
-void Domain::conduct(int i,int j,float extent,vector<int>& wet,vector<int>& receiver){
-    auto& x=a[i];auto& y=a[j];
-    double difference=std::max(0.,double(y.energy)/y.mg)-std::max(0.,double(x.energy)/x.mg);
-    double gain=difference*std::min(x.mg,y.mg)*std::min(.08f,par.dt*par.conduction)*extent;
-    if(x.solid()){
-        if(x.serial==y.serial&&x.material_mask==y.material_mask&&
-            (receiver[i]<0||(y.p-x.p).norm2()<(a[receiver[i]].p-x.p).norm2()))receiver[i]=j;
-        if(gain<=0||x.energy>=0)return;
-        if(wet[i]<0||y.energy>a[wet[i]].energy)wet[i]=j;
-        x.contact_flux+=gain;
-        return;
-    }
-    int64_t exchange_uj=std::llround(gain);
-    x.energy+=exchange_uj;y.energy-=exchange_uj;
-}
-
-void Domain::melt_contacts(const vector<int>& wet,const vector<int>& receiver){
-    for(int i=0;i<int(wet.size());i++){
-        auto& x=a[i];
-        if(!x.solid())continue;
-        if(wet[i]<0){x.contact_flux=0;continue;}
-        // Integrate the *rate* of sub-resolution surface seepage while
-        // wet. Only debit a still-present donor, only if the melt can
-        // join a neighbour or form a resolved droplet. No stored credit.
-        auto& donor=a[wet[i]];
-        int dst=receiver[i];
-        float side=(donor.p-x.p).dot(x.normal)<0?-.5f:.5f;
-        if(dst>=0&&((a[dst].p-x.p).dot(x.normal)*side<0||
-            (a[dst].p-x.p).norm2()>sq(1.36f*par.h)||
-            a[dst].mg>2.f*par.rho*par.h*par.h*par.h*1.e6f))dst=-1;
-        double threshold=std::min(-double(x.energy),std::max(1.,.022*par.rho*sq(par.h)*par.h*1.e6)*par.latent);
-        x.contact_flux=std::min(x.contact_flux,2.*threshold);
-        if(dst<0&&(x.contact_flux<threshold||a.size()>=point_limit))continue;
-        int64_t debit=std::min({int64_t(x.contact_flux),donor.energy,-x.energy});
-        if(debit<=0||(dst<0&&debit<threshold))continue;
-        x.contact_flux-=debit;
-        donor.energy-=debit;x.energy+=debit;
-        const int64_t moved_mg=x.mg-(-x.energy+par.latent-1)/par.latent;
-        if(moved_mg<=0)continue;
-        Cell moved=x;
-        Vec spin=local_spin(*this,x);
-        Vec separation=x.normal*(side*par.depth(x));
-        moved.p+=separation*(float(x.mg-moved_mg)/x.mg);
-        moved.rest=moved.p;
-        moved.area=0;
-        moved.energy=0;
-        moved.mg=moved_mg;
-        if(x.facet)separation=erode(i,moved,donor.p);
-        distribute(i,dst,moved,x.energy,separation,spin);
-    }
-    a.erase(std::remove_if(a.begin(),a.end(),[](auto& x){return x.mg==0;}),a.end());
 }
 }

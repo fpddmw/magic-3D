@@ -275,9 +275,9 @@ struct Advance {
                 // infinite tangent of another part of a curved substrate.
                 float up=c.normal.dot(f.axes.y);
                 float reach=.5f*d.par.depth(c)*std::abs(up)
-                    +d.par.reach(c)*1.56f*std::sqrt(std::max(0.f,1-up*up));
+                    +d.par.reach(c)*std::sqrt(std::max(0.f,1-up*up));
                 if(delta.dot(f.axes.y)+reach<.52f*d.par.h)continue;
-                float half=d.par.depth(c)*.5f,disk=d.par.reach(c)*1.56f;
+                float half=d.par.depth(c)*.5f,disk=d.par.reach(c);
                 Vec local=f.axes.local(delta);
                 bool separated=false;
                 for(int j=0;j<s.count;j++){
@@ -292,7 +292,7 @@ struct Advance {
                 if(separated)continue;
                 float dot=c.normal.dot(delta);
                 Vec side=delta-c.normal*dot;
-                float edge=side.length()-d.par.reach(c)*1.56f;
+                float edge=side.length()-d.par.reach(c);
                 float depth=std::abs(dot)-half;
                 if(edge>0&&s.bound(f.axes.local(side.unit()))<=edge)continue;
                 Vec n=c.normal*(dot<0?-1.f:1.f);

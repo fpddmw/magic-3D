@@ -1,0 +1,51 @@
+{
+  "equipment": [
+    {"graph":"open_line","locus":"focus","keys":{"emit":"LMB"}},
+    {"graph":"radial_and_axial","locus":"pivot","keys":{"pull":"RMB","back":"E"}},
+    {"graph":"take_local","locus":"pivot","keys":{"take":"Q"}},
+    {"graph":"two_axes","locus":"pivot","keys":{"push":"F","turn":"G"}},
+    {"graph":"move_bulk","locus":"pivot","keys":{"balance":"Space","draw":"Space","swirl":"B"}}
+  ],
+  "gallery": {
+    "aim":[0,1,0], "heater":[0,0.4,0], "sink":[0,0.4,0],
+    "camera":[0,1.55,0,7,-1.57,0], "fov":47, "end":0,
+    "air":{"position":[-6.48,0,-4.32],"size":[12.96,7.68,8.64],"pitch":0.24,"tracers":0,"ventilation":1},
+    "world":{"loggia":true,"follow_focus":true},
+    "spawn":[-4.2,0,-0.65]
+  },
+  "rooms": [
+    {"name":"长廊", "hint":"左键出流　右键牵引　E 折返　试着分别松开",
+      "world":{"supports":[[[1.1,1.1,-3.55],[1,2.2,0.55]],[[-0.9,0.65,3.36],[1.5,1.3,0.5]]]}},
+    {"name":"炭火", "hint":"靠近火盆　V 取瞄点　按住 Q 再移动",
+      "spawn":[-1.22,0,2.62],"yaw":0.0,"pitch":0.42,"depth":2.8,"distance":2.55,
+      "world":{"fixtures":[{"asset":"basket","at":[-0.6,0.315,0]},{"asset":"basket","at":[0.6,0.315,0]}],"stock":"one_hearth_lit"}},
+    {"name":"浅水", "hint":"空格托引　Y 沿瞄向送出　L 承托　N 旋卷",
+      "tools":[{"graph":"carry_stock","locus":"pivot","keys":{"carry":"Y","lift":"L","turn":"N"}}],
+      "spawn":[-2.92,0,-0.7],"pitch":0.18,"depth":3.1,"distance":2.76,
+      "stock_handle":"water","litres":74,"precision":2200,"footprint":[-0.4,-0.29,0.8,0.58]},
+    {"name":"凝冰", "hint":"按住空格提起　移开或松开　试试加热",
+      "spawn":[-2.92,0,-0.7],"pitch":0.18,"depth":3.1,"distance":2.76,
+      "stock_handle":"water","litres":175,"precision":1900,
+      "occupied":{"asset":"stratum","size":[1.18,0.37,0.48],"at":[0,0.2,0],"temperature_k":264}},
+    {"name":"散岩", "hint":"空格牵引　B 回旋　F 推风　G 旋风",
+      "spawn":[-3.25,0,-0.7],"pitch":0.11,"depth":3.48,
+      "world":{"stock":[
+        {"asset":"stratum","at":[0.13,0.24,-0.56],"size":[0.63,0.45,0.39]},
+        {"asset":"stratum","at":[-0.29,0.19,0.1],"size":[0.49,0.3,0.37],"rotate":[0.1,0.22,0.13],"rigid":true},
+        {"asset":"stratum","at":[0.47,0.21,0.44],"size":[0.54,0.33,0.48],"rotate":[-0.05,0.65,0],"rigid":true},
+        {"asset":"stratum","at":[0.56,0.18,-0.01],"size":[0.37,0.3,0.3],"rotate":[0.03,1.58,0],"rigid":true}
+      ]}},
+    {"name":"横风", "hint":"F 推风　G 回旋　观察示踪、火与受风面",
+      "spawn":[-4.1,0,-0.7],"pitch":0.08,"depth":3.72,"tracers":3400,
+      "world":{"supports":[[[0.9,0.8,-1.6],[0.37,1.6,1.15]]],"stock":[
+        {"asset":"billet","medium":"wood","size":[0.29,0.028,0.1],"at":[0.6,0.02,0.4]},
+        {"asset":"billet","medium":"wood","size":[0.22,0.028,0.09],"at":[0.3,0.02,-0.35]}
+      ]}},
+    {"name":"涌流", "hint":"U 出流　Y 沿瞄向引导　L 承托　N 旋卷　可分别松手",
+      "spawn":[-4.1,0,-0.6],"pitch":0.02,"depth":2.66,"distance":2.45,"reach":[0.72,1.31,0.5],
+      "litres":190,"precision":6800,"socket":{"from":"focus","to":"pivot"},
+      "tools":[{"graph":"open_section","locus":"focus","requires":"pivot","keys":{"feed":"U"}},
+        {"graph":"carry_issued","locus":"pivot","keys":{"carry":"Y","lift":"L","turn":"N"}}],
+      "world":{"supports":[[[1.05,1.05,-1.85],[0.68,2.1,0.56]]]}}
+  ]
+}

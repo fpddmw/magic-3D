@@ -63,6 +63,7 @@ var new_expensive_resources_during_cast := 0
 var form_pool := FormPool.new()
 var effect_pool := EffectPool.new()
 var diagnostics: Array[Dictionary] = []
+signal presentation_bound(plan: Spec, cast_id: StringName, phenomenon: StringName, generation: int)
 var last_phenomenon_id: StringName = &""
 var last_phenomenon_generation := 0
 

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode ambient_light_disabled, specular_disabled, cull_front, depth_draw_always, fog_disabled;
+render_mode cull_front, depth_draw_always, fog_disabled;
 #define MATERIAL_PLANES
 #include "volume_bounds.gdshaderinc"
 
@@ -16,17 +16,17 @@ uniform sampler3D current_field : filter_linear, repeat_disable;
 uniform sampler3D front_data : filter_linear, repeat_disable;
 uniform sampler3D air_sites : filter_nearest, repeat_disable;
 uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
-uniform sampler2D behind : hint_screen_texture, repeat_disable, filter_linear;
+uniform sampler2D behind : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform int inspect = 0;
 uniform bool has_solid = true;
 uniform bool has_liquid = true;
 uniform vec3 light_direction = vec3(-.55,.78,.31);
 uniform vec3 rim_direction = vec3(.55,.43,-.71);
-uniform vec3 light_energy = vec3(1.);
-uniform vec3 source_origin;
-uniform float source_radius;
-uniform float source_flux;
 uniform float section_offset = 0.;
+uniform bool fresh_water = false;
+uniform float water_paint : hint_range(0.,1.) = 1.;
+uniform float water_grain : hint_range(0.,1.) = 1.;
+uniform float water_normals : hint_range(0.,1.) = 1.;
 
 vec2 surfaces(vec3 p) {
     vec4 f=lookup(p);
@@ -82,6 +82,8 @@ vec3 union_normal(vec3 p){
 }
 vec3 slope(vec3 p,bool ice){
     vec3 a=max(.72*extent/vec3(textureSize(occupancy,0)),vec3(.13*pitch));
+    float veil=ice||!fresh_water?0.:water_normals;
+    if(veil>0.)a=mix(a,max(a,vec3(.41*pitch)),veil);
     vec3 u=vec3(a.x,0.,0.),v=vec3(0.,a.y,0.),w=vec3(0.,0.,a.z);
     if(ice){
         vec3 mid=(p-lower)/extent;
@@ -99,7 +101,35 @@ vec3 slope(vec3 p,bool ice){
     }
     vec3 n=vec3(surface_d(p+u,ice)-surface_d(p-u,ice),surface_d(p+v,ice)-surface_d(p-v,ice),
         surface_d(p+w,ice)-surface_d(p-w,ice))/a;
-    return normalize(n+vec3(.00001));
+    n=normalize(n+vec3(.00001));
+    if(veil>0.){
+        vec3 uv=(p-lower)/extent;
+        vec2 sheet=textureLod(uptake,uv,0.).zw;
+        float trust=veil*smoothstep(.53,.91,sheet.y)*(1.-smoothstep(.15,.52,lookup(p).w));
+        if(trust>.01){
+            vec3 slope_mid=vec3(
+                textureLod(uptake,uv+u/extent,0.).z-textureLod(uptake,uv-u/extent,0.).z,
+                textureLod(uptake,uv+v/extent,0.).z-textureLod(uptake,uv-v/extent,0.).z,
+                textureLod(uptake,uv+w/extent,0.).z-textureLod(uptake,uv-w/extent,0.).z)/a;
+            vec3 aligned=normalize(slope_mid+vec3(1.e-6))*sign(sheet.x);
+            trust*=smoothstep(.23,.81,dot(aligned,n));
+            n=normalize(mix(n,aligned,.83*trust));
+        }
+        // A smooth supported surface reflects its local mean slope.
+        // Keep the rim and pressure ripples; only reject sub-support
+        // corrugations of a settled horizontal sheet.
+        float settled=smoothstep(.35,.87,n.y)*(1.-smoothstep(1.38,2.32,(p.y-bed_y)/pitch));
+        if(settled>.001){
+            vec4 flow=textureLod(current_field,uv,0.);
+            vec3 du=vec3(1.42*pitch,0.,0.),dw=du.yzx;
+            vec4 sides=vec4(lookup(p+du).w,lookup(p-du).w,lookup(p+dw).w,lookup(p-dw).w);
+            float inner=smoothstep(.018,.157,min(min(sides.x,sides.y),min(sides.z,sides.w)));
+            float movement=smoothstep(.019,.26,length(flow.xyz)+min(flow.w,.06));
+            vec2 tilt=(sides.yw-sides.xz)*mix(.44,.019,inner);
+            n=normalize(mix(n,vec3(tilt.x,1.,tilt.y),settled*mix(.74,.999,inner)*(1.-movement)));
+        }
+    }
+    return n;
 }
 float exposed(vec3 p,vec3 n,vec3 key) {
     float shadow=0.;
@@ -127,16 +157,55 @@ vec3 neutral(vec3 p,vec3 n,vec3 eye){
 #include "interface_optics.gdshaderinc"
 #include "metal_boundary.gdshaderinc"
 
-// The reference illumination is already integrated. Only the
-// visibility of its key is borrowed from the scene shadow map.
+// Refraction already includes the light on the background. Add incident
+// highlights and scattering at the actual hit, never relight the image.
 uniform float key_shadow : hint_range(0.,1.) = 0.;
+varying vec2 response;
+varying vec3 reference;
 void light(){
-    if(key_shadow>0.&&LIGHT_IS_DIRECTIONAL){
+    if(response.x>0.){
+        float rim=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+        float facing=dot(NORMAL,LIGHT);
+        float alignment=clamp(dot(reflect(-VIEW,NORMAL),LIGHT),0.,1.);
+        float beam=pow(alignment,mix(234.,16.,smoothstep(.04,.5,response.x)));
+        float glow=max(0.,facing);
+        float scatter=response.y*(.013+.14*glow*glow);
+        // An extended local source also catches on the far lip.
+        if(!LIGHT_IS_DIRECTIONAL){
+            scatter+=.012*glow+.17*rim+.17*pow(max(0.,-dot(VIEW,LIGHT)),6.);
+        }
+        SPECULAR_LIGHT+=ATTENUATION*LIGHT_COLOR*(beam*(.62+rim*1.7)+scatter);
+    }else if(key_shadow>0.&&LIGHT_IS_DIRECTIONAL){
         vec3 source=mat3(INV_VIEW_MATRIX)*LIGHT;
-        if(dot(source,normalize(light_direction))>.995)DIFFUSE_LIGHT+=vec3(key_shadow*ATTENUATION);
+        if(dot(source,normalize(light_direction))>.995)SPECULAR_LIGHT+=reference*ATTENUATION;
     }
 }
 
+// Approximate the loss of ambient light where an opaque surface comes
+// close to the reconstructed boundary. Reject foreground silhouettes
+// outside the neighbourhood and surfaces behind the tangent plane.
+float ambient_visibility(vec3 point, vec3 normal, mat4 projection, mat4 inverse_projection){
+    vec3 u=normalize(cross(normal,abs(normal.y)<.86?vec3(0.,1.,0.):vec3(1.,0.,0.)));
+    vec3 v=cross(normal,u);
+    float amount=0.;
+    vec2 direction=vec2(1.,0.);
+    for(int i=0;i<12;i++){
+        float r=.012+float(i)*.004;
+        vec3 rim=point+r*(direction.x*u+direction.y*v);
+        direction=mat2(vec2(-.737369,.675490),vec2(-.675490,-.737369))*direction;
+        vec4 projected=projection*vec4(rim,1.);
+        vec2 uv=projected.xy/max(.00001,projected.w)*.5+.5;
+        if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))continue;
+        float depth=textureLod(scene_depth,uv,0.).r;
+        if(depth<=0.)continue;
+        vec4 other=inverse_projection*vec4(uv*2.-1.,depth,1.);
+        vec3 delta=other.xyz/max(.00001,other.w)-point;
+        amount+=smoothstep(.0008,.010,dot(delta,normal))*(1.-smoothstep(.020,.115,length(delta)));
+    }
+    return 1.-.74*amount/12.;
+}
+
+uniform vec4 cadence = vec4(0.);
 void fragment(){
     vec3 eye=normalize(mat3(INV_VIEW_MATRIX)*VIEW);
     float t=0.;
@@ -180,6 +249,7 @@ void fragment(){
     bool ice=planar||(cut?d.x<=0.:d.x<d.y);
     vec3 n=planar?normalize(plane_normal):slope(p,ice);
     float pixel=max(length(dFdx(p)),length(dFdy(p)));
+    vec2 finish=vec2(0.);
     vec3 color;
     if(inspect==6){
         // Inspect the same interpolated physical velocities used for
@@ -188,6 +258,34 @@ void fragment(){
         float t=clamp(log2(1.+speed/.02)/4.,0.,1.);
         color=mix(vec3(.016,.047,.096),vec3(.047,.62,.72),smoothstep(0.,.55,t));
         color=mix(color,vec3(1.28,.69,.19),smoothstep(.55,1.,t));
+    }else if(inspect==9){
+        // Sensible heat only. A changing liquid fraction at the
+        // melting point stays neutral even under considerable power.
+        vec3 uv=(p-lower)/extent;
+        float enthalpy=ice?surface_enthalpy(uv):textureLod(uptake,uv,0.).y*1000.;
+        float excess=ice?min(0.,(enthalpy+fusion)/solid_capacity):max(0.,enthalpy/heat_capacity);
+        float degree=clamp(log2(1.+abs(excess))/4.,0.,1.);
+        vec3 tint=mix(vec3(.54,.60,.63),excess>0.?vec3(1.54,.25,.03):vec3(.035,.32,1.44),degree);
+        if(fresh_water&&!ice){
+            // Keep the whole open-water range legible in this diagnostic.
+            float range=clamp(excess*.01,0.,1.);
+            tint=mix(vec3(.34,.39,.43),vec3(1.28,.22,.04),smoothstep(.0,.72,range));
+            tint=mix(tint,vec3(2.13,1.05,.28),smoothstep(.65,1.,range));
+        }
+        color=neutral(p,n,eye)*tint*1.3;
+    }else if(inspect==7||inspect==8){
+        vec3 shaded=neutral(p,n,eye);
+        if(!ice||!damaged)color=shaded*vec3(.11,.19,.29);
+        else{
+            vec4 elastic=planar?texelFetch(planes,ivec2(34,int(formation.w+.5)),0):vec4(0.);
+            vec2 observed=planar?vec2(elastic.w,length(elastic.xyz)*1000.):
+                                    textureLod(curved,(p-lower)/extent,0.).zw;
+            float strength=inspect==7?observed.x:observed.y*.5;
+            vec3 tint=mix(vec3(.054,.15,.33),vec3(.055,.87,1.07),smoothstep(0.,.4,strength));
+            tint=mix(tint,vec3(1.92,.87,.18),smoothstep(.4,.85,strength));
+            tint=mix(tint,vec3(2.63,.12,.038),smoothstep(.85,1.06,strength));
+            color=shaded*tint*1.32;
+        }
     }else if(inspect==5){
         vec3 shaded=neutral(p,n,eye);
         if(!ice||!damaged)color=shaded*vec3(.18,.32,.50);
@@ -204,9 +302,18 @@ void fragment(){
         if(inspect==3)color*=ice?vec3(.38,.72,1.28):vec3(.045,.65,.66);
     }else if(conductor.r>0.&&inspect!=4) {
         color=metallic_boundary(p,n,eye,ice,pixel);
-    }else color=phase_lighting(p,n,eye,ice,SCREEN_UV,VIEW_MATRIX,PROJECTION_MATRIX,pixel);
+    }else color=phase_lighting(p,n,eye,ice,SCREEN_UV,VIEW_MATRIX,PROJECTION_MATRIX,pixel,finish);
+    if(ice&&!pure_clay&&!cut&&inspect==0){
+        float edge=pow(1.-abs(dot(n,eye)),1.6);
+        color+=vec3(.31,.88,1.61)*(.035+edge)*(.59*cadence.x+1.9*cadence.y+.86*cadence.w);
+    }
     LIGHT_VERTEX=(VIEW_MATRIX*vec4(p,1.)).xyz;
     NORMAL=normalize(mat3(VIEW_MATRIX)*n);
-    ALBEDO=color;
-    EMISSION=color*(1.-key_shadow);
+    if(!cut&&inspect==0)color*=ambient_visibility(LIGHT_VERTEX,NORMAL,PROJECTION_MATRIX,INV_PROJECTION_MATRIX);
+    response=finish;
+    reference=color*(finish.x>0.?0.:key_shadow);
+    ALBEDO=vec3(0.);
+    ROUGHNESS=finish.x>0.?finish.x:1.;
+    SPECULAR=finish.x>0.?1.:0.;
+    EMISSION=color-reference;
 }

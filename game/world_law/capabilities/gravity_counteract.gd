@@ -4,6 +4,7 @@ extends RefCounted
 ## the account owns the mana and each funded step owns its transient forces.
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Scales = preload("res://world_law/physics_scales_v0_4.gd")
+const Contact = preload("res://world_law/capabilities/world_contact.gd")
 const ABILITY := "gravity_counteract"
 
 static var _claim_tick := -1
@@ -96,6 +97,7 @@ func apply_to(body: PhysicsBody3D) -> void:
 	if body is RigidBody3D:
 		body.sleeping = false
 		body.apply_central_force(body.mass * _delta_g_vec)
+		Contact.record_input(body,body.mass*_delta_g_vec*_funded_dt,Vector3.ZERO,false)
 	else:
 		var character := body as CharacterBody3D
 		character.velocity += _delta_g_vec * _funded_dt

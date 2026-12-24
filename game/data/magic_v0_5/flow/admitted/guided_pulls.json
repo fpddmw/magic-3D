@@ -1,0 +1,715 @@
+{
+  "actor": "adventurer",
+  "budget": {
+    "external_reserve": [],
+    "mana": {
+      "max_paid_mana": 53.481,
+      "rates": {
+        "c0_d3": 0.26606,
+        "c1_d3": 0.776937,
+        "c2_d3": 0.836184,
+        "c3_d3": 0.777187
+      },
+      "tariff_version": "flow-1",
+      "upfront_mana": 1.95
+    },
+    "minimum_mana": 53.481,
+    "minimum_start_mana": 53.481,
+    "physics": {
+      "acceleration_ceiling_m_s2": 332,
+      "focused": 3,
+      "heat_w": 3860000,
+      "launch_j_s": 0,
+      "launch_ns_s": 0,
+      "live": 4,
+      "power_w": 16100,
+      "sustained_force_ceiling_n": 1800,
+      "transport_kg_s": 0
+    },
+    "rates": {
+      "c0_d3": 0.26606,
+      "c1_d3": 0.776937,
+      "c2_d3": 0.836184,
+      "c3_d3": 0.777187
+    },
+    "reserve_obligations": [],
+    "tariff_version": "flow-1",
+    "upfront_mana": 1.95
+  },
+  "cast_profile": {
+    "max_channel_s": 20.0,
+    "min_commit_s": 0.25,
+    "sustain_mode": "sustained_channel",
+    "tier": 2
+  },
+  "concepts": [
+    {
+      "id": "c0_d2",
+      "nature": "flame"
+    },
+    {
+      "id": "c1_d1",
+      "nature": "inertia"
+    },
+    {
+      "id": "c2_d1",
+      "nature": "inertia"
+    },
+    {
+      "id": "c3_d1",
+      "nature": "inertia"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "c0_d0",
+      "mass_kg": 128.0,
+      "max_s": 14,
+      "provider": "@caster"
+    },
+    {
+      "id": "c1_d0",
+      "mass_kg": 128.0,
+      "max_s": 20,
+      "provider": "@caster"
+    },
+    {
+      "id": "c2_d0",
+      "mass_kg": 128.0,
+      "max_s": 20,
+      "provider": "@caster"
+    },
+    {
+      "id": "c3_d0",
+      "mass_kg": 128.0,
+      "max_s": 20,
+      "provider": "@caster"
+    }
+  ],
+  "edges": [
+    {
+      "event": "release",
+      "from": "c0_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "release",
+      "from": "c1_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "release",
+      "from": "c2_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "release",
+      "from": "c3_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c0_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c1_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c2_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c3_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "focus",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d3",
+        "port": "aim",
+        "rule": "feed"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "focus",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c1_d3",
+        "port": "aim",
+        "rule": "lift"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "focus",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c3_d3",
+        "port": "aim",
+        "rule": "take"
+      },
+      "type": "Locus"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "pivot",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c2_d3",
+        "port": "aim",
+        "rule": "sweep"
+      },
+      "type": "Locus"
+    }
+  ],
+  "entry": [
+    "c0_d3",
+    "c1_d3",
+    "c2_d3",
+    "c3_d3"
+  ],
+  "expression": [],
+  "format": "magic_dag_v0_5",
+  "id": "guided_pulls",
+  "nodes": [
+    {
+      "active": [
+        {
+          "ability": "metered_dispersion",
+          "axis": "aim",
+          "line_weights": [
+            1,
+            0.44,
+            0.15,
+            0.65,
+            0.94
+          ],
+          "op": "Create",
+          "power_w": 3860000,
+          "selection": "mixture",
+          "target": "c0_d1",
+          "total_j": 8492000,
+          "velocity_m_s": [
+            2.12,
+            0.77,
+            -0.2
+          ],
+          "window_s": [
+            8.85,
+            11.05
+          ]
+        }
+      ],
+      "contract": "c0_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c0_d3",
+      "join": "all"
+    },
+    {
+      "active": [
+        {
+          "ability": "guide_velocity",
+          "axis": "aim",
+          "max_accel_m_s2": 112,
+          "max_force_n": 490,
+          "mode": "radial",
+          "motion": {
+            "allocation": "mass",
+            "channel": "flame",
+            "members": 1,
+            "rise_s": 0.093,
+            "selection": "once",
+            "support": "distributed"
+          },
+          "op": "Drive",
+          "power_w": 4700,
+          "radius_m": 0.055,
+          "response_s": 0.046,
+          "speed_m_s": 8.99,
+          "target": "c1_d2",
+          "window_s": [
+            4.767,
+            6.483
+          ]
+        }
+      ],
+      "contract": "c1_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c1_d3",
+      "join": "all"
+    },
+    {
+      "active": [
+        {
+          "ability": "guide_velocity",
+          "axis": "aim",
+          "max_accel_m_s2": 108,
+          "max_force_n": 820,
+          "mode": "along",
+          "motion": {
+            "allocation": "mass",
+            "channel": "flame",
+            "members": 1,
+            "rise_s": 0.254,
+            "selection": "entering",
+            "support": "distributed"
+          },
+          "op": "Drive",
+          "power_w": 6700,
+          "response_s": 0.071,
+          "speed_m_s": 11.47,
+          "target": "c2_d2",
+          "window_s": [
+            7.733,
+            11.617
+          ]
+        }
+      ],
+      "contract": "c2_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c2_d3",
+      "join": "all"
+    },
+    {
+      "active": [
+        {
+          "ability": "guide_velocity",
+          "axis": "aim",
+          "max_accel_m_s2": 112,
+          "max_force_n": 490,
+          "mode": "radial",
+          "motion": {
+            "allocation": "mass",
+            "channel": "flame",
+            "members": 1,
+            "rise_s": 0.127,
+            "selection": "once",
+            "support": "distributed"
+          },
+          "op": "Drive",
+          "power_w": 4700,
+          "radius_m": 0.071,
+          "response_s": 0.042,
+          "speed_m_s": 8.99,
+          "target": "c3_d2",
+          "window_s": [
+            1.0,
+            2.767
+          ]
+        }
+      ],
+      "contract": "c3_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c3_d3",
+      "join": "all"
+    }
+  ],
+  "port_types": [
+    "Locus",
+    "BodySet",
+    "FieldHandle",
+    "RelationHandle",
+    "ReserveHandle",
+    "FlowHandle"
+  ],
+  "ports": {
+    "feed": {
+      "completion": {
+        "event": "timeout",
+        "node": "c0_d3"
+      },
+      "entry": "c0_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c0_d3"
+      ]
+    },
+    "lift": {
+      "completion": {
+        "event": "timeout",
+        "node": "c1_d3"
+      },
+      "entry": "c1_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c1_d3"
+      ]
+    },
+    "sweep": {
+      "completion": {
+        "event": "timeout",
+        "node": "c2_d3"
+      },
+      "entry": "c2_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c2_d3"
+      ]
+    },
+    "take": {
+      "completion": {
+        "event": "timeout",
+        "node": "c3_d3"
+      },
+      "entry": "c3_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c3_d3"
+      ]
+    }
+  },
+  "recipe_version": "0.5.flow.1",
+  "relations": [],
+  "scale": "medium",
+  "scope": {
+    "feed": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "aim",
+          "index": 0,
+          "node": "c0_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "claimable",
+        "excluded_media": [],
+        "input": "aim",
+        "media": [
+          "air"
+        ],
+        "mode": "acquire",
+        "radius_m": 1.7821702405083044,
+        "tags_all": [],
+        "target_type": "BodySet"
+      },
+      "mechanisms": [
+        "metered_dispersion"
+      ]
+    },
+    "lift": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "aim",
+          "index": 0,
+          "node": "c1_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "claimable",
+        "excluded_media": [],
+        "input": "aim",
+        "media": [
+          "air"
+        ],
+        "mode": "acquire",
+        "radius_m": 0.955,
+        "tags_all": [],
+        "target_type": "BodySet"
+      },
+      "mechanisms": [
+        "radial"
+      ]
+    },
+    "sweep": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "aim",
+          "index": 0,
+          "node": "c2_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "claimable",
+        "excluded_media": [],
+        "input": "aim",
+        "media": [
+          "air"
+        ],
+        "mode": "acquire",
+        "radius_m": 5.4408750288293,
+        "tags_all": [],
+        "target_type": "BodySet"
+      },
+      "mechanisms": [
+        "along"
+      ]
+    },
+    "take": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "aim",
+          "index": 0,
+          "node": "c3_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "claimable",
+        "excluded_media": [],
+        "input": "aim",
+        "media": [
+          "air"
+        ],
+        "mode": "acquire",
+        "radius_m": 1.09,
+        "tags_all": [],
+        "target_type": "BodySet"
+      },
+      "mechanisms": [
+        "radial"
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "concept": "c0_d2",
+      "id": "c0_d1",
+      "kind": "Material",
+      "source": {
+        "kind": "Create",
+        "ref": "@caster"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "points_m": [
+            [
+              -1.0,
+              -0.61,
+              0.44
+            ],
+            [
+              -0.36,
+              -0.53,
+              -0.73
+            ],
+            [
+              0.51,
+              0.24,
+              -0.58
+            ],
+            [
+              0.34,
+              1.02,
+              0.03
+            ],
+            [
+              0.86,
+              0.63,
+              0.9
+            ]
+          ],
+          "radius_m": 0.387,
+          "shape": "path"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    },
+    {
+      "concept": "c1_d1",
+      "id": "c1_d2",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "@selection"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "radius_m": 0.955,
+          "shape": "sphere"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    },
+    {
+      "concept": "c2_d1",
+      "id": "c2_d2",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "@selection"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "points_m": [
+            [
+              -2.64,
+              -1.16,
+              -0.115
+            ],
+            [
+              2.35,
+              -1.05,
+              0.175
+            ],
+            [
+              3.78,
+              0.304,
+              -0.502
+            ],
+            [
+              3.39,
+              2.13,
+              -0.703
+            ],
+            [
+              1.12,
+              2.55,
+              -0.13
+            ],
+            [
+              -2.9,
+              1.189,
+              0.63
+            ]
+          ],
+          "radius_m": 1.376,
+          "round_m": 1.84,
+          "shape": "path"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    },
+    {
+      "concept": "c3_d1",
+      "id": "c3_d2",
+      "kind": "Material",
+      "source": {
+        "kind": "Borrow",
+        "ref": "@selection"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "radius_m": 1.09,
+          "shape": "sphere"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    }
+  ],
+  "version": "0.5"
+}

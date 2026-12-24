@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/motion/MotionStage.tscn" id="1_room"]
+[ext_resource type="Script" path="res://art_lab/old_sea/motion/finishing/finish.gd" id="2_app"]
+
+[node name="Finish" type="Node3D"]
+script = ExtResource("2_app")
+
+[node name="Room" parent="." instance=ExtResource("1_room")]
+
+[node name="Guide" type="CanvasLayer" parent="."]
+
+[node name="Card" type="PanelContainer" parent="Guide"]
+offset_left = 18.0
+offset_top = 16.0
+
+[node name="Info" type="Label" parent="Guide/Card"]
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.97, 0.94, 0.86, 1)
+text = "装入工艺样…"
+
+[node name="Foot" type="PanelContainer" parent="Guide"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -58.0
+offset_bottom = -16.0
+grow_vertical = 0
+
+[node name="Text" type="Label" parent="Guide/Foot"]
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.90, 0.91, 0.89, 1)
+text = "左拖旋转   右拖平移   滚轮缩放   空格转台   L 换光   Q 精度   1–8 工艺   C 压缩   Tab 选片   M 换料   X 显隐   I 单看   R 复位   H 隐藏"

@@ -1,0 +1,14 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://art_kit/A_carriers/droplets/airborne_marks.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art_kit/D_events/D06_ice_flakes/dust_footprint.glb" id="2"]
+[ext_resource type="Shader" path="res://art_kit/B_media/air/fines.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="Powder"]
+shader = ExtResource("3")
+
+[node name="Fines" type="MultiMeshInstance3D"]
+script = ExtResource("1")
+carrier = ExtResource("2")
+material_override = SubResource("Powder")
+samples = 1

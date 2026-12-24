@@ -27,6 +27,10 @@ var _next := 0
 var _offers := {}
 var _owners := {}
 var _exposure := PackedFloat32Array()
+# Only committed liquid-to-gas transfers of this step, before entrainment.
+# xyz is the source position, w the transferred kilograms.
+var vents := PackedVector4Array()
+var vent_velocity := PackedVector3Array()
 
 func attach(w, profile: Constitution, source: String, sink: String, environment: String) -> bool:
 	if not profile or not profile.valid() or w.nominal_mg <= 0: return false
@@ -86,6 +90,12 @@ func offer_contact(w, other, patch: Dictionary, specific: float, dt: float) -> v
 		difference = body_k-fluid_k
 		limit_k = minf(law.boiling_k,body_k-difference*fluid_capacity/(capacity+fluid_capacity))
 		target = maxf(0.,(limit_k-law.melting_k)*law.specific_j_kg_k)
+	elif not patch.liquid_mg and patch.solid_mg and body_k<=law.melting_k:
+		var frost_capacity: float = patch.solid_mg*1.e-6*law.solid_specific_j_kg_k
+		var solid_k: float = law.melting_k+minf(0.,specific)/law.solid_specific_j_kg_k
+		difference = body_k-solid_k
+		limit_k = body_k-difference*frost_capacity/(capacity+frost_capacity)
+		target = (limit_k-law.melting_k)*law.solid_specific_j_kg_k-law.fusion_j_kg
 	elif (difference<0. and not patch.liquid_mg) or (difference>0. and not patch.solid_mg):
 		return
 	if not difference: return
@@ -100,7 +110,7 @@ func offer_contact(w, other, patch: Dictionary, specific: float, dt: float) -> v
 	region.pose = Transform3D(patch.frame,patch.position)
 	region.radius = patch.radius+2.*w.quadrature.pitch
 	region.geometry = {"shape":"sphere","radius_m":region.radius}
-	region.phase = "liquid" if target>=0. or difference<0. else "solid"
+	region.phase = "liquid" if target>=0. or (target==-1. and difference<0.) else "solid"
 	region.signed_w = signf(difference)*float(available)/(dt*1.e6)
 	region.flux_w_m2 = minf(k*absf(difference),8.e9/dt)
 	var peer := {"world":other.world_id,"generation":w.flow.ledger.current_world_generation(other.world_id),
@@ -154,6 +164,11 @@ func leave(a: int, part: int, total: int) -> void:
 func _sweep(w) -> void:
 	var live := {}
 	for k in w.serials: live[k] = true
+	if not air.condensate.is_empty():
+		var drops := {}
+		for k in w.dispersed.serials:
+			if air.condensate.has(k): drops[k] = air.condensate[k]
+		air.condensate = drops
 	for k in w.dispersed.serials: live[k] = true
 	for k in tags.keys():
 		if not live.has(k): tags.erase(k)
@@ -210,7 +225,6 @@ func _exchange(w, id: String, offer_data: Dictionary, dt: float) -> bool:
 	_surface(w,removing)
 	var rows := []
 	var total := 0.
-	var slots := Plume.LIMIT - air.pockets.size()
 	for i in w.position.size():
 		var s: int = w.serials[i]
 		if region.attached:
@@ -257,12 +271,6 @@ func _exchange(w, id: String, offer_data: Dictionary, dt: float) -> bool:
 		if next > mass*_hot:
 			@warning_ignore("integer_division")
 			boil = (next - mass*_hot) / law.vaporization_j_kg
-			if boil > 0 and slots == 0:
-				if removing: continue
-				work = maxi(0, mass*_hot - int(entry.e))
-				next = entry.e + work
-				boil = 0
-			if boil > 0: slots -= 1
 		if work == 0: continue
 		next -= boil*_gas
 		var ice := _ice(next,mass-boil)
@@ -416,11 +424,90 @@ func commit_contact(w,before: int,after: int) -> void:
 		w.flow.publish(w.world_id,w.world_id,"thermal_contact","thermal",{},{"lot":w.lot},
 			{"ice_delta_mg":solid_mg-before,"signed_micro_J":0})
 
+## Condensation pays only to inlet temperature. A later volume grant
+## cools through the remaining sensible interval and the heat of fusion.
+func freeze_suspension(w,id: String,region: Region,allowance: int) -> int:
+	if not air.snow or air.condensate.is_empty() or allowance<=0: return 0
+	var drift = air.snow
+	if drift.book!=w.flow.ledger or drift.lot!=w.lot: return -1
+	var cloud = w.dispersed
+	var selected := PackedInt32Array()
+	var total := 0
+	for i in range(cloud.serials.size()-1,-1,-1):
+		var key: int = cloud.serials[i]
+		if not air.condensate.has(key): continue
+		if region.attached:
+			if region.token not in tags.get(key,[]) or not region.in_reach(cloud.position[i]): continue
+		elif not region.covers(cloud.position[i]): continue
+		selected.append(i)
+		total += cloud.masses[i]
+	var unit := _warm+law.fusion_j_kg
+	@warning_ignore("integer_division")
+	var amount := mini(total,allowance/unit)
+	if not amount: return 0
+	var cost := unit*amount
+	var book = w.flow.ledger
+	if not book.can_split_lot(w.world_id,drift.air,w.lot,amount): return -1
+	var tx := "%s/%d/suspension/%d/%s" % [w.world_id,w.generation,w.revision,id]
+	if not book.account(_sink).spend(tx,"thermal_J",cost): return -1
+	var left := amount
+	for i in selected:
+		var k: int = cloud.serials[i]
+		var n: int = cloud.masses[i]
+		var take := mini(n,roundi(float(n)*left/total))
+		total -= n
+		if not take: continue
+		if not drift.receive(w.world_id,take,cloud.position[i],cloud.velocity[i],maxf(cloud.radii[i],air.condensate[k]),tags.get(k,[])): return -1
+		cloud.remove(i,take)
+		if take==n:
+			tags.erase(k)
+			air.condensate.erase(k)
+		left -= take
+	extracted_uj += cost
+	exported_uj -= cost
+	w.flow.publish(id,drift.air,"exchange_heat","thermal",{"position":region.pose.origin},
+		{"lot":w.lot,"via":region.via},{"signed_micro_J":-cost,"ice_delta_mg":amount,"evaporated_mg":0},_sink)
+	return cost
+
+
+## A volume cooling contact can condense the fraction inside it. The
+## remainder of the grant stays available for material at that location.
+func cool_cloud(w, id: String, region: Region, allowance: int) -> int:
+	var available := 0
+	var touched := []
+	for q in air.pockets:
+		if region.attached:
+			if region.token not in q.keys or not region.in_reach(q.position): continue
+		elif not region.covers(q.position): continue
+		var room: int = q.mg*air.heat_per_mg-q.removed
+		if room<=0: continue
+		available += room
+		touched.append([q,room])
+	var cost := mini(available,allowance)
+	if cost<=0: return 0
+	var tx := "%s/%d/condense/%d/%s" % [w.world_id,w.generation,w.revision,id]
+	if not w.flow.ledger.account(_sink).spend(tx,"thermal_J",cost): return -1
+	var left := cost
+	for row in touched:
+		var share := clampi(roundi(float(row[1])/available*left),0,mini(left,row[1]))
+		row[0].removed += share
+		left -= share
+		available -= row[1]
+	extracted_uj += cost
+	w.flow.publish(id,air.holder,"exchange_heat","thermal",{"position":region.pose.origin},
+		{"lot":w.lot,"via":region.via},{"signed_micro_J":-cost,"ice_delta_mg":0,"evaporated_mg":0},_sink)
+	return cost
+
+
 func advance(w,dt: float) -> bool:
+	vents.clear()
+	vent_velocity.clear()
 	_sweep(w)
 	var requests := _offers
 	_offers = {}
-	if w.quadrature: return w.quadrature.exchange(w,requests,dt)
+	if w.quadrature:
+		if not w.quadrature.exchange(w,requests,dt): return false
+		return _condense(w,dt)
 	# Contact geometry is needed at the start of the step. Finalizing an
 	# inlet history here would compare a newborn slice with the previous
 	# endpoint before the new slice has travelled its first interval.
@@ -430,17 +517,21 @@ func advance(w,dt: float) -> bool:
 	keys.sort()
 	for id: String in keys:
 		if not _exchange(w,id,requests[id],dt): return false
+	return _condense(w,dt)
+
+
+func _condense(w,dt: float) -> bool:
 	if air.mg:
 		var account = w.flow.ledger.account(_ambient)
 		var cost := mini(account.available_micro,air.ambient_cost(dt))
 		var key := "%s/%d/ambient/%d" % [w.world_id,w.generation,w.revision]
 		if cost and not account.spend(key,"thermal_J",cost): return false
 		ambient_uj += cost
-		var before := air.mg
+		var before := air.returned_mg
 		if not air.advance(w,dt,cost,tags): return false
-		if cost or before != air.mg:
+		if cost or before != air.returned_mg:
 			w.flow.publish(air.holder,w.world_id,"condensation","thermal",{},{"lot":w.lot},
-				{"returned_mg":before-air.mg,"ambient_micro_J":cost},_ambient)
+				{"returned_mg":air.returned_mg-before,"ambient_micro_J":cost},_ambient)
 	return true
 
 ## Relative to incoming water. The result must match external sources less
@@ -506,7 +597,11 @@ func publish(w, bus: Object) -> bool:
 			"solid_mg":solid_mg,"liquid_mg":w.mass_mg-solid_mg,"bed_y":w.bed_y}}
 	if w.quadrature:
 		var resolved: Dictionary = w.quadrature.snapshot(w)
+		if resolved.is_empty(): return false
 		packet.moving_phase.resolved = resolved
+		if not vents.is_empty():
+			packet.moving_phase.vents = vents
+			packet.moving_phase.vent_velocity = vent_velocity
 		packet.bed = resolved.lower
 		packet.footprint = resolved.upper-resolved.lower
 	return bus.publish(&"phase_fraction",packet)

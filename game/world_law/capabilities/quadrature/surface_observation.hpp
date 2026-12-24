@@ -2,6 +2,7 @@
 #include "cells.hpp"
 #include <unordered_map>
 namespace matter {
+static Vec local_spin(const Domain& d,const Cell& c);
 // Optional suffix of a read-only sample. The caller may return the compact
 // previous survey on a later observation. Neither the survey nor the
 // differences are part of Domain::save(), contact or motion authority.
@@ -9,7 +10,7 @@ struct PriorSurface {
     uint32_t uid,cleft;
     int64_t mg;
     float reach;
-    uint32_t reserved;
+    float open_area;
 };
 struct SurfaceMeasure {
     Vec at; float advance;
@@ -17,6 +18,8 @@ struct SurfaceMeasure {
 };
 struct SurfaceChange {
     Vec at; float added;
+    // Nonzero pair: signed incremental square metres per witness.
+    // Positive faces are exposed, negative ones are still internal.
     Vec direction; float advance;
     Vec v; uint32_t pair;
 };
@@ -126,6 +129,7 @@ static void observe_surface(const Domain& d,Reader& input,Bytes& out){
     size_t pos=out.size(),memo=pos+sizeof(SurfaceMeasure)*d.a.size();
     out.resize(memo+count*stride);
     vector<SurfaceChange> changes;
+    ExposureMap exposure(d);
     const float dt=d.par.dt;
     int64_t increased=0;
     for(const auto& c:d.a){
@@ -143,26 +147,27 @@ static void observe_surface(const Domain& d,Reader& input,Bytes& out){
             }
             const auto it=previous.find(c.uid);
             const auto* old=it==previous.end()?nullptr:&it->second;
-            PriorSurface sample{c.uid,c.face_id,c.mg,height,0};
+            Lip outer{},inner{};
+            float area=0,fresh=0;
+            if(c.scar>0)each_lip(d,c,[&](const Lip& lip){
+                if(exposure.external(c,lip)){
+                    area+=lip.area;
+                    if(lip.area>outer.area)outer=lip;
+                }else if(lip.event>last_cut){
+                    fresh+=lip.area;
+                    if(lip.area>inner.area)inner=lip;
+                }
+            });
+            PriorSurface sample{c.uid,d.mechanics.sequence,c.mg,height,area};
             std::memcpy(out.data()+memo,&sample,stride);memo+=stride;
             // A rigid turn does not advance a face. Neither splitting a
             // sample nor cutting a body into two constitutes accretion.
-            if(consecutive&&c.face_id>last_cut&&c.scar>0&&c.cleavage.norm2()>.01f){
-                Vec n=carrier_axes(d,c).world(c.cleavage).unit();
-                float h=c.cut_offset-c.cleavage.dot(c.rest);
-                Vec edge=c.p+n*h;
-                if(g){
-                    int face=0;float best=-1.f;
-                    for(int j=0;j<g->shell.count;j++){
-                        float alignment=g->axes.world(g->shell.planes[j].n).dot(n);
-                        if(alignment>best){face=j;best=alignment;}
-                    }
-                    Vec p;
-                    int start=g->shell.start(face);
-                    for(int j=start;j<g->shell.ends[face];++j)p+=g->vertex(c,j);
-                    edge=p/float(g->shell.ends[face]-start);
-                }
-                changes.push_back({edge,0,n,c.stress,c.v,c.face_id});
+            float opened=std::max(0.f,area-(old?old->open_area:0.f));
+            if(!old&&c.face_id<=last_cut)opened=0; // refined witness
+            if(consecutive&&(opened>0||fresh>0)){
+                const auto& lip=opened>0?outer:inner;
+                Vec velocity=c.v+local_spin(d,c).cross(lip.at-c.p);
+                changes.push_back({lip.at,0,lip.n,.5f*(opened>0?opened:-fresh),velocity,lip.event});
             }else if(consecutive&&net>0&&(old||!c.face_id)){
                 int64_t added=c.mg-(old?old->mg:0);
                 if(added>0){

@@ -1,0 +1,50 @@
+{
+  "attachments": {"Brows":"brow", "Lids":"lash", "Eye":"rigid", "Gaze":"rigid", "Oral":"oral"},
+  "regions": {
+    "orbit": {"region":"lid","expand":24,"soft":0.66},
+    "brow": {"region":"brow_line","expand":15,"soft":0.88,"exclude":"lid"},
+    "under_eye": {"region":"lower","expand":17,"exclude":{"region":"lid","expand":3},"intersect":[{"center":[32,76,-13],"radius":[24,21,12]}]},
+    "forehead": {"center":[0,74,53],"radius":[84,52,51],"soft":0.86,"exclude":"orbit"},
+    "temple": {"center":[63,42,16],"radius":[27,37,44],"exclude":"orbit"},
+    "cheek": {"center":[43,69,-33],"radius":[36,45,33],"soft":0.77,"exclude":["orbit","lip","nose"]},
+    "zygoma": {"center":[53,61,-20],"radius":[30,40,28],"soft":0.84,"exclude":"orbit"},
+    "nose": {"center":[0,98,-25],"radius":[27,39,38],"soft":0.47,"exclude":["lid","lip"]},
+    "bridge": {"center":[0,99,-13],"radius":[15,24,25],"exclude":"orbit"},
+    "nose_tip": {"center":[0,110,-32],"radius":[16,18,17]},
+    "ala": {"center":[14,95,-35],"radius":[14,18,12],"soft":0.78},
+    "wing": {"region":"ala"},
+    "lip": {"region":"seam","expand":12,"soft":0.55},
+    "mouth": {"region":"seam","expand":27,"soft":0.58},
+    "chin": {"center":[0,84,-100],"radius":[43,52,37],"soft":0.69,"exclude":"lip"},
+    "jaw": {"center":[51,37,-73],"radius":[32,73,49],"soft":0.75,"exclude":["mouth","ear"]},
+    "ear": {"center":[78,0,-19],"radius":[23,40,43],"soft":0.46},
+    "neck": {"center":[0,-20,-205],"radius":[177,128,82],"box":true,"soft":0.29},
+    "skull": {"center":[0,-27,36],"radius":[109,123,113],"soft":0.42,"exclude":["orbit","nose","ear"]}
+  },
+  "channels": [
+    {"id":"eye_span","label":"眼距 · 双侧总量 ±4.8 mm","section":"眼眶","ends":["收近","分开"],"vector":[2.4,0,0],"mask":"orbit","soften":0},
+    {"id":"eye_depth","label":"眼球及睑缘 ±1.6 mm","section":"眼眶","ends":["后移","前移"],"vector":[0,1.6,0],"mask":"orbit","soften":0},
+    {"id":"perioral","label":"口周前突 ±1.8 mm","section":"口周","ends":["后移","前移"],"vector":[0,1.8,0],"mask":"mouth","protect":"subnasal","soften":0},
+    {"id":"brow","label":"眉弓高度","section":"眼眶","ends":["低","高"],"vector":[0,0,2.4],"mask":"brow","protect":"lid"},
+    {"id":"cheek","label":"颊面体积","section":"轮廓","ends":["收","满"],"vector":[1.6,3.8,0],"mask":"cheek"},
+    {"id":"jaw","label":"下颌宽度","section":"轮廓","ends":["窄","宽"],"vector":[5.2,0,0],"mask":"jaw"},
+    {"id":"brow_depth","label":"眉骨前后","section":"眼眶","ends":["平","深"],"vector":[0,2.3,0],"mask":"brow","protect":"lid"},
+    {"id":"under_eye","label":"眶下支撑","section":"眼眶","ends":["浅","高"],"vector":[0,2.0,0],"mask":"under_eye","protect":"lid"},
+    {"id":"ridge","label":"鼻背","section":"鼻部","ends":["低","高"],"vector":[0,3.1,0],"mask":"bridge"},
+    {"id":"tip","label":"鼻尖","section":"鼻部","ends":["低","高"],"vector":[0,0,3],"mask":"nose_tip"},
+    {"id":"ala","label":"鼻翼","section":"鼻部","ends":["窄","宽"],"vector":[2.3,0,0],"mask":"ala"},
+    {"id":"chin","label":"颏部前后","section":"轮廓","ends":["收","出"],"vector":[0,4.0,0],"mask":"chin"},
+    {"id":"chin_height","label":"颏部高度","section":"轮廓","ends":["短","长"],"vector":[0,0,-4],"mask":"chin"},
+    {"id":"temple","label":"颞部","section":"轮廓","ends":["窄","宽"],"vector":[3,0,0],"mask":"temple"},
+    {"id":"forehead","label":"额头弧度","section":"轮廓","ends":["平","凸"],"vector":[0,4.3,0],"mask":"forehead"},
+    {"id":"ear","label":"耳廓外展","section":"轮廓","ends":["收","展"],"vector":[4.3,0,0],"mask":"ear"}
+  ],
+  "gnm_channels": [
+    {"id":"id_a","label":"GNM · head_000","section":"来源轴","ends":["−1","+1"],"axis":0},
+    {"id":"id_b","label":"GNM · head_001","section":"来源轴","ends":["−1","+1"],"axis":1}
+  ],
+  "mpfb_channels": [
+    {"id":"nose_width","label":"Humans · 鼻宽","section":"来源轴","ends":["窄","宽"],"source":"NoseWidth","mask":"nose","peak":2.4,"soften":0},
+    {"id":"cheek_bones","label":"Humans · 颧弓","section":"来源轴","ends":["收","展"],"source":"CheekBones","mask":"zygoma","peak":3.0,"soften":0}
+  ]
+}

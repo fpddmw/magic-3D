@@ -2,12 +2,15 @@
 
 Godot 4.5 Forward+，Metal / Vulkan 与 Jolt 3D。主场景由 [project.godot](project.godot) 指向 [ShorelineWorld.tscn](art_lab/shoreline_world/ShorelineWorld.tscn)。以下从仓库根目录启动。其他环境把 `GODOT` 换为本机可执行文件。
 
+[选工坊与输入](#固液相界检视台) · [自由操纵](#free-hand) · [光面和分枝](#optical-form) · [单原子](#检视独立原子) · [试场与场景](#shoreline) · [从画面查实现](../docs/art_assets/v2/generative_presentation.md#reuse-map)
+
 ```sh
 GODOT=.local/godot/Godot.app/Contents/MacOS/Godot
 # 首次检出或需要重建导入缓存时执行
 "$GODOT" --headless --path game --import
 ```
 
+<a id="shoreline"></a>
 ## 海岸与遗迹开放世界（默认主场景 · ShorelineWorld）
 
 [两级模块化规范与验收](../docs/art_assets/v2/shoreline_modular_kit_spec.md) · [Batch 7 沙滩与草甸对比总板](../docs/art_assets/evidence/shoreline/batch7_open_world_beach_meadow_audit.jpg) · [L2 拼装验证板](../docs/art_assets/evidence/shoreline/modular_l2_prefabs_and_kitbash_proof.jpg)
@@ -34,22 +37,277 @@ GODOT=.local/godot/Godot.app/Contents/MacOS/Godot
 
 ## 固液相界检视台
 
-**[第 4 批结构参与世界 · 118–141](../docs/art_assets/evidence/structure_world/README.md)**　[51 秒实机](../docs/art_assets/evidence/structure_world/structure_world.mp4) · [白模与参考光](../docs/art_assets/evidence/structure_world/clay_light.mp4) · [只改一个输入](../docs/art_assets/evidence/structure_world/change_one_input.mp4) · [技术路线](../docs/art_assets/v2/structure_and_custody.md#live)
+[PhaseFrontStudio](art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn) 的 `--desk N` 按[检视组配置](art_lab/atomic_studio/hydric/phase_desks.json)选择初态和输入。下列编号只用于这个工坊。[FreeHand](#free-hand) 和 [FormStudio](#optical-form) 各有独立入口。
 
-首次运行先按本节下方命令构建原生库。示例从两处错位支脚开始，观察材料接合、在上方续长和偏载后的脱落。
+[蓄势与骤放](#coil-snap) · [冰石回旋与释放](#ice-orbit) · [运动与接管](#motion) · [空气](#air) · [燃烧](#combustion) · [现象取得](#phenomenon) · [活火](#live-flame) · [火流折返和收回](#flame-waves) · [积水、雪与霜](#water-heat) · [固液与结构的图录](../docs/art_assets/v2/README.md#matter) · [早期检视场景的去向](#已合并或退役的旧研究入口)
+
+<a id="coil-snap"></a>
+### 蓄势、骤放与打断 · 507–509
+
+[本地看片](../docs/art_assets/evidence/coil_snap/review.html) · [四格和输入记录](../docs/art_assets/evidence/coil_snap/README.md) · [能力卡](../docs/art_assets/v2/generative_presentation.md#coil-card)
 
 ```sh
-"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 139 --pause --clay
+GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot"
+"$GODOT" --path game --rendering-method forward_plus --resolution 1920x1080 res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 507 --pause --mute --clean
+```
+
+- 507 收紧后投放，508 只收已有火，509 也收后来进入的火。空格播放，`.` 单步，`R` 重来，`C` 切白模，`F9` 切组织画法。手动按 `Enter` 接管并松手，`Delete` 接管并打断。507 在约第 56 步、508 在约第 209 步试同刻两种操作。提前接管会停止后续预录输入。
+- 旧图可在相同命令中改为 `--desk 503 --observe-coil bend` 或 `--desk 449 --observe-coil draw,return`。这只按局部用途观察原有作用，不授权新后继。503 默认较远，证据片另统一到 507 镜头。
+- 光面改开 [FormStudio](art_lab/atomic_studio/optical/FormStudio.tscn)，用 `Tab` 选边锋，`C` 切白模、明度与实色。按住空格收紧，松开展开，按住时用 `Delete` 打断。
+
+<a id="ice-orbit"></a>
+### 冰石回旋与释放
+
+[本地原速评议](../docs/art_assets/evidence/ice_orbit/review.html) · [同机位和输入记录](../docs/art_assets/evidence/ice_orbit/README.md) · [运动支配与接管](#motion)
+
+沿用已构建的原生库和已导入的资源。从仓库根目录运行。
+
+```sh
+GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot"
+"$GODOT" --path game --rendering-method forward_plus --resolution 1920x1080 res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 502 --pause --mute --clean
+```
+
+- **看三条去向。** `501 / 502 / 503` 依次维持、只撤限界、全部松手。`504 / 505 / 506` 将参照向另一侧倾斜。六组均用固定远景，影片上排近景沿用 210 的镜头。空格播放，`C` 切白模，`H` 显示操作面板，`R` 重来，`[` 和 `]` 切相邻组。
+- **亲手改动。** 选 501 或 504，暂停时按 `.` 走一步，`Shift + .` 走十步。第 150 步末按 `B` 停止后续录入，保持不动、把“限界”拖到零或按 `Enter`，再继续。第 96 步就接管会同时截停后续转向。接管也会取消第 240 步的自动暂停。切组重跑可作目测，逐步精确对照请分别从干净的物理空间起跑。
+- **对照余火。** 直接换用[原火流组](#flame-waves) 441、447、445、448、449、446。片中截取第 199–426 步。
+
+<a id="water-heat"></a>
+### 积水受热、雾和雪霜
+
+在根目录运行。更新过原生源码的工作区需先重建，尤其是空气扫掠和汽化读数。下列命令沿用已经导入的游戏资源。
+
+```sh
+sh game/world_law/capabilities/quadrature/build.sh
+.local/godot/Godot.app/Contents/MacOS/Godot --path game --rendering-method forward_plus \
+    --resolution 1920x1080 res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 477 --mute --clean
+```
+
+- **完整循环**　477 原机位，478 只移开一处石棱，497 近看地面，498 侧看上升与最后的落水。465–468 看积雪与再冻，469–472 看凝水成雪，473–476 看干痕、薄冰、水膜和附着霜。[本轮实机](../docs/art_assets/evidence/water_heat/README.md) · [S1–S3 原片](../docs/art_assets/evidence/snow_frost/README.md)
+- **对照**　479–482 换底材，483–486 换存量。487–490 不加热、弱热、强热和移动热端。491 看薄水露底，492 看石棱旁回流。493–496 改侧风和主动取热。499 与 500 只差一面隔板。
+- **同一步检视**　`[` 和 `]` 切组，`R` 重放，空格暂停，句点单步。按 `C` 看白模，`L` 轮换照明。从参考光按四次 `Tab` 看相内光程，带支撑检视的组从参考光按 `Shift+Tab` 看相对熔点的热分布。按 `F7` 开关悬雾，`Shift+N` 开关空中液滴，`N` 开关雪和地面覆盖，`F8` 开关沸泡、短波纹及其他伴随细节。键位只适用于相界台。
+
+<a id="free-hand"></a>
+### F-E · 第三人称自由操纵
+
+双击 [FreeHand.command](../tools/FreeHand.command) 或在仓库根运行 `./tools/FreeHand.command`。也可直接运行 [FreeHand.tscn](art_lab/atomic_studio/hydric/FreeHand.tscn)。启动器支持 `--desk 2` 直接去炭盆，另有 `--clean`、`--mute`。默认没有演示输入。[原速实操与边界](../docs/art_assets/evidence/free_hand_play/README.md)
+
+- 回车捕获鼠标，Esc 撤手并释放。WASD 移动，Shift 跑，鼠标、按住中键拖动或方向键瞄准。按住 Alt 环视，Alt 加滚轮调镜距。普通滚轮调作用点深度，减号和等号调整开度。
+- 左键或 I 供火，右键或 O 牵引进入范围的火流，E 引导上方反向，Q 只取按下时的火。按住各自施力，可单独松开。F 推风，G 旋风，空格托引物质，B 回旋。以上是共用操作。浅水和涌流另有独立的送水、承托与旋卷。
+- 金色标记为供给，X 切换随朝向、随身、瞄准，Z 固定或解开。青色标记为作用点，Tab 固定或解开。V 按可见存量取深度，Shift V 只取表面，T 附着可用普通刚体。超出地面铜线、被挡或耗尽后松手重试。
+- F1 长廊、F2 炭盆、F3 浅水、F4 凝冰、F5 散岩、F6 横风、F7 涌流。Mac 可能需要同时按 Fn。换场与 R 会重建当前世界，P 暂停。斜杠看帮助，H 隐藏界面，J 气流示踪，M 观察采样，1 运动、2 放热、3 焰面、4 实色，C 白模。
+
+**亲手控制一股水**　运行 `./tools/FreeHand.command --desk 7`。单按 U 看自然射出和下坠。加 L 抵重，Y 沿瞄向送出，N 绕瞄向旋卷，四个键可分别松开。可先按住 U、L、Y、N，短暂松开 Y 再按回，看前股抛出、后股追上。松 U 停供，最后松开其余键。朝左侧的柱子转向可以撞击。按住 Alt 再按方向键只环视，松 Alt 回到瞄准。F3 浅水可用空格提取存水，松开空格后接 Y、L、N，不随手增加水量。F7 的出口在身边，可用 Z 留在原处。过量来水、瞄空与松手后的落水都留在当前现场。[原分布与白模](../docs/art_assets/evidence/water_motion/README.md) · [主体和离面四路](../docs/art_assets/evidence/water_body/README.md)
+
+F7 固定使用扁椭圆口，适合看翻面和断供。[圆口与施力轴对照](../docs/art_assets/evidence/water_body/README.md#outlet)为离线重放的工坊实验。要看已有材料怎样聚起、涌成柱或卷成浪，用下方相界工坊的 `PhaseFrontStudio.tscn` 启动命令，把组号换成 `--desk 81`、`--desk 82` 或 `--desk 86`。相界工坊中 F8 可隐藏或恢复离面细节，真实飞水仍保留。
+
+**看水、冰与火光**　运行 `./tools/FreeHand.command --desk 3`。按住空格托起浅水，方向键略向上抬。按住 Alt 环视，滚轮靠近，隔着水看廊柱和地上的铜线。短按 I 送出火，再看火离开后水面的光。松开 Alt 和空格，F4 换冰，重复刚才的动作。要逐步看薄壳与液芯，按下方相界工坊的命令运行 `PhaseFrontStudio.tscn`，将组号改成 `--desk 89`。另可试 96 的再次冻结与 116 的浪尖。[同机位改前、改后和原速记录](../docs/art_assets/evidence/phase_light/README.md)
+
+<a id="flame-waves"></a>
+### 火流 W1–W5 · 固定火源与收回余火
+
+[同机位原速与分组](../docs/art_assets/evidence/flame_waves/README.md) · [技术路线](../docs/art_assets/v2/combustion.md#flame-waves) · [输入](data/magic_v0_5/flow/assemblies.json)。首次运行或更改过原生源码，先按[构建说明](#flame-handoff)更新原生库、导入资产。在根目录运行。
+
+```sh
+.local/godot/Godot.app/Contents/MacOS/Godot --path game --rendering-method forward_plus \
+    --resolution 1920x1080 res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 441 --mute --clean
+```
+
+- **固定出口**　441 分步施力，442 从头一起开，443 只供火，444 加局部牵引。445–449 比较停供后的去向，450–463 改区域、方向、开度、障碍和空气采样。用 `[`、`]` 切组，`R` 重放，空格暂停，`.` 单步。
+- **改开度和位置**　441 按 `H` 显示面板，按住 `Shift` 拖动滑块只改该项开度，保留自动松手。按 `B` 接管后，剩余开关由自己控制。想单独收拢时，在第 4 秒附近把 `return` 拉到零。可暂停调整。`P` 轮换到副锚，右拖平移，`Shift+右拖` 旋转。时窗从起手算，错过后重开不会续期。
+- **自己放置出口**　改用 `--desk 464`。在画面中按住 `Ctrl` 或 `⌘` 加左键，从落点起手。保持按下超过 4 秒看停供后的余势。移动鼠标会带走出口，滚轮调深度，`-` 和 `=` 调总强度，松手撤销本次动作。这组没有自动关闭 `return` 的操作，后段可以同时受牵引和直线引导。
+- **看同一步**　`Shift+F5` 为活火与速度，`Shift+F6` 为当步放热，`Shift+F7` 为去色焰面。再次按下对应键返回实色。`C` 切换全场白模。
+
+<a id="flame-recovery"></a>
+### F-D 回补 · 同材传火与自由操纵
+
+[原速、四路同屏与限制](../docs/art_assets/evidence/flame_recovery/README.md) · [构筑](data/magic_v0_5/flow/assemblies.json) · [场景](art_lab/atomic_studio/hydric/phase_desks.json) · [木料](art_lab/atomic_studio/hydric/specimens.json) · [参照输入](art_lab/atomic_studio/hydric/input_tracks.json)
+
+在根目录运行。首次打开或改过原生源，先按[下方步骤](#flame-handoff)构建、导入。已更新原生库的工作区直接启动。
+
+```sh
+.local/godot/Godot.app/Contents/MacOS/Godot --path game --rendering-method forward_plus \
+    --resolution 1920x1080 res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 400 --mute --clean
+```
+
+- **看风和接火**　400 左侧先点火，3 秒后送风。401、402 只换空气格距。403–408 比无风、隔板、湿木、反向、加距与减少供火。409–411 从已有火出发，含无施法的环境来风。
+- **自己取火**　把 `--desk 400` 换成 `--desk 427`。对准炉口上方，按住 `Ctrl` 或 `⌘` 加左键拖动，滚轮调深度，松手撤力。空处按下再扫入火中也不会补取。412–426 比较一次取用、持续接取、再取、交错与失手。422 的第二次只选一回。
+- **自己转向**　440 等待输入，起手后保持一秒以上才能看到额外供给。428–439 可按 `H` 显示面板，按住 `Shift` 拖滑块只改开度，`B` 接管，`P` 换到副锚，右拖移动，`Shift+右拖` 旋转。对照 `G` 撤运动、`Shift+V` 撤创生、`Enter` 收手。输入不会重开时窗。
+- **看运动**　`[`、`]` 切组，`R` 重放，空格暂停，`.` 单步。依次用 `Shift+F5` 看活火与速度、`Shift+F6` 看实际放热、`Shift+F7` 看火焰白模，`C` 看全场白模。再次按键还原。橙色表示一次选取的记录，不能单凭颜色判断当前是否受力。
+
+<a id="flame-handoff"></a>
+### F-D · 取火、传火与大范围引导
+
+[原速录像与同机位对照](../docs/art_assets/evidence/flame_handoff/README.md) · [技术交接](../docs/art_assets/v2/combustion.md#flame-handoff) · [构筑](data/magic_v0_5/flow/assemblies.json) · [检视初态](art_lab/atomic_studio/hydric/phase_desks.json) · [手势](art_lab/atomic_studio/hydric/input_tracks.json)
+
+在仓库根目录运行。先退出使用旧原生库的实例。首次导入用 Godot 4.5.1，构建过本轮原生库的工作区可以直接启动。
+
+```sh
+export GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot"
+sh game/world_law/capabilities/quadrature/build.sh
+"$GODOT" --path game --headless --import
+"$GODOT" --path game --rendering-method forward_plus --resolution 1920x1080 \
+    res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 372 --mute --clean
+```
+
+- **看一整轮**　372 用固定全景，录像另用移动观察机位。命令中的 `--clean` 先隐藏面板，按 `H` 可随时开关。左拖环视，中拖平移，滚轮拉近。空格暂停，`.` 单步，`R` 重放，`[`、`]` 切组。按 `Shift+F5` 看活火和速度，`Shift+F6` 看当步放热，`Shift+F7` 看焰面白模，`C` 看整场白模。再按相同键还原。
+- **自己取火**　直接启动 `--desk 373` 或 `--desk 374`。在炉口上方按住 `Ctrl` 或 `⌘` 加左键，往上带起，再迅速拖到下一处木片表面，停留片刻再松手。拖动中滚轮调深度。等木片自己燃起再抓第二次。373 只取起手时圈到的火，374 按住期间持续接取。抓空、离得太高或半途耗尽都可能失败。选点依当前纵深，不吸附燃料。
+- **试着改变结果**　372 按 `H` 调出面板，按住 `Shift` 拖动右侧滑块，可以保留自动手势、只改一路开度。先在第二次取火前把 `lift` 关到零，观察最右侧。按 `R` 重放，试着只关 `feed` 或 `sweep`。直接拖滑块会接管手势。按 `B` 接管输入，右拖移动施力参照，`Shift+右拖` 旋转，`P` 切到副锚可改变引导区。接管不会延长已准入时窗。按 `Enter` 提前收手，`G` 开关运动干预，`Shift+V` 开关创生供给。
+- **换条件复查**　375–378 查来源，379–385 与 399 查传火，386–394 查取用、转向与阻挡，395 查双锚分合，396–398 查薄板两侧。各组只定义初态和输入。[所有入口与限制](../docs/art_assets/evidence/flame_handoff/README.md#desks)。
+
+<a id="flame-realtime"></a>
+### F-C · 让火势在空中折回
+
+[同机位原速、改输入与实测范围](../docs/art_assets/evidence/flame_realtime/README.md) · [右侧操作面板](../docs/art_assets/evidence/flame_realtime/controls.jpg) · [技术交接](../docs/art_assets/v2/combustion.md#flame-realtime)
+
+从仓库根目录运行。更新过原生库的工作区可直接启动场景。从较早版本切换时先退出旧实例再构建，即使颗粒包版本相同，旧库也可能没有逐份释放读数。初次打开新工作区先让 Godot 完成资源导入。
+
+```sh
+export GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot"
+sh game/world_law/capabilities/quadrature/build.sh
+"$GODOT" --path game --rendering-method forward_plus --resolution 1920x1080 \
+    res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 365 --mute
+```
+
+1. **看全段**　`--clean` 隐藏面板，与录像同构图。`H` 随时切换。362 炉火，363 喷涌，364 横浪，365 回引。`[`、`]` 前后切换，左拖自由转镜。`R` 重放，空格暂停，`.` 单步，`T` 换速。
+2. **看同一刻**　在 365 的约 3.5 秒暂停。`Shift+F5` 看还有多少火、往哪里走，`Shift+F6` 只看这一步在哪里释放，`Shift+F7` 看关掉布景、烟、伴光与辉光的焰面白模。再按当前组合键还原。`C` 单独切整场白模。
+3. **改输入**　等低处的火扫到右侧，按 `B` 接管后续手势。默认“施力”参照带着供给口，右拖移动，`Shift+右拖` 旋转，`Ctrl+滚轮` 调纵深。按 `P` 轮到“副锚”或直接点它，同样操作能改变两片引导区。时窗和剩余额度仍有效，接管太晚可能已经没火可接。
+4. **分开调**　右侧 `spark` 和 `out` 分别调小范围和短折线供给，`train` 和 `back` 分别调低处和高处的牵引。按住 `Shift` 拖滑杆可以保留录制的手势。`Shift+V` 开关两路供给，`G` 开关运动干预，`Enter` 松手。重放会保留 `G` 的设置，供给会重新打开。切去别组再切回可恢复该组初态。
+5. **对照**　366 去掉上方引导，367 提前断供，368 同时去掉这两项。369 平移引导区，370 在 363 的喷口前放板，371 在 365 中只留第一处供给。输入见[检视组](art_lab/atomic_studio/hydric/phase_desks.json)，组合与时窗见[构筑源](data/magic_v0_5/flow/assemblies.json)。
+
+<a id="live-flame"></a>
+### 活火 · 自然生灭、内部火流与直接操纵
+
+[原始运动、白模与参考光](../docs/art_assets/evidence/flame_motion/README.md) · [火流交接](../docs/art_assets/v2/combustion.md#flame-motion) · [复拼与授权](../docs/v0.5/flow_contract.md#live-flame) · [初交留档](../docs/art_assets/evidence/live_flame/README.md)
+
+当前颗粒包版本为 `0x49493415`。旧库需先退出实例再重建。在已构建的本机工作区运行最后一行即可。场景独立于默认世界。
+
+```sh
+export GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot"
+sh game/world_law/capabilities/quadrature/build.sh
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 338
+```
+
+- 从 338 看火流卷回，先按 `Shift+F5` 看运动分布。亮端是位置，尾线显示速度，暖色标记一次取用留下的资格。再按一次退出。按 `C` 切白模，`H` 隐藏面板。暂停后仍可切换。按 `]` 到 339 固定参照，340 撤掉边界，`[` 返回。
+- 341–343 共用 338 的编排和手势，分别放整板、窄板和中途撤板。344 和 345 看线状供给停止后松手与制动的差别。336／337 与 346／347 用两种手势比较一次取用和持续接取，换手势未改条款。
+- 319 不施法，持续十秒。322 一次牵离，323 持续接取，331 只改空气。324 加逆风，325 在途中加板。326 和 327 先伸手再生火，专门查空抓。
+- 320、321、333、334 和 335 复用同一份供给图。后两组只有右侧供给开度不同。[接触传火更新后](../docs/art_assets/evidence/flame_handoff/README.md#contact)，两边都能续燃，可比较起燃时间。328 同时接住两种来源，329 两处牵引，330 换成边界加转动。
+- `R` 重放，空格暂停，`.` 单步，`T` 换播放速度，`C` 切白模。`B` 接管后按 `P` 选副锚，右拖改位置，`Enter` 松手。按 `G` 开关运动干预，`Shift+V` 开关创生供给。`Shift+F1`、`Shift+F2`、`Shift+F3` 分别查看明焰、伴光和炭屑的贡献。仅切换表现不会改变取用结果。
+
+<a id="phenomenon"></a>
+### 现象 · 识别、取得和独立支撑
+
+[同机位白模、实色和撤项](../docs/art_assets/evidence/phenomenon/README.md) · [技术路线](../docs/art_assets/v2/phenomenon.md) · [换输出和上限](../docs/v0.5/flow_contract.md#phenomenon)
+
+从仓库根目录执行。首次使用或从旧版切换时按下列命令重建原生库。已经构建的工作区只需运行最后一行。
+
+```sh
+export GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot"
+sh game/world_law/capabilities/quadrature/build.sh
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 305
+```
+
+- 先看 305 右侧原本没着火的三片薄木，按 `]` 到 306 提前断供。`[`、`]` 前后换组，`R` 重放，空格暂停，`.` 单步。切到 308 和 309，看同一股余流的做功与停用。
+- `C` 切白模。`F5` 切示踪。取用时的空圈标出上一次实际选中的格点，金点标出当前有余额的支撑位置。右侧读数依次是剩余量和累计实得量。启动也可追加 `--pause`、`--clay` 或 `--clean`。
+- 在 304 离开焰根后按 `B` 接管回放，按 `P` 切到“副锚”，右拖改位置，`Enter` 松手。移动过远会失去支撑。试试 307 的横风，或在 308 单独关闭 `K` 的加热，看没有水汽时如何分辨风。关掉 `G` 的运动干预会影响原风和支撑输出。要保留回放手势、仅撤掉一路，按住 `Shift` 将对应滑条拖到零，已释放的份额不会因重新开大而复活。
+- 换世界初态看 310–318。试验器皿为空，摆放来自 [检视组](art_lab/atomic_studio/hydric/phase_desks.json)，木料、热石来自[样本](art_lab/atomic_studio/hydric/specimens.json)。不会根据器皿、目标种类或机位派发火焰。
+
+<a id="combustion"></a>
+### 主线Ⅳ · 燃烧与火焰
+
+[白模与参考光](../docs/art_assets/evidence/combustion/README.md) · [重组给热、供料、气流](../docs/v0.5/flow_contract.md#combustion) · [接入另一处世界](../docs/art_assets/v2/combustion.md#handoff)
+
+[Ⅰ–Ⅳ 收束后的对照与帧时](../docs/art_assets/evidence/shared_world/README.md) · [装配与独立步进](../docs/art_assets/v2/shared_world.md#handoff)
+
+从旧版本切换时先退出旧实例，按前两行重建。第三行启动工坊。首帧画完后保留约 0.55 秒的“准备中”画面，期间不运行模拟、施法或计费。空格可直接开始，`--pause` 保持暂停，切组先呈现初态，不重复额外等待。逻辑回归走 `--headless`，画面与绘制成本需要正常图形设备。
+
+```sh
+export GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot"
+sh game/world_law/capabilities/quadrature/build.sh
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 294
+```
+
+- 先看 `294` 撤手留火。按 `[`、`]` 到 `292` 看同一组端口在半空供料，`293` 看参照拉开。想分清普通燃烧与空间供能，看 `273` 热石、`281` 通风关闭时给热、`282` 只给燃料和 `283` 补一个短热源。试试在 `284` 按 `G` 再按 `R`，对照有无横风。在 `301` 按 `K` 再按 `R`，同一块板和载荷会失去外部给热。
+- `空格` 暂停，`.` 单步，`H` 面板，`C` 白模，`R` 重放并保留气动力与换热开关。重新选择组号还原。按 `G` 开关外加力、`K` 开关外部换热、`Shift + V` 开关可燃气来料。供水另用 `V`。关闭输入不会清理已进入现场的物质或余热。
+- 纯空气干预可在空处 `Ctrl / ⌘ + 左拖` 重新开始，滚轮调深度，`− / =` 改强度，松手撤去。按 `B` 接管后用 `P` 换参照，右拖移位，`Shift + 右拖` 转动。按 `Enter` 撤手。
+- `Shift + F1 / F2 / F3 / F4` 分别开关可见明焰、投光、余烬和材料热色。单按 `F6 / F7 / F8` 分别查看热折射、水雾、烟炱的作用。可见开关不参与求解。
+
+<a id="air"></a>
+### 主线Ⅲ · 空气与分散介质
+
+[同机位白模与实材、原速录像和读数](../docs/art_assets/evidence/air/README.md) · [自己复拼](../docs/v0.5/flow_contract.md#air) · [可用尺度与边界](../docs/art_assets/v2/air.md)
+
+从仓库根目录重建原生库并重启实例。首次打开工程时先让 Godot 完成资源导入。
+
+```sh
+export GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot"
+sh game/world_law/capabilities/quadrature/build.sh
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 264
+```
+
+- `234` 观察开口，可在风到达时按 `U` 撤支承，再按 `R` 重放。`241` 和 `262` 对照轻重片，`243` 和 `245` 对照挡风。`264` 看供热、侧风和缺口。`249` 与 `271` 只把冷端沿深度移开 96 cm。
+- `空格` 开始或暂停，`.` 单步，`C` 切白模，`H` 收面板，`[` 与 `]` 切相邻组。`B` 接管，`P` 轮换施力、出口、冷端、热端和副锚，右拖移动，`Shift + 右拖` 改方向。用右侧端口改力度。`G` 开关机械干预，`K` 开关换热，`Enter` 松手。
+- 纯运动组可用 `Ctrl / ⌘ + 左拖` 临时换抓点，滚轮调深度，`− / =` 改总强度，松手结束。只针对空气时可以点空白处，从施力参照的深度开始。先在 `234` 等风起来再拖，若接管时右侧端口仍为零，需将其调高。试试拖到两块石头的侧面，隔着石头与直接对准缺口的流路会不同。
+- `F4` 风声与接触声，`F5` 中性示踪，`F6` 压差折光，`F7` 湿雾，`F8` 细粉。开关只改读出。`--air` 为兼容的旧组提供局部空气，`--flow-study` 载入自己编译的组合。
+
+<a id="motion"></a>
+### 主线Ⅱ · 运动支配
+
+**[主线Ⅱ-D–E · 断后、换相和无形力量](../docs/art_assets/evidence/motion_continuity/README.md)**　[断后换抓点](../docs/art_assets/evidence/motion_continuity/break.webp) · [融水去向](../docs/art_assets/evidence/motion_continuity/release.webp) · [接触分层](../docs/art_assets/evidence/motion_continuity/wear.jpg) · [手动指物](../docs/art_assets/evidence/motion_continuity/hands.jpg)
+
+**[主线Ⅱ-A–C · 念动与运动支配](../docs/art_assets/evidence/motion/README.md)**　[原速对照](../docs/art_assets/evidence/motion/motion.mp4) · [同机位白模与参考光](../docs/art_assets/evidence/motion/paired.jpg) · [自己复拼](../docs/v0.5/flow_contract.md#motion)
+
+从仓库根目录运行。主线Ⅱ更新了原生干预记录，旧库需重建，已运行的实例需重启。
+
+```sh
+export GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot"
+sh game/world_law/capabilities/quadrature/build.sh
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 229
+```
+
+- `空格` 开始或暂停，`.` 前进一步，`C` 看白模，`H` 收起面板，`[` 和 `]` 切相邻组，`R` 重试。184 与 185 对照施力点，193–195 对照制动，204–206 对照托力分摊，208 与 209 只差一项边界。
+- 在 210 按 `B` 接管，右拖移动参照，`Shift + 右拖` 旋转。把右侧“限界”拖到零，或按 `Enter` 松手。`G` 暂停施力，`Delete` 中断。211 只拖“托重”，看左侧外载支撑。
+- **229 等待手动输入。** 按住 `⌘` 或 `Ctrl`，在石料上按住左键拖动。滚轮调前后，`-` 和 `=` 减弱与恢复，松开左键再抓另一件。它把射线命中处交给当前图重新取样。纯机械图才有这个输入，具体选中范围和动作由装入的图决定。[外部图的写法](../docs/v0.5/flow_contract.md#follow)。
+- 把组号改为 212–214 看断后的去向，215–220、231 看加热、冻结与补料，221–222 看冲撞。223–225 看拖行，226、227 和 232、233 看群体与视距，228 安静持有，230 超重拒绝。带 `--pause` 可从第一帧开始看。
+- `F1`、`F2`、`F3`、`F4` 分别切换擦痕、细屑、扬尘和接触音，`Z` / `Shift + Z` 逐项独看或返回。既有冰屑、冰粉由 `Q` 与逗号控制。`M` 总静音。切换只影响表现，已发生的碰撞不补播。
+- 工坊记录的是初态和输入。外部 `--flow-study` 从手动模式开始，不跟随组内预录的参照运动或松手时刻。运行入口沿用上方相界工坊。
+- `M` 切换静音。暂停时已响起的撞击声会自然收尾。离线抓图或限帧退出时可以加 `--mute` 静音启动。
+
+**[E · 普通石材、冰和金属](../docs/art_assets/evidence/material_handoff/README.md)**　[换热与隔热](../docs/art_assets/evidence/material_handoff/pour.webp) · [断面](../docs/art_assets/evidence/material_handoff/split.jpg) · [卸载与重熔](../docs/art_assets/evidence/material_handoff/metal.webp) · [斜俯视](../docs/art_assets/evidence/material_handoff/distance.jpg) · [交接、版本和边界](../docs/art_assets/v2/matter_foundation.md#handoff)。
+
+构建原生库后用下面的命令。第 176 组按空格浇铸，换 177 只关闭石材传热。想看不同石块如何改变熔流，换 182 和 183。槽壁、端石和台阶均可独立受力。第 165 组在落锤前用 `Alt / Option + 左键` 改变落点，石材也可点。第 169 组在第 178 步附近暂停，看锤离开后留下的弯曲，再继续到局部重熔。组内热端和供给只设置干预。
+
+```sh
+GODOT=.local/godot/Godot.app/Contents/MacOS/Godot
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 176 --pause --clay
+```
+
+普通中庭可用 `res://art_lab/courtyard_slice/CourtyardSlice.tscn -- --material-stock` 单独试接八件落石，沿用原网格位置并按实际体积建账。只替换这批自由石料的归属，不改变默认关卡的质量设定和旧池。此选项只检验实体接入与重开。
+
+**[结构、断裂与再生 · B–D](../docs/art_assets/evidence/structure_evolution/README.md#repair)**　[重力与撤力](../docs/art_assets/evidence/structure_evolution/repair/gravity.jpg) · [同一块冰受损、补水与复载](../docs/art_assets/evidence/structure_evolution/repair/return.webp) · [白模与连通体](../docs/art_assets/evidence/structure_evolution/repair/sections.jpg) · [实际接合与重放边界](../docs/art_assets/v2/structure_and_custody.md#repair)。
+
+**[实体与接触 · A](../docs/art_assets/evidence/contact_support/README.md)**　[同机位前后](../docs/art_assets/evidence/contact_support/revision.jpg) · [改变支点或外载](../docs/art_assets/evidence/contact_support/support.jpg) · [技术边界](../docs/art_assets/v2/structure_and_custody.md#contact)。[旧片](../docs/art_assets/evidence/structure_world/README.md)的机械破坏结论已经退回。A 的录制只观察完整体受载、失稳与融穿。B–D 改用局部材料传力、损伤及剩余连接。
+
+首次运行先按本节下方的命令重新构建原生库。用 `--desk 158` 看同一块冰从受击到复载，再看 159 不取热。用 `--desk 156` 看自由排水，对照 133 和 157。
+
+```sh
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 158 --pause --clay
 ```
 
 按空格播放，`C` 切换白模和参考光，`I` 按连通体着色，`H` 隐藏操作面板。`.` 单步，`Shift+.` 十步。切换到相邻输入用 `[` 和 `]`。要改变落点，移动施力参照后按 `E` 新增配重。支座操作按登记顺序，`U` 切末个，`Shift+U` 切首个。
 
-- **118–121、141**　118 等角色走上去再用 WASD。119 少供料。120 和 121 同一落差只改落点，141 的角色落在两片上。122、123 看第二颗球是否通过。124、125 只改撞击高度。
-- **126–130**　126、127 在第 378 步看局部开裂，继续十步看哪一组仍然连着。128 在配重静止后按 `U`，再与 129 自动撤支、130 保留支座局部加热比较。
-- **131–133**　从第 240 步观察裂缝。133 在第 622 步后按 `K` 可以阻止余下的主动取热。保留取热时，等到第 635 步附近再按 `I` 看连接。694 步后撤托，再落下配重。
-- **134–140**　134、135 用 `O` 开关刚体委派。136、137 看根部与上部如何分别受力。138 在冻结的水上继续供冰。139、140 连续对照小球是否穿过和上方晶枝何时脱落。
+- **118–121、141**　118 等角色走上去再用 WASD，119 提前停料。120 和 121 同一落差只改落点。141 的角色落在正融开的接缝上，托举和制动也对融水生效。
+- **122–130**　122、123 改球重，124、125 改高度。126、127 看支座间距和局部融薄。128 在配重静止后按 `U`，再与 129 自动撤支、130 局部加热比较。
+- **131–133**　观察原接触、局部加热和再次取热。132、133 的托举和制动都覆盖融水。133 在第 622 步后按 `K` 可阻止余下的主动取热，按 `I` 对照实际连通体。
+- **134–140**　134、135 用 `O` 开关刚体委派。136–138 换成晶簇、偏侧供料与贴面续长。139、140 只改小球高度，检查实际净空。
+- **142–146**　142 与 129 对换撤掉的支点。143、144 比较双侧和单侧配重。145、146 让角色先落稳，再分别撤一座、撤两座。面板显示外载接点、持续支撑力估计和本步撞击冲量估计。
+- **147–150、155**　两端分开生成，用于检视相向供料。147 无来水，148、149 缩短或延长补水，150 加重外载。155 在 149 上降低取热。第 379 步共同撤力。用 `I` 看是否相连，接着看能否接住自重和配重。临界薄层在不同重放里可能断开。
+- **151–154**　151 横向入射。152–154 都在第 287 步从左侧投同一颗球，对比第一次不撞、从右斜入或换一侧入射。`Q`、`,` 和 `M` 可分别撤去碎屑、霜粉与声音。
+- **156、157**　与 133 对照。156 只托固相，157 从第 578 步撤去两相的托举与制动。第 631 步看低处和缝里还剩什么。按两次 `Tab` 从参考光切到液相，保留支点与外物。受托的碎冰此时看不见。面板左下列出本步抵重、随动制动各自对液相和固相实际施加的冲量大小，单位 N·s。
+- **158–163**　158 先用来球击断，再用热源融宽断口。第 175 步撤力，205 供水，227 取热，297 断水，329 停冷，392 加配重，442 再加热。第 204、244、390、438、482 步切换白模与连通体。159 无取热，160 无补水，161 减少来水，162 推迟取热，163 偏移出口。支座保留，结果随接触变化。
 
-118–141 默认接入结构。要直接复用没有启用结构的旧组，将启动参数改成 `--desk 110 --world`，再看 111。原组只提供接合条件，能否通行还取决于净空、厚度、支撑和载荷。
+118–183 默认接入实体接触。也可对没有启用接触的输入使用 `--desk 110 --world`，再看 111。检视编号仅选择输入。
+
+`Tab` 正向、`Shift+Tab` 反向依次检查参考光、固相、液相、分相、相内路径、连通体、液速、截面受力、弹性位移和相对熔点。连通体及最后三项需要接入世界。受力的青、金、红对应局部强度比 0.4、0.85、≥1，红色处仍可能有其他承力路径。位移同色对应 0.8、1.7、≥2 mm。温度的蓝、灰、橙分别指低于熔点、换相区间和高于熔点。可按 `X` 对照剖面。
 
 **[第 3 批固体造型与生长 · 102–117](../docs/art_assets/evidence/solid_morphology/README.md)**　[实机](../docs/art_assets/evidence/solid_morphology/solid_morphology.mp4) · [撤项](../docs/art_assets/evidence/solid_morphology/change_one_input.mp4) · [自己复拼](../docs/v0.5/flow_contract.md#solid-growth)
 
@@ -76,7 +334,7 @@ GODOT=.local/godot/Godot.app/Contents/MacOS/Godot
 - 85 在开口出现时按 `B` 接管，按 `P` 切到副锚。右拖移动，`Shift` 加右拖转向，`Ctrl` 加滚轮改深度。观察旧开口能否被后续来水补上。`V` 接管并开关入口，`G` 切换施力，`Enter` 松手，`Delete` 中断。接管会停止后续工坊输入。
 - 88 在浪面局部取热。按 `K` 后按 `R` 用原操作重放，比较没有冷源的同一张图。参考光下按 `Shift+Tab` 看液相速度及屏幕投影方向，`C` 切白模，`X` 剖面，`Y` 切正式俯角。
 
-**[Ⅵ-A 回补 H1–H5](../docs/v0.5/thermal_interfaces.md)**　[34 秒实机](../docs/art_assets/evidence/thermal_interfaces/thermal_interfaces.mp4) · [白模、剖面和观察](../docs/art_assets/evidence/thermal_interfaces/README.md) · [离线复拼](../tools/magic_dsl_v0_5/README.md#heat-at-an-interface)
+**[Ⅵ-A 回补 H1–H5](../docs/v0.5/thermal_interfaces.md)**　[接触对照](../docs/art_assets/evidence/thermal_interfaces/contact.jpg) · [白模、剖面和观察](../docs/art_assets/evidence/thermal_interfaces/README.md) · [离线复拼](../tools/magic_dsl_v0_5/README.md#heat-at-an-interface)
 
 在仓库根目录执行。更新原生源码后先重建与 Godot 版本匹配的库。首次导入见本页开头。已经运行的实例需要重启才能重新加载原生库。
 
@@ -104,23 +362,23 @@ game/world_law/capabilities/quadrature/build.sh
 ```
 
 
-[Ⅳ 固体进入共享世界](../docs/art_assets/evidence/structure/README.md) · [40 秒同机位实机](../docs/art_assets/evidence/structure/structure.mp4) · [操作面板](../docs/art_assets/evidence/structure/studio.jpg) · [四批清单](../docs/art_assets/v2/structure_and_custody.md)
+[Ⅳ 固体进入共享世界](../docs/art_assets/evidence/structure/README.md) · [同机位落点与供热](../docs/art_assets/evidence/structure/intervention.jpg) · [操作面板](../docs/art_assets/evidence/structure/studio.jpg) · [四批清单](../docs/art_assets/v2/structure_and_custody.md)
 
-**查看上一批的受载与断裂。** 选第 23 组，运行下方命令，空格继续，在台内时间 3.3–3.8 秒暂停。按住 `Option / Alt` 左击右支座上方的冰面，金色释放标记会跟着移动。空格继续。按 `R` 恢复跨中落点，再比较两次。点击改变下一颗竖直落下的配重的水平位置，保留质量、高度和其余录入。按 `B` 接管后不再有预定落锤，用 `E` 手动放置。
+**改变负载落点。** 选第 23 组，运行下方命令，空格继续，在台内时间 3.3–3.8 秒暂停。按住 `Option / Alt` 左击右支座上方的冰面，金色释放标记会跟着移动。空格继续。按 `R` 恢复跨中落点，再比较两次。点击改变下一颗竖直落下的配重的水平位置，保留质量、高度和其余录入。按 `B` 接管后不再有预定落锤，用 `E` 手动放置。
 
 ```sh
 .local/godot/Godot.app/Contents/MacOS/Godot --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 23 --pause
 ```
 
-**再试第 28 组。** 保持自动输入，按 `I` 看两块先分开、补料后同色、加热后再分开。关 `K` 后按 `R`，热端不再融去补料。约 6.85 秒撤力后薄接头仍可能断。第 22–30 组默认耦合世界。先前 1–21 组保留原模式，在命令末尾加 `--world` 可让同一输入参加结构求解。
+**再试第 28 组。** 保持自动输入，按 `I` 检查供料、加热前后的连通体。关 `K` 后按 `R`，撤去主动加热。第 22–30 组默认接入世界，1–21 组保留原模式，在命令末尾加 `--world` 可接入实体接触。
 
-[固液主干检视记录](../docs/art_assets/evidence/foundation/README.md) · [同机位操作对照](../docs/art_assets/evidence/foundation/controls.mp4) · [白模与参考光](../docs/art_assets/evidence/foundation/paired.mp4) · [面板](../docs/art_assets/evidence/foundation/studio.jpg) · [方向开关](../docs/art_assets/evidence/foundation/gate.jpg) · [路径取热](../docs/art_assets/evidence/foundation/path.jpg) · [供料与接续的装配方式](../docs/v0.5/flow_contract.md#已有表面与定向供料)
+[固液主干检视记录](../docs/art_assets/evidence/foundation/README.md) · [同机位操作对照](../docs/art_assets/evidence/foundation/controls.jpg) · [四组近景](../docs/art_assets/evidence/foundation/assembly.jpg) · [面板](../docs/art_assets/evidence/foundation/studio.jpg) · [方向开关](../docs/art_assets/evidence/foundation/gate.jpg) · [路径取热](../docs/art_assets/evidence/foundation/path.jpg) · [供料与接续的装配方式](../docs/v0.5/flow_contract.md#已有表面与定向供料)
 
-[Ⅲ 早期实机](../docs/art_assets/evidence/accretion/README.md) · [同机位白模和参考光](../docs/art_assets/evidence/accretion/paired.mp4) · [自行选面续长](../docs/art_assets/evidence/accretion/reaim.jpg) · [Ⅲ 技术交接](../docs/art_assets/v2/accretion_front.md) · [装配附着与取水](../docs/v0.5/flow_contract.md#已有表面与定向供料)
+[Ⅲ 早期实机](../docs/art_assets/evidence/accretion/README.md) · [同机位白模和参考光](../docs/art_assets/evidence/accretion/ridge.jpg) · [自行选面续长](../docs/art_assets/evidence/accretion/reaim.jpg) · [Ⅲ 技术交接](../docs/art_assets/v2/accretion_front.md) · [装配附着与取水](../docs/v0.5/flow_contract.md#已有表面与定向供料)
 
 [存水起浪与换热对照](../docs/art_assets/evidence/impulse/README.md) · [首轮悬水和开孔](../docs/art_assets/evidence/phase_front/README.md) · [输入记录](art_lab/atomic_studio/hydric/phase_desks.json) · [复拼一张新图](../docs/v0.5/flow_contract.md#连续出口与固液相界) · [技术交接](../docs/art_assets/v2/phase_front.md)
 
-从 [IceAtomStudio](art_lab/atomic_studio/IceAtomStudio.tscn) 按 `Shift+F10`，或直接打开 [PhaseFrontStudio](art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn) 按 F6。原来的 F10 连续流体检视仍可用。独立启动用下方命令，默认第 31 组看恒流凝生。`--desk 15` 看普通增厚。`--desk 16` 看同一入口的局部定向，`--desk 18` 看路径引流和冻结，`--desk 11` 看融开与再接，`--desk 2` 看闭壳排水。本批精细域内部版本为 `0x49493409`。请按本节构建命令更新原生库，再从声明和初态重放。旧版中间状态不可直接读取。
+从 [IceAtomStudio](art_lab/atomic_studio/IceAtomStudio.tscn) 按 `Shift+F10`，或直接打开 [PhaseFrontStudio](art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn) 按 F6。原来的 F10 连续流体检视仍可用。独立启动用下方命令，默认第 31 组看恒流凝生。`--desk 15` 看普通增厚。`--desk 16` 看同一入口的局部定向，`--desk 18` 看路径引流和冻结，`--desk 11` 看融开与再接，`--desk 2` 看闭壳排水。当前精细域内部版本见[驻留与兼容](../docs/art_assets/v2/matter_foundation.md#handoff)。请按本节构建命令更新原生库，再从声明和初态重放。旧版中间状态不可直接读取。
 
 ```sh
 GODOT=.local/godot/Godot.app/Contents/MacOS/Godot
@@ -137,21 +395,26 @@ GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot" game/world_law/capabili
 |---|---|
 | `1` 至 `6` | 重开涌浪、悬水、水柱、分流、浅滩、偏流，同时恢复施力、换热和定向开关。初始为原速。第 1 组自带现场存水，录入结束后继续运动。第 2–6 组在记录末尾暂停 |
 | `7`、`8`、`9`、`0` | 浪脊取水、冰崩、悬水附晶、柱侧附晶 |
-| `[`、`]` 或底部按钮 | 循环 141 组。`PageUp` 和 `PageDown` 只切换底部检视组列表。第 11–14 组为冻接回融、冰沿增厚、水幕覆冰和浪脊创生。第 15–21 组依次为展宽、局部定向、升流、循流、横生、融孔和深涌。第 1、7、14、21 组到录入末尾后仍会运动 |
-| 第 22–30 组 | 过桥、压裂回融、撤去支点、融孔穿落、晶簇受载、晶刃折断、断口再接、冰壳落地、踏上浅冰 |
+| `[`、`]` 或底部按钮 | 循环 183 组。`PageUp` 和 `PageDown` 只切换底部检视组列表。第 11–14 组为冻接回融、冰沿增厚、水幕覆冰和浪脊创生。第 15–21 组依次为展宽、局部定向、升流、循流、横生、融孔和深涌。第 1、7、14、21 组到录入末尾后仍会运动 |
+| 第 22–30 组 | 过桥、重压回融、撤去支点、融孔穿落、晶簇受载、晶刃受载、二次供料、冰壳落地、踏上浅冰 |
 | 第 31–39 组 | 恒流、停供续长、转向、雪与回流、熔流冷铸、接续浇注、同圆口凝冰与凝铸、凝铸落体 |
 | 第 40–45 组 | 松手随物换热、原地换热、持续截雨、只截当前、随动汇聚、停供后结冰 |
 | 第 46–52 组 | 角色、配重、绕行，沿介质连续或间歇取热，回看路径、连接两端 |
 | 第 53–60 组 | 冰与金属回融、切向与向内凝生、施加载荷与撤去载荷、只选一次与沿途纳入 |
 | 第 61–101 组 | 界面换热与连续接触、液体运动和固液相变连续性 |
-| 第 102–141 组 | 102–117 检视凝生与附着。118–141 加入通行、冲击、局部损伤、回融再接及运动托管 |
+| 第 102–146 组 | 102–117 检视凝生与附着。118–146 观察通行、载荷、运动交接、换支点和失去支撑 |
+| 第 147–155 组 | 独立供料的两端与来水、再加载。另一组比较来球遇到的残余开口 |
+| 第 156–163 组 | 融水随重力落下、同体断后补水、局部重新凝固与复载 |
+| 第 164–170 组 | 现成石梁、落锤与撤撑、层岩偏载、冷热金属和自重 |
+| 第 171–175 组 | 冰承石、接触传热、实际凝生后的两种落载 |
+| 第 176–183 组 | 石槽浇注、关闭换热、开口、斜岩、减量、二次撞击和台阶分流 |
 | `Enter`、`Delete` | 接管后松开当前活动节点，或撤销整图。松手可启动已声明的后继，撤销不启动后继 |
 | `Z` | 水系逐件看碎冰屑、霜粉，天气场另有空中雪粒和地面积雪，再按回到综合。`C` 可看各自的白模。与换热、供料和载荷独立 |
 | `Q`、`,`、`M`、`N` | 在相界台分别切换碎屑、霜粉、声音与雪的展示。隐藏雪仍有质量。检查声响请回到正常参考光并播放。按键只用于资产检视 |
 | `\` | 在有天气的组切换局部风。与 `K` 分开，可以保留基础降雪和大气运动只看其中一个变化 |
 | `E`、`Shift+E`、`WASD` | 在施力参照上方增加 76 公斤配重或放置 1.80 米、74 公斤的检视角色，手动行走。手动走位只覆盖角色的录入移动 |
 | `U`、`Shift+U`、`O`、`I` | 有支座时切换末个或首个支座，开关按块委派 Jolt，切换连通体着色。暂停时力学变化在下一物理步生效 |
-| `Shift+左键`、`Ctrl/Command+Shift+左键` | 前者把出口放在点中的冰面并接管，后者放置当前用 P 选中的参照，例如热端。朝向取命中面的法向。点选本身不供料 |
+| `Shift+左键`、`Ctrl/Command+Shift+左键` | 前者把出口放在点中的固体表面并接管，后者放置当前用 P 选中的参照，例如热端。朝向取命中面的法向。点选本身不供料 |
 | `F` | 翻页看可接手同批物质的构筑，点右侧按钮接力。已形成的物质继续留在现场 |
 | `空格`、`.`、`Shift+.`、`T` | 暂停或继续、推进一步或十步、切换速度。一步固定为 1/60 秒 |
 | `R`、`B` | 保留 G、K、J 和局部风的状态重放、接管后续输入。暂停也能接管。右侧只列可接手同一批物质的构筑 |
@@ -189,13 +452,20 @@ GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot" game/world_law/capabili
 - `L` 将棚光转 60°。`W / A / S` 每次增加 0.05 湿润、夹气、细裂强度，按住可连续调节。`Shift` 反向转灯或减量。`R` 保留试件，复位材质、灯和镜头。
 - 这三件都是静态校准件。正式法术不引用这些外壳或灯光。旧 F10、物理与 DSL 保持原状。
 
+<a id="冰晶生长与冻接"></a>
+<a id="冰的接缝与形成历史"></a>
+<a id="冰的生长与跨材料冻融"></a>
 ## 已合并或退役的旧研究入口
 
-> 原 `CrystalStudy`、`NucleusStudy`、`InterfaceStudy`、`SolidStudy`、`MeltStudy`、`PhaseStudy`、`ThermalContact` 等 F10 阶段包装场景已于 2026-12-17 统一收口并退役，全部 1–141 组均可在上文 [PhaseFrontStudio.tscn](art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn) 通过 `--desk N` 直接载入与对照；原静态证据与操作记录保留在 [cleanup_record.md](../docs/art_assets/v2/cleanup_record.md) 与 Git 历史中。
+> 原 `CrystalStudy`、`NucleusStudy`、`InterfaceStudy`、`SolidStudy`、`MeltStudy`、`PhaseStudy`、`ThermalContact` 等 F10 阶段包装场景已于 2026-12-17 统一合并，原场景已退役。当时的 1–183 组可在 [PhaseFrontStudio.tscn](art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn) 通过 `--desk N` 直接载入与对照。原静态证据与操作记录保留在 [cleanup_record.md](../docs/art_assets/v2/cleanup_record.md) 与 Git 历史中。
+
+### ArtLab
+
+[天体降临首版](../docs/art_research/reference_breakdowns/01_celestial_descent.md)中的 `F8` 属于 `b06de8c` 的雨殿实验。当前工作区保留[十二帧](../docs/art_research/evidence/01/motion.png)和[退回原因](../docs/art_research/技术美术实验室与升级计划.md#从首版带走什么)。当时的启动方式可在仓库根目录用 `git show b06de8c:game/README.md` 查阅。
 
 ## 借雨与造雨 · F10 降雨检视
 
-[连续录像](../docs/art_assets/evidence/flow_precipitation/rain.mp4) · [两组对照](../docs/art_assets/evidence/flow_precipitation/pair.mp4) · [逐步复现](../docs/art_assets/evidence/flow_precipitation/README.md) · [液体总交接](../docs/art_assets/v2/liquid_handoff.md)
+[接手与撤力](../docs/art_assets/evidence/flow_precipitation/handoff.jpg) · [两组对照](../docs/art_assets/evidence/flow_precipitation/compare.jpg) · [逐步复现](../docs/art_assets/evidence/flow_precipitation/README.md) · [液体总交接](../docs/art_assets/v2/liquid_handoff.md)
 
 在编辑器打开 [PrecipitationStudy](art_lab/atomic_studio/hydric/PrecipitationStudy.tscn) 按 F6，或从根目录启动。
 
@@ -225,7 +495,7 @@ GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot" game/world_law/capabili
 "$GODOT" --path game --rendering-method forward_plus --resolution 1920x1080 res://art_lab/atomic_studio/hydric/OutletStudy.tscn
 ```
 
-也可在编辑器里打开 [OutletStudy.tscn](art_lab/atomic_studio/hydric/OutletStudy.tscn) 按 F6。这个场景继承原检视台，预装 [jet.json](data/magic_v0_5/flow/admitted/jet.json)，左池空，工作容量 64 L。没有角色或道具。开场留意第一股水如何卷回，再试以下操作。[实机录像](../docs/art_assets/evidence/flow_supply/outlet.mp4) · [同机位对照](../docs/art_assets/evidence/flow_supply/compare.jpg)
+也可在编辑器里打开 [OutletStudy.tscn](art_lab/atomic_studio/hydric/OutletStudy.tscn) 按 F6。这个场景继承原检视台，预装 [jet.json](data/magic_v0_5/flow/admitted/jet.json)，左池空，工作容量 64 L。没有角色或道具。开场留意第一股水如何卷回，再试以下操作。[实机记录](../docs/art_assets/evidence/flow_supply/README.md) · [同机位对照](../docs/art_assets/evidence/flow_supply/compare.jpg)
 
 | 想看什么 | 操作 |
 |---|---|
@@ -253,13 +523,13 @@ GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot" game/world_law/capabili
 
 石池、空间涌泉和雨区都是 F10 的不同开场。也可在 IceAtomStudio 按 F10 进入，Mac 可用 fn 加 F10。需要支持计算着色器的 Forward+ 设备。主场景和默认相机未变。
 
-**石池看水**。先看左池有没有供水。按 Z 近看中间如何翻卷，等尾流离开池面后再等几秒。按 P 停住，用 U 轮换同一瞬间的正常材质、关掉离散气泡、只显示气泡。最后按 P 恢复。看水从拉伸到断开时先切 C，再切回参考光。见[16 秒同帧气泡对照](../docs/art_assets/evidence/flow_resolution/air.mp4)和[本轮清单](../docs/art_assets/v2/flow_resolution.md)。
+**石池看水**。先看左池有没有供水。按 Z 近看中间如何翻卷，等尾流离开池面后再等几秒。按 P 停住，用 U 轮换同一瞬间的正常材质、关掉离散气泡、只显示气泡。最后按 P 恢复。看水从拉伸到断开时先切 C，再切回参考光。见[同帧气泡对照](../docs/art_assets/evidence/flow_resolution/air.jpg)和[本轮清单](../docs/art_assets/v2/flow_resolution.md)。
 
 `--flow-litres` 接受 1 至 960 的数值。石池未给出时取 960 L。`--flow-lps` 接受大于 0 且不超过 500 的数值，仍受准入图约束。省略时默认图按容量等比例开阀，初始用时约 2.9 秒。两个参数都可以和 `--flow-study` 一起给出。极低流量下，法术期限可能先于蓄满到来。
 
-**石池操作**。开场自动从左池取水，满档约 2.9 秒到达活动域容量。约 1.5 秒按 E 关供，观察尾端离开池面。按 X，右拖到接近俯视，读[水面与剖面](../docs/art_assets/evidence/flow_constraints/circulation.mp4)。按 3 再按 E，只有新进的水改变偏向。退格可重开实验。
+**石池操作**。开场自动从左池取水，满档约 2.9 秒到达活动域容量。约 1.5 秒按 E 关供，观察尾端离开池面。按 X，右拖到接近俯视，读[水面与剖面](../docs/art_assets/evidence/flow_constraints/circulation.jpg)。按 3 再按 E，只有新进的水改变偏向。退格可重开实验。
 
-**操作参考[本轮石池录像](../docs/art_assets/evidence/flow_resolution/cistern.mp4)**。等取水结束，依次按 1、4、5，每次停约一秒。看中段变细、分成两团，再让它们相遇。按 F 撤力，看水落地。再按 F 重新施法，缓慢拖到原池上方，Shift 加左拖校正前后，按 F 松手。实际有多少回去取决于速度、落点、池沿和留下的水膜。鼠标和时机会改变结果。
+**[石池的分离与汇合](../docs/art_assets/evidence/flow_resolution/README.md)**　等取水结束，依次按 1、4、5，每次停约一秒。看中段变细、分成两团，再让它们相遇。按 F 撤力，看水落地。再按 F 重新施法，缓慢拖到原池上方，Shift 加左拖校正前后，按 F 松手。实际有多少回去取决于速度、落点、池沿和留下的水膜。鼠标和时机会改变结果。
 
 **试拼另一张图**。[从条款生成 JSON 并启动](../docs/v0.5/flow_contract.md)。也可将已导出的图赋给 `ContinuityStudio` 的 `study`。自选图不要求特定的规则名。同一来源批次的示例与自选图共用水源、活动域与法力。按 0 回到已装入的自选图。
 
@@ -281,7 +551,39 @@ GODOT="$PWD/.local/godot/Godot.app/Contents/MacOS/Godot" game/world_law/capabili
 | L、退格 | L 在 960、8、64 L 之间换量。退格沿用当前容量。两者都开新实验，重发初始库存与法力，保留镜头和显示模式。显式传入的每秒升数仍生效 |
 | F10 | 回到 IceAtomStudio |
 
-[并排看边界的影响](../docs/art_assets/evidence/flow_constraints/boundary.mp4) · [台面操作](../docs/art_assets/evidence/flow_constraints/desk.mp4) · [单件复核清单](../docs/art_assets/v2/flow_constraints.md) · [上版证据](../docs/art_assets/v2/continuous_water.md)
+[并排看边界的影响](../docs/art_assets/evidence/flow_constraints/boundary.jpg) · [操作示例](../docs/art_assets/evidence/flow_constraints/gesture.jpg) · [单件复核清单](../docs/art_assets/v2/flow_constraints.md) · [上版证据](../docs/art_assets/v2/continuous_water.md)
+
+<a id="optical-form"></a>
+## 光面和分枝的单件检视
+
+[同机位四格、未调输入和原图](../docs/art_assets/evidence/optical_form/README.md) · [首批交接](../docs/art_assets/v2/generative_presentation.md#batch-1)
+
+从仓库根目录启动。默认显示第一列的光面白模。复看第二组时把输入文件传给同一场景。
+
+```sh
+SCENE=res://art_lab/atomic_studio/optical/FormStudio.tscn
+"$GODOT" --path game --rendering-method forward_plus --resolution 1920x1080 "$SCENE"
+
+"$GODOT" --path game --rendering-method forward_plus --resolution 1920x1080 "$SCENE" -- \
+    --form-input "$PWD/docs/art_assets/evidence/optical_form/unseen.json"
+```
+
+| 操作 | 按键 |
+|---|---|
+| 选光面、分枝、岩样或清空 | `1`、`2`、`3`、`0`。清空会撤去薄面读数 |
+| 切圆腹、偏锋，切白模、去色、实色 | `Tab` 换截面。`C` 循环画法，启动后按两次到实色。岩样看参考光去色和实色 |
+| 近景、侧视、正式俯角检视 | `V` 循环。`B` 隐藏或恢复背景 |
+| 只看主形、改为均宽、调整光强 | `A` 关开副笔，`U` 关开均宽，`-` 与 `=` 减增光强 |
+| 光面 | 左右改法向，上下改半径，`R` 反弯，`[` 与 `]` 减增整面透过率 |
+| 分枝 | 左右改夹角，上下改下支长度，`,` 与 `.` 改上支长度，`Q` 与 `E` 旋转。长度减到零撤支 |
+| 岩样 | `M` 切原材质与晶带试用，`T` 翻转。试用只在本检视台的材质副本上打开 |
+
+只有重绘了灰度原稿才需重新打包。运行纹理和导入设置已经随资产放好。
+
+```sh
+"$GODOT" --headless --path game --script "$PWD/tools/asset_pipeline/build_optical_sections.gd"
+"$GODOT" --headless --path game --import
+```
 
 ## 检视独立原子
 

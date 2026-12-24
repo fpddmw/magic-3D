@@ -22,6 +22,8 @@ var serials := PackedInt64Array()
 var seeds := PackedInt64Array()
 var mass_mg := 0
 var wind := Vector3.ZERO
+var air_volume: Node3D
+var _carrier := PackedVector3Array()
 var drag_s := DRAG:
 	set(value):
 		if is_finite(value) and value>0.: drag_s = value
@@ -32,7 +34,7 @@ var _terminal := Vector3.ZERO
 
 
 func room() -> int:
-	return LIMIT - position.size()
+	return maxi(0,LIMIT-position.size())
 
 
 func append_part(part: Dictionary, serial: int) -> void:
@@ -47,6 +49,41 @@ func append_part(part: Dictionary, serial: int) -> void:
 	serials.append(serial)
 	delays.append(part.get("delay", 0.))
 	mass_mg += int(part.mg)
+
+
+## An unresolved flight can continue to gather from a coincident
+## source. A receiving cut, a different selection or a wall separates
+## them. The test does not depend on how many rows are already in use.
+func overlapping(at: Vector3, speed: Vector3, reach: float, slip: float, keys: Array,
+		selection: Dictionary, accepted: Variant = null, excluded: Variant = null) -> int:
+	var slot := -1
+	var best := reach*reach
+	for i in range(position.size()-1,-1,-1):
+		var gap := at.distance_squared_to(position[i])
+		if gap>=best or first_mg[i] or delays[i]>0. or speed.distance_squared_to(velocity[i])>slip*slip: continue
+		var key := serials[i]
+		if accepted!=null and not accepted.has(key) or excluded!=null and excluded.has(key): continue
+		if selection.get(key,[])!=keys: continue
+		slot = i
+		best = gap
+	if slot>=0 and is_instance_valid(air_volume):
+		var hit: PackedVector4Array = air_volume.transmission(PackedVector3Array([at]),PackedVector3Array([position[slot]]))
+		if hit.is_empty() or hit[0].x<1.: return -1
+	return slot
+
+
+## Preserve mass, centre of mass, linear momentum and the second spatial
+## moment. The new share has no incoming flight history at the old knots.
+func gather(i: int, amount: int, at: Vector3, speed: Vector3, width: float) -> void:
+	var f := float(amount)/(masses[i]+amount)
+	var spread := at.distance_squared_to(position[i])*f*(1.-f)
+	radii[i] = sqrt(lerpf(radii[i]*radii[i],width*width,f)+spread)
+	position[i] = position[i].lerp(at,f)
+	previous[i] = previous[i].lerp(at,f)
+	earlier[i] = earlier[i].lerp(at,f)
+	velocity[i] = velocity[i].lerp(speed,f)
+	masses[i] += amount
+	mass_mg += amount
 
 
 func remove(i: int, mg: int) -> void:
@@ -146,6 +183,15 @@ func withdraw(parts: Array) -> void:
 		remove(parts[j].index, parts[j].mg)
 
 
+## Publish only live, uncollected mass. The observation never transfers
+## ownership. Exact support/receiver tests precede this projection.
+func contribute_kg(per_kg: Vector3) -> bool:
+	if not is_instance_valid(air_volume) or not mass_mg: return true
+	var parts := PackedVector3Array()
+	for amount in masses: parts.append(per_kg*(amount*1.e-6))
+	return air_volume.distribute(position,parts,radii)
+
+
 func advance_free(gravity: Vector3, dt: float, gust := Callable()) -> void:
 	if not mass_mg: return
 	begin(gravity, dt)
@@ -170,6 +216,10 @@ func begin(gravity: Vector3, h: float) -> void:
 	_drag = exp(-drag_s * h)
 	_travel = (1. - _drag) / drag_s
 	_terminal = wind + gravity / drag_s
+	if is_instance_valid(air_volume) and not position.is_empty():
+		_carrier = air_volume.exchange(self,gravity,h)
+		for i in _carrier.size(): _carrier[i] += gravity/drag_s
+	else: _carrier.clear()
 
 
 func free_motion(h: float) -> void:
@@ -177,7 +227,8 @@ func free_motion(h: float) -> void:
 		var fraction := 1. - minf(1., delays[i] / h)
 		participation[i] = fraction
 		var drag := _drag if fraction == 1. else exp(-drag_s * h * fraction)
-		free_velocity[i] = _terminal + (velocity[i] - _terminal) * drag
+		var terminal := _carrier[i] if not _carrier.is_empty() else _terminal
+		free_velocity[i] = terminal + (velocity[i] - terminal) * drag
 
 
 ## Linear air drag is integrated analytically. The contribution paid by
@@ -192,7 +243,8 @@ func move(h: float, sum: PackedInt64Array, offset: int, strain: PackedFloat32Arr
 				radii[i] = maxf(.002, radii[i] * exp(-strain[i]*h))
 		var elapsed := h * participation[i]
 		var travel := _travel if elapsed == h else (1. - exp(-drag_s * elapsed)) / drag_s
-		position[i] += _terminal * elapsed + (velocity[i] - _terminal) * travel + dv * elapsed
+		var terminal := _carrier[i] if not _carrier.is_empty() else _terminal
+		position[i] += terminal * elapsed + (velocity[i] - terminal) * travel + dv * elapsed
 		delays[i] = maxf(0., delays[i]-h)
 		velocity[i] = free_velocity[i] + dv
 

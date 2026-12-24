@@ -1,0 +1,17 @@
+{
+  "spacing": 0.065,
+  "segments": [
+    ["LeftUpLeg","LeftLeg",0.094,false], ["RightUpLeg","RightLeg",0.094,false],
+    ["LeftLeg","LeftFoot",0.078,false], ["RightLeg","RightFoot",0.078,false],
+    ["LeftFoot","LeftToeBase",0.069,false], ["RightFoot","RightToeBase",0.069,false],
+    ["LeftHand","LeftHandMiddle1",0.049,true], ["RightHand","RightHandMiddle1",0.049,true]
+  ],
+  "panels": [
+    {"key":"fabric.灰蓝内裙","anchor":"Hips","top":1.08,"bottom":0.14,"fix":0.065,
+     "response":{"gain":132,"drag":12,"mass":0.96,"bend":0.039},"trim":["attached.G10_双织线_blue"]},
+    {"key":"fabric.左内襟","anchor":"Hips","top":1.08,"bottom":0.26,"fix":0.055,
+     "response":{"gain":103,"drag":9,"mass":1.23,"bend":0.029},"trim":["attached.G10_双织线_fold"],"under":"fabric.灰蓝内裙"},
+    {"key":"fabric.右反襟","anchor":"Hips","top":1.08,"bottom":0.27,"fix":0.055,
+     "response":{"gain":91,"drag":9.6,"mass":1.36,"bend":0.031},"trim":["attached.G10_双织线_lap"],"overlap":"fabric.左内襟","under":"fabric.灰蓝内裙"}
+  ]
+}

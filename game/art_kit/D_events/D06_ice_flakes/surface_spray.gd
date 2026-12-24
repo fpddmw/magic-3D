@@ -11,6 +11,8 @@ const Contacts = preload("surface_contacts.gd")
 @export var lifetime_s := .82
 @export var eject_speed := 1.
 @export var response := 1.
+@export var surface_release := 1.
+@export var impact_release := 1.
 var contact := Contacts.new()
 var paint: ShaderMaterial
 var _cursor := 0
@@ -104,17 +106,18 @@ func read_phase(kind: StringName, packet: Dictionary) -> void:
 				(.38+.6*smoothstep(.01,1.6,v))*sqrt(uptake),1.29)
 	else: _spent = 0.
 	var shock: float = contact.shock()
-	if not contact.cuts.is_empty():
-		var edge: float = 1.-exp(-sqrt(contact.cuts.size())*contact.pitch*3.)
-		var impulse := clampf(.17+.67*shock+.45*edge,.0,1.)
-		var count := mini(floori(capacity/3.),roundi(response*ejections_s*.49*impulse))
+	if not contact.cuts.is_empty() and surface_release>0.:
+		var edge := 1.-exp(-sqrt(contact.exposed_m2)*3.)
+		var impulse := clampf(.22+.56*shock+.6*edge,.0,1.)
+		var count := mini(floori(capacity/3.),roundi(response*surface_release*ejections_s*.42*impulse*edge))
 		for i in count:
-			var at: int = contact.cuts[_rng.randi_range(0,contact.cuts.size()-1)]
+			var at: int = contact.exposed_site((i+_rng.randf())/count)
 			_throw(contact.position(at),contact.position(at+16)*.57,contact.position(at+32),impulse,1.4)
-	if contact.strike>=0 and contact.time-_hit>.047:
-		var hit: Dictionary = contact.impulses[contact.strike]
-		var spread := roundi(response*ejections_s*.18*shock)
+	if impact_release>0. and contact.impulse>.45 and contact.time-_hit>.047:
+		var spread := roundi(response*impact_release*ejections_s*.18*shock)
 		if spread: _hit = contact.time
 		for i in spread:
-			_throw(hit.position,-hit.impulse.normalized()*.37,Vector3.ZERO,shock,1.17)
+			var hit := contact.impact((i+_rng.randf())/spread)
+			var axis: Vector3 = hit.get("normal",-hit.impulse.normalized())
+			_throw(hit.position,axis*.64,hit.get("velocity",Vector3.ZERO),shock,.91)
 

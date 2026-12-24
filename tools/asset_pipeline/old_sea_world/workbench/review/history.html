@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- old-sea-history -->
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>旧海之下 · 版本检视</title>
+<style>/*@style*/</style>
+</head>
+<body>
+<header>
+  <div class="wordmark">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+      <circle cx="24" cy="24" r="18"/><path d="M4 27Q24 5 44 27M7 30Q24 20 41 30M12 33Q24 29 36 33M24 1V24"/>
+      <path fill="currentColor" d="M24 10l2 5-2 5-2-5z"/>
+    </svg>
+    <div><strong>旧海之下</strong><small>OLD SEA</small></div>
+  </div>
+  <div class="crumb">造型工作台 <span>/</span> 版本检视</div>
+  <span id="snapshot"></span>
+  <button id="help">在 Blender 中重开 <span aria-hidden="true">↗</span></button>
+</header>
+<main>
+  <nav aria-label="版本关系">
+    <div class="navtop"><h2>版本关系</h2><span id="count"></span></div>
+    <div class="project" id="project"></div>
+    <div id="tree"></div>
+    <p id="notice">点选旧版可回看当时的记录。<br>修改请从所选版本另存。</p>
+  </nav>
+  <section id="inspector" aria-label="同机位检视">
+    <div class="heading">
+      <div><div id="lineage"></div><h1 id="title"></h1></div>
+      <div class="modes" role="group" aria-label="比较方式">
+        <button data-mode="pair">并排</button><button data-mode="wipe">滑动对照</button><button data-mode="blink">切换</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div id="views" role="group" aria-label="观察机位"></div>
+      <button id="expand" aria-label="放大检视" title="放大或还原">⛶</button>
+    </div>
+    <div id="stage">
+      <div id="pair"></div>
+      <input id="split" type="range" min="0" max="100" value="50" aria-label="对照分界" hidden>
+      <button id="switch" hidden>切换到父版</button>
+    </div>
+    <div class="comparebar">
+      <label id="choice">对照 <select id="against" aria-label="对照版本"></select></label>
+      <span id="conditions"></span>
+    </div>
+    <section id="observations" aria-label="观察记录"></section>
+    <details id="more"><summary>拍摄条件与源件</summary><div id="technical"></div></details>
+  </section>
+  <aside aria-label="修改与送评">
+    <div id="decision"></div>
+    <div id="notes"></div>
+    <div id="timeline"></div>
+    <div id="manual"></div>
+  </aside>
+</main>
+<dialog id="open">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <h2>从这一版继续</h2>
+  <p>双击 <b>studio.command</b>，在首页点「打开指定工程」，选择下方文件。已在同一工程时，打开「旧海 → 版本」，直接选择此版，点「恢复所选」。</p>
+  <code id="path"></code><button id="copy">复制版本路径</button>
+  <p class="dim">网页只读，保存时生成快照。请用工作台打开原工程，修改后另存新版本。单独导出的网页不含工程文件。</p>
+</dialog>
+<script type="application/json" id="data">@metadata@</script>
+<script>/*@app*/</script>
+</body>
+</html>

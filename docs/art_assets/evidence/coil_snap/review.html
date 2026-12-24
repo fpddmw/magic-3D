@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蓄势、骤放与余势 · G1 工坊</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#0d121b;color:#edf1f4;font:16px/1.6 system-ui,sans-serif}main{max-width:1330px;margin:auto;padding:2vw}h1{font-size:clamp(22px,3vw,34px);margin:.1em 0}p{margin:.4em 0 1em;color:#b9c7d5}a{color:#a8d9ff}section{display:grid;grid-template-columns:1fr 220px;gap:20px}video{display:block;width:100%;max-height:72vh;background:#05070b}nav{display:grid;gap:.26em}button{font:inherit;font-size:14px;color:inherit;border:0;border-radius:4px;background:#192537;padding:.32em .8em;text-align:left;cursor:pointer}button:hover{background:#314761}button[aria-current=true]{background:#edcb96;color:#132338}footer{margin-top:1.1em;display:flex;gap:18px;flex-wrap:wrap}aside{margin-top:1em;color:#f4d5a2}@media(max-width:850px){section{display:block}nav{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<h1>蓄势、骤放与余势</h1>
+<p>主线 Ⅴ　/　G1 工坊评议　·　60 fps　·　1× 循环　·　静音</p>
+<section><div><video id="film" controls loop muted playsinline src="ice.mp4" poster="ice.jpg"></video>
+<aside id="caption"></aside>
+<p id="note"></p><p><a id="direct" href="ice.mp4">单独打开影片</a>　<a id="image" href="ice.jpg">看同机位大图</a></p></div>
+<nav id="list" aria-label="选片"></nav></section>
+<footer><a href="progress.jpg">蓄势到余势</a><a href="shared.jpg">一处改动，三处响应</a><a href="values.jpg">去色无辉光</a><a href="angles.jpg">侧面与俯视</a><a href="README.md">输入、判读与性能记录</a></footer>
+</main>
+<script>
+const rows=[
+['ice','冰石 · 四格','2.50 秒松手。左上撤力，左下收紧后投放。右侧各自加上同一套节奏。'],
+['fire','火流 · 四格','4.48 秒开始转向，4.88 秒松手。上排原引导，下排续收后引导。左右只换画法。'],
+['sheet','光面 · 反查','同一面内，左侧原笔势，右侧收紧再展开。透光和范围不变。'],
+['ice_solo','冰石 · 单画面','四格右下。看单块的走向和尾迹能否分开。',''],
+['fire_solo','火流 · 单画面','四格右下。看火芯转向时外沿保留了多少层次。',''],
+['clay_ice','冰石 · 白模','比较撤力与投放的重心。'],
+['clay_fire','火流 · 白模','关闭伴随层，保留体积。'],
+['clay_sheet','光面 · 白模','看两侧笔画露出与收紧。'],
+['ice_input','冰石 · 中途接管','左上正常，右上提前，左下改向，右下同刻取消。'],
+['fire_input','火流 · 中途接管','左上正常，右上提前，左下改向，右下同刻取消。此处用只取现存火的 508。'],
+['duration','短按与长按','按第 7 和 263 步松手对齐，已有冲量额度接近相同。'],
+['take','只换取火范围','左侧只取开始时的火，右侧也收后来进入的火。'],
+['block','新输入 · 墙前投放','新转向和落点，观察先撞住的部分和从边缘掉出的部分。'],
+['fresh_flame','新输入 · 两次转向','换收火处与转向，左侧只取现存的火，右侧续收。'],
+['force','维持到投放 · 四路','第 122–240 步。看撤限界、撤力和主动投放的区别。',''],
+['catch','收火与抓空 · 四路','第 226–358 步。左上不收，右上抓空，左下收后放开，右下重新引导。','']
+]
+const byId=id=>document.getElementById(id), player=byId('film'), list=byId('list')
+function select(i,play){
+ const [name,title,note,poster=name+'.jpg']=rows[i]
+ if(play){player.poster=poster;player.src=name+'.mp4';player.play().catch(()=>{})}
+ byId('caption').textContent=title
+ byId('note').textContent=note
+ byId('direct').href=name+'.mp4'
+ byId('image').hidden=!poster
+ byId('image').href=poster
+ Array.from(list.children).forEach((button,index)=>button.setAttribute('aria-current',index===i?'true':'false'))
+}
+rows.forEach((item,i)=>{const b=document.createElement('button');b.textContent=item[1];b.onclick=()=>select(i,true);list.append(b)})
+select(0,false)
+</script></html>

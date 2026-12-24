@@ -37,9 +37,11 @@ func decode(dag: Dictionary) -> bool:
 	var tariff: Dictionary = TARIFF.data
 	var edition: Variant = dag.get("recipe_version")
 	var version: String = tariff.get("edition_versions", {}).get(edition, tariff.get("version"))
-	if edition in [FlowAdmission.TARIFF.data.edition,FlowAdmission.ProcessAdmission.SPEC.data.edition]:
+	if edition!=FlowAdmission.ORGANIZED and dag.has("cadence"): return fail("unexpected_cadence")
+	if edition in [FlowAdmission.TARIFF.data.edition,FlowAdmission.ProcessAdmission.SPEC.data.edition,FlowAdmission.ORGANIZED]:
 		fluid = FlowAdmission.new()
-		fluid.timed = edition!=fluid.tariff.edition
+		fluid.timed = edition==FlowAdmission.ProcessAdmission.SPEC.data.edition
+		fluid.organized = edition==FlowAdmission.ORGANIZED
 		version = FlowAdmission.ProcessAdmission.SPEC.data.version if fluid.timed else fluid.tariff.version
 	limits = REGISTRY.data.limits
 	units = tariff.world_units
@@ -85,6 +87,7 @@ func decode(dag: Dictionary) -> bool:
 		return fail("invalid_flow_scope")
 	if fluid and fluid.timed and not FlowAdmission.ProcessAdmission.validate(rules,nodes,order,limits,profile.max_channel_s,fluid.totals):
 		return fail("invalid_material_process")
+	if fluid and fluid.organized and not fluid.check_cadence(dag,nodes,rules): return fail("invalid_motion_cadence")
 	if fluid and not fluid.capacities(physics): return fail("invalid_flow_capacity")
 	return true
 
@@ -340,7 +343,9 @@ func bind_act(rule: Dictionary, act: Variant) -> bool:
 		return fail("invalid_field_alias")
 	if rule.radius != null and op.ability == "accelerate":
 		var geometry: Dictionary = op.subject.get("spatial", {}).get("geometry", {})
-		if rule.radius > float(geometry.get("extent_m", geometry.get("radius_m", 0))):
+		var reach := float(geometry.get("extent_m", geometry.get("radius_m", 0)))
+		if fluid and op.has("motion"): reach = FlowAdmission._reach(geometry)
+		if rule.radius > reach+.0000005:
 			return fail("unpriced_acquisition")
 	op.scope = act.duplicate()
 	op.scope.aim_input = aim

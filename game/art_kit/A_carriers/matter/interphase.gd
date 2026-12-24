@@ -23,17 +23,23 @@ var _last_marks := PackedByteArray()
 var _last_samples := PackedByteArray()
 var _last_regions := PackedByteArray()
 var _observation := PackedFloat32Array()
-var _label_islands := false
+var _section_view := 0
 var _entry := MeshInstance3D.new()
 var _envelope: MeshInstance3D
 var _curves := Texture3DRD.new()
 var _planes := Texture2DRD.new()
 var _set: RID
+var _input_buffers := {}
+var _pending_field := false
+var _water_fit := 1.
+var _water := false
+var _ripples := preload("res://art_kit/C_dynamics/hydric/vent_ripples.gd").new()
 var _lot := ""
 var _revision := -1
 var _generation := -1
 var _has_curves := false
 var _last_boundary := PackedByteArray()
+var _last_corners := PackedByteArray()
 var _dimensions: Vector3i
 var _bins := 0
 var lower := Vector3.ZERO
@@ -46,8 +52,7 @@ var _others: Array[Node3D] = []
 var _region_min := Vector3.INF
 var _region_max := Vector3.INF
 var _split := false
-const LENS := [&"pure_clay",&"section_center",&"section_offset",&"light_direction",&"rim_direction",
-	&"light_energy",&"key_shadow",&"source_origin",&"source_radius",&"source_flux"]
+const LENS := [&"pure_clay",&"vent_marks",&"section_center",&"section_offset",&"light_direction",&"rim_direction",&"key_shadow",&"water_normals",&"water_paint",&"water_grain"]
 
 
 func _ready() -> void:
@@ -72,6 +77,7 @@ func _ready() -> void:
 		_textures.append(texture)
 		paint.set_shader_parameter(id,texture)
 	RenderingServer.call_on_render_thread(_allocate)
+	RenderingServer.frame_pre_draw.connect(_draw_field)
 
 
 func _allocate() -> void:
@@ -89,10 +95,18 @@ func _allocate() -> void:
 	desc.format = RenderingDevice.DATA_FORMAT_R16G16B16A16_SFLOAT
 	desc.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT | RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT
 	var uniforms: Array[RDUniform] = []
-	for index in NAMES.size()+8:
+	for index in NAMES.size()+9:
 		var u := RDUniform.new()
 		u.binding = index
 		var rid: RID
+		# All windows read the same immutable packet. Only their bins and
+		# images are private. The parent owns the input RIDs and outlives
+		# the child uniform sets. This dictionary is render-thread only.
+		if _input_buffers.has(index):
+			u.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
+			u.add_id(_input_buffers[index])
+			uniforms.append(u)
+			continue
 		if index==8:
 			u.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
 			_regions = rd.storage_buffer_create(512*512)
@@ -105,7 +119,7 @@ func _allocate() -> void:
 		elif index==10:
 			u.uniform_type = RenderingDevice.UNIFORM_TYPE_IMAGE
 			desc.texture_type = RenderingDevice.TEXTURE_TYPE_2D
-			desc.width = 34
+			desc.width = 91
 			desc.height = 512
 			desc.depth = 1
 			desc.format = RenderingDevice.DATA_FORMAT_R32G32B32A32_SFLOAT
@@ -113,12 +127,16 @@ func _allocate() -> void:
 			_planes.texture_rd_rid = rid
 		elif index==11:
 			u.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
-			_failure = rd.storage_buffer_create(CAPACITY*32)
+			_failure = rd.storage_buffer_create(CAPACITY*240)
 			rid = _failure
 		elif index==12:
 			u.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
 			_measures = rd.storage_buffer_create(CAPACITY*32)
 			rid = _measures
+		elif index==14:
+			# A transient cross-section per input, private to these bounds.
+			u.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
+			rid = rd.storage_buffer_create(CAPACITY*16)
 		elif index==13:
 			u.uniform_type = RenderingDevice.UNIFORM_TYPE_IMAGE
 			desc.texture_type = RenderingDevice.TEXTURE_TYPE_3D
@@ -136,6 +154,7 @@ func _allocate() -> void:
 			u.uniform_type = RenderingDevice.UNIFORM_TYPE_IMAGE
 			rid = rd.texture_create(desc,RDTextureView.new())
 			_textures[index-2].texture_rd_rid = rid
+		if index in [0,8,11,12]: _input_buffers[index] = rid
 		u.add_id(rid)
 		uniforms.append(u)
 		_objects.append(rid)
@@ -143,18 +162,29 @@ func _allocate() -> void:
 	_objects.append(_set)
 
 
-func _dispatch(source: PackedByteArray, params: PackedFloat32Array, regions: PackedByteArray, marks: PackedByteArray, survey: PackedByteArray) -> void:
+## A catch-up step still publishes every event. Only the final display
+## snapshot can reach the screen. Parent connects before its windows.
+func _draw_field() -> void:
+	if not _pending_field or not populated or not is_visible_in_tree(): return
+	_pending_field = false
+	var fit := _water_fit if _water else 0.
+	RenderingServer.call_on_render_thread(_dispatch.bind(_last_samples,_observation,_last_regions,_last_marks,_last_survey,fit))
+
+
+func _dispatch(source: PackedByteArray, params: PackedFloat32Array, regions: PackedByteArray, marks: PackedByteArray, survey: PackedByteArray, fit: float) -> void:
 	if not _set.is_valid(): return
 	var rd := RenderingServer.get_rendering_device()
-	rd.buffer_update(_buffer,0,source.size(),source)
-	if not regions.is_empty(): rd.buffer_update(_regions,0,regions.size(),regions)
-	if not marks.is_empty(): rd.buffer_update(_failure,0,marks.size(),marks)
-	if not survey.is_empty(): rd.buffer_update(_measures,0,survey.size(),survey)
+	if _buffer.is_valid():
+		rd.buffer_update(_buffer,0,source.size(),source)
+		if not regions.is_empty(): rd.buffer_update(_regions,0,regions.size(),regions)
+		if not marks.is_empty(): rd.buffer_update(_failure,0,marks.size(),marks)
+		if not survey.is_empty(): rd.buffer_update(_measures,0,survey.size(),survey)
 	var commands := rd.compute_list_begin()
 	rd.compute_list_bind_compute_pipeline(commands,_pipe)
 	rd.compute_list_bind_uniform_set(commands,_set,0)
-	for phase in 3:
-		params[11] = float(phase)
+	for phase in [0,1,4,2]:
+		if phase==4 and fit<=0.: continue
+		params[11] = 2.+fit if phase==2 else float(phase)
 		rd.compute_list_set_push_constant(commands,params.to_byte_array(),64)
 		if phase==2:
 			rd.compute_list_dispatch(commands,_dimensions.x>>2,_dimensions.y>>2,_dimensions.z>>2)
@@ -166,6 +196,8 @@ func _dispatch(source: PackedByteArray, params: PackedFloat32Array, regions: Pac
 
 
 func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_draw_field):
+		RenderingServer.frame_pre_draw.disconnect(_draw_field)
 	if not _textures.is_empty(): RenderingServer.call_on_render_thread(_release)
 
 
@@ -199,9 +231,15 @@ func liquid_vectors(limit: int) -> PackedVector3Array:
 
 
 func reset_source() -> void:
+	_ripples.clear()
 	_mobile_rest.clear()
-	_mobile_phase.clear()
-	for window in _others: window.reset_source()
+	# This may be the read-only bus packet shared by several observers.
+	_mobile_phase = {}
+	for window in _others:
+		window.hide()
+		window.queue_free()
+	_others.clear()
+	_pending_field = false
 	_region_min = Vector3.INF
 	_region_max = Vector3.INF
 	_last_samples.clear()
@@ -224,11 +262,24 @@ func reset_source() -> void:
 func set_projection(mode: int) -> void:
 	for window in _others: window.set_projection(mode)
 	paint.set_shader_parameter("inspect",mode)
-	if _label_islands==(mode==5): return
-	_label_islands = mode==5
-	if not _observation.is_empty() and not _last_marks.is_empty() and populated:
-		_observation[14] = float(_label_islands)
-		RenderingServer.call_on_render_thread(_dispatch.bind(_last_samples,_observation,_last_regions,_last_marks,_last_survey))
+	var channel := mode if mode in [5,7,8,9] else 0
+	if _section_view==channel: return
+	_section_view = channel
+	# A window can be dormant during a change of view. Keep its channel
+	# current without dispatching until the window is populated again.
+	if not _observation.is_empty() and (not _last_marks.is_empty() or not _last_survey.is_empty()):
+		_observation[14] = float(_section_view)
+		_pending_field = true
+
+
+## Only the free liquid surface fit changes. The same immutable packet
+## drives both comparison views, including a paused or disjoint window.
+func set_water_fit(amount: float) -> void:
+	amount = clampf(amount,0.,1.)
+	if is_equal_approx(_water_fit,amount): return
+	_water_fit = amount
+	for window in _others: window.set_water_fit(amount)
+	if not _observation.is_empty() and _water: _pending_field = true
 
 
 func set_section(enabled: bool) -> void:
@@ -239,7 +290,7 @@ func set_section(enabled: bool) -> void:
 
 ## No surface construction in the adapter. Upload the cut loops already
 ## triangulated by the physical boundary along with their frozen charts.
-func _upload(packet: PackedByteArray) -> void:
+func _upload(packet: PackedByteArray, corners: PackedByteArray) -> void:
 	var end := 16+512*packet.decode_u32(0)
 	var part := packet.decode_u32(4)*12
 	var arrays := []
@@ -247,8 +298,12 @@ func _upload(packet: PackedByteArray) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = packet.slice(end,end+part).to_vector3_array()
 	arrays[Mesh.ARRAY_NORMAL] = packet.slice(end+part,end+2*part).to_vector3_array()
 	arrays[Mesh.ARRAY_CUSTOM0] = packet.slice(end+2*part).to_float32_array()
+	var flags := Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	if not corners.is_empty():
+		arrays[Mesh.ARRAY_CUSTOM1] = corners.to_float32_array()
+		flags |= Mesh.ARRAY_CUSTOM_R_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 	var view := ArrayMesh.new()
-	view.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{},Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	view.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{},flags)
 	_entry.mesh = view
 
 
@@ -260,9 +315,11 @@ func _secondary(i: int) -> Node3D:
 		var window = get_script().new()
 		window.carrier = carrier
 		window.surface = surface
-		window.resolution = Vector3i(64,64,64)
+		window._input_buffers = _input_buffers
+		window.resolution = Vector3i(52,52,52)
 		add_child(window)
 		_others.append(window)
+		window.set_water_fit(_water_fit)
 		window.set_section(paint.get_shader_parameter("section")==true)
 		window.set_projection(int(paint.get_shader_parameter("inspect")))
 		sync_view()
@@ -331,6 +388,9 @@ func read_phase(kind: StringName, packet: Dictionary) -> void:
 func _project(generation: int, state: Dictionary) -> void:
 	if generation<_generation: return
 	if generation==_generation and (state.lot!=_lot or state.revision<=_revision): return
+	if generation!=_generation: _ripples.clear()
+	_ripples.advance(state)
+	_ripples.bind(paint)
 	_generation = generation
 	_lot = state.lot
 	_revision = state.revision
@@ -349,27 +409,35 @@ func _project(generation: int, state: Dictionary) -> void:
 	if separate:
 		for j in range(2,ranges.size(),2):
 			var secondary = _secondary(active)
+			_ripples.bind(secondary.paint)
 			secondary.populated = true
 			secondary.visible = true
 			secondary._present(state,q,ranges[j],ranges[j+1],true,_entry.mesh)
 			active += 1
-	for i in range(active,_others.size()): _others[i].hide()
+	for i in range(active,_others.size()):
+		_others[i].populated = false
+		_others[i].hide()
 
 
 func _present(state: Dictionary, q: Dictionary, begin: Vector3, end: Vector3, split: bool, shared: Mesh=null) -> void:
 	var stream: PackedByteArray = q.get("facets",PackedByteArray())
 	var marks: PackedByteArray = q.get("damage_field",PackedByteArray())
-	if marks.size()!=q.count*32: marks.clear()
+	if marks.size()<q.count*48 or marks.size()>CAPACITY*240 or (marks.size()-q.count*48)%32: marks.clear()
 	var survey: PackedByteArray = q.get("survey",PackedByteArray())
 	if survey.size()!=q.count*32: survey.clear()
+	_water = state.substance=="water" and state.liquid_mg>0
+	paint.set_shader_parameter("fresh_water",_water)
 	Optics.apply(paint,state.substance)
 	paint.set_shader_parameter("melting_k",state.melting_k)
 	paint.set_shader_parameter("heat_capacity",float(q.get("capacity_j_kg_k",4180.)))
+	paint.set_shader_parameter("solid_capacity",float(q.get("solid_capacity_j_kg_k",2050.)))
+	paint.set_shader_parameter("fusion",float(q.get("fusion_j_kg",334000.)))
 	paint.set_shader_parameter("measured",not survey.is_empty())
 	paint.set_shader_parameter("damaged",not marks.is_empty())
 	# Stationary boundaries retain their chart and the filtered interior.
 	# Any curved or mobile sample requires its own field update.
-	var same := not stream.is_empty() and stream==_last_boundary
+	var corners: PackedByteArray = q.get("corner_k",PackedByteArray())
+	var same := not stream.is_empty() and stream==_last_boundary and corners==_last_corners
 	if _region_min==begin and _region_max==end and _split==split and (same or (stream.is_empty() and _last_boundary.is_empty())) and marks==_last_marks and survey==_last_survey and q.samples==_last_samples and pitch==q.spacing_m and state.bed_y==paint.get_shader_parameter("bed_y"):
 		return
 	_region_min = begin
@@ -377,6 +445,8 @@ func _present(state: Dictionary, q: Dictionary, begin: Vector3, end: Vector3, sp
 	_split = split
 	paint.set_shader_parameter("partitioned",split)
 	_last_boundary = stream
+	_last_corners = corners
+	paint.set_shader_parameter("has_corner_temperature",not corners.is_empty())
 	_last_marks = marks
 	_last_survey = survey
 	pitch = q.spacing_m
@@ -398,7 +468,7 @@ func _present(state: Dictionary, q: Dictionary, begin: Vector3, end: Vector3, sp
 		regions = stream.slice(16,16+count*512)
 		if shared:
 			if _entry.mesh!=shared: _entry.mesh = shared
-		elif not same: _upload(stream)
+		elif not same: _upload(stream,corners)
 	_entry.visible = count>0
 	_has_curves = q.count>count
 	_envelope.visible = _has_curves or paint.get_shader_parameter("section")==true
@@ -406,9 +476,9 @@ func _present(state: Dictionary, q: Dictionary, begin: Vector3, end: Vector3, sp
 	paint.set_shader_parameter("has_curves",q.count>count)
 	if not _textures.is_empty():
 		var params := PackedFloat32Array([lower.x,lower.y,lower.z,q.count,extent.x,extent.y,extent.z,pitch,
-			q.density_kg_m3,q.solid_density,state.bed_y,0,count,int(not marks.is_empty()),int(_label_islands),int(not survey.is_empty())])
+			q.density_kg_m3,q.solid_density,state.bed_y,0,count,int(not marks.is_empty()),_section_view,
+			0 if survey.is_empty() else (2 if Optics.RESPONSE.get(state.substance,Vector3.ZERO)!=Vector3.ZERO else 1)])
 		_last_samples = q.samples
 		_last_regions = regions
 		_observation = params
-		RenderingServer.call_on_render_thread(_dispatch.bind(q.samples,params,regions,marks,survey))
-
+		_pending_field = true

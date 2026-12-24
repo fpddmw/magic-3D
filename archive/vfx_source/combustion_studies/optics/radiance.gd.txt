@@ -1,0 +1,101 @@
+extends Node3D
+## A finite light budget for an arbitrary moving radiant distribution.
+## Weighted clusters retain their identity while sources split or converge.
+@export var subject := ""
+@export_range(1,4) var budget := 3
+@export var separation := .35
+@export var intensity := .31
+@export var warm := Color("#ff7a25")
+@export var clear := Color("#558fff")
+var _lamps: Array[OmniLight3D] = []
+var _peak := 0.
+
+
+func _ready() -> void:
+	top_level = true
+	global_transform = Transform3D.IDENTITY
+	for i in budget:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = warm
+		lamp.omni_attenuation = .73
+		lamp.light_size = .13
+		lamp.light_energy = 0.
+		lamp.hide()
+		add_child(lamp)
+		_lamps.append(lamp)
+
+
+func read_gas(kind: StringName,packet: Dictionary) -> void:
+	if kind!=&"gas_release" or packet.world_id!=subject: return
+	# Greedy farthest-point seeding keeps a distant low-power fire visible.
+	var points: PackedFloat32Array = packet.lights.to_float32_array()
+	var centres := PackedVector3Array()
+	var weights := PackedFloat32Array()
+	var powers := PackedFloat32Array()
+	var positions := PackedVector3Array()
+	var sum := 0.
+	for i in range(0,points.size(),4):
+		if points[i+3]<.5: continue
+		positions.append(Vector3(points[i],points[i+1],points[i+2]))
+		powers.append(points[i+3])
+		weights.append(points[i+3])
+		sum+=points[i+3]
+	var available := _lamps.duplicate()
+	for k in budget:
+		var highest := maxf(.25,.008*sum)
+		var point := -1
+		for i in weights.size():
+			if weights[i]>highest:
+				highest=weights[i]
+				point=i
+		if point<0: break
+		var p := positions[point]
+		centres.append(p)
+		for i in weights.size():
+			weights[i]=minf(weights[i],powers[i]*smoothstep(separation*.6,separation,p.distance_to(positions[i])))
+	var energy := PackedFloat32Array()
+	var opacity := PackedFloat32Array()
+	var n := Vector3i((packet.bounds.size/packet.pitch).round())
+	var field: PackedByteArray = packet.field
+	energy.resize(centres.size())
+	opacity.resize(centres.size())
+	var moments := PackedVector3Array()
+	moments.resize(centres.size())
+	if centres.size():
+		for i in positions.size():
+			var index := 0
+			var near := INF
+			for j in centres.size():
+				var dist := positions[i].distance_squared_to(centres[j])
+				if dist<near:
+					index=j
+					near=dist
+			moments[index]+=positions[i]*powers[i]
+			energy[index]+=powers[i]
+			var site := Vector3i((positions[i]-packet.bounds.position)/packet.pitch)
+			site=site.clamp(Vector3i.ZERO,n-Vector3i.ONE)
+			var offset := (site.x+n.x*(site.y+site.z*n.y))*48
+			# Soot density at each luminous sample, independent of the
+			# number of lights and whether a smoke layer is being drawn.
+			opacity[index]+=powers[i]*smoothstep(4.,84.,field.decode_float(offset+20))
+		for i in energy.size():
+			if energy[i]<=0.: continue
+			var p := moments[i]/energy[i]
+			var closest: OmniLight3D = available[0]
+			var near := INF
+			for item: OmniLight3D in available:
+				var dist := p.distance_squared_to(item.position) if item.visible else .21
+				if dist<near:
+					closest=item
+					near=dist
+			available.erase(closest)
+			var follow := 1.-exp(-packet.dt*42.) if closest.visible else 1.
+			closest.position=closest.position.lerp(p,follow)
+			var power := minf(6.,pow(energy[i]/220000.,.74))
+			closest.light_energy=lerpf(closest.light_energy,power*intensity,follow)
+			closest.light_color=closest.light_color.lerp(clear.lerp(warm,opacity[i]/energy[i]),follow)
+			closest.omni_range=.62+2.1*sqrt(power)
+			closest.show()
+	for item: OmniLight3D in available:
+		item.light_energy*=exp(-packet.dt*54.)
+		if item.light_energy<.003: item.hide()

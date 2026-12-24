@@ -1,0 +1,73 @@
+{
+  "gnm": {
+    "source": "google/gnm-v4/v4_0/gnm_head.npz",
+    "revision": "e79c193317f634d9d608118cd15035fe7ed69a03",
+    "sha256": "89bfb586614cf9baf7afbbe552877d6e96ea9d1877117fb8d01ebca0b0a2fc44",
+    "implementation": "90ba15b0d4ab97c32414a363463f66e8e9215b18",
+    "license": "Apache-2.0",
+    "attribution": "Copyright 2026 Google LLC",
+    "changes": "Derived static rest surface in mm, XYZ -> XZY, translated once. Two identity directions and component indices only. UV, expressions and rig omitted.",
+    "origin_mm": [
+      -0.01359265,
+      32.93314913,
+      303.13917994
+    ],
+    "joint_centers_mm": [
+      [
+        30.8526298,
+        65.9547489,
+        0.02574921
+      ],
+      [
+        -30.8526298,
+        66.0452511,
+        -0.02574921
+      ]
+    ],
+    "identity_axes": [
+      "head_000",
+      "head_001"
+    ],
+    "arrays": {
+      "positions": "98994550ba061b2a7fc054d5dc8ba91b39fd2e32c169aa64b87f319928ef13ff",
+      "axes": "5195565da88635e756616042fb1280695190704a629fc8a8e4b4a96df9377356",
+      "quads": "a19319dbc7adaedaafdd7f7d04e280fdd81b5fa25b1a17a0465689cf3d6039df",
+      "skin": "e2caab1effb2e1dd3cd4bcc265b576c9eb7dd17a950b21c79df518a89e62aa18",
+      "left_eye": "484439ce4661b1b80815e6e5ff1bb645e5e7e9331043d86c557ba1125d23896f",
+      "right_eye": "473a16df80beafae70c410cbaf5915e8e843ad042886fb88007703b1d0cb54b1",
+      "upper_teeth_and_gums": "cc62cd98558a0997844c478370de7a6b91b39df276f2bec1f26362596e676a03",
+      "lower_teeth_and_gums": "a9990b85d1e365e8edaef4b6ac28a44f4666cf5592b43692999582c2bf8e1da8",
+      "tongue": "679d14c19c4d2cd88ee073b92055cbcb5b69543296c73076c99c61c9ea73ca20",
+      "eye_exteriors": "b1b5e0294d23a29d3f065e54b50ceb5a280dcbd85c4eef62fb00767b862fe065",
+      "irises": "0faed29482a12ce088eadc9849a5e3a0c8ae9b1e7621f646dac4cd585b9d48f2",
+      "pupils": "732fbe2b4e0bc0dbbfa7c10ffd9b43236d75493ce5507d9ef8f62229ced21a8a"
+    }
+  },
+  "mpfb": {
+    "revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
+    "license": "CC0-1.0",
+    "macro": "caucasian-female-young",
+    "eye_helpers_mm": [
+      {
+        "group": "helper-l-eye",
+        "count": 72,
+        "center": [
+          28.827222,
+          61.509167,
+          1.580556
+        ],
+        "radius": 15.913247
+      },
+      {
+        "group": "helper-r-eye",
+        "count": 72,
+        "center": [
+          -28.827222,
+          61.509167,
+          1.580556
+        ],
+        "radius": 15.913247
+      }
+    ]
+  }
+}

@@ -45,9 +45,10 @@ func listen(muted: bool, held: bool) -> void:
 	if _muted==muted and _held==held: return
 	_muted = muted
 	_held = held
-	for voice in _voices:
-		if muted: voice.stop()
-		else: voice.stream_paused = held
+	# A held scene cannot start another attack. Let previous single
+	# strikes decay, including when the last frame stays on screen.
+	if muted:
+		for voice in _voices: voice.stop()
 
 
 func _play(stream: AudioStream, at: Vector3, db: float, pitch: float) -> void:
@@ -75,13 +76,20 @@ func read_phase(kind: StringName, packet: Dictionary) -> void:
 	if contact.new_source: _silence()
 	if contact.material!="water": return
 	var now: float = contact.time
-	if not contact.cuts.is_empty() and now-_cut>.16:
-		var magnitude := 1.-exp(-contact.cuts.size()*.12)
-		_play(split,contact.position(contact.cuts[0]),-8.+6.*magnitude,1.18-.33*magnitude)
+	if contact.split_site>=0 and now-_cut>.16:
+		var magnitude := 1.-exp(-sqrt(contact.split_m2)*5.)
+		_play(split,contact.position(contact.split_site),-18.+16.*magnitude,1.18-.33*magnitude)
 		_cut = now
 	if contact.attack>8. and now-_hit>.23:
 		var shock: float = contact.shock()
-		_play(knock,contact.impulses[contact.strike].position,-15.+11.*shock,1.22-.48*shock)
+		var a: Vector3 = contact.impact(.25).position
+		var b: Vector3 = contact.impact(.75).position
+		var gain := -15.+11.*shock
+		if a.distance_to(b)>contact.pitch*2.:
+			_play(knock,a,gain-3.,1.22-.48*shock)
+			_play(knock,b,gain-3.,1.22-.48*shock)
+		else:
+			_play(knock,contact.impact(.5).position,gain,1.22-.48*shock)
 		_hit = now
 	if contact.peak<0 or formation.is_empty():
 		_credit = 0.

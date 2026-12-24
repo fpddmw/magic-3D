@@ -38,8 +38,10 @@ void main(){
 	if(idx<4u) present[idx]=0u;
 	barrier();
 	vec3 first=lower_n.xyz+vec3(gl_WorkGroupID*gl_WorkGroupSize)*cell;
-	if(idx<uint(lower_n.w)){
-		vec4 bound=source[idx*(mode.y<.5 ? 9u:4u)];
+	// Up to 128 solid sections. Aerosols can span more than one
+	// batch. Cull rows in matching lanes, then test each exact support.
+	for(uint id=idx;id<uint(lower_n.w);id+=128u){
+		vec4 bound=source[id*(mode.y<.5 ? 9u:4u)];
 		vec3 v=bound.xyz-clamp(bound.xyz,first,first+vec3(gl_WorkGroupSize)*cell);
 		if(bound.w>0.&&dot(v,v)<=bound.w*bound.w) atomicOr(present[idx>>5],1u<<(idx&31u));
 	}
@@ -57,87 +59,101 @@ void main(){
 	// Enumerate set bits in material order, independent of lane scheduling.
 	for(uint lane=0u;lane<4u;lane++){
 		for(uint mask=present[lane];mask!=0u;mask&=mask-1u){
-			uint b=(32u*lane+uint(findLSB(mask)))*(mode.y<.5?9u:4u);
-			vec4 center=source[b];
-			vec3 d=p-center.xyz;
-			float t=1.-dot(d,d)/(center.w*center.w);
-			if(t<=0.)continue;
-			vec4 label=source[b+1u];
-			vec4 info=source[b+2u];
-			float c=t*t*t*label.w;
-			if(mode.y>.5){
-				amount+=c*vec4(1.,info.xyz);
-				anchor+=c*(label.xyz+d);
-				continue;
-			}
-			vec4 section=source[b+5u];
-			vec3 rest=label.xyz+turned(source[b+3u],d);
-			if(section.y<=0.){
-				vec3 u=support_at(d,b);
-				float w=footprint(u,b);
-				if(w>dominant){
-					dominant=w;
-					carrier=b;
-					local=u;
-					amount=w*vec4(1.,info.xyw);
-					anchor=w*rest;
+			for(uint part=32u*lane+uint(findLSB(mask));part<uint(lower_n.w);part+=128u){
+				uint b=part*(mode.y<.5?9u:4u);
+				vec4 center=source[b];
+				vec3 d=p-center.xyz;
+				float t=1.-dot(d,d)/(center.w*center.w);
+				if(t<=0.)continue;
+				vec4 label=source[b+1u];
+				vec4 info=source[b+2u];
+				float c=t*t*t*label.w;
+				if(mode.y>.5){
+					// Deform the kernel at constant volume. Its widest axis
+					// bounds either a stretched jet or a flattened wake.
+					vec4 grad=source[b+3u];
+					if(grad.w>0. && grad.w!=1.) {
+						vec3 along=grad.xyz*dot(d,grad.xyz);
+						d=along/grad.w + (d-along)*sqrt(grad.w);
+						float bound2=max(grad.w*grad.w,1./grad.w);
+						t=max(0.,1.-dot(d,d)*bound2/(center.w*center.w));
+						c=t*t*t*label.w;
+					}
+					amount+=c*vec4(1.,info.xyz);
+					// Follow the optical mass. A dry stream entering a wet
+					// wake must not drag that wake's material coordinates.
+					anchor+=c*info.x*(label.xyz+d);
+					continue;
 				}
-				continue;
-			}
-			// Union of measured cross sections in their current rigid frames.
-			// Neighbours share a bisector. The small overlap keeps the interior
-			// continuous in a sampled field, even during a tight turn.
-			vec3 v=turned(source[b+4u],d);
-			if(section.w>0.){
-				// The basal polygon and its sheared end have the same
-				// support function as the contact solver (FacetGrowth).
-				v.xz-=source[b+6u].xy*v.y;
-				vec2 h=section.xz;
-				float depth=.5+.5*v.y/section.y;
-				vec2 ridge=source[b+6u].zw;
-				float shrink=mix(1.,section.w,depth);
-				if(ridge.x>0.)shrink=min(1.+(ridge.y-1.)*depth/ridge.x,
-					section.w+(ridge.y-section.w)*(1.-depth)/(1.-ridge.x));
-				vec2 side=abs(v.xz)-h*shrink;
-				vec2 corner=normalize(h.yx);
-				float lateral=max(max(side.x,side.y),dot(side,corner)+.60*corner.x*h.x*shrink);
-				float dist=max(lateral,abs(v.y)-section.y);
-				// A narrow segment still needs a witness in the nearest
-				// cell. This expands the lookup band, not the half level.
-				float width=max(3.*length(cell),min(h.x,h.y));
-				float coverage=clamp(.5-dist/max(.0001,width),0.,1.6);
+				vec4 section=source[b+5u];
+				vec3 rest=label.xyz+turned(source[b+3u],d);
+				if(section.y<=0.){
+					vec3 u=support_at(d,b);
+					float w=footprint(u,b);
+					if(w>dominant){
+						dominant=w;
+						carrier=b;
+						local=u;
+						amount=w*vec4(1.,info.xyw);
+						anchor=w*rest;
+					}
+					continue;
+				}
+				// Union of measured cross sections in their current rigid frames.
+				// Neighbours share a bisector. The small overlap keeps the interior
+				// continuous in a sampled field, even during a tight turn.
+				vec3 v=turned(source[b+4u],d);
+				if(section.w>0.){
+					// The basal polygon and its sheared end have the same
+					// support function as the contact solver (FacetGrowth).
+					v.xz-=source[b+6u].xy*v.y;
+					vec2 h=section.xz;
+					float depth=.5+.5*v.y/section.y;
+					vec2 ridge=source[b+6u].zw;
+					float shrink=mix(1.,section.w,depth);
+					if(ridge.x>0.)shrink=min(1.+(ridge.y-1.)*depth/ridge.x,
+						section.w+(ridge.y-section.w)*(1.-depth)/(1.-ridge.x));
+					vec2 side=abs(v.xz)-h*shrink;
+					vec2 corner=normalize(h.yx);
+					float lateral=max(max(side.x,side.y),dot(side,corner)+.60*corner.x*h.x*shrink);
+					float dist=max(lateral,abs(v.y)-section.y);
+					// A narrow segment still needs a witness in the nearest
+					// cell. This expands the lookup band, not the half level.
+					float width=max(3.*length(cell),min(h.x,h.y));
+					float coverage=clamp(.5-dist/max(.0001,width),0.,1.6);
+					if(coverage>prism){
+						prism=coverage;
+						origin=rest;
+						detail=info.xyw;
+					}
+					continue;
+				}
+				vec4 a=source[b+6u],z=source[b+7u],slope=source[b+8u];
+				float bottom=dot(a.xyz,v)+a.y*section.y-a.w;
+				float top=dot(z.xyz,v)-z.y*section.y-z.w;
+				// The two mitres approximate the tangent change. Quadratic
+				// distance interpolation preserves their common edge and makes
+				// the side normal continuous along a curved deposit.
+				vec2 turn=.5*(a.xz+z.xz);
+				float y=clamp(v.y/section.y,-1.,1.);
+				v.xz+=.5*turn*section.y*(1.-y*y);
+				vec2 half_span=max(section.xz*.42,section.xz+v.y*(v.y<0.?slope.xy:slope.zw));
+				float bevel=min(half_span.x,half_span.y);
+				vec2 side=abs(v.xz)-half_span;
+				bool joint=(int(info.z)&(v.x<0.?1:2))!=0;
+				float lateral=joint ? max(side.x,side.y) : max(max(side.x,side.y),.707107*(side.x+side.y+.6*bevel));
+				// The endpoint is its measured section. A new neighbour cannot
+				// retroactively carve a point out of an already deposited length.
+				float endplane=max(bottom,top);
+				if(bottom>top?a.w>0.:z.w>0.)endplane*=2.;
+				float lip=max(0.,bevel*.065-abs(lateral-endplane));
+				float dist=max(lateral,endplane)+lip*lip/max(.00001,.26*bevel);
+				float coverage=clamp(.50-dist/max(.00001,1.14*bevel),0.,1.6);
 				if(coverage>prism){
 					prism=coverage;
 					origin=rest;
 					detail=info.xyw;
 				}
-				continue;
-			}
-			vec4 a=source[b+6u],z=source[b+7u],slope=source[b+8u];
-			float bottom=dot(a.xyz,v)+a.y*section.y-a.w;
-			float top=dot(z.xyz,v)-z.y*section.y-z.w;
-			// The two mitres approximate the tangent change. Quadratic
-			// distance interpolation preserves their common edge and makes
-			// the side normal continuous along a curved deposit.
-			vec2 turn=.5*(a.xz+z.xz);
-			float y=clamp(v.y/section.y,-1.,1.);
-			v.xz+=.5*turn*section.y*(1.-y*y);
-			vec2 half_span=max(section.xz*.42,section.xz+v.y*(v.y<0.?slope.xy:slope.zw));
-			float bevel=min(half_span.x,half_span.y);
-			vec2 side=abs(v.xz)-half_span;
-			bool joint=(int(info.z)&(v.x<0.?1:2))!=0;
-			float lateral=joint ? max(side.x,side.y) : max(max(side.x,side.y),.707107*(side.x+side.y+.6*bevel));
-			// The endpoint is its measured section. A new neighbour cannot
-			// retroactively carve a point out of an already deposited length.
-			float endplane=max(bottom,top);
-			if(bottom>top?a.w>0.:z.w>0.)endplane*=2.;
-			float lip=max(0.,bevel*.065-abs(lateral-endplane));
-			float dist=max(lateral,endplane)+lip*lip/max(.00001,.26*bevel);
-			float coverage=clamp(.50-dist/max(.00001,1.14*bevel),0.,1.6);
-			if(coverage>prism){
-				prism=coverage;
-				origin=rest;
-				detail=info.xyw;
 			}
 		}
 	}
@@ -183,5 +199,5 @@ void main(){
 		}
 	}
 	imageStore(occupancy,it,amount);
-	imageStore(chart,it,vec4(anchor,amount.r));
+	imageStore(chart,it,vec4(anchor,mode.y>.5?amount.g:amount.r));
 }

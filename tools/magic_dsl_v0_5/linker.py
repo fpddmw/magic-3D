@@ -1,8 +1,9 @@
 """Deterministic assembly of studied rules with scoped, live bindings."""
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from graphlib import CycleError, TopologicalSorter
+from math import dist
 
 from tools.magic_dsl_v0_3.schema import REG
 
@@ -126,7 +127,13 @@ def _effective_selector(data, modifiers, restrictions):
     slots = data["execution_boundary"]["modifier_slots"]
     require(type(modifiers) is dict and all(isinstance(name, str) for name in modifiers),
             "modifiers", "expected named modifier attachments", "INVALID_MODIFIER")
+    regional = {}
     for name, choice in sorted(modifiers.items()):
+        if name in slots and slots[name]["kind"] == "regional_inputs":
+            require(type(choice) is dict and choice and choice.keys() <= set(slots[name]["fields"]),
+                    name, "undeclared regional parameter", "INVALID_MODIFIER")
+            regional = choice
+            continue
         require(name in slots and isinstance(choice, str) and choice in slots[name]["choices"],
                 name, "modifier is absent from the declared slot", "INVALID_MODIFIER")
         slot = slots[name]
@@ -148,7 +155,7 @@ def _effective_selector(data, modifiers, restrictions):
         require(allowed, source["input"], "selector and restrictions admit no common media",
                 "SEMANTIC_CONFLICT")
     return Selection(source["input"], allowed, excluded, frozenset(source["tags_all"]),
-                     source.get("radius_m")), mode, scale, flow_slots
+                     source.get("radius_m")), mode, scale, flow_slots, regional
 
 
 def _forbidden_mechanisms(data, restrictions):
@@ -192,7 +199,7 @@ class ClauseLinker:
         self.library = library
 
     def compose(self, uses, *, world, actor, mana_budget, context="combat",
-                constraints=Constraints(), co_groups=(), processes=None):
+                constraints=Constraints(), co_groups=(), processes=None, organize=None):
         if co_groups:
             require(False, "CoGroup",
                     "unstudied semantic fusion requires altar study; invoke the resulting learned clause",
@@ -254,12 +261,17 @@ class ClauseLinker:
                         self.library.matches(by_key[prior].clause, exe["conflicts"])):
                     require(False, key, "clauses have a declared execution conflict", "CLAUSE_CONFLICT")
 
-            selection, aim_mode, scale, flow_slots = _effective_selector(
+            selection, aim_mode, scale, flow_slots, regional = _effective_selector(
                 data, use.modifiers if use.modifiers is not None else {}, constraints)
             if flow_slots:
                 # Operate on the renamed private copy only. The normal
                 # combined six-face admission prices the result below.
                 flow.apply_flow_slots(parts[key], next(legacy.delivery_ops(parts[key]))[1], flow_slots)
+            if regional:
+                require(not (flow_slots.keys() & regional.keys()), key, "overlapping inputs", "INVALID_MODIFIER")
+                op = next(legacy.delivery_ops(parts[key]))[1]
+                reach = flow.apply_regional(parts[key], op, regional)
+                selection = replace(selection, radius_m=reach)
             if scale is not None:
                 parts[key]["scale"] = scale
             targets = {}
@@ -292,9 +304,26 @@ class ClauseLinker:
             else:
                 candidates = source.bodies
                 selected = source
+            mechanical = (data["recipe"]["version"] == flow.EDITION and selected.type == PortType.BODY_SET)
             if selected.type == PortType.BODY_SET:
                 bodies = tuple(body for body in candidates if selection.includes(body))
-                require(bodies, key, "no eligible live bodies match the selector", "EMPTY_SELECTION")
+                waiting = False
+                if mechanical:
+                    operation = next(legacy.delivery_ops(data["recipe"]))[1]
+                    policy = ({"selection": "once", "members": 1} if operation.get("selection") == "mixture"
+                              else operation["motion"])
+                    bodies = tuple(body for body in bodies if body.movable
+                                   and (body.medium != "air" or selection.media == {"air"}))
+                    if selection.radius_m is not None:
+                        # The ceiling bounds participants, not the population
+                        # in the sphere. An open region can start out empty.
+                        waiting = policy["selection"] == "entering"
+                        bodies = tuple(sorted(bodies, key=lambda b: (
+                            dist(b.position.xyz, selected.position.xyz), b.key))[:policy["members"]])
+                    else:
+                        require(len(bodies) <= policy["members"], key,
+                                "explicit body set exceeds the member limit", "OVER_BUDGET")
+                require(bodies or waiting, key, "no eligible live bodies match the selector", "EMPTY_SELECTION")
                 require(len(bodies) <= REG["limits"]["targets"], key,
                         "selection exceeds the frozen target ceiling", "OVER_BUDGET")
                 selected = Target(PortType.BODY_SET, bodies, selected.position, selected.address)
@@ -321,9 +350,11 @@ class ClauseLinker:
 
             resources = {("world", body.key, body.generation) for body in selected.bodies}
             address = selected.address
-            # Flow acts only submit bounded contributions to one solver. Its
-            # single inlet owns the actual write and is checked above.
-            if address and selected.type not in (PortType.LOCUS, *flow.PORTS) and selection.radius_m is None:
+            # Only paid contributions in the flow edition share a body set.
+            # Retain all conflicts for destructive or transferring operations.
+            if mechanical:
+                resources.clear()
+            if not mechanical and address and selected.type not in (PortType.LOCUS, *flow.PORTS) and selection.radius_m is None:
                 resources.add((address.kind, address.key, address.generation))
             for prior, claimed in writes.items():
                 require(prior in ancestors[key] or not resources & claimed, key,
@@ -448,6 +479,10 @@ class ClauseLinker:
         if processes is not None:
             require(recipe["version"] == flow.EDITION, "processes", "expected learned material operations")
             material_process.arrange(recipe, plans, processes)
+        if organize is not None:
+            require(processes is None and recipe["version"] == flow.EDITION and not links,
+                    "organize", "requires independent admitted motion clauses")
+            flow.organize(recipe, plans, organize)
         admitted = legacy.admit(recipe, "composed")
         require(reserve_key is None or admitted.charge_node is None, "reserves",
                 "one recipe cannot use both internal charge and a live reserve", "RESERVE_CONFLICT")

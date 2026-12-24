@@ -1,0 +1,87 @@
+{
+  "properties": {
+    "curvature_coords": "relative",
+    "units_in_meter": 100,
+    "normalize_panel_translation": false,
+    "normalized_edge_loops": true
+  },
+  "pattern": {
+    "panels": {
+      "apron": {
+        "vertices": [
+          [-17, -24],
+          [18, -21],
+          [13, 0],
+          [-13, 0]
+        ],
+        "edges": [
+          {
+            "endpoints": [0, 1],
+            "curvature": {
+              "type": "cubic",
+              "params": [
+                [0.3, -0.17],
+                [0.8, -0.08]
+              ]
+            }
+          },
+          {
+            "endpoints": [1, 2],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [0.5, 0.04]
+              ]
+            }
+          },
+          {
+            "endpoints": [2, 3]
+          },
+          {
+            "endpoints": [3, 0],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [0.54, -0.03]
+              ]
+            }
+          }
+        ],
+        "translation": [0, 106, 23],
+        "rotation": [0, 0, 0]
+      }
+    },
+    "stitches": []
+  },
+  "studio": {
+    "step_mm": 13,
+    "pins": [
+      {
+        "panel": "apron",
+        "edge": 2,
+        "interval": [0.03, 0.97]
+      }
+    ],
+    "wrap": {
+      "apron": {
+        "center": [0, 26, 1060],
+        "angles": [-47, 47],
+        "rows": [
+          [-240, -170, 180, 229, 178, 0, 8],
+          [-160, -159, 165, 218, 164, 0, 8],
+          [0, -130, 130, 159, 130, 0, 29]
+        ]
+      }
+    },
+    "binding": {
+      "bones": [
+        "Hips",
+        "Spine",
+        "RightUpLeg",
+        "LeftUpLeg"
+      ],
+      "smooth": 9
+    },
+    "tint": [0.19, 0.4, 0.39]
+  }
+}

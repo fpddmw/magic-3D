@@ -75,7 +75,7 @@ static bool share_substrate(const Domain& d,const Landing& x,const Landing& y){
     if(x.parent==y.parent)return x.supported==y.supported;
     if(x.parent<0||y.parent<0)return false;
     const auto& a=d.a[x.parent];const auto& b=d.a[y.parent];
-    return a.body&&a.body==b.body&&!d.open(a,b);
+    return d.same_surface(a,b);
 }
 // Redistribute only within a resolved neighbourhood. A grazing face has
 // more surface per projected area and receives a thinner coat. Valleys
@@ -215,7 +215,7 @@ static int64_t thicken(Domain& d,const Flux& f,Column& col,int row,int64_t offer
     int64_t capacity=std::max<int64_t>(1,std::llround(rate*par.h));
     while(offer>0){
         int head=col.head;
-        bool append=head<0||a[head].mg>=capacity;
+        bool append=head<0||a[head].mg>=capacity||a[head].damage>0;
         if(append&&a.size()>=point_limit)break;
         int64_t prior=append?0:a[head].mg;
         int64_t paid=std::min(offer,capacity-prior);
@@ -249,7 +249,7 @@ static int64_t thicken(Domain& d,const Flux& f,Column& col,int row,int64_t offer
         c.rest+=c.chart_normal*(prior?.5f*depth:0.f);
         c.delay*=1.f-w;
         c.mg+=paid;c.energy-=paid*par.latent;
-        c.body=0;
+        if(c.body)c.cap_plus+=depth;
         root.p+=n*depth;
         accepted+=paid;offer-=paid;
         if(paid<capacity-prior)break;
@@ -273,7 +273,7 @@ static int64_t advance_grain(Domain& d,const Flux& f,MouthSite& feed,int row,int
         Patch joint;
         if(support.facet){
             if(!shared_face(c,g,support,d.facets[support.facet-1],joint))return 0;
-        }else if(!film_section(c,g,support,d.par,joint))return 0;
+        }else if(!film_section(c,g,support,d,joint))return 0;
     }
     d.facets.push_back(g);
     c.facet=uint32_t(d.facets.size());

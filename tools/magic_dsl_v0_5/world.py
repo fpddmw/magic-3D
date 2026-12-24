@@ -47,6 +47,7 @@ class Body:
     tags: frozenset = frozenset()
     controller: str = None
     live: bool = True
+    movable: bool = True  # Locus markers and static scenery can be read but never accelerated.
 
     def __post_init__(self):
         object.__setattr__(self, "tags", frozenset(self.tags))

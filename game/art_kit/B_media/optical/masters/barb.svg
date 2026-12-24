@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 768" width="512" height="768">
+ <defs>
+  <path id="feather" fill-rule="evenodd" d="M12 208 C83 186 172 87 276 59 Q384 27 501 25 Q416 41 327 112 L281 138 Q231 149 212 164 L300 147 Q202 218 12 208 Z M322 67 Q191 102 114 183 Q248 91 322 67Z"/>
+  <linearGradient id="quill" x1="0" x2=".7" y1="0" y2=".7">
+   <stop stop-color="#222"/><stop offset=".44" stop-color="#eee"/>
+   <stop offset=".63" stop-color="#aaa"/><stop offset=".86" stop-color="#555"/>
+   <stop offset="1" stop-color="#bbb"/>
+  </linearGradient>
+ </defs>
+ <rect width="512" height="768" fill="black"/>
+ <use xlink:href="#feather" fill="url(#quill)"/>
+ <use xlink:href="#feather" y="256" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/>
+ <g transform="translate(0 512)">
+  <path d="M12 208 C83 186 172 87 276 59 Q384 27 501 25 Q347 236 12 208Z" fill="white"/>
+  <use xlink:href="#feather" fill="black"/>
+ </g>
+</svg>

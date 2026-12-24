@@ -270,8 +270,8 @@ func deposit_yield_step(book: Ledger, body: RigidBody3D, source: Ledger.WorldRec
 ## Deposit aerial crystallized snow (from vapor/mist) conservatively onto the physical support beneath.
 func deposit_precipitated(book: Ledger, space: PhysicsDirectSpaceState3D, vapor_ids: Array,
 		drop_center: Vector3, drop_radius: float, requested_mg: int, phi: float,
-		exclude_rids: Array[RID] = [], wind := Vector3.ZERO, spread := 0.) -> Dictionary:
-	if requested_mg <= 0 or vapor_ids.is_empty() or space == null:
+		exclude_rids: Array[RID] = [], wind := Vector3.ZERO, spread := 0., empty_support := false) -> Dictionary:
+	if requested_mg < 0 or (requested_mg == 0 and not empty_support) or vapor_ids.is_empty() or space == null:
 		return {}
 	var eff_phi := clampf(phi, YIELD_POROSITY, 0.90)
 	var ray := PhysicsRayQueryParameters3D.create(drop_center + Vector3.UP * 1.5, drop_center + Vector3.DOWN * 6.0)
@@ -327,6 +327,10 @@ func deposit_precipitated(book: Ledger, space: PhysicsDirectSpaceState3D, vapor_
 		patches[patch_id] = patch
 	else:
 		holder = patch.holder
+
+	if empty_support and requested_mg == 0:
+		_publish_patch(book,patch_id,patch)
+		return _snapshot(patch,anchor,Flow.total_mg(holder.content.lot))
 
 	# Split conserved mass from vapor holders into this snow patch
 	var moved_total := 0

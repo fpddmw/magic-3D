@@ -10,11 +10,11 @@ var _marked := false
 
 
 func bind(w) -> bool:
-	if _endpoint or not w.phase or not w.current(): return false
+	if _endpoint or not w.current() or (not w.phase and not w.has_method("register_selection")): return false
 	_endpoint = weakref(w)
 	_generation = w.generation
 	_lot = w.lot
-	token = w.phase.register_selection(self)
+	token = (w.phase if w.phase else w).register_selection(self)
 	return true
 
 
@@ -26,8 +26,9 @@ static func within(w, ceiling: int, claim: Dictionary) -> bool:
 
 
 func valid(w) -> bool:
-	return _endpoint and _endpoint.get_ref()==w and w.generation==_generation and w.lot==_lot \
-		and w.phase and w.phase._owners.has(token) and w.phase._owners[token].get_ref()==self
+	if not _endpoint or _endpoint.get_ref()!=w or w.generation!=_generation or w.lot!=_lot: return false
+	var registry = w.phase if w.phase else w
+	return registry._owners.has(token) and registry._owners[token].get_ref()==self
 
 
 ## Called only after an accepted inlet transfer. Native births already
@@ -35,6 +36,16 @@ func valid(w) -> bool:
 func accept(w, previous: int) -> void:
 	if not w.quadrature:
 		for s in range(previous+1,w.issued+1): w.phase._mark(s,token)
+
+
+## Snapshot only the material already present. A later inlet, including
+## one welded to these grains, receives its own provenance.
+func retain(w, component: int) -> Dictionary:
+	if _marked or not w.quadrature or not valid(w): return {}
+	var result: Dictionary = w.quadrature.measure(w,Transform3D.IDENTITY,{},token,true,true,component)
+	if result.get("mg",0)<=0: return {}
+	_marked = true
+	return result
 
 
 func survey(w, pose: Transform3D, geometry: Dictionary, capture: String) -> Dictionary:

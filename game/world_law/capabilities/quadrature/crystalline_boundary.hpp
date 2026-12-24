@@ -18,8 +18,18 @@ struct Shell {
     float volume=0,area=0,radius=0,intrinsic=0;
     int start(int f)const{return f?ends[f-1]:0;}
     float bound(Vec n)const{
-        float v=-1.e20f;
-        for(int i=0;i<size;i++)v=std::max(v,n.dot(points[i]));
+        // Independent lanes reduce the long dependency chain over face
+        // loops. Keep all vertices, including nearly coincident corners.
+        int i=0;
+        float a=-1.e20f,b=a,c=a,d=a;
+        for(;i+3<size;i+=4){
+            a=std::max(a,n.dot(points[i]));
+            b=std::max(b,n.dot(points[i+1]));
+            c=std::max(c,n.dot(points[i+2]));
+            d=std::max(d,n.dot(points[i+3]));
+        }
+        float v=std::max(std::max(a,b),std::max(c,d));
+        for(;i<size;i++)v=std::max(v,n.dot(points[i]));
         return v;
     }
     float gap(Vec p,int& face)const{

@@ -1,0 +1,672 @@
+{
+  "00-porcelain": {
+    "name": "素模 · 重开 30-margin",
+    "parent": null,
+    "options": {}
+  },
+  "01-focus": {
+    "name": "视轴 · 平视",
+    "parent": "00-porcelain",
+    "options": {
+      "op": "globe",
+      "distance": 1850,
+      "radius": 5.95,
+      "pupil": 2.24,
+      "rough": 0.235,
+      "iris": 0.154,
+      "white": 0.465,
+      "dark": 0.014,
+      "limb": 0.057
+    }
+  },
+  "02-vault": {
+    "name": "角膜 · 让光落进眼里",
+    "parent": "01-focus",
+    "options": {
+      "op": "globe",
+      "distance": 1850,
+      "radius": 5.95,
+      "pupil": 2.24,
+      "rough": 0.147,
+      "iris": 0.154,
+      "white": 0.465,
+      "dark": 0.014,
+      "limb": 0.057,
+      "lift": 0.6,
+      "spread": 4.73
+    }
+  },
+  "03-fringe": {
+    "name": "虹膜 · 灰阶过渡",
+    "parent": "02-vault",
+    "options": {
+      "op": "globe",
+      "distance": 1850,
+      "radius": 5.95,
+      "pupil": 2.24,
+      "rough": 0.147,
+      "iris": 0.115,
+      "white": 0.39,
+      "dark": 0.009,
+      "limb": 0.05,
+      "lift": 0.6,
+      "spread": 4.73,
+      "grain": true
+    }
+  },
+  "04-arch": {
+    "name": "眉弧 · 内起外落",
+    "parent": "03-fringe",
+    "options": {
+      "op": "brow",
+      "density": 235,
+      "width": 1,
+      "shade": 0.156,
+      "arch": 0,
+      "fade": 0,
+      "length": 1
+    }
+  },
+  "04b-silk": {
+    "name": "眉弧 · 贴低毛根",
+    "parent": "03-fringe",
+    "options": {
+      "op": "brow",
+      "density": 288,
+      "width": 1.09,
+      "shade": 0.166,
+      "arch": -0.88,
+      "fade": 1,
+      "length": 1
+    }
+  },
+  "05-fan": {
+    "name": "上睫 · 沿睑铺开",
+    "parent": "04b-silk",
+    "options": {
+      "op": "lashes",
+      "upper": true,
+      "count": 19,
+      "length": 1,
+      "rise": 1,
+      "fine": 1,
+      "shade": 0.072
+    }
+  },
+  "06-wing": {
+    "name": "上睫 · 眼尾疏密",
+    "parent": "05-fan",
+    "options": {
+      "op": "lashes",
+      "upper": true,
+      "count": 19,
+      "length": 1,
+      "rise": 1,
+      "fine": 1,
+      "shade": 0.072,
+      "wing": 1
+    }
+  },
+  "07-low": {
+    "name": "下睫 · 留白",
+    "parent": "06-wing",
+    "options": {
+      "op": "lashes",
+      "upper": false,
+      "count": 15,
+      "length": 0.97,
+      "rise": 0.91,
+      "fine": 0.79,
+      "shade": 0.15
+    }
+  },
+  "07b-veil": {
+    "name": "下睫 · 轻扫",
+    "parent": "06-wing",
+    "options": {
+      "op": "lashes",
+      "upper": false,
+      "count": 14,
+      "length": 0.87,
+      "rise": 1,
+      "fine": 0.59,
+      "shade": 0.198,
+      "veil": true
+    }
+  },
+  "07c-sweep": {
+    "name": "下睫 · 顺面向外",
+    "parent": "06-wing",
+    "options": {
+      "op": "lashes",
+      "upper": false,
+      "count": 14,
+      "length": 0.87,
+      "rise": 1,
+      "fine": 0.59,
+      "shade": 0.198,
+      "veil": true,
+      "sweep": true
+    }
+  },
+  "08-breath": {
+    "name": "眉腹 · 松动上沿",
+    "parent": "07c-sweep",
+    "options": {
+      "op": "brow",
+      "density": 288,
+      "width": 1.27,
+      "shade": 0.132,
+      "arch": -0.88,
+      "fade": 1,
+      "length": 1,
+      "full": true
+    }
+  },
+  "09-part": {
+    "name": "发际 · 划开分缝",
+    "parent": "08-breath",
+    "options": {
+      "op": "hair",
+      "part": "roots"
+    }
+  },
+  "10-crest": {
+    "name": "冠顶 · 前后错开的波峰",
+    "parent": "09-part",
+    "options": {
+      "op": "hair",
+      "part": "crest"
+    }
+  },
+  "10b-fold": {
+    "name": "冠顶 · 收住急弯",
+    "parent": "09-part",
+    "options": {
+      "op": "hair",
+      "part": "crest",
+      "rolled": true
+    }
+  },
+  "11-swell": {
+    "name": "额前 · 两道回浪",
+    "parent": "10b-fold",
+    "options": {
+      "op": "hair",
+      "part": "browWave"
+    }
+  },
+  "11b-tide": {
+    "name": "额前 · 后移弯点",
+    "parent": "10b-fold",
+    "options": {
+      "op": "hair",
+      "part": "tide"
+    }
+  },
+  "12-temple": {
+    "name": "耳前 · 鬓角的三层走向",
+    "parent": "11b-tide",
+    "options": {
+      "op": "hair",
+      "part": "temple"
+    }
+  },
+  "12b-ribbon": {
+    "name": "耳前 · 连起短股",
+    "parent": "11b-tide",
+    "options": {
+      "op": "hair",
+      "part": "temple",
+      "tucked": true
+    }
+  },
+  "13-plait": {
+    "name": "后枕 · 三股编束",
+    "parent": "12b-ribbon",
+    "options": {
+      "op": "hair",
+      "part": "plait"
+    }
+  },
+  "13b-loop": {
+    "name": "后枕 · 饱满的翻折",
+    "parent": "12b-ribbon",
+    "options": {
+      "op": "hair",
+      "part": "plait",
+      "rounder": true
+    }
+  },
+  "13c-weft": {
+    "name": "后枕 · 收紧内弯",
+    "parent": "12b-ribbon",
+    "options": {
+      "op": "hair",
+      "part": "plait",
+      "rounder": true,
+      "inset": true
+    }
+  },
+  "14-knot": {
+    "name": "后枕 · 松结与入辫",
+    "parent": "13c-weft",
+    "options": {
+      "op": "hair",
+      "part": "knot"
+    }
+  },
+  "14b-tie": {
+    "name": "后枕 · 错肩的反套",
+    "parent": "13c-weft",
+    "options": {
+      "op": "hair",
+      "part": "tie"
+    }
+  },
+  "15-catch": {
+    "name": "入辫 · 上下接续",
+    "parent": "14b-tie",
+    "options": {
+      "op": "hair",
+      "part": "catch"
+    }
+  },
+  "15b-fall": {
+    "name": "入辫 · 长弧入结",
+    "parent": "14b-tie",
+    "options": {
+      "op": "hair",
+      "part": "catch",
+      "descend": true
+    }
+  },
+  "16-nape": {
+    "name": "垂发 · 颈后的底层",
+    "parent": "15b-fall",
+    "options": {
+      "op": "hair",
+      "part": "nape"
+    }
+  },
+  "16b-length": {
+    "name": "垂发 · 让开颈口",
+    "parent": "15b-fall",
+    "options": {
+      "op": "hair",
+      "part": "nape",
+      "flowing": true
+    }
+  },
+  "16c-slip": {
+    "name": "垂发 · 放缓耳后",
+    "parent": "15b-fall",
+    "options": {
+      "op": "hair",
+      "part": "nape",
+      "flowing": true,
+      "relaxed": true
+    }
+  },
+  "17-rapids": {
+    "name": "后背 · 外层长波",
+    "parent": "16c-slip",
+    "options": {
+      "op": "hair",
+      "part": "rapids"
+    }
+  },
+  "17b-flow": {
+    "name": "后背 · 长短与前后",
+    "parent": "16c-slip",
+    "options": {
+      "op": "hair",
+      "part": "rapids",
+      "lifted": true
+    }
+  },
+  "17c-river": {
+    "name": "后背 · 发梢的交错",
+    "parent": "16c-slip",
+    "options": {
+      "op": "hair",
+      "part": "rapids",
+      "lifted": true,
+      "taper": true
+    }
+  },
+  "18-cascade": {
+    "name": "肩前 · 右侧长卷",
+    "parent": "17c-river",
+    "options": {
+      "op": "hair",
+      "part": "cascade"
+    }
+  },
+  "18b-gather": {
+    "name": "肩前 · 向内回落",
+    "parent": "17c-river",
+    "options": {
+      "op": "hair",
+      "part": "cascade",
+      "gathered": true
+    }
+  },
+  "18c-wrap": {
+    "name": "肩前 · 转入背面",
+    "parent": "17c-river",
+    "options": {
+      "op": "hair",
+      "part": "cascade",
+      "gathered": true,
+      "wrap": true
+    }
+  },
+  "19-silk": {
+    "name": "额发 · 开合",
+    "parent": "18c-wrap",
+    "options": {
+      "op": "hair",
+      "part": "silk"
+    }
+  },
+  "19b-slant": {
+    "name": "额发 · 错开的入鬓",
+    "parent": "18c-wrap",
+    "options": {
+      "op": "hair",
+      "part": "silk",
+      "offset": true
+    }
+  },
+  "19c-wave": {
+    "name": "额发 · 右侧转折",
+    "parent": "18c-wrap",
+    "options": {
+      "op": "hair",
+      "part": "silk",
+      "offset": true,
+      "curl": true
+    }
+  },
+  "19d-cross": {
+    "name": "额发 · 两道弧的落差",
+    "parent": "18c-wrap",
+    "options": {
+      "op": "hair",
+      "part": "silk",
+      "offset": true,
+      "curl": true,
+      "low": true
+    }
+  },
+  "20-crown": {
+    "name": "冠顶 · 偏分与回旋",
+    "parent": "19d-cross",
+    "options": {
+      "op": "hair",
+      "part": "silhouette"
+    }
+  },
+  "20b-whorl": {
+    "name": "冠顶 · 伏下的发旋",
+    "parent": "19d-cross",
+    "options": {
+      "op": "hair",
+      "part": "silhouette",
+      "hug": true
+    }
+  },
+  "21-sprout": {
+    "name": "发际 · 贴肤的短束",
+    "parent": "20b-whorl",
+    "options": {
+      "op": "hair",
+      "part": "sprout"
+    }
+  },
+  "21b-verge": {
+    "name": "发际 · 内层弧线",
+    "parent": "20b-whorl",
+    "options": {
+      "op": "hair",
+      "part": "hairline"
+    }
+  },
+  "21c-wisp": {
+    "name": "发际 · 收回眉尾",
+    "parent": "20b-whorl",
+    "options": {
+      "op": "hair",
+      "part": "hairline",
+      "light": true
+    }
+  },
+  "22-parting": {
+    "name": "分缝 · 先后相错的发根",
+    "parent": "21c-wisp",
+    "options": {
+      "op": "hair",
+      "part": "parting"
+    }
+  },
+  "22b-grain": {
+    "name": "分缝 · 发根先落进底层",
+    "parent": "21c-wisp",
+    "options": {
+      "op": "hair",
+      "part": "parting",
+      "inset": true
+    }
+  },
+  "22c-meander": {
+    "name": "分缝 · 以细弧收根",
+    "parent": "21c-wisp",
+    "options": {
+      "op": "hair",
+      "part": "parting",
+      "inset": true,
+      "settle": true
+    }
+  },
+  "23-current": {
+    "name": "长卷 · 错过肩前的弯点",
+    "parent": "22c-meander",
+    "options": {
+      "op": "hair",
+      "part": "current"
+    }
+  },
+  "23b-stream": {
+    "name": "长卷 · 顺着外面走",
+    "parent": "22c-meander",
+    "options": {
+      "op": "hair",
+      "part": "current",
+      "lift": true
+    }
+  },
+  "23c-ebb": {
+    "name": "长卷 · 明暗交叠",
+    "parent": "22c-meander",
+    "options": {
+      "op": "hair",
+      "part": "current",
+      "lift": true,
+      "ebb": true
+    }
+  },
+  "23d-reed": {
+    "name": "长卷 · 略抬中股",
+    "parent": "22c-meander",
+    "options": {
+      "op": "hair",
+      "part": "current",
+      "lift": true,
+      "ebb": true,
+      "raised": true
+    }
+  },
+  "23e-sway": {
+    "name": "长卷 · 贴近交界",
+    "parent": "22c-meander",
+    "options": {
+      "op": "hair",
+      "part": "current",
+      "lift": true,
+      "ebb": true,
+      "sway": true
+    }
+  },
+  "24-turn": {
+    "name": "双鬓 · 耳上圆转",
+    "parent": "23e-sway",
+    "options": {
+      "op": "hair",
+      "part": "silk",
+      "offset": true,
+      "curl": true,
+      "low": true,
+      "returning": true
+    }
+  },
+  "24b-wind": {
+    "name": "双鬓 · 从耳前贯入编发",
+    "parent": "23e-sway",
+    "options": {
+      "op": "hair",
+      "part": "silk",
+      "offset": true,
+      "curl": true,
+      "low": true,
+      "returning": true,
+      "carry": true
+    }
+  },
+  "25-fillets": {
+    "name": "发束表面 · 长短笔触",
+    "parent": "24b-wind",
+    "options": {
+      "op": "hair",
+      "part": "etch",
+      "width": 1,
+      "lift": 1,
+      "count": 1
+    }
+  },
+  "26-trace": {
+    "name": "鬓边散发 · 贴着轮廓",
+    "parent": "25-fillets",
+    "options": {
+      "op": "hair",
+      "part": "trace"
+    }
+  },
+  "27-air": {
+    "name": "额顶与侧拱 · 松开外缘",
+    "parent": "26-trace",
+    "options": {
+      "op": "hair",
+      "part": "air"
+    }
+  },
+  "27b-brise": {
+    "name": "额顶与侧拱 · 错开弧顶",
+    "parent": "26-trace",
+    "options": {
+      "op": "hair",
+      "part": "air",
+      "hug": true
+    }
+  },
+  "28-drift": {
+    "name": "耳后到肩前 · 散卷",
+    "parent": "27b-brise",
+    "options": {
+      "op": "hair",
+      "part": "drift"
+    }
+  },
+  "28b-graze": {
+    "name": "耳后到肩前 · 向内落",
+    "parent": "27b-brise",
+    "options": {
+      "op": "hair",
+      "part": "drift",
+      "graze": true
+    }
+  },
+  "28c-fold": {
+    "name": "耳后到肩前 · 把末梢根部埋进大卷",
+    "parent": "27b-brise",
+    "options": {
+      "op": "hair",
+      "part": "drift",
+      "graze": true,
+      "fold": true
+    }
+  },
+  "29-seat": {
+    "name": "侧拱的根 · 藏进大束",
+    "parent": "28c-fold",
+    "options": {
+      "op": "hair",
+      "part": "air",
+      "hug": true,
+      "seat": true
+    }
+  },
+  "30-zephyr": {
+    "name": "轮廓与散丝 · 斜过发束",
+    "parent": "29-seat",
+    "options": {
+      "op": "hair",
+      "part": "zephyr"
+    }
+  },
+  "31-whorl": {
+    "name": "俯后 · 发旋向后编过渡",
+    "parent": "30-zephyr",
+    "options": {
+      "op": "hair",
+      "part": "whorl"
+    }
+  },
+  "31b-stream": {
+    "name": "俯后 · 让侧股钻入长弧",
+    "parent": "30-zephyr",
+    "options": {
+      "op": "hair",
+      "part": "whorl",
+      "buried": true
+    }
+  },
+  "32-bend": {
+    "name": "分缝 · 略偏的一道弧",
+    "parent": "31b-stream",
+    "options": {
+      "op": "hair",
+      "part": "bend",
+      "lateral": 1,
+      "sweep": 1,
+      "rise": 1
+    }
+  },
+  "33-spill": {
+    "name": "发根 · 大束内抽小股",
+    "parent": "32-bend",
+    "options": {
+      "op": "hair",
+      "part": "spill"
+    }
+  },
+  "33b-drawn": {
+    "name": "发根 · 把细弧顺长",
+    "parent": "32-bend",
+    "options": {
+      "op": "hair",
+      "part": "spill",
+      "set_in": true
+    }
+  }
+}

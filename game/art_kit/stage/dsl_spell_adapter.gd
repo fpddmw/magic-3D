@@ -58,6 +58,8 @@ static func cast_admitted(runner, stage, dag: Dictionary, runtime_bindings := {}
 			"heading": heading,
 		})
 	if runner.start(book, cast_id, actor, dag, mana_account, queue, scoped_bindings):
+		if stage.has_signal("presentation_bound"):
+			stage.presentation_bound.emit(plan, StringName(cast_id), allocated_phen, allocated_gen)
 		return true
 	runner.readout_bus = prior_bus
 	stage.discard_presentation(allocated_phen)
@@ -104,6 +106,9 @@ static func compile_presentation(dag: Dictionary) -> Spec:
 			for action in actions:
 				if not action is Dictionary:
 					return null
+				# Motion acts on an existing surface. Never infer a lens,
+				# extra cluster or impact wave from the requested drive.
+				if action.has("motion"): continue
 				var ability: String = action.get("ability", "")
 				if ability in ["form", "end", "handoff_world", "charge"]:
 					continue
@@ -184,12 +189,16 @@ static func compile_presentation(dag: Dictionary) -> Spec:
 				cues[source].preview_steps.append(target)
 				if not media.has(source) and media.has(target):
 					media[source] = media[target]
+	var binding := {}
 	for expression in dag.expression:
-		_bind_expression(cues, expression)
+		if expression.has("cadence"):
+			if expression.cadence!="coil_snap.1" or not binding.is_empty() or not dag.has("cadence"): return null
+			binding = expression
+		else: _bind_expression(cues, expression)
 	var raw: Dictionary = dag.cast_profile
 	var profile := {"sustain_mode": raw.get("sustain_mode", ""), "tier": int(raw.get("tier", 2)),
 		"min_commit_s": float(raw.get("min_commit_s", -1.0)), "max_channel_s": float(raw.get("max_channel_s", -1.0))}
-	var plan := Spec.create(StringName(dag.id), media, forms, cues, profile, field_focus)
+	var plan := Spec.create(StringName(dag.id), media, forms, cues, profile, field_focus, binding)
 	return plan if plan.valid() else null
 
 

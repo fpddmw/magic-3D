@@ -6,6 +6,50 @@
 
 2026-12-17　勾选记录单域实现与实机复核。审美交用户评议。程序造型、参考光与诊断共用同一物质状态，未引入按组执行的图形分支。
 
+<a id="water-light"></a>
+## R1 · 从水膜到厚水
+
+- [x] [479–486](../evidence/water_heat/README.md#clear)用同一机位依次对读[白模](../evidence/water_heat/clay.jpg)、[相内路径](../evidence/water_heat/path.jpg)、[四种存量](../evidence/water_heat/depth.jpg)与[四种底色](../evidence/water_heat/water.jpg)。薄处透出石纹和接缝，掠射角仍能反光。厚水保留体色。对照[厚水底沿返工](rejected_assets_tech_specs.md#r138)。
+- [x] [相界光学](../../../game/art_kit/B_media/matter/interface_optics.gdshaderinc)按液相光程压低薄处体色和绘制色。出射靠近支撑面时收住背景偏移，静面压低细法线。[地表覆盖](../../../game/art_kit/B_media/ice/ice_terrain_phase_v2.gdshader)与台面用[同一石纹](../../../game/art_kit/B_media/rock/cut_stone.gdshaderinc)，依实际水膜、再冻和残雪分开响应。[497 融雪](../evidence/water_heat/bed.jpg)仍属雪床，不能重复算进活动水体。
+- [x] 湿膜和再冻冰按各格存量先算各自的光学覆盖，再按圆形足迹归一重建。保持无水处的底材，避免厚冰将整片插值区域画满。[465–468 原机位复核](../evidence/water_heat/bed_cases.jpg) · [十字形边缘返工](rejected_assets_tech_specs.md#r140)。
+
+<a id="boiling"></a>
+## R3 · 单侧受热与逸出
+
+- [x] [局部汽化](../../../game/world_law/capabilities/quadrature/front.hpp)把失去的水柱高度交给[原毛细起伏](../../../game/world_law/capabilities/quadrature/air_material.hpp)。邻处损失不同才激起波动，不给水体增加冲量。按[既有交易](../../../game/world_law/capabilities/parcel_quadrature.gd)转走实物后，`vents` 带出位置和千克数，`vent_velocity` 带出当时速度，经 [SpellReadoutBus](../../../game/art_kit/stage/spell_readout_bus.gd)交给表现。机械卷气仍读原状态。
+- [x] [短波纹](../../../game/art_kit/C_dynamics/hydric/vent_ripples.gd)沿出汽点原速扩散，最多保留 16 道、每道 0.39 秒。[沸泡](../../../game/art_kit/C_dynamics/droplets/BoilCaps.tscn)复用水珠载体与发射脚本，[泡膜](../../../game/art_kit/B_media/droplets/boil_caps.gdshader)逐步查询仍然敞开的上界面。两者没有质量、碰撞或换热权限。F8 可关闭这些细节，汽化、真液滴和原有液面起伏继续。
+- [x] [487–490 同机位原速](../evidence/water_heat/heat.mp4)与[停热前后热分布](../evidence/water_heat/bench.jpg)复核不加热、弱热、加强与移动。潜热和接触沿用现有物质域，贴底侧向传热见 [R2](liquid_motion.md#levelling)。仅覆盖开放液面。水下成核、封闭升压与真实沸腾温标实验均未做。
+
+<a id="light"></a>
+## 第三人称下的水、冰与环境光 · 2026-12-21
+
+玩家绕到背光一面能看见水里还有多少流动，能从亮面、夹气和断口判断哪里已经冻住、哪里在化开。把同一团材料从暗处带到火边，里面的形状要留得住，光色要随现场改变。把火撤走、反向绕行、换到薄膜或晶面都能继续判断。沿用现有的质量、运动、冷热、破裂和操纵。下列三批只改显示和工坊接光，覆盖 [F-E](combustion.md#free-hand) 与共用相界的检视组。旧片及[退回原因](rejected_assets_tech_specs.md#r132)留作同输入对照。
+
+### 一　清水、卷气与清冰
+
+- [x] 用现有分相光程做透色。减去短距离的深蓝吸收、常亮的冷色轮廓与覆盖全身的云纹。让水面的流动改变反光与折射，卷气和破碎处才出现局部白沫。冰保留形成坐标，夹气、粗糙断面和真实损伤局部散射，湿润处收光。交付同尺度清浊、厚薄及白模对照。
+- **可见目标**　薄水下石纹可续，翻起的厚水能弯折背景，静下来仍可透视。清冰有稳定的折面和深浅，转动时内部痕迹随体走。主体无须恒蓝即可分辨水与冰，晶刃仍有锐利的受光边缘。
+
+### 二　环境反射、折射与局部光
+
+- [x] 复用实景环境与低频更新的静态反射探针，使用实际表面法线和粗糙度。沿用屏幕颜色、深度和分相出射位置，对前景遮挡、边缘与越界减弱错误偏移。接收现场已有局部灯的颜色、方向、距离和遮挡。清除石板倒影中固定的水冰色块。交付转镜、火光起落与撤项对照。
+- **可见目标**　背向廊柱时高光仍随曲面走，转镜不能把近处的人物拉进远处水里。火靠近时水上碎光流动、冰面有暖色明暗，离开后仍能见到原有结构。场景负责提供反射环境，材料不私建灯或跟随摄像机。屏幕外与透明焰面不承诺精确成像，排除逐帧六面重绘、多次反弹与另开透明管线。
+
+### 三　连续相变与原速交付
+
+- [x] 依实际固液界面、各段厚度、夹气、湿润和材料历史交接。检查薄壳、液芯、融口、流出及再冻结，换现成输入复核。用原 F-E 自由输入和新的第三人称操作，在同一机位同一步对照旧版与新版，交付原速录像、静帧、白模与不抓帧的成本实测。
+- **成本复核**　正常时钟补算时，每个物质步照常提交接触、热量和断裂。只合并同一显示帧里会被覆盖的 GPU 占据场重建。同一团分离后的局部网格共享只读输入，各自保留输出。换物质后释放旧窗口。用同输入逐步核对采样、结构、分裂后的小水滴和重聚边界。
+- **可见目标**　局部冻住的反光先稳下来，内部液体仍能运动，融水恢复流动时存活冰纹不能漂。无整团换色、无按冻结百分比混合成片、无机位或组号特判。记录屏幕占比、首次切换和持续游玩差别，优先等成本替换。独立玩家与审美签收另列。
+
+### 工程交接
+
+- [分相光程](../../../game/art_kit/B_media/matter/phase_intervals.gdshaderinc)只累计射线在两种材料里走过的长度，保留第一个连续区间与最后出口，排除空隙和交叠。[透色和反光](../../../game/art_kit/B_media/matter/interface_optics.gdshaderinc)用水的速度、剪切和卷气改变随体笔触。液芯能改变透射的光。外壳的法线、[冰纹与霜边](../../../game/art_kit/B_media/matter/solid_skin.gdshaderinc)取自已冻结的局部表面。凝生晶面和曲面冻壳沿用各自已有的形成坐标。无推进记录时省略新霜。
+- [工坊](../../../game/art_lab/atomic_studio/hydric/structure_rig.gd)只把静态柱廊纳入一次更新的盒投影反射探针。其他场地可自行提供环境与局部灯。[相界材质](../../../game/art_kit/B_media/matter/interphase.gdshader)在真实表面命中点接收 Forward+ 灯光，反射中保留宽幅参考光。火光变化来自已有场景灯。屏幕折射优先读出口后的不透明背景，前景与画幅边缘减弱偏移。离屏景物、透明火舌和多层水滴之间没有精确的递归倒影。[石板](../../../game/art_lab/atomic_studio/hydric/phase_slate.gdshader)保留近似的暗影和明暗回光。
+- [相界载体](../../../game/art_kit/A_carriers/matter/interphase.gd)将占据重建推迟到绘制前。同一份材料分开后共用采样、平面、损伤和测量输入，分区各自计算邻域、表面和剖面。隐藏或休眠不生成额外的世界步。操作、实体、相变、灯光所有权和 DSL 接口沿用原有分工。
+- [录像、撤项与性能](../evidence/phase_light/README.md)涵盖 F3、F4、曲面壳芯、融出、再冻、浪、晶簇和冰刃。重接触仍会掉帧。本轮为主线工坊实机复核，尚待玩家和审美评议。
+
+## 第 2 批原交付 · 2026-12-17
+
 ## 玩家能利用的差别
 
 在运动中选择何时降温、从哪一面换热、要不要继续承托。水流可以从冰下通过，冰段可以带着余势离开导向。局部融穿后，只有真正流到冷处的材料才能重新冻结。改变冷端、来料、接触或作用相态，结果应当可辨。普通凝固保留水的体量、弯折、空隙和飞溅，定向晶体另归第三批。
@@ -37,7 +81,7 @@
 ## 实现与交接
 
 1. **分开热量和材料去向。** [界面查询](../../../game/world_law/capabilities/quadrature/heat_interface.hpp)先看实际占据、露面、方向、接触和热阻。热路可以经过不同来源，材料只在相接、来源与选择相容的份额之间回并。薄层两面都可能暴露，热路选出的方向不强迫已在另一侧接触的材料再长一层。定向交换有自己的受热侧，退融从实际接收侧分离。局部近似与取值边界见[换热合同](../../v0.5/thermal_interfaces.md#phase-motion-transfer)。
-2. **给分离份额局部速度。** [冻结和退融](../../../game/world_law/capabilities/quadrature/front.hpp)、[晶面细分与消融](../../../game/world_law/capabilities/quadrature/erosion.hpp)和[实际断裂](../../../game/world_law/capabilities/quadrature/cleavage.hpp)复用[有限体块动量分配](../../../game/world_law/capabilities/quadrature/rigid_sections.hpp)。保留旧体的形成坐标与损伤，回到液态的部分失去旧断面与承力关系。接收方合入相对轨道项。同一组内不另建物质域。
+2. **给分离份额局部速度。** [冻结和退融](../../../game/world_law/capabilities/quadrature/front.hpp)与[晶面细分与消融](../../../game/world_law/capabilities/quadrature/erosion.hpp)复用[有限体块动量分配](../../../game/world_law/capabilities/quadrature/rigid_sections.hpp)。保留旧体的形成坐标与损伤，回到液态的部分失去旧断面与承力关系。接收方合入相对轨道项。同一组内不另建物质域。
 3. **让作用是否延续由条款决定。** [相态筛选](../../v0.5/flow_contract.md#flow-phase-filter)只收窄已有施力。供料、热端、取热、相态选择、位置、运动和交付时机各有自己的输入。[11 张装配图的源](../../../game/data/magic_v0_5/flow/sequences.json)、[参照绑定](../../../game/data/magic_v0_5/flow/assemblies.json)和[13 组检视输入](../../../game/art_lab/atomic_studio/hydric/phase_desks.json)可分别替换。沿用原执行器和物质域，不增加玩家必须学的配方。
 4. **让结果可复查。** [工坊控制](../../../game/art_lab/atomic_studio/hydric/phase_controls.gd)可在保持原运动的同时收窄单路开度。P01–P08 依次对应 89–96，97 检查整块冰的托管，98–101 补充脉冲、无接触、晚到边界与薄冻。先看[形体](../evidence/phase_continuity/clay_light.mp4)，再用[剖面](../evidence/phase_continuity/through_ice.mp4)和[单项变化](../evidence/phase_continuity/change_one_input.mp4)核对因果。
 

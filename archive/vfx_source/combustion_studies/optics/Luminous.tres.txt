@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://art_kit/B_media/thermal/luminous.gdshader" id="1"]
+
+[sub_resource type="FastNoiseLite" id="Curl"]
+seed = 3907
+frequency = 0.085
+fractal_octaves = 3
+fractal_gain = 0.38
+
+[sub_resource type="NoiseTexture3D" id="Air"]
+width = 64
+height = 64
+depth = 64
+seamless = true
+noise = SubResource("Curl")
+
+[resource]
+render_priority = 6
+shader = ExtResource("1")
+shader_parameter/eddies = SubResource("Air")

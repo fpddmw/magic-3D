@@ -145,16 +145,17 @@ func read_bed(kind: StringName, packet: Dictionary) -> void:
 	if kind!=&"surface_deposit" or packet.world_id!=subject or not packet.has("depth_grid"): return
 	var g: Dictionary = packet.depth_grid
 	var cols: Vector2i = g.shape
+	var format := Image.FORMAT_RGBAF if g.get("channels",2)==4 else Image.FORMAT_RGF
 	var bounds := Vector2(cols)*float(g.pitch)
 	var start := Vector2(g.lower.x,g.lower.z)
-	if not _measured or not field_origin_xz.is_equal_approx(start) or not field_size_xz.is_equal_approx(bounds) or not is_equal_approx(floor_y,g.lower.y):
+	if not _measured or _measured.get_format()!=format or not field_origin_xz.is_equal_approx(start) or not field_size_xz.is_equal_approx(bounds) or not is_equal_approx(floor_y,g.lower.y):
 		configure_bounds([Vector4(start.x,start.y,start.x+bounds.x,start.y+bounds.y)],g.lower.y)
 		mesh_inst.position.y = floor_y+.0003
-		var measured := Image.create(cols.x,cols.y,false,Image.FORMAT_RGF)
+		var measured := Image.create(cols.x,cols.y,false,format)
 		_measured = ImageTexture.create_from_image(measured)
 		mat.set_shader_parameter("depths",_measured)
 		mat.set_shader_parameter("measured",true)
-	var image := Image.create_from_data(cols.x,cols.y,false,Image.FORMAT_RGF,g.depths.to_byte_array())
+	var image := Image.create_from_data(cols.x,cols.y,false,format,g.depths.to_byte_array())
 	_measured.update(image)
 
 

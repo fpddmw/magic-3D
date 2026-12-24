@@ -1,0 +1,27 @@
+{
+  "modes": {
+    "counter_gravity": ["Drive", "counter_gravity"],
+    "accelerate": ["Drive", "accelerate", "direction"],
+    "impulse": ["Drive", "impulse", "direction", "speed_m_s"],
+    "brake": ["Drive", "guide_velocity", "mode", "response_s"],
+    "axial": ["Drive", "guide_velocity", "mode", "direction", "response_s"],
+    "along": ["Drive", "guide_velocity", "mode", "response_s", "speed_m_s"],
+    "radial": ["Drive", "guide_velocity", "mode", "response_s", "speed_m_s", "radius_m"],
+    "tangent": ["Drive", "guide_velocity", "mode", "direction", "response_s", "speed_m_s"],
+    "inside": ["Constrain", "normal_boundary", "mode", "response_s", "speed_m_s", "radius_m"],
+    "outside": ["Constrain", "normal_boundary", "mode", "response_s", "speed_m_s", "radius_m"],
+    "attitude": ["Drive", "guide_velocity", "mode", "response_s"],
+    "plane": ["Drive", "guide_velocity", "mode", "direction", "response_s", "speed_m_s"]
+  },
+  "max_power_w": 180000,
+  "total_power_w": 360000,
+  "total_impulse_ns": 6500,
+  "total_energy_j": 45000,
+  "focused_controls": 3,
+  "per_member": 0.015,
+  "per_material_scope": 0.018,
+  "per_material_point": 0.035,
+  "per_focus": 0.2,
+  "per_watt": 0.000003,
+  "minimum_response_s": 0.04
+}

@@ -1,0 +1,8 @@
+{
+  "name": "库外组合 · 单侧耳轮",
+  "layers": [
+    {"tool": "target", "name": "左耳上提", "source": "ear-trans-up", "mask": "ear", "side": "left", "peak": 2.25},
+    {"tool": "move", "name": "沿耳轮向后展开", "mask": {"surface": [16396, 11586], "radius": 33, "soft": 0.93, "intersect": ["ear"]}, "vector": [2, -3, 5]},
+    {"tool": "rotate", "name": "耳廓外展", "mask": "ear", "side": "left", "pivot": [66, 1, -14], "axis": [0, 0, 1], "degrees": 4.5}
+  ]
+}

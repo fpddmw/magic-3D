@@ -1,0 +1,190 @@
+{
+  "items": {
+    "fabric.下摆": {
+      "ratio": 0.52,
+      "thickness_mm": 2.4,
+      "piping_mm": 3.6,
+      "motion": {
+        "anchor": "Hips",
+        "start": [
+          0,
+          1048,
+          23
+        ],
+        "end": [
+          0,
+          591,
+          23
+        ],
+        "frequency": 18,
+        "gravity": 0.26,
+        "drag": 0.35,
+        "envelope_mm": [
+          174,
+          0,
+          136
+        ],
+        "sections": 7
+      }
+    },
+    "fabric.前覆": {
+      "ratio": 0.52,
+      "thickness_mm": 2.4,
+      "piping_mm": 3.6,
+      "motion": {
+        "anchor": "Hips",
+        "start": [
+          0,
+          1048,
+          23
+        ],
+        "end": [
+          0,
+          591,
+          23
+        ],
+        "frequency": 18,
+        "gravity": 0.26,
+        "drag": 0.35,
+        "side": [
+          0,
+          0,
+          1
+        ],
+        "clearance_mm": 27,
+        "envelope_mm": [
+          174,
+          0,
+          136
+        ],
+        "sections": 7
+      },
+      "facing_mm": 8
+    },
+    "fabric.袖": {
+      "ratio": 0.52,
+      "thickness_mm": 2.4,
+      "piping_mm": 3.6,
+      "motion": {
+        "anchor": "RightForeArm",
+        "start": [
+          -331,
+          1170,
+          85
+        ],
+        "end": [
+          -414,
+          1038,
+          98
+        ],
+        "frequency": 19,
+        "gravity": 0.64,
+        "drag": 0.72
+      },
+      "facing_mm": 8
+    },
+    "fabric.肩披": {
+      "ratio": 0.52,
+      "thickness_mm": 2.4,
+      "piping_mm": 3.6,
+      "motion": {
+        "anchor": "Spine2",
+        "start": [
+          0,
+          1330,
+          -89
+        ],
+        "end": [
+          0,
+          1070,
+          -115
+        ],
+        "frequency": 19,
+        "gravity": 0.64,
+        "drag": 0.72,
+        "over": "fabric.下摆",
+        "side": [
+          0,
+          0,
+          -1
+        ],
+        "clearance_mm": 147
+      },
+      "facing_mm": 8
+    },
+    "fabric.发片": {
+      "ratio": 0.52,
+      "thickness_mm": 2.4,
+      "piping_mm": 0,
+      "motion": {
+        "anchor": "Head",
+        "start": [
+          0,
+          1580,
+          -158
+        ],
+        "end": [
+          0,
+          1220,
+          -158
+        ],
+        "frequency": 20,
+        "gravity": 0.45,
+        "drag": 0.33,
+        "over": "fabric.肩披",
+        "side": [
+          0,
+          0,
+          -1
+        ],
+        "clearance_mm": 46
+      }
+    }
+  },
+  "obstacles": [
+    {
+      "from": "LeftUpLeg",
+      "to": "LeftLeg",
+      "radius_mm": 79,
+      "items": [
+        "fabric.下摆",
+        "fabric.前覆"
+      ]
+    },
+    {
+      "from": "RightUpLeg",
+      "to": "RightLeg",
+      "radius_mm": 79,
+      "items": [
+        "fabric.下摆",
+        "fabric.前覆"
+      ]
+    },
+    {
+      "from": "RightHand",
+      "to": "StaffSocket",
+      "radius_mm": 57,
+      "items": [
+        "fabric.袖"
+      ]
+    },
+    {
+      "from": "LeftLeg",
+      "to": "LeftFoot",
+      "radius_mm": 71,
+      "items": [
+        "fabric.下摆",
+        "fabric.前覆"
+      ]
+    },
+    {
+      "from": "RightLeg",
+      "to": "RightFoot",
+      "radius_mm": 71,
+      "items": [
+        "fabric.下摆",
+        "fabric.前覆"
+      ]
+    }
+  ]
+}

@@ -53,6 +53,7 @@ const PROGRAMS := {
 	"rotate_flow": preload("res://data/magic_v0_5/flow/admitted/rotate_flow.json"),
 	"lift_flow": preload("res://data/magic_v0_5/flow/admitted/lift_flow.json"),
 	"confine_flow": preload("res://data/magic_v0_5/flow/admitted/confine_flow.json"),
+	"hold_solid": preload("res://data/magic_v0_5/flow/admitted/hold_solid.json"),
 	"part_flow": preload("res://data/magic_v0_5/flow/admitted/part_flow.json"),
 	"reclaim_pool": preload("res://data/magic_v0_5/flow/admitted/reclaim_pool.json"),
 	"reclaim_rain": preload("res://data/magic_v0_5/flow/admitted/reclaim_rain.json"),
@@ -77,6 +78,7 @@ const PROGRAMS := {
 	"grow_turning": preload("res://data/magic_v0_5/flow/admitted/grow_turning.json"),
 	"reclaim": preload("res://data/magic_v0_5/flow/admitted/reclaim.json"),
 	"pour": preload("res://data/magic_v0_5/flow/admitted/pour.json"),
+	"heat_exchange": preload("res://data/magic_v0_5/flow/admitted/heat_exchange.json"),
 	"anneal": preload("res://data/magic_v0_5/flow/admitted/anneal.json"),
 	"chill_outlet": preload("res://data/magic_v0_5/flow/admitted/chill_outlet.json"),
 	"chill": preload("res://data/magic_v0_5/flow/admitted/chill.json"),
@@ -118,9 +120,13 @@ const LOT := "cistern/0"
 const BED := Vector3(-1.93, .154, -.42)
 const BASIN := Vector2(1.56, 3.25)
 const FOCUS := Vector3(0., 1.6, 0.)
+const World = preload("res://world_law/capabilities/material_world.gd")
 var flow := Flow.new(Ledger.new())
+var world := World.new(flow)
 var stage: Stage
 var runner := Runner.new()
+const LiveCast = preload("res://runtime/live_cast.gd")
+var live: Array[LiveCast] = []
 var bus: Stage.Bus
 var focus := Marker3D.new()
 var pivot := Marker3D.new()
@@ -128,6 +134,10 @@ var sink := Marker3D.new()
 var heater := Marker3D.new()
 var _thermal := {}
 var _formation := {}
+var mechanical_inputs := {}
+var dispersions := {}
+var recipients := {}
+var volatile_open := true
 var program := "contain"
 # An existing laboratory inventory can advance without any equipped DAG.
 var stock_handle := ""
@@ -147,6 +157,9 @@ var _study: Dictionary
 var study_rules: Array[String] = []
 var _paid := 0
 var _flow_readout := {}
+# Actual receipts this tick. x is liquid, y is solid. A handle can contain both.
+var lift_ns := Vector2.ZERO
+var entrain_ns := Vector2.ZERO
 var mana: Ledger.AccountRecord
 var capacity_l := REFERENCE_L
 var interface_resolution := 0
@@ -155,7 +168,11 @@ var capacity_mg: int
 var span := 1.
 var _supply_gain := 1.
 var inlet_limit_l_s := 0.
-var water := Parcels.new()
+const AirVolume = preload("res://world_law/capabilities/air_volume.gd")
+var air: AirVolume:
+	get: return world.air
+var water: Parcels
+var refinement := 2048
 var material_pin := {}
 var film := Parcels.ContactBed.new()
 var well: Inlet
@@ -166,6 +183,8 @@ var suspended: Inlet
 var issuer: Inlet
 var weather: Incident
 var rain_mm_h := 144.
+var rain_origin := Vector3(0.,5.65,0.)
+var rain_radius_m := 3.85
 var cover := Contact.new()
 var collector := Marker3D.new()
 var intercepted_mg := 0
@@ -196,7 +215,8 @@ var _drawn_mg := 0
 var _outlet_m_s := Vector3.ZERO
 
 
-func _init(prepared: Stage = null) -> void:
+func _init(prepared: Stage = null, prepare_liquid := true) -> void:
+	if prepare_liquid: water = Parcels.new()
 	stage = prepared if prepared else Stage.new()
 	bus = stage.readout_bus
 	center = FOCUS
@@ -251,15 +271,31 @@ func install(study: JSON) -> bool:
 	study_rules.sort()
 	for rule_name in study_rules: controls["/" + rule_name] = 1.
 	program = "study"
+	_describe(_study)
 	return true
 
 
 func domain(key: String) -> Dictionary:
-	if key.is_empty(): return LAB.data.handles.get(stock_handle,{})
+	if key.is_empty():
+		# A live station may carry several graphs. They share the single
+		# authorized lot, including graphs which only steer future supply.
+		var bound: Dictionary = LAB.data.handles.get(stock_handle,{})
+		for item in live:
+			for rule in item.graph.ports.values():
+				for pin in rule.inputs.values():
+					if pin.get("right")!="act": continue
+					if bound and (bound.lot!=pin.lot or bound.medium!=pin.medium): return {"conflict":true}
+					bound = pin
+		return bound
 	var dag: Dictionary = _study if key == "study" else PROGRAMS[key].data
 	for rule in dag.ports.values():
 		for port in rule.inputs.values():
 			if port.get("right") == "act": return port
+	# A mechanical selection has no authority to choose a fluid supply.
+	# The booth may already own a passive material domain alongside it.
+	if dag.nodes.any(func(n): return n.active.any(func(op): return op.has("motion") or op.get("selection")=="mixture")):
+		if stock_handle=="weather": return LAB.data.weather.source
+		return LAB.data.handles.get(stock_handle,{})
 	return {}
 
 
@@ -271,7 +307,55 @@ func can_draw() -> bool:
 	return not _intakes.is_empty()
 
 
+## The lab provisions a bounded wallet only for channels the admitted
+## graph can request. Heat, excitation, creation and control grant no rights to one another.
+func _rights(graph: Dictionary, rights: Dictionary) -> void:
+	for node in graph.get("nodes",[]):
+		for op in node.active:
+			if op.get("motion",{}).get("channel")=="flame": rights.control=true
+			if op.get("selection")!="mixture": continue
+			var kind: String = air.reaction.delivery_channel(op)
+			match kind:
+				"volatile": rights.volatile=true
+				"flame": rights.flame="thermal/create"
+				"extract": rights.extract="thermal/sink"
+				_: rights[kind]="thermal/supply"
+			if op.has("holding"): rights.extract="thermal/sink"
+
+
+func provision_air() -> bool:
+	if not air or not air.reaction: return false
+	var rights := {}
+	_rights(_study,rights)
+	for item in live: _rights(item.graph,rights)
+	if rights.is_empty(): return true
+	var book := flow.ledger
+	for wallet in rights.values():
+		if wallet is String and not book.account(wallet) and not book.open_account(wallet,"thermal_J",2_000_000_000_000_000):
+			return false
+	return mana and air.reaction.authorize(ACTOR,mana.account_id,rights)
+
+
+func equip(graphs: Array) -> bool:
+	if not live.is_empty() or not _study.is_empty() or runner.running: return false
+	var group := Runner.MotionOperations.RegionScope.new()
+	for graph in graphs:
+		var item := LiveCast.new()
+		if not item.equip(self,"live/%s/%d"%[ACTOR,live.size()],graph,group):
+			item.runner.free()
+			return false
+		live.append(item)
+	return true
+
+
+func release_equipment() -> void:
+	for item in live:
+		item.stop()
+		item.runner.reset()
+
+
 func _ensure_phase(dag: Dictionary) -> bool:
+	if not water: return true
 	if not water.phase and (water.quadrature or dag.is_empty() or dag.recipe_version==Admission.ProcessAdmission.SPEC.data.edition or dag.budget.physics.has("heat_w") or "MaterialHandle" in dag.port_types):
 		var book := flow.ledger
 		for account_key in ["supply","sink","ambient"]:
@@ -281,9 +365,30 @@ func _ensure_phase(dag: Dictionary) -> bool:
 	return true
 
 
+func _describe(dag: Dictionary) -> void:
+	_commands = dag.ports
+	mechanical_inputs.clear()
+	dispersions.clear()
+	recipients.clear()
+	for node in dag.nodes:
+		for op in node.active:
+			for rule in _commands:
+				if _commands[rule].entry!=node.id: continue
+				if op.has("motion"):
+					mechanical_inputs[rule] = op.get("mode",op.ability)
+					if op.motion.has("channel"): recipients[rule]=op.motion.selection
+				if op.ability=="metered_dispersion": dispersions[rule] = op
+	# Display actual port bindings, including imported studies whose
+	# occurrence names have no meaning to the inspector.
+	pivot_rules.clear()
+	for edge: Dictionary in dag.edges:
+		if edge.kind=="port_binding" and edge.type=="Locus" and edge.from.get("id")==LAB.data.loci.pivot.id:
+			pivot_rules[edge.to.rule] = true
+
+
 func cast(key: String) -> bool:
 	if not PROGRAMS.has(key) and not (key == "study" and not _study.is_empty()): return false
-	if water.flow and input_lot(key)!=water.lot:
+	if input_lot(key)!=(water.lot if water else ""):
 		last_error = "incompatible_lot"
 		return false
 	if runner.running:
@@ -312,15 +417,9 @@ func cast(key: String) -> bool:
 	if weather: _supply_gain = 1.
 	if flow_l_s > 0. and max_rate > 0.:
 		_supply_gain = minf(1., .001 * flow_l_s * water.material.density_kg_m3 / max_rate)
-	inlet_limit_l_s = max_rate*_supply_gain*1000./water.material.density_kg_m3
+	inlet_limit_l_s = max_rate*_supply_gain*1000./water.material.density_kg_m3 if water else 0.
 	program = key
-	_commands = dag.ports
-	# Display actual port bindings, including imported studies whose
-	# occurrence names have no meaning to the inspector.
-	pivot_rules.clear()
-	for edge: Dictionary in dag.edges:
-		if edge.kind=="port_binding" and edge.type=="Locus" and edge.from.get("id")==LAB.data.loci.pivot.id:
-			pivot_rules[edge.to.rule] = true
+	_describe(dag)
 	for port_name in _commands:
 		if key!="study" and not controls.has(port_name): controls[port_name] = 1.
 	_thermal.clear()
@@ -365,7 +464,7 @@ func thermal_knob(supply: bool) -> String:
 ## operation by the material heat of transition and its admitted power.
 func thermal_opening(rule: String, supply: bool) -> float:
 	var op: Dictionary = _thermal.get(rule.trim_prefix("/"),{})
-	if op.has("phase") and water.phase:
+	if op.has("phase") and water and water.phase:
 		var law := water.phase.law
 		var specific := law.fusion_j_kg + (0 if supply else law.sensible(law.inlet_k))
 		var duration := 3.26 if supply else 1.65
@@ -383,17 +482,43 @@ func control(key: String, value: float) -> void:
 
 
 func fill(start_cast := true) -> bool:
+	var ledger := flow.ledger
+	var active := domain(program)
+	if active.has("conflict"):
+		last_error = "当前物质域只能接一份来源，同场控制须引用相同介质和批次"
+		return false
+	medium = active.get("medium","")
+	if medium or program or live:
+		ledger.create_world("focus", "world", focus)
+		ledger.create_world(LAB.data.loci.pivot.id,"world",pivot)
+		# A second orientation at the same position. Local +Y of a
+		# cylindrical field follows the pointing frame's longitudinal +X.
+		if live:
+			var axial := Marker3D.new()
+			pivot.add_child(axial)
+			axial.basis = Basis(Vector3.BACK,Vector3.RIGHT,Vector3.UP)
+			ledger.create_world(LAB.data.loci.axial.id,"world",axial)
+		ledger.create_world(LAB.data.thermal_sites.sink.id,"world",sink)
+		ledger.create_world(LAB.data.thermal_sites.heater.id,"world",heater)
+		mana = ledger.open_account("mana", "mana", 1_200_000_000)
+	if not medium:
+		if stock_handle or (program and program!="study"): return false
+		water = null
+		if program or live: stage.warmup_pools(true)
+		stock_mg = 0
+		return not (start_cast and program) or cast(program)
+	if not water: water = Parcels.new()
+	water.refinement_accuracy = refinement
 	if not is_finite(capacity_l) or capacity_l < 1. or capacity_l > REFERENCE_L \
 			or not is_finite(flow_l_s) or flow_l_s < 0.:
 		return false
-	medium = domain(program).get("medium","")
 	var profile: Parcels.Constitution = Flow.Registry.motion(medium)
 	if not profile: return false
 	capacity_mg = roundi(capacity_l * profile.density_kg_m3 * 1000.)
 	span = pow(capacity_l / REFERENCE_L, 1./3.)
 	var book := flow.ledger
 	var grant: Dictionary = LAB.data.creation.source
-	var batch := input_lot(program)
+	var batch: String = active.get("lot","")
 	creating = batch == (grant.lot if medium == "water" else medium + "/0")
 	var falling: bool = batch == LAB.data.weather.source.lot
 	if not creating and not falling and batch != LOT: return false
@@ -406,10 +531,6 @@ func fill(start_cast := true) -> bool:
 	well.holder.engine_binding = basin
 	well.footprint_m = BASIN
 	well.aperture_xz = Vector2(intake.x - BED.x, intake.z - BED.z)
-	flow.ledger.create_world("focus", "world", focus)
-	book.create_world(LAB.data.loci.pivot.id,"world",pivot)
-	book.create_world(LAB.data.thermal_sites.sink.id,"world",sink)
-	book.create_world(LAB.data.thermal_sites.heater.id,"world",heater)
 	suspended = Inlet.new(flow, ID, capacity_mg, medium)
 	suspended.holder.engine_binding = self
 	# A graph with an explicit intake retains its upstream source. Only
@@ -430,7 +551,6 @@ func fill(start_cast := true) -> bool:
 			retained_mg = mini(stock_mg,take)
 			if not book.split_lot(well.holder.world_id,ID,batch,retained_mg): return false
 			flow.refresh_profile(well.holder)
-	mana = book.open_account("mana", "mana", 1_200_000_000)
 	if creating:
 		# The host, not the study file, provisions endpoints and a payer.
 		issuer = Inlet.new(flow, grant.id, capacity_mg, medium)
@@ -457,11 +577,11 @@ func fill(start_cast := true) -> bool:
 		_rain_stock.holder.engine_binding = self
 		if not book.issue_lot("upstream", batch, "water", _rain_stock.capacity_mg): return false
 		var sky := Marker3D.new()
-		sky.position = Vector3(0., 5.65, 0.)
+		sky.position = rain_origin
 		add_child(sky)
 		weather = Incident.new(flow, supply.id, _rain_stock.capacity_mg)
 		weather.holder.engine_binding = sky
-		if not weather.connect_supply(_rain_stock.holder, batch, 3.85): return false
+		if not weather.connect_supply(_rain_stock.holder, batch, rain_radius_m): return false
 		weather.rate_mm_h = rain_mm_h
 		book.create_world(LAB.data.weather.collection.id, "world", collector)
 	elif stock_mg == 0:
@@ -501,9 +621,35 @@ func fill(start_cast := true) -> bool:
 			if not _land(): return false
 		flow.receipts.drain()
 	stage.warmup_pools(true)
-	if not _ensure_phase(graph): return false
+	if not _ensure_phase(graph) or not world.register(water): return false
 	if not _publish_pool(0.) or (start_cast and program and not cast(program)): return false
 	return not local or water.publish(bus)
+
+
+## An opening inventory on the same provenance as the selected graph.
+## The measured volume must fit the existing grant or upstream holder.
+func occupy(geometry: Dictionary, temperature_k: float, motion: Vector3, spin: Vector3) -> bool:
+	if not water.quadrature or not water.phase or water.issued or not geometry or retained_mg: return false
+	var q = water.quadrature
+	var proposal: PackedByteArray = q.prepare_stock(water,geometry.frame,geometry.triangles,
+		temperature_k,0,motion,spin)
+	if proposal.is_empty(): return false
+	var mg := proposal.decode_s64(16)
+	if mg<1 or mg>capacity_mg: return false
+	var book := flow.ledger
+	var batch := water.lot
+	var source := well.holder.world_id
+	if creating:
+		source = issuer.holder.world_id
+		var funded := book.commit_arcane_creation(mana.account_id,"retained/"+batch,source,batch,
+			medium,mg,int(Admission.TARIFF.data.creation_micro_per_mg))
+		if funded.created_mg!=mg: return false
+		created_mg = mg
+	elif batch!=LOT or flow.mobile_mg(well.holder,batch)<mg: return false
+	if not book.split_lot(source,ID,batch,mg): return false
+	flow.refresh_profile(book.world(source))
+	retained_mg = mg
+	return q.open_solid(water,proposal) and water.publish(bus)
 
 
 func hand_over() -> bool:
@@ -530,7 +676,10 @@ func level_m() -> float:
 func _run(dt: float) -> void:
 	_drawn_mg = 0
 	_flow_readout.clear()
-	var opening := mana.available_micro
+	lift_ns = Vector2.ZERO
+	entrain_ns = Vector2.ZERO
+	var opening := mana.available_micro if mana else 0
+	for item in live: item.step(flow,stage,ACTOR,mana.account_id,dt)
 	if runner.running:
 		for key in _commands:
 			var knob: String = "/" + key if program == "study" else key
@@ -538,6 +687,8 @@ func _run(dt: float) -> void:
 			if _intakes.has(key):
 				var can_feed: bool = not growing or creating or thermal_enabled
 				strength *= _supply_gain if tap_open and can_feed else 0.
+			elif dispersions.has(key):
+				if not volatile_open: strength = 0.
 			elif _formation.has(key):
 				if not formation_enabled: strength = 0.
 			elif not (thermal_enabled if _thermal.has(key) else fields_enabled):
@@ -546,7 +697,7 @@ func _run(dt: float) -> void:
 		runner.advance(dt)
 		last_error = runner.failure_reason()
 		if not runner.running: power = 0.
-	_paid += opening - mana.available_micro
+	if mana: _paid += opening - mana.available_micro
 
 
 func _read_receipts() -> void:
@@ -562,7 +713,12 @@ func _read_receipts() -> void:
 		elif receipt.capability == "flow_supply":
 			supply_state = receipt.facts.state
 		elif receipt.capability == "fluid_influence":
-			_flow_readout[receipt.source] = receipt.changes.impulse_ns
+			var impulse: float = receipt.changes.impulse_ns
+			var liquid: float = receipt.changes.liquid_ns
+			_flow_readout[receipt.source] = _flow_readout.get(receipt.source,0.)+impulse
+			var split := Vector2(liquid,impulse-liquid)
+			if receipt.facts.counter_gravity: lift_ns += split
+			if receipt.facts.entrain: entrain_ns += split
 	if supply_state == "exhausted" or (_drawn_mg > 0 and (water.mass_mg >= capacity_mg or remaining_mg() <= 0)):
 		tap_open = false
 
@@ -580,12 +736,14 @@ func _land() -> bool:
 
 
 func _publish_dispersed(dt: float) -> bool:
-	var current := water.dispersed.mass_mg > 0 or (weather != null and weather.airborne.mass_mg > 0)
+	var detached := water.quadrature.dispersed_view() if water.quadrature else {}
+	var current := not detached.is_empty() or water.dispersed.mass_mg > 0 or (weather != null and weather.airborne.mass_mg > 0)
 	if not current and not _aerial_live: return true
 	_aerial_live = current
 	var groups := []
 	if weather and weather.airborne.mass_mg: groups.append(weather.airborne.snapshot())
 	if water.dispersed.mass_mg: groups.append(water.dispersed.snapshot())
+	if detached: groups.append(detached)
 	return bus.publish(&"flow_transfer", {"world_id":ID, "phenomenon_id":ID, "medium":"water",
 		"world_generation":water.generation, "revision":water.revision, "bed_y":water.bed_y,
 		"dt_s":dt, "transferred_mg":0, "dispersed":groups, "lot":water.lot})
@@ -629,20 +787,28 @@ func _publish_pool(dt: float) -> bool:
 		"velocity": Vector3.UP * rate / (water.material.density_kg_m3 * BASIN.x * BASIN.y)})
 
 
-func step(dt: float) -> bool:
-	if not water.current():
+func step(dt: float, defer_readout := false) -> bool:
+	if water and not water.current():
 		water.publish(bus)
 		return false
 	if not is_finite(dt) or dt <= 0. or dt > .1:
 		return false
 	if weather and not weather.emit(dt, water.material.density_kg_m3): return false
-	if not water.begin_world_step(): return false
-	_run(dt)
-	if not water.advance(dt): return false
+	if not world.advance(dt,_run):
+		if not last_error: last_error = "world_step"
+		return false
 	if weather: weather.advance(water.gravity, dt)
-	if not water.custody and Flow.Registry.pair(medium).wet_surface:
+	if water and not water.custody and Flow.Registry.pair(medium).wet_surface:
 		if not _land() or not _receive(dt): return false
 		if not water.settle(film) or not film.publish(bus): return false
+	if air:
+		if weather and not weather.airborne.contribute_kg(Vector3.UP): return false
+		if water and not water.dispersed.contribute_kg(Vector3.UP): return false
 	_read_receipts()
 	stage.advance(dt)
-	return water.publish(bus) and _publish_pool(dt) and _publish_dispersed(dt)
+	return defer_readout or publish_step(dt)
+
+
+func publish_step(dt: float) -> bool:
+	if not world.publish_air(bus,dt): return false
+	return not water or (water.publish(bus) and _publish_pool(dt) and _publish_dispersed(dt))

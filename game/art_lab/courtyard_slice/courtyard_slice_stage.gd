@@ -16,6 +16,11 @@ const ICE_ARSENAL_LABELS := ["择冰悬停", "碎冰齐射", "借水冰障", "�
 const POISE_BREAK_LIMIT := 3
 const CLEAVE_IMPULSE_NS := 270.0
 const Reflection = preload("res://art_kit/B_media/water/water_emitter_reflection.gd")
+const Member = preload("res://runtime/material_member.gd")
+const MemberFlow = preload("res://world_law/capabilities/material_flow.gd")
+const MemberFinish = preload("res://art_kit/B_media/rock/stone_section.tres")
+var _members: Array[Member] = []
+var _material_flow: MemberFlow
 const Spalls = preload("res://art_kit/architecture/meshes/balustrade_rubble_kit.glb")
 const Stone = preload("res://art_kit/B_media/rock/rock_stylized.tres")
 const BAKE = "res://art_lab/courtyard_slice/lightmaps/courtyard_slice.lmbake"
@@ -360,6 +365,8 @@ func _channel_wisps() -> void:
 	pool.position.y=.69
 
 func _scatter_spalls() -> void:
+	_members.clear()
+	_material_flow = MemberFlow.new(world.ledger) if OS.get_cmdline_user_args().has("--material-stock") else null
 	var donor := Spalls.instantiate()
 	var stones := donor.find_children("Spall_*","MeshInstance3D",true,false)
 	# Six pieces lie in the west fall. Two nearer nave voussoirs are within
@@ -368,9 +375,31 @@ func _scatter_spalls() -> void:
 	for i in marks.size():
 		var source: MeshInstance3D=stones[[0,1,0,2,1,0,1,0][i]]
 		var size := [1.76,1.93,1.62,2.36,1.68,1.53,1.52,1.34][i] as float
+		var id := "stone/%d"%i
+		var piece:=MeshInstance3D.new()
+		piece.mesh=source.mesh
+		piece.gi_mode=GeometryInstance3D.GI_MODE_DYNAMIC
+		piece.material_override=Stone
+		var center := piece.mesh.get_aabb().get_center()
+		piece.transform=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),-center*size)
+		var placement := Transform3D(Basis(Vector3.UP,i*2.399),
+			marks[i]+Vector3.UP*(piece.mesh.get_aabb().size.y*size*.5+.013))
+		# Choose an owner before constructing any legacy physics body.
+		# Material stock uses the mesh's volume and its actual world pose.
+		if _material_flow:
+			var member := Member.new()
+			world.add_child(member)
+			$RubbleSpawnRoot.add_child(piece)
+			piece.transform = placement*piece.transform
+			if member.take(piece,_material_flow,id,"rock",MemberFinish,288.):
+				_members.append(member)
+			else:
+				member.free()
+				push_error("Rejected closed solid " + id)
+			piece.free()
+			continue
 		var rock := RigidBody3D.new()
 		rock.name="Spall%d"%(i+1)
-		var id := "stone/%d"%i
 		rock.set_meta("world_id",id)
 		rock.mass=16.+i*2.5
 		rock.contact_monitor=true
@@ -380,20 +409,13 @@ func _scatter_spalls() -> void:
 		rock.linear_damp=.24
 		$RubbleSpawnRoot.add_child(rock)
 		rock.add_to_group("world_body")
-		var piece:=MeshInstance3D.new()
-		piece.mesh=source.mesh
-		piece.gi_mode=GeometryInstance3D.GI_MODE_DYNAMIC
-		piece.material_override=Stone
 		rock.add_child(piece)
-		var center := piece.mesh.get_aabb().get_center()
-		piece.transform=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),-center*size)
 		var hull := piece.mesh.create_convex_shape()
 		hull.points=piece.transform*hull.points
 		var collision:=CollisionShape3D.new()
 		collision.shape=hull
 		rock.add_child(collision)
-		rock.rotation.y=i*2.399
-		rock.position=marks[i]+Vector3.UP*(piece.mesh.get_aabb().size.y*size*.5+.013)
+		rock.transform=placement
 		var rec=world.ledger.create_world(id,"courtyard",rock)
 		var extent := hull.get_debug_mesh().get_aabb().size
 		rec.geometry.comminution_span_m = extent[extent.max_axis_index()]
@@ -401,6 +423,11 @@ func _scatter_spalls() -> void:
 		world.ledger.issue_lot(id,id+"/lot","rock",roundi(rock.mass*1.e6))
 		rocks.append(rock)
 	donor.free()
+	# The first material owner drives the shared interval. Bodies still
+	# keep independent lots and leases, even after a split.
+	for i in range(1,_members.size()):
+		if not _members[0].stock.share_motion(_members[i].stock):
+			push_error("Material neighbours could not join the courtyard step")
 
 func _update_view(delta := 0.0) -> void:
 	if not is_equal_approx(lens._pitch, home_pitch_degrees):
@@ -732,6 +759,13 @@ func _build_hud() -> void:
 
 func _physics_process(dt: float) -> void:
 	if not is_node_ready() or capture_hold:return
+	if _material_flow:
+		if _members and not _members[0].stock.advance(dt):
+			push_error("Material member lost its world binding")
+			return
+		for member in _members:
+			if not member.skin.observe(member.stock): return
+		_material_flow.receipts.drain()
 	var fixed_moon: bool = lights.moonlight.global_basis.z.is_equal_approx(moon_batches.moon_direction)
 	for light in shadow_lights:
 		if light.shadow_enabled and light.is_visible_in_tree():

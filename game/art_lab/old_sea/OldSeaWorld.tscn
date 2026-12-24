@@ -1,0 +1,91 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://art_lab/old_sea/old_sea.gd" id="scene"]
+[ext_resource type="Script" path="res://art_lab/old_sea/walker.gd" id="walk"]
+[ext_resource type="Script" path="res://art_lab/old_sea/guide.gd" id="guide"]
+[ext_resource type="Script" path="res://runtime/courtyard_actors/humanoid_rig_adapter.gd" id="rig"]
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/blocks/Ground.scn" id="ground"]
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/blocks/Shore.scn" id="shore"]
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/blocks/Roads.scn" id="roads"]
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/blocks/Arcade.scn" id="arcade"]
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/blocks/Landmarks.scn" id="land"]
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/blocks/Levels.scn" id="level"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+radius = 0.31
+height = 1.8
+
+[sub_resource type="Environment" id="sky"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_sky_contribution = 0.0
+tonemap_mode = 4
+tonemap_exposure = 1.27
+ssao_enabled = true
+ssao_radius = 1.7
+ssao_intensity = 2.45
+ssao_power = 1.7
+ssao_light_affect = 0.36
+fog_enabled = true
+fog_mode = 1
+fog_light_energy = 1.05
+fog_density = 0.78
+fog_sky_affect = 0.03
+fog_depth_curve = 1.48
+fog_depth_begin = 34.0
+fog_depth_end = 3020.0
+
+[node name="OldSeaWorld" type="Node3D"]
+script = ExtResource("scene")
+
+[node name="Atmosphere" type="WorldEnvironment" parent="."]
+environment = SubResource("sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+shadow_bias = 0.035
+shadow_normal_bias = 1.3
+directional_shadow_max_distance = 135.0
+directional_shadow_blend_splits = true
+
+[node name="Site" type="Node3D" parent="."]
+
+[node name="Ground" parent="Site" instance=ExtResource("ground")]
+[node name="Shore" parent="Site" instance=ExtResource("shore")]
+[node name="Roads" parent="Site" instance=ExtResource("roads")]
+[node name="Arcade" parent="Site" instance=ExtResource("arcade")]
+[node name="Landmarks" parent="Site" instance=ExtResource("land")]
+[node name="Levels" parent="Site" instance=ExtResource("level")]
+
+[node name="Walker" type="CharacterBody3D" parent="."]
+position = Vector3(-94, 26.21, 690)
+collision_layer = 2
+floor_constant_speed = true
+floor_snap_length = 0.29
+floor_max_angle = 0.89
+safe_margin = 0.002
+script = ExtResource("walk")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walker"]
+position = Vector3(0,0.9,0)
+shape = SubResource("capsule")
+
+[node name="HumanoidRig" type="Node3D" parent="Walker"]
+script = ExtResource("rig")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Walker/HumanoidRig"]
+
+[node name="View" type="Camera3D" parent="Walker"]
+current = true
+fov = 46.0
+near = 0.075
+far = 4700.0
+
+[node name="Guide" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("guide")

@@ -429,6 +429,8 @@ static func _meter(node: Dictionary, rule: Dictionary, water: Parcels, id: Strin
 		var previous := water.issued
 		if node.has("memory") and node.memory.window and water.quadrature:
 			for part in node.slices: part.selection_mask = node.memory.sample.bit
+		if _solid(op) and water.quadrature and not water.quadrature.can_deposit(water,node):
+			return "solid_transfer_refused"
 		if node.issue_micro > 0:
 			if not runner.issue_flow(node, key, water.lot, node.due_mg):
 				return "creation_refused"

@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://art_lab/atomic_studio/hydric/solids/flared_outlet.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="Foot"]
+size = Vector3(1.082, 0.18, 1.082)
+
+[sub_resource type="BoxShape3D" id="Body"]
+size = Vector3(0.835, 1.602, 0.835)
+
+[sub_resource type="BoxShape3D" id="Chamber"]
+size = Vector3(0.461, 0.652, 0.652)
+
+[sub_resource type="BoxShape3D" id="Flange"]
+size = Vector3(0.328, 0.129, 0.538)
+
+[sub_resource type="BoxShape3D" id="Side"]
+size = Vector3(0.328, 0.408, 0.129)
+
+[node name="FlaredOutlet" type="StaticBody3D"]
+
+[node name="Cast" parent="." instance=ExtResource("1")]
+
+[node name="Foot" type="CollisionShape3D" parent="."]
+position = Vector3(-1.03, -1.03, 0)
+shape = SubResource("Foot")
+
+[node name="Body" type="CollisionShape3D" parent="."]
+position = Vector3(-1.03, -0.139, 0)
+shape = SubResource("Body")
+
+[node name="Chamber" type="CollisionShape3D" parent="."]
+position = Vector3(-0.4725, 0, 0)
+shape = SubResource("Chamber")
+
+[node name="Top" type="CollisionShape3D" parent="."]
+position = Vector3(-0.078, 0.268, 0)
+shape = SubResource("Flange")
+
+[node name="Bottom" type="CollisionShape3D" parent="."]
+position = Vector3(-0.078, -0.268, 0)
+shape = SubResource("Flange")
+
+[node name="Left" type="CollisionShape3D" parent="."]
+position = Vector3(-0.078, 0, -0.268)
+shape = SubResource("Side")
+
+[node name="Right" type="CollisionShape3D" parent="."]
+position = Vector3(-0.078, 0, 0.268)
+shape = SubResource("Side")
+

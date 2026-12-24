@@ -1,0 +1,155 @@
+{
+  "version": "0.5",
+  "id": "sheet_transfer",
+  "label": "在同一处短时散入有初速的有限可燃份额",
+  "proposal": {
+    "origin": "explicit_altar_proposal",
+    "study": "bounded_supply",
+    "intent": "在同一处短时散入有初速的有限可燃份额"
+  },
+  "semantic_boundary": {
+    "contexts": [
+      "precombat",
+      "combat"
+    ],
+    "allowed_media": [
+      "air"
+    ],
+    "excluded_media": [],
+    "allowed_mechanisms": [
+      "metered_dispersion"
+    ],
+    "excluded_mechanisms": []
+  },
+  "execution_boundary": {
+    "inputs": {
+      "aim": {
+        "type": "Locus"
+      }
+    },
+    "outputs": {},
+    "entry": "sustain",
+    "completion": {
+      "node": "sustain",
+      "event": "timeout"
+    },
+    "minimum_mana": 1,
+    "reserves": {},
+    "modifier_slots": {
+      "tracking": {
+        "kind": "aim_binding",
+        "choices": {
+          "fixed": "cast",
+          "follow": "live",
+          "begin": "enter"
+        }
+      }
+    },
+    "conflicts": []
+  },
+  "scope": {
+    "selector": {
+      "input": "aim",
+      "media": [
+        "air"
+      ],
+      "tags_all": [],
+      "acquire": true,
+      "radius_m": 0.186
+    },
+    "act": [
+      {
+        "node": "sustain",
+        "phase": "active",
+        "index": 0,
+        "aim": "aim"
+      }
+    ],
+    "collateral": "physical_transfer"
+  },
+  "recipe": {
+    "version": "0.5.flow.1",
+    "name": "在同一处短时散入有初速的有限可燃份额",
+    "scale": "medium",
+    "Concepts": [
+      {
+        "id": "substance",
+        "nature": "volatile"
+      }
+    ],
+    "Subjects": [
+      {
+        "id": "region_0",
+        "concept": "substance",
+        "kind": "Material",
+        "source": {
+          "kind": "Create",
+          "ref": "@caster"
+        },
+        "spatial": {
+          "carrier": "Region",
+          "reference": {
+            "anchor": "aim",
+            "bind": "live"
+          },
+          "geometry": {
+            "shape": "sphere",
+            "radius_m": 0.186
+          }
+        }
+      }
+    ],
+    "Relations": [],
+    "Processes": {
+      "entry": [
+        "sustain"
+      ],
+      "nodes": [
+        {
+          "id": "sustain",
+          "contract": "capacity",
+          "join": "all",
+          "enter": [],
+          "active": [
+            {
+              "op": "Create",
+              "ability": "metered_dispersion",
+              "target": "region_0",
+              "axis": "aim",
+              "selection": "mixture",
+              "rate_kg_s": 0.097,
+              "total_kg": 0.02,
+              "velocity_m_s": [
+                3.8,
+                0.5,
+                0
+              ]
+            }
+          ],
+          "exit": [],
+          "on": [
+            {
+              "event": "timeout",
+              "when": "always",
+              "to": []
+            },
+            {
+              "event": "release",
+              "when": "always",
+              "to": []
+            }
+          ]
+        }
+      ]
+    },
+    "Contracts": [
+      {
+        "id": "capacity",
+        "provider": "@caster",
+        "max_s": 14,
+        "mass_kg": 128.0
+      }
+    ],
+    "Expression": []
+  }
+}

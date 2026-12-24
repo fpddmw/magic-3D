@@ -52,7 +52,9 @@ static func frost_mass_mg(holder: Ledger.WorldRecord) -> int:
 
 
 static func liquid_film_mg(holder: Ledger.WorldRecord) -> int:
-	return maxi(0, wet_mass_mg(holder) - frost_mass_mg(holder))
+	# Attached rime has its own lots. Only glaze belongs to the wet film.
+	var rime := int(holder.components.get("surface",{}).get("host_frost_mass_mg",0))
+	return maxi(0,wet_mass_mg(holder)-maxi(0,frost_mass_mg(holder)-rime))
 
 
 static func loose_earth_mg(holder: Ledger.WorldRecord) -> int:

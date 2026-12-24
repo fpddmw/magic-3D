@@ -10,6 +10,7 @@ signal recovery_end
 signal clip_finished(clip: StringName)
 
 const Proxy = preload("res://runtime/courtyard_actors/humanoid_proxy.gd")
+const FootPlacement = preload("res://runtime/courtyard_actors/foot_placement.gd")
 const FRAME_SECONDS := 1.0 / 60.0
 const CHARACTER_DIR := "res://assets/models/characters/"
 const MOTION_DIR := "res://assets/animations/"
@@ -65,6 +66,7 @@ var _proxy_weapon: Node3D
 var _render_owner: Node3D
 var _hold_left := 0.0
 var _resume_speed := 1.0
+var _footing: FootPlacement
 
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
@@ -199,6 +201,10 @@ func set_assets(scene: PackedScene, motion: AnimationLibrary) -> Error:
 	skeleton = next_skeleton
 	bone_map = next_map
 	add_child(_model)
+	_footing = null
+	if scene and get_parent() is CharacterBody3D and _model.is_inside_tree():
+		_footing = FootPlacement.new()
+		_footing.bind(skeleton,_model,bone_map,get_parent())
 	_bind_cloth()
 	_sockets.clear()
 	for socket_name: StringName in SOCKET_BONES:
@@ -481,6 +487,8 @@ func hold_animation(seconds: float) -> void:
 
 
 func step(delta: float) -> void:
+	if _footing: _footing.restore()
+	var dt := delta
 	if _hold_left > 0.0:
 		var held := minf(delta, _hold_left)
 		_hold_left -= held
@@ -490,3 +498,5 @@ func step(delta: float) -> void:
 			animation_player.speed_scale = _resume_speed
 	if delta > 0.0:
 		animation_player.advance(delta)
+	if _footing and animation_player.current_animation in [&"idle",&"move"]:
+		_footing.place(get_parent(),dt)

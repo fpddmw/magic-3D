@@ -69,7 +69,7 @@ def _cast_profile(cast, nodes, contracts):
             has_sustained_active = True
         for op in node.get("active", []):
             ability = op.get("ability")
-            if ability in flow.OPERATIONS:
+            if ability in flow.OPERATIONS or "motion" in op or op.get("selection") == "mixture":
                 has_sustained_active = True
             if ability == "charge":
                 charge_contract = by_id[node["contract"]]
@@ -146,6 +146,7 @@ def export_dag(cast, dag_id=None):
                             "minimum": obligation.minimum, "spend": obligation.spend})
     contracts = sorted(recipe["Contracts"], key=lambda row: row["id"])
     return {
+        **({"cadence": processes["cadence"]} if "cadence" in processes else {}),
         "format": FORMAT,
         "version": "0.5",
         "id": dag_id or "_".join(rule.key for rule in cast.rules),
@@ -155,7 +156,7 @@ def export_dag(cast, dag_id=None):
         "entry": sorted(processes["entry"]),
         "nodes": nodes,
         "edges": sorted(edges, key=_compact_json),
-        "port_types": [kind.value for kind in PortType] + ([flow.FLOW.value] if recipe["version"] in (flow.EDITION, material_process.EDITION) else [])
+        "port_types": [kind.value for kind in PortType] + ([flow.FLOW.value] if recipe["version"] in (flow.EDITION, flow.ORGANIZED, material_process.EDITION) else [])
                       + ([flow.MATERIAL.value] if any(rule.selected.type == flow.MATERIAL for rule in cast.rules) else []),
         "ports": ports,
         "scope": scopes,
@@ -298,7 +299,7 @@ def fixture_casts():
     return cases
 
 
-def _flow_snapshot(settings, outlet, medium="water"):
+def _flow_snapshot(settings, outlet, medium="water", examples=()):
     """One motion domain, one lot. An outlet names a world pin, never a position supplied by a recipe."""
     actor = settings["actor"]
     rows = dict(settings["handles"])
@@ -321,7 +322,11 @@ def _flow_snapshot(settings, outlet, medium="water"):
         rows = {port: dict(row, medium=medium, lot=medium + "/0") for port, row in rows.items()}
     pins = {port: WorldAddress("world", site["id"], site["generation"], "position")
             for port, site in sites.items()}
-    bodies = [Body(pin.key, pin.generation, "site", Locus((0, 0, 0))) for pin in pins.values()]
+    bodies = [Body(pin.key, pin.generation, "site", Locus((0, 0, 0)), movable=False) for pin in pins.values()]
+    # Example members check offline eligibility. Regional acquisitions
+    # export a locus and predicate, never these member identities.
+    bodies.extend(Body(row["key"], 1, row["medium"], Locus((0, 0, 0)), row.get("tags", []))
+                  for row in examples)
     handles = {}
     for port, row in rows.items():
         pins[port] = WorldAddress("flow", row["id"], row["generation"])
@@ -333,19 +338,49 @@ def _flow_snapshot(settings, outlet, medium="water"):
     return WorldSnapshot(bodies, handles), pins
 
 
-def flow_casts(programs=None, *, outlet=None, processes=None, aims=None):
+def _regional_parameters(spec, parts):
+    # A region is plain data, with no ability to choose a clause or endpoint.
+    if type(spec) is not dict or spec.keys() != {"regions", "uses"}:
+        raise ValueError("expected regions and uses")
+    regions, uses = spec["regions"], spec["uses"]
+    if type(regions) is not dict or type(uses) is not dict or not uses.keys() <= parts.keys():
+        raise ValueError("bind regional inputs to existing occurrences")
+    result = {}
+    for key, params in uses.items():
+        if type(params) is not dict or not params or "geometry" in params:
+            raise ValueError("use a region reference and declared physical values")
+        values = dict(params)
+        if "region" in values:
+            name = values.pop("region")
+            if type(name) is not str or not name or name not in regions or type(regions[name]) is not dict:
+                raise ValueError("unknown region")
+            geo = dict(regions[name])
+            if "radius_m" in values:
+                geo["radius_m"] = values.pop("radius_m")
+            values["geometry"] = geo
+        result[key] = values
+    return result
+
+
+def flow_casts(programs=None, *, outlet=None, processes=None, aims=None, sources=None, inputs=None, organize=None):
     """Bind manual studies to a live-world snapshot using the regular linker."""
     settings = flow.read(flow.DATA / "assemblies.json")
+    mechanical_samples = flow.read(DATA / "motion" / "assemblies.json")["examples"]
     actor = settings["actor"]
     library = ClauseLibrary()
     for path in sorted((flow.DATA / "clauses").glob("*.json")):
         library.register(LearnedClause.load(path))
+    for clause in flow.read(DATA / "motion" / "clauses.json"):
+        library.register(LearnedClause.from_dict(clause))
     linker = ClauseLinker(library)
     result = {}
     fixtures = programs is None
     studies = dict(settings["programs"]) if fixtures else programs
     if fixtures:
+        organize = settings.get("organize", {})
         aims = settings.get("aims", {})
+        inputs = {name: {"regions": settings["regions"], "uses": uses}
+                  for name, uses in settings.get("parameters", {}).items()}
         processes = {}
         for name, item in flow.read(flow.DATA / "sequences.json").items():
             if name in studies:
@@ -357,15 +392,27 @@ def flow_casts(programs=None, *, outlet=None, processes=None, aims=None):
                                     or processes.keys() != studies.keys()
                                     or any(not isinstance(v, dict) for v in processes.values())):
         raise ValueError("expected a process map for each study")
+    if organize and not organize.keys() <= studies.keys():
+        raise ValueError("unknown study in organize")
+    if inputs and not inputs.keys() <= studies.keys():
+        raise ValueError("unknown study in regional inputs")
     if aims and not aims.keys() <= studies.keys():
         raise ValueError("unknown study in aim bindings")
+    if sources and (fixtures or outlet or not sources.keys() <= studies.keys()):
+        raise ValueError("expected one supply binding per study")
     for name, parts in studies.items():
-        sites = (aims or {}).get(name, {})
+        sites = dict((aims or {}).get(name, {}))
         if not sites.keys() <= parts.keys():
             raise ValueError("unknown occurrence in aim bindings")
-        selected = settings["bindings"].get(name) if fixtures else outlet
+        selected = settings["bindings"].get(name) if fixtures else (sources or {}).get(name, outlet)
+        values = _regional_parameters(inputs[name], parts) if inputs and name in inputs else {}
         uses_by_name = {}
         for key, value in parts.items():
+            value, marked, site = value.partition("@")
+            if marked:
+                if key in sites or not site:
+                    raise ValueError("give each occurrence one spatial reference")
+                sites[key] = site
             clause, _, slots = value.partition(":")
             modifiers = {}
             for item in slots.split(",") if slots else ():
@@ -373,31 +420,50 @@ def flow_casts(programs=None, *, outlet=None, processes=None, aims=None):
                 if not sep or not slot or not choice or slot in modifiers:
                     raise ValueError("expected distinct slot=choice modifiers")
                 modifiers[slot] = choice
+            if key in values:
+                if "intervention" in modifiers:
+                    raise ValueError("duplicate regional inputs")
+                modifiers["intervention"] = values[key]
             uses_by_name[key] = (clause, modifiers)
-        media = {library[c].data["scope"]["selector"]["media"][0] for c, _ in uses_by_name.values()}
-        if len(media) != 1:
+        media = set()
+        examples = ()
+        for clause, _ in uses_by_name.values():
+            data = library[clause].data
+            if data["scope"]["selector"]["acquire"]:
+                examples = mechanical_samples
+            else:
+                media.update(data["scope"]["selector"]["media"])
+        if len(media) > 1:
             raise ValueError("one material domain per study")
-        world, pins = _flow_snapshot(settings, selected, media.pop())
+        world, pins = _flow_snapshot(settings, selected, next(iter(media), "water"), examples)
         uses = []
         for key, (clause, modifiers) in uses_by_name.items():
-            inputs = library[clause].data["execution_boundary"]["inputs"]
-            if "collection" in inputs and "collection" not in pins:
+            ports = library[clause].data["execution_boundary"]["inputs"]
+            if "collection" in ports and "collection" not in pins:
                 raise ValueError("bind an existing stream with --weather")
-            if "outlet" in inputs and "outlet" not in pins:
+            if "outlet" in ports and "outlet" not in pins:
                 raise ValueError("bind a creation outlet explicitly with --outlet")
-            bindings = {k: pins[k] for k in inputs}
+            bindings = {k: pins[k] for k in ports}
             if key in sites:
                 # A second spatial reference is a live position, never a
                 # substitute for an intake, grant, material or heat port.
                 site = sites[key]
                 if (site not in {"aim", *settings.get("loci", {})}
-                        or inputs.get("aim", {}).get("type") != "Locus"):
+                        or ports.get("aim", {}).get("type") != "Locus"):
                     raise ValueError("invalid spatial reference")
                 bindings["aim"] = pins[site]
             uses.append(ClauseUse(key, clause, bindings, modifiers))
         result[name] = linker.compose(uses, world=world, actor=actor, mana_budget=300,
-                                      processes=(processes or {}).get(name))
+                                      processes=(processes or {}).get(name), organize=(organize or {}).get(name))
     return result
+
+
+def motion_casts(programs=None, *, outlet=None):
+    """Motion examples use the same bindings, tariff and linker as flow."""
+    if programs is not None:
+        return flow_casts(programs, outlet=outlet)
+    data = flow.read(DATA / "motion" / "assemblies.json")
+    return flow_casts(data["programs"], sources=data.get("bindings"))
 
 
 def main():
@@ -407,6 +473,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare checked-in fixtures")
     parser.add_argument("--flow", action="store_true", help="export the scoped fluid studies")
+    parser.add_argument("--motion", action="store_true", help="export independent mechanical contributions")
     sources = parser.add_mutually_exclusive_group()
     sources.add_argument("--weather", action="store_true", help="bind to falling material already in the world")
     sources.add_argument("--outlet", choices=sorted(flow.read(flow.DATA / "assemblies.json")["creation"]["outlets"]),
@@ -416,22 +483,37 @@ def main():
     parser.add_argument("--processes", type=Path, help="bounded process contracts by occurrence for --flow --study")
     parser.add_argument("--aim", action="append", default=[], metavar="RULE=SITE",
                         help="bind a clause's aim to an independent laboratory position")
+    parser.add_argument("--inputs", type=Path, help="shared regions and bounded inputs by occurrence")
+    parser.add_argument("--organize", type=Path, help="bounded organization for --flow --study")
     args = parser.parse_args()
+    if args.organize and not (args.study and args.flow):
+        parser.error("--organize requires --flow --study")
+    if args.inputs and not (args.flow and args.study):
+        parser.error("--inputs requires --flow --study")
+    if args.motion and (args.flow or args.weather or args.processes or args.aim):
+        parser.error("--motion uses RULE=CLAUSE[@LOCUS]")
     if args.processes and not args.study:
         parser.error("--processes requires a study")
     if args.aim and not args.study:
         parser.error("--aim requires a study")
     if (args.outlet or args.weather) and not args.study:
-        parser.error("selecting a flow source requires --flow --study")
+        parser.error("selecting a flow source requires --flow or --motion with --study")
     if args.study:
-        if not args.flow or args.check:
-            parser.error("--study requires --flow and cannot update or check fixtures")
+        if not (args.flow or args.motion) or args.check:
+            parser.error("--study requires --flow or --motion and cannot update or check fixtures")
         parts = {}
         for text in args.study:
             key, _, clause = text.partition("=")
             if not key or not clause or key in parts:
                 parser.error("give each studied clause a distinct rule key as RULE=CLAUSE")
             parts[key] = clause
+        if args.motion:
+            try:
+                study = motion_casts({"study": parts}, outlet=args.outlet)["study"]
+            except (ValueError, KeyError, OSError) as exc:
+                parser.error(str(exc))
+            sys.stdout.buffer.write(dag_bytes(study, dag_id="study"))
+            return
         aims = {}
         for text in args.aim:
             key, _, site = text.partition("=")
@@ -441,12 +523,25 @@ def main():
         try:
             study = flow_casts({"study": parts}, outlet="weather" if args.weather else args.outlet,
                                aims={"study": aims},
+                               organize={"study": flow.read(args.organize)} if args.organize else None,
+                               inputs={"study": flow.read(args.inputs)} if args.inputs else None,
                                processes={"study": flow.read(args.processes)} if args.processes else None)["study"]
         except (ValueError, KeyError, OSError) as exc:
             parser.error(str(exc))
         sys.stdout.buffer.write(dag_bytes(study, dag_id="study"))
         return
     output = flow.DATA / "admitted" if args.flow else DATA / "admitted_dags"
+    if args.motion:
+        path = DATA / "motion" / "admitted.json"
+        dags = {name: export_dag(cast, name) for name, cast in motion_casts().items()}
+        payload = "{\n"+",\n".join("  "+json.dumps(k)+": "+_compact_json(v) for k,v in dags.items())+"\n}\n"
+        if args.check:
+            if path.read_text("utf-8") != payload:
+                parser.exit(1, "outdated motion export\n")
+        else:
+            path.write_text(payload, "utf-8")
+        print(f"{len(dags)} motion DAGs {'verified' if args.check else 'exported'}")
+        return
     if not args.check:
         output.mkdir(exist_ok=True)
     cases = flow_casts() if args.flow else fixture_casts()

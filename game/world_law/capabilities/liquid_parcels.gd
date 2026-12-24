@@ -43,6 +43,8 @@ var _closed_count := 0
 var revision := 0
 var step_s := 0.
 var _paid := {}
+var _contributions := {}
+var _interval := 0.
 
 
 ## Opt in before the first transfer. The coarse rows remain the accounting
@@ -526,27 +528,53 @@ func couple_solids(parent: Node3D, mirror_bed := true) -> bool:
 	return false
 
 
+## Independent neighbouring solids stay on their own ledgers. All
+## members read back the same Jolt interval before any new shape is sent.
+func share_motion(body) -> bool:
+	return quadrature!=null and not custody and quadrature.join(self,body)
+
+
+func unshare_motion(body) -> void:
+	if quadrature: quadrature.leave(self,body)
+
+
 func begin_world_step() -> bool:
 	if not is_instance_valid(solids) or _begun==revision: return true
-	if not solids.begin_step(self): return false
+	if not solids.begin_step(self,quadrature.coordinator() if quadrature else null): return false
 	_begun = revision
 	return true
 
 
 func advance(dt: float) -> bool:
-	if not begin_world_step(): return false
-	# All runners have sampled the same previous commit at this boundary.
-	observations.clear()
-	if is_instance_valid(solids): solids.commit_contacts(self,dt)
-	var contributions := _paid
-	_paid = {}
-	if not current() or dt <= 0. or not is_finite(dt) or dt > .1:
-		return false
+	if quadrature: return quadrature.advance(self,dt)
 	if custody:
-		if not contributions.is_empty() or not custody.follow(self): return false
+		if not is_finite(dt) or dt<=0. or dt>.1 or not current() or not begin_world_step(): return false
+		if not _paid.is_empty() or not custody.follow(self): return false
+		observations.clear()
 		step_s = dt
 		revision += 1
 		return true
+	if not begin_motion(dt): return false
+	integrate(dt)
+	return finish_motion()
+
+
+func take_fields() -> Array:
+	var fields := _offered
+	_offered = []
+	return fields
+
+
+## All independent phases use this same boundary, including the member
+## coordinating the shared step. Each carries its own paid fields.
+func begin_motion(dt: float) -> bool:
+	if custody or not current() or dt<=0. or not is_finite(dt) or dt>.1 or not begin_world_step(): return false
+	observations.clear()
+	if is_instance_valid(solids): solids.commit_contacts(self,dt)
+	_interval = dt
+	_contributions = _paid
+	_paid = {}
+	var contributions := _contributions
 	var sources := contributions.keys()
 	sources.sort()
 	for id in sources:
@@ -563,11 +591,7 @@ func advance(dt: float) -> bool:
 			_refine()
 	if quadrature:
 		if not phase or not phase.advance(self,dt): return false
-		var fields := _offered
-		_offered = []
-		if not quadrature.integrate(self,fields): return false
-		if dispersed.mass_mg: dispersed.advance_free(gravity,dt)
-		if is_instance_valid(solids) and not solids.publish_shapes(self): return false
+		return true
 	elif phase:
 		if not phase.advance(self,dt): return false
 		if phase.solid_mg:
@@ -581,16 +605,28 @@ func advance(dt: float) -> bool:
 	# selected shares contribute to the same force and impulse ceilings.
 	for row: Dictionary in contributions.values():
 		var applied: Influence = row.field
-		if applied.phase.is_empty(): continue
 		applied.participation.clear()
 		if structure:
 			for i in serials.size(): applied.participation[serials[i]] = structure.fraction[i]
-	if not quadrature: integrate(dt)
+	return true
+
+
+func finish_motion() -> bool:
+	var dt := _interval
+	if quadrature:
+		if dispersed.mass_mg: dispersed.advance_free(gravity,dt)
+		if is_instance_valid(solids) and not solids.publish_shapes(self): return false
+	var contributions := _contributions
+	_contributions = {}
+	var sources := contributions.keys()
+	sources.sort()
 	for id in sources:
 		var field: Influence = contributions[id].field
 		if field.requested_ns <= 0.: continue
 		flow.publish(id, world_id, "fluid_influence", "mechanical", {"position": field.frame.origin},
-			{"lot": lot, "requested_ns": field.requested_ns}, {"impulse_ns": field.applied_ns, "work_j": field.work_j})
+			{"lot":lot, "requested_ns":field.requested_ns, "counter_gravity":field.action==Influence.WEIGHT,
+				"entrain":field.entrain, "phase":field.phase, "captured":field.selection_token!=0},
+			{"impulse_ns":field.applied_ns, "liquid_ns":field.liquid_ns, "work_j":field.work_j})
 	step_s = dt
 	revision += 1
 	return true
@@ -631,3 +667,11 @@ func publish(bus: Object) -> bool:
 
 func allows_flow(book: RefCounted, key: String, batch: String, right: String) -> bool:
 	return not custody and flow != null and flow.ledger == book and world_id == key and lot == batch and right == "act" and current()
+
+
+func solid_law():
+	return phase.law
+
+
+func solid_mass() -> int:
+	return phase.solid_mg if phase else 0

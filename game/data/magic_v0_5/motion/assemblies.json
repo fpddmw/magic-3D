@@ -1,0 +1,251 @@
+{
+  "examples": [
+    {
+      "key": "member",
+      "medium": "rock"
+    },
+    {
+      "key": "volume",
+      "medium": "air"
+    }
+  ],
+  "programs": {
+    "centre": {
+      "centre": "centre"
+    },
+    "tip": {
+      "tip": "tip"
+    },
+    "twist": {
+      "balance": "balance",
+      "tip": "tip",
+      "other": "other"
+    },
+    "lower": {
+      "balance": "balance",
+      "altitude": "altitude"
+    },
+    "one": {
+      "one": "one"
+    },
+    "selective": {
+      "selective": "selective"
+    },
+    "balance": {
+      "balance": "balance"
+    },
+    "arrest": {
+      "balance": "balance",
+      "sink": "sink"
+    },
+    "rest": {
+      "balance": "balance",
+      "still": "still"
+    },
+    "grip": {
+      "balance": "balance",
+      "altitude": "altitude",
+      "level": "level"
+    },
+    "nudge": {
+      "nudge": "nudge"
+    },
+    "flick": {
+      "balance": "balance",
+      "altitude": "altitude",
+      "tap": "tap"
+    },
+    "gathering": {
+      "balance": "balance",
+      "eddy": "eddy",
+      "gather": "gather"
+    },
+    "chill": {
+      "balance": "balance",
+      "altitude": "altitude",
+      "chill_region": "chill_region"
+    },
+    "initial": {
+      "present": "present",
+      "fixed": "fixed"
+    },
+    "incoming": {
+      "enter": "enter",
+      "intake": "intake"
+    },
+    "rise_all": {
+      "weighted": "weighted",
+      "rise": "rise"
+    },
+    "some": {
+      "share": "share",
+      "rise": "rise"
+    },
+    "gradient": {
+      "outer": "outer",
+      "rise": "rise"
+    },
+    "separate": {
+      "balance": "balance",
+      "left": "one",
+      "right": "one@pivot"
+    },
+    "veer": {
+      "balance": "balance",
+      "altitude": "altitude",
+      "bend": "bend"
+    },
+    "rotate": {
+      "balance": "balance",
+      "altitude": "altitude",
+      "bend": "bend",
+      "enclose": "enclose"
+    },
+    "retained": {
+      "centre": "centre",
+      "balance": "balance:portion=stock",
+      "altitude": "altitude:portion=stock"
+    },
+    "branch": {
+      "centre": "centre",
+      "balance": "balance:portion=positive",
+      "altitude": "altitude:portion=positive"
+    },
+    "reverse": {
+      "centre": "centre",
+      "balance": "balance:portion=negative",
+      "altitude": "altitude:portion=negative"
+    },
+    "solid_retained": {
+      "balance": "balance:portion=ice",
+      "altitude": "altitude:portion=ice",
+      "warm": "supply_heat",
+      "cool": "chill_region"
+    },
+    "bulk_retained": {
+      "balance": "balance:portion=stock",
+      "altitude": "altitude:portion=stock",
+      "warm": "supply_heat",
+      "cool": "chill_region"
+    },
+    "fluid_retained": {
+      "balance": "balance:portion=flow",
+      "altitude": "altitude:portion=flow",
+      "warm": "supply_heat",
+      "cool": "chill_region"
+    },
+    "local_retained": {
+      "balance": "balance:portion=positive",
+      "altitude": "altitude:portion=positive",
+      "warm": "supply_heat",
+      "cool": "chill_region"
+    },
+    "prior": {
+      "balance": "balance:portion=stock",
+      "altitude": "altitude:portion=stock",
+      "inlet": "round_inlet",
+      "cool": "chill_region"
+    },
+    "renew": {
+      "balance": "balance:portion=present",
+      "altitude": "altitude:portion=present",
+      "inlet": "round_inlet",
+      "cool": "chill_region"
+    },
+    "material_point": {
+      "balance": "balance:portion=point,limit=one",
+      "reach": "reach:portion=point,limit=one",
+      "still": "still:portion=point,limit=one"
+    },
+    "local_traction": {
+      "traction": "traction"
+    },
+    "cross_axes": {
+      "balance": "balance",
+      "up": "altitude",
+      "lateral": "altitude@pivot"
+    },
+    "circulation": {
+      "balance": "balance",
+      "up": "rise",
+      "turn": "bend",
+      "limit": "enclose"
+    },
+    "transport_air": {
+      "drive": "air_push"
+    },
+    "circulate_air": {
+      "turn": "air_turn",
+      "lift": "air_lift@pivot"
+    },
+    "air_shear": {
+      "drive": "air_push",
+      "turn": "air_turn@pivot"
+    },
+    "counterflow": {
+      "drive": "air_push",
+      "opposing": "air_push@pivot"
+    },
+    "still_air": {
+      "drive": "air_push",
+      "arrest": "air_brake@pivot"
+    },
+    "pressure": {
+      "wave": "air_pulse"
+    },
+    "crossing": {
+      "drive": "air_push",
+      "wave": "air_pulse@pivot"
+    },
+    "cross_flux": {
+      "inlet": "round_inlet",
+      "drive": "air_push"
+    },
+    "cross_front": {
+      "inlet": "round_inlet",
+      "drive": "air_push",
+      "cool": "chill_region"
+    },
+    "heat_volume": {
+      "warm": "heat_liquid"
+    },
+    "lift_volume": {
+      "warm": "heat_liquid",
+      "drive": "air_push"
+    },
+    "condense_volume": {
+      "warm": "heat_liquid",
+      "cool": "extract_heat",
+      "turn": "air_turn@pivot",
+      "drive": "air_push"
+    },
+    "air_cool": {
+      "drive": "air_push",
+      "cool": "chill_region"
+    },
+    "cross_swell": {
+      "drive": "air_push@pivot",
+      "push": "push_liquid",
+      "spin": "orbit_liquid"
+    },
+    "crest": {
+      "drive": "air_push@pivot",
+      "push": "push_liquid"
+    },
+    "free_cross": {
+      "drive": "air_push",
+      "wave": "air_pulse@pivot",
+      "cool": "chill_region"
+    },
+    "heat_pulse": {
+      "warm": "heat_liquid",
+      "wave": "air_pulse"
+    }
+  },
+  "bindings": {
+    "prior": "fixed",
+    "renew": "fixed",
+    "cross_flux": "fixed",
+    "cross_front": "fixed"
+  }
+}

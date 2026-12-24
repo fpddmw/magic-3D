@@ -1,4 +1,4 @@
-"""Controlled v0.5 six-face extension for independent contributions to a fluid.
+"""Controlled v0.5 six-face extension for finite motion and material contributions.
 
 One node per studied clause. Combining clauses requires a second admission.
 Neither motion samples nor renderer parameters are authored here.
@@ -16,7 +16,97 @@ from tools.magic_dsl_v0_3.schema import REG, read
 DATA = Path(__file__).resolve().parents[2] / "game/data/magic_v0_5/flow"
 T = read(DATA / "tariff.json")
 MATERIALS = read(DATA / "materials.json")
+MOTION = read(DATA / "motion_contract.json")
+GAS = read(DATA / "mixture_contract.json")
 EDITION = T["edition"]
+ORGANIZED = "0.5.flow.3"
+
+
+def organize(recipe, plans, tree):
+    """G1 lowers one cadence to ordinary release edges, after local renaming."""
+    path = "organize"
+    _fields(tree, "on body", path)
+    body = tree["body"]
+    _fields(body, "cadence prepare trigger release", path)
+    check(body["cadence"] == "coil_snap", path, "unknown cadence")
+
+    def leaves(node, depth=0):
+        check(depth <= REG["limits"]["nodes"], path, "organize nesting limit")
+        if type(node) is dict and "all" in node:
+            _fields(node, "all", path)
+            check(type(node["all"]) is list and node["all"], path, "empty parallel")
+            return [k for child in node["all"] for k in leaves(child, depth + 1)]
+        _fields(node, "act", path)
+        key = node["act"]
+        check(type(key) is str and key in plans and len(plans[key].processes) == 1, path, "unknown action")
+        return [key]
+
+    _fields(body["release"], "act", path)
+    prep, post = leaves(body["prepare"]), leaves(body["release"])
+    host = tree["on"]
+    check(type(host) is str and host in prep and body["trigger"] == {host: "release"} and len(post) == 1
+          and len(set(prep + post)) == len(prep) + 1, path, "one trigger, one distinct successor")
+
+    def anchor(k):
+        rule = plans[k]
+        return dict(rule.bindings)[rule.selector.input]
+    check(all(anchor(k) == anchor(host) for k in prep + post), path, "different anchors")
+    schedule = dict(prepare=sorted(plans[k].entry for k in prep),
+                    trigger=plans[host].entry, release=plans[post[0]].entry)
+    proc = recipe["Processes"]
+    proc["entry"].remove(schedule["release"])
+    trigger = next(n for n in proc["nodes"] if n["id"] == schedule["trigger"])
+    next(edge for edge in trigger["on"] if edge["event"] == "release")["to"] = [schedule["release"]]
+    proc["cadence"] = schedule
+    recipe["version"] = ORGANIZED
+    recipe["Expression"] = [dict(cadence="coil_snap.1", **deepcopy(schedule))]
+
+
+def _check_cadence(proc, nodes, subjects, expression, path):
+    card = proc["cadence"]
+    _fields(card, "prepare trigger release", path)
+    prep, host, post = card["prepare"], card["trigger"], card["release"]
+    check(type(prep) is list and all(type(k) is str and k in nodes for k in prep)
+          and host in prep and type(post) is str and post in nodes and post not in prep
+          and prep == sorted(set(prep)) and sorted(proc["entry"]) == sorted(nodes.keys() - {post})
+          and expression == [dict(cadence="coil_snap.1", **card)], path, "invalid cadence binding")
+    modes = set()
+    flame = nodes[host]["active"][0].get("motion", {}).get("channel") == "flame"
+    for k, node in nodes.items():
+        check(node["on"] in ([dict(event="timeout", when="always", to=[]),
+                              dict(event="release", when="always", to=[post] if k == host else [])],
+                             [dict(event="release", when="always", to=[post] if k == host else []),
+                              dict(event="timeout", when="always", to=[])]), path, "invalid release edge")
+        check(len(node["active"]) == 1, path, "one action per use")
+        op = node["active"][0]
+        if op.get("selection") == "mixture":
+            check(flame and k not in prep and k != post, path, "source cannot drive cadence")
+            continue
+        m = op.get("motion", {})
+        mode = op.get("mode", op["ability"])
+        geo = subjects[op["target"]]["spatial"]["geometry"]
+        check(flame == (m.get("channel") == "flame"), path, "incompatible motion channels")
+        if flame:
+            check(geo["shape"] == "sphere" or geo["shape"] == "path" and len(geo["points_m"]) == 2,
+                  path, "unsupported flame footprint")
+        else:
+            check(m.get("support") == "bulk" and m.get("selection") == "once"
+                  and "follow" not in m, path, "unsupported membership")
+        if k == post:
+            check(mode == ("along" if flame else "impulse") and op.get("window_s", [0])[0] == 0,
+                  path, "invalid successor")
+            continue
+        if k in prep:
+            check(mode in ("tangent", "radial"), path, "unsupported preparation")
+        elif flame:
+            check(mode == "radial" and geo["shape"] == "sphere", path, "unsupported flame support")
+        else:
+            check(mode in ("plane", "counter_gravity"), path, "unsupported parallel support")
+        role = (mode, geo["shape"])
+        check(role not in modes, path, "duplicate driver")
+        modes.add(role)
+
+
 PUMP = "metered_gather"
 CREATE = "metered_create"
 INTERCEPT = "intercept_flux"
@@ -53,6 +143,9 @@ FLOW_SLOTS = {
     "guide_response": {"speed_m_s", "response_s", "reach_m"},
     "boundary_side": {"allowed_side"},
     "phase_filter": {"phase"},
+    "motion_material": {"follow"},
+    "motion_members": {"members"},
+    "motion_receiver": {"channel", "selection"},
     "material_reference": {"track", "seek_m"},
     "seed_layout": {"count", "span_m", "spread_rad"},
     "cross_section": {"section_m", "taper_m_inv"},
@@ -65,11 +158,97 @@ FLOW_SLOTS = {
 PORTS = (FLOW, MATERIAL)
 
 
+# A learned clause declares which bounded physical inputs may vary. They
+# cannot replace its receiver, mechanism, authority, target or mass limit.
+REGIONAL = {"geometry", "line_weights", "window_s"}
+VALVE = {"rise_s", "fade_s"}
+
+
+def regional_fields(op):
+    if op.get("selection") == "mixture":
+        if op["ability"] == "exchange_heat":
+            return REGIONAL | VALVE | {"direction", "holding", "transfer", "power_w", "total_j"}
+        if op["ability"] == "metered_dispersion":
+            if "power_w" in op:
+                return REGIONAL | VALVE | {"power_w", "total_j", "velocity_m_s"}
+            return REGIONAL | VALVE | {"rate_kg_s", "total_kg", "velocity_m_s"}
+    if "motion" in op:
+        if op["ability"] == "impulse":
+            return REGIONAL
+        # Vary an existing response only. The acquisition envelope and
+        # target distance are independent and both are checked at admission.
+        fields = REGIONAL | {"holding", "rise_s"} | ({"response_s", "speed_m_s"} & op.keys())
+        if op.get("mode") == "along":
+            fields -= {"line_weights", "holding"}
+        if "radius_m" in op:
+            fields.add("target_radius_m")
+            if op.get("mode") in ("radial", "inside", "outside"):
+                fields.add("guide_frame")
+        return fields
+    return set()
+
+
+def apply_regional(recipe, op, values):
+    subject = next(s for s in recipe["Subjects"] if s["id"] == op["target"])
+    spatial = subject["spatial"]
+    for key, value in values.items():
+        if key == "geometry":
+            spatial[key] = deepcopy(value)
+        elif key in ("rise_s", "guide_frame") and "motion" in op:
+            op["motion"][key] = value
+        elif key == "target_radius_m":
+            op["radius_m"] = value
+        else:
+            op[key] = deepcopy(value)
+    # The same envelope must bound acquisition and the final, priced act.
+    _volume(subject, "region")
+    geo = spatial["geometry"]
+    check(geo["shape"] in ("sphere", "path"), "region", "expected a bounded point or path")
+    return region_radius(geo)
+
+
+def _regional_inputs(op, geo, path):
+    if "line_weights" in op:
+        weights = op["line_weights"]
+        check(geo["shape"] == "path" and type(weights) is list and len(weights) == len(geo["points_m"])
+              and all(_number(w, 1, -1) and w >= 0 for w in weights) and max(weights) == 1
+              and (geo["points_m"][0] != geo["points_m"][-1] or weights[0] == weights[-1]),
+              path, "expected continuous nonnegative line densities normalised to peak one")
+    return {"line_weights", "window_s", "holding"} & op.keys()
+
+
+def _holding_price(op, subject, span, path):
+    # Charging and output are disjoint intervals, both bounded by the same
+    # channel ceiling. Neither creates a new inventory of material.
+    h = op["holding"]
+    _fields(h, "evidence charge_s capacity_j draw_w release_w response_s speed_m_s width_m", path)
+    kinetic = "motion" in op
+    if kinetic:
+        check(op["ability"] != "impulse" and op["motion"]["selection"] == "once"
+              and h["evidence"] == "rotation", path, "unsupported mechanical source")
+    else:
+        check(op.get("selection") == "mixture" and op["ability"] == "exchange_heat"
+              and op["direction"] == "supply" and h["evidence"] in ("reaction", "excess"),
+              path, "unsupported heat source")
+    limit = MOTION["total_energy_j"] if kinetic else op["total_j"]
+    check(subject["spatial"]["geometry"]["shape"] == "sphere"
+          and _number(h["width_m"], subject["spatial"]["geometry"]["radius_m"], .039)
+          and _number(h["charge_s"], span, .033) and h["charge_s"] < span
+          and _number(h["capacity_j"], limit) and _number(h["draw_w"], op["power_w"])
+          and _number(h["release_w"], op["power_w"]) and _number(h["response_s"], 2., .039)
+          and _number(h["speed_m_s"], T["max_speed_m_s"]), path, "invalid bounded support")
+    price = MOTION["per_watt"] if kinetic else T["per_heat_w"]
+    return (T["binding"] + T["guide_per_speed"]*h["speed_m_s"]
+            + price*(h["draw_w"] + h["capacity_j"]/span))
+
+
 def apply_flow_slots(recipe, op, changes):
     """Exactly one scoped operation. Modifiers belong to its private copy."""
     subject = next(s for s in recipe["Subjects"] if s["id"] == op["target"])
     for key, value in changes.items():
-        if key == "geometry":
+        if key in ("follow", "members", "channel", "selection"):
+            op["motion"][key] = value
+        elif key == "geometry":
             subject["spatial"]["geometry"] = value
         elif key in FLOW_SLOTS["material_reference"]:
             subject["spatial"]["reference"][key] = value
@@ -179,7 +358,165 @@ def _front(spec, radius, path):
           "a single material frame cannot follow a curved extrusion")
 
 
+def _motion_price(op, subject, path, totals):
+    """Mechanical access to existing matter. No transport or phase authority."""
+    volume = _volume(subject, path)
+    spatial = subject["spatial"]
+    geo = spatial["geometry"]
+    mode = op.get("mode", op.get("ability"))
+    check(type(mode) is str and mode in MOTION["modes"] and geo["shape"] in ("sphere", "path")
+          and len(spatial["reference"]) == 2 and subject["source"] == {"kind": "Borrow", "ref": "@selection"},
+          path, "unsupported motion scope")
+    verb, ability, *params = MOTION["modes"][mode]
+    pulse = ability == "impulse"
+    limits = ("max_impulse_ns", "energy_j") if pulse else ("max_force_n", "max_accel_m_s2", "power_w")
+    check(op.keys() == {"op", "ability", "target", "axis", "motion", *params, *limits, *_regional_inputs(op, geo, path)}
+          and op["op"] == verb and op["ability"] == ability and op["axis"] == "aim",
+          path, "invalid mechanical operation")
+    shape = op["motion"]
+    check(type(shape) is dict, path, "invalid motion sampling")
+    # A path measure distributes a finite load. A path frame supplies
+    # a local tangent or normal, with one shared effort ceiling.
+    if "guide_frame" in shape:
+        check(shape["guide_frame"] == "path" and mode in ("radial", "inside", "outside"),
+              path, "unexpected mechanical reference")
+    if mode == "along" or "guide_frame" in shape:
+        check(geo["shape"] == "path" and "line_weights" not in op and "holding" not in op
+              and "follow" not in shape and shape.get("members") == 1
+              and shape.get("allocation") == "mass" and shape.get("support") == "distributed",
+              path, "expected one distributed path reference")
+    else:
+        check("round_m" not in geo, path, "rounded motion requires a path frame")
+    patch = shape.get("support") == "patch"
+    scoped = "follow" in shape
+    anchored = False
+    if scoped:
+        follow = shape["follow"]
+        anchored = type(follow) is dict and follow.get("basis") == "component"
+        _fields(follow, "basis phase" + (" frame offset_m seek_m" if anchored else ""), path)
+        check(follow["basis"] in ("original", "current", "component")
+              and follow["phase"] in ("any", "liquid", "solid") and mode != "attitude"
+              and (follow["basis"] == "current" or shape.get("selection") == "once"),
+              path, "invalid material membership")
+        if anchored:
+            check(follow["phase"] == "solid" and follow["frame"] in ("body", "aim")
+                  and _vector(follow["offset_m"]) and _number(follow["seek_m"], geo["radius_m"])
+                  and hypot(*follow["offset_m"]) + follow["seek_m"] <= geo["radius_m"],
+                  path, "invalid material point")
+    _fields(shape, "support allocation selection members rise_s" + (" follow" if scoped else "")
+            + (" channel" if "channel" in shape else "") + (" guide_frame" if "guide_frame" in shape else "")
+            + (" patch_m" if patch else "") + (" offset_m frame" if patch and not anchored else ""), path)
+    if "channel" in shape:
+        check(shape["channel"] == "flame" and not scoped and "holding" not in op
+              and shape["support"] == "distributed" and shape["allocation"] == "mass"
+              and shape["members"] == 1 and mode != "attitude", path, "invalid mobile receiver")
+    count = shape["members"]
+    check(type(count) is int and 1 <= count <= REG["limits"]["targets"]
+          and shape["support"] in ("bulk", "distributed", "patch")
+          and shape["allocation"] in ("mass", "equal", "radial")
+          and shape["selection"] in ("once", "entering")
+          and _number(shape["rise_s"], 5., -1.) and shape["rise_s"] >= 0
+          and (not pulse or (shape["rise_s"] == 0 and shape["selection"] == "once"))
+          and (mode != "attitude" or shape["support"] == "distributed"), path, "invalid motion sampling")
+    if patch:
+        check(_number(shape["patch_m"], geo["radius_m"], .01) and (anchored or (
+              shape["frame"] in (("aim",) if scoped else ("body", "aim")) and _vector(shape["offset_m"])
+              and hypot(*shape["offset_m"]) <= geo["radius_m"])),
+              path, "invalid load footprint")
+    if "direction" in params:
+        check(_vector(op["direction"]) and abs(hypot(*op["direction"]) - 1.) < .0001, path, "expected a unit direction")
+    if "response_s" in params:
+        check(_number(op["response_s"], 5.) and op["response_s"] >= MOTION["minimum_response_s"], path, "invalid response")
+    if "speed_m_s" in params:
+        check(_number(op["speed_m_s"], T["max_speed_m_s"]), path, "invalid speed")
+    if "radius_m" in params:
+        check(_number(op["radius_m"], geo["radius_m"], -1.) and op["radius_m"] >= 0, path, "invalid range")
+    totals["live"] += int(spatial["reference"]["bind"] == "live")
+    price = T["provider_base"] + T["volume_per_m3"]*volume + MOTION["per_member"]*count
+    if scoped:
+        price += count * (MOTION["per_material_scope"] + (MOTION["per_material_point"] if anchored else 0))
+    def bounded(key, value, limit):
+        check(_number(value, limit), path, "invalid mechanical grant")
+        totals[key] = totals.get(key, 0) + value
+        check(totals[key] <= limit, path, "mechanical capacity exceeded", "OVER_BUDGET")
+    if pulse:
+        bounded("impulse_ns", op["max_impulse_ns"], MOTION["total_impulse_ns"])
+        bounded("energy_j", op["energy_j"], MOTION["total_energy_j"])
+    else:
+        check(_number(op["max_force_n"], T["max_force_n"]) and _number(op["max_accel_m_s2"], T["max_accel_m_s2"])
+              and _number(op["power_w"], MOTION["max_power_w"]), path, "invalid force or power")
+        totals["sustained_force_ceiling_n"] += op["max_force_n"]
+        totals["acceleration_ceiling_m_s2"] += op["max_accel_m_s2"]
+        bounded("power_w", op["power_w"], MOTION["total_power_w"])
+        price += (T["force_per_n"]*op["max_force_n"] + T["acceleration_per_unit"]*op["max_accel_m_s2"]
+                  + MOTION["per_watt"]*op["power_w"])
+    if count == 1:
+        price += MOTION["per_focus"]
+    return price + T["guide_per_speed"]*op.get("speed_m_s", 0.)
+
+
+def region_radius(geo):
+    """Enclose the whole swept inlet, not just its first sample."""
+    return geo["radius_m"] + max((hypot(*p) for p in geo.get("points_m", [])), default=0)
+
+
+def _gas_price(op, subject, medium, path, totals):
+    volume = _volume(subject, path)
+    frame = subject["spatial"]["reference"]
+    geo = subject["spatial"]["geometry"]
+    check(geo["shape"] in ("sphere", "path") and "round_m" not in geo and "track" not in frame
+          and op.get("axis") == "aim" and op.get("selection") == "mixture",
+          path, "invalid air feed")
+    totals["live"] += int(frame["bind"] == "live")
+    price = T["volume_per_m3"] * volume
+    optional = "".join(" " + k for k in _regional_inputs(op, geo, path))
+    optional += "".join(" " + k for k in VALVE if k in op)
+    if medium == "air":
+        _fields(op, "op ability target axis selection direction power_w total_j" + optional
+                + (" transfer" if "transfer" in op else ""), path)
+        check(op.get("transfer", "heat") in ("heat", "excitation")
+              and (op.get("transfer") != "excitation" or op.get("direction") == "supply"),
+              path, "only a positive supply can excite a gas")
+        check(op["op"] == "Exchange" and op["ability"] == "exchange_heat"
+              and subject["source"] == {"kind": "Borrow", "ref": "@selection"}
+              and op["direction"] in ("supply", "extract")
+              and _number(op["power_w"], GAS["max_feed_w"])
+              and _number(op["total_j"], GAS["max_release_j"]), path, "invalid bounded heat")
+        totals["heat_w"] = totals.get("heat_w", 0) + op["power_w"]
+        return price + T["provider_base"] + op["power_w"] * T["per_heat_w"]
+    if medium == "flame":
+        _fields(op, "op ability target axis selection power_w total_j velocity_m_s" + optional, path)
+        check(op["op"] == "Create" and op["ability"] == "metered_dispersion" and "holding" not in op
+              and subject["source"] == {"kind": "Create", "ref": "@caster"}
+              and _number(op["power_w"], GAS["max_feed_w"]) and _number(op["total_j"], GAS["max_release_j"])
+              and _vector(op["velocity_m_s"]) and hypot(*op["velocity_m_s"]) <= T["max_speed_m_s"],
+              path, "invalid mobile supply")
+        totals["heat_w"] = totals.get("heat_w", 0) + op["power_w"]
+        return price + T["pump_base"] + op["power_w"]*T["per_heat_w"] + hypot(*op["velocity_m_s"])*T["guide_per_speed"]
+    _fields(op, "op ability target axis selection rate_kg_s total_kg velocity_m_s" + optional, path)
+    check(op["op"] == "Create" and op["ability"] == "metered_dispersion"
+          and subject["source"] == {"kind": "Create", "ref": "@caster"}
+          and _number(op["rate_kg_s"], GAS["max_gas_kg_s"])
+          and _number(op["total_kg"], GAS["max_gas_kg"]) and op["total_kg"] >= 1.e-6
+          and _vector(op["velocity_m_s"]) and hypot(*op["velocity_m_s"]) <= T["max_speed_m_s"],
+          path, "invalid dispersed supply")
+    rate, speed = op["rate_kg_s"], hypot(*op["velocity_m_s"])
+    stored = rate * GAS["volatile_j_kg"]
+    totals["transport_kg_s"] += rate
+    totals["creation_kg_s"] = totals.get("creation_kg_s", 0) + rate
+    totals["creation_kg"] = totals.get("creation_kg", 0) + op["total_kg"]
+    totals["chemical_w"] = totals.get("chemical_w", 0) + stored
+    totals["launch_ns_s"] += rate*speed
+    totals["launch_j_s"] += rate*speed*speed*.5
+    return (price + T["pump_base"] + stored*T["per_heat_w"] + rate*(T["transport_per_kg"]
+            + speed*T["momentum_per_ns"] + speed*speed*.5*T["work_per_j"]))
+
+
 def _price(op, subject, medium, path, totals):
+    if medium in ("air", "volatile", "flame"):
+        return _gas_price(op, subject, medium, path, totals)
+    if medium == "inertia":
+        return _motion_price(op, subject, path, totals)
     ability = op.get("ability")
     check(type(ability) is str and ability in OPERATIONS, path, "unsupported fluid operation")
     verb, extra = OPERATIONS[ability]
@@ -348,13 +685,14 @@ class FlowAdmission:
         _fields(raw, "version name scale Concepts Subjects Relations Processes Contracts Expression", path)
         self.data = data = deepcopy(raw)
         timed = data["version"] == timing.EDITION
-        check((timed or data["version"] == EDITION) and data["scale"] == "medium" and type(data["name"]) is str
-              and data["Relations"] == [] and data["Expression"] == [], path, "invalid flow edition")
+        organized = data["version"] == ORGANIZED
+        check((timed or organized or data["version"] == EDITION) and data["scale"] == "medium" and type(data["name"]) is str
+              and data["Relations"] == [] and (organized or data["Expression"] == []), path, "invalid flow edition")
         self.relations = {}
         self.charge_node = None
         lim = REG["limits"]
         proc = data["Processes"]
-        _fields(proc, "entry nodes", path)
+        _fields(proc, "entry nodes cadence" if organized else "entry nodes", path)
         self.nodes = _index(proc["nodes"], lim["nodes"], path)
         self.subjects = _index(data["Subjects"], lim["subjects"], path)
         concepts = _index(data["Concepts"], lim["subjects"], path)
@@ -364,11 +702,12 @@ class FlowAdmission:
         entries = proc["entry"]
         check(type(entries) is list and 0 < len(entries) <= lim["entry"]
               and all(type(i) is str for i in entries)
-              and (timed or (len(entries) == len(self.nodes) and set(entries) == self.nodes.keys())),
+              and (timed or organized or (len(entries) == len(self.nodes) and set(entries) == self.nodes.keys())),
               path, "flow contributions require independent bounded entries")
         for concept in concepts.values():
             _fields(concept, "id nature", path)
-            check(type(concept["nature"]) is str and concept["nature"] in MATERIALS, path, "no ledger binding for this medium")
+            check(type(concept["nature"]) is str and (concept["nature"] in MATERIALS or
+                  (not timed and concept["nature"] in ("inertia", "air", "volatile", "flame"))), path, "no ledger binding for this medium")
         for subject in self.subjects.values():
             _fields(subject, "id concept kind source spatial", path)
             check(type(subject["concept"]) is str and subject["concept"] in concepts
@@ -383,7 +722,7 @@ class FlowAdmission:
             _fields(node, "id contract join enter active exit on", path)
             check(node["join"] == "all" and node["enter"] == [] and node["exit"] == []
                   and type(node["active"]) is list and node["active"], path, "expected sustained contributions")
-            check(timed or type(node["on"]) is list and len(node["on"]) == 2 and all(
+            check(timed or organized or type(node["on"]) is list and len(node["on"]) == 2 and all(
                 {"event": event, "when": "always", "to": []} in node["on"] for event in ("release", "timeout")),
                 path, "unbounded process or unsupported causal link")
             name = node["contract"]
@@ -394,6 +733,7 @@ class FlowAdmission:
             check(contract["provider"] == "@caster" and _number(contract["max_s"], lim["duration_s"], .249)
                   and _number(contract["mass_kg"], T["max_mass_kg"]), path, "invalid control contract")
             rate = 0
+            sampling = set()
             for op in node["active"]:
                 target = op.get("target") if type(op) is dict else None
                 check(type(target) is str and target in self.subjects and target not in owners,
@@ -401,22 +741,52 @@ class FlowAdmission:
                 owners.add(target)
                 subject = self.subjects[target]
                 rate += _price(op, subject, concepts[subject["concept"]]["nature"], path, totals)
+                if "window_s" in op:
+                    span = op["window_s"]
+                    check(type(span) is list and len(span) == 2
+                          and all(_number(t, contract["max_s"], -1) for t in span)
+                          and 0 <= span[0] < span[1], path, "invalid active interval")
+                if "holding" in op:
+                    check(len(node["active"]) == 1, path, "one support per controller")
+                    start, end = op.get("window_s", [0, contract["max_s"]])
+                    rate += _holding_price(op, subject, end-start, path)
+                if op.get("selection") == "mixture":
+                    check(len(node["active"]) == 1, path, "one metered contribution per clause")
+                    if VALVE.intersection(op):
+                        start, end = op.get("window_s", [0, contract["max_s"]])
+                        check("holding" not in op and all(_number(op[k], 5., -1.) and op[k] >= 0
+                              for k in VALVE if k in op) and
+                              sum(op.get(k, 0) for k in VALVE) <= end-start + 1.e-9,
+                              path, "invalid metered opening")
+                m = op.get("motion")
+                sampling.add((m["members"], m["selection"], m.get("channel")) if m else None)
+                if m:
+                    check(m.get("follow") == node["active"][0].get("motion", {}).get("follow"),
+                          path, "inconsistent material membership")
+            check(len(sampling) == 1, path, "one selection policy per scoped contributor")
+            policy = next(iter(sampling))
+            if policy and policy[0] == 1:
+                totals["focused"] = totals.get("focused", 0) + 1
+                check(totals["focused"] <= MOTION["focused_controls"], path, "too many independent controls", "OVER_BUDGET")
             if timed:
                 rate += timing.SPEC["listen_per_s"]
             rates[key] = rate * (1 + (contract["mass_kg"] / T["max_mass_kg"])**2)
         check(owners == self.subjects.keys() and leased == contracts.keys(), path, "unowned flow declaration")
+        if organized:
+            _check_cadence(proc, self.nodes, self.subjects, data["Expression"], path)
         if timed:
             self.horizon = timing.audit(self.nodes, entries, contracts, self.subjects, SUPPLIES, path, totals)
         check(totals["sustained_force_ceiling_n"] <= T["sum_force_n"]
               and totals["acceleration_ceiling_m_s2"] <= T["sum_accel_m_s2"]
-              and totals.get("heat_w", 0) + totals.get("solid_entry_w", 0) <= T["sum_heat_w"]
+              and totals.get("heat_w", 0) + totals.get("solid_entry_w", 0) + totals.get("chemical_w", 0) <= T["sum_heat_w"]
               and totals["transport_kg_s"] <= T["max_rate_kg_s"], path, "flow capacity exceeded", "OVER_BUDGET")
         factor = 1 + T["superposition"] * (len(owners) - 1)
         rates = {key: round(rate * factor, 6) for key, rate in rates.items()}
         issuance_rate = totals.get("creation_kg_s", 0) * T["creation_micro_per_mg"]
         check(sum(rates.values()) + issuance_rate <= lim["mana_per_s"], path, "excess sustained mana", "OVER_BUDGET")
         entry_cost = T["entry"] + (timing.SPEC["setup_per_record"] if timed else 0)
-        upfront = round(T["setup"] + len(self.nodes)*entry_cost + T["binding"]*totals["live"], 6)
+        upfront = round(T["setup"] + len(self.nodes)*entry_cost + T["binding"]*totals["live"]
+                        + T["work_per_j"]*totals.get("energy_j", 0) + T["momentum_per_ns"]*totals.get("impulse_ns", 0), 6)
         # A grant is a ceiling. Actual mass is invoiced once by the ledger,
         # independently of the non-linear effort rates above.
         grant = totals.get("creation_kg", 0) * T["creation_micro_per_mg"]

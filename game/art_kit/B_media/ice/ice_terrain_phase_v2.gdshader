@@ -8,6 +8,7 @@ render_mode cull_back, depth_draw_always, diffuse_burley, specular_schlick_ggx;
 //   - Snow & slush: chiaroscuro wind-sculpted snow pillows (indigo troughs vs moonlit crests) with scattered-crumb wind fringes.
 //   - STRICTLY ZERO ALPHA & ZERO EMISSION (lights_off_max_luma == 0.000).
 
+#include "res://art_kit/B_media/rock/cut_stone.gdshaderinc"
 uniform sampler2D painted_stone : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D relief : repeat_enable, filter_linear_mipmap;
 uniform sampler2D cracks_tex : repeat_enable, filter_linear_mipmap;
@@ -58,6 +59,27 @@ float inside_support_mask(vec2 xz) {
 	return inside;
 }
 
+// A thick column can saturate its own optical area, never the full
+// interpolation square. Filter coverage over a circular footprint.
+vec2 film_coverage(vec2 uv,vec2 depth_m) {
+	if (max(depth_m.x,depth_m.y)<=0.) return vec2(0.);
+	ivec2 size=textureSize(depths,0);
+	vec2 p=uv*vec2(size)-.5;
+	ivec2 home=ivec2(floor(p+.5));
+	vec2 optical=vec2(0.);
+	float area=0.;
+	for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++) {
+		ivec2 k=home+ivec2(i,j);
+		vec2 q=p-vec2(k);
+		float u=max(0.,1.-dot(q,q)/2.25);
+		float w=u*u;
+		vec2 h=texelFetch(depths,clamp(k,ivec2(0),size-1),0).gb;
+		optical+=w*h/(h+vec2(.00014,.00015));
+		area+=w;
+	}
+	return optical/area*smoothstep(vec2(0.),vec2(.00002),depth_m);
+}
+
 float eval_snow_mound_h(vec2 fuv, float sup) {
 	if(measured) return textureLod(depths,fuv,0.).r*sup;
 	vec4 pf = textureLod(phase_field_tex, fuv, 0.0);
@@ -78,7 +100,11 @@ void vertex() {
 	if (use_field_textures) {
 		vec2 fuv = clamp((wp.xz - field_origin_xz) / max(field_size_xz, vec2(0.1)), vec2(0.001), vec2(0.999));
 		vec4 pf = textureLod(phase_field_tex, fuv, 0.0);
-		if(measured) pf.a = 1.0-exp(-textureLod(depths,fuv,0.).r/.008);
+		if(measured){
+			vec3 bed = textureLod(depths,fuv,0.).rgb;
+			pf.a = 1.0-exp(-bed.r/.008);
+			pf.g = max(pf.g,1.-exp(-bed.b/.0005));
+		}
 		v_radial_u = 0.0;
 		float h_snow = eval_snow_mound_h(fuv, sup);
 		float h_glaze = 0.003 * pf.g * sup;
@@ -161,8 +187,13 @@ void fragment() {
 		local_slush = clamp(pa.r, 0.0, 1.0);
 		vec2 column=vec2(0.);
 		if(measured){
-			column=texture(depths,fuv).rg;
-			pf=vec4(1.-exp(-column.g/.00055),0.,0.,1.-exp(-column.r/.009));
+			vec2 breakup=vec2(drift_env-.47,sc_a.r-.46)*.043;
+			vec2 at=fuv+breakup/field_size_xz;
+			vec3 bed=texture(depths,at).rgb;
+			column=bed.rg;
+			// Comparable water-equivalent columns retain comparable
+			// coverage across thaw and refreezing. No tint off support.
+			pf=vec4(film_coverage(at,bed.gb),pf.b,1.-exp(-column.r/.002));
 			local_slush=clamp(column.g/(column.r*.35+column.g+.00015),0.,1.);
 		}
 
@@ -175,11 +206,12 @@ void fragment() {
 		// R: Wet film — creeps farther along sunken mortar channels vs damp-satin stone tops
 		float wet_field = pf.r - (drift_env - 0.48) * 0.24 + mortar_depth * 0.28 * w_gate;
 		wet_mask = smoothstep(0.09, 0.28, wet_field) * w_gate;
-		if(measured) wet_mask=smoothstep(.07,.6,pf.r+(.34*drift_env-.18)+.08*(grain_fine.g-.5))*w_gate;
+		if(measured) wet_mask=smoothstep(.096,.65,pf.r*(.78+.4*drift_env))*w_gate;
 
 		// G: Clear smooth glaze — tight jagged crystal-slab cutout matching wet footprint closely (ZERO wide grey skirt!)
 		float shard_break = (slab_cut - 0.50) * 0.22 + (drift_env - 0.50) * 0.20 + (mortar_depth - 0.35) * 0.12;
 		glaze_mask = smoothstep(0.07, 0.16, pf.g + shard_break) * g_gate;
+		if(measured) glaze_mask=smoothstep(.14,.67,pf.g*(1.+shard_break*1.38))*g_gate;
 		float rim_band = smoothstep(0.02, 0.12, pf.g + shard_break) * (1.0 - glaze_mask) * g_gate;
 		glaze_edge_crumbs = smoothstep(0.60, 0.86, crumbs) * rim_band;
 
@@ -206,6 +238,7 @@ void fragment() {
 		float fringe_zone = smoothstep(0.02, 0.12, wind_warp_pa) * (1.0 - smoothstep(0.14, 0.28, wind_warp_pa));
 		float fringe_crumbs = smoothstep(0.42 - wind_warp_pa * 0.85, 0.72 - wind_warp_pa * 0.55, crumb_specks + drift_env * 0.16) * fringe_zone;
 		snow_cov = clamp(max(main_snow, fringe_crumbs * (1.0 - local_slush * 0.7)), 0.0, 1.0) * s_gate;
+		if(measured) snow_cov=smoothstep(.015,.74,pf.a);
 	} else {
 		float edge_fade = smoothstep(0.88, 0.20, u_r);
 		float organic_r = u_r + (drift_env - 0.50) * 0.28 + (stone_height - 0.35) * 0.14;
@@ -257,7 +290,7 @@ void fragment() {
 		shade*=mix(.32,1.,smoothstep(-.19,1.52,nearby(ground)));
 	}
 	if (debug_view_mode == 1) {
-		if(measured && texture(depths,(v_world_pos.xz-field_origin_xz)/field_size_xz).r<.0008) discard;
+		if(measured && texture(depths,(v_world_pos.xz-field_origin_xz)/field_size_xz).r<.0008 && max(glaze_mask,frost_mask)<.05) discard;
 		ALBEDO = (measured?.63:1.)*shade*vec3(0.56, 0.58, 0.62);
 		ROUGHNESS = 0.65;
 		SPECULAR = 0.20;
@@ -316,15 +349,28 @@ void fragment() {
 		col = mix(col, glaze_tint, glaze_mask);
 		col = mix(col, frost_col, frost_mask);
 		if(measured){
-			float ridge=smoothstep(.001,.03,snow_eff_m);
-			float pearl=clamp(.11+.58*ridge+.31*(drift_mid-.4)+.3*(crumb_val-.4),0.,1.);
-			vec3 raised=mix(vec3(.025,.06,.13),vec3(.32,.45,.54),pearl);
-			snow_or_slush=mix(raised,slush_col*.48,eff_slush);
-			float grain=clamp((drift_env-.45)*.43+(sc_a.r-.4)*.32+(crumb_val-.42)*.17,-.34,.35);
-			float cover=smoothstep(.0,.011,snow_eff_m+grain*.011);
-			snow_cov*=mix(cover,1.,smoothstep(.012,.026,snow_eff_m));
-			if(snow_cov+wet_mask<.12) discard;
-			col=wet_tint*.37;
+			// Exposed ground, wet support, transparent ice and snow are
+			// separate optical contributions. Tiny snow traces cannot turn
+			// an otherwise dry floor into wet slate.
+			vec2 grain;
+			vec3 support=dot(stone_tone,stone_tone)>0.?cut_stone(v_world_pos.xz,grain):base_stone;
+			float ridge=smoothstep(.0008,.026,snow_eff_m);
+			float pearl=clamp(.23+.49*ridge+.34*(drift_mid-.4)+.37*(crumb_val-.4),0.,1.);
+			vec3 raised=mix(vec3(.128,.162,.195),vec3(.41,.45,.48),pearl);
+			snow_or_slush=mix(raised,mix(raised,support,.53)*.62,eff_slush);
+			float fleck=clamp((drift_env-.45)*.43+(sc_a.r-.4)*.32+(crumb_val-.42)*.17,-.34,.35);
+			float cover=smoothstep(.0,.00305,snow_eff_m+fleck*.008);
+			snow_cov*=mix(cover*cover,1.,smoothstep(.0008,.0048,snow_eff_m));
+			snow_cov*=smoothstep(.00018,.0021,snow_eff_m+fleck*.0026);
+			if(snow_cov+wet_mask+glaze_mask+frost_mask<.09) discard;
+			float facet=clamp(.13+.6*(drift_env-.5)+.38*fres_g+.37*slab_cut,0.,1.);
+			float laid=dot(stone_tone,stone_tone)>0.?1.:0.;
+			vec3 wet=support*mix(.28,.19+.033*drift_mid,laid)+vec3(.01,.012,.013)*fres_g;
+			vec3 ice=support*mix(.47,.262,laid)+vec3(.105,.114,.128)*facet;
+			ice+=vec3(.14,.15,.15)*smoothstep(.63,.92,slab_cut)*smoothstep(.46,.79,drift_mid);
+			col=mix(mix(.65,.345,laid)*support,wet,wet_mask);
+			col=mix(col,ice*(.71+.48*sc_a.r)+.045*glaze_lip,glaze_mask);
+			col=mix(col,frost_col,frost_mask);
 		}
 		col = mix(col, snow_or_slush, snow_cov)*mix(vec3(.45,.68,.94),vec3(1.),shade)*shade;
 		ALBEDO = col;
@@ -348,7 +394,7 @@ void fragment() {
 		nrm = mix(nrm, mix(flat_n, vec3(0.5 + (slab_cut - 0.5) * 0.10, 0.5 + (drift_mid - 0.5) * 0.10, 1.0), 0.38), glaze_mask);
 		nrm = mix(nrm, frost_grain_n, frost_mask * 0.85);
 		nrm = mix(nrm, mix(mix(flat_n, stone_n, 0.08 * (1.0 - depth_ratio)), snow_micro_n, 0.92 * (1.0 - eff_slush * 0.78)), snow_cov);
-		NORMAL_MAP = measured?mix(flat_n,nrm,mix(.07,.9,snow_cov)):nrm;
+		NORMAL_MAP = measured?mix(flat_n,nrm,mix(.006+.04*glaze_mask,.9,snow_cov)):nrm;
 		NORMAL_MAP_DEPTH = mix(0.95, 0.42, max(wet_mask * (0.20 + 0.55 * pool_crack), glaze_mask * 0.72)) + snow_cov * (1.0 - eff_slush) * 0.55;
 
 		float r_stone = clamp(tool.a, 0.55, 0.85);
@@ -376,10 +422,10 @@ void fragment() {
 		float stone_ao = clamp(paint.a, 0.45, 1.0);
 		AO = mix(stone_ao, snow_contact_ao, snow_cov);
 		if(measured){
-			ROUGHNESS = max(.39,ROUGHNESS);
+			ROUGHNESS = mix(mix(.29,.185,glaze_mask),ROUGHNESS,snow_cov);
 			CLEARCOAT *= .08;
 			CLEARCOAT_ROUGHNESS = .36;
-			SPECULAR = .14*shade;
+			SPECULAR = mix(mix(.066,.16,glaze_mask),.078,snow_cov)*shade;
 		}
 		METALLIC = 0.0;
 		EMISSION = vec3(0.0);

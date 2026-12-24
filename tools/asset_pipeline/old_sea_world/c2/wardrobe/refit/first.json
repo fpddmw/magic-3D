@@ -1,0 +1,570 @@
+{
+  "schema": 1,
+  "edition": "R01 · 初穿",
+  "source": "../../../../../../.local/old_sea_characters/dress/fibula/actors/Fit05",
+  "solver": {
+    "hz": 180,
+    "passes": 3,
+    "margin": 0.0025
+  },
+  "materials": {
+    "wool": {
+      "density": 0.23,
+      "thickness": 0.005,
+      "warp": 8800,
+      "weft": 5600,
+      "bias": 580,
+      "bend": 0.00038,
+      "fold": 0.65,
+      "loss": 0.00072,
+      "bend_loss": 0.0011,
+      "friction": 0.18,
+      "pressure": 1.09,
+      "skin": 0.054,
+      "tether_slack": 0.015
+    },
+    "linen": {
+      "density": 0.166,
+      "thickness": 0.0045,
+      "warp": 6600,
+      "weft": 5400,
+      "bias": 400,
+      "bend": 0.00019,
+      "fold": 0.62,
+      "loss": 0.00075,
+      "bend_loss": 0.0015,
+      "friction": 0.154,
+      "pressure": 1.04,
+      "skin": 0.062,
+      "tether_slack": 0.012
+    },
+    "silk": {
+      "density": 0.093,
+      "thickness": 0.0034,
+      "warp": 5200,
+      "weft": 4600,
+      "bias": 270,
+      "bend": 7.4e-05,
+      "fold": 0.61,
+      "loss": 0.00051,
+      "bend_loss": 0.0007,
+      "friction": 0.133,
+      "pressure": 0.99,
+      "skin": 0.066,
+      "tether_slack": 0.012
+    },
+    "veil": {
+      "density": 0.071,
+      "thickness": 0.0032,
+      "warp": 4500,
+      "weft": 4200,
+      "bias": 245,
+      "bend": 5.5e-05,
+      "fold": 0.52,
+      "loss": 0.00048,
+      "bend_loss": 0.00068,
+      "friction": 0.12,
+      "pressure": 0.89,
+      "skin": 0.062,
+      "tether_slack": 0.014
+    }
+  },
+  "sheets": [
+    {
+      "key": "fabric.B1",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-01.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/B1.npz",
+      "material": "wool",
+      "spacing": 0.036,
+      "attach": "Hips",
+      "holds": []
+    },
+    {
+      "key": "fabric.C1",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-02.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/C1.npz",
+      "material": "linen",
+      "spacing": 0.039,
+      "attach": "Hips",
+      "holds": []
+    },
+    {
+      "key": "fabric.C2",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-03.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/C2.npz",
+      "material": "linen",
+      "spacing": 0.039,
+      "attach": "Hips",
+      "holds": []
+    },
+    {
+      "key": "fabric.C3",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-04.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/C3.npz",
+      "material": "linen",
+      "spacing": 0.034,
+      "attach": "Hips",
+      "holds": []
+    },
+    {
+      "key": "fabric.C4",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-05.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/C4.npz",
+      "material": "linen",
+      "spacing": 0.036,
+      "attach": "Hips",
+      "holds": []
+    },
+    {
+      "key": "fabric.C5",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-06.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/C5.npz",
+      "material": "silk",
+      "spacing": 0.032,
+      "attach": "Hips",
+      "holds": []
+    },
+    {
+      "key": "fabric.C6",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-07.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/C6.npz",
+      "material": "silk",
+      "spacing": 0.036,
+      "attach": "Hips",
+      "holds": []
+    },
+    {
+      "key": "fabric.E1",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-11.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/E1.npz",
+      "material": "silk",
+      "spacing": 0.023,
+      "attach": "Spine2",
+      "holds": [
+        {
+          "ids": [
+            0,
+            1
+          ],
+          "bone": "LeftShoulder"
+        },
+        {
+          "ids": [
+            14,
+            133,
+            136,
+            137
+          ],
+          "bone": "Hips"
+        }
+      ]
+    },
+    {
+      "key": "fabric.F2",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-13.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/F2.npz",
+      "material": "veil",
+      "spacing": 0.024,
+      "attach": "Spine2",
+      "holds": [
+        {
+          "ids": [
+            0,
+            1
+          ],
+          "bone": "RightShoulder"
+        },
+        {
+          "ids": [
+            8
+          ],
+          "bone": "LeftShoulder"
+        }
+      ]
+    },
+    {
+      "key": "fabric.F1",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-12.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/F1.npz",
+      "material": "silk",
+      "spacing": 0.032,
+      "attach": "Spine2",
+      "holds": [
+        {
+          "ids": [
+            0
+          ],
+          "bone": "LeftShoulder"
+        },
+        {
+          "ids": [
+            42
+          ],
+          "bone": "Hips"
+        }
+      ]
+    },
+    {
+      "key": "fabric.G1",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-14.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/G1.npz",
+      "material": "veil",
+      "spacing": 0.027,
+      "attach": "LeftShoulder",
+      "holds": [
+        {
+          "ids": [
+            43
+          ],
+          "bone": "LeftForeArm"
+        }
+      ]
+    },
+    {
+      "key": "fabric.G2",
+      "paper": "../../../../../../.local/old_sea_characters/dress/stride/edits/20-sweep/papers/paper-15.npz",
+      "formed": "../../../../../../.local/old_sea_characters/dress/stride/panels/20-sweep/G2.npz",
+      "material": "veil",
+      "spacing": 0.027,
+      "attach": "RightShoulder",
+      "holds": [
+        {
+          "ids": [
+            126
+          ],
+          "bone": "RightForeArm"
+        }
+      ]
+    }
+  ],
+  "mirrors": [
+    "attached.A1"
+  ],
+  "obstacles": [
+    {
+      "frames": [
+        "LeftUpLeg",
+        "LeftLeg"
+      ],
+      "radius": [
+        0.085,
+        0.055
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "LeftLeg",
+        "LeftFoot"
+      ],
+      "radius": [
+        0.055,
+        0.042
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "LeftFoot",
+        "LeftToeBase"
+      ],
+      "radius": [
+        0.05,
+        0.053
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "LeftArm",
+        "LeftForeArm"
+      ],
+      "radius": [
+        0.053,
+        0.037
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "LeftForeArm",
+        "LeftHand"
+      ],
+      "radius": [
+        0.039,
+        0.031
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "LeftHand",
+        "LeftHandMiddle1"
+      ],
+      "radius": [
+        0.033,
+        0.037
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "RightUpLeg",
+        "RightLeg"
+      ],
+      "radius": [
+        0.085,
+        0.055
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "RightLeg",
+        "RightFoot"
+      ],
+      "radius": [
+        0.055,
+        0.042
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "RightFoot",
+        "RightToeBase"
+      ],
+      "radius": [
+        0.05,
+        0.053
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "RightArm",
+        "RightForeArm"
+      ],
+      "radius": [
+        0.053,
+        0.037
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "RightForeArm",
+        "RightHand"
+      ],
+      "radius": [
+        0.039,
+        0.031
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "RightHand",
+        "RightHandMiddle1"
+      ],
+      "radius": [
+        0.033,
+        0.037
+      ],
+      "friction": 0.145
+    },
+    {
+      "frames": [
+        "LeftUpLeg",
+        "RightUpLeg"
+      ],
+      "radius": 0.093,
+      "friction": 0.22
+    },
+    {
+      "frames": [
+        "Spine",
+        "Spine1"
+      ],
+      "radius": [
+        0.103,
+        0.091
+      ]
+    },
+    {
+      "frames": [
+        "Spine1",
+        "Spine2"
+      ],
+      "radius": [
+        0.086,
+        0.112
+      ]
+    },
+    {
+      "frames": [
+        "LeftArm",
+        "RightArm"
+      ],
+      "radius": 0.06
+    },
+    {
+      "frames": [
+        "Neck",
+        "Head"
+      ],
+      "radius": [
+        0.053,
+        0.078
+      ]
+    },
+    {
+      "frames": [
+        "StaffSocket",
+        "StaffSocket"
+      ],
+      "radius": 0.011,
+      "local": [
+        [
+          0.008697589600229746,
+          -1.0396146508429103,
+          0.21734705615467229
+        ],
+        [
+          0.0007099575989511758,
+          0.5306630574287721,
+          -0.11940228184029048
+        ]
+      ],
+      "friction": 0.118
+    }
+  ],
+  "fibres": {
+    "braid": {
+      "density": 0.016,
+      "width": 0.027,
+      "thickness": 0.024,
+      "stretch": 3600.0,
+      "rigidity": 0.00035,
+      "torsion": 0.00025,
+      "drag": 0.96,
+      "friction": 0.18,
+      "spin_loss": 0.25
+    },
+    "curl": {
+      "density": 0.006,
+      "width": 0.018,
+      "thickness": 0.014,
+      "stretch": 3600.0,
+      "rigidity": 0.000115,
+      "torsion": 6.8e-05,
+      "drag": 1.02,
+      "friction": 0.105,
+      "spin_loss": 0.25
+    },
+    "strand": {
+      "density": 0.0025,
+      "width": 0.009,
+      "thickness": 0.007,
+      "stretch": 3600.0,
+      "rigidity": 3.7e-05,
+      "torsion": 1.4e-05,
+      "drag": 1.08,
+      "friction": 0.135,
+      "spin_loss": 0.25
+    }
+  },
+  "accessories": [
+    {
+      "path": "../../../../../../.local/old_sea_characters/dress/fibula/actors/Fit05/locks.glb",
+      "group": "hair",
+      "roots": [
+        {
+          "bone": "OnSpine2",
+          "source": "Spine2"
+        },
+        {
+          "bone": "OnHead",
+          "source": "Head"
+        }
+      ],
+      "curves": [
+        {
+          "source": "Spine2",
+          "joints": [
+            "WakeM0",
+            "WakeM1",
+            "WakeM2",
+            "WakeM3"
+          ],
+          "material": "braid",
+          "subdivide": 3
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "WakeR0",
+            "WakeR1",
+            "WakeR2",
+            "WakeR3"
+          ],
+          "material": "braid",
+          "subdivide": 3
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "WakeL0",
+            "WakeL1",
+            "WakeL2",
+            "WakeL3"
+          ],
+          "material": "braid",
+          "subdivide": 3
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "LiftR0",
+            "LiftR1",
+            "LiftR2",
+            "LiftR3"
+          ],
+          "material": "curl",
+          "subdivide": 3
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "LiftL0",
+            "LiftL1",
+            "LiftL2",
+            "LiftL3"
+          ],
+          "material": "curl",
+          "subdivide": 3
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "Fall0",
+            "Fall1",
+            "Fall2"
+          ],
+          "material": "curl",
+          "subdivide": 3
+        },
+        {
+          "source": "Spine2",
+          "joints": [
+            "Edge0",
+            "Edge1",
+            "Edge2"
+          ],
+          "material": "strand",
+          "subdivide": 3
+        }
+      ]
+    }
+  ]
+}

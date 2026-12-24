@@ -11,8 +11,8 @@ struct HeatInterface {
     double fluence=0; // microjoules / m² in THIS paid interval
     float resistance=0, radius=0, curvature=0;
     Vec start,end,axis;
-    // A finite participant can also equilibrate liquid sensible heat
-    // without reaching a phase boundary. Negative means latent mode.
+    // A finite contact can equilibrate sensible heat on either
+    // branch. -1 denotes a transfer towards the phase interval.
     double equilibrium=-1;
 
     void read(Reader& r){
@@ -108,16 +108,15 @@ inline HeatFace heat_face(const Domain& d,const HeatInterface& gate,int i,
         float extent=par.reach(l);
         auto hit=known?*known:wet_contact(d,s,l.p,extent+.14f*h);
         float gap=hit.gap-extent;
-        if(gap>.14f*h)return;
+        if(gap>weld_epsilon)return;
         // Material can only merge inside the same capture and provenance.
         // A solid on another tag can still conduct through a real touch.
         bool same=other.serial==c.serial&&other.material_mask==c.material_mask;
         bool wrong_side=c.solid()&&(bed||touch)&&hit.normal.dot(outward)<0;
-        if(same&&!wrong_side&&!other.facet&&d2<target){
+        if(same&&!wrong_side&&!other.facet&&!other.scar&&d2<target){
             target=d2;receiver=j;
         }
         if(!phase&&(along<-.025f*h||radial2>sq(.96f*h)))return;
-        if(gap>.075f*h)return;
         float metric=std::abs(gap)+.02f*std::min(h,std::sqrt(d2));
         if(metric>=nearest)return;
         nearest=metric;adjacent=j;

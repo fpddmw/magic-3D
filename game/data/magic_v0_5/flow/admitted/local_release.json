@@ -1,0 +1,206 @@
+{
+  "actor": "adventurer",
+  "budget": {
+    "external_reserve": [],
+    "mana": {
+      "max_paid_mana": 2.484136,
+      "rates": {
+        "c0_d3": 0.129224
+      },
+      "tariff_version": "flow-1",
+      "upfront_mana": 0.675
+    },
+    "minimum_mana": 2.484136,
+    "minimum_start_mana": 2.484136,
+    "physics": {
+      "acceleration_ceiling_m_s2": 0,
+      "heat_w": 420000,
+      "launch_j_s": 0,
+      "launch_ns_s": 0,
+      "live": 1,
+      "sustained_force_ceiling_n": 0,
+      "transport_kg_s": 0
+    },
+    "rates": {
+      "c0_d3": 0.129224
+    },
+    "reserve_obligations": [],
+    "tariff_version": "flow-1",
+    "upfront_mana": 0.675
+  },
+  "cast_profile": {
+    "max_channel_s": 14.0,
+    "min_commit_s": 0.25,
+    "sustain_mode": "sustained_channel",
+    "tier": 2
+  },
+  "concepts": [
+    {
+      "id": "c0_d2",
+      "nature": "flame"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "c0_d0",
+      "mass_kg": 128.0,
+      "max_s": 14,
+      "provider": "@caster"
+    }
+  ],
+  "edges": [
+    {
+      "event": "release",
+      "from": "c0_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "event": "timeout",
+      "from": "c0_d3",
+      "handoff": [],
+      "kind": "dependency",
+      "to": null,
+      "when": "always"
+    },
+    {
+      "from": {
+        "generation": "1",
+        "id": "focus",
+        "kind": "world_handle",
+        "namespace": "world",
+        "view": "position"
+      },
+      "kind": "port_binding",
+      "to": {
+        "node": "c0_d3",
+        "port": "aim",
+        "rule": "out"
+      },
+      "type": "Locus"
+    }
+  ],
+  "entry": [
+    "c0_d3"
+  ],
+  "expression": [],
+  "format": "magic_dag_v0_5",
+  "id": "local_release",
+  "nodes": [
+    {
+      "active": [
+        {
+          "ability": "metered_dispersion",
+          "axis": "aim",
+          "op": "Create",
+          "power_w": 420000,
+          "selection": "mixture",
+          "target": "c0_d1",
+          "total_j": 680400,
+          "velocity_m_s": [
+            0,
+            0,
+            0
+          ],
+          "window_s": [
+            0.15,
+            1.77
+          ]
+        }
+      ],
+      "contract": "c0_d0",
+      "enter": [],
+      "exit": [],
+      "id": "c0_d3",
+      "join": "all"
+    }
+  ],
+  "port_types": [
+    "Locus",
+    "BodySet",
+    "FieldHandle",
+    "RelationHandle",
+    "ReserveHandle",
+    "FlowHandle"
+  ],
+  "ports": {
+    "out": {
+      "completion": {
+        "event": "timeout",
+        "node": "c0_d3"
+      },
+      "entry": "c0_d3",
+      "inputs": {
+        "aim": {
+          "type": "Locus"
+        }
+      },
+      "outputs": {},
+      "processes": [
+        "c0_d3"
+      ]
+    }
+  },
+  "recipe_version": "0.5.flow.1",
+  "relations": [],
+  "scale": "medium",
+  "scope": {
+    "out": {
+      "act": [
+        {
+          "aim_binding": "live",
+          "aim_port": "aim",
+          "external_alias": null,
+          "filter_input": "aim",
+          "index": 0,
+          "node": "c0_d3",
+          "phase": "active"
+        }
+      ],
+      "collateral": {
+        "direct_targets": false,
+        "mode": "physical_transfer"
+      },
+      "filter": {
+        "control": "claimable",
+        "excluded_media": [],
+        "input": "aim",
+        "media": [
+          "air"
+        ],
+        "mode": "acquire",
+        "radius_m": 0.151,
+        "tags_all": [],
+        "target_type": "BodySet"
+      },
+      "mechanisms": [
+        "metered_dispersion"
+      ]
+    }
+  },
+  "subjects": [
+    {
+      "concept": "c0_d2",
+      "id": "c0_d1",
+      "kind": "Material",
+      "source": {
+        "kind": "Create",
+        "ref": "@caster"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "radius_m": 0.151,
+          "shape": "sphere"
+        },
+        "reference": {
+          "anchor": "aim",
+          "bind": "live"
+        }
+      }
+    }
+  ],
+  "version": "0.5"
+}

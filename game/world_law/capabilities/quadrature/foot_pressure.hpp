@@ -15,7 +15,7 @@ struct PressurePatch {
         float load=0;
     };
     vector<Point> points;
-    Vec center,moment;
+    Vec moment;
     double mass=0;
     void add(const Cell& c,Vec origin){
         float kg=c.mg*1.e-6f;
@@ -51,76 +51,65 @@ struct PressurePatch {
         return false;
     }
 };
-static void local_pressure(const Domain& d,int first,const vector<int>& next,Vec com,Vec n,
+static void local_pressure(const Domain& d,int first,const vector<int>& next,Vec com,float length,
         Vec u,Vec v,float speed,vector<Constraint>& contacts){
-    if(speed<=0||!d.a[first].cohort)return;
-    std::map<uint32_t,PressurePatch> feet;
+    if(speed<=0)return;
+    // Distribute the normal component of self-weight over the resolved
+    // footprint. Formation order is not a load path. Use a continuous
+    // bilinear partition so one support cannot collect the mass of a
+    // distant overhang on the basis of a shared birth id.
+    struct Bin {float area=0,mass=0;};
+    using Bins=std::unordered_map<uint64_t,Bin>;
+    Bins bins;
+    PressurePatch foot;
+    float spacing=std::max(d.par.h*2.f,length);
+    auto share=[&](Vec r,auto visit){
+        float x=r.dot(u)/spacing,y=r.dot(v)/spacing;
+        int i=int(std::floor(x)),j=int(std::floor(y));
+        x-=i;y-=j;
+        for(int a=0;a<2;a++)for(int b=0;b<2;b++){
+            float weight=(a?x:1-x)*(b?y:1-y);
+            uint64_t key=(uint64_t(uint32_t(i+a))<<32)|uint32_t(j+b);
+            if(weight>0)visit(key,weight);
+        }
+    };
+    float total=0;
     for(int k=0;k<int(contacts.size());++k){
         auto& hit=contacts[k];
-        // Accept a distributed contact near the actual plane. Never
-        // subtract this tolerance from the approach of an incoming foot.
         if(hit.separation>std::max(.00002f,.012f*d.par.h))continue;
         auto& c=d.a[hit.cell];
-        auto& foot=feet[c.cohort];
+        float area=std::min(c.area,d.par.volume(c)/d.par.h);
         Vec r=hit.point-com;
-        foot.center+=r;
-        foot.points.push_back({k,std::min(c.area,d.par.volume(c)/d.par.h),r});
+        foot.points.push_back({k,area,r});
+        total+=area;
+        share(r,[&](uint64_t key,float weight){bins[key].area+=area*weight;});
     }
-    for(auto it=feet.begin();it!=feet.end();){
-        auto& foot=it->second;
-        if(foot.points.size()<3)it=feet.erase(it);
-        else{foot.center=foot.center/float(foot.points.size());++it;}
-    }
-    if(feet.size()<2)return;
+    if(foot.points.size()<3||total<=0)return;
+    float overhang=0;
     for(int k=first;k>=0;k=next[k]){
         auto& c=d.a[k];
-        auto dest=feet.find(c.cohort);
-        if(dest==feet.end()){
-            // New interstitial mass has no foot yet. Associate by distance
-            // in the support plane, without creating a material connection.
-            float best=1.e20f;
-            for(auto it=feet.begin();it!=feet.end();++it){
-                float cost=(c.p-com-it->second.center).cross(n).norm2();
-                if(cost<best){best=cost;dest=it;}
-            }
-        }
-        dest->second.add(c,com);
+        foot.add(c,com);
+        share(c.p-com,[&](uint64_t key,float weight){
+            auto it=bins.find(key);
+            float portion=c.mg*1.e-6f*weight;
+            if(it!=bins.end())it->second.mass+=portion;
+            else overhang+=portion;
+        });
     }
-    // A leaning region may overhang its own support. Enlarge only
-    // that patch until the resultant lies over real contacts. Never
-    // ask a distant joint to balance load that can be taken locally.
-    for(int pass=0;pass<8;++pass){
-        bool changed=false;
-        for(auto it=feet.begin();it!=feet.end();){
-            auto& foot=it->second;
-            if(foot.project(u,v)){++it;continue;}
-            if(feet.size()==1)return;
-            auto best=feet.end();
-            float cost=1.e20f;
-            auto target=foot.moment/float(foot.mass);
-            for(auto other=feet.begin();other!=feet.end();++other)if(other!=it){
-                float dist=(other->second.center-target).cross(n).norm2();
-                if(dist<cost){cost=dist;best=other;}
-            }
-            if(best==feet.end())return;
-            auto& patch=best->second;
-            float share=float(foot.points.size())/(foot.points.size()+patch.points.size());
-            patch.center+=(foot.center-patch.center)*share;
-            patch.mass+=foot.mass;
-            patch.moment+=foot.moment;
-            patch.points.insert(patch.points.end(),foot.points.begin(),foot.points.end());
-            it=feet.erase(it);
-            changed=true;
-        }
-        if(!changed)break;
+    // Only the unbacked share is spread over the whole contact plane.
+    // Then enforce the exact force and first moment with no tension.
+    for(auto& p:foot.points){
+        float pressure=overhang/total;
+        share(p.arm,[&](uint64_t key,float weight){
+            auto& bin=bins.at(key);
+            if(bin.area>0)pressure+=weight*bin.mass/bin.area;
+        });
+        p.area*=pressure;
     }
-    for(auto& entry:feet){
-        auto& foot=entry.second;
-        if(!foot.project(u,v))return;
-        for(auto& p:foot.points)if(p.load>0){
-            contacts[p.site].j=p.load*speed;
-            contacts[p.site].freedom=0;
-        }
+    if(!foot.project(u,v))return;
+    for(auto& p:foot.points)if(p.load>0){
+        contacts[p.site].j=p.load*speed;
+        contacts[p.site].freedom=0;
     }
 }
 }

@@ -176,6 +176,7 @@ func _update_center() -> void:
 
 
 func take_control(controller_id: String) -> bool:
+	if _retired(): return false
 	if not record or (control_grant and ledger.relation(control_grant.relation_id) == control_grant):
 		return false
 	var id := "%s/guides/%s" % [controller_id, record.world_id]
@@ -196,7 +197,14 @@ func release_control(expected: Ledger.RelationRecord = null) -> void:
 	control_grant = null
 
 
+## A generation handed to material sections has exactly one destruction
+## path. This guard covers deferred collision and explicit legacy calls.
+func _retired() -> bool:
+	return record!=null and (record.components.has("solid_motion") or record.components.has("material_owner"))
+
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if _retired(): return
 	if not record or _partition_pending or freeze:
 		return
 	if _snow_porosity() >= Snow.YIELD_POROSITY:
@@ -480,6 +488,7 @@ func _advance_snow_yield_step(_dt: float) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	if _retired(): return
 	if _snow_yielding.get("active", false):
 		_advance_snow_yield_step(dt)
 		return
@@ -668,7 +677,7 @@ func _section_masses(total_mg: int) -> Array[int]:
 
 ## Split unsupported upper sections off an anchored compound ice RigidProxy upon localized melt_sever.
 func execute_melt_sever(sever_idx: int, readout_bus: Object = null, meta: Dictionary = {}) -> RigidBody3D:
-	if not record or ledger == null or _partition_pending or _parts.size() < 2:
+	if _retired() or not record or ledger == null or _partition_pending or _parts.size() < 2:
 		return null
 	if sever_idx < 0 or sever_idx >= _parts.size():
 		return null
@@ -1036,6 +1045,7 @@ func _fracture_plan(hit: Dictionary, frame: Transform3D, masses: Array[int], tot
 
 
 func _partition(hit: Dictionary, parent_frame: Transform3D, center: Vector3, velocity: Vector3, spin: Vector3) -> void:
+	if _retired(): return
 	if not is_inside_tree() or is_queued_for_deletion():
 		return
 	var lots: Dictionary = record.content.lot
@@ -1398,6 +1408,7 @@ func collider_local_aabb() -> AABB:
 ## headroom clearance (J08) and exact source-pool or paid-creation caps.
 func step_continuous_establishment(requested_mg: int, operation_prefix := "",
 		readout_bus: Object = null, readout_meta: Dictionary = {}) -> Dictionary:
+	if _retired(): return {}
 	if not record or _establishment.is_empty() or not _establishment.get("active", false) or requested_mg <= 0:
 		return establishment_snapshot()
 	_establishment.step_serial = int(_establishment.step_serial) + 1
@@ -1528,7 +1539,7 @@ func step_continuous_establishment(requested_mg: int, operation_prefix := "",
 
 func finish_continuous_establishment(interrupted := false, launch_impulse := Vector3.ZERO,
 		readout_bus: Object = null, readout_meta: Dictionary = {}) -> Dictionary:
-	if not record or _establishment.is_empty():
+	if _retired() or not record or _establishment.is_empty():
 		return {}
 	_establishment.active = false
 	gravity_scale = 1.0
@@ -1557,6 +1568,7 @@ func finish_continuous_establishment(interrupted := false, launch_impulse := Vec
 ## Calls ShardPartitioner ONLY at the real fracture/detach instant against the
 ## currently established mass and envelope.
 func detach_established(locus_world: Vector3, stress_axis_world := Vector3.DOWN, shard_count := 2) -> bool:
+	if _retired(): return false
 	if not record or not is_inside_tree() or is_queued_for_deletion() or _partition_pending:
 		return false
 	if _snow_porosity() >= Snow.YIELD_POROSITY:
@@ -1605,6 +1617,7 @@ func _publish_established_load(force_N: float, capacity_N: float, point: Vector3
 ## Direct external structural load port (e.g. heavy impact or pressure wave hitting
 ## a ground-rooted ice barrier). Fractures via ShardPartitioner ONLY at real overload.
 func apply_structural_load(force_vec: Vector3, _mode: String, _radius: float, _source: String, point: Vector3) -> Dictionary:
+	if _retired(): return {"broken":false,"shard_ids":[]}
 	if not freeze or not record or not is_inside_tree() or _partition_pending or not force_vec.is_finite():
 		return {"broken": false, "shard_ids": []}
 	var force_mag := force_vec.length()

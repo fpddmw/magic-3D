@@ -30,7 +30,6 @@ const Gather = preload("res://world_law/capabilities/advected_gather_stream.gd")
 const Scales = preload("res://world_law/physics_scales_v0_4.gd")
 const MICRO := 1_000_000.0
 const CONTACT_WATCH := &"admitted_contact_watch"
-const PROJECTION_PULLBACK_S := 0.12
 const GUARD_GROWTH_WINDOW_S := 0.8
 
 var _owner: WeakRef
@@ -162,7 +161,7 @@ func accelerate(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vect
 				var drift := clampf(state.linear_velocity.y, -Scales.G0_M_S2 * dt, Scales.G0_M_S2 * dt)
 				impulse = (-gravity * dt - Vector3.UP * drift) * body.mass
 			if not impulse.is_zero_approx():
-				body.apply_central_impulse(impulse)
+				Contact.drive(body,impulse,Vector3.ZERO,false)
 				impulses[body.get_instance_id()] = impulse
 				emit(id, pin.key, "accelerate", "mechanical", body.global_position, {},
 					{"applied_impulse_Ns": impulse}, runner._mana_id)
@@ -282,35 +281,22 @@ func project(node: Dictionary, rule: Dictionary, job: Dictionary, where: Vector3
 	var op: Dictionary = job.op
 	if node.providers.has(provider_key(op)):
 		return ""
-	var delayed: Array[Dictionary] = []
-	var provider := {"kind": "projection", "entries": [], "delayed": delayed, "elapsed": 0.0,
+	var provider := {"kind": "projection", "entries": [],
 		"rule": rule, "op": op, "locus": where, "id": id}
+	# Validate the entire selection before issuing its declared impulse.
+	# Receiving a member via a handle gives it no kinetic privilege.
 	var launch_unit := float(runner._units.project_impulse) * float(runner._scale)
 	for pin in rule.selected.bodies:
-		var body := book.live_body(pin) as RigidBody3D
-		if not body:
+		if not book.live_body(pin) is RigidBody3D:
 			return "entity_destroyed"
-		if book.world(pin.key).components.get("structural_relay_shard", false):
-			delayed.append(pin)
-	if not delayed.is_empty() and float(node.duration) < PROJECTION_PULLBACK_S:
-		return "projection_window_too_short"
 	node.providers[provider_key(op)] = provider
 	for pin in rule.selected.bodies:
 		var body := book.live_body(pin) as RigidBody3D
-		if pin in delayed:
-			var caster_pos: Vector3 = runner._bindings.get("caster_origin", where)
-			var pull := body.global_position.direction_to(caster_pos).slide(Vector3.UP)
-			var arrest_velocity := pull.normalized() * 0.45 + Vector3.UP * 0.45
-			body.apply_central_impulse((arrest_velocity - body.linear_velocity) * body.mass)
-		else:
-			var issue := _launch_projectile(node, provider, pin, body, job.aim, launch_unit)
-			if not issue.is_empty():
-				return issue
+		var issue := _launch_projectile(node, provider, pin, body, job.aim, launch_unit)
+		if not issue.is_empty():
+			return issue
 	watch_contacts(node, rule.selected.bodies)
-	if delayed.is_empty():
-		runner.publish_body_custody(node.id, rule, "project", where, job.aim)
-	else:
-		_publish_projection_custody(node, provider, "pullback", job.aim)
+	runner.publish_body_custody(node.id, rule, "project", where, job.aim)
 	return ""
 
 
@@ -336,82 +322,16 @@ func _launch_projectile(node: Dictionary, provider: Dictionary, pin: Dictionary,
 				or not guide.attach(grant, impulse.length() / body.mass):
 			return "guide_capability_gap"
 		guide.set_physics_process(false)
-	body.apply_central_impulse(impulse)
+	Contact.drive(body,impulse,Vector3.ZERO,true)
 	emit(provider.id, pin.key, "project", "mechanical", body.global_position,
 		{"process": node.id, "collateral": provider.rule.collateral}, {"applied_impulse_Ns": impulse}, runner._mana_id)
 	return ""
-
-
-func _publish_projection_custody(node: Dictionary, provider: Dictionary, subphase: String,
-		aim: Vector3, direction := Vector3.ZERO) -> void:
-	if not runner.has_readout():
-		return
-	var positions: Array[Vector3] = []
-	var velocities: Array[Vector3] = []
-	var masses: Array[float] = []
-	var medium := "rock"
-	for pin in provider.delayed:
-		var body := book.live_body(pin) as RigidBody3D
-		if not body:
-			continue
-		positions.append(body.global_position)
-		velocities.append(body.linear_velocity)
-		masses.append(body.mass)
-		medium = String(book.world(pin.key).components.get("medium_profile", medium))
-	var payload := {"step_id": node.id, "process": node.id, "medium": medium,
-		"phase": "project", "custody_subphase": subphase, "locus": provider.locus,
-		"aim": aim, "bodies": positions, "velocities": velocities, "masses_kg": masses}
-	if subphase == "launch":
-		payload.launch_impulse_dir = direction
-	runner.publish_readout("body_custody", payload)
-
-
-func _publish_launch_front(node: Dictionary, origin: Vector3, direction: Vector3) -> void:
-	if not runner.has_readout():
-		return
-	const RADIUS_M := 2.6
-	var basis := orientation(direction)
-	var sections: Array[Dictionary] = []
-	for i in 9:
-		var axis := direction.rotated(basis.y, deg_to_rad(lerpf(-52.0, 52.0, float(i) / 8.0)))
-		sections.append({"alive": true, "disturbed": 0.0,
-			"position": origin + axis * RADIUS_M, "normal": axis})
-	runner.publish_readout("realized_extent", {"step_id": node.id, "process": node.id, "position": origin,
-		"radius_m": RADIUS_M, "distance_m": RADIUS_M, "pose": Transform3D(basis, origin),
-		"center": origin, "arc_mix": 0.52, "wind": direction * 11.0,
-		"sections": sections, "segment_states": sections})
 
 
 func _advance_projection(node: Dictionary, provider: Dictionary, dt: float) -> void:
 	var op: Dictionary = provider.op
 	var rule: Dictionary = provider.rule
 	var aim: Dictionary = runner._aim(rule, op.scope.aim_input, op.scope.aim_binding)
-	if not provider.delayed.is_empty():
-		provider.elapsed += dt
-		if float(provider.elapsed) + 1e-9 < PROJECTION_PULLBACK_S or aim.is_empty():
-			return
-		var origin := Vector3.ZERO
-		var momentum := Vector3.ZERO
-		var count := 0
-		var launch_unit := float(runner._units.project_impulse) * float(runner._scale)
-		for pin in provider.delayed:
-			var body := book.live_body(pin) as RigidBody3D
-			if not body:
-				continue
-			var issue := _launch_projectile(node, provider, pin, body, aim.position, launch_unit * body.mass)
-			if not issue.is_empty():
-				runner._abort(node, issue)
-				return
-			origin += body.global_position
-			count += 1
-			momentum += heading(body.global_position, aim.position) * launch_unit * body.mass
-		if count > 0:
-			origin /= float(count)
-			var launch_dir := momentum.normalized() if not momentum.is_zero_approx() else heading(origin, aim.position)
-			_publish_projection_custody(node, provider, "launch", aim.position, launch_dir)
-			_publish_launch_front(node, origin, launch_dir)
-		provider.delayed.clear()
-		return
 	if not aim.is_empty():
 		for entry in provider.entries:
 			entry.guide.global_position = aim.position
@@ -1119,7 +1039,7 @@ func sample_contacts(node: Dictionary, pins: Array, dt: float) -> void:
 
 func propagating(node: Dictionary) -> bool:
 	return node.providers.values().any(func(provider):
-		return provider.kind in ["front", "pulse"] or (provider.kind == "projection" and not provider.delayed.is_empty()))
+		return provider.kind in ["front", "pulse"])
 
 
 func advance(node: Dictionary, dt: float) -> bool:

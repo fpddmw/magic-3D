@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://art_lab/atomic_studio/hydric/solids/cast_vessel.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="Foot"]
+size = Vector3(0.572, 0.084, 0.342)
+
+[sub_resource type="BoxShape3D" id="Bed"]
+size = Vector3(0.688, 0.06, 0.468)
+
+[sub_resource type="BoxShape3D" id="Rail"]
+size = Vector3(0.722, 0.093, 0.041)
+
+[sub_resource type="BoxShape3D" id="End"]
+size = Vector3(0.041, 0.093, 0.424)
+
+[node name="CastVessel" type="StaticBody3D"]
+
+[node name="Casting" parent="." instance=ExtResource("1")]
+
+[node name="Foot" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.042, 0)
+shape = SubResource("Foot")
+
+[node name="Bed" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.114, 0)
+shape = SubResource("Bed")
+
+[node name="Near" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1905, 0.2325)
+shape = SubResource("Rail")
+
+[node name="Far" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.1905, -0.2325)
+shape = SubResource("Rail")
+
+[node name="West" type="CollisionShape3D" parent="."]
+position = Vector3(-0.3425, 0.1905, 0)
+shape = SubResource("End")
+
+[node name="East" type="CollisionShape3D" parent="."]
+position = Vector3(0.3425, 0.1905, 0)
+shape = SubResource("End")

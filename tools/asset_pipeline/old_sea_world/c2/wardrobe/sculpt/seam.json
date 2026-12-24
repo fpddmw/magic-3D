@@ -1,0 +1,1056 @@
+{
+  "refine": {
+    "B1": [
+      {
+        "center": [
+          0.215,
+          0.921,
+          -0.008
+        ],
+        "radii": [
+          0.077,
+          0.1,
+          0.096
+        ],
+        "max_edge": 0.034
+      }
+    ],
+    "C1": [
+      {
+        "center": [
+          0.217,
+          0.918,
+          -0.008
+        ],
+        "radii": [
+          0.077,
+          0.1,
+          0.096
+        ],
+        "max_edge": 0.032
+      }
+    ],
+    "C3": [
+      {
+        "center": [
+          0.208,
+          0.891,
+          0.032
+        ],
+        "radii": [
+          0.077,
+          0.1,
+          0.096
+        ],
+        "max_edge": 0.037
+      }
+    ]
+  },
+  "pendants": true,
+  "roots": {
+    "Fall0": [
+      [
+        -49,
+        1515,
+        -108
+      ],
+      [
+        -53,
+        1473,
+        -102
+      ],
+      [
+        -59,
+        1436,
+        -76
+      ],
+      [
+        -62,
+        1399,
+        -31
+      ]
+    ],
+    "Edge0": [
+      [
+        -56,
+        1504,
+        -115
+      ],
+      [
+        -65,
+        1461,
+        -101
+      ],
+      [
+        -79,
+        1426,
+        -72
+      ],
+      [
+        -96,
+        1394,
+        -28
+      ]
+    ]
+  },
+  "guide_spacing": {
+    "ringlet": 10.5,
+    "whisker": 12.75
+  },
+  "tails": [
+    {
+      "mesh": "Flow_Tendril",
+      "source": "ringlet",
+      "fibre": "whisker",
+      "islands": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "properties": {
+        "density": 0.00018,
+        "width": 0.0017,
+        "thickness": 0.00235,
+        "rigidity": 4.5e-06,
+        "torsion": 3.4e-06,
+        "spin_loss": 1.49
+      }
+    }
+  ],
+  "fibres": {
+    "ringlet": {
+      "thickness": 0.0068,
+      "tether_slack": 0.019,
+      "bundle": 1,
+      "loose": true
+    },
+    "wisp": {
+      "bundle": 1,
+      "loose": true
+    },
+    "filament": {
+      "bundle": 1,
+      "loose": true
+    },
+    "braid": {
+      "bundle": 1
+    },
+    "curl": {
+      "bundle": 1,
+      "thickness": 0.033,
+      "tether_slack": 0.035
+    },
+    "strand": {
+      "bundle": 1,
+      "thickness": 0.034,
+      "tether_slack": 0.035,
+      "width": 0.018,
+      "density": 0.0055,
+      "rigidity": 0.00013,
+      "torsion": 6e-05
+    }
+  },
+  "solve": {
+    "preserve_layers": true
+  },
+  "origin": [
+    36,
+    -12
+  ],
+  "allowance": {
+    "B1": 4.8,
+    "C1": 7.6,
+    "C2": 10.3,
+    "C3": 12.7,
+    "C4": 15.1,
+    "C5": 17.5,
+    "C6": 15.1
+  },
+  "seam": [
+    972,
+    1025
+  ],
+  "sash": [
+    22,
+    7.8
+  ],
+  "turns": [
+    0,
+    3.8,
+    7.3
+  ],
+  "bodySupport": [
+    [
+      "Spine1",
+      1108,
+      1.5
+    ],
+    [
+      "Spine1",
+      1141,
+      2
+    ],
+    [
+      "Spine1",
+      1176,
+      2.1
+    ],
+    [
+      "Spine2",
+      1201,
+      1.9
+    ],
+    [
+      "Spine2",
+      1222,
+      2
+    ]
+  ],
+  "bandSupport": [
+    [
+      "Spine",
+      1062,
+      8.8
+    ],
+    [
+      "Spine",
+      1085,
+      8.0
+    ],
+    [
+      "Spine",
+      1109,
+      8.7
+    ],
+    [
+      "Spine",
+      1123,
+      8.3
+    ],
+    [
+      "Spine",
+      1132,
+      5.8
+    ]
+  ],
+  "sectors": 32,
+  "bound": [
+    968,
+    1012
+  ],
+  "capsules": [
+    [
+      [
+        "LeftHandPinky3",
+        218.5,
+        737,
+        23,
+        7
+      ],
+      [
+        "LeftHandRing3",
+        217.7,
+        718.7,
+        45.5,
+        8
+      ]
+    ],
+    [
+      [
+        "LeftHandRing3",
+        217.7,
+        718.7,
+        45.5,
+        8
+      ],
+      [
+        "LeftHandMiddle3",
+        219.7,
+        709,
+        63,
+        8.7
+      ]
+    ],
+    [
+      [
+        "LeftHandMiddle3",
+        219.7,
+        709,
+        63,
+        8.7
+      ],
+      [
+        "LeftHandIndex3",
+        226.5,
+        715,
+        77.5,
+        8
+      ]
+    ],
+    [
+      [
+        "LeftHandPinky2",
+        232,
+        747,
+        21,
+        9
+      ],
+      [
+        "LeftHandRing2",
+        236,
+        733,
+        42,
+        10
+      ]
+    ],
+    [
+      [
+        "LeftHandRing2",
+        236,
+        733,
+        42,
+        10
+      ],
+      [
+        "LeftHandIndex2",
+        236,
+        736,
+        76,
+        10
+      ]
+    ],
+    [
+      [
+        "LeftHandThumb2",
+        219,
+        800,
+        88,
+        10
+      ],
+      [
+        "LeftHandThumb3",
+        210,
+        775,
+        95,
+        9.5
+      ]
+    ],
+    [
+      [
+        "Hips",
+        146,
+        895,
+        -9,
+        70
+      ],
+      [
+        "Spine",
+        142,
+        933,
+        -7,
+        66
+      ]
+    ],
+    [
+      [
+        "Spine",
+        138,
+        937,
+        -13,
+        69
+      ],
+      [
+        "Spine",
+        126,
+        971,
+        -12,
+        71
+      ]
+    ],
+    [
+      [
+        "Spine",
+        131,
+        950,
+        6,
+        69
+      ],
+      [
+        "Spine",
+        108,
+        984,
+        5,
+        73
+      ]
+    ],
+    [
+      [
+        "LeftUpLeg",
+        127,
+        724,
+        -53,
+        78
+      ],
+      [
+        "LeftUpLeg",
+        120,
+        633,
+        -57,
+        69
+      ]
+    ],
+    [
+      [
+        "LeftUpLeg",
+        118,
+        529,
+        -52,
+        66
+      ],
+      [
+        "LeftLeg",
+        119,
+        475,
+        -63,
+        64
+      ]
+    ],
+    [
+      [
+        "RightUpLeg",
+        -79,
+        536,
+        47,
+        65
+      ],
+      [
+        "RightLeg",
+        -79,
+        472,
+        42,
+        63
+      ]
+    ],
+    [
+      [
+        "RightUpLeg",
+        -76,
+        761,
+        34,
+        74
+      ],
+      [
+        "RightUpLeg",
+        -79,
+        667,
+        33,
+        73
+      ]
+    ],
+    [
+      [
+        "RightUpLeg",
+        -79,
+        667,
+        33,
+        73
+      ],
+      [
+        "RightUpLeg",
+        -79,
+        537,
+        42,
+        61
+      ]
+    ],
+    [
+      [
+        "LeftUpLeg",
+        145,
+        797,
+        -9,
+        69
+      ],
+      [
+        "LeftUpLeg",
+        137,
+        694,
+        -14,
+        62
+      ]
+    ],
+    [
+      [
+        "LeftUpLeg",
+        137,
+        694,
+        -14,
+        62
+      ],
+      [
+        "LeftUpLeg",
+        131,
+        564,
+        -42,
+        54
+      ]
+    ],
+    [
+      [
+        "Hips",
+        131,
+        872,
+        -47,
+        87
+      ],
+      [
+        "Hips",
+        141,
+        935,
+        -34,
+        65
+      ]
+    ],
+    [
+      [
+        "Spine",
+        138,
+        950,
+        -25,
+        60
+      ],
+      [
+        "Spine",
+        119,
+        993,
+        -12,
+        59
+      ]
+    ],
+    [
+      [
+        "Hips",
+        -57,
+        856,
+        -7,
+        87
+      ],
+      [
+        "Hips",
+        -50,
+        927,
+        -5,
+        62
+      ]
+    ],
+    [
+      [
+        "Spine",
+        -39,
+        956,
+        -9,
+        65
+      ],
+      [
+        "Spine",
+        -35,
+        994,
+        -6,
+        58
+      ]
+    ],
+    [
+      [
+        "LeftArm",
+        206,
+        1210,
+        -62,
+        56
+      ],
+      [
+        "LeftForeArm",
+        231,
+        1064,
+        -69,
+        47
+      ]
+    ],
+    [
+      [
+        "RightArm",
+        -155,
+        1219,
+        -97,
+        56
+      ],
+      [
+        "RightForeArm",
+        -189,
+        1091,
+        -116,
+        47
+      ]
+    ],
+    [
+      [
+        "LeftForeArm",
+        236,
+        1011,
+        -44,
+        46
+      ],
+      [
+        "LeftHand",
+        244,
+        863,
+        33,
+        31
+      ]
+    ],
+    [
+      [
+        "RightForeArm",
+        -190,
+        1101,
+        -65,
+        45
+      ],
+      [
+        "RightHand",
+        -230,
+        1135,
+        92,
+        34
+      ]
+    ],
+    [
+      [
+        "LeftUpLeg",
+        113,
+        818,
+        8,
+        70
+      ],
+      [
+        "LeftUpLeg",
+        100,
+        747,
+        11,
+        67
+      ]
+    ],
+    [
+      [
+        "RightUpLeg",
+        -64,
+        825,
+        33,
+        75
+      ],
+      [
+        "RightUpLeg",
+        -65,
+        741,
+        38,
+        71
+      ]
+    ],
+    [
+      [
+        "LeftUpLeg",
+        148,
+        836,
+        -11,
+        72
+      ],
+      [
+        "Hips",
+        142,
+        906,
+        -8,
+        68
+      ]
+    ],
+    [
+      [
+        "RightUpLeg",
+        -65,
+        848,
+        26,
+        76
+      ],
+      [
+        "Hips",
+        -55,
+        934,
+        13,
+        66
+      ]
+    ],
+    [
+      [
+        "Hips",
+        136,
+        915,
+        -6,
+        74
+      ],
+      [
+        "Spine",
+        111,
+        983,
+        9,
+        63
+      ]
+    ],
+    [
+      [
+        "Hips",
+        -49,
+        916,
+        11,
+        76
+      ],
+      [
+        "Spine",
+        -31,
+        987,
+        5,
+        65
+      ]
+    ],
+    [
+      [
+        "Spine2",
+        -20,
+        1244,
+        46,
+        75
+      ],
+      [
+        "Spine2",
+        -17,
+        1304,
+        4,
+        69
+      ]
+    ],
+    [
+      [
+        "Spine2",
+        82,
+        1241,
+        46,
+        73
+      ],
+      [
+        "Spine2",
+        94,
+        1304,
+        -6,
+        69
+      ]
+    ],
+    [
+      [
+        "Spine2",
+        -47,
+        1314,
+        -17,
+        67
+      ],
+      [
+        "RightShoulder",
+        -86,
+        1320,
+        -52,
+        60
+      ]
+    ],
+    [
+      [
+        "Spine2",
+        97,
+        1311,
+        -24,
+        67
+      ],
+      [
+        "LeftShoulder",
+        135,
+        1317,
+        -37,
+        63
+      ]
+    ],
+    [
+      [
+        "Spine2",
+        95,
+        1286,
+        -70,
+        72
+      ],
+      [
+        "Spine2",
+        -34,
+        1297,
+        -75,
+        68
+      ]
+    ],
+    [
+      [
+        "LeftHand",
+        244,
+        850,
+        43,
+        27
+      ],
+      [
+        "LeftHand",
+        241,
+        776,
+        51,
+        32
+      ]
+    ],
+    [
+      [
+        "LeftHand",
+        241,
+        776,
+        51,
+        32
+      ],
+      [
+        "LeftHandMiddle1",
+        241,
+        739,
+        53,
+        27
+      ]
+    ],
+    [
+      [
+        "LeftHand",
+        236,
+        810,
+        69,
+        23
+      ],
+      [
+        "LeftHand",
+        226,
+        780,
+        82,
+        20
+      ]
+    ]
+  ],
+  "anchor": "Spine",
+  "branches": [
+    [
+      "Spine",
+      "Spine1",
+      "Spine2",
+      "Hips",
+      "LeftUpLeg",
+      "RightUpLeg",
+      "LeftBlade",
+      "RightBlade"
+    ],
+    [
+      "LeftArm",
+      "LeftUpperRoll",
+      "LeftForeArm",
+      "LeftForeRoll",
+      "LeftHand",
+      "LeftShoulder",
+      "LeftBlade"
+    ],
+    [
+      "RightArm",
+      "RightUpperRoll",
+      "RightForeArm",
+      "RightForeRoll",
+      "RightHand",
+      "RightShoulder",
+      "RightBlade"
+    ]
+  ],
+  "split": 1180,
+  "replace": [
+    {
+      "frames": [
+        "LeftHand",
+        "LeftHand"
+      ],
+      "count": 2
+    }
+  ],
+  "lining": {
+    "samples": 36,
+    "gauge": 9.2,
+    "ease": 9.4,
+    "rows": [
+      [
+        780,
+        0.5
+      ],
+      [
+        795,
+        0.5
+      ],
+      [
+        810,
+        0
+      ],
+      [
+        840,
+        0
+      ],
+      [
+        871,
+        0
+      ],
+      [
+        905,
+        0
+      ],
+      [
+        939,
+        0
+      ],
+      [
+        966,
+        -0.5
+      ],
+      [
+        990,
+        -3
+      ],
+      [
+        1012,
+        -7
+      ]
+    ]
+  },
+  "guards": [
+    {
+      "part": "skin",
+      "slot": 0,
+      "bones": [
+        "LeftHand",
+        "LeftHandPinky1",
+        "LeftHandPinky2",
+        "LeftHandPinky3",
+        "LeftHandRing1",
+        "LeftHandRing2",
+        "LeftHandRing3",
+        "LeftHandMiddle1",
+        "LeftHandMiddle2",
+        "LeftHandMiddle3",
+        "LeftHandIndex1",
+        "LeftHandIndex2",
+        "LeftHandIndex3",
+        "LeftHandThumb1",
+        "LeftHandThumb2",
+        "LeftHandThumb3"
+      ],
+      "threshold": 0.51,
+      "error": 1.42,
+      "limit": 144,
+      "gauge": 4.2,
+      "friction": 0.059,
+      "contact": false
+    }
+  ],
+  "stack": {
+    "frames": [
+      "Hips",
+      "LeftUpLeg",
+      "Spine",
+      "Spine1",
+      "RightUpLeg",
+      "Spine2"
+    ],
+    "bounds": [
+      [
+        630,
+        955
+      ],
+      [
+        -80,
+        165
+      ]
+    ],
+    "order": {
+      "B1": 0.435,
+      "C1": 0.603,
+      "C3": 0.767
+    },
+    "min_x": 110.0,
+    "bottom": 620.0,
+    "top": 945.0,
+    "envelope": 0
+  },
+  "side": {
+    "azimuth": 93.0,
+    "spread": [
+      29.0,
+      46.0
+    ],
+    "floor": [
+      814.0,
+      863.0
+    ],
+    "rise": 33.0,
+    "order": {
+      "B1": 4.35,
+      "C1": 7.34
+    }
+  },
+  "loops": [
+    {
+      "sheets": [
+        "C1",
+        "B1"
+      ],
+      "ties": [
+        [
+          219,
+          876,
+          29
+        ],
+        [
+          214,
+          865,
+          33
+        ],
+        [
+          202,
+          872,
+          36
+        ],
+        [
+          212,
+          934,
+          22
+        ],
+        [
+          195,
+          873,
+          39
+        ],
+        [
+          194,
+          851,
+          45
+        ]
+      ],
+      "compliance": 0.0017
+    }
+  ]
+}

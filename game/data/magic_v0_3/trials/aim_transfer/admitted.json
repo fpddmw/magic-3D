@@ -1,0 +1,149 @@
+{
+  "version": "0.3.1",
+  "name": "暖尘开径",
+  "scale": "small",
+  "Concepts": [
+    {
+      "id": "aether_concept",
+      "nature": "aether"
+    },
+    {
+      "id": "fire_concept",
+      "nature": "fire"
+    }
+  ],
+  "Subjects": [
+    {
+      "id": "push_field",
+      "kind": "Field",
+      "concept": "aether_concept",
+      "source": {
+        "kind": "Manifest"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "shape": "column",
+          "radius_m": 2,
+          "height_m": 3
+        },
+        "reference": {
+          "anchor": "aim_point",
+          "bind": "live"
+        },
+        "distribution": {
+          "radial": "uniform",
+          "axial": "uniform"
+        },
+        "scope": "within_field"
+      }
+    },
+    {
+      "id": "warm_field",
+      "kind": "Field",
+      "concept": "fire_concept",
+      "source": {
+        "kind": "Manifest"
+      },
+      "spatial": {
+        "carrier": "Region",
+        "geometry": {
+          "shape": "column",
+          "radius_m": 2,
+          "height_m": 3
+        },
+        "reference": {
+          "anchor": "aim_point",
+          "bind": "live"
+        },
+        "distribution": {
+          "radial": "uniform",
+          "axial": "uniform"
+        },
+        "scope": "within_field"
+      }
+    }
+  ],
+  "Relations": [],
+  "Processes": {
+    "entry": [
+      "clearing_process"
+    ],
+    "nodes": [
+      {
+        "id": "clearing_process",
+        "contract": "caster_supply",
+        "join": "all",
+        "enter": [
+          {
+            "op": "Establish",
+            "ability": "form",
+            "target": "push_field"
+          },
+          {
+            "op": "Establish",
+            "ability": "form",
+            "target": "warm_field"
+          }
+        ],
+        "active": [
+          {
+            "op": "Drive",
+            "ability": "sustain_force",
+            "target": "push_field",
+            "field_vector": {
+              "radial": 0.8,
+              "tangential": 0,
+              "axial": 0
+            }
+          },
+          {
+            "op": "Drive",
+            "ability": "warm",
+            "target": "warm_field"
+          }
+        ],
+        "on": [
+          {
+            "event": "release",
+            "when": "always",
+            "to": []
+          },
+          {
+            "event": "interrupt",
+            "when": "always",
+            "to": []
+          },
+          {
+            "event": "timeout",
+            "when": "always",
+            "to": []
+          }
+        ],
+        "exit": [
+          {
+            "op": "Withdraw",
+            "ability": "end",
+            "target": "warm_field"
+          },
+          {
+            "op": "Withdraw",
+            "ability": "end",
+            "target": "push_field"
+          }
+        ]
+      }
+    ]
+  },
+  "Contracts": [
+    {
+      "id": "caster_supply",
+      "controller": "caster",
+      "mobility": "slow_walk",
+      "focus": "exclusive",
+      "provider": "@caster",
+      "max_s": 4
+    }
+  ],
+  "Expression": []
+}

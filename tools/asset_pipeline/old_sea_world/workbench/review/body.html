@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>旧海之下 · 全身检视</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#141c1f;--muted:#abbdbd;--line:#324346;--ink:#f2efe6;--jade:#8ed8cf;--gold:#ebc88e;--warn:#ff9a7f}
+body{background:var(--bg);margin:0;color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.row,nav,#time{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{min-height:66px;padding:12px 2.4vw;border-bottom:1px solid var(--line);gap:17px}
+header strong{color:var(--gold);font:600 21px/1.4 "Songti SC",serif;letter-spacing:.13em}
+header small,footer,small,.hint,dt{color:var(--muted);font-size:12px}
+header #name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+.spacer{flex:1}
+h1,h2,p,dl{margin:0}
+h2{font-size:14px;letter-spacing:.05em;font-weight:570}
+main{display:grid;grid-template-columns:minmax(0,1fr) 319px;min-height:calc(100dvh - 66px)}
+main>div{display:flex;flex-direction:column;min-width:0}
+aside{border-left:1px solid var(--line);padding:4px 20px;max-height:calc(100dvh - 66px);overflow:auto}
+aside section{border-bottom:1px solid var(--line);padding:15px 0}
+section>*+*{margin-top:8px}
+nav{padding:13px 22px;justify-content:center;gap:5px}
+button,select{cursor:pointer;border:1px solid var(--line);border-radius:5px;color:#c9d6d6;background:#1e2b2f;padding:6px 11px;font:inherit;font-size:13px;line-height:19px;white-space:nowrap}
+button:hover,select:hover{border-color:var(--muted);color:white}
+button[aria-pressed=true],.primary{color:#102524;background:var(--jade);border-color:var(--jade)}
+button:disabled{opacity:.44;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
+[hidden]{display:none!important}
+#stage{position:relative;flex:1;min-height:370px;overflow:hidden;background:radial-gradient(ellipse at center,#39474b,#263337 74%,#1c292c)}
+#clay,#guide,#stills,#load{position:absolute;width:100%;height:100%;inset:0}
+#clay{touch-action:none;cursor:grab}
+#clay:active{cursor:grabbing}
+#guide,#load,#notes{pointer-events:none}
+#load{display:grid;place-items:center;font-size:15px}
+#stills{background:#30393f;display:flex}
+#stills img{width:100%;min-width:0;height:100%;object-fit:contain}
+#notes{display:flex;position:absolute;bottom:10px;width:100%;justify-content:space-around;color:#ffebc8;text-shadow:0 1px 4px black;font-size:13px}
+#platebar{padding:10px;justify-content:center}
+#time{padding:15px 20px 9px;gap:10px}
+#time input{flex:1;min-width:60px;accent-color:var(--gold)}
+#series{width:calc(100% - 40px);height:53px;display:block;margin:0 20px;cursor:crosshair}
+footer{padding:7px 20px 13px;justify-content:space-between}
+#current{color:var(--gold);min-width:72px;text-align:center}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}dd{text-align:right;margin:0}dd[data-negative]{color:var(--warn)}
+.good{color:var(--jade)}.warn{color:var(--warn)}.gold{color:var(--gold)}
+#cross{display:grid;gap:5px}#cross button{text-align:left;font-size:12px}
+#parts{display:flex;gap:5px;flex-wrap:wrap}#parts button{padding:4px 9px}
+#cross p,#origin,#notes{text-wrap:pretty;overflow-wrap:anywhere}
+#origin{padding-bottom:20px}
+summary{cursor:pointer;color:var(--muted)}
+#section{width:100%;height:145px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr) 258px}aside{padding:4px 14px}nav{padding:9px 6px;gap:3px}button{padding:5px 8px}}
+@media(max-width:730px){header{gap:8px;padding:10px 15px}header #name{order:3;max-width:100%;width:100%}header small{display:none}main{display:block}#stage{min-height:340px;height:59dvh}aside{border:0;max-height:none;overflow:auto;padding:6px 19px}#time{gap:5px;padding:12px}footer{padding-bottom:2px}#series{height:45px}.hint{line-height:1.7}}
+</style>
+</head>
+<body>
+<header><strong>旧海之下</strong><small>全身检视　/　MPFB hm08 通用头身</small><span id="name"></span><span class="spacer"></span><button id="model" aria-pressed="true">三维试件</button><button id="proof" hidden>Blender 原图</button></header>
+<main>
+<div>
+<nav id="views" aria-label="相机"></nav>
+<div class="row" id="platebar" hidden><select id="plate" aria-label="实拍机位"></select><button id="previous">上一张</button><button id="next">下一张</button></div>
+<div id="stage"><canvas id="clay"></canvas><canvas id="guide"></canvas><div id="stills" hidden></div><div id="load">正在读取试件…</div><div id="notes"></div></div>
+<div id="transport">
+<div id="time"><button id="play" class="primary">播放</button><button id="prev" aria-label="上一帧">‹</button><input id="phase" aria-label="动作帧" type="range" min="1" value="1"><button id="forward" aria-label="下一帧">›</button><output id="current"></output></div>
+<canvas id="series" aria-label="足底与杆尾离地曲线"></canvas>
+<footer><span><span class="good">左足</span>　<span class="gold">右足</span>　<span id="barLabel">杆尾　</span><span class="warn">交面或低于地面</span><span>灰色仅涉及原隐藏层</span></span><span>拖动旋转　滚轮缩放　Shift 平移</span></footer>
+</div>
+</div>
+<aside>
+<section><div class="row"><h2 id="pose"></h2><span class="spacer"></span><small id="fps"></small></div>
+<p class="gold" style="font-size:12px">头身来源　MPFB hm08 通用底网</p><p class="hint" id="status"></p>
+<a id="paper" href="paper.svg" target="_blank" rel="noopener" style="color:#a8e2d5" hidden>展开纸样 · 别针与配对</a>
+<div class="row"><button id="split" hidden>并排</button><button id="clayMode">白模</button><button id="ink">结构线</button><button id="spin">转台</button><button id="reset">复位</button></div>
+</section>
+<section><h2>可见层</h2><div id="parts"></div><p class="hint">显示开关只改变预览。下方保留所有试片的记录。</p></section>
+<section><div class="row"><h2>接触定位</h2><span class="spacer"></span><button id="markers">标记</button><button id="jump">下一处</button></div>
+<div id="cross"></div><small id="occlusion"></small></section>
+<section><div class="row"><h2>离地与握点</h2><small>毫米</small><span class="spacer"></span><button id="lowest" hidden>足底最低帧</button></div><dl id="clearance"></dl>
+<p class="hint">指距取控制点到有限圆杆的最小带符号距离。网格交面另查。</p></section>
+<section><div class="row"><h2>静止尺寸</h2><span class="spacer"></span><small>毫米</small></div><dl id="dims"></dl><p id="reference" class="hint"></p></section>
+<section id="marks" hidden><h2>原点号标记</h2><dl id="points"></dl></section>
+<section id="slices" hidden><h2>原帧剖面</h2><select id="plane" aria-label="截面位置"></select><canvas id="section"></canvas></section>
+<section><details><summary>来源与读法</summary><p id="origin" class="hint"></p></details></section>
+</aside>
+</main>
+<script id="meta" type="application/json">@metadata@</script>
+<script id="dat" type="application/octet-stream">@binary@</script>
+<script>/*@app*/</script>
+</body>
+</html>

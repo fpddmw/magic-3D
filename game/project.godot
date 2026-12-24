@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; Best edited in Godot 4.3+ (recommended Godot 4.4+ with Jolt Physics 3D).
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -76,12 +81,12 @@ cast_secondary_b={
 ]
 }
 
-[rendering]
-
-renderer/rendering_method="forward_plus"
-anti_aliasing/quality/screen_space_aa=1
-reflections/reflection_atlas/reflection_count=4
-
 [physics]
 
 3d/physics_engine="Jolt Physics"
+jolt_physics_3d/simulation/penetration_slop=0.002
+
+[rendering]
+
+reflections/reflection_atlas/reflection_count=4
+anti_aliasing/quality/screen_space_aa=1

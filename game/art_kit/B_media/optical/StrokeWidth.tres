@@ -1,0 +1,11 @@
+[gd_resource type="CurveTexture" load_steps=2 format=3]
+
+[sub_resource type="Curve" id="Taper"]
+bake_resolution = 256
+_data = [Vector2(0, 0), 0.0, 3.4, 0, 0, Vector2(0.12, 0.33), 1.7, 1.7, 0, 0, Vector2(0.38, 1), 0.0, 0.0, 0, 0, Vector2(0.64, 0.58), -0.77, -0.77, 0, 0, Vector2(0.75, 0.54), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.1, 0.0, 0, 0]
+point_count = 6
+
+[resource]
+width = 256
+texture_mode = 1
+curve = SubResource("Taper")

@@ -17,23 +17,33 @@ layout(rgba16f,set=0,binding=4) uniform restrict writeonly image3D mobile;
 layout(rgba16f,set=0,binding=5) uniform restrict writeonly image3D motion;
 layout(rgba16f,set=0,binding=6) uniform restrict writeonly image3D interface_data;
 layout(rgba16f,set=0,binding=7) uniform restrict writeonly image3D air_sites;
-struct Region { vec4 low; vec4 high; vec4 rest; vec4 orientation; vec4 planes[28]; };
+struct Region { vec4 low; vec4 high; vec4 rest; vec4 support; vec4 planes[28]; };
 layout(set=0,binding=8,std430) readonly buffer Fronts { Region pieces[]; };
 layout(rgba16f,set=0,binding=9) uniform restrict writeonly image3D curved;
 // Exact support for a visible face. One row per physical region,
 // independent of the resolution of the shared volume.
 layout(rgba32f,set=0,binding=10) uniform restrict writeonly image2D boundary_data;
-// One optional fracture record per material point. Use the same neighbour
-// bins as the support and never spread damage through empty space.
-struct Mark { vec4 plane; vec2 state; uvec2 ids; };
-layout(set=0,binding=11,std430) readonly buffer Scars { Mark marks[]; };
+// One observation per material witness followed by its finite lips.
+// Components, force and local displacement views are read-only.
+struct Mark { vec4 plane; vec2 state; uvec2 ids; vec4 elastic; };
+layout(set=0,binding=11,std430) readonly buffer Scars { vec4 records[]; };
+Mark read_mark(int i){
+    vec4 row=records[3*i+1];
+    return Mark(records[3*i],row.xy,floatBitsToUint(row.zw),records[3*i+2]);
+}
+int lip_count(Mark m){
+    uint base=m.ids.x>>8;
+    uint length=m.ids.x&255u;
+    return (base+2u*length<=uint(records.length()))?int(min(length,28u)):0;
+}
 struct Measure { vec4 front_speed; vec4 axis_enthalpy; };
 layout(set=0,binding=12,std430) readonly buffer Survey { Measure history[]; };
 layout(rgba16f,set=0,binding=13) uniform restrict writeonly image3D uptake;
+layout(set=0,binding=14,std430) buffer WaterSections { vec4 sections[]; };
 layout(push_constant, std430) uniform Parameters {
     vec4 origin_n;
     vec4 span_h;
-    vec4 law; // fluid and solid density, support height, pass
+    vec4 law; // densities, support height, pass (2 + liquid fit on reconstruction)
     vec4 region_count;
 };
 const int LIMIT=112;
@@ -55,9 +65,10 @@ struct Stencil {
     float nearest;
     vec4 rest;
     vec4 velocity;
+    float square_speed;
 };
 Stencil begin_stencil() {
-    return Stencil(vec3(0),vec3(0),vec3(0),0.,0.,0.,R*R,vec4(0),vec4(0));
+    return Stencil(vec3(0),vec3(0),vec3(0),0.,0.,0.,R*R,vec4(0),vec4(0),0.);
 }
 void deposit(inout Stencil s,vec3 d,float w,float v,float thickness,vec4 rest,vec4 speed){
     // The fraction changes the thickness of a lamina, not its centreline.
@@ -71,11 +82,12 @@ void deposit(inout Stencil s,vec3 d,float w,float v,float thickness,vec4 rest,ve
     s.skin+=thickness*f;
     s.rest+=rest*f;
     s.velocity+=speed*f;
+    s.square_speed+=dot(speed.xyz,speed.xyz)*f;
 }
 // The largest cofactor is a stable least-squares normal when two
 // independent tangents are supported. A line or single drop has no
 // second tangent. Neither can close a gap in a neighbouring surface.
-vec2 mobile_plane(vec3 diag,vec3 off,vec3 m,float weight){
+vec2 mobile_plane(vec3 diag,vec3 off,vec3 m,float weight,float fit){
     vec3 c0=vec3(diag.x,off.x,off.z);
     vec3 c1=vec3(off.x,diag.y,off.y);
     vec3 c2=vec3(off.z,off.y,diag.z);
@@ -83,14 +95,31 @@ vec2 mobile_plane(vec3 diag,vec3 off,vec3 m,float weight){
     vec3 n=a.x>b.y?(a.x>c.z?a:c):(b.y>c.z?b:c);
     float area=length(n);
     n/=max(.000001,area);
+    if(fit>0.&&area>.001){
+        // Refine the thin axis before folding the signed distance. Axes
+        // tied in length should not jump when the lip turns past 45 deg.
+        vec3 refined=mat3(a,b,c)*n;
+        n=normalize(mix(n,refined/max(1.e-7,length(refined)),fit));
+    }
     float variance=dot(n,mat3(c0,c1,c2)*n);
     float normal=dot(n,m);
     float lateral=length(m-n*normal);
     float valid=smoothstep(.035,.152,area)*(1.-smoothstep(.048,.175,variance));
     valid*=smoothstep(.39,1.48,weight)*(1.-smoothstep(.39,.89,lateral));
+    if(fit>0.){
+        // Require two occupied tangents. A single filament cannot span a
+        // width. Correct only the lateral bias of a one-sided sampling.
+        float trace=dot(diag,vec3(1.));
+        float span=(a.x+b.y+c.z)/max(.00001,trace*trace);
+        float two=smoothstep(.045,.145,span)*smoothstep(.02,.135,area);
+        float face=1.-smoothstep(.039,.136,variance);
+        float sides=1.-smoothstep(.47,1.02,lateral);
+        float support=two*face*sides*smoothstep(.18,.88,weight);
+        valid=mix(valid,max(valid,support),fit);
+    }
     return vec2(normal,valid);
 }
-vec2 surface(Stencil s,bool solid,out vec2 plane) {
+vec2 surface(Stencil s,bool solid,out vec2 plane,float fit) {
     plane=vec2(0.);
     if(s.weight<EPS)return vec2(R,0.);
     vec3 m=s.moment/s.weight;
@@ -101,7 +130,7 @@ vec2 surface(Stencil s,bool solid,out vec2 plane) {
     // distribution. Remove tangential bias from irregular sampling.
     float d=length(m-cm*1.12);
     if(!solid){
-        plane=mobile_plane(diag,cross_terms,m,s.weight);
+        plane=mobile_plane(diag,cross_terms,m,s.weight,fit);
         d=mix(d,abs(plane.x),plane.y);
     }
     float w=clamp(1.-d*d/(R*R),.25,1.);
@@ -127,6 +156,110 @@ shared uint clear_radius;
 float island_tint(uint key) {
     return fract(float(key%65536u)*.618033989+.051);
 }
+// A section samples the same support as the narrow fit. Two probes along
+// the current see a wider run of material, never a wider support radius.
+struct Section {
+    vec3 offset;
+    vec3 velocity;
+    float weight;
+    float approach;
+    float ice;
+};
+Section read_section(vec3 p,vec3 v,vec3 cell,ivec3 tiles,int tail){
+    Section s=Section(vec3(0),vec3(0),0.,0.,0.);
+    ivec3 at=ivec3(floor((p-origin_n.xyz)/(4.*cell)));
+    if(any(lessThan(at,ivec3(0)))||any(greaterThanEqual(at,tiles)))return s;
+    int b=block(at,tiles),n=int(bins[b]),spill=int(bins[b+1]);
+    bool scan=n>LIMIT&&int(bins[tail])>EXTRA;
+    if(scan)n=int(origin_n.w);
+    for(int k=0;k<n;++k){
+        int j=k;
+        if(!scan){
+            if(k<LIMIT)j=int(bins[b+2+k]);
+            else{j=int(bins[spill]);spill=int(bins[spill+1]);}
+        }
+        if(j>=int(origin_n.w))continue;
+        vec4 q=points[j].point_mg;
+        if(region_count.y>0.)q.xyz+=records[3*j+2].xyz;
+        vec3 d=(p-q.xyz)/span_h.w;
+        float r=dot(d,d);
+        if(r>=R*R)continue;
+        float a=1.-r/(R*R);
+        if(q.w<0.){s.ice=max(s.ice,a);continue;}
+        if(points[j].rest_air.w<0.)continue;
+        float m=q.w*1.e-6/(law.x*span_h.w*span_h.w*span_h.w);
+        float w=a*a*a*min(1.,sqrt(3.*m));
+        vec3 other=points[j].speed_strain.xyz;
+        s.offset+=w*d;
+        s.approach+=w*dot(other-v,d);
+        s.velocity+=w*other;
+        s.weight+=w;
+    }
+    float inv=1./max(EPS,s.weight);
+    s.offset*=inv;
+    s.velocity*=inv;
+    s.approach*=inv;
+    return s;
+}
+
+// One local change of section per witness. The old chart supplies the
+// travelling accent; compression and transverse motion supply its size.
+// Every offset is clipped again in the original reconstruction kernel.
+vec4 water_section(int id,vec3 cell,ivec3 tiles,int tail){
+    vec4 q=points[id].point_mg;
+    if(q.w<=0.||points[id].rest_air.w<0.)return vec4(0.);
+    vec3 v=points[id].speed_strain.xyz;
+    float speed=length(v);
+    vec3 p=q.xyz;
+    if(region_count.y>0.)p+=records[3*id+2].xyz;
+    float bed=smoothstep(1.,3.,(p.y-law.z)/span_h.w);
+    float motion=smoothstep(.032,.48,speed);
+    if(motion*bed<=0.)return vec4(0.);
+    Section centre=read_section(p,v,cell,tiles,tail);
+    float connected=smoothstep(2.13,4.21,centre.weight);
+    float free=connected*bed*motion*(1.-smoothstep(.0,.34,centre.ice));
+    if(free<=0.)return vec4(0.);
+    vec3 axis=v/speed;
+    vec3 lead=axis*(1.96*span_h.w);
+    Section fore=read_section(p+lead,v,cell,tiles,tail);
+    Section aft=read_section(p-lead,v,cell,tiles,tail);
+    // A change across an empty span or a crossing current carries no curl.
+    float both=smoothstep(.32,1.67,min(fore.weight,aft.weight));
+    both*=1.-smoothstep(.0,.25,max(fore.ice,aft.ice));
+    both*=1.-smoothstep(.45,1.45,max(length(fore.velocity-v),length(aft.velocity-v)));
+    vec3 bend=both*(.5*(fore.velocity+aft.velocity)-v);
+    bend-=axis*dot(bend,axis);
+    float squeeze=dot(aft.velocity-fore.velocity,axis)*both+centre.approach*2.4;
+    squeeze=clamp(squeeze*3.7,-1.,1.);
+    vec3 side=centre.offset-axis*dot(axis,centre.offset);
+    float edge=smoothstep(.09,.45,length(side));
+    vec3 outer=side/max(.12,length(side));
+    Section inner=read_section(p-outer*(1.75*span_h.w),v,cell,tiles,tail);
+    float joined=smoothstep(.27,1.62,inner.weight)*(1.-smoothstep(.0,.28,inner.ice));
+    vec3 draw=v-inner.velocity;
+    float pull=clamp(dot(draw,outer)*3.8,-1.,1.)*joined;
+    vec3 turn=cross(axis,outer);
+    float twist=clamp(dot(draw,turn)*3.1,-1.,1.)*joined;
+    vec3 chart=points[id].rest_air.xyz;
+    float step0=dot(chart,vec3(7.3,10.2,-7.5));
+    float step1=dot(chart,vec3(3.8,-9.6,15.3));
+    float swell=sin(step0+1.35*sin(step1));
+    float roll=sin(step1*1.31+.93*swell+step0*.44);
+    float push=clamp(length(bend)*3.2+abs(squeeze)*.49+abs(twist)*.51,0.,1.);
+    // A swollen shoulder leads the thinner waist. Relative transverse
+    // travel rolls the exposed lip, with no prescribed handedness.
+    float shoulder=.65*swell+.36*roll;
+    float lip=edge*(.58+.42*push);
+    vec3 offset=outer*(lip*(.21+shoulder)+.31*squeeze*edge+.39*pull);
+    offset-=bend*min(2.6,.38/max(.001,length(bend)));
+    offset+=turn*lip*(.56*twist+.22*roll);
+    float width=.19*squeeze+.26*swell+.15*roll+.19*edge-.25*pull;
+    // Preserve the silhouette of any small separated clump. Require
+    // a connected run along the current or a deep rooted shoulder.
+    float root=max(both,smoothstep(1.6,4.1,inner.weight)*joined*edge);
+    return free*root*vec4(offset*min(1.,.88/max(.01,length(offset))),width);
+}
+
 void main() {
     ivec3 dim=imageSize(distances);
     ivec3 tiles=dim/4;
@@ -142,31 +275,45 @@ void main() {
     }
     float h=span_h.w;
     vec3 cell=span_h.xyz/vec3(dim);
+    if(law.w>3.5){
+        if(id<count)sections[id]=water_section(id,cell,tiles,tail);
+        return;
+    }
     if(law.w<1.5) {
         if(id>=count+int(region_count.x))return;
         bool plane=id>=count;
         vec3 p=vec3(0.),a,c;
         if(plane){
             int index=id-count;
-            imageStore(boundary_data,ivec2(0,index),pieces[index].low);
-            imageStore(boundary_data,ivec2(1,index),pieces[index].orientation);
+            vec4 sizes=pieces[index].support;
+            imageStore(boundary_data,ivec2(1,index),sizes);
             if(region_count.w>0.){
                 Measure r=history[int(pieces[index].high.w)];
                 imageStore(boundary_data,ivec2(32,index),r.front_speed);
                 imageStore(boundary_data,ivec2(33,index),r.axis_enthalpy);
             }
             if(region_count.y>0.){
-                Mark m=marks[int(pieces[index].high.w)];
+                Mark m=read_mark(int(pieces[index].high.w));
+                int lips=lip_count(m);
                 imageStore(boundary_data,ivec2(30,index),m.plane);
-                imageStore(boundary_data,ivec2(31,index),vec4(m.state,island_tint(m.ids.y),0.));
+                imageStore(boundary_data,ivec2(31,index),vec4(m.state,island_tint(m.ids.y),float(lips)));
+                imageStore(boundary_data,ivec2(34,index),m.elastic);
+                for(int j=0;j<lips*2;j++)
+                    imageStore(boundary_data,ivec2(35+j,index),records[int(m.ids.x>>8)+j]);
             }
-            for(int k=0;k<int(pieces[index].low.w);k++)
-                imageStore(boundary_data,ivec2(k+2,index),pieces[index].planes[k]);
+            int kept=0;
+            for(int k=0;k<int(sizes.z);k++){
+                if(sizes.y<0.&&k>=int(-sizes.y-1.)&&k<int(pieces[index].low.w))continue;
+                imageStore(boundary_data,ivec2(kept+2,index),pieces[index].planes[k]);
+                kept++;
+            }
+            imageStore(boundary_data,ivec2(0,index),vec4(pieces[index].low.xyz,float(kept)));
             a=pieces[id-count].low.xyz-origin_n.xyz-1.6*cell;
             c=pieces[id-count].high.xyz-origin_n.xyz+1.6*cell;
         }else{
-            if(points[id].normal_area.w<0.)return;
+            if(points[id].point_mg.w<0. && points[id].normal_area.w<0.)return;
             p=points[id].point_mg.xyz-origin_n.xyz;
+            if(region_count.y>0.)p+=records[3*id+2].xyz;
             a=p-R*h;c=p+R*h;
         }
         ivec3 low=max(ivec3(0),ivec3(floor(a/(4.*cell))));
@@ -215,7 +362,7 @@ void main() {
         imageStore(interface_data,index,vec4(0));
         imageStore(air_sites,index,vec4(0));
         imageStore(uptake,index,vec4(0));
-        if(region_count.x+region_count.y>0.)imageStore(curved,index,vec4(jump,0,0,0));
+        if(region_count.x+region_count.y>0.||region_count.w>1.)imageStore(curved,index,vec4(jump,0,0,0));
         return;
     }
     vec3 p=origin_n.xyz+(vec3(index)+.5)*cell;
@@ -223,12 +370,25 @@ void main() {
     Stencil liquid=begin_stencil();
     vec4 orientation=vec4(0.);
     float patch_d=R;
+    float rim_d=R;
+    float other_d=R;
+    uint nearest_body=0u;
     vec2 acquired=vec2(0.);
     vec2 damage=vec2(0.);
     float marked=0.;
+    vec2 section_value=vec2(0.);
+    float enthalpy=0.;
     vec4 lens=vec4(0.);
     float closest=.81;
+    vec4 shoulder=vec4(0.);
+    float run=0.;
     float inv_h=1./h;
+    // One-sided height of a supported layer. Integrate each local volume
+    // over its horizontal footprint, before clipping at the actual bed.
+    float above=(p.y-law.z)*inv_h;
+    vec2 layer=vec2(0.);
+    float raised=0.;
+    float overhead=0.;
     float scale=1.e-6*inv_h*inv_h*inv_h;
     // Never silently truncate a dense tile. The spill list is shared, and
     // a fully exhausted list only changes traversal cost, not the surface.
@@ -258,13 +418,15 @@ void main() {
             if(gap<contact){contact=gap;owner=slot;}
             continue;
         }
-        if(scan&&points[i].normal_area.w<0.)continue;
+        if(scan&&points[i].point_mg.w<0.&&points[i].normal_area.w<0.)continue;
         vec4 raw=points[i].point_mg;
+        if(region_count.y>0.)raw.xyz+=records[3*i+2].xyz;
         vec3 d=(p-raw.xyz)*inv_h;
         float ww=1.-dot(d,d)/(R*R);
         if(ww<=0.)continue;
         float w=ww*ww*ww;
         float air=points[i].rest_air.w;
+        if(raw.w>0. && air<0.)continue; // separated, still in the same lot
         if(dot(d,d)<closest&&air>.001){
             closest=dot(d,d);
             float variation=fract(dot(points[i].rest_air.xyz,vec3(73.61,35.43,181.22)));
@@ -277,33 +439,145 @@ void main() {
             float thick=vol*h*h/points[i].normal_area.w;
             vec3 axis=points[i].normal_area.xyz;
             float pz=dot(axis,d);
-            float radius=1.56*sqrt(points[i].normal_area.w/3.14159265)*inv_h;
+            float radius=sqrt(points[i].normal_area.w/3.14159265)*inv_h;
             float side=length(d-axis*pz)-radius;
-            patch_d=min(patch_d,max(side,abs(pz)-.5*thick));
+            float support=max(side,abs(pz)-.5*thick);
+            float lip=-R;
+            uint body=0u;
             float f=w*min(1.,sqrt(vol*3.));
-            if(region_count.w>0.)acquired.x+=f*history[i].front_speed.w;
+            if(region_count.w>0.){
+                acquired.x+=f*history[i].front_speed.w;
+                enthalpy+=f*history[i].axis_enthalpy.w;
+            }
             orientation+=f*vec4(axis,pz);
             deposit(ice,d,w,vol,thick,points[i].rest_air,points[i].speed_strain);
             if(region_count.y>0.){
-                Mark m=marks[i];
+                Mark m=read_mark(i);
+                body=m.ids.y;
+                section_value+=f*vec2(m.elastic.w,length(m.elastic.xyz)*1000.);
                 float dose=m.state.y>0.?-m.state.y:m.state.x;
-                bool labels=region_count.z>0.;
-                float weight=labels?w:w*abs(dose);
+                float signed_gap=dot(m.plane.xyz,p-m.elastic.xyz)-m.plane.w;
+                if(m.state.y>0.){
+                    for(int j=0;j<lip_count(m);j++){
+                        int offset=int(m.ids.x>>8)+2*j;
+                        vec4 plane=records[offset];
+                        float dist=(dot(plane.xyz,p-m.elastic.xyz)-plane.w)*inv_h;
+                        if(dist>lip){
+                            lip=dist;
+                            dose=records[offset+1].w>0.?-1.:m.state.x;
+                        }
+                    }
+                    signed_gap=lip*h;
+                }
+                bool labels=region_count.z==5.;
+                float weight=labels?R-max(support,lip):w*abs(dose);
                 if(weight>marked){
                     marked=weight;
                     damage=labels?vec2(island_tint(m.ids.y),1.):
-                        vec2((dot(m.plane.xyz,p)-m.plane.w)*inv_h,dose);
+                        vec2(signed_gap*inv_h,dose);
                 }
             }
+            // Filter the free exterior only. Clip each witness by its
+            // own fracture faces before forming the union. A live
+            // ligament or a new deposit can still occupy the opening.
+            rim_d=min(rim_d,max(support-.15,lip));
+            support=max(support,lip);
+            if(body!=nearest_body)other_d=min(other_d,max(patch_d,support));
+            if(support<patch_d){nearest_body=body;patch_d=support;}
         }else{
             float vol=raw.w*scale/law.x;
+            if(above<2.1&&law.w>2.){
+                float base=(raw.y-law.z)*inv_h;
+                float seated=1.-smoothstep(.04,.41,base-.46*pow(vol,1./3.));
+                float col=max(.0,1.-dot(d.xz,d.xz)/(R*R));
+                float k=col*col*col;
+                // Resolve a second resting stratum into the same column
+                // only where another footprint actually reaches the bed.
+                float quiet=1.-smoothstep(.065,.33,abs(points[i].speed_strain.y));
+                float stack=max(seated,quiet*(1.-smoothstep(1.17,1.68,base)));
+                layer+=vec2(vol*stack,seated)*k;
+                raised+=w*(1.-stack);
+                overhead+=sqrt(k)*vol*smoothstep(.81,1.12,base);
+            }
             if(region_count.w>0.)acquired.y+=.001*w*min(1.,sqrt(vol*3.))*history[i].axis_enthalpy.w;
-            deposit(liquid,d,w,vol,0.,points[i].rest_air,points[i].speed_strain);
+            // A subcell elevation belongs to the exposed liquid side.
+            // Never move the bulk centre, lower bed or the frozen side.
+            float side=dot(d,points[i].normal_area.xyz);
+            float bed_side=1.-smoothstep(.62,1.04,(raw.y-law.z)*inv_h);
+            float wave=points[i].normal_area.w*inv_h*
+                    smoothstep(-.07,.30,mix(side,d.y,bed_side));
+            if(law.w>2.){
+                vec4 brush=sections[i];
+                float area=ww*ww*min(1.,sqrt(vol*3.));
+                shoulder+=area*brush;
+                run+=area*smoothstep(.001,.032,dot(brush,brush));
+            }
+            deposit(liquid,d,w,vol,wave,points[i].rest_air,points[i].speed_strain);
         }
     }
     vec2 liquid_plane,unused;
-    vec2 i=surface(ice,true,unused);
-    vec2 l=surface(liquid,false,liquid_plane);
+    vec2 i=surface(ice,true,unused,0.);
+    float fit=(law.w-2.)*(1.-smoothstep(.0,.06,ice.weight))*smoothstep(.7,2.4,(p.y-law.z)*inv_h);
+    vec2 l=surface(liquid,false,liquid_plane,fit);
+    float inverse_mobile=1./max(EPS,liquid.weight);
+    if(fit>0.&&liquid.weight>EPS){
+        // Average changes of cross-section over the unmodified surface.
+        // Keeping the original sample centres prevents disconnected tips
+        // from turning into a chain of little displaced balls.
+        vec3 m=liquid.moment*inverse_mobile;
+        vec4 turn=shoulder*fit/(.69+1.52*liquid.weight);
+        float open=smoothstep(.0,.41,length(m));
+        float rim=dot(turn.xyz,m/max(.16,length(m)))*open;
+        float depth=clamp(turn.w+.5*rim,-.33,.56)*min(1.,l.y*1.7);
+        float glide=.53*rim;
+        float near_site=sqrt(liquid.nearest);
+        float supported=1.-smoothstep(1.04,1.54,near_site);
+        depth*=supported;
+        glide*=supported;
+        // A pressed run can support a plump shoulder even while the
+        // nearest samples lie on opposite sides of the material stroke.
+        // Do not paint a wall at a detached site or over a true opening.
+        float alive=fit*smoothstep(.14,1.15,run);
+        float crest=smoothstep(.08,.58,turn.w+.58*rim+.17);
+        float floor_d=max((.94-.38*crest-liquid.volume)*.61,near_site-1.13);
+        float gain=alive*smoothstep(.21,.92,liquid.weight)*(1.-liquid_plane.y*.88);
+        float shoulder_depth=clamp(l.x-floor_d,0.,.31)*gain;
+        depth+=shoulder_depth;
+        l.y+=depth;
+        l.x-=depth+glide;
+        liquid_plane.x-=sign(liquid_plane.x)*glide;
+    }
+    vec4 drift=liquid.velocity*inverse_mobile;
+    // Variation within this neighbourhood, invariant to uniform travel.
+    // The existing subcell height supplies the exposed side and sign.
+    float variance=max(0.,liquid.square_speed*inverse_mobile-dot(drift.xyz,drift.xyz));
+    float shear=smoothstep(.009,.21,variance)*smoothstep(.04,.30,liquid.weight);
+    float ripple=liquid.skin*inverse_mobile;
+    if(layer.x>EPS&&ice.weight<.08){
+        // A freely moving second layer, an isolated bead and a frozen
+        // face must keep their own full 3-D support.
+        float head=layer.x/AREA;
+        float use_bed=smoothstep(.06,.58,layer.y)*(1.-smoothstep(.0,.31,raised))*
+            (1.-smoothstep(.0,.08,ice.weight))*(1.-smoothstep(1.31,2.1,above))*
+            (1.-smoothstep(.065,.48,abs(drift.y)));
+        use_bed*=1.-smoothstep(1.35,1.92,head);
+        // The flank of a deep or rapidly spreading bank also tends
+        // toward zero depth. Leave that boundary to the volume.
+        use_bed*=1.-smoothstep(.015,.17,overhead/max(EPS,layer.x+overhead));
+        use_bed*=1.-smoothstep(.12,.44,length(drift.xz));
+        float half_h=.5*head;
+        float middle=above-half_h;
+        l=mix(l,vec2(abs(middle)-half_h,half_h),use_bed);
+        liquid_plane=mix(liquid_plane,vec2(middle,1.),use_bed);
+    }
+    float relief=clamp(ripple+clamp(ripple*shear,-.12,.12),-.7*l.y,.7*l.y);
+    relief*=1.-smoothstep(.0,.1,ice.weight);
+    l.x-=relief;
+    // The thin-surface reconstruction takes its signed chord from uptake.
+    // Move the exposed half only, retaining the same lower boundary.
+    liquid_plane.x-=sign(liquid_plane.x)*.5*relief;
+    l.y+=.5*relief;
+    drift.w=max(drift.w,shear);
     float inverse_weight=1./max(EPS,ice.weight);
     orientation*=inverse_weight;
     float consensus=smoothstep(.58,.95,length(orientation.xyz));
@@ -313,7 +587,10 @@ void main() {
     float measured=.5*ice.skin*inverse_weight;
     i.y=mix(i.y,measured,sheet);
     i.x=mix(i.x,abs(orientation.w)-i.y,sheet);
-    i.x=max(i.x,patch_d-.23);
+    // Two independent pieces do not acquire a common skin through the
+    // reconstruction kernel. Keep the full filter away from that gap.
+    float band=.15*smoothstep(.15,.56,other_d);
+    i.x=max(i.x,max(rim_d,patch_d-band));
     if(ice.weight>.04&&liquid.weight>.04&&max(i.x,l.x)<.55){
         // Do not erode the shared exterior twice when a donor splits.
         // Preserve the ice chord and let the contacting liquid meet it.
@@ -321,7 +598,7 @@ void main() {
         both.diagonal+=ice.diagonal;both.mixed+=ice.mixed;
         both.weight+=ice.weight;both.moment+=ice.moment;both.volume+=ice.volume;
         both.nearest=min(ice.nearest,liquid.nearest);
-        float skin=surface(both,false,unused).x;
+        float skin=surface(both,false,unused,0.).x;
         float touching=(1.-smoothstep(.07,.54,max(i.x,l.x)))*
             smoothstep(.05,.47,min(ice.weight,liquid.weight));
         l.x-=touching*clamp(min(i.x,l.x)-skin,0.,.28);
@@ -341,6 +618,13 @@ void main() {
     float strain=ice.velocity.w*inverse_weight;
     if(region_count.y>0.){
         damage.y*=smoothstep(.01,.21,marked);
+        if(region_count.z==7.||region_count.z==8.)damage=section_value*inverse_weight;
+    }
+    // The conductor uses the otherwise dormant damage channels. Filter
+    // numerator and weight together, including near an empty texel.
+    bool thermal=region_count.z==9.||(region_count.z==0.&&region_count.w>1.);
+    if(thermal)damage=vec2(enthalpy*.001,ice.weight);
+    if((region_count.y>0.||thermal)&&region_count.x==0.){
         imageStore(curved,index,vec4(i,damage));
     }
     if(region_count.x>0.){
@@ -357,14 +641,14 @@ void main() {
             sheet=0.;
             material=pieces[owner].rest;
             material.xyz+=p-points[int(pieces[owner].high.w)].point_mg.xyz;
-            strain=pieces[owner].orientation.w;
+            strain=pieces[owner].support.w;
         }
     }
     imageStore(distances,index,vec4(i.x,l.x,i.y,l.y));
     imageStore(uptake,index,vec4(acquired.x*inverse_weight,acquired.y/max(EPS,liquid.weight),liquid_plane));
     imageStore(frozen,index,material);
     imageStore(mobile,index,liquid.rest/max(EPS,liquid.weight));
-    imageStore(motion,index,liquid.velocity/max(EPS,liquid.weight));
+    imageStore(motion,index,drift);
     imageStore(interface_data,index,vec4(orientation.w,sheet,strain,
         1.-smoothstep(.0,.74,l.x)));
     imageStore(air_sites,index,lens);

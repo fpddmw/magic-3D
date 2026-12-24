@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 768" width="1024" height="768">
+ <defs>
+  <linearGradient id="belly" x1="0" x2="0" y1="0" y2="1">
+   <stop offset="0" stop-color="#252525"/><stop offset=".05" stop-color="#777"/>
+   <stop offset=".21" stop-color="#aaa"/><stop offset=".46" stop-color="white"/>
+   <stop offset=".68" stop-color="#cecece"/><stop offset=".87" stop-color="#777"/>
+   <stop offset=".98" stop-color="#383838"/><stop offset="1" stop-color="#191919"/>
+  </linearGradient>
+  <linearGradient id="glaze" x1="0" x2="0" y1="0" y2="1">
+   <stop stop-color="#222"/><stop offset=".22" stop-color="#999"/>
+   <stop offset=".46" stop-color="white"/><stop offset=".68" stop-color="#ccc"/>
+   <stop offset="1" stop-color="#111"/>
+  </linearGradient>
+ </defs>
+ <rect width="1024" height="768" fill="black"/>
+ <g id="mass">
+  <path d="M0 56 C210 46 357 29 549 48 S810 74 1024 53 L1024 196 C871 218 793 181 656 190 S350 229 0 198Z" fill="url(#belly)"/>
+  <path d="M58 57 Q316 19 415 38 Q296 37 174 51Z" fill="#aaa"/>
+  <path d="M292 198 Q469 187 574 164 Q462 181 292 198" fill="#777"/>
+  <path d="M533 177 Q697 145 819 168 Q701 150 533 177" fill="#aaa"/>
+ </g>
+ <g id="crest" transform="translate(0 256)">
+  <path d="M0 108 C199 107 377 90 594 102 S882 123 1024 108 L1024 135 C921 147 870 150 701 142 S316 135 0 135Z" fill="url(#glaze)"/>
+  <path d="M0 120 C230 118 344 103 583 115 S873 137 1024 120 L1024 124 Q867 142 591 122 T0 124Z" fill="white"/>
+  <path d="M42 83 Q316 48 482 73 Q337 61 42 83" fill="#aaa"/>
+  <path d="M565 68 C774 79 780 99 981 79 Q843 104 565 68" fill="#888"/>
+  <path d="M116 160 C336 153 513 172 826 152 Q477 181 116 160" fill="#555"/>
+ </g>
+ <g id="echo" transform="translate(0 512)" fill="white">
+  <path d="M22 51 C157 24 219 11 362 22 Q218 17 57 49Z"/>
+  <path d="M261 24 Q443 10 588 47 Q426 15 261 24" fill="#999"/>
+  <path d="M697 50 Q881 27 993 42 C890 35 815 55 697 50"/>
+  <path d="M54 222 C136 238 264 224 351 225 Q206 244 54 222" fill="#999"/>
+  <path d="M219 248 C535 220 599 178 895 218 C591 197 487 240 219 248"/>
+  <path d="M688 224 Q830 209 963 217 Q814 220 688 224" fill="#aaa"/>
+ </g>
+</svg>

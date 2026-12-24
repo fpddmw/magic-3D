@@ -4,6 +4,247 @@
 
 本页按批次保留物质操作与复拼示例，入口、选集与过程分别查对应合同。旧示例的默认额度、检视组、形状与参数只在对应版本和宿主下解释。普通换相沿用现场材料，定向生长另行授权。批次验收以各页证据范围为限。
 
+<a id="live-flame"></a>
+## 在场的火与主动生火
+
+[世界步序](../art_assets/v2/combustion.md#active-handoff) · [工坊对照](../art_assets/evidence/live_flame/README.md) · [构筑输入](../../game/data/magic_v0_5/flow/assemblies.json)
+
+沿用 `0.5.flow.1`。选择子仍指向一个有权使用的 `air` 域。**选择域、实际受力者和供给来源分开。** 这些字段属于准入后的执行数据。它们不描述焰色、轮廓、目标成品或玩家语句。
+
+| 干预 | 可复用的写法 | 后果 |
+|---|---|---|
+| 只改空气 | 原区域运动，省略 `motion.channel` | 风影响火和烟，不能保证带走火 |
+| 操纵现有火 | 原运动项指定 `motion.channel = flame`，`motion.selection = once / entering` | 每次干预有自己的选取。前者只取首次有效作用时在场的部分，后者每步看当前覆盖。都不生成或储存火 |
+| 主动生火 | `flame`，`Create @caster`，`Create / metered_dispersion`，`selection = mixture` | 用 `power_w`、`total_j` 与局部 `velocity_m_s` 供应新火。与[可燃气](#combustion)共用分布和时段，不签发燃气质量、不附赠烟灰 |
+| 改变热量或局部发光 | `Exchange / exchange_heat`，`transfer = heat / excitation` | 激发只准正向供给。两者都可能通过现场可燃物间接生火。空处的热或激发光不能被直接控火选中 |
+
+在[运动条款](../../game/data/magic_v0_5/motion/clauses.json)中，`receiver=present` 与 `receiver=incoming` 分别填入上述两种选取。冲量只容许一次。沿用方向、径向、转动、制动和边界等已学运动律。`regional_pull` 和 `regional_limit` 是已有径向与内侧边界在分布受体上的入口，省略受体槽可直接用于空气。限制为 `support=distributed`、`allocation=mass`、`members=1`。不接受刚体姿态、材料跟随、`holding` 或任意新通道。重叠请求先各自检查，再用共同运动中点限制实际冲量和功。撤销后还存在的火仍可被另一段合法干预取得。
+
+[离线](../../tools/magic_dsl_v0_5/flow.py)和[运行时](../../game/world_law/runner_ops/flow_admission.gd)核对来源、区域、受体、发射速度、窗口和全图定价。创火功率计入共用供热上限。累计实际供给不超过本次额度，关闭后不补发。[实际宿主](../../game/world_law/capabilities/reactive_mixture.gd)调用 `authorize(actor, mana, rights)`。`supply`、`extract`、`excitation`、`flame` 分别映射到获准的有限热账户，`volatile` 和 `control` 用显式授权。可共享钱包，不共享权限。现象的储备仍只支持原来取得的热或机械能。
+
+[固定火源与收拢余火的工坊输入](../art_assets/v2/combustion.md#flame-waves)沿用本节合同。`lateral_draw` 中出口速度属于供给，`lift` 和 `return` 接取覆盖中的在场火，`draw` 按一次选取向短线牵引。四个名称只用于这份装配。收拢不产生新火，重新引导仍须取得合法受体。改动邻域尺度不改变 DSL 权限。
+
+#### 持续供给的开度
+
+在现有 `selection = mixture` 上，`supply_flame`、`energize_region` 与 `disperse_fuel` 可选用操作顶层的 `rise_s`、`fade_s`。两者省略时均为零。每项为 0 到 5 秒的有限数，合计不得超过有效时窗。不与 `holding` 或运动项混写。瞬时全开仍然合法。运动自身的 `motion.rise_s` 仍只管起力。
+
+[执行器](../../game/world_law/runner_ops/mixture_operations.gd)以时窗两端为基准，在步内实际重叠区间积分三次平滑开度。再受端口输入、累计上限和账户约束。关掉端口不会把剩余供给挪到别处或延长动作。例如第 428 组在 1–4.5 秒允许 3 MW，首尾各过渡 0.5 秒。全程开足共投 9 MJ，第 175 步后关停则只投 4.95 MJ。已在场的火、木料自己出的火和运动开关互相独立。
+
+对活火，供给按出口和实际扫过的区域布点，施力按火所在位置检查覆盖。控制共同来向时保留邻近部分的相对运动。制动、触面、越界仍看各自的速度。[400–440 组](../art_assets/evidence/flame_recovery/README.md)里的接火、再取、转向与绕障均由这些输入和现场产生。没有新增延续、引燃或成形指令。
+
+#### 区域运动的可调输入
+
+[编排](../../game/data/magic_v0_5/flow/assemblies.json)沿用原六份持续区域运动条款 `air_push`、`air_lift`、`air_turn`、`air_brake`、`regional_pull`、`regional_limit`。同一条款可以对空气或获准的活火施力。一次冲量不继承持续起势。供给、作用范围、作用时窗和参照仍可分别调整。
+
+| 组合输入 | 准入后的含义 |
+|---|---|
+| `radius_m` | 空间选择和付费覆盖的范围。更大的范围允许触到更多新火 |
+| `target_radius_m` | 仅限已声明半径的运动律，写入动作本身的 `radius_m`，从零到覆盖半径。边界允许内部自由流动，拉拢会主动缩小距离 |
+| `rise_s` | 写入 `motion.rise_s`。[执行](../../game/world_law/runner_ops/motion_operations.gd)从该动作自己的 `window_s[0]` 开始计算起势。重复开启输入不重置已流逝的时窗 |
+| `response_s`、`speed_m_s` | 只可修改原动作已声明的量。分别改变速度趋近的快慢和目标速度，不能突破共用的加速度、力和功上限 |
+
+<a id="spatial-guide"></a>
+#### 路径的两种用途
+
+[局部区域](../../game/world_law/capabilities/region_measure.gd)可以分摊一笔供给，也可以给出当前位置的受力方向。先决定用途，再分别选受体、作用时间和锚。两者能用不同的路径、半径和起止时刻。同一条路径上可以只引导，也可以只设边界。
+
+| 条款或可选输入 | 准入与执行 |
+|---|---|
+| 原有供给与分布式施力 | 使用弧长积分。可给 `line_weights`。各点共用一笔额度，积分点无独立所有权。没有局部方向，沿用原轴或中心 |
+| `regional_guide` | `Drive / guide_velocity / along`。用 `path` 的有向切线，反转顶点顺序可反向。中心快、边缘慢，沿法向自由漂移。按当前位置、实际前向速度和局部曲率请求转弯，出末端后不再牵引 |
+| `regional_pull`、`regional_limit`、`regional_exclude` 声明 `guide_frame="path"` | 仅径向、保持在内、保持在外三种动作可用。相对于最近路径的法向计算与 `target_radius_m` 的距离。前者双向收拢，后两者单向阻止越界。省略该输入时仍按原参照中心计算 |
+| 局部方向下的 `round_m` | 可选圆角，按相邻段可用长度裁短。使用[已有的空间投影](../../game/world_law/capabilities/quadrature/space.hpp)，不生成物质，不移动对象到线上。折返、自交或曲率太大时会有竞争和脱手 |
+
+局部方向只在一个获准的分布域内使用。空气和直接选中的活火共用力学请求。圆角不能单独加在源或旧积分上。取局部方向时不混入 `line_weights`、`holding`、`follow`、单体或局部贴片。运动参照按步内有效时段采样，共享该动作的冲量和功上限。一次取用只标记首次受力范围内已有的火，后来补生的火没有这项资格。原有液体输运的 `along` 使用同一几何定义，权限与结算入口各自保留。普通刚体和固体不在这次区域接入范围内。
+
+例如第 338 组将 `regional_limit` 和 `air_turn` 共用同一个随动副锚，两者都对实际进入范围的火生效。覆盖半径 1.25 m，内侧边界 0.36 m。移动参照、切换成固定参照、撤掉边界和在途中加板，各自只改一处。第 344 组独立增加有限线供给，345 再接一段制动。[原速对照](../art_assets/evidence/flame_motion/README.md)中的卷、空腔、分叉和熄灭没有对应指令。这些早期装配仍为可替换的检视输入。
+
+[第 372–399 组](../art_assets/evidence/flame_handoff/README.md#desks)还检验了多次取用。`guided_pulls` 里两次 `regional_pull:receiver=present` 共用一个参照，各自在生效时选择。第二次不继承第一次的名单，也不要求某个目标已被点燃。两者之间有无新的可选火由材料决定。后续 `regional_guide:receiver=incoming@pivot` 只改变通过引导区的火的运动，`supply_flame` 用独立的时窗与额度投入新火。`take`、`lift`、`sweep`、`feed` 只是这份[装配](../../game/data/magic_v0_5/flow/assemblies.json)的四个本地端口。手势只在工坊给出，图本身不知道炉具、路径的目的地或哪一处该燃烧。
+
+以下命令只重组已有条款。新建的研究输入停在临时目录。用[第 322 组](../../game/README.md#live-flame)作初态，外部图需要手动移动副锚。换 `present` 为 `incoming` 看补生，拿掉 `:receiver=present` 改为影响空气。
+
+```sh
+cat >/tmp/active-region.json <<'JSON'
+{"regions":{"area":{"shape":"sphere","radius_m":0.655}},"uses":{"draw":{"region":"area","window_s":[1.05,2.12]}}}
+JSON
+python3 -m tools.magic_dsl_v0_5.exporter --flow --study draw=regional_pull:receiver=present@pivot --inputs /tmp/active-region.json >/tmp/active-draw.json
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 322 --flow-study /tmp/active-draw.json
+```
+
+<a id="phenomenon"></a>
+<a id="free-hand"></a>
+### 多份独立准入与现场参照
+
+[操纵工坊](../../game/README.md#free-hand)在[装备清单](../../game/art_lab/atomic_studio/hydric/hand/stations.json)中把输入映到已声明端口。五份既有条款组合分别提供供给、持续取用与反向引导、当下取用、空气平推与回旋、物质托引与回旋。场地仅给初态。运动图不携带时码或镜头。[SpatialHand](../../game/runtime/spatial_hand.gd)只解算参照，附着复核账本代次。指物获得深度，不授予控制权。
+
+[LiveCast](../../game/runtime/live_cast.gd)每份图独立准入和计量，未按的端口归零，释放与重按同帧时先释放。所有执行器在同一物质步提交。仅同一装备范围内，分布式空气域的相同账本、代次、现场控制票、施术者和付款方能共用一张在途控制票。首份正常取得，最后一份释放。动作仍各查授权并扣费，普通刚体和物质所有权不放宽。计量反馈只读。检视层空域跳过和积分采样不改变物质步与准入。详见[工坊实测](../art_assets/evidence/free_hand_play/README.md)。
+
+## 从局部现象取得有限供给
+
+[证据与运动交接](../art_assets/v2/phenomenon.md) · [工坊 304–318](../art_assets/evidence/phenomenon/README.md) · [组合输入](../../game/data/magic_v0_5/flow/assemblies.json) · [离线准入](../../tools/magic_dsl_v0_5/flow.py) · [运行期准入](../../game/world_law/runner_ops/flow_admission.gd)
+
+`0.5.flow.1` 的区域操作可选 `holding`。省略时继续用原来的供给。填写后，从现场实得的热或机械能支付该项输出，控制仍按全图报价。没有一项物质会因引用现象自动增加。对象绑定、控制上限、作用范围、时窗与实际来源都要分别成立。
+
+下面摘出第 304、305、306、310、311、312、314、315 组复用的两项装配输入。局部名 `hand` 与 `@pivot` 可替换，只有后者指向既有副参照。初态、控制输入和地点留在世界宿主中。
+
+```json
+{
+  "programs": {
+    "borrow_local": {"hand": "energize_region@pivot"}
+  },
+  "parameters": {
+    "borrow_local": {
+      "hand": {
+        "region": "origin", "radius_m": 0.37, "window_s": [0.31, 8],
+        "transfer": "excitation", "power_w": 250000, "total_j": 220000,
+        "holding": {
+          "evidence": "reaction", "charge_s": 1.84, "capacity_j": 155000,
+          "draw_w": 93500, "release_w": 68000,
+          "width_m": 0.058, "response_s": 0.048, "speed_m_s": 5
+        }
+      }
+    }
+  }
+}
+```
+
+| 约束 | 准入与执行 |
+|---|---|
+| 来源 `evidence` | 气体正向换热可用 `reaction`（只认实际气相反应）、`excess`（气体显热）。连续空气运动可用 `rotation`（实测局部旋转）。禁用冲量、普通物体、负向放出、无权气域与跨通道兑换。热端同时核查取热和给热权限 |
+| 时间 | `window_s` 缺省用全合同。窗内前 `charge_s` 秒只取，余下时间只放，二者不在同一物理步重复支付。取得期须大于 0.033 秒且短于有效窗。丢失引用后关入口。实得为零时允许无可见结果 |
+| 成本 | `capacity_j` 是最高储备。热端不超过 `total_j`，运动端受机械总额限制。`draw_w` 和 `release_w` 都为正且不超过原操作功率。原报价加绑定、移动速度与按通道系数计的 `draw_w + capacity_j / 有效窗秒数`，再进全图预算。实际余额只从可用状态扣款产生，途中不会改从法力补差 |
+| 空间 | 单条款单作用，限有界球形取用区，空气域一次选取、分布受力。给出的球限定范围。`width_m` 约束放出宽度，不能越出范围。`response_s`、`speed_m_s` 控制响应与参照追随速率。实际位置随介质和障碍变化，没有球形实体 |
+| 结束 | `DAGProcessRunner.support_status(局部名)` 读当前步与来源、实得、支出、剩余及跨支撑边界撤掉的量。收支按微焦。`withdraw`、`sustain`、`support_closed` 分别记录真实取得、放出及关闭，失选与排队后失权可见 `observation_closed`、`withdraw_refused`。未用能量不折算法力 |
+
+[热端整图](../../game/data/magic_v0_5/flow/admitted/borrow_local.json)只将 `transfer` 改为 `heat` 就只给显热。[运动整图](../../game/data/magic_v0_5/flow/admitted/borrow_motion.json)用 `turn=air_turn` 先驱动现场，`hand=air_turn@pivot` 在该项停止后取得旋转动能并另行做功。`warm=heat_liquid` 单独加热水，水汽只负责让风显形。把第二项改为 `air_push@pivot`，重新报价、重新准入，受力与取能限额随条款改变，见[同机位换输出](../art_assets/evidence/phenomenon/outputs.jpg)。七份 `borrow_*` 是工坊组合例，没有新增对应的学习条款。仍未开放分合、跨气域续接或跨通道转化。
+
+<a id="combustion"></a>
+## 主线Ⅳ · 空气中的能量与分散来料
+
+[局部燃烧和材料交接](../art_assets/v2/combustion.md#handoff) · [工坊第 272–303 组](../art_assets/evidence/combustion/README.md) · [条款](../../game/data/magic_v0_5/flow/clauses/) · [共用限额](../../game/data/magic_v0_5/flow/mixture_contract.json)
+
+继续使用 `0.5.flow.1`。普通燃烧根据余料、温度、湿润、通风与暴露面生火。下表两项与[主动生火](#live-flame)均以实际空气域为许可对象，必须通过区域内 `air` 选择和控制票据。受体传热、热解、着火、断开、照明和火星都不作为指令。
+
+| 作用 | 材料与来源 | 准入量 |
+|---|---|---|
+| `Exchange / exchange_heat` | `air`，`Borrow @selection` | `selection: mixture`，`direction` 为 `supply` 或 `extract`，`power_w` 与 `total_j` 同时约束 |
+| `Create / metered_dispersion` | `volatile`，`Create @caster` | `selection: mixture`，`rate_kg_s`、`total_kg`、局部 `velocity_m_s`，对实际新增质量单独扣款 |
+
+### Ⅰ–Ⅳ 收束后的区域输入
+
+`energize_region` 与 `disperse_fuel` 是两项独立许可。前者允许交换能量，后者允许创生本版的等效可燃气。供能省略 `transfer` 时为 `heat`，只改变显热。选择 `excitation` 时必须为正向供给，由气体本构分配热与辐射。取热受当地余热限制。普通燃烧、外来燃气点燃、直接生火与局部激发在同一个空气域结算。输入里没有焰型、色彩、光强、能否点燃或传火距离。
+
+同一条款可以出现多次，每次占一个独立端口。`tracking=fixed / begin / follow` 分别在 `cast / enter / live` 采参照。加 `@pivot` 改挂点。`--inputs` 提供可选的 `intervention` 物理参数。键是本次出现的端口名。下表所列字段还须在该条款的 `execution_boundary.modifier_slots` 中明确开放。
+
+| 输入 | 约束与解释 |
+|---|---|
+| `regions` → `uses.*.region` | 复用局部几何。球形使用 `sphere` 与 `radius_m`，路径使用 `path`、`radius_m` 和 2–8 个 `points_m`。可按次覆盖引用的半径。闭合路径显式回到首点。无隐式圆角。选择包围半径为最远顶点距原点加截面半径。 |
+| `line_weights` | 路径每个顶点一个相对线密度，非负、峰值为 1、闭合时首尾相等。按弧长线性插值、分段积分、归一。省略为均匀。球形不接受此项。 |
+| `window_s` | 从本节点激活起算的半开时段，不能越过合同。实际步和时段取交集。关闭后不追补。 |
+| `rise_s / fade_s` | 仅持续供给的开度过渡，单位为秒。各自可省略。两者共用本次时窗和额度。 |
+| `power_w / total_j / direction / transfer` | 功率与累计上限、方向与物理途径。正负支出分别计价。 |
+| `rate_kg_s / total_kg / velocity_m_s` | 创生速率、累计上限和局部发射速度。按实发毫克付费，消耗或出域不重开额度。 |
+| 空气运动 | 分布模式可共用区域、密度和时段。[局部方向](#spatial-guide)只复用几何与时段。原有运动律、轴向、受体、冲量、功与权限仍按该条款。区域参数槽暂不扩展到刚体选集、固液输送或生长。 |
+
+从仓库根目录运行。以下三个端口共用一段局部几何，开窗、密度和额度各自独立。删去端口时也删掉它在 `uses` 中的参数。省略 `--inputs` 时使用条款默认值。示例用于研究编排。战斗不能临时填入未经准入的新值。
+
+```sh
+cat >/tmp/region-inputs.json <<'JSON'
+{
+  "regions": {
+    "r": {"shape":"path", "radius_m":0.17, "points_m":[[-0.81,0,0],[0,0,0],[0.81,0,0]]}
+  },
+  "uses": {
+    "q": {"region":"r", "power_w":420000, "line_weights":[0,1,0], "window_s":[0.1,0.55]},
+    "m": {"region":"r", "rate_kg_s":0.02, "line_weights":[0,1,0], "window_s":[0.05,0.6]},
+    "w": {"region":"r", "window_s":[0.4,0.8]}
+  }
+}
+JSON
+python3 -m tools.magic_dsl_v0_5.exporter --flow --study q=energize_region m=disperse_fuel w=air_push --inputs /tmp/region-inputs.json > /tmp/air-feed.json
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 283 --flow-study /tmp/air-feed.json
+```
+
+[学习端](../../tools/magic_dsl_v0_5/flow.py)与[运行端](../../game/world_law/runner_ops/flow_admission.gd)重算选择包络、受权质量、体积、跟随、功率、储能、发射动量与功。按质量率乘等效热值计入热功率上限。程序名与区域别名不决定执行结果。工坊已有通风初态不被外部输入覆盖。正式宿主仍须提供域、账户和权限。
+
+[空间积分](../../game/world_law/capabilities/region_measure.gd)沿前后真实姿态在生效区间内采样，步内至多 5 个时间片、合计至多 48 个位置。能量与物质按累积权重的整数差分分配，整步只领一次。有供给采样中心出域则整次不开口。在域内按局部可达气格归一，单个采样全被遮蔽时该份正热计入损失、物料计入流失，取热只交实际可抽量。空气运动在开放面合并空间权重，直接控火在现有份额上合并。两者共用总功与冲量限制。极细截面、狭窄开口和快速扫掠受格距与步长限制。没有接入按物质批次事件自动接续。
+
+原有七份定形或定量条款已[归档](../../archive/vfx_source/combustion_studies/README.md)。旧工坊用[输入数据](../../game/data/magic_v0_5/flow/assemblies.json)重复运用同一条款。换形状或换供给不要新增学习条款。见[同功率对照与外部重组](../art_assets/evidence/shared_world/README.md#inputs)。
+
+<a id="air"></a>
+## 主线Ⅲ · 对一处空气施力
+
+[空气与分散介质](../art_assets/v2/air.md) · [工坊对照](../art_assets/evidence/air/README.md) · [已学条款](../../game/data/magic_v0_5/motion/clauses.json)
+
+沿用下文的机械干预和六面准入。把 `BodySet` 的介质明确收窄到 `["air"]`，按 `Locus` 获取，选择与施力用同一参照、同一非空半径。只接一个空气域，`members=1`、`support=distributed`、`allocation=mass`。按密度和连续覆盖体积估算受权质量，最多占用该域的总质量。单个路径贡献用首球加沿折线扫过的圆柱，取其与选取包围球的较小值。重叠和圆角不减报价。网格步长不参与授权。空筛选不会抓走环境空气，不能混入刚体组，也不能扶正、随体偏心或拿它充当单件跟随物。物件在风中受到的附带作用由现场结算。
+
+`air_push` 与 `air_lift` 用同一个加速律，方向和限额不同。`air_turn` 给切向引导，`air_brake` 抑制相对运动，`air_pulse` 使用一次冲量。各输入在同一空气上合算，分别受冲量和功的上限约束。反向输入有各自成本。热量仍由 `exchange_heat` 和对应材料句柄申请。`heat_liquid` 明确指定可汽化材料的液相，去热区域未限定相态时可先与相交的悬浮份额换热，剩余额度才流向固液。没有水或没有有效接触时不会给出雾或冷凝水。
+
+用已有物质检视台检验新组合。此例在第 184 组提供的初态上单独登记环境空气，两个新端口名只在这份输入中有效。用下文的 Python 环境，按[工坊入口](../../game/README.md#air)重建原生库。
+
+```sh
+python3 -m tools.magic_dsl_v0_5.exporter --motion --study breeze=air_push swirl=air_turn@pivot > /tmp/air-study.json
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 184 --air --flow-study /tmp/air-study.json
+```
+
+`--air` 在缺少空气的兼容旧台面上加入一个局部域。独立的 `--flow-study` 替换录好的操作，可拖动参照、分别调节两个端口并撤力。轨迹、颗粒、折光、着色与声部不属于 DSL。
+
+<a id="motion"></a>
+## 主线Ⅱ · 作用于现有对象的机械输入
+
+[交付与边界](../art_assets/v2/motion.md) · [组合检视](../art_assets/evidence/motion/README.md#fresh) · [机械约束表](../../game/data/magic_v0_5/flow/motion_contract.json) · [已学条款样本](../../game/data/magic_v0_5/motion/clauses.json) · [可复拼输入](../../game/data/magic_v0_5/motion/assemblies.json)
+
+`0.5.flow.1` 在原六面合同中增加有界的机械贡献，沿用 `ClauseLinker → AdmittedRecipe → DAGProcessRunner`。仅在本版内以 `motion` 明示新的受力约定。原有材料引导、旧版冲量与旧世界的重力操作按各自原义解释。没有给表现层增加决定去向的权限。受力不蕴含取料、换相、创生、拆连接或穿越障碍的能力。
+
+| 层次 | 填什么 | 上限与失效 |
+|---|---|---|
+| 对象与来源 | `Concepts.nature = inertia` 标识可受力的量。`Subjects` 使用 `Material`、`Borrow @selection` 和以 `aim` 为参照的球形 `Region`。选择子由有权 `BodySet` 给出，或从 `Locus` 在已有范围内获取。照常核对介质与标签 | 锚点可提供位置。只有已登记、可动、未被他人占用的有效实体或持有 `act` 权限的物质能接受输入。静态布景、材料代理副本、失效和多重登记的普通刚体不可借此受力 |
+| 成员 | `motion.selection` 取 `once` 或 `entering`。`members` 限制本项人数。区域通常按当前质心距离、世界键排序。指定材料点时见下文。物质的所有采样共用一个资格 | 固定选集入场须非空，超重拒绝。离开范围停止受力且不换人，原成员回来可恢复，票据失效则退出。持续接取须有范围，允许空场，跳过超额成员，离开后释放该项占用。已有单件参照必须另有权使用 |
+| 作用位置 | `bulk` 以质心求同一速度变化，`distributed` 按局部相对速度分布，`patch` 在 `body` 或 `aim` 坐标给出 `offset_m` 与 `patch_m` | 有限作用区和选择范围都生效。刚体偏心点必须在碰撞体内部，材料只对实际覆盖的份额施力。刚体分布用与惯量二阶矩相符的六个对称点近似。多块或混合物没有唯一朝向时，不接受随体偏心点或扶正 |
+| 运动请求 | `Drive` 可抵重、沿轴加速、一次冲量，或用 `guide_velocity` 制动、引向距离或平面、切向引导、扶正。`Constrain.normal_boundary` 约束球域内侧或外侧 | 参照在施放、进入或每步取样。随动点速度含角速度。参照跳变超出可追踪速度时重置采样并跳过当步。限界只对法向施力，空间没有硬碰撞壳 |
+| 分摊与强度 | `allocation` 取 `mass`、`equal`、`radial`，按质量、件数或随距离线性衰减的权重归一。`rise_s` 设起力时间，`gain` 只能缩小投入。持续项限制 `max_force_n`、`max_accel_m_s2`、`power_w`，瞬时项限制 `max_impulse_ns`、`energy_j` | 每项共用一份额度，受限或落空留下的份额不会变成另一个对象的额外推力。瞬时项只在固定选集首次有效打开时提交一次。保持、再按和增加子步都不重发。按件计算的支出不随三角面、碰撞凸包或物质采样数增殖 |
+
+**计价与并行。** [离线准入](../../tools/magic_dsl_v0_5/flow.py)与[运行期复核](../../game/world_law/runner_ops/flow_admission.gd)读同一份约束表及[既有费率](../../game/data/magic_v0_5/flow/tariff.json)。按占据范围、成员上限、控制精度、速度、力、加速度、功率及授权质量定价。冲量与能量上限在启动时购买。持续费随有效输入与授权时间累计。相反方向的两项都要计入，净功不抵扣支出。现行单图合计可控制至多 16 个不同世界地址，至多 3 条单件精控，单项功率上限 180 kW，持续功率总上限 360 kW，瞬时合计不超过 6,500 N·s 与 45 kJ。数值是原型档位，[16 件混合对象的检视](../art_assets/evidence/motion_continuity/README.md#cost)只覆盖给出的输入规模。
+
+同图的并行机械项可共同作用，由同一张票据持有对象。每一项用同一步的现场状态算请求。刚体在提交前、材料在子步内核对叠加后的能量。普通刚体以真实惯量交给 Jolt，材料把局部载荷送进原本的求解，已委派的固体先读回，再决议当前步的运动归属。`ChannelReceipt` 记录请求、上限、实际线角冲量、净功和液相所得。角冲量以步初质心为参考，已施加冲量与后续接触分开。`SpellReadoutBus` 只通知观测者。详细交接见[驻留与兼容](../art_assets/v2/matter_foundation.md#handoff)。
+
+**复拼。** 使用仓库的 Python 环境及 [v0.3 依赖](../../tools/magic_dsl_v0_3/requirements.txt)，从根目录运行。`--motion` 选择独立的样本集合，仍走相同编译器和 `--flow-study` 入口。左侧名称只在图内引用。`@pivot` 可把有相应输入的条款挂在另一个现场参照。`--motion --check` 核对 52 份样本（含Ⅲ新增 17 份），`--flow --check` 单独核对原有图。
+
+```sh
+python3 -m tools.magic_dsl_v0_5.exporter --motion --study up=balance ring=distance spin=bend plane=altitude > /tmp/motion-study.json
+GODOT=.local/godot/Godot.app/Contents/MacOS/Godot
+"$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 210 --flow-study /tmp/motion-study.json --pause
+```
+
+把 `ring=distance` 换成 `ring=enclose`、`ring=reach`，或完全删掉这一项。还可用 `up=balance high=one low=one@pivot` 控制两个参照，或给已有水域用 `up=balance plane=altitude cool=chill_region`。后者须由宿主另行提供换热权限。当前是独立并行输入，不支持把机械项插入计时接力图、在断裂后自动重选锚点或把一份库存的权限扩张到另一份。
+
+<a id="follow"></a>
+### 材料范围与持续施力
+
+先用 `selection` 选世界对象，再用可选的 `motion.follow` 限制同一份物质里的受力资格，最后由作用域、`support` 和剩余额度计算实际载荷。省略 `follow` 时保留 A–C 的刚体与物质共用语义。加上这个字段只允许具备精细物质坐标的成员。普通刚体没有内部份额，选集不得偷偷退回整件。一个贡献内的并行操作必须共用同一范围，`attitude` 不接受材料子集。
+
+| `follow.basis` | `phase` 与附加字段 | 断裂、换相和来料 |
+|---|---|---|
+| `original` | `any / solid / liquid`，仅 `selection=once` | 在绑定时标记现有原料。后续子片仍共用原额度，冻接的新料不会自动取得直接施力资格。只托固相时，即使融尽，存活的原料标记仍可等到再冻结。 |
+| `component` | 仅 `solid` 与 `once`。必填 `frame=aim / body`、三维 `offset_m`、正数 `seek_m` | 首次在有限半径内找真实占据点，仅标记当时与它相连的材料。之后取原料标记与该点当前连通部分的交集。坐标失去实体就结束，不搜索近邻。 |
+| `current` | `any / solid / liquid`，可配 `once / entering` | 每步复查同一有权世界地址内的现有存量。新料也要受质量上限、来源与权限检查。没有跨地址借料的权利。 |
+
+`component` 的偏移长度与首次搜索距离之和不得超出作用域半径。`body` 需要入场时存在可靠的随体坐标。`aim` 按实际命中点到探针的距离择近，同距按世界键决定。点选决定哪块材料合格，`bulk` 仍作用于该部分整体，`patch` 才以同一点为中心并另填 `patch_m`。其它带 `follow` 的局部载荷采用 `aim` 坐标。
+
+成员数、按质量分摊及授权上限依据保留的份额。相态过滤只减少能收到载荷的部分。持续输入占用的能力仍计费，实际冲量可以为零。`retained_mg`、`eligible_mg`、`chart`、作用点、液相所得与总冲量分开读。整个选集失去材料点时报告 `motion_material_lost`，失权报告 `motion_authority_lost`。其它独立过程仍须各自通过准入。每件的范围和材料点费用在[机械参数表](../../game/data/magic_v0_5/flow/motion_contract.json)中给出，模型与检视台都无权改价。
+
+`balance / still / raise / altitude / reach` 已声明 `portion` 和 `limit` 两个可选槽。`stock / ice / flow` 取原料的全部、固相或液相，`present / solid` 取现有全部或固相。`positive / negative` 是两种随体偏移样本，`point` 在瞄准处取材料点。`limit=one` 只能收窄成员数。`traction` 另示局部施力。这些是工坊的有限选项，槽名不会进入物质求解。下例把抵重、追随、制动共同绑定到一个手指选取的连通部分。换掉某条或撤掉制动，再观察松手后的运动。
+
+```sh
+python3 -m tools.magic_dsl_v0_5.exporter --motion --study \
+  g=balance:portion=point,limit=one pull=reach:portion=point,limit=one brake=still:portion=point,limit=one \
+  > /tmp/motion-grip.json
+.local/godot/Godot.app/Contents/MacOS/Godot --path game \
+  res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 229 --flow-study /tmp/motion-grip.json
+```
+
+第 229 组在手动指物前等待。按住 `⌘` 或 `Ctrl` 在材料上左拖，松开再选另一件。[实机与读数](../art_assets/evidence/motion_continuity/README.md)列出这个入口的边界。
+
 <a id="solid-growth"></a>
 
 ## 造型从实际到场的截面与接收面产生

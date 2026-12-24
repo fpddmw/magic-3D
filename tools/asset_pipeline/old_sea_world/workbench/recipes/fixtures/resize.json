@@ -1,0 +1,210 @@
+{
+  "properties": {
+    "curvature_coords": "relative",
+    "units_in_meter": 100,
+    "normalize_panel_translation": false,
+    "normalized_edge_loops": true
+  },
+  "pattern": {
+    "panels": {
+      "front": {
+        "vertices": [
+          [-33, -42],
+          [33, -42],
+          [26, -16],
+          [20, 0],
+          [-20, 0],
+          [-26, -16]
+        ],
+        "edges": [
+          {
+            "endpoints": [0, 1],
+            "curvature": {
+              "type": "cubic",
+              "params": [
+                [0.23, -0.065],
+                [0.78, -0.065]
+              ]
+            }
+          },
+          {
+            "endpoints": [1, 2]
+          },
+          {
+            "endpoints": [2, 3],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [0.5, -0.04]
+              ]
+            }
+          },
+          {
+            "endpoints": [3, 4],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [0.5, 0.014]
+              ]
+            }
+          },
+          {
+            "endpoints": [4, 5],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [0.5, -0.04]
+              ]
+            }
+          },
+          {
+            "endpoints": [5, 0]
+          }
+        ],
+        "translation": [0, 105, 17],
+        "rotation": [0, 0, 0]
+      },
+      "back": {
+        "vertices": [
+          [-33, -42],
+          [33, -42],
+          [26, -16],
+          [20, 0],
+          [-20, 0],
+          [-26, -16]
+        ],
+        "edges": [
+          {
+            "endpoints": [0, 1],
+            "curvature": {
+              "type": "cubic",
+              "params": [
+                [0.23, -0.105],
+                [0.78, -0.105]
+              ]
+            }
+          },
+          {
+            "endpoints": [1, 2]
+          },
+          {
+            "endpoints": [2, 3],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [0.5, -0.04]
+              ]
+            }
+          },
+          {
+            "endpoints": [3, 4],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [0.5, 0.014]
+              ]
+            }
+          },
+          {
+            "endpoints": [4, 5],
+            "curvature": {
+              "type": "quadratic",
+              "params": [
+                [0.5, -0.04]
+              ]
+            }
+          },
+          {
+            "endpoints": [5, 0]
+          }
+        ],
+        "translation": [0, 105, -17],
+        "rotation": [0, 180, 0]
+      }
+    },
+    "stitches": [
+      [
+        {
+          "panel": "front",
+          "edge": 1
+        },
+        {
+          "panel": "back",
+          "edge": 5
+        }
+      ],
+      [
+        {
+          "panel": "front",
+          "edge": 2
+        },
+        {
+          "panel": "back",
+          "edge": 4
+        }
+      ],
+      [
+        {
+          "panel": "front",
+          "edge": 4
+        },
+        {
+          "panel": "back",
+          "edge": 2
+        }
+      ],
+      [
+        {
+          "panel": "front",
+          "edge": 5
+        },
+        {
+          "panel": "back",
+          "edge": 1
+        }
+      ]
+    ]
+  },
+  "studio": {
+    "step_mm": 9,
+    "pins": [
+      {
+        "panel": "front",
+        "edge": 3,
+        "interval": [0.04, 0.96]
+      },
+      {
+        "panel": "back",
+        "edge": 3,
+        "interval": [0.04, 0.96]
+      }
+    ],
+    "wrap": {
+      "front": {
+        "center": [0, 0, 1023],
+        "angles": [-88, 88],
+        "rows": [
+          [-420, -330, 330, 226, 143, 0, 16],
+          [-247, -280, 280, 201, 142, 0, 0],
+          [-160, -260, 260, 187, 139, 0, -4],
+          [0, -200, 200, 147, 117, 0, 39]
+        ]
+      },
+      "back": {
+        "center": [0, 0, 1023],
+        "angles": [92, 268],
+        "rows": [
+          [-420, -330, 330, 226, 143, 0, 16],
+          [-247, -280, 280, 201, 142, 0, 0],
+          [-160, -260, 260, 187, 139, 0, -4],
+          [0, -200, 200, 147, 117, 0, 39]
+        ]
+      }
+    },
+    "tint": [0.36, 0.2, 0.07],
+    "ease": {
+      "front": [1.08, 1],
+      "back": [1.05, 1]
+    }
+  }
+}

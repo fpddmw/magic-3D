@@ -1,0 +1,116 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://art_lab/old_sea/c1/female_head_study.gd" id="1_study"]
+[ext_resource type="PackedScene" path="res://art_lab/old_sea/c1/FemaleHead.glb" id="2_head"]
+
+[sub_resource type="Environment" id="Environment_Slate"]
+background_mode = 1
+background_color = Color(0.201, 0.221, 0.25, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.906, 0.955, 1)
+ambient_light_energy = 0.174
+tonemap_mode = 4
+ssao_enabled = true
+ssao_radius = 0.018
+ssao_intensity = 3.5
+ssao_power = 2.0
+ssao_detail = 3.0
+ssao_sharpness = 0.84
+ssao_light_affect = 0.77
+
+[sub_resource type="StandardMaterial3D" id="Material_Clay"]
+albedo_color = Color(0.8323, 0.8095, 0.7736, 1)
+roughness = 0.67
+metallic_specular = 0.25
+
+[node name="FemaleHeadStudy" type="Node3D"]
+script = ExtResource("1_study")
+clay = SubResource("Material_Clay")
+
+[node name="Model" parent="." instance=ExtResource("2_head")]
+
+[node name="Studio" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_Slate")
+
+[node name="Key" type="SpotLight3D" parent="."]
+position = Vector3(-0.225, 0.423, 0.56)
+light_color = Color(1.0, 0.973, 0.938, 1)
+light_energy = 0.72
+light_size = 0.0055
+light_specular = 0.31
+shadow_enabled = true
+shadow_bias = 0.00073
+shadow_normal_bias = 0.72
+shadow_blur = 0.96
+spot_range = 1.35
+spot_angle = 22.0
+spot_angle_attenuation = 0.14
+
+[node name="Fill" type="SpotLight3D" parent="."]
+position = Vector3(0.43, 0.129, 0.36)
+light_color = Color(0.852, 0.906, 1.0, 1)
+light_energy = 0.153
+light_size = 0.01
+light_specular = 0
+shadow_enabled = true
+shadow_bias = 0.00073
+shadow_normal_bias = 0.72
+shadow_blur = 0.96
+spot_range = 1.35
+spot_angle = 22.0
+spot_angle_attenuation = 0.14
+
+[node name="Edge" type="SpotLight3D" parent="."]
+position = Vector3(0.3, 0.325, -0.32)
+light_color = Color(0.885, 0.93, 1.0, 1)
+light_energy = 0.99
+light_size = 0.022
+light_specular = 0
+shadow_enabled = true
+shadow_bias = 0.00073
+shadow_normal_bias = 0.72
+shadow_blur = 0.96
+spot_range = 1.35
+spot_angle = 22.0
+spot_angle_attenuation = 0.14
+
+[node name="West" type="SpotLight3D" parent="."]
+position = Vector3(-0.44, 0.33, -0.25)
+light_color = Color(1.0, 0.91, 0.77, 1)
+light_energy = 1.1
+light_size = 0.027
+light_specular = 0
+shadow_enabled = true
+shadow_bias = 0.00073
+shadow_normal_bias = 0.72
+shadow_blur = 0.96
+spot_range = 1.35
+spot_angle = 22.0
+spot_angle_attenuation = 0.14
+
+[node name="Sky" type="SpotLight3D" parent="."]
+position = Vector3(-0.42, 0.36, 0.387)
+light_color = Color(0.996, 0.972, 0.933, 1)
+light_energy = 0.31
+light_size = 0.048
+light_specular = 0.25
+shadow_enabled = true
+shadow_bias = 0.0012
+shadow_normal_bias = 0.77
+spot_range = 1.35
+spot_angle = 22.0
+spot_angle_attenuation = 0.14
+
+[node name="Window" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-18, -12, 0)
+light_energy = 0.068
+light_specular = 8.0
+light_angular_distance = 5.45
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, -0.215, 1.51)
+near = 0.09
+far = 5.0
+fov = 14.9175
+
+[node name="Guide" type="CanvasLayer" parent="."]

@@ -28,7 +28,7 @@ static bool occupied_ray(const Domain& d,int i,Vec start,Vec dir,Interval& hit){
             if(low>high)return false;
         }
     }else{
-        float half=d.par.depth(c)*.5f,rad=1.56f*d.par.reach(c);
+        float half=d.par.depth(c)*.5f,rad=d.par.reach(c);
         // Most samples are far from this ray. A conservative bounding
         // sphere rejects their discs before any axial or rim solve.
         if(local.cross(dir).norm2()>(sq(half)+sq(rad))*1.0001f+1.e-9f)return false;
@@ -47,16 +47,17 @@ static bool occupied_ray(const Domain& d,int i,Vec start,Vec dir,Interval& hit){
             float end=(-b+std::sqrt(disc))/a;
             if(end<high){high=end;normal=(u+w*end).unit();}
         }else if(cc>0)return false;
+        each_lip(d,c,[&](const Lip& lip){
+            float along=lip.n.dot(dir),distance=-lip.side(local);
+            if(along>1.e-6f){
+                if(distance/along<high){high=distance/along;normal=lip.n;}
+            }else if(along< -1.e-6f)low=std::max(low,distance/along);
+            else if(distance<0)low=high+1.f;
+        });
         if(low>high)return false;
     }
     hit={low,high,normal,i};
     return true;
-}
-inline Basis tangent_basis(Vec n,Vec guide){
-    Vec u=guide-n*n.dot(guide);
-    if(u.norm2()<.0001f)u=orthogonal(n);
-    u=u.unit();
-    return {u,n,u.cross(n).unit()};
 }
 struct Landing {
     Vec p,normal;
@@ -110,8 +111,8 @@ static Interval connected_top(const Domain& d,Interval end,vector<Interval>& pie
     if(!body)return end;
     std::sort(pieces.begin(),pieces.end(),interval_order);
     for(const auto& t:pieces){
-        if(t.low>end.high+std::max(weld_epsilon,.06f*d.par.h))break;
-        if(t.high>end.high&&d.a[t.owner].body==body&&!d.open(d.a[t.owner],d.a[end.owner]))end=t;
+        if(t.low>end.high+weld_epsilon)break;
+        if(t.high>end.high&&d.same_surface(d.a[t.owner],d.a[end.owner]))end=t;
     }
     return end;
 }
@@ -139,7 +140,7 @@ static Bytes sweep_segments(const Domain& d,Reader& r){
         const Cell& c=d.a[i];
         if(!c.solid())continue;
         float radius=c.facet?d.facets[c.facet-1].shell.radius:
-            std::sqrt(sq(.5f*d.par.depth(c))+sq(1.56f*d.par.reach(c)));
+            std::sqrt(sq(.5f*d.par.depth(c))+sq(d.par.reach(c)));
         solids.push_back({c.p,radius,i});
     }
     Bytes ret(count*3*sizeof(Vec),0);
@@ -179,16 +180,32 @@ static Bytes sweep_segments(const Domain& d,Reader& r){
     return ret;
 }
 
-static Basis carrier_axes(const Domain& d,const Cell& c){
-    if(c.facet)return d.facets[c.facet-1].axes;
-    if(c.solid())return tangent_basis(c.normal.unit(),c.tangent);
-    return {};
-}
 static Vec carrier_origin(const Domain& d,const Cell& c){
     if(c.facet)return d.facets[c.facet-1].origin(c);
     // A lamina receives mass on its outer face. The centre moves even
     // when the original material is still. Anchor at the inner face.
     return c.solid()?c.p-c.normal*(.5f*d.par.depth(c)):c.p;
+}
+// Both persistent anchors and instantaneous probes use the same
+// occupied volume. A requested reach never enlarges that volume.
+static bool occupied_point(const Domain& d,const Cell& c,Vec point,bool volume,Vec& near){
+    near=c.p;
+    if(c.facet){
+        const auto& f=d.facets[c.facet-1];
+        int face=0;
+        float gap=f.distance(c,point,face);
+        near=point-f.axes.world(f.shell.planes[face].n)*std::max(0.f,gap);
+        if(f.distance(c,near,face)>.00001f)return false;
+    }
+    if(volume&&!c.facet){
+        Vec delta=point-c.p;
+        if(c.solid()){
+            float axial=delta.dot(c.normal),half=.5f*d.par.depth(c);
+            near+=c.normal*std::clamp(axial,-half,half);
+            near+=(delta-c.normal*axial).limit(d.par.reach(c));
+        }else near+=delta.limit(.62f*d.par.h*std::cbrt(d.par.units(c)));
+    }
+    return true;
 }
 // Use the host serial's local chart even after a rigid rotation or a
 // changing centre of mass. A missing host cannot silently acquire a new
@@ -215,21 +232,7 @@ Bytes Domain::reference(Reader& r)const{
         Vec witness;
         for(int i=0;i<int(a.size());i++){
             const auto& c=a[i];Vec near=c.p;
-            if(c.facet){
-                const auto& f=facets[c.facet-1];
-                int face=0;
-                float gap=f.distance(c,point,face);
-                near=point-f.axes.world(f.shell.planes[face].n)*std::max(0.f,gap);
-                if(f.distance(c,near,face)>.00001f)continue;
-            }
-            if(mode==3&&!c.facet){
-                Vec delta=point-c.p;
-                if(c.solid()){
-                    float axial=delta.dot(c.normal),half=.5f*par.depth(c);
-                    near+=c.normal*std::clamp(axial,-half,half);
-                    near+=(delta-c.normal*axial).limit(1.56f*par.reach(c));
-                }else near+=delta.limit(.62f*par.h*std::cbrt(par.units(c)));
-            }
+            if(!occupied_point(*this,c,point,mode==3,near))continue;
             float dist=(point-near).length();
             if(dist>best)continue;
             idx=i;best=dist;witness=near;

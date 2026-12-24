@@ -1,0 +1,93 @@
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, cull_front, depth_draw_never, depth_test_disabled, fog_disabled, shadows_disabled;
+#include "res://art_kit/B_media/matter/volume_bounds.gdshaderinc"
+#include "res://art_kit/B_media/optical/stroke.gdshaderinc"
+uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
+uniform int line_count;
+uniform vec4 strokes[4]; // first, end (exclusive), half width and length
+uniform vec4 edge_starts[24]; // xyz in world space, w in metres along the line
+uniform vec4 edge_ends[24];
+uniform vec2 knot_distance[24]; // metres to the closest shared knot before / after the edge
+uniform vec3 warm : source_color = vec3(1.,.18,.06);
+uniform vec3 ivory : source_color = vec3(1.,.89,.56);
+uniform vec3 fringe : source_color = vec3(1.,.46,.13);
+uniform float light_level = 1.;
+
+// A stroke can lose its smaller marks as it approaches another support.
+// Evaluate at the actual point in space. Foreshortening alone is not contact.
+float clearance(int line, vec3 p) {
+	float room = 1.e5;
+	for (int j=0;j<line_count;j++) {
+		if (line==j) continue;
+		vec4 spec = strokes[j];
+		for (int i=int(spec.x);i<int(spec.y);i++) {
+			vec3 ab = edge_ends[i].xyz-edge_starts[i].xyz;
+			vec3 q = p-edge_starts[i].xyz;
+			float t = clamp(dot(q,ab)/dot(ab,ab),0.,1.);
+			room = min(room,length(q-ab*t)-spec.z);
+		}
+	}
+	return room;
+}
+
+// Each pixel sees one closest foot and one arc length per continuous line,
+// including at corners. Resolve overlaps before blending into the scene.
+vec4 trace_line(int line, vec3 eye, vec2 limits, float pixel) {
+	vec4 spec = strokes[line];
+	float nearest = 1.e10;
+	vec3 anchor = vec3(0.);
+	float u = 0.;
+	float knot = 1.e5;
+	float side = 1.;
+	for (int i=int(spec.x);i<int(spec.y);i++) {
+		vec4 a = edge_starts[i];
+		vec4 b = edge_ends[i];
+		vec3 q = a.xyz-entry;
+		vec3 ab = b.xyz-a.xyz;
+		vec3 projected = ab-eye*dot(ab,eye);
+		float t = clamp(-dot(q,projected)/max(dot(projected,projected),1.e-10),0.,1.);
+		vec3 to_axis = q+t*ab;
+		float depth = -dot(to_axis,eye);
+		if (depth < limits.x || depth > limits.y) continue;
+		vec3 radial = to_axis+eye*depth;
+		float d2 = dot(radial,radial);
+		if (d2 < nearest) {
+			nearest = d2;
+			u = mix(a.w,b.w,t)/spec.w;
+			vec2 gap = knot_distance[i]+vec2(t,1.-t)*(b.w-a.w);
+			knot = min(gap.x,gap.y);
+			side = dot(radial,cross(eye,ab)) < 0. ? 1. : -1.;
+			anchor = a.xyz+t*ab;
+		}
+	}
+	if (nearest > 2.4*spec.z*spec.z) return vec4(0.);
+	float pin = 1.-smoothstep(0.,2.05*spec.z,knot);
+	return stroke(u,side*sqrt(nearest),spec.z,clearance(line,anchor),pixel,spec.w,pin);
+}
+
+void fragment() {
+	vec3 eye = normalize(mat3(INV_VIEW_MATRIX)*VIEW);
+	vec2 limits = march_limits(eye,INV_VIEW_MATRIX[3].xyz);
+	float d = textureLod(scene_depth,SCREEN_UV,0.).r;
+	vec4 view = INV_VIEW_MATRIX*INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,d,1.);
+	if (view.w>0.) limits.y = min(limits.y,dot(entry-view.xyz/view.w,eye));
+	if (limits.y<=limits.x) discard;
+	float pixel = 2.*abs(VERTEX.z/PROJECTION_MATRIX[1].y)/VIEWPORT_SIZE.y;
+	vec4 ink = vec4(0.);
+	for (int i=0;i<line_count;i++) {
+		vec4 other = trace_line(i,eye,limits,pixel);
+		ink = max(ink,other);
+	}
+	float body = ink.r;
+	float line = ink.g;
+	vec3 color = warm*(.27*body+.95*body*body)+ivory*(3.9*line+.19*line*body)
+		+ fringe*(1.09*ink.b)+ivory*(1.34*ink.a);
+	if (pure_clay) {
+		vec4 clay = clay_value(ink);
+		ALBEDO = clay.rgb*clay.a;
+		ALPHA = clay.a;
+	} else {
+		ALBEDO = light_level*color;
+		ALPHA = 0.;
+	}
+}

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冰石回旋与释放 · 工坊原速对照</title>
+<style>
+:root{color-scheme:dark;--bg:#0a111b;--panel:#101e2c;--fg:#f3f0e7;--sub:#a9c0d1;--rule:#2c4152;--acc:#99e7df;--gold:#ffd092}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1520px,96vw);margin:auto;padding:18px 0 50px}
+header,.bar,nav,.group,footer,.links,.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.bar,nav,footer,.meta{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:0 2px 13px}
+h1,h2{font-family:"Songti SC",STSong,serif;font-size:clamp(23px,2vw,32px);letter-spacing:.06em;margin:0;font-weight:600;line-height:1.35}
+h2{font-size:21px;padding:0;margin:0}
+header span,footer,.hint,small,.meta{font-size:13px;color:var(--sub)}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+nav{padding:12px 0}
+button{appearance:none;border:1px solid var(--rule);color:var(--fg);border-radius:5px;font:inherit;font-size:14px;line-height:1.3;padding:8px 13px;cursor:pointer;background:#132232;white-space:nowrap}
+button:hover{border-color:var(--sub)}
+button[aria-pressed=true],#play{color:var(--bg);background:var(--acc);border-color:var(--acc);font-weight:600}
+button[aria-pressed=true]::before{content:"✓ ";font-size:.9em}
+button:focus-visible,a:focus-visible,input:focus-visible,video:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#player{background:#0b1420;border:1px solid var(--rule);border-radius:7px;overflow:hidden}
+#player:fullscreen{display:flex;flex-direction:column;justify-content:center}
+#player:fullscreen video{max-height:calc(100vh - 160px)}
+video{display:block;width:100%;aspect-ratio:2688/1200;object-fit:contain;max-height:65vh;cursor:pointer}
+video.early{aspect-ratio:2688/706}
+video.fire{aspect-ratio:2688/1258}
+.track{height:24px;position:relative}
+.track:before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--gold);left:var(--pin,62.5%);pointer-events:none}
+input{display:block;position:relative;width:100%;margin:0;accent-color:var(--acc);height:24px;cursor:pointer;background:transparent}
+#transport{padding:6px 16px 13px}
+#play{min-width:86px}
+.bar{padding-top:8px}
+#step{color:var(--gold);font-weight:500;font-size:15px;min-width:12em}
+#playback{min-height:37px}
+#marks button{color:var(--sub);padding:6px 10px;background:transparent;font-size:13px}
+#marks button.on{color:var(--gold);border-color:var(--gold)}
+.note{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;border-bottom:1px solid var(--rule);padding:13px 0 16px}
+p{margin:0}
+#notes{color:var(--fg);font-size:15px}
+#alert{color:var(--gold);padding:16px}
+[hidden]{display:none!important}
+section{margin-top:24px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px;margin-top:14px}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:5px}
+figure a:hover img{border-color:var(--acc)}
+figcaption{margin:7px 2px 0;color:var(--fg);font-size:14px}
+footer{border-top:1px solid var(--rule);margin-top:26px;padding:14px 0}
+.links{gap:14px}
+@media(max-width:820px){.gallery{grid-template-columns:1fr 1fr}.note{grid-template-columns:1fr}#transport{padding:5px 10px 12px}.group{gap:5px}button{padding:8px 10px}.hint{display:none}.bar{gap:8px}}
+@media(max-width:560px){main{padding:12px 0}.gallery{grid-template-columns:1fr}button{font-size:13px;padding:8px}#step{font-size:14px}#marks button{font-size:12px;padding:7px}.meta{gap:3px}video{max-height:none}}
+</style>
+<main>
+<header><h1>冰石回旋与释放</h1><span>语义魔法　／　AtomicStudio　·　2026.12.24　·　待评议</span></header>
+<nav aria-label="对照选择">
+ <div class="group" id="cases">
+  <button data-id="0" aria-pressed="true">原倾向</button>
+  <button data-id="1" aria-pressed="false">反向倾斜</button>
+  <button data-id="2" aria-pressed="false">提前接管</button>
+  <button data-id="3" aria-pressed="false">火流反查</button>
+ </div>
+ <div class="group" id="looks" aria-label="保持当前步数切换画面">
+  <button data-clay="0" aria-pressed="true">实色</button><button data-clay="1" aria-pressed="false">白模</button>
+ </div>
+</nav>
+<div id="player">
+ <video id="movie" aria-label="实机同机位对照" muted playsinline controls preload="auto" src="orbit.mp4"></video>
+ <p id="alert" role="alert" hidden>此处需要本地 MP4，仍可查看下方的同机位原图。</p>
+ <div id="transport" hidden>
+  <div class="track"><input aria-label="按世界步定位" type="range" id="scrub" min="1" max="240" value="1"></div>
+  <div class="bar" id="playback">
+   <div class="group"><button id="play">原速播放</button><button id="previous" aria-label="上一步">−1 步</button><button id="next" aria-label="下一步">+1 步</button><button id="loop" aria-pressed="false">循环本段</button><button id="full">全屏</button></div>
+   <output id="step" for="scrub"></output>
+  </div>
+  <div class="bar"><div class="group" id="marks"></div><small class="hint">空格 播放或暂停　← → 逐步　C 白模</small></div>
+ </div>
+</div>
+<div class="note"><p id="notes">上排看近处的冰与石，下排看整条弧。第 150 步末开始分三路。</p><a id="still" href="main.jpg" target="_blank" rel="noopener">打开同机位原图 ↗</a></div>
+<section>
+ <div class="meta"><h2>定格复看</h2><span>点图放大　·　冰石两组的白模和实色都取第 188 步</span></div>
+ <div class="gallery">
+  <figure><a href="start.jpg" target="_blank" rel="noopener"><img src="start.jpg" alt="第150步和168步白模"></a><figcaption>撤力前，撤力后 0.30 秒</figcaption></figure>
+  <figure><a href="main.jpg" target="_blank" rel="noopener"><img src="main.jpg" alt="原倾向三路"></a><figcaption>原倾向　·　看近侧大块与亮冰的距离</figcaption></figure>
+  <figure><a href="reverse.jpg" target="_blank" rel="noopener"><img src="reverse.jpg" alt="反向倾斜三路"></a><figcaption>反向倾斜　·　冰转向低处</figcaption></figure>
+  <figure><a href="outer.jpg" target="_blank" rel="noopener"><img src="outer.jpg" alt="两组第240步固定远景" loading="lazy"></a><figcaption>接管后 1.50 秒　·　上下只换倾向</figcaption></figure>
+  <figure><a href="early.jpg" target="_blank" rel="noopener"><img src="early.jpg" alt="转向中途与转完后接管" loading="lazy"></a><figcaption>提前接管　·　停在转到一半的参照上</figcaption></figure>
+  <figure><a href="corner.jpg" target="_blank" rel="noopener"><img src="corner.jpg" alt="岩石底角的真实断口" loading="lazy"></a><figcaption>反倾后全部松手　·　石角与尘屑</figcaption></figure>
+  <figure><a href="oblique.jpg" target="_blank" rel="noopener"><img src="oblique.jpg" alt="透视斜俯视三路" loading="lazy"></a><figcaption>斜俯视　·　从上方看弧里的空隙</figcaption></figure>
+  <figure><a href="fire.jpg" target="_blank" rel="noopener"><img src="fire.jpg" alt="第282步收拢与抓空" loading="lazy"></a><figcaption>火流　·　短收、持续收与抓空</figcaption></figure>
+  <figure><a href="reapply.jpg" target="_blank" rel="noopener"><img src="reapply.jpg" alt="第318步重新引导余火" loading="lazy"></a><figcaption>停供后　·　对照下排左侧与中间</figcaption></figure>
+ </div>
+</section>
+<footer><div class="links"><a href="orbit.mp4">实色 8 秒</a><a href="clay.mp4">白模 8 秒</a><a href="early.mp4">提前接管</a><a href="fire.mp4">火流六路</a><a href="value.jpg">去色关辉光</a><a href="motion.csv">运动记录</a></div><span>Godot 4.5.1　·　每秒 60 步逐帧录制　·　无声</span></footer>
+</main>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const video=$('movie'), scrub=$('scrub'), play=$('play');
+ const trial=[[1,'起点'],[150,'接管前'],[168,'+0.30 秒'],[188,'+0.63 秒'],[240,'末帧']];
+ const sessions=[
+  {start:1,end:240,cut:150,offset:0,still:'main',marks:trial,
+   help:'上排看近处，下排看整条弧。第 150 步末分三路。切换倾向或白模会停在同一步。'},
+  {start:1,end:240,cut:150,offset:240,still:'reverse',marks:trial,
+   help:'仅把参照的侧倾方向掉转，保留原来的绕转方向。看中列的冰贴地时，对侧仍有岩石升高。'},
+  {start:1,end:186,cut:96,offset:0,still:'early',marks:[[1,'起点'],[96,'接管前'],[114,'+0.30 秒'],[144,'+0.80 秒'],[186,'末帧']],
+   help:'第 96 步末，三路同时停止余下的转向输入。平面停在较浅的倾角，只看固定远景。'},
+  {start:199,end:426,cut:241,offset:0,still:'fire',marks:[[199,'起点'],[242,'开始收'],[282,'持续与短收'],[294,'再引导'],[318,'余火去向'],[426,'末帧']],
+   help:'停供后先看上排两种收拢时长，再看下排左、中两列。右侧上下分别是不收拢和抓空。'}
+ ];
+ let id=0, clay=false, cycle=false, current=1, pending=null, watching=false, frameID=null;
+ let s=sessions[0];
+ video.controls=false;
+ $('transport').hidden=false;
+ function setPlay(){
+   play.textContent=!video.paused?'暂停':current>=s.end?'重新播放':current>s.start?'继续播放':'原速播放';
+ }
+ function show(n){
+   current=Math.min(s.end,Math.max(s.start,n));
+   const d=(current-s.cut)/60;
+   scrub.value=String(current);
+   $('step').textContent='第 '+current+' 步　'+(id===3?'停供':'接管')+(d>0?'后 ':d<0?'前 ':'点 ')+Math.abs(d).toFixed(2)+' 秒';
+   for(const b of $('marks').children) b.classList.toggle('on',Number(b.dataset.step)===current);
+   setPlay();
+ }
+ function stop(){
+   watching=false;
+   if(frameID!==null)cancelAnimationFrame(frameID);
+   frameID=null;
+   video.pause();
+   setPlay();
+ }
+ function seek(n){
+   stop();
+   show(n);
+   const t=(s.offset+current-s.start+0.25)/60;
+   if(video.readyState<1){pending=t;return}
+   pending=null;
+   video.currentTime=t;
+ }
+ function update(){
+   if(!watching)return;
+   if(!video.seeking){
+     const n=s.start+Math.floor(video.currentTime*60+0.0001)-s.offset;
+     if(n>s.end || video.ended){
+       if(cycle){seek(s.start);start()}else{seek(s.end)}
+       return;
+     }
+     if(n!==current)show(n);
+   }
+   frameID=requestAnimationFrame(update);
+ }
+ function start(){
+   if(video.error)return;
+   if(current===s.end)seek(s.start);
+   video.playbackRate=1;
+   if(watching)return;
+   watching=true;
+   video.play().then(()=>{if(watching)setPlay()}).catch(err=>{
+     if(err.name!=='AbortError'){stop();$('alert').hidden=false}
+   });
+   frameID=requestAnimationFrame(update);
+ }
+ function toggle(){if(watching)stop();else start()}
+ function choose(k,look){
+   const n=(id<2&&k<2)?current:sessions[k].start;
+   stop();
+   id=k;clay=look;s=sessions[id];
+   const file=(id===3?'fire':id===2?'early':clay?'clay':'orbit')+'.mp4';
+   for(const b of $('cases').children)b.setAttribute('aria-pressed',Number(b.dataset.id)===id);
+   for(const b of $('looks').children)b.setAttribute('aria-pressed',Number(b.dataset.clay)===Number(clay));
+   $('looks').hidden=id>=2;
+   video.className=id===3?'fire':id===2?'early':'';
+   $('still').href=s.still+'.jpg';
+   $('notes').textContent=s.help;
+   $('marks').replaceChildren();
+   for(const [step,title]of s.marks){
+     const b=document.createElement('button');
+     b.textContent=title;
+     b.dataset.step=step;
+     b.onclick=()=>seek(step);
+     $('marks').append(b);
+   }
+   scrub.min=s.start;scrub.max=s.end;
+   scrub.parentElement.style.setProperty('--pin',100*(s.cut-s.start)/(s.end-s.start)+'%');
+   if(video.getAttribute('src')!==file){
+     $('alert').hidden=true;
+     video.hidden=false;
+     video.src=file;
+     video.load();
+   }
+   seek(n);
+ }
+ video.addEventListener('loadedmetadata',()=>{
+   if(pending!==null){video.currentTime=pending;pending=null}
+ });
+ video.addEventListener('error',()=>{if(video.error){stop();$('alert').hidden=false;video.hidden=true}});
+ video.addEventListener('ended',()=>{if(watching){if(cycle){seek(s.start);start()}else seek(s.end)}});
+ for(const b of $('cases').children)b.onclick=()=>choose(Number(b.dataset.id),clay);
+ for(const b of $('looks').children)b.onclick=()=>choose(id,b.dataset.clay==='1');
+ scrub.oninput=()=>seek(Number(scrub.value));
+ play.onclick=video.onclick=toggle;
+ $('previous').onclick=()=>seek(current-1);
+ $('next').onclick=()=>seek(current+1);
+ $('loop').onclick=()=>{cycle=!cycle;$('loop').setAttribute('aria-pressed',cycle)};
+ $('full').hidden=!document.fullscreenEnabled;
+ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('player').requestFullscreen();
+ document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'退出全屏':'全屏'};
+ document.addEventListener('keydown',e=>{
+   if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented)return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(current+(e.key==='ArrowLeft'?-1:1))}
+   if(e.key.toLowerCase()==='c'&&id<2){e.preventDefault();choose(id,!clay)}
+   if(e.key===' '&&!e.repeat&&!(e.target.matches('button:focus-visible'))){e.preventDefault();toggle()}
+ });
+ choose(0,false);
+ if(video.error){$('alert').hidden=false;video.hidden=true}
+})();
+</script>
+</html>

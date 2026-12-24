@@ -1,0 +1,655 @@
+{
+  "input": {
+    "RuneGraph": {
+      "nodes": [
+        {
+          "id": "arc",
+          "rune": "以太"
+        },
+        {
+          "id": "spread",
+          "rune": "散"
+        },
+        {
+          "id": "fire",
+          "rune": "火"
+        },
+        {
+          "id": "guide",
+          "rune": "引"
+        }
+      ],
+      "links": [
+        {
+          "id": "whole",
+          "kind": "共同组织",
+          "members": [
+            "arc",
+            "spread",
+            "fire",
+            "guide"
+          ]
+        }
+      ]
+    },
+    "SemanticAnchors": [
+      {
+        "ref": "whole",
+        "meaning": "以瞄点为中心水平排开近物，让出一小片空地。只向外推，不旋转也不升降。作用随瞄点移动，按住一秒仍可用，松手即止。",
+        "mechanism": "sustain_force",
+        "anchor": "aim_point",
+        "bind": "live",
+        "axis": "radial_out",
+        "phase": "active"
+      },
+      {
+        "ref": "whole",
+        "meaning": "火意使同一小片区域的近物在受推期间实际升温。两处相距八米的地面瞄点应可分开影响，测物在瞄点水平一米以内、高一米。",
+        "mechanism": "warm",
+        "anchor": "aim_point",
+        "bind": "live",
+        "phase": "active"
+      }
+    ],
+    "CastingContext": {
+      "target": "aim",
+      "timing": "open"
+    },
+    "PlayerKnowledge": [
+      "以太",
+      "散",
+      "火",
+      "引"
+    ],
+    "DSLVersion": "0.3.1",
+    "WorldKnowledgeVersion": "world-0.3.1",
+    "CapabilityProfile": "offline-0.3.1",
+    "SupportedCapabilities": [
+      "form",
+      "sustain_force",
+      "warm",
+      "end"
+    ],
+    "ArtisticStyle": "ruined_city"
+  },
+  "candidate": {
+    "Interpretation": "两个显化场共用随地面瞄点实时移动的直柱域，半径两米、高三米。域内近物同时受到水平径向外推和有限热量。施法者独占控制并由自身法力供给，可持续按住一秒，松手、中断或四秒到限时撤去两场，保留已获得的动量和热量。",
+    "RuneContributions": [
+      {
+        "node": "arc",
+        "meaning": "显化能够传递压力的以太场。",
+        "refs": [
+          "aether_concept",
+          "push_field"
+        ]
+      },
+      {
+        "node": "spread",
+        "meaning": "在柱域内分配朝向外缘的持续推力。",
+        "refs": [
+          "push_field",
+          "clearing_process"
+        ]
+      },
+      {
+        "node": "fire",
+        "meaning": "显化火场，将有限热量交付给同域近物。",
+        "refs": [
+          "fire_concept",
+          "warm_field"
+        ]
+      },
+      {
+        "node": "guide",
+        "meaning": "使推力与热量的作用域同步跟随当前瞄点。",
+        "refs": [
+          "push_field",
+          "warm_field",
+          "clearing_process"
+        ]
+      }
+    ],
+    "MagicDSL": {
+      "version": "0.3.1",
+      "name": "暖尘开径",
+      "scale": "small",
+      "Concepts": [
+        {
+          "id": "aether_concept",
+          "nature": "aether"
+        },
+        {
+          "id": "fire_concept",
+          "nature": "fire"
+        }
+      ],
+      "Subjects": [
+        {
+          "id": "push_field",
+          "kind": "Field",
+          "concept": "aether_concept",
+          "source": {
+            "kind": "Manifest"
+          },
+          "spatial": {
+            "carrier": "Region",
+            "geometry": {
+              "shape": "column",
+              "radius_m": 2,
+              "height_m": 3
+            },
+            "reference": {
+              "anchor": "aim_point",
+              "bind": "live"
+            },
+            "distribution": {
+              "radial": "uniform",
+              "axial": "uniform"
+            },
+            "scope": "within_field"
+          }
+        },
+        {
+          "id": "warm_field",
+          "kind": "Field",
+          "concept": "fire_concept",
+          "source": {
+            "kind": "Manifest"
+          },
+          "spatial": {
+            "carrier": "Region",
+            "geometry": {
+              "shape": "column",
+              "radius_m": 2,
+              "height_m": 3
+            },
+            "reference": {
+              "anchor": "aim_point",
+              "bind": "live"
+            },
+            "distribution": {
+              "radial": "uniform",
+              "axial": "uniform"
+            },
+            "scope": "within_field"
+          }
+        }
+      ],
+      "Relations": [],
+      "Processes": {
+        "entry": [
+          "clearing_process"
+        ],
+        "nodes": [
+          {
+            "id": "clearing_process",
+            "contract": "caster_supply",
+            "join": "all",
+            "enter": [
+              {
+                "op": "Establish",
+                "ability": "form",
+                "target": "push_field"
+              },
+              {
+                "op": "Establish",
+                "ability": "form",
+                "target": "warm_field"
+              }
+            ],
+            "active": [
+              {
+                "op": "Drive",
+                "ability": "sustain_force",
+                "target": "push_field",
+                "field_vector": {
+                  "radial": 0.8,
+                  "tangential": 0,
+                  "axial": 0
+                }
+              },
+              {
+                "op": "Drive",
+                "ability": "warm",
+                "target": "warm_field"
+              }
+            ],
+            "on": [
+              {
+                "event": "release",
+                "when": "always",
+                "to": []
+              },
+              {
+                "event": "interrupt",
+                "when": "always",
+                "to": []
+              },
+              {
+                "event": "timeout",
+                "when": "always",
+                "to": []
+              }
+            ],
+            "exit": [
+              {
+                "op": "Withdraw",
+                "ability": "end",
+                "target": "warm_field"
+              },
+              {
+                "op": "Withdraw",
+                "ability": "end",
+                "target": "push_field"
+              }
+            ]
+          }
+        ]
+      },
+      "Contracts": [
+        {
+          "id": "caster_supply",
+          "controller": "caster",
+          "mobility": "slow_walk",
+          "focus": "exclusive",
+          "provider": "@caster",
+          "max_s": 4
+        }
+      ],
+      "Expression": []
+    },
+    "AlternativeAnchors": []
+  },
+  "corrected": null,
+  "diagnostics": [],
+  "observations": [
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.03125
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.03125
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.0625
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.0625
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.09375
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.09375
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.125
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.125
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.15625
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.15625
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.1875
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.1875
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.21875
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.21875
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.25
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.25
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.28125
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.28125
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.3125
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.3125
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.34375
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.34375
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.375
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.375
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.40625
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.40625
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.4375
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.4375
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.46875
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.46875
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "left",
+      "value": 0.1,
+      "at_s": 0.5
+    },
+    {
+      "ability": "warm",
+      "world_object": "left",
+      "value": 0.0625,
+      "at_s": 0.5
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.53125
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.53125
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.5625
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.5625
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.59375
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.59375
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.625
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.625
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.65625
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.65625
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.6875
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.6875
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.71875
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.71875
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.75
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.75
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.78125
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.78125
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.8125
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.8125
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.84375
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.84375
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.875
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.875
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.90625
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.90625
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.9375
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.9375
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 0.96875
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 0.96875
+    },
+    {
+      "ability": "sustain_force",
+      "world_object": "right",
+      "value": 0.1,
+      "at_s": 1
+    },
+    {
+      "ability": "warm",
+      "world_object": "right",
+      "value": 0.0625,
+      "at_s": 1
+    }
+  ],
+  "observation_source": "offline-0.3.1",
+  "preference": null,
+  "prior_expectation": "在左瞄点近旁的探针先向水平外侧运动并升温；移到右瞄点后左侧保留动量和已有温升，右侧开始受推并升温。松手结束两种主动作用。",
+  "tariff_version": "tariff-0.3.1"
+}

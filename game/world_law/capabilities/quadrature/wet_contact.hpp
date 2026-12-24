@@ -15,15 +15,22 @@ inline WetContact wet_contact(const Domain& d,const Cell& s,Vec p,float range){
         float t=rel.dot(s.normal);
         float gap=std::abs(t)-.5f*d.par.depth(s);
         Vec axial=s.normal*(t<0?-1.f:1.f);
+        auto trim=[&](float distance,Vec n){
+            each_lip(d,s,[&](const Lip& lip){
+                float side=lip.side(rel);
+                if(side>distance){distance=side;n=lip.n;}
+            });
+            return WetContact{distance,n};
+        };
         if(gap>range)return {gap,axial};
         Vec lateral=rel-s.normal*t;
         float radius=lateral.length();
-        float side=radius-1.56f*d.par.reach(s);
-        if(radius<1.e-8f||side<=std::min(0.f,gap))return {gap,axial};
+        float side=radius-d.par.reach(s);
+        if(radius<1.e-8f||side<=std::min(0.f,gap))return trim(gap,axial);
         Vec rim=lateral/radius;
-        if(gap<=0)return {side,rim};
+        if(gap<=0)return trim(side,rim);
         float dist=std::sqrt(sq(side)+sq(gap));
-        return {dist,(axial*gap+rim*side)/dist};
+        return trim(dist,(axial*gap+rim*side)/dist);
     }
     const auto& f=d.facets[s.facet-1];
     const auto& shape=f.shell;
@@ -51,5 +58,14 @@ inline WetContact wet_contact(const Domain& d,const Cell& s,Vec p,float range){
         }
     }
     return {std::sqrt(best),f.axes.world(nearest.unit())};
+}
+// Contact at reservation time may have vanished by the time liquid or
+// solid mass is transferred. A shared origin is never a spatial test.
+inline bool wet_pair(const Domain& d,const Cell& a,const Cell& b){
+    if(!a.mg||!b.mg||a.solid()==b.solid())return false;
+    const Cell& s=a.solid()?a:b;
+    const Cell& l=a.solid()?b:a;
+    float range=d.par.reach(l)+weld_epsilon;
+    return wet_contact(d,s,l.p,range).gap<=range;
 }
 }

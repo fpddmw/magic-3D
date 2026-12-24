@@ -159,7 +159,11 @@ def validate_clause(data):
         typ = PortType.BODY_SET
     else:
         require("radius_m" not in selector, "selector.radius_m", "radius belongs to locus acquisition")
-    if fluid:
+    mechanical = fluid and typ == PortType.BODY_SET
+    if mechanical:
+        require(not reserve_inputs and not exe["outputs"] and scope["collateral"] == "physical_transfer",
+                "selector", "mechanical contributions cannot transfer ownership")
+    elif fluid:
         require(typ in flow.PORTS and len(selector["media"]) == 1 and selector["media"][0] in flow.MATERIALS and not selector["tags_all"]
                 and not selector["acquire"] and not reserve_inputs and not exe["outputs"]
                 and scope["collateral"] == "physical_transfer",
@@ -180,7 +184,12 @@ def validate_clause(data):
     admitted = legacy.admit(data["recipe"])
     recipe = admitted.data
     if fluid:
-        require({c["nature"] for c in recipe["Concepts"]} == media, "selector", "mismatched material")
+        expected_media = {"inertia"} if mechanical else media
+        if mechanical and media == {"air"}:
+            op = next(legacy.delivery_ops(recipe))[1]
+            if op.get("selection") == "mixture":
+                expected_media = {("flame" if "power_w" in op else "volatile") if op["op"] == "Create" else "air"}
+        require({c["nature"] for c in recipe["Concepts"]} == expected_media, "selector", "mismatched material")
     require(recipe["Processes"]["entry"] == [exe["entry"]], "entry",
             "the local graph must have one declared entry")
     completion = exe["completion"]
@@ -226,7 +235,26 @@ def validate_clause(data):
             require(op.get("axis") != "aim", "act.aim", "aimed act requires an explicit Locus")
         if fluid:
             scoped_materials.add(op["target"])
-            require(typ == flow.MATERIAL or not flow.requires_material(op, admitted.subjects[op["target"]]["spatial"]) and media == {"water"},
+            mixture = op.get("selection") == "mixture"
+            require(mechanical == ("motion" in op or mixture), "act", "bounded world selection required")
+            if mixture:
+                geo = admitted.subjects[op["target"]]["spatial"]["geometry"]
+                require(media == {"air"} and selector["acquire"] and act["aim"] == source
+                        and abs(selector["radius_m"] - flow.region_radius(geo)) < 1.e-6,
+                        "selector", "gas feeds require a matching bounded air acquisition")
+            elif mechanical:
+                if "channel" in op["motion"]:
+                    require(media == {"air"}, "selector", "mobile motion requires an air domain")
+                if "air" in media:
+                    law = op["motion"]
+                    require(media == {"air"} and selector["acquire"] and law["members"] == 1
+                            and law["support"] == "distributed" and law["allocation"] == "mass"
+                            and "follow" not in law and op.get("mode") != "attitude" and act["aim"] == source
+                            and abs(selector["radius_m"] - flow.region_radius(admitted.subjects[op["target"]]["spatial"]["geometry"])) < 1.e-6,
+                            "selector", "air acts on distributed mass at one bounded locus")
+                require(selector["acquire"] or op["motion"]["selection"] == "once",
+                        "selector", "ongoing acquisition requires a bounded region")
+            require(mechanical or typ == flow.MATERIAL or not flow.requires_material(op, admitted.subjects[op["target"]]["spatial"]) and media == {"water"},
                     "act", "phase-aware operations require MaterialHandle")
             if op["ability"] in flow.SUPPLIES:
                 require(op["supply"] != source and inputs.get(op["supply"], {}).get("type") == flow.FLOW,
@@ -264,9 +292,12 @@ def validate_clause(data):
             require(op["target"] in admitted.relations, "act",
                     "RelationHandle relay requires a matching frozen relation target")
             relayed_relations.add(op["target"])
-        if selector["acquire"]:
+        if fluid and mechanical and media != {"air"}:
+            require(admitted.subjects[op["target"]]["spatial"]["geometry"]["shape"] == "sphere"
+                    and not ({"line_weights", "window_s", "holding"} & op.keys()), "act", "regional motion requires air")
+        if selector["acquire"] and not (fluid and mechanical and media == {"air"}):
             geometry = admitted.subjects.get(op["target"], {}).get("spatial", {}).get("geometry", {})
-            require(geometry.get("shape") == "sphere" and geometry["extent_m"] >= selector["radius_m"],
+            require(geometry.get("shape") == "sphere" and geometry["radius_m" if mechanical else "extent_m"] >= selector["radius_m"],
                     "selector.radius_m", "acquisition exceeds the priced spherical extent")
     require(scoped_ops.keys() == delivery.keys(), "act", "every delivered world operation must be scoped")
     # The frozen recipe may name the endpoints of an aliased/acted relation or
@@ -306,6 +337,14 @@ def validate_clause(data):
     require(type(slots) is dict, "modifier_slots", "expected named modifier slots")
     for name, spec in slots.items():
         identifier(name, "modifier_slots")
+        if type(spec) is dict and spec.get("kind") == "regional_inputs":
+            fields(spec, name, ("kind", "fields"))
+            require(name == "intervention" and fluid and mechanical and media == {"air"} and len(delivery) == 1
+                    and type(spec["fields"]) is list and all(type(k) is str for k in spec["fields"])
+                    and len(set(spec["fields"])) == len(spec["fields"]) > 0
+                    and set(spec["fields"]) <= flow.regional_fields(next(iter(delivery.values()))),
+                    name, "expected declared bounded regional inputs")
+            continue
         fields(spec, name, ("kind", "choices"))
         require(spec["kind"] in ("media_filter", "aim_binding", "recipe_scale", *flow.FLOW_SLOTS), name, "unsupported modifier kind")
         choices = spec["choices"]
@@ -313,11 +352,20 @@ def validate_clause(data):
         for choice, effect in choices.items():
             identifier(choice, name)
             if spec["kind"] in flow.FLOW_SLOTS:
-                require(fluid and typ == flow.MATERIAL and len(delivery) == 1 and type(effect) is dict
+                mechanical_slot = spec["kind"] in ("motion_material", "motion_members", "motion_receiver")
+                require(fluid and (mechanical if mechanical_slot else typ == flow.MATERIAL)
+                        and len(delivery) == 1 and type(effect) is dict
                         and effect.keys() == flow.FLOW_SLOTS[spec["kind"]], name, "invalid material modifier")
                 variant = deepcopy(recipe)
                 op = next(legacy.delivery_ops(variant))[1]
-                if spec["kind"] == "guide_response":
+                if mechanical_slot:
+                    require("motion" in op, name, "mechanical contribution required")
+                    if spec["kind"] == "motion_receiver":
+                        require(media == {"air"}, name, "receiver needs a bounded air selection")
+                    if spec["kind"] == "motion_members":
+                        require(type(effect["members"]) is int and 0 < effect["members"] <= op["motion"]["members"],
+                                name, "a slot may only narrow the member limit")
+                elif spec["kind"] == "guide_response":
                     require(op["ability"] == "guide_velocity", name, "no velocity guide")
                 elif spec["kind"] == "inlet_speed":
                     require(op["ability"] in (flow.CREATE, flow.PUMP) and "aperture" in op

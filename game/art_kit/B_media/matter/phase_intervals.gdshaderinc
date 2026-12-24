@@ -48,6 +48,7 @@ PhasePath trace_material(vec3 p,vec3 normal,vec3 ray,float pixel){
     if(planar){
         int row=int(formation.w+.5);
         int count=int(texelFetch(planes,ivec2(0,row),0).w);
+        int exposed=int(texelFetch(planes,ivec2(1,row),0).x);
         float distance_m=1.e6;
         float margin=1.e6;
         for(int i=0;i<count;++i){
@@ -59,7 +60,7 @@ PhasePath trace_material(vec3 p,vec3 normal,vec3 ray,float pixel){
                 path.back_face=vec4(face.xyz,distance_m);
             }
             float cosine=dot(normal,face.xyz);
-            if(abs(cosine)<.99997)
+            if(i<exposed&&abs(cosine)<.99997)
                 margin=min(margin,gap*inversesqrt(max(1.e-6,1.-cosine*cosine)));
         }
         float fillet=clamp(.03*pitch,.00032,.0016);
@@ -125,18 +126,4 @@ PhasePath trace_material(vec3 p,vec3 normal,vec3 ray,float pixel){
         a=b;edge=next_edge;film=next_film;
     }
     return path;
-}
-
-float incident_ice(vec3 p,vec3 ray){
-    float distance_m=0.;
-    float step_m=pitch*.65;
-    for(int k=0;k<11;k++){
-        vec3 q=(p+ray*step_m-lower)/extent;
-        if(any(lessThan(q,vec3(0.)))||any(greaterThan(q,vec3(1.))))break;
-        vec4 d=textureLod(occupancy,q,0.);
-        float width=pitch*max(.68+.18*float(k),.72*d.x);
-        distance_m+=width*clamp(.5-d.x,0.,1.)*min(1.,d.z*2.);
-        step_m+=width;
-    }
-    return distance_m;
 }

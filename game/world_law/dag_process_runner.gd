@@ -4,6 +4,7 @@ extends Node3D
 const Ledger = preload("res://world_law/world_ledger.gd")
 const Graph = preload("res://world_law/runner_ops/admitted_graph.gd")
 const Operators = preload("res://world_law/runner_ops/world_capabilities.gd")
+const MotionOperations = preload("res://world_law/runner_ops/motion_operations.gd")
 const MaterialProcess = preload("res://world_law/runner_ops/material_process.gd")
 const MICRO := 1_000_000.0
 
@@ -48,6 +49,7 @@ var _upfront: int
 var _paid_upfront := false
 var _operation := 0
 var _flow_controls: Dictionary = {}
+var _motion: MotionOperations
 var _flow_span := 1.
 var flow_span: float:
 	get: return _flow_span
@@ -165,6 +167,8 @@ func start(book: Ledger, cast_id: String, actor: String, admitted: Dictionary,
 	_phenomenon_generation = int(_bindings.get("phenomenon_generation", 0))
 	last_compression_release = {}
 	_ops = Operators.new(self)
+	if _rules.values().any(func(rule): return rule.has("regional")):
+		_motion = MotionOperations.new(self)
 	_started = not bool(_bindings.get("wait_for_beat", false))
 	_reserved_handoff_knots.clear()
 	if not _started:
@@ -190,6 +194,7 @@ func reset() -> void:
 	_phenomenon_id = ""
 	_phenomenon_generation = 0
 	_graph = null
+	_motion = null
 	_ops = null
 	_nodes = {}
 	_rules = {}
@@ -220,8 +225,36 @@ func reset() -> void:
 	_upfront = 0
 
 
+func support_status(rule_key: String) -> Dictionary:
+	var owner = _rules.get(rule_key,{}).get("share")
+	return owner.status() if owner else {}
+
+
+func motion_readings() -> Array:
+	return _motion.latest.duplicate(true) if _motion and running else []
+
+
 func state(node_id: String) -> String:
 	return _nodes.get(node_id, {}).get("state", "")
+
+
+## Entry can bind a domain before the first active interval samples it.
+## An input client can hold its initial reference until that interval,
+## including a miss. No dependency on a hit or a nonzero receipt.
+func has_active_interval() -> bool:
+	for id in _order:
+		if _nodes[id].elapsed > 0.: return true
+	return false
+
+
+## Normalized feedback from the ledger-backed meter, when a port has
+## one. The observer must not refill, price or time the intervention.
+func delivery_status(port: String) -> Dictionary:
+	if not running or not _graph.fluid or not _rules.has(port): return {}
+	var node: Dictionary = _nodes[_rules[port].entry]
+	var limit: int = node.get("delivery_limit",0)
+	if limit<=0: return {}
+	return {"remaining":1.-float(node.get("released",0))/limit,"refused":node.delivery_refused}
 
 
 ## Inspector only. Return scalars, never a live provider or a material
@@ -263,7 +296,7 @@ func field_address(declaration: String) -> Dictionary:
 
 ## Animation or input may signal a declared event. Physics steps settle it.
 func notify(node_id: String, event: String) -> bool:
-	if not running or (_graph.fluid and _graph.fluid.timed) or state(node_id) != "active" or event in ["timeout", "interrupt", "contact"] \
+	if not running or (_graph.fluid and (_graph.fluid.timed or _graph.fluid.organized)) or state(node_id) != "active" or event in ["timeout", "interrupt", "contact"] \
 			or not _has_event(_nodes[node_id], event) or not _nodes[node_id].event.is_empty():
 		return false
 	_nodes[node_id].event = event
@@ -388,12 +421,30 @@ func advance(dt: float) -> void:
 		if node.state == "pending":
 			var readiness := _readiness(node)
 			if readiness < 0:
-				var bypass: bool = _graph.fluid!=null and _graph.fluid.timed and not node.parents.any(
+				var bypass: bool = _graph.fluid!=null and (_graph.fluid.timed or _graph.fluid.organized) and not node.parents.any(
 					func(e): return _nodes[e.from].state=="aborted")
 				node.state = "skipped" if bypass else "aborted"
 				node.reason = "other_completion" if bypass else "upstream_aborted"
 				_drop_fields(node)
 			elif readiness > 0:
+				if node.has("follow_release"):
+					var source: Dictionary = _nodes[node.follow_release]
+					var origin: Dictionary = _rules[source.rule]
+					var op: Dictionary = node.operations.active[0]
+					# Timeout, an unopened control or a stale host grants no follow-through.
+					if not source.has("last_drive") or not is_equal_approx(source.last_drive,source.elapsed) \
+							or _release_requested.is_empty() or not _guard(origin).is_empty():
+						node.state = "skipped"
+						continue
+					# Post windows have local time but never extend the original horizon.
+					node.duration = minf(node.duration,_graph.profile.max_channel_s-source.elapsed)
+					if op.has("window_s"): node.duration = minf(node.duration,op.window_s[1])
+					if op.ability=="impulse": node.duration = minf(node.duration,dt)
+					if node.duration<=0.:
+						node.state = "skipped"
+						continue
+					node.retained = {}
+					for s in origin.samples: node.retained[s.pin.key] = s.pin
 				_enter(node)
 		elif node.state == "active":
 			_step(node, dt)
@@ -418,7 +469,7 @@ func _fundable_flow(dt: float) -> bool:
 		if node.state!="active" or not node.event.is_empty(): continue
 		var rule: Dictionary = _rules[node.rule]
 		if not _guard(rule).is_empty(): continue
-		Operators.FlowOps.prepare(node,rule,_flow_controls,self,formation,dt)
+		if not rule.has("regional"): Operators.FlowOps.prepare(node,rule,_flow_controls,self,formation,dt)
 	var total := 0
 	for id in _order:
 		var node: Dictionary = _nodes[id]
@@ -427,7 +478,9 @@ func _fundable_flow(dt: float) -> bool:
 		if not _guard(rule).is_empty(): continue
 		var prior: float = node.get("effort_s", 0.)
 		var delta := minf(dt, node.duration - node.elapsed)
-		node.flow_gain = Operators.FlowOps.gain(node, rule, _flow_controls, delta, self,formation)
+		if rule.has("regional"):
+			node.flow_gain = _motion.prepare(node,rule,_flow_controls,dt)
+		else: node.flow_gain = Operators.FlowOps.gain(node, rule, _flow_controls, delta, self,formation)
 		var effort: float = node.flow_gain
 		if _graph.fluid.timed:
 			# One bounded monitor remains live through quiet intervals.
@@ -437,6 +490,7 @@ func _fundable_flow(dt: float) -> bool:
 		node.next_effort_s = prior + delta * effort
 		node.flow_due = roundi(node.rate * node.next_effort_s * MICRO) - roundi(node.rate * prior * MICRO)
 		total += int(node.flow_due) + int(node.issue_micro)
+	if _motion: _motion.reconcile(_nodes)
 	return _book.account(_mana_id).available_micro >= maxi(1, total) \
 		and _spent_mana_micro + total <= _budget_cap_micro
 
@@ -562,6 +616,7 @@ func _bind_live(rule: Dictionary, charges: Dictionary) -> String:
 	for id in charges:
 		if _book.account(id).available_micro < charges[id]:
 			return "reserve_depleted"
+	if rule.has("regional"): return _motion.bind(rule,_nodes[rule.entry])
 	if rule.selection_type in ["FlowHandle", "MaterialHandle"]:
 		return Operators.FlowOps.bind(_book, _actor, rule, _holder(rule))
 	var bound: Dictionary = rule.inputs_live[rule.input]
@@ -782,7 +837,7 @@ func _guard_target(target: Dictionary) -> String:
 	return ""
 
 
-func _eligible(rule: Dictionary, pin: Dictionary, body: RigidBody3D) -> bool:
+func _eligible(rule: Dictionary, pin: Dictionary, body: Node3D) -> bool:
 	var record := _book.world(pin.key)
 	if not record:
 		return false
@@ -950,7 +1005,8 @@ func _apply(node: Dictionary, rule: Dictionary, jobs: Array, dt: float) -> bool:
 			"charge":
 				_record_charge(node)
 			_:
-				result = _ops.apply(node, rule, job, dt)
+				if rule.has("regional"): result = _motion.apply(node,job)
+				else: result = _ops.apply(node, rule, job, dt)
 		if not result.is_empty():
 			_abort(node, result)
 			return false
@@ -1135,6 +1191,8 @@ func _drop_fields(node: Dictionary) -> void:
 
 
 func _release_rule(rule: Dictionary) -> void:
+	if _motion and rule.has("regional") and rule.occupied:
+		_motion.release(rule,_nodes[rule.entry].state=="completed")
 	var knot_handles: Variant = rule.get("knot_handles", {})
 	if knot_handles is Dictionary:
 		for h_pin: Dictionary in (knot_handles as Dictionary).values():

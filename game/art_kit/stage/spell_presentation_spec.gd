@@ -13,6 +13,9 @@ var _forms: Array
 var _lifecycle: Dictionary
 var _profile: Dictionary
 var _field_focus := false
+var _cadence: Dictionary
+var cadence: Dictionary:
+	get: return _cadence
 
 var id: StringName:
 	get: return _id
@@ -35,7 +38,7 @@ var tier: int:
 
 
 static func create(plan_id: StringName, media: Dictionary, forms: Array, cues: Dictionary,
-		profile: Dictionary, field_focus: bool) -> SpellPresentationSpec:
+		profile: Dictionary, field_focus: bool, binding := {}) -> SpellPresentationSpec:
 	var plan := SpellPresentationSpec.new()
 	plan._id = plan_id
 	plan._media = _freeze(media)
@@ -43,6 +46,7 @@ static func create(plan_id: StringName, media: Dictionary, forms: Array, cues: D
 	plan._lifecycle = _freeze(cues)
 	plan._profile = _freeze(profile)
 	plan._field_focus = field_focus
+	plan._cadence = _freeze(binding)
 	return plan
 
 

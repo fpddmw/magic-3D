@@ -5,7 +5,6 @@ namespace matter {
 // Contact is a finite intersection in world metres. Merely intersecting
 // the bounding spheres or sharing a vertex gives no frozen cross-section.
 using Loop=vector<Vec>;
-constexpr float weld_epsilon=.000021f;
 struct Patch {
     int face=-1,back=-1;
     Vec point,normal;
@@ -37,6 +36,15 @@ static Loop outline(const Crystal& f,const Cell& c,int face){
 static void clip(Loop& loop,Wall wall,Loop* removed=nullptr){
     if(loop.size()<3)return;
     // Nearly all contact polygon tests keep a whole face or reject it.
+    if(!removed){
+        bool outside=wall.side(loop.front())>0;
+        size_t k=1;
+        while(k<loop.size()&&(wall.side(loop[k])>0)==outside)++k;
+        if(k==loop.size()){
+            if(outside)loop.clear();
+            return;
+        }
+    }
     // Use stack storage for ordinary convex faces and preserve the exact
     // clipping order. A larger polygon falls back to unbounded storage.
     std::array<Vec,32> local;
@@ -95,47 +103,47 @@ static bool new_section(const Patch& patch,const Crystal& f,const Cell& c){
     }
     return false;
 }
-// For a thin frozen film keep the native finite thickness and footprint.
-// Project the tangent disc on the receiving face. The inscribed polygon
-// supplies a conservative *estimate*, not a load or strength rating.
-static bool film_section(const Cell& x,const Crystal& f,const Cell& y,const Params& par,Patch& out){
-    float radius=1.56f*par.reach(y),half=.5f*par.depth(y);
-    float skin=.06f*par.h;
-    if((y.p-x.p).norm2()>sq(f.shell.radius+radius+half+skin))return false;
+// Finite lamina. Its circular boundary is approximated from the inside,
+// in the material frame. The pressure/optical filter width has no role.
+constexpr int rim_sides=16;
+static const auto rim_circle=[](){
+    std::array<std::array<float,2>,rim_sides> directions;
+    for(int i=0;i<rim_sides;i++){
+        float a=i*(2*pi/rim_sides);
+        directions[i]={std::cos(a),std::sin(a)};
+    }
+    return directions;
+}();
+static void trim_film(const Domain& d,const Cell& c,Loop& loop){
+    const auto axes=carrier_axes(d,c);
+    float half=.5f*d.par.depth(c);
+    for(float sign:{-1.f,1.f}){
+        Vec n=axes.y*sign;
+        clip(loop,{n,n.dot(c.p)+half+weld_epsilon*.5f});
+    }
+    each_lip(d,c,[&](const Lip& lip){
+        clip(loop,{lip.n,lip.h+lip.n.dot(c.p)});
+    });
+    float apothem=std::cos(pi/rim_sides)*d.par.reach(c);
+    for(auto pair:rim_circle){
+        if(loop.size()<3)break;
+        Vec n=axes.x*pair[0]+axes.z*pair[1];
+        clip(loop,{n,n.dot(c.p)+apothem});
+    }
+}
+static bool film_section(const Cell& x,const Crystal& f,const Cell& y,const Domain& d,Patch& out){
+    float radius=d.par.reach(y),half=.5f*d.par.depth(y);
+    if((y.p-x.p).norm2()>sq(f.shell.radius+radius+half+weld_epsilon))return false;
     int face=0;
-    float gap=f.distance(x,y.p,face);
-    Wall w=boundary_at(f,x,face);
-    float axial=std::min(1.f,std::abs(w.n.dot(y.normal)));
-    if(gap>half*axial+radius*std::sqrt(1-axial*axial)+skin)return false;
-    // A thin sheet also has a rim. The closest plane to the centre of
-    // its disc need not be the face that meets the disc at its edge.
-    Vec u=orthogonal(y.normal),v=y.normal.cross(u);
-    constexpr int sides=16;
-    static const auto circle=[](){
-        std::array<std::array<float,2>,sides> directions;
-        for(int j=0;j<sides;j++){
-            float angle=j*(2*pi/sides);
-            directions[j]={std::cos(angle),std::sin(angle)};
-        }
-        return directions;
-    }();
-    const float apothem=std::cos(pi/sides)*(radius+skin);
+    f.distance(x,y.p,face);
+    // The closest plane to the centre need not meet the rim.
     for(int t=0;t<f.shell.count;t++){
         int test=(face+t)%f.shell.count;
-        if(t){
-            w=boundary_at(f,x,test);
-            axial=std::min(1.f,std::abs(w.n.dot(y.normal)));
-            if(std::abs(w.side(y.p))>half*axial+radius*std::sqrt(1-axial*axial)+skin)continue;
-        }
+        Wall w=boundary_at(f,x,test);
+        float axial=std::min(1.f,std::abs(w.n.dot(y.normal)));
+        if(std::abs(w.side(y.p))>half*axial+radius*std::sqrt(1-axial*axial)+weld_epsilon)continue;
         out.rim=outline(f,x,test);
-        for(float sign:{-1.f,1.f}){
-            Vec n=y.normal*sign;
-            clip(out.rim,{n,n.dot(y.p)+half+skin});
-        }
-        for(int j=0;j<sides&&out.rim.size()>=3;j++){
-            Vec n=u*circle[j][0]+v*circle[j][1];
-            clip(out.rim,{n,n.dot(y.p)+apothem});
-        }
+        trim_film(d,y,out.rim);
         if(!out.measure())continue;
         out.face=test;out.normal=w.n;
         return true;

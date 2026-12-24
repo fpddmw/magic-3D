@@ -4,7 +4,7 @@ from copy import deepcopy
 
 from tools.magic_dsl_v0_3 import admission
 
-from .flow import EDITION, FlowAdmission
+from .flow import EDITION, ORGANIZED, FlowAdmission
 from . import material_process
 from tools.magic_dsl_v0_3.schema import REG
 
@@ -62,7 +62,7 @@ def rename(recipe, rename_id):
 
 
 def admit(recipe, path="recipe"):
-    if type(recipe) is dict and recipe.get("version") in (EDITION, material_process.EDITION):
+    if type(recipe) is dict and recipe.get("version") in (EDITION, ORGANIZED, material_process.EDITION):
         return FlowAdmission(recipe, path)
     # The frozen graph validator prices and proves custody for every node. For
     # v0.5 manifested solids, its water-only solidify signature has no matching
@@ -124,6 +124,8 @@ def delivery_ops(recipe):
 
 
 def mechanism(op):
+    if "motion" in op:
+        return op.get("mode", op["ability"])
     if op["ability"] == "accelerate" and "distribution" in op:
         return "flow_drive"
     return REG["delivery"].get(op["ability"], op["ability"])

@@ -352,12 +352,22 @@ func sample_lease(token: Dictionary, readout_kind: StringName, packet: Dictionar
 	return true
 
 
+## Scene-owned atoms use the same generation fence as a pooled lease.
+## They already have a visual host. Do not allocate a parallel form here.
+static func visual_identity(token: Dictionary) -> Dictionary:
+	var identity := {}
+	for k in ["lease_id","lease_generation","owner_phenomenon_id","owner_generation","world_id","world_generation"]:
+		identity[k] = token[k]
+	return identity
+
+
 ## Five-Interface Step 3: capture_visual
 func capture_visual(target: Variant) -> Dictionary:
 	var slot: Slot = target as Slot if target is Slot else validate_lease(target if target is Dictionary else {})
 	if slot == null:
 		return {}
 	return {
+		"identity": visual_identity(slot.lease_token()),
 		"lease_id": slot.lease_id,
 		"lease_generation": slot.lease_generation,
 		"kind": slot.kind,

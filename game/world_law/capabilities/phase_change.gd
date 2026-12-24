@@ -329,3 +329,52 @@ static func commit_mobile(flow: Flow, holder_id: String, lot: String, old_ice: i
 	else: frozen[lot] = new_ice
 	flow.refresh_profile(rec)
 	return true
+
+
+## Static contact patches locate the same film and rime lots consumed
+## by apply_thermal_flux. Share one grant over only reachable patches.
+static func exchange_contacts(w, face: Dictionary, account, signed_uj: int, center: Vector3, reach: float) -> int:
+	var book = w.flow.ledger
+	var host = book.world(face.id)
+	var surface: Dictionary = host.components.surface
+	var cooling := signed_uj<0
+	var kind := "film" if cooling else ("ice" if surface.get("frost_mass_mg",0)>surface.get("host_frost_mass_mg",0) else "rime")
+	var frame: Transform3D = face.frame
+	var cells := []
+	var total := 0
+	for cell in surface.contacts.values():
+		if cell[kind]>0 and center.distance_to(frame*cell.at)<=reach:
+			total += int(cell[kind])
+			cells.append(cell)
+	if not total: return 0
+	var plume = w.phase.air
+	var sub := kind=="rime"
+	var rate := SUBLIMATION_UJ_PER_MG if sub else FUSION_UJ_PER_MG
+	var before := int(surface.get("host_frost_mass_mg",0))
+	var budget := signi(signed_uj)*mini(total*rate,absi(signed_uj))
+	var tx := "%s/contact/%d"%[face.id,w.revision]
+	var result := apply_thermal_flux(w.flow,face.id,account.account_id,tx,budget,center,reach)
+	var amount := before-int(surface.get("host_frost_mass_mg",0)) if sub else absi(result.delta_ice_mg)
+	if not amount: return 0
+	var left := amount
+	var site := Vector3.ZERO
+	for cell in cells:
+		var old := int(cell[kind])
+		var moved := roundi(float(left)*old/total)
+		cell[kind] -= moved
+		if sub:
+			site += (frame*(cell.at+cell.normal*.012))*moved
+			if cell.rime==0: cell.direction = Vector3.ZERO
+		else: cell["ice" if cooling else "film"] += moved
+		left -= moved
+		total -= old
+	if sub:
+		var vapor := "vapor/"+String(face.id)
+		if not book.split_lot(vapor,plume.holder,w.lot,amount): return -1
+		# The surface supplies latent heat. The resulting saturated
+		# vapor enters below the boiling reference enthalpy.
+		var parcel = plume.feed(site/amount,Vector3.ZERO,amount,[],.04,true)
+		parcel.removed += (plume.heat_per_mg+w.phase._warm-Thermal.VAPORIZATION_UJ_PER_MG)*amount
+		w.phase.exported_uj -= (Thermal.VAPORIZATION_UJ_PER_MG-w.phase._warm)*amount
+	surface.revision += 1
+	return int(result.spent_micro_J)

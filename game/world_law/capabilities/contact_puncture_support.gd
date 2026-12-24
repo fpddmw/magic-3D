@@ -91,27 +91,59 @@ func _set_enabled(enabled: bool) -> void:
 
 
 static func contact_radius(book: Ledger, body: CollisionObject3D, shape_index: int, up: Vector3) -> float:
+	return footprint(book, body, shape_index, up).radius_m
+
+
+## Geometry for distributing a contact, never a radius of damage. A support
+## silhouette is an upper bound on the patch, not a measured pressure area.
+## The contact point itself is the only fallback for an unknown shape.
+static func footprint(book: Ledger, body: CollisionObject3D, shape_index: int, up: Vector3) -> Dictionary:
 	var record := book.world(ChannelReceipt.body_id(body))
 	if record and (not is_instance_valid(record.engine_binding) or record.engine_binding == body):
 		var radius: Variant = record.components.get("contact_radius_m")
 		if (radius is float or radius is int) and is_finite(radius) and radius > 0.:
-			return float(radius)
-	# Default to a circle with the same projected area as the contact shape's box.
+			return {"radius_m":float(radius), "radius_basis":&"declared"}
+	var point := {"radius_m":0., "radius_basis":&"point"}
 	if shape_index < 0 or body.get_shape_owners().is_empty():
-		return 0.0
+		return point
+	# A direct-state contact can still refer to a subshape removed in
+	# the last compound edit. Never project a different shape for it.
+	if body is PhysicsBody3D and shape_index >= PhysicsServer3D.body_get_shape_count(body.get_rid()):
+		return point
 	var owner := body.shape_find_owner(shape_index)
 	for i in body.shape_owner_get_shape_count(owner):
 		if body.shape_owner_get_shape_index(owner, i) != shape_index:
 			continue
 		var shape := body.shape_owner_get_shape(owner, i)
-		var size: Vector3 = shape.size if shape is BoxShape3D else shape.get_debug_mesh().get_aabb().size
 		var basis := body.global_basis * body.shape_owner_get_transform(owner).basis
-		var x := basis.x * size.x
-		var y := basis.y * size.y
-		var z := basis.z * size.z
-		var area := absf(up.dot(x.cross(y))) + absf(up.dot(y.cross(z))) + absf(up.dot(z.cross(x)))
-		return sqrt(area / PI)
-	return 0.
+		if shape is SphereShape3D or shape is CapsuleShape3D:
+			# Round sections have no preferred azimuth. For a capsule the
+			# projected segment sweeps a disk into a stadium.
+			var scale := basis.get_scale().abs()
+			var r: float = shape.radius * scale[scale.max_axis_index()]
+			if scale.is_equal_approx(Vector3.ONE): r = shape.radius
+			var area := PI*r*r
+			if shape is CapsuleShape3D:
+				area += 2.*r*(shape.height-2.*shape.radius)*basis.y.slide(up).length()
+			return {"radius_m":sqrt(area/PI), "radius_basis":&"round_projection", "curvature_m":r}
+		if shape is BoxShape3D:
+			var x: Vector3 = basis.x * shape.size.x
+			var y: Vector3 = basis.y * shape.size.y
+			var z: Vector3 = basis.z * shape.size.z
+			var area := absf(up.dot(x.cross(y))) + absf(up.dot(y.cross(z))) + absf(up.dot(z.cross(x)))
+			return {"radius_m":sqrt(area/PI), "radius_basis":&"box_projection"}
+		if shape is ConvexPolygonShape3D:
+			var u := up.cross(Vector3.UP if absf(up.y)<.9 else Vector3.RIGHT).normalized()
+			var v := up.cross(u)
+			var projected := PackedVector2Array()
+			for vertex: Vector3 in shape.points:
+				var q := basis*vertex
+				projected.append(Vector2(q.dot(u),q.dot(v)))
+			var hull := Geometry2D.convex_hull(projected)
+			var twice := 0.
+			for j in range(1,hull.size()): twice += hull[j-1].cross(hull[j])
+			return {"radius_m":sqrt(absf(twice)/TAU), "radius_basis":&"convex_projection"}
+	return point
 
 
 func _sample(contacts: Dictionary, body: RigidBody3D, shape_index: int, point: Vector3, normal: Vector3) -> void:

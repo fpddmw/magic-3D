@@ -1,0 +1,111 @@
+extends "res://art_kit/A_carriers/hydric/part.gd"
+## Optical history. Two local volumes share a fixed, world-space lattice.
+## Only a completed air step can append to it. Reading from another camera
+## or pausing the application never advances the wake.
+const Scatter = preload("res://art_kit/B_media/thermal/luminous_transport.glsl")
+@export_range(1,6) var refinement := 4
+var _shader: RID
+var _pipe: RID
+var _rows: RID
+var _sampler: RID
+var _volumes: Array[RID] = []
+var _textures := [Texture3DRD.new(),Texture3DRD.new()]
+var _sets: Array[RID] = []
+var _step := 0
+var _elapsed := 0.
+var _size: Vector3i
+var _domain: Vector3i
+var _index := 0
+
+
+func _ready() -> void:
+	super()
+	top_level = true
+	global_transform = Transform3D.IDENTITY
+
+
+func _allocate(count: int) -> void:
+	var rd := RenderingServer.get_rendering_device()
+	_shader = rd.shader_create_from_spirv(Scatter.get_spirv())
+	if not _shader.is_valid(): return
+	_pipe = rd.compute_pipeline_create(_shader)
+	var sampler := RDSamplerState.new()
+	sampler.lod_bias = 0.
+	sampler.mag_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
+	sampler.min_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
+	sampler.repeat_u = RenderingDevice.SAMPLER_REPEAT_MODE_CLAMP_TO_EDGE
+	sampler.repeat_v = sampler.repeat_u
+	sampler.repeat_w = sampler.repeat_u
+	_sampler = rd.sampler_create(sampler)
+	_rows = rd.storage_buffer_create(count)
+	var desc := RDTextureFormat.new()
+	desc.texture_type = RenderingDevice.TEXTURE_TYPE_3D
+	desc.width = _size.x
+	desc.height = _size.y
+	desc.depth = _size.z
+	desc.format = RenderingDevice.DATA_FORMAT_R16G16B16A16_SFLOAT
+	desc.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT | RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT
+	for i in 2:
+		_volumes.append(rd.texture_create(desc,RDTextureView.new()))
+		_textures[i].texture_rd_rid = _volumes[i]
+	for i in 2:
+		var uniforms: Array[RDUniform] = []
+		for type in [RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER,RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE,RenderingDevice.UNIFORM_TYPE_IMAGE]:
+			var u := RDUniform.new()
+			u.uniform_type = type
+			u.binding = uniforms.size()
+			if u.binding==1: u.add_id(_sampler)
+			u.add_id([_rows,_volumes[1-i],_volumes[i]][u.binding])
+			uniforms.append(u)
+		_sets.append(rd.uniform_set_create(uniforms,_shader,0))
+
+
+func _update(data: PackedByteArray,settings: PackedByteArray,write: int) -> void:
+	if _sets.is_empty(): _allocate(data.size())
+	if _sets.size()!=2: return
+	var rd := RenderingServer.get_rendering_device()
+	rd.buffer_update(_rows,0,data.size(),data)
+	var list := rd.compute_list_begin()
+	rd.compute_list_bind_compute_pipeline(list,_pipe)
+	rd.compute_list_bind_uniform_set(list,_sets[write],0)
+	rd.compute_list_set_push_constant(list,settings,32)
+	rd.compute_list_dispatch(list,(_size.x+7)>>3,(_size.y+3)>>2,(_size.z+3)>>2)
+	rd.compute_list_end()
+
+
+func read_gas(kind: StringName,packet: Dictionary) -> void:
+	if kind!=&"gas_release" or packet.world_id!=subject or packet.step<=_step: return
+	if not RenderingServer.get_rendering_device(): return
+	var box: AABB = packet.bounds
+	var n := Vector3i((box.size/packet.pitch).round())
+	if not _step:
+		_domain = n
+		var scale_factor := minf(float(refinement),pow(1_100_000./(n.x*n.y*n.z),1./3.))
+		_size = Vector3i((Vector3(n)*scale_factor).ceil())
+		var model := find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+		model.custom_aabb = box.grow(.3)
+		paint.set_shader_parameter("lower",box.position)
+		paint.set_shader_parameter("extent",box.size)
+		paint.set_shader_parameter("pitch",packet.pitch)
+	if _domain!=n: return
+	_elapsed += packet.dt
+	var params := PackedFloat32Array([n.x,n.y,n.z,packet.pitch,packet.dt,_elapsed,
+		float(_step>0 and packet.step==_step+1),float(packet.ground)])
+	_step=packet.step
+	_index=1-_index
+	RenderingServer.call_on_render_thread(_update.bind(packet.field,params.to_byte_array(),_index))
+	paint.set_shader_parameter("occupancy",_textures[_index])
+	paint.set_shader_parameter("elapsed",_elapsed)
+
+
+func _exit_tree() -> void:
+	if RenderingServer.get_rendering_device(): RenderingServer.call_on_render_thread(_release)
+
+
+func _release() -> void:
+	var rd := RenderingServer.get_rendering_device()
+	for t in _textures: t.texture_rd_rid = RID()
+	for id in _sets+_volumes+[_rows,_sampler,_pipe,_shader]:
+		if id.is_valid(): rd.free_rid(id)
+	_sets.clear()
+	_volumes.clear()

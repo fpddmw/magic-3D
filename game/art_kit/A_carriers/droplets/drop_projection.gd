@@ -2,7 +2,7 @@ extends RefCounted
 ## One compact upload for independent consumers of the same dispersed
 ## stream. The previous trajectories are indexed by lineage, never by row.
 signal updated
-const ROWS := 512
+const ROWS := 768 # incoming, mobile condensate, detached surface shares
 const COLS := 7
 const HISTORY := 8
 

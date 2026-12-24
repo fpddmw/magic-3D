@@ -4,6 +4,16 @@
 
 ---
 
+<a id="playable-candidate"></a>
+## 旧海岸作为工程参考时的边界
+
+[《旧海之下》试玩支线](execution_roadmap.md#playable-world)使用独立布局，具体采用哪些构件按[资产交接与复用检验](old_sea.md#handoff)逐件判定。以下一至五节保留旧海岸构件和漫游版本的制作记录。拼装、通行和空场性能记录不能代替新场景的艺术签收或证明已接入魔法。
+
+- **拼装粒度与受力粒度分开看。** [整墙](../../../game/art_kit/architecture/shoreline/kit_masonry/WallAshlar3m.tscn)按一只静态盒碰撞，[散石](../../../game/art_kit/architecture/shoreline/kit_masonry/MasonryAshlarBlock.tscn)的可见模型和静态碰撞分属两个节点分支。选用前要核对实体归属、真实接合和移交后的碰撞。不能从可见砖缝直接推断逐砖可拆。
+- **可见水面与可用水量分开看。** [场景中的渠面与池面](../../../game/art_lab/shoreline_world/ShorelineWorld.tscn)只提供外观。[直渠](../../../game/art_kit/architecture/shoreline/kit_waterworks/CanalRunnelStraight3m.tscn)有槽底与侧壁，[钙华池](../../../game/art_kit/architecture/shoreline/kit_geology/TravertinePoolBasin.tscn)的整块盒碰撞占据池腔。若选用，先核对容积、进出口和[物质域可接受的边界](../../../game/world_law/capabilities/solid_sections.gd)，再确定接入范围。
+
+---
+
 ## 一、此前 19 件资产退回与拆解的根因分析
 
 | 失效模式 | 涉及旧资产 | 工程根因 | 彻底修正原则 |
