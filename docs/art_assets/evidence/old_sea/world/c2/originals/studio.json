@@ -1,0 +1,1340 @@
+{
+  "name": "Body Female - Realistic",
+  "package": "811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515",
+  "bundle": "3c121505651140ceb4d69fd1d8923f7788ffadd81672f5be14845a5f2c75c137",
+  "old00": {
+    "old00": ".local/old_sea_characters/c22-fit/studio/versions/00/edit.blend",
+    "file": "a85738e89e87a306440ae6c96d247adfeb8a1309caf7f42e0abcf823df257a6c",
+    "frozen_mm_max": 0.0,
+    "point_count": 10582,
+    "face_count": 10590,
+    "face_indices_identical": true,
+    "old_modifiers": [
+      [
+        "SUBSURF",
+        1,
+        2,
+        3
+      ]
+    ]
+  },
+  "Blender": "4.5.3 LTS",
+  "raw": {
+    "v": 10582,
+    "f": 10590,
+    "faces": "ba93798dbfc55d980f0c3e16456f820ec4e06709c4641bb1718ff222c371184a",
+    "sha_xyz_f32": "049b07058a640a271bb4d592542cad310888e21646bc54992de772cf795c6aa7",
+    "bounds_mm": [
+      [
+        -421.14949,
+        -167.39969,
+        2.01419
+      ],
+      [
+        421.08345,
+        115.19335,
+        1641.33406
+      ]
+    ]
+  },
+  "modifier": {
+    "type": "MULTIRES",
+    "levels": 3,
+    "render_levels": 3,
+    "sculpt_levels": 3,
+    "total_levels": 3,
+    "is_external": false,
+    "quality": 4,
+    "uv_smooth": "PRESERVE_BOUNDARIES",
+    "boundary_smooth": "ALL"
+  },
+  "ranges_abs_x_and_z_mm": {
+    "body": [
+      0,
+      1200,
+      0,
+      2100
+    ],
+    "shoulder": [
+      113,
+      234,
+      1215,
+      1386
+    ],
+    "clavicle": [
+      5,
+      145,
+      1270,
+      1360
+    ],
+    "elbow": [
+      205,
+      330,
+      995,
+      1090
+    ],
+    "forearm": [
+      230,
+      367,
+      910,
+      995
+    ],
+    "thigh": [
+      0,
+      217,
+      520,
+      710
+    ],
+    "knee": [
+      0,
+      210,
+      360,
+      510
+    ],
+    "knee_front": [
+      0,
+      210,
+      370,
+      480
+    ],
+    "calf": [
+      0,
+      205,
+      130,
+      360
+    ],
+    "ankles_feet": [
+      0,
+      200,
+      0,
+      130
+    ],
+    "hand": [
+      250,
+      500,
+      700,
+      892
+    ]
+  },
+  "limits": "absolute local X and Z bands in mm from ordinary subdivision, half open [lo,hi), both sides together; knee_front also Blender y < -25mm. Regions approximate, can overlap. Each vertex weighted equally. Abs normal is displacement of corresponding point projected onto ordinary surface normal, not closest distance.",
+  "levels": {
+    "3": {
+      "Multires": {
+        "v": 677442,
+        "f": 677440,
+        "faces": "e42436528f56a700811fb3ecca90897a857d73e0a9d5284c987d3b700edc933b",
+        "sha_xyz_f32": "a7d8d9d3abee44e0bb800ae4f824048187cfa77dfdb6306f7683fb3110268a02",
+        "bounds_mm": [
+          [
+            -421.21363,
+            -167.58725,
+            1.9571
+          ],
+          [
+            421.11135,
+            116.86371,
+            1641.40713
+          ]
+        ]
+      },
+      "Catmull": {
+        "v": 677442,
+        "f": 677440,
+        "faces": "e42436528f56a700811fb3ecca90897a857d73e0a9d5284c987d3b700edc933b",
+        "sha_xyz_f32": "7b5cf0c0ba023c605e35b92c5a9dde1c1814d5f6649b35f4199960fd83d65a1f",
+        "bounds_mm": [
+          [
+            -420.8349,
+            -166.69653,
+            2.40281
+          ],
+          [
+            420.72961,
+            112.49876,
+            1640.83791
+          ]
+        ]
+      },
+      "regions": {
+        "body": {
+          "n": 677442,
+          "abs_normal_mm": {
+            "median": 0.38603,
+            "p95": 1.58249,
+            "peak": 8.13862
+          },
+          "normal_angle_degrees": {
+            "median": 2.07695,
+            "p95": 12.02487,
+            "peak": 176.37122
+          },
+          "distance_mm": {
+            "median": 0.44441,
+            "p95": 1.66762,
+            "peak": 10.34931
+          },
+          "peak_at_mm": [
+            -142.18305,
+            30.58104,
+            1217.64505
+          ],
+          "signed_mm_at_peak": -8.1386
+        },
+        "shoulder": {
+          "n": 19165,
+          "abs_normal_mm": {
+            "median": 0.77704,
+            "p95": 2.65318,
+            "peak": 8.13862
+          },
+          "normal_angle_degrees": {
+            "median": 2.01188,
+            "p95": 12.17597,
+            "peak": 43.14894
+          },
+          "distance_mm": {
+            "median": 0.8898,
+            "p95": 2.78207,
+            "peak": 8.14995
+          },
+          "peak_at_mm": [
+            -142.18305,
+            30.58104,
+            1217.64505
+          ],
+          "signed_mm_at_peak": -8.1386
+        },
+        "clavicle": {
+          "n": 16150,
+          "abs_normal_mm": {
+            "median": 0.38498,
+            "p95": 1.07965,
+            "peak": 1.74777
+          },
+          "normal_angle_degrees": {
+            "median": 1.8066,
+            "p95": 6.13344,
+            "peak": 13.94325
+          },
+          "distance_mm": {
+            "median": 0.4421,
+            "p95": 1.08877,
+            "peak": 1.74821
+          },
+          "peak_at_mm": [
+            64.4415,
+            66.82959,
+            1345.13116
+          ],
+          "signed_mm_at_peak": 1.7478
+        },
+        "elbow": {
+          "n": 14064,
+          "abs_normal_mm": {
+            "median": 0.59996,
+            "p95": 1.3643,
+            "peak": 2.7151
+          },
+          "normal_angle_degrees": {
+            "median": 1.50763,
+            "p95": 5.98126,
+            "peak": 13.54724
+          },
+          "distance_mm": {
+            "median": 0.6082,
+            "p95": 1.38244,
+            "peak": 3.1411
+          },
+          "peak_at_mm": [
+            230.31799,
+            61.72915,
+            1049.49319
+          ],
+          "signed_mm_at_peak": 2.7151
+        },
+        "forearm": {
+          "n": 15845,
+          "abs_normal_mm": {
+            "median": 0.46823,
+            "p95": 1.02432,
+            "peak": 1.52966
+          },
+          "normal_angle_degrees": {
+            "median": 0.77133,
+            "p95": 2.14303,
+            "peak": 4.27713
+          },
+          "distance_mm": {
+            "median": 0.47893,
+            "p95": 1.03178,
+            "peak": 1.53086
+          },
+          "peak_at_mm": [
+            -239.59845,
+            7.93031,
+            978.46776
+          ],
+          "signed_mm_at_peak": 1.5297
+        },
+        "thigh": {
+          "n": 13138,
+          "abs_normal_mm": {
+            "median": 1.39931,
+            "p95": 2.10336,
+            "peak": 2.57902
+          },
+          "normal_angle_degrees": {
+            "median": 1.25789,
+            "p95": 2.93799,
+            "peak": 6.93595
+          },
+          "distance_mm": {
+            "median": 1.44424,
+            "p95": 2.13375,
+            "peak": 2.58781
+          },
+          "peak_at_mm": [
+            30.02015,
+            22.36637,
+            704.80227
+          ],
+          "signed_mm_at_peak": 2.579
+        },
+        "knee": {
+          "n": 13346,
+          "abs_normal_mm": {
+            "median": 0.97397,
+            "p95": 2.32187,
+            "peak": 3.43264
+          },
+          "normal_angle_degrees": {
+            "median": 2.43246,
+            "p95": 7.67224,
+            "peak": 16.41663
+          },
+          "distance_mm": {
+            "median": 1.04002,
+            "p95": 2.34936,
+            "peak": 3.58241
+          },
+          "peak_at_mm": [
+            -131.40923,
+            -39.58711,
+            445.24544
+          ],
+          "signed_mm_at_peak": 3.4326
+        },
+        "knee_front": {
+          "n": 1789,
+          "abs_normal_mm": {
+            "median": 1.41045,
+            "p95": 2.60997,
+            "peak": 3.43264
+          },
+          "normal_angle_degrees": {
+            "median": 4.55652,
+            "p95": 11.25913,
+            "peak": 16.41663
+          },
+          "distance_mm": {
+            "median": 1.5236,
+            "p95": 2.67254,
+            "peak": 3.58241
+          },
+          "peak_at_mm": [
+            -131.40923,
+            -39.58711,
+            445.24544
+          ],
+          "signed_mm_at_peak": 3.4326
+        },
+        "calf": {
+          "n": 28984,
+          "abs_normal_mm": {
+            "median": 0.76067,
+            "p95": 1.72408,
+            "peak": 2.16115
+          },
+          "normal_angle_degrees": {
+            "median": 0.97058,
+            "p95": 2.5853,
+            "peak": 5.25769
+          },
+          "distance_mm": {
+            "median": 0.80791,
+            "p95": 1.73131,
+            "peak": 2.16958
+          },
+          "peak_at_mm": [
+            145.07324,
+            77.80533,
+            357.74153
+          ],
+          "signed_mm_at_peak": 2.1612
+        },
+        "ankles_feet": {
+          "n": 151644,
+          "abs_normal_mm": {
+            "median": 0.32618,
+            "p95": 0.98788,
+            "peak": 7.55953
+          },
+          "normal_angle_degrees": {
+            "median": 2.6723,
+            "p95": 11.82202,
+            "peak": 175.00475
+          },
+          "distance_mm": {
+            "median": 0.38326,
+            "p95": 1.00029,
+            "peak": 10.34931
+          },
+          "peak_at_mm": [
+            164.88773,
+            -103.65636,
+            22.25576
+          ],
+          "signed_mm_at_peak": 7.5595
+        },
+        "hand": {
+          "n": 91607,
+          "abs_normal_mm": {
+            "median": 0.54038,
+            "p95": 1.23222,
+            "peak": 4.28936
+          },
+          "normal_angle_degrees": {
+            "median": 3.70866,
+            "p95": 13.30976,
+            "peak": 175.15101
+          },
+          "distance_mm": {
+            "median": 0.59445,
+            "p95": 1.25642,
+            "peak": 4.52522
+          },
+          "peak_at_mm": [
+            -393.28796,
+            -83.28664,
+            770.04844
+          ],
+          "signed_mm_at_peak": 4.2894
+        }
+      }
+    },
+    "0": {
+      "Multires": {
+        "v": 10582,
+        "f": 10590,
+        "faces": "ba93798dbfc55d980f0c3e16456f820ec4e06709c4641bb1718ff222c371184a",
+        "sha_xyz_f32": "049b07058a640a271bb4d592542cad310888e21646bc54992de772cf795c6aa7",
+        "bounds_mm": [
+          [
+            -421.14949,
+            -167.39969,
+            2.01419
+          ],
+          [
+            421.08345,
+            115.19335,
+            1641.33406
+          ]
+        ]
+      },
+      "Catmull": {
+        "v": 10582,
+        "f": 10590,
+        "faces": "ba93798dbfc55d980f0c3e16456f820ec4e06709c4641bb1718ff222c371184a",
+        "sha_xyz_f32": "049b07058a640a271bb4d592542cad310888e21646bc54992de772cf795c6aa7",
+        "bounds_mm": [
+          [
+            -421.14949,
+            -167.39969,
+            2.01419
+          ],
+          [
+            421.08345,
+            115.19335,
+            1641.33406
+          ]
+        ]
+      },
+      "regions": {
+        "body": {
+          "n": 10582,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -95.68502,
+            31.47731,
+            109.13424
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "shoulder": {
+          "n": 305,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -114.0788,
+            -11.08941,
+            1362.24544
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "clavicle": {
+          "n": 250,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -33.26306,
+            -86.45943,
+            1303.20525
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "elbow": {
+          "n": 218,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -252.37584,
+            53.09314,
+            1069.62168
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "forearm": {
+          "n": 244,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -296.7909,
+            37.51745,
+            992.09106
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "thigh": {
+          "n": 198,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -102.08127,
+            65.19984,
+            705.05649
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "knee": {
+          "n": 208,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -113.61608,
+            57.39536,
+            484.4918
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "knee_front": {
+          "n": 32,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -97.04018,
+            -31.51851,
+            423.15266
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "calf": {
+          "n": 460,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -104.48859,
+            16.25164,
+            134.13896
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "ankles_feet": {
+          "n": 2366,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -95.68502,
+            31.47731,
+            109.13424
+          ],
+          "signed_mm_at_peak": 0.0
+        },
+        "hand": {
+          "n": 1428,
+          "abs_normal_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "normal_angle_degrees": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "distance_mm": {
+            "median": 0.0,
+            "p95": 0.0,
+            "peak": 0.0
+          },
+          "peak_at_mm": [
+            -405.92885,
+            -24.05984,
+            709.342
+          ],
+          "signed_mm_at_peak": 0.0
+        }
+      }
+    },
+    "1": {
+      "Multires": {
+        "v": 42342,
+        "f": 42340,
+        "faces": "37d4998dc9ab2de094caec34711b116df2ae7ff0e23ecaf78062479cce8df73d",
+        "sha_xyz_f32": "c1a89b88e191dca81e0c8f987aba77d02ad7bbc904d5a9467363c3345b091186",
+        "bounds_mm": [
+          [
+            -421.17801,
+            -167.42173,
+            1.97132
+          ],
+          [
+            421.08345,
+            116.51712,
+            1641.34514
+          ]
+        ]
+      },
+      "Catmull": {
+        "v": 42342,
+        "f": 42340,
+        "faces": "37d4998dc9ab2de094caec34711b116df2ae7ff0e23ecaf78062479cce8df73d",
+        "sha_xyz_f32": "92f64444c67d1c525fbb099189253e75b7592a99ab389cb4d4fa3048aacb9b2e",
+        "bounds_mm": [
+          [
+            -420.79788,
+            -166.62388,
+            2.45244
+          ],
+          [
+            420.6979,
+            112.19395,
+            1640.82515
+          ]
+        ]
+      },
+      "regions": {
+        "body": {
+          "n": 42342,
+          "abs_normal_mm": {
+            "median": 0.38622,
+            "p95": 1.57857,
+            "peak": 7.6515
+          },
+          "normal_angle_degrees": {
+            "median": 1.74035,
+            "p95": 8.94473,
+            "peak": 176.74477
+          },
+          "distance_mm": {
+            "median": 0.44403,
+            "p95": 1.66246,
+            "peak": 8.33256
+          },
+          "peak_at_mm": [
+            -141.60785,
+            28.94837,
+            1217.06653
+          ],
+          "signed_mm_at_peak": -7.6515
+        },
+        "shoulder": {
+          "n": 1200,
+          "abs_normal_mm": {
+            "median": 0.77592,
+            "p95": 2.65719,
+            "peak": 7.6515
+          },
+          "normal_angle_degrees": {
+            "median": 1.71936,
+            "p95": 8.65568,
+            "peak": 24.32712
+          },
+          "distance_mm": {
+            "median": 0.88307,
+            "p95": 2.74041,
+            "peak": 7.84809
+          },
+          "peak_at_mm": [
+            -141.60785,
+            28.94837,
+            1217.06653
+          ],
+          "signed_mm_at_peak": -7.6515
+        },
+        "clavicle": {
+          "n": 1013,
+          "abs_normal_mm": {
+            "median": 0.37869,
+            "p95": 1.08248,
+            "peak": 1.71273
+          },
+          "normal_angle_degrees": {
+            "median": 1.51896,
+            "p95": 5.00272,
+            "peak": 8.54754
+          },
+          "distance_mm": {
+            "median": 0.43547,
+            "p95": 1.08786,
+            "peak": 1.71306
+          },
+          "peak_at_mm": [
+            61.37684,
+            66.31838,
+            1345.74103
+          ],
+          "signed_mm_at_peak": 1.7127
+        },
+        "elbow": {
+          "n": 880,
+          "abs_normal_mm": {
+            "median": 0.6038,
+            "p95": 1.36396,
+            "peak": 2.52316
+          },
+          "normal_angle_degrees": {
+            "median": 1.34475,
+            "p95": 4.70712,
+            "peak": 8.0633
+          },
+          "distance_mm": {
+            "median": 0.61179,
+            "p95": 1.38503,
+            "peak": 2.89811
+          },
+          "peak_at_mm": [
+            234.40596,
+            61.93032,
+            1048.87176
+          ],
+          "signed_mm_at_peak": 2.5232
+        },
+        "forearm": {
+          "n": 997,
+          "abs_normal_mm": {
+            "median": 0.46781,
+            "p95": 1.02527,
+            "peak": 1.48174
+          },
+          "normal_angle_degrees": {
+            "median": 0.57647,
+            "p95": 1.7325,
+            "peak": 2.42708
+          },
+          "distance_mm": {
+            "median": 0.47788,
+            "p95": 1.03315,
+            "peak": 1.48255
+          },
+          "peak_at_mm": [
+            -240.57847,
+            9.12156,
+            976.10742
+          ],
+          "signed_mm_at_peak": 1.4817
+        },
+        "thigh": {
+          "n": 835,
+          "abs_normal_mm": {
+            "median": 1.3936,
+            "p95": 2.0892,
+            "peak": 2.52416
+          },
+          "normal_angle_degrees": {
+            "median": 1.00266,
+            "p95": 2.15444,
+            "peak": 3.72296
+          },
+          "distance_mm": {
+            "median": 1.44724,
+            "p95": 2.13021,
+            "peak": 2.54104
+          },
+          "peak_at_mm": [
+            27.02167,
+            15.52353,
+            707.80098
+          ],
+          "signed_mm_at_peak": 2.5242
+        },
+        "knee": {
+          "n": 840,
+          "abs_normal_mm": {
+            "median": 0.9605,
+            "p95": 2.29173,
+            "peak": 3.31686
+          },
+          "normal_angle_degrees": {
+            "median": 1.92935,
+            "p95": 5.47506,
+            "peak": 10.15493
+          },
+          "distance_mm": {
+            "median": 1.02269,
+            "p95": 2.32401,
+            "peak": 3.31994
+          },
+          "peak_at_mm": [
+            -131.11974,
+            -40.58973,
+            448.43435
+          ],
+          "signed_mm_at_peak": 3.3169
+        },
+        "knee_front": {
+          "n": 116,
+          "abs_normal_mm": {
+            "median": 1.39503,
+            "p95": 2.60554,
+            "peak": 3.31686
+          },
+          "normal_angle_degrees": {
+            "median": 3.19622,
+            "p95": 8.06873,
+            "peak": 10.15493
+          },
+          "distance_mm": {
+            "median": 1.52354,
+            "p95": 2.62939,
+            "peak": 3.31994
+          },
+          "peak_at_mm": [
+            -131.11974,
+            -40.58973,
+            448.43435
+          ],
+          "signed_mm_at_peak": 3.3169
+        },
+        "calf": {
+          "n": 1808,
+          "abs_normal_mm": {
+            "median": 0.76146,
+            "p95": 1.71159,
+            "peak": 2.059
+          },
+          "normal_angle_degrees": {
+            "median": 0.77575,
+            "p95": 1.97924,
+            "peak": 3.7657
+          },
+          "distance_mm": {
+            "median": 0.80458,
+            "p95": 1.72507,
+            "peak": 2.06845
+          },
+          "peak_at_mm": [
+            147.64148,
+            78.13228,
+            347.44468
+          ],
+          "signed_mm_at_peak": 2.059
+        },
+        "ankles_feet": {
+          "n": 9474,
+          "abs_normal_mm": {
+            "median": 0.32525,
+            "p95": 0.98876,
+            "peak": 6.85876
+          },
+          "normal_angle_degrees": {
+            "median": 2.08792,
+            "p95": 8.63869,
+            "peak": 151.30994
+          },
+          "distance_mm": {
+            "median": 0.3827,
+            "p95": 0.99904,
+            "peak": 8.33256
+          },
+          "peak_at_mm": [
+            -176.78574,
+            -95.09777,
+            19.69739
+          ],
+          "signed_mm_at_peak": 6.8588
+        },
+        "hand": {
+          "n": 5727,
+          "abs_normal_mm": {
+            "median": 0.53708,
+            "p95": 1.22227,
+            "peak": 4.07577
+          },
+          "normal_angle_degrees": {
+            "median": 2.85985,
+            "p95": 8.0926,
+            "peak": 50.91103
+          },
+          "distance_mm": {
+            "median": 0.5922,
+            "p95": 1.24512,
+            "peak": 4.3401
+          },
+          "peak_at_mm": [
+            -393.79045,
+            -83.13244,
+            769.51021
+          ],
+          "signed_mm_at_peak": 4.0758
+        }
+      }
+    },
+    "2": {
+      "Multires": {
+        "v": 169362,
+        "f": 169360,
+        "faces": "ac44c6eea546bef9dfdc0d605e7f77020d7ffccd83235944c9101d819bfeef04",
+        "sha_xyz_f32": "e17dcc9c908e2910d4bf123be42e8d567693eed7385e860f7a325e44e8d18fa3",
+        "bounds_mm": [
+          [
+            -421.20001,
+            -167.58189,
+            1.96196
+          ],
+          [
+            421.09042,
+            116.79444,
+            1641.40713
+          ]
+        ]
+      },
+      "Catmull": {
+        "v": 169362,
+        "f": 169360,
+        "faces": "ac44c6eea546bef9dfdc0d605e7f77020d7ffccd83235944c9101d819bfeef04",
+        "sha_xyz_f32": "6e9e2b69226e0a62b8338f8bdad1b5a5f0c35167b044e335de9a2f3835f91b4c",
+        "bounds_mm": [
+          [
+            -420.83478,
+            -166.69653,
+            2.40281
+          ],
+          [
+            420.726,
+            112.49876,
+            1640.82515
+          ]
+        ]
+      },
+      "regions": {
+        "body": {
+          "n": 169362,
+          "abs_normal_mm": {
+            "median": 0.38616,
+            "p95": 1.58284,
+            "peak": 7.5975
+          },
+          "normal_angle_degrees": {
+            "median": 1.97857,
+            "p95": 11.11575,
+            "peak": 176.98859
+          },
+          "distance_mm": {
+            "median": 0.44454,
+            "p95": 1.67053,
+            "peak": 9.0059
+          },
+          "peak_at_mm": [
+            164.88773,
+            -103.65636,
+            22.25576
+          ],
+          "signed_mm_at_peak": 7.5975
+        },
+        "shoulder": {
+          "n": 4791,
+          "abs_normal_mm": {
+            "median": 0.77563,
+            "p95": 2.66484,
+            "peak": 7.32099
+          },
+          "normal_angle_degrees": {
+            "median": 1.95297,
+            "p95": 11.1183,
+            "peak": 35.58748
+          },
+          "distance_mm": {
+            "median": 0.8877,
+            "p95": 2.76489,
+            "peak": 7.84809
+          },
+          "peak_at_mm": [
+            141.79942,
+            35.81362,
+            1218.08493
+          ],
+          "signed_mm_at_peak": -7.321
+        },
+        "clavicle": {
+          "n": 4026,
+          "abs_normal_mm": {
+            "median": 0.38411,
+            "p95": 1.07768,
+            "peak": 1.72688
+          },
+          "normal_angle_degrees": {
+            "median": 1.74601,
+            "p95": 5.87191,
+            "peak": 11.93295
+          },
+          "distance_mm": {
+            "median": 0.44414,
+            "p95": 1.0881,
+            "peak": 1.727
+          },
+          "peak_at_mm": [
+            64.47239,
+            68.28696,
+            1342.07308
+          ],
+          "signed_mm_at_peak": 1.7269
+        },
+        "elbow": {
+          "n": 3505,
+          "abs_normal_mm": {
+            "median": 0.60074,
+            "p95": 1.36081,
+            "peak": 2.67249
+          },
+          "normal_angle_degrees": {
+            "median": 1.45311,
+            "p95": 5.60156,
+            "peak": 11.85418
+          },
+          "distance_mm": {
+            "median": 0.60895,
+            "p95": 1.37573,
+            "peak": 3.1411
+          },
+          "peak_at_mm": [
+            229.16126,
+            61.90274,
+            1051.4971
+          ],
+          "signed_mm_at_peak": 2.6725
+        },
+        "forearm": {
+          "n": 3971,
+          "abs_normal_mm": {
+            "median": 0.46825,
+            "p95": 1.02265,
+            "peak": 1.52472
+          },
+          "normal_angle_degrees": {
+            "median": 0.6955,
+            "p95": 2.00619,
+            "peak": 3.52496
+          },
+          "distance_mm": {
+            "median": 0.47884,
+            "p95": 1.03132,
+            "peak": 1.52728
+          },
+          "peak_at_mm": [
+            -238.73894,
+            6.77049,
+            980.88962
+          ],
+          "signed_mm_at_peak": 1.5247
+        },
+        "thigh": {
+          "n": 3287,
+          "abs_normal_mm": {
+            "median": 1.40133,
+            "p95": 2.10869,
+            "peak": 2.5615
+          },
+          "normal_angle_degrees": {
+            "median": 1.19393,
+            "p95": 2.73722,
+            "peak": 6.31973
+          },
+          "distance_mm": {
+            "median": 1.45111,
+            "p95": 2.13906,
+            "peak": 2.56568
+          },
+          "peak_at_mm": [
+            29.54693,
+            22.39146,
+            708.01282
+          ],
+          "signed_mm_at_peak": 2.5615
+        },
+        "knee": {
+          "n": 3332,
+          "abs_normal_mm": {
+            "median": 0.97023,
+            "p95": 2.32365,
+            "peak": 3.38594
+          },
+          "normal_angle_degrees": {
+            "median": 2.31722,
+            "p95": 7.11568,
+            "peak": 14.83522
+          },
+          "distance_mm": {
+            "median": 1.03509,
+            "p95": 2.35689,
+            "peak": 3.58241
+          },
+          "peak_at_mm": [
+            -131.6718,
+            -38.5411,
+            442.09257
+          ],
+          "signed_mm_at_peak": 3.3859
+        },
+        "knee_front": {
+          "n": 445,
+          "abs_normal_mm": {
+            "median": 1.42714,
+            "p95": 2.60785,
+            "peak": 3.38594
+          },
+          "normal_angle_degrees": {
+            "median": 4.17465,
+            "p95": 10.52865,
+            "peak": 14.83522
+          },
+          "distance_mm": {
+            "median": 1.53531,
+            "p95": 2.65221,
+            "peak": 3.58241
+          },
+          "peak_at_mm": [
+            -131.6718,
+            -38.5411,
+            442.09257
+          ],
+          "signed_mm_at_peak": 3.3859
+        },
+        "calf": {
+          "n": 7218,
+          "abs_normal_mm": {
+            "median": 0.75968,
+            "p95": 1.72334,
+            "peak": 2.14575
+          },
+          "normal_angle_degrees": {
+            "median": 0.89824,
+            "p95": 2.41516,
+            "peak": 4.54304
+          },
+          "distance_mm": {
+            "median": 0.8093,
+            "p95": 1.73014,
+            "peak": 2.15459
+          },
+          "peak_at_mm": [
+            147.47402,
+            77.09353,
+            354.23189
+          ],
+          "signed_mm_at_peak": 2.1458
+        },
+        "ankles_feet": {
+          "n": 37932,
+          "abs_normal_mm": {
+            "median": 0.32641,
+            "p95": 0.98849,
+            "peak": 7.5975
+          },
+          "normal_angle_degrees": {
+            "median": 2.48437,
+            "p95": 10.81734,
+            "peak": 176.98859
+          },
+          "distance_mm": {
+            "median": 0.38312,
+            "p95": 1.00093,
+            "peak": 9.0059
+          },
+          "peak_at_mm": [
+            164.88773,
+            -103.65636,
+            22.25576
+          ],
+          "signed_mm_at_peak": 7.5975
+        },
+        "hand": {
+          "n": 22903,
+          "abs_normal_mm": {
+            "median": 0.53936,
+            "p95": 1.23095,
+            "peak": 4.16021
+          },
+          "normal_angle_degrees": {
+            "median": 3.43424,
+            "p95": 11.47699,
+            "peak": 159.84437
+          },
+          "distance_mm": {
+            "median": 0.59414,
+            "p95": 1.25324,
+            "peak": 4.3401
+          },
+          "peak_at_mm": [
+            -392.80772,
+            -83.50317,
+            770.53678
+          ],
+          "signed_mm_at_peak": 4.1602
+        }
+      }
+    }
+  },
+  "cycle_same": true,
+  "source_restored": true
+}

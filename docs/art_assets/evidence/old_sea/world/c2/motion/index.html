@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>女法师 · 步态与持杖  /  旧海之下</title>
+<style>
+:root{--paper:#f6f4ee;--ink:#183137;--soft:#586865;--line:#d5dbd5;--accent:#1e5f5a;--night:#14262b;--gold:#e2be83;--foam:#c9ebe2;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 var(--sans);max-width:1510px;padding:0 clamp(14px,4vw,62px) 42px;margin:auto}
+h1,h2,h3,p,figure{margin:0}h1,h2{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-weight:600}
+h1{font-size:clamp(25px,2.15vw,37px);letter-spacing:.055em}h2{font-size:25px;letter-spacing:.04em}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+button,select{color:inherit;font:inherit;border:0;cursor:pointer;background:none;padding:6px 10px;border-radius:5px}
+button[aria-pressed=true],.chapters button[aria-current=true],.gallery button[aria-pressed=true]{background:var(--accent);color:#fff}
+button:hover,select:hover{background:#18313710}button[aria-pressed=true]:hover{filter:brightness(1.14)}
+:focus-visible{outline:3px solid #be7937;outline-offset:2px}
+.small,.intro,figcaption,footer{font-size:13px;color:var(--soft)}
+header,.title,.bar,.switches,.reports,footer,.transport,.fine,.caption,.shortcuts,.sections{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{padding:22px 0 15px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.title{gap:22px}.title b{font-weight:600;letter-spacing:.18em;color:var(--accent);font-size:14px;border-right:1px solid #adbab4;padding-right:21px}
+.bar{justify-content:space-between;margin:14px 0;gap:12px}.switches{gap:4px}
+.switches button{font-size:14px;white-space:nowrap}
+.review,.study{display:grid;grid-template-columns:minmax(0,1fr) clamp(261px,22vw,314px);gap:clamp(18px,2.2vw,32px);align-items:start}
+.screen{border-radius:8px;overflow:hidden;background:var(--night);color:#f3f3ed}
+video{width:100%;aspect-ratio:16/9;background:var(--night);display:block;object-fit:contain;max-height:68vh;cursor:pointer}
+.track{padding:9px 15px 13px}
+.transport{display:flex;gap:6px;font-variant-numeric:tabular-nums;font-size:14px}
+.transport button,.transport select{min-height:32px;color:#f5f4ec;background:#ffffff10;font-size:13px}
+.transport button:hover,.transport select:hover{background:#ffffff24}
+.transport button[aria-pressed=true]{color:var(--gold);outline:1px solid var(--gold)}
+.transport #play{min-width:65px;background:var(--foam);color:#183137;font-weight:600}
+.transport output{margin-left:auto;color:var(--foam);font-size:13px;white-space:nowrap}
+.transport select{color-scheme:dark}.transport select option{color:#f5f4ec;background:var(--night)}
+input[type=range]{display:block;width:100%;margin:0 0 7px;accent-color:var(--gold);min-height:17px;cursor:ew-resize}
+.caption{justify-content:space-between;margin-top:10px}
+.caption a{font-size:13px}.caption strong{font-weight:550;letter-spacing:.012em}
+.fine{display:flex;align-items:baseline;justify-content:space-between;font-variant-numeric:tabular-nums}
+.fine h3{font-size:16px;font-weight:600}.fine span{font-size:12px;color:var(--soft)}
+.chapters{display:grid;gap:2px;margin:9px 0 12px}
+.chapters button,.gallery button{display:grid;grid-template-columns:46px auto;gap:6px;text-align:left;padding:6px 10px;white-space:nowrap;align-items:center;font-size:14px}
+.chapters button span,.gallery button span{font-size:12px;letter-spacing:.03em;opacity:.8;font-variant-numeric:tabular-nums}
+.chapters button[aria-current=true] span,.gallery button[aria-pressed=true] span{color:var(--gold);opacity:1}
+#read{border-top:1px solid var(--line);padding-top:12px;color:var(--soft);font-size:14px;min-height:54px}
+#event{font-size:13px;color:var(--accent);margin-top:4px;font-variant-numeric:tabular-nums}
+#marks{display:flex;flex-wrap:wrap;gap:8px 4px;margin-top:12px}
+#marks button{font-size:12px;border:1px solid var(--line);padding:4px 8px}
+#marks b{font-variant-numeric:tabular-nums;font-weight:500;color:var(--accent);margin-right:5px}
+#marks button[aria-pressed=true] b{color:var(--gold)}
+#marks:empty{display:none}
+#message{color:#fff;padding:12px;font-size:14px}#message a{color:var(--foam)}
+details{border-block:1px solid var(--line);padding:13px 0;margin:25px 0}
+summary{cursor:pointer;font-size:14px;font-weight:550}
+.shortcuts{align-items:flex-start;gap:10px 24px;line-height:1.8;margin-top:13px}
+.shortcuts p{font-size:14px;flex:1;min-width:min(244px,100%)}
+.shortcuts b{display:block;font-weight:600;color:var(--accent)}
+.sections{justify-content:space-between;margin:25px 0 12px;gap:5px 16px}
+.study{align-items:start}.study figure{min-width:0}
+#sheet{display:block;background:#ebece5;text-align:center;border-radius:6px;overflow:hidden}
+#sheet img{width:100%;max-height:85vh;object-fit:contain;display:block}
+figcaption{padding:10px 0}
+.gallery{display:grid;gap:2px}
+.gallery button{grid-template-columns:52px auto}
+.gallery button span{letter-spacing:0}
+.gallery h3{font-weight:600;font-size:13px;margin:13px 0 3px;color:var(--soft)}
+.gallery h3:first-child{margin-top:0}
+.reports{gap:8px 22px;margin-bottom:20px}
+footer{justify-content:space-between;padding:15px 0;border-top:1px solid var(--line)}
+.screen:fullscreen{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;border-radius:0}
+.screen:fullscreen video{flex:1;min-height:0;max-height:none;object-fit:contain}
+.screen:fullscreen .track{background:var(--night);flex:none}
+@media(max-width:970px){
+  .review,.study{grid-template-columns:minmax(0,1fr);gap:14px}
+  .chapters,.gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .chapters button,.gallery button{background:#e8ece6}
+  .gallery h3{grid-column:1/-1}
+  .study aside{order:-1}.bar{margin:10px 0}
+  #read{min-height:0}
+}
+@media(max-width:680px){
+  .title{gap:10px}.title b{padding-right:9px}
+  header{padding:14px 0 10px;gap:3px}
+  .chapters,.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .switches button,.chapters button,.gallery button{font-size:13px;padding:8px 6px}
+  .transport{gap:4px}.transport button,.transport select{min-height:36px;padding:4px 8px}
+  .track{padding:6px 8px 8px}
+  .transport output{order:-1;flex:1 0 100%;margin-bottom:4px}
+  .caption strong,#read,.small{font-size:13px}.bar>.intro{display:none}
+  .chapters button,.gallery button{grid-template-columns:39px auto;gap:3px;white-space:normal}
+  .gallery button{grid-template-columns:44px auto}
+  .gallery button span,.chapters button span{font-size:11px}
+}
+@media(max-width:380px){.title{gap:2px;flex-flow:column;align-items:flex-start}.title b{border:0}.chapters button{grid-template-columns:35px auto;font-size:12px}.gallery button{font-size:12px;padding-inline:3px}}
+@media(pointer:coarse){button,select,#marks button,.transport button,.transport select{min-height:42px}input[type=range]{min-height:32px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><b>旧海之下</b><h1>女法师 · 步态与持杖</h1></div>
+  <span class="small">C2.3 人体　／　M10 跑姿　／　M09、M04 对照</span>
+</header>
+<main>
+<div class="bar">
+  <nav class="switches" id="switches" aria-label="回放内容"></nav>
+  <a class="intro" href="#evolution">看制作前后对照 ↓</a>
+</div>
+<section class="review" aria-label="审片">
+<div>
+  <div class="screen" id="screen">
+    <video id="movie" controls src="gaits/stride/movie/stride.mp4" playsinline muted preload="auto" poster="gaits/stride/plates/rear.jpg" aria-label="女法师试走的同步画面">浏览器无法播放时请打开原片。</video>
+    <p id="message" role="alert" hidden>当前浏览器未能播放本地影片。请用下方的原片链接在播放器中观看。</p>
+    <div class="track" id="track" hidden>
+      <input type="range" id="seek" value="0" min="0" max="1231" step="1" aria-label="影片帧">
+      <div class="transport">
+        <button id="play">播放</button>
+        <button id="prev" aria-label="退一帧">−1 帧</button><button id="next" aria-label="进一帧">+1 帧</button>
+        <select id="speed" aria-label="影片播放速度">
+          <option value="0.25">¼ ×</option><option value="0.5">½ ×</option><option selected value="1">1 ×</option>
+        </select>
+        <button id="repeat" aria-pressed="false">循环本段</button>
+        <button id="expand">全屏</button>
+        <output id="position" aria-live="off"></output>
+      </div>
+    </div>
+  </div>
+  <div class="caption"><strong id="caption">左 M09　／　右 M10　·　跑姿同机位</strong><a id="file" href="gaits/stride/movie/stride.mp4">打开原片 ↗</a></div>
+  <div id="marks" aria-label="片内接触与关键姿势"></div>
+</div>
+<aside>
+  <div class="fine"><h3 id="toc">两次收腿</h3><span id="duration">20.53 秒</span></div>
+  <div class="chapters" id="chapters" aria-label="跳至动作"></div>
+  <p id="read" aria-live="polite"></p><p id="event"></p>
+</aside>
+</section>
+<details id="help">
+  <summary>回放操作和 Godot 亲手试走</summary>
+  <div class="shortcuts">
+    <p><b>当前页面</b>空格播放，← → 逐帧。切换同一演出的机位保留时间。右侧选段后，点「循环本段」反复看一次换重。12 段中的小按钮定位到源帧。</p>
+    <p><b>双击 View.command 进入 Godot</b>开场试走后自动回到待机。按 W 走，松开收步。Shift 慢跑，Ctrl 快跑，Alt + W 左脚先迈。A / D 转 90°，Q / E 折返，F 提落杖，S 收住，V 连看。连看时也可接管。</p>
+    <p><b>换观察方向</b>拖动旋转，滚轮缩放，1 至 7 选机位。回车切到片段，↑ ↓ 换片，T 调速，Tab 隐藏界面。动作为平地检视，衣装和实景另验。</p>
+  </div>
+</details>
+<section id="evolution">
+  <div class="sections"><h2>同一姿势，逐版复看</h2><span class="small">点画面打开原尺寸　／　灯光差异在图上标明</span></div>
+  <div class="study">
+    <figure>
+      <a id="sheet" href="plates/transfer-full.jpg" target="_blank" rel="noopener"><img id="image" loading="lazy" src="plates/transfer-full.jpg" alt="站稳、迈步、转身三路对照"></a>
+      <figcaption id="note"></figcaption>
+    </figure>
+    <aside id="gallery" class="gallery" aria-label="制作记录"></aside>
+  </div>
+</section>
+<div class="sections"><h2>动作交接</h2><span class="small">Studio R08　／　头部 33b　／　01b 形体　／　7.8 头身</span></div>
+<div class="reports">
+  <a href="gaits/stride/README.md">M10 跑姿与复看</a><a href="gaits/stride/plates/compare.png">Godot 同屏对照</a>
+  <a href="gaits/README.md">M09 复看说明</a><a href="gaits/records/run.json">M09 实机与交接</a>
+  <a href="README.md">M04 记录</a><a href="process.md">M04 演进与退修</a>
+  <a href="../../workbench/motion/README.md">工具独立验收</a><a href="records/M04-contact.json">M04 接触</a>
+  <a href="records/transfer.json">M04 骨架与皮肤</a><a href="records/input.json">M04 打断</a><a href="records/performance.json">M04 帧时</a>
+  <a href="../../../../../../../tools/asset_pipeline/old_sea_world/c2/motion/README.md">源件与重建</a>
+</div>
+</main>
+<footer><span>旧海之下　·　2026.12.22　·　人体白模待评</span><a href="../../../../../../../game/art_lab/old_sea/motion/gaits/CREDITS.txt">素材与署名</a></footer>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const movie=el('movie'), seek=el('seek'), speed=el('speed');
+const clips=[[0,"A01","静息 05",[[1,"05"],[55,"吸气"],[92,"呼出"],[145,"停顿"]]],[181,"A02","右脚先迈",[[1,"提杖待行"],[5,"换重"],[9,"蹬离"],[15,"摆腿经过"],[23,"右跟着地"],[26,"接重"],[32,"接走"]]],[213,"A03","左脚先迈",[[1,"提杖待行"],[9,"换重"],[13,"蹬离"],[19,"摆腿经过"],[27,"左跟着地"],[30,"接重"],[36,"接走"]]],[249,"A04","步行一周期",[[1,"右跟着地"],[4,"右接重"],[6,"左离地"],[10,"左腿经过"],[14,"越过右脚"],[19,"左跟着地"],[22,"左接重"],[24,"右离地"],[28,"右腿经过"],[32,"越过左脚"],[37,"循环"]]],[286,"A05","左脚接重停步",[[1,"左跟着地"],[4,"接重"],[9,"收步"],[15,"小步跟进"],[19,"双脚站定"],[26,"收肩"],[34,"提杖待行"]]],[320,"A06","右脚接重停步",[[1,"右跟着地"],[4,"接重"],[9,"收步"],[15,"小步跟进"],[19,"双脚站定"],[26,"收肩"],[34,"提杖待行"]]],[354,"A07","左转 90°",[[1,"提杖待行"],[10,"开步"],[15,"内脚着地"],[21,"外脚跟进"],[26,"换向"],[33,"站稳"]]],[387,"A08","右转 90°",[[1,"提杖待行"],[8,"开步"],[13,"内脚着地"],[19,"外脚跟进"],[24,"换向"],[33,"站稳"]]],[420,"A09","左回身 180°",[[1,"提杖待行"],[10,"开步"],[15,"内脚着地"],[21,"外脚跟进"],[26,"换向"],[32,"再次提脚"],[37,"换支点"],[43,"并步"],[48,"回望"],[55,"站稳"]]],[475,"A10","右回身 180°",[[1,"提杖待行"],[8,"开步"],[13,"内脚着地"],[19,"外脚跟进"],[24,"换向"],[30,"再次提脚"],[35,"换支点"],[41,"并步"],[46,"回望"],[55,"站稳"]]],[530,"A11","提杖",[[1,"05"],[5,"离地"],[11,"提起"],[17,"提杖待行"]]],[547,"A12","落杖",[[1,"提杖待行"],[6,"下落"],[12,"将触地"],[16,"触地"],[22,"05"]]]];
+const walk=[
+  [0,"05 静息","看左右脚相差的位置和右肩的高度。左腿先承重，右脚稍靠前。"],
+  [72,"提杖","先把杖尾离开平面，再把支撑交给腿。"],
+  [104,"右脚先走","右脚先出去，左手稍后送出。镜头跟着根移动，地上的影子保留行程。"],
+  [220,"三步停 · 右脚","左脚回到站位。先看足底接地，再看空手和肩何时收稳。"],
+  [362,"再走四步","从 05 出发，第一脚较短。连续迈步时左右脚各走一次才完成一周期。"],
+  [514,"四步停 · 左脚","右脚收回，胸肩还在回稳。注意与第三步停下时不同的手臂方向。"],
+  [580,"左回身 180°","观察换支点和持杆手向外让出的距离。机位保持原方向。"],
+  [688,"落杖中再走","在杖尾触地前再给前进。11.83 秒从落杖接到左脚起步。"],
+  [798,"回到 05","右脚先接重。杖尖回到平面以后肩臂仍在收稳。"]
+];
+const turns=[
+  [0,"持杖待行","两边都是右手持杖。先卸开地面，转向时看手与杆的相对位置。"],
+  [75,"各转 90°","左画面向左，右画面向右。开步与跟进时序不同。"],
+  [165,"回正","再朝相反方向各走一个直角，比较收脚与腕部的余量。"],
+  [249,"各转 180°","内侧脚打开，外侧脚跟上，大转再换支点。"],
+  [380,"再次回身","保持同一侧连续回转。用背面和正面比较杖尾到小腿的距离。"],
+  [512,"落杖","看杆底落稳与手腕停止的先后。"]
+];
+const foot=[
+  [0,"短按","左画面左脚先走，右画面右脚先走。影片已按半速制作。"],
+  [46,"撤回","两侧在摆腿经过前都收回这一步，承重脚保持原处。"],
+  [128,"重新起步","现在让这一步真正迈出。两侧的换重准备时间不同。"],
+  [172,"第一步踏下","右起较早着地，左起需要额外移重。看脚跟、前掌和趾尖的次序。"],
+  [244,"左右收步","分别由左脚和右脚接住身体，再让另一只脚落回 05。"],
+  [352,"站定","看足位前后差，以及杖尾是否回到平面。"]
+];
+const cues=[
+ "原母版的静息与呼吸。左侧承重，松肩，杖尾轻触地面。",
+ "右腿在 05 已经较轻。先从支撑腿上蹬出去，再接正常步幅。",
+ "先向右移重。第 10 帧曾发生肘内侧自交，修订版让右腕跟上肩带。",
+ "一周期 1.25 米。第 1 和第 37 帧为同一支撑相位，后者多一段行程。",
+ "左脚接住，右脚收回。第 19 帧双脚站稳，随后收肩。",
+ "右脚接住，左脚收回。第 19 帧看左手指尖与大腿的缝隙。",
+ "左脚开路，右脚跟进，持杖手在外侧。",
+ "右脚开路，给持杖侧留出空间。与左转比，注意开步时序。",
+ "分次换支点。第 33 帧左小腿是全批二级蒙皮交接差异最大的地方。",
+ "右手仍握着同一根杆。看内侧转向时杆底绕过的范围。",
+ "从 05 到提杖待行。试走时可在提杖结束后保持。",
+ "从待行落回 05。第 12 帧即将触地，第 16 帧触地。"
+];
+const passage=[
+ [0,"静息与提杖","从 05 站姿开始。1.2 秒处杆尾离地，注意右肩有没有跟着耸起。"],
+ [104,"右脚先迈","左腿承担重量，右脚先走。左手向前，右肘向后。"],
+ [166,"步行","在两个支撑点之间交重，左腿经过时看右前臂从腰侧送出去。"],
+ [256,"步行转慢跑","先让身体向前，再缩短接地时间。右脚下一次着地已经是跑步的相位。"],
+ [286,"慢跑","脚有短暂腾空，手指仍留在同一握点。"],
+ [406,"慢跑转快跑","蹬出后腿折起，身体前倾。比较前一段的步幅和肩肘。"],
+ [548,"收步入弯","从快跑先换短一步，落到慢跑再向左。镜头跟随位置，方位不变。"],
+ [618,"出弯","右边现在能看清背面。注意内侧的左手是否顺畅掠过髋侧。"],
+ [714,"放缓至步行","支撑时间变长，重新经历两脚同时贴地。"],
+ [846,"收步与落杖","左脚接住，右脚跟回。先停腿，肩、手和杖再收稳，回到 05。"]
+];
+const carriage=[
+ [0,"静息","左列 M04，右列 M09。看肩是否松开，右腕有没有向下折。"],
+ [60,"提杖","同样的杆长。新握点较低，杆尾从身前向后提起。"],
+ [106,"起步","两边同一时刻迈右脚。比较肘部有没有顺势让到腰侧。"],
+ [167,"换脚","肩带、上臂和腕的节奏略有先后。看杆尾走过的路线。"],
+ [336,"收步","左脚接重。观察握点、肘和身体还有多少余势。"],
+ [401,"落杖","杆尾触地后，肩臂最后松下来。"]
+];
+const manual=[
+ [0,"从待机起跑","这段是输入回放。按住 Shift + W 直接起跑，再换 Ctrl 加速。"],
+ [115,"快跑","保持前进。右后方能看见左手摆幅和杆尾间隙。"],
+ [155,"右转再加速","保持快跑请求，入弯先降速，向右转过直角，再一步加速。"],
+ [255,"急停","松开前进，等支撑脚接重。再让另一脚跟上，腕和杆最后回收。"],
+ [341,"打断落杖","杖尾尚未触地，再从左脚起步。"],
+ [440,"走进慢跑","不同的落脚侧仍然由右手拿杖。"],
+ [494,"折返中收步","朝左折回的途中松开前进，她在弯中停下。片尾保留提杖姿态。"]
+];
+const circle=[
+ [0,"右侧","同一身体的三种速度。各列按自身的步频行进，画面跟随各自的场地根。"],
+ [180,"背面","比较足下宽度、髋部交重和两臂的不同摆幅。"],
+ [360,"左侧","空手一侧看膝盖折叠、抬肩和手掌姿势。"],
+ [540,"正面","看重心如何落在支撑脚上，杆有没有扫到面前。"]
+];
+const stride=[
+ [0,"快跑 · 背面","左边是原版。右边保持原步频，跟着她的右膝看，脚跟抬高时大腿向哪里走。"],
+ [240,"慢跑 · 背面","比较两侧脚跟经过小腿旁边的路径。落脚以后保留原来的前掌滚动。"],
+ [480,"快跑 · 半速","右膝向前提，脚跟收在身后。注意腿折到最深时，小腿还有没有朝内斜。"],
+ [640,"慢跑 · 半速","看脚离地后到大腿前摆的弧线，以及左右接重时膝间留下的空间。"],
+ [832,"快跑 · 正面半速","正面看大腿与膝盖的方向。肩、肘、手和握点沿用 M09。"],
+ [992,"快跑 · 侧后转侧面","绕到右侧。原片与本版位移、步幅相同，变化集中在横向收腿。"]
+];
+const follow=[
+ [0,"右脚起跑","按走跑控制的输入顺序回放。镜头追随行进方向。"],
+ [117,"进入快跑","后跟提起，右杖留在身侧。"],
+ [179,"降速右转","右转前先用较短的一步接重，内腿支撑，外腿让开。"],
+ [249,"出弯加速","刚转过直角又请求收住。"],
+ [271,"急停","右脚先落地。检查下一步能否接住重心。"],
+ [349,"左脚再起","杖还没落稳就从左脚重新起跑。"],
+ [460,"向左折返","向左回身，注意膝盖如何经过另一侧大腿。"],
+ [508,"中途停步","在弯中撤回前进。停下之后才落杖。"]
+];
+const shots=[
+ ["stride","跑姿对照","M09 和 M10",60,1232,"左 M09　／　右 M10　·　原速与半速同机位",stride,60,"gaits/stride/plates/rear.jpg","gaits/stride/movie/"],
+ ["sequence","M10 连看","从 05 到 05",60,1003,"M10　／　背面与侧面起看。与 M09 连看切换时保留进度",passage,60,"gaits/stride/plates/sequence.jpg","gaits/stride/movie/"],
+ ["follow","背后跟拍","M10 转弯与收步",60,620,"M10　／　按键回放　·　右转、急停、再起与折返",follow,60,"gaits/stride/plates/follow.jpg","gaits/stride/movie/"],
+ ["orbit10","M10 环看","原速环绕 360°",60,720,"M10　／　步行、慢跑和快跑同屏",circle,60,"gaits/stride/plates/orbit10.jpg","gaits/stride/movie/"],
+ ["passage","M09 连看","从 05 到 05",60,1003,"同一趟走跑　／　背面与右侧出发，转弯后保留原方位",passage,60,"gaits/plates/open.jpg"],
+ ["arm","持杖前后","同一段行走",60,456,"左 M04　／　右 M09　·　同输入、同机位",carriage,60,"gaits/plates/arm.jpg"],
+ ["circle","M09 环看","环绕 360°",60,720,"步行　／　慢跑　／　快跑　·　各自的原速循环",circle,60,"gaits/plates/circle.jpg"],
+ ["manual","M09 急停","检视场按键回放",60,590,"M09　·　快跑右转、急停、落杖中再走、折返收步",manual,60,"gaits/plates/controls.jpg"],
+ ["rear","M04 原版","M04 一镜试走",30,477,"7 米背面　／　侧面",walk,60],
+ ["orbit","原版环绕","M04 同一次试走",30,477,"环绕 360°　·　角色按原方向行走",walk,60],
+ ["take","原版操作","M04 同一次试走",60,954,"Godot　·　保留片名、承重和接触时间轴",walk,60],
+ ["turnL","左右转身","M04 站定转身",60,582,"先向左　／　先向右",turns,60],
+ ["stepL","半速近脚","M04 撤回与再起步",30,450,"左脚先迈　／　右脚先迈　·　原动作半速",foot,30],
+ ["library","12 段分看","M04 原片逐帧",30,569,"正面　／　右后　·　各片含首尾帧",clips,30],
+ ["transfer","三路对照","M04 同帧交接",30,569,"三级源件　／　二级 GLB 回读　／　Godot 二级",clips,30]
+];
+let channel=0, chapters=[], fps=30, count=477, current=-1, lock=false, ready=false, settle=0;
+function button(text, click){
+  const btn=document.createElement('button');
+  btn.textContent=text;btn.addEventListener('click',click);
+  return btn;
+}
+const fixed=(n,lim=2)=>String(n).padStart(lim,'0');
+const seconds=n=>n.toFixed(2);
+function getFrame(){
+  return Math.max(0,Math.min(count-1,Math.floor(movie.currentTime*fps+.0001)));
+}
+function locate(f){
+  let i=0;
+  while(i+1<chapters.length && f>=chapters[i+1][0]) i++;
+  return i;
+}
+function moveTo(f){
+  f=Math.max(0,Math.min(count-1,Math.round(f)));
+  movie.currentTime=(f+.04)/fps;
+  draw(f);
+}
+function jump(i){moveTo(chapters[i][0]);}
+function draw(f){
+  const idx=locate(f), row=chapters[idx], pieces=shots[channel][6]===clips;
+  if(idx!==current){
+    current=idx;
+    Array.from(el('chapters').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===idx)));
+    el('read').textContent=pieces?cues[idx]:row[2];
+    el('marks').replaceChildren();
+    if(pieces)row[3].forEach(([fr,event])=>{
+      const b=button(event,()=>{movie.pause();moveTo(row[0]+fr-1)});
+      const code=document.createElement('b');code.textContent=fixed(fr);
+      b.prepend(code);el('marks').append(b);
+    });
+  }
+  seek.value=String(f);
+  const relative=f-row[0]+1;
+  const last=(idx+1<chapters.length?chapters[idx+1][0]:count)-row[0];
+  el('position').textContent=seconds(f/fps)+' s　·　'+fixed(f+1,3)+' / '+count;
+  el('event').textContent=pieces?row[1]+'　'+relative+' / '+last+' 帧':'';
+  if(pieces){
+    let n=0;
+    while(n+1<row[3].length && relative>=row[3][n+1][0])n++;
+    el('event').textContent+='　'+row[3][n][1];
+    Array.from(el('marks').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+  }
+}
+function tick(){
+  if(!ready||movie.seeking||movie.paused)return;
+  const f=getFrame();
+  if(lock && current>=0 && f>=(chapters[current+1]?.[0]??count)){jump(current);return}
+  draw(f);
+}
+function animate(){
+  if(movie.paused||movie.ended)return;
+  tick();
+  settle=requestAnimationFrame(animate);
+}
+function play(){
+  movie.playbackRate=Number(speed.value);
+  movie.play().catch(e=>{if(e.name!=='AbortError')el('message').hidden=false});
+}
+function toggle(){
+  if(!movie.paused){movie.pause();return}
+  if(movie.ended||getFrame()===count-1) moveTo(lock?chapters[current][0]:0);
+  play();
+}
+function loadShot(index, pin=null){
+  const prev=shots[channel], next=shots[index];
+  const same=next[6]===prev[6], oldTime=same?movie.currentTime:0;
+  const moving=!movie.paused && !movie.ended;
+  movie.pause();
+  ready=false;
+  channel=index;current=-1;
+  fps=next[3];count=next[4];
+  if(!same){lock=false;el('repeat').setAttribute('aria-pressed','false')}
+  el('toc').textContent=next[2];
+  el('caption').textContent=next[5];
+  el('duration').textContent=seconds(count/fps)+' 秒　·　'+fps+' fps';
+  el('message').hidden=true;
+  seek.max=String(count-1);
+  Array.from(el('switches').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  chapters=next[6].map(([f,...meta])=>[Math.round(f*fps/next[7]),...meta]);
+  el('chapters').replaceChildren();
+  chapters.forEach(([start,tag,name],i)=>{
+    const b=button(next[6]===clips?name:tag,()=>jump(i));
+    const badge=document.createElement('span');
+    badge.textContent=next[6]===clips?tag:seconds(start/fps);
+    b.prepend(badge);el('chapters').append(b);
+  });
+  const target=Math.min(count-1,pin??Math.round(oldTime*fps));
+  draw(target);
+  const path=(next[9] || (next[8]?'gaits/movie/':'movie/'))+next[0]+'.mp4';
+  el('file').href=path;
+  movie.setAttribute('aria-label',next[5]);
+  if(next[8])movie.poster=next[8];
+  else if(next[0]==='rear')movie.poster='interface/rear.jpg';
+  else movie.removeAttribute('poster');
+  movie.onloadedmetadata=()=>{
+    ready=true;
+    movie.playbackRate=Number(speed.value);
+    if(target)moveTo(target);
+    if(moving)play();
+  };
+  movie.src=path;
+  movie.load();
+}
+shots.forEach((row,i)=>el('switches').append(button(row[1],()=>loadShot(i))));
+el('play').onclick=movie.onclick=toggle;
+movie.onplay=()=>{
+  el('play').textContent='暂停';
+  cancelAnimationFrame(settle);animate();
+};
+movie.onpause=()=>{el('play').textContent='播放';cancelAnimationFrame(settle)};
+movie.onended=()=>{
+  if(lock){jump(current);play()}else draw(count-1);
+};
+movie.onseeked=()=>{if(ready)draw(getFrame())};
+movie.onerror=()=>{el('message').hidden=false};
+speed.onchange=()=>movie.playbackRate=Number(speed.value);
+el('repeat').onclick=()=>{
+  lock=!lock;el('repeat').setAttribute('aria-pressed',String(lock));
+  if(lock&&movie.paused){jump(current);play()}
+};
+function step(n){movie.pause();moveTo(getFrame()+n)}
+el('prev').onclick=()=>step(-1);
+el('next').onclick=()=>step(1);
+seek.oninput=()=>{movie.pause();moveTo(+seek.value)};
+document.addEventListener('keydown',event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey||event.target.closest('select,input,summary'))return;
+  if(event.key===' '&&!event.target.closest('button,a'))toggle();
+  else if(event.key==='ArrowLeft')step(-1);
+  else if(event.key==='ArrowRight')step(1);
+  else return;
+  event.preventDefault();
+});
+if(!el('screen').requestFullscreen && !movie.webkitEnterFullscreen) el('expand').hidden=true;
+el('expand').onclick=()=>{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(el('screen').requestFullscreen)el('screen').requestFullscreen();
+  else movie.webkitEnterFullscreen();
+};
+document.addEventListener('fullscreenchange',()=>{el('expand').textContent=document.fullscreenElement?'还原':'全屏'});
+movie.controls=false;el('track').hidden=false;
+function openChapter(){
+  const plain=shots.findIndex(item=>'#'+item[0]===location.hash);
+  if(plain>=0){loadShot(plain);return true}
+  const match=location.hash.match(/^#(library|transfer)\/(A0[1-9]|A1[0-2])(?:\/(\d+))?$/);
+  if(!match)return false;
+  const i=Number(match[2].slice(1))-1;
+  const f=Math.min((clips[i+1]?.[0]??569)-1,clips[i][0]+Math.max(0,Number(match[3]||1)-1));
+  movie.pause();
+  loadShot(shots.findIndex(item=>item[0]===match[1]),f);
+  return true;
+}
+if(!openChapter())loadShot(0);
+window.addEventListener('hashchange',()=>{if(openChapter())el('switches').scrollIntoView()});
+const sections=[
+ ["M10　收膝与回摆",[
+   ["对照","正后方同一刻","gaits/stride/plates/rear.jpg","左 M09，右 M10。快跑右腿折起时，看右膝和脚跟横向隔了多远。"],
+   ["分姿","收膝与转动","gaits/stride/plates/poses.jpg","B02 第 12 帧。左列父版，中列改收腿路径，右列再调两段腿的轴向转动。"],
+   ["过弯","内侧接重","gaits/stride/plates/pass.jpg","第一遍把直线路径带到弯中，大腿内侧短暂相交。右列是弯中给外腿让出空间之后。"],
+   ["交接","原件与实机","gaits/stride/plates/handoff.jpg","依次是 Blender 二级、GLB 回读、Godot 原生雕塑光。同一相位、同一机位。"],
+   ["操作","试走台对照","gaits/stride/plates/compare.png","在源件目录运行 ./View.command --compare-m09。左为原版，右为当前。↑ ↓ 换片，← → 逐帧。"]
+ ]],
+ ["M09　步态与持杖",[
+   ["实机","三种步态","gaits/plates/kinetic.jpg","同一次连看中的静立、步行、慢跑和快跑。上排看臂膀和小腿的回收，下排看肩胯与杖尾。"],
+   ["对照","持杖前后","gaits/plates/carry.jpg","每组左列为 M04，右列为 M09。观察肘部前后让位、前臂角度和腕背的折线。"],
+   ["交接","原件与实机","gaits/plates/transfer.jpg","依次是 Blender 原件、GLB 回读和 Godot。三列均用二级，同帧同机位。右列改为实机雕塑光。"],
+   ["分姿","五向骨架","gaits/plates/poses.png","先分别确定三种速度下的支撑和握杆位置。"],
+   ["修订","弯道和变速","gaits/plates/link-study.jpg","M07 第一遍。之后修订了左手过髋和快跑蹬离时的屈膝。"],
+   ["实机","带弯试走","gaits/plates/drive.jpg","按住 W 前进，Shift 慢跑、Ctrl 快跑。临近转弯时可先收步。"]
+ ]],
+ ["M04　原版三路对照",[
+   ["全身","站、走、回身","plates/transfer-full.jpg","第一列为原生三级雕刻，第二列为二级 GLB 回读，末列为 Godot 二级。前两列灯光相同，引擎内使用固定雕塑光。"],
+   ["步态","接重和摆腿","plates/transfer-step.jpg","A04 第 4 和第 10 帧。右臂持物，左臂随右腿前送。"],
+   ["关节","肘、膝、指尖","plates/transfer-joints.jpg","注意第 1 行右肘内侧的转面，末行左指尖与大腿的距离。"],
+   ["局部","头部和足底","plates/transfer-head.jpg","保留 33b 及发组。头发仍随头骨运动，未加入发束摆动。"],
+   ["退修","弯肘体积","plates/volume.jpg","相同机位与光照。左为线性蒙皮，右为加入保持体积修形后的二级交接。看肘尖和前臂内侧的弧线。"],
+   ["级别","两档细分","plates/density.jpg","左为一级，右为二级。以轮廓和关节边缘比较，不用两次计时的差异代替造型判断。"]
+ ]],
+ ["M04　从分姿到连动",[
+   ["M01","步行四向","plates/M01-stride.jpg","分姿阶段先定支撑和摆腿。"],
+   ["M01","空手和持杆","plates/M01-free.jpg","去掉杆后也要能看出哪只脚接住身体。"],
+   ["M01","起步与停步","plates/M01-stop.jpg","两侧分别做入口。"],
+   ["M01","转向与回身","plates/M01-turn.jpg","从开步到内外侧换支点。"],
+   ["M01","俯看脚位","plates/M01-plan.jpg","相机在小腿处剖切，便于看换脚。"],
+   ["M01b","让出右肘","plates/M01b-arm.jpg","从握点和肩的关系重开右肘，保留脚印。"],
+   ["M01c","左手离开腿侧","plates/M01c-hand.jpg","收步时左指改走外侧弧线。"],
+   ["M02","脚印与换重","plates/M02-linked.jpg","按支撑脚位置接成连续曲线。"],
+   ["M03","肩胯与空手","plates/M03-swing.jpg","加入原片的节奏后，复查肩胯和手的时差。"],
+   ["M04","腕与全杖","plates/M04-staff.jpg","右腕随肩带，杖尾有惯性。最挤的一拍回查人体和整根杆。"]
+ ]],
+ ["M04　设计与工具",[
+   ["设计","迈步与支撑","design/01-stride.png","由保留骨架的关节与支撑位置投影，供连动前读姿。"],
+   ["设计","起步和收步","design/02-halt.png","分别从原 05 出发，接重后回到同一脚位。"],
+   ["设计","转向和换脚","design/03-turn.png","分清内外脚顺序。"],
+   ["编辑","Blender 节奏","interface/time.png","运行 Edit.command M04 打开存档副本。进入 A04 第 10 帧，可在侧栏切换 12 段。"],
+   ["接触","足底与杖尾","interface/contact.png","在接触页测前进行程，脚掌滚动期间按支点看。"],
+   ["绑定","原片与修订骨架","interface/bones.png","在同一副本叠看骨架和轨迹，交接时使用 16 个保持体积通道。"],
+   ["检视","Godot 实机","interface/desk.png","运行 View.command --m04 进入原版检视场。试走时可暂停和自由旋转。"]
+ ]]
+];
+function choose(button, key, title, path, note){
+  el('gallery').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  el('image').src=path;
+  el('image').alt=key+' · '+title;
+  el('note').textContent=note;
+  el('sheet').href=path;
+}
+for(const [group,items] of sections){
+  const h=document.createElement('h3');h.textContent=group;
+  el('gallery').append(h);
+  for(const item of items){
+    const b=button(item[1],()=>choose(b,...item));
+    const k=document.createElement('span');k.textContent=item[0];b.prepend(k);
+    el('gallery').append(b);
+  }
+}
+choose(el('gallery').querySelector('button'),...sections[0][1][0]);
+</script>
+</body>
+</html>

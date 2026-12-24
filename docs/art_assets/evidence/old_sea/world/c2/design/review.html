@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧海之下　女法师怎样站，怎样走</title>
+<style>
+:root{--ink:#183938;--light:#526864;--paper:#f6f4ec;--accent:#93401e;--line:#d7d6c8;--mix:.48;--view:50%}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 clamp(15px,4vw,60px) 56px;max-width:1250px;background:var(--paper);color:var(--ink);font:16px/1.78 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px}header,nav,.controls,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header,footer{justify-content:space-between;font-size:14px;padding:21px 0;border-bottom:1px solid var(--line)}header b,.num{letter-spacing:.13em;font-size:13px;color:var(--accent);font-weight:650}
+h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif;line-height:1.3;font-weight:600;margin:.22em 0}h1{font-size:clamp(29px,4.4vw,52px)}h2{font-size:clamp(25px,3vw,36px)}p{margin:.35em 0 1em}section{padding:36px 0 34px;border-bottom:1px solid var(--line)}figure{margin:0}img{width:100%;display:block}figcaption,.hint{color:var(--light);font-size:14px;margin-top:8px}.third,.half{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:12px}.half{grid-template-columns:1fr 1fr}strong{color:var(--accent);font-weight:600}
+.controls{justify-content:space-between;gap:10px;padding:0 0 12px}button{border:1px solid #bdbfb2;background:transparent;color:var(--ink);padding:7px 16px;font:inherit;cursor:pointer;border-radius:4px}button[aria-pressed=true]{color:var(--paper);background:var(--ink)}label{display:flex;align-items:center;gap:9px;font-size:14px}input{accent-color:var(--ink);width:clamp(100px,19vw,250px);margin:0}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#frames{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);text-align:center}.reg{position:relative;aspect-ratio:1/2;overflow:hidden}.reg img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:var(--view) center}.reg .mix{opacity:var(--mix)}
+.orig{overflow:hidden;position:relative;aspect-ratio:0.87}.orig img{height:100%;object-fit:cover;object-position:left center}.orig.new img{object-position:0 center;width:100%}.orig.new{display:grid;grid-template-columns:1.05fr 1fr}.orig.new>div{position:relative;height:100%;overflow:hidden}.orig.new img{position:absolute;inset:0;object-position:7.7% center}.orig.new div:last-child img{object-position:90.5% center}
+#idle>a,#move>a,#sleeve>a{display:block;max-width:max(675px,calc(150svh - 423px));margin:auto}
+#stance{align-items:center;margin-top:24px}.shift{margin:15px 0}summary{cursor:pointer;text-decoration:underline;text-underline-offset:5px}summary+div{margin-top:12px}
+#frames{max-width:max(664px,calc(150svh - 400px));margin:auto}
+@media(max-width:690px){.third,.half{grid-template-columns:1fr;gap:3px}.half.origins{grid-template-columns:1fr 1fr;gap:7px}.third div,.half div{font-size:14px}section{padding:23px 0}header{gap:5px}.controls{gap:13px}#frames{gap:4px}#frames figcaption{font-size:12px}.reg{margin:0}nav{gap:12px}input{width:44vw}button{padding:5px 14px}figcaption{font-size:13px}}
+</style>
+<header><b>旧海之下　 /　C2.1　女法师</b><nav><a href="#idle">待机</a><a href="#stance">落脚</a><a href="#move">迈步</a><a href="#shape">叠图</a><a href="#sleeve">握杖</a><a href="#source">原稿</a><a href="../inventory/review.html#walk">旧动作</a></nav></header>
+<main>
+<section id="idle"><span class="num">普通待机　／　05 已确认</span>
+<h1>站得稳，也迈得开</h1>
+<p>平视，松肩。左腿多承一点重量，右手把杖轻点在靴外。先看最右边，玩家大多数时候看见的是这个背影。</p>
+<a href="05-idle.png"><img src="05-idle.png" width="1536" height="1024" style="height:auto" alt="普通待机，正面平视，侧面轻握杖，背面垂袖与杖杆分开"></a>
+<div class="half" id="stance"><a href="stance.svg"><img src="stance.svg" width="720" height="492" style="height:auto" alt="俯视双脚错开约三分之一靴长，杖尖在右前外侧"></a>
+<div><strong>右脚按俯视图修订</strong><p>原背图的右脚外撇过多。以俯视图为准，双脚略朝外，右脚前置约三分之一靴长。重心在两脚之间，松开法杖也站得住。</p>
+<strong>如果静静看她一会儿</strong><p>一口气先试四五秒。上背和斜披轻轻起伏，右肘顺着它微屈，杖尾留在原地。停稳后发尾和裙角收住。起步时直接提杖，不用等呼吸结束。</p>
+<div class="hint">确认范围为二维普通待机与脚位。呼吸节奏待试，尚未制作三维身体或动画。</div></div></div>
+<details class="shift"><summary>并排看 01 静立和 05 普通待机</summary>
+<div class="half"><figure><a href="01-turn.png"><img src="01-turn.png" alt="01 视线略高，两脚相近"></a><figcaption>01　视线略高，两脚相近，适合比身形。</figcaption></figure>
+<figure><a href="05-idle.png"><img src="05-idle.png" alt="05 视线放平，手腕露出"></a><figcaption>05　眼睛平视，握点稍低，袖口让出一截前臂。</figcaption></figure></div></details>
+</section>
+<section id="move"><span class="num">停步与移动　／　03</span>
+<h2>看见远处的东西，她才抬起头</h2>
+<p>抬头远望留给有观察目标的时刻。以下是三个独立姿势，便于比较握杖与落脚。</p>
+<a href="03-step.png"><img src="03-step.png" alt="同一位法师静立、前跨和从身后跟随的三个姿势" width="1536" height="1024" style="height:auto"></a>
+<div class="third"><div><strong>停步</strong>　两脚错开，右膝稍松，杖落在足外。肩不必向杖偏压。</div><div><strong>迈步</strong>　前脚跟先到，后脚跟离地。杖提起，蓝裙在两层浅襟之间显出迈步的方向。</div><div><strong>从背后看</strong>　鞋底露出来，杖尾已经触地。抬脚与中图不同，不能当作同一瞬间的反打。</div></div>
+<p class="hint">图稿供讨论。点图可看原件。神态与发丝随绘制有偏差，头部继续以原母版为准。</p></section>
+<section id="shape"><span class="num">静立与关节　／　01 · 02</span>
+<h2>去掉长袍，再看这副身体</h2>
+<p>选方向，拖动滑块看中间一张。左右保留两张原稿。按整张画纸的坐标叠放，局部错位同时保留。</p>
+<div class="controls">
+<div role="group" aria-label="观看方向"><button data-view="5%" aria-pressed="false">正面</button> <button data-view="50%" aria-pressed="true">右侧</button> <button data-view="93%" aria-pressed="false">背面</button></div>
+<label>装束<input type="range" aria-label="中间图的结构稿比例" min="0" max="100" value="48">结构 <output>48%</output></label></div>
+<div id="frames">
+<figure><a href="01-turn.png"><div class="reg"><img src="01-turn.png" alt="安静站立的全身着装原图"></div></a><figcaption>着装</figcaption></figure>
+<figure><div class="reg"><img src="01-turn.png" alt=""><img class="mix" src="02-structure.png" alt="按纸面位置叠放的结构线"></div><figcaption>叠放</figcaption></figure>
+<figure><a href="02-structure.png"><div class="reg"><img src="02-structure.png" alt="薄衫长裤下的骨盆与四肢结构"></div></a><figcaption>衣下推断</figcaption></figure>
+</div>
+<p id="read" aria-live="polite">右侧　看肘部到虎口的距离。杖在靴尖前方。两只靴几乎重合，后脚究竟落在哪还要另定。</p>
+<p class="hint">两张都是 1536 × 1024 的画稿。没有变形配准，也没有三维相机参数。蓝线表示结构推断，不能用于自动绑定。</p></section>
+<section id="sleeve"><span class="num">右手与袖口　／　04</span>
+<h2>保留长垂袖，开口从哪里开始？</h2>
+<p>两边尽量保持手势和观察角度，把袖口推到两个极端。都保留贴身袖和金边。<a href="../inventory/review.html#walk">回看旧杖穿过衣料的时刻</a></p>
+<a href="04-sleeve.png"><img loading="lazy" src="04-sleeve.png" alt="右侧持杖，左图长袖盖过腕部，右图把袖口退至肘旁"></a>
+<div class="half"><div><strong>左　垂至手腕</strong>　褶线连续，气质柔和。下角盖过杖杆，前后距离无法从这一张判断。</div><div><strong>右　收至肘旁</strong>　手和杆都看得清，但长垂袖被压成窄条，失去了一部分飘逸感。</div></div>
+<p>我更喜欢<a href="#shape">静立侧面</a>那样，只露一截前臂。保留外侧长褶，内侧开口让手先伸出来。拇指在杆后的接触、开口与背面的接缝仍待画清。</p></section>
+<section id="source"><span class="num">回到原图　／　C0 · 01</span>
+<h2>圆扣在左，手杖在右</h2>
+<p>以角色自身为准。左边是原设定的女性部分，右边是讨论稿的正背两向。原背图没有画出杖，右图补上了它。点开可看未经裁切的原图。</p>
+<div class="half origins">
+<figure><a href="../../c0/approved/dress.png"><div class="orig"><img src="../../c0/approved/dress.png" alt="C0 装束正背"></div></a><figcaption>原设定　背面双手自然垂下</figcaption></figure>
+<figure><a href="01-turn.png"><div class="orig new"><div><img src="01-turn.png" alt="本次装束正面"></div><div><img src="01-turn.png" alt="本次装束背面"></div></div></a><figcaption>本次讨论稿　右手持杖后的背面为推断</figcaption></figure>
+</div>
+<p class="hint">静立稿比原画更直，布褶更碎。讨论时重点看肩、腰、手和脚。面部、指节、金边图案与折线数量都不在这次定稿。</p>
+<nav><a href="../../c0/approved/staff.png">法杖</a><a href="../../c0/approved/meadow.png">草海</a><a href="../../c0/approved/lake.png">岸边</a><a href="../../c1/r06/game/open.jpg">33b 头部</a><a href="../../workbench/body-research/neck.svg">颈口实测</a></nav></section>
+</main>
+<footer><b>已定普通待机 · 保留头部母版</b><nav><a href="README.md">记录与读图</a><a href="prompts.md">绘制输入</a><a href="#idle">回到开头 ↑</a></nav></footer>
+<script>
+const front='正面　右手握杖在画面左侧，左肩扣在右。肩线接近水平，髋线微倾。两脚偏近，重心转移还不充分。'
+const side=document.querySelector('#read').textContent
+const back='背面　从左肩到右髋的斜披与长发合在一起。抬起的右臂让袖口与杆重叠，缩短前缘和改变握点都要再验。'
+const directions=[front,side,back],buttons=document.querySelectorAll('button[data-view]'),root=document.documentElement
+buttons.forEach((button,index)=>button.onclick=()=>{
+ root.style.setProperty('--view',button.dataset.view)
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+ document.querySelector('#read').textContent=directions[index]
+})
+const slider=document.querySelector('input')
+slider.oninput=()=>{
+ root.style.setProperty('--mix',slider.value/100)
+ document.querySelector('output').value=slider.value+'%'
+}
+slider.oninput()
+</script>
+</html>

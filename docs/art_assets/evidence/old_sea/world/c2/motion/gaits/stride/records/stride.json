@@ -1,0 +1,123 @@
+{
+ "context": "Godot 使用的两个 GLB，导出骨架，逐片同帧。毫米，横向以同侧为正，向前随地面根。planted 比的是已标接触时段的足或趾关节位置，不代表皮肤穿插或玩家体验。",
+ "versions": {
+  "M09": "cd73f4f78fff3336ac6afd1187bd10c93b3863f023c5ab0b67ebd632802c39a3",
+  "M10": "05cf6a84ab8f32be313aa9d8cb62bb3d9ea485f1cd3a5eaa7ac3620218478025"
+ },
+ "M09": {
+  "B01 慢跑": {
+   "Left": {
+    "frame": 4,
+    "hip_knee_ankle": [
+     64.3,
+     128.3,
+     83.6
+    ]
+   },
+   "Right": {
+    "frame": 16,
+    "hip_knee_ankle": [
+     64.3,
+     146.3,
+     83.6
+    ]
+   }
+  },
+  "B02 快跑": {
+   "Left": {
+    "frame": 2,
+    "hip_knee_ankle": [
+     69.4,
+     150.4,
+     77.1
+    ]
+   },
+   "Right": {
+    "frame": 12,
+    "hip_knee_ankle": [
+     69.4,
+     178.8,
+     77.1
+    ]
+   }
+  }
+ },
+ "M10": {
+  "B01 慢跑": {
+   "Left": {
+    "frame": 4,
+    "hip_knee_ankle": [
+     64.3,
+     64.5,
+     61.4
+    ]
+   },
+   "Right": {
+    "frame": 16,
+    "hip_knee_ankle": [
+     64.3,
+     66.8,
+     61.4
+    ]
+   }
+  },
+  "B02 快跑": {
+   "Left": {
+    "frame": 2,
+    "hip_knee_ankle": [
+     69.4,
+     64.1,
+     54.9
+    ]
+   },
+   "Right": {
+    "frame": 12,
+    "hip_knee_ankle": [
+     69.4,
+     66.4,
+     54.9
+    ]
+   }
+  }
+ },
+ "max_delta_mm": {
+  "root_hips": 0.0,
+  "staff": 0.0,
+  "planted": 0.00052
+ },
+ "clips": 44,
+ "fps": 30.0,
+ "transfer": {
+  "unit": "mm",
+  "method": "二级皮肤顶点，Blender 原生与重导 GLB 同一相位，双向最近顶点。分缝可改变点序，不代表同一材质点的位移。",
+  "poses": [
+   {
+    "clip": "B02",
+    "frame": 12,
+    "max_mm": 0.7704
+   },
+   {
+    "clip": "B01",
+    "frame": 4,
+    "max_mm": 0.4056
+   },
+   {
+    "clip": "B02",
+    "frame": 8,
+    "max_mm": 0.9933
+   },
+   {
+    "clip": "B25",
+    "frame": 17,
+    "max_mm": 0.9748
+   }
+  ]
+ },
+ "playback": {
+  "environment": "Apple M6 · Metal · Godot 4.5.1 Forward+ · 1152 × 648 window, 1920 × 1080 content, vsync off",
+  "case": "单人检视台自动连看，只采 B01 与 B02，含界面，不抓图，绘制回调之间的间隔",
+  "n": 960,
+  "median_ms": 5.541,
+  "p95_ms": 9.598
+ }
+}

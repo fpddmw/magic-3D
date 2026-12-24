@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧海之下 · 女法师衣装图册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edeae2;color:#183c43;font:16px/1.56 "PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1600px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;padding:20px}aside{display:flex;flex-direction:column;gap:3px}small{font-size:13px;color:#805930;letter-spacing:.06em}h1{font-size:23px;font-weight:600;margin:2px 0 12px}h2{font-size:19px;margin:0}a{color:#1b5258;text-decoration:none}a:hover{text-decoration:underline}nav a,button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:7px 10px;border-radius:4px}nav{display:flex;flex-direction:column}nav a{font-size:14px}nav a b{display:inline-block;width:46px;font-size:13px;color:#9b6233}nav a[aria-current=true]{background:#1a4349;color:white}nav a[aria-current=true] b{color:#edd1a6}button{background:#fffcf5;min-width:50px}button:hover{background:#d7ded6}.pager,.controls{display:flex;align-items:center;gap:12px}.pager{justify-content:space-between;margin:0 0 12px}.controls{flex-wrap:wrap;font-size:14px}figure{margin:0;background:#f9f6ec;text-align:center}img{display:block;width:100%;max-height:calc(100vh - 190px);object-fit:contain;cursor:zoom-in}p{margin:12px 0;font-size:15px;color:#485f64}#sources{font-size:14px;margin-top:12px;border-top:1px solid #b8b8ad;padding-top:13px}#sources a{margin-right:10px;white-space:nowrap}#source a{margin-right:12px}#focus{background:#f7f4eb;padding:4px 14px 8px}#focus p{margin:6px 0}
+@media(max-width:850px){main{display:block;padding:12px}nav{flex-direction:row;overflow:auto}nav a{white-space:nowrap}#sources{margin:6px 0;padding:6px 0}aside>p{display:none}.pager{margin:8px 0}.controls{gap:6px}button{font-size:12px;min-width:30px}h2{font-size:15px}h1{margin:0}img{max-height:none}}
+</style>
+<main><aside><small>旧海之下　/　C2.4</small><h1>女法师衣装图册</h1><nav id="toc"></nav>
+<div id="sources"><a href="../05-idle.png">05 待机</a><a href="../../../c0/approved/dress.png">C0 设定</a><a href="../../studio-finish/hair/plates/full.jpg">R14</a><a href="../../../workbench/tailoring/trial.mp4">试件影片</a></div>
+<p>按 ← → 翻页，点图查看大图。工作台与 Godot 实帧只含检视衣。暖色画稿与彩色叠线是设计。</p></aside>
+<section><div class="pager"><h2 id="page"></h2><div class="controls"><a id="vec">可编辑图</a><button id="prev">← 上页</button><button id="next">下页 →</button></div></div>
+<figure><a id="large"><img id="plate" alt=""></a></figure><div id="focus"><p id="note"></p><div id="source" class="controls"></div></div>
+</section></main>
+<script>
+const listing=[
+['01a','正面至左后','注意左肩到右腰的长斜线和前口蓝色。脚和握位以 01C 为准。','turnA','under0.jpg'],
+['01b','背面至右前','转到背后看长发、肩披、束带能否分出三层。右前角需要防止杖头碰到发卷。','turnB','under1.jpg'],
+['01c','原形与高度','每 45° 取同一帧。右侧的赭色数字可在试胚时调整。','','stand.json'],
+['02','从底衣到披袖','去掉最外层，看内裙能否独立穿着。第一列的长裤只用来说明遮挡。','layers'],
+['03','裁片与配边','先对字母，再看开口。裁片数量、余量和缝份要等试胚。'],
+['04','肩扣与背披','先看撤发时的扣位，再看长发遮住哪里。扣下两片斜披，袖子单独缝。','seams'],
+['05','腰、襟与下摆','腰带固定上缘，前方两片自大腿处分开。核对前后交搭和蓝裙重量。','skirt','stand.json'],
+['06a','双袖开口','对照原先两种袖长。近臂是右臂，肩扣在另一侧。','cuffs','../04-sleeve.png'],
+['06b','握位与垂角','同一根试杆，握位从 781 到 981 抬高 45 mm。左袖下端要让开手。','','grip.json'],
+['06c','整杆轨迹','各段全长逐帧取最小值。腕附近没有足够依据把长边一直延伸至手。','','moves.json'],
+['07','牵拉与光','遮住双金边后，肩、腰、前襟的三组方向还辨不辨得出。','tone'],
+['08a','运动意向','只评前膝的蓝裙和身后布量。每个姿势都以 08B 的实帧为准。','action','stride-ref.jpg'],
+['08b','同帧试画','上排实帧，下排叠同帧骨位和裙摆设想。快跑前膝和后靴是最紧的地方。','','moves.json'],
+['08c','右后回身','从后方看支点如何换边。红杆和圆圈的投影相交时还要复查高度。','','moves.json']]
+const el=x=>document.getElementById(x)
+let index=0
+el('toc').innerHTML=listing.map(([id,name])=>'<a href="#'+id+'"><b>'+id.toUpperCase()+'</b>'+name+'</a>').join('')
+function select(){
+ index=Math.max(0,listing.findIndex(([k])=>k===location.hash.slice(1)))
+ const [id,name,note,art,src]=listing[index],file='sheets/'+id
+ const link=(href,label)=>'<a href="'+href+'">'+label+'</a>'
+ el('large').href=file+'.jpg'
+ el('plate').src=file+'.jpg'
+ el('plate').alt=name
+ el('page').textContent=id.toUpperCase()+'　'+name
+ el('vec').href=file+'.svg'
+ el('note').textContent=note
+ el('source').innerHTML=(art?link('studies/'+art+'.png','插画原件'):'')+(src?link(src,src.endsWith('json')?'量测数据':'输入原图'):'')
+ Array.from(el('toc').children).forEach((a,i)=>a.setAttribute('aria-current',i===index))
+ if(innerWidth<=850)el('toc').children[index].scrollIntoView({block:'nearest',inline:'center'})
+}
+function turn(n){location.hash=listing[(index+n+listing.length)%listing.length][0]}
+el('prev').onclick=()=>turn(-1)
+el('next').onclick=()=>turn(1)
+addEventListener('hashchange',select)
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1)})
+select()
+</script></html>

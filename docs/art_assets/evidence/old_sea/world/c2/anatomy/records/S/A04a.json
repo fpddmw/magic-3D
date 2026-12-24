@@ -1,0 +1,680 @@
+{
+  "id": "S/A04a",
+  "source": "41dac246bbcc4992b462fc5ff2727df7a02e2e9a0a40683c0bb4bbc8675eba0a",
+  "edit_package": {
+    "parent": "A03c",
+    "source": "41dac246bbcc4992b462fc5ff2727df7a02e2e9a0a40683c0bb4bbc8675eba0a",
+    "layers": {
+      "cage.npz": "A03b/cage.npz",
+      "joints.json": "A04a/joints.json",
+      "weights.npz": "A04a/weights.npz"
+    },
+    "operation": "A04a/operation.json",
+    "pose": {
+      "complete": "A04a/pose.npz",
+      "count": 10
+    },
+    "owners": {
+      "weights.npz": "A04a",
+      "joints.json": "A04a",
+      "pose.npz": "A04a",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "A04a",
+    "branch": "S",
+    "parent": "A03c",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 11214,
+    "coords_f32": "88e31d4d815fce49808201adad76b1ba9a1532471611e55f39de33633bc72210",
+    "faces": 11216,
+    "topology4": "ac9517912f4e70690b6157736339c1904d2816a9c02c8c73d729fa2e85c2f8d3",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "phase": {
+        "1": "rest",
+        "20": "even",
+        "39": "left",
+        "56": "lift1",
+        "74": "lift2",
+        "90": "lift3",
+        "107": "lift2",
+        "123": "lift1",
+        "143": "left",
+        "166": "staff"
+      },
+      "test": "independent shoulders, rolls, articulated fingers. Weight transfer + free lift. Grip is a test only.",
+      "unclothedCostume": "opaque unitard and clay, no outer garment",
+      "studio": "workbench armature, pose-bone transforms mm and weighted angular corrections",
+      "rod": {
+        "grip": [
+          -251.94051,
+          189.75671999999997,
+          1145.3783999999998
+        ],
+        "radius": 10.6845,
+        "height": 1457.3657999999998
+      }
+    }
+  },
+  "review": {
+    "title": "临时骨架与权重",
+    "status": "退修",
+    "comment": "张手、握杆与足底都要返查。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "A04b"
+    ],
+    "main": "left-front",
+    "weak": "staff-grip",
+    "log": {
+      "section": "A04　共用试姿，各绑各的身体",
+      "from_to": [
+        55,
+        72
+      ],
+      "focus": [
+        57,
+        59
+      ]
+    },
+    "decision": "沿用这一版的可用部分。具体缺陷与下一版的改法见工序原文。未原样采纳该版。"
+  },
+  "files": {
+    "checksum": "sha256",
+    "cage.npz": "e61f1d68b6dfa644d22487624bd117eea39d6eec5467f00cb8663255a5a7a811",
+    "camera-record.json": "965800a80e1b02fe2e9b964551930636788a15f89eb1dbcbc8f158434d56e11b",
+    "joints.json": "173a7cc846ab911c365c5c99a72c8c0b8ba06bc4c5a7a8eab900b05e787dce97",
+    "pose.npz": "696e89da50950b91e47df2d2359076d741272328e1439385fcc5c3cf81714f22",
+    "weights.npz": "88d70657916e053fd412a05dfb121f9805b8d18241f4151d3ee185ac1edc3c02",
+    "edit.blend": "41dac246bbcc4992b462fc5ff2727df7a02e2e9a0a40683c0bb4bbc8675eba0a",
+    "study.json": "34811f17493f5e3d6c2e5671bb7575cd350f103e8d67cecf36fd5bd698740160"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/S/A04a",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/A04a/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/A04a/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/A04a/camera-record.json",
+    "record": "A04a.json",
+    "process": "../../process.md",
+    "main": "../../views/S/A04a/left-front.jpg",
+    "weak": "../../views/S/A04a/staff-grip.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-edits.zip",
+    "directory": "../../views/S/A04a",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 34,
+    "files": {
+      "even-br": {
+        "sha256": "f82851e063d406bbbd2e0221a5046b7023b4367107dee6d11d9d419c298090a8",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "br",
+        "light": "ref",
+        "phase": "even",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 20,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "even-front": {
+        "sha256": "c7f90b0fbb0c7641ea5b922c7a2af688c799fbb2ef01a648d401041fcf12f3f7",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "front",
+        "light": "ref",
+        "phase": "even",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 20,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "even-qr": {
+        "sha256": "5bb6a0015a7c544a9843e5b0f99050ab07063d12f53d85520506042b83f93707",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "qr",
+        "light": "ref",
+        "phase": "even",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 20,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "even-right": {
+        "sha256": "a0b958f7bf10fd68b52d2db8a04b03518bdb89fa6d371584f09ea9283aa74e46",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "right",
+        "light": "ref",
+        "phase": "even",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 20,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "left-back": {
+        "sha256": "efd4a546ab307a370563b2637fc634474ffef9a18f63e863cb73a6fc998e36f7",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "back",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 39,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "left-br": {
+        "sha256": "642346f7ab0b7d0745eea1dc016f3eba10a04a7fb798b2fea6ae0772d83d52e1",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "br",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 39,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "left-front": {
+        "sha256": "56118e35a7dca8f6c721e6851fc1651546b0df84d961948837417f0630186210",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "front",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 39,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "left-loose": {
+        "sha256": "0fc556cc5c9f057286d1f19dbe98d819963d9c1b707cf85dde52dd24d100e21d",
+        "wh": [
+          766,
+          790
+        ],
+        "view": "loose",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 39,
+        "sceneFrame": 39,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "left-loupe": {
+        "sha256": "6ca7338380a5b69aa38fdb8f5379198af06cdf9a734e5d164fac3788c6a38562",
+        "wh": [
+          696,
+          790
+        ],
+        "view": "loupe",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 39,
+        "sceneFrame": 39,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "left-qr": {
+        "sha256": "793462feee1c423a704c42ff8b8d4ebc72a65e95409dfee9f2b3d5473d9c643f",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "qr",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 39,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "left-right": {
+        "sha256": "cb37c8515f2832a6bf33a276bd5ac55abf155d7db00e85a92ade3d280459a915",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "right",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 39,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "lift1-front": {
+        "sha256": "aba86d77ea8623ed3c106145c6e71f1c64ebde527ac0ec883240f52e68cecde8",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "front",
+        "light": "ref",
+        "phase": "lift1",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 56,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "lift1-qr": {
+        "sha256": "17ef265254ff5a8185d686d38a3b60e9f870b7f5332450088bd5cb79f6dc0360",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "qr",
+        "light": "ref",
+        "phase": "lift1",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 56,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "lift1-right": {
+        "sha256": "8dd23407173cfcf33f88591a2682795cdbb3f7a5311f6aa93d47423621086528",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "right",
+        "light": "ref",
+        "phase": "lift1",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 56,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "lift3-blade": {
+        "sha256": "f0eaecc581af6ddf0e2738952738894a268ee50974b1d8c840bafd683f94f49c",
+        "wh": [
+          848,
+          657
+        ],
+        "view": "blade",
+        "light": "ref",
+        "phase": "lift3",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 90,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "lift3-bow": {
+        "sha256": "68b7115beb2b4228c5738a626d7dc33d752119ed94ea888e234829d58f15d339",
+        "wh": [
+          814,
+          790
+        ],
+        "view": "bow",
+        "light": "ref",
+        "phase": "lift3",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 90,
+        "sceneFrame": 90,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "lift3-br": {
+        "sha256": "5bcbd3f7432323af8ad9d6e2e2623c4bcb4105f6c91599509b3af2addc841f9c",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "br",
+        "light": "ref",
+        "phase": "lift3",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 90,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "lift3-front": {
+        "sha256": "fb499f447c371033fb3449ff02d220473f8632af668a3ab9ece98346dad957a6",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "front",
+        "light": "ref",
+        "phase": "lift3",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 90,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "lift3-qr": {
+        "sha256": "43b795d78d8d21ae681f7fbe0c62742dcba77e5b8a85508d0f5e6028c81c2240",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "qr",
+        "light": "ref",
+        "phase": "lift3",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 90,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "lift3-right": {
+        "sha256": "cee9586a91647c30f57d334f780b3172eda2df67f914bf5ef070b52e654c741e",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "right",
+        "light": "ref",
+        "phase": "lift3",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 90,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "staff-back": {
+        "sha256": "08aff9f64c25e21179d6f5ea55bf00392531c1613d37a888585a8dd165c2057f",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "back",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "staff-bend": {
+        "sha256": "2d2dbf078d06f590d519c24d04e976a15d4bcc49c57f12f3d2f373682d61c02b",
+        "wh": [
+          870,
+          790
+        ],
+        "view": "bend",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 166,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "staff-br": {
+        "sha256": "ce1c7c3c9af476b28052f945b393dac8ef89505f708b9f5777b0507ae84fe2b3",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "br",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "staff-fork": {
+        "sha256": "499ab42aa46ad7866c78aa52a29f8eda20dc0d1e3d87380198604fe6e6633378",
+        "wh": [
+          790,
+          790
+        ],
+        "view": "fork",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 166,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "staff-free": {
+        "sha256": "c0d96332ccccf833163aea7263bb8489fdf24fc02b18529a708685f375d2a6ec",
+        "wh": [
+          558,
+          657
+        ],
+        "view": "free",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "staff-front": {
+        "sha256": "38075e5a41b4dbe39615c2c8b951a5bb19ed1293282393bf398c683d04004f8e",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "front",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "staff-grip": {
+        "sha256": "ee90d72b1234ad4c4681192957f2bb862a5988eb2c367b400d02d64a6dd52e19",
+        "wh": [
+          748,
+          657
+        ],
+        "view": "grip",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "staff-palm": {
+        "sha256": "32fc318f6a551f2ce74c47ba9f01f2335a037b762ca1ef8fbf6bafc969bc05dd",
+        "wh": [
+          722,
+          657
+        ],
+        "view": "palm",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "staff-qr": {
+        "sha256": "cf9d0bd918c5b6ce18f1b3e2bc2e9fc2e120da4c3a04875092d9c83a1d1d2617",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "qr",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "staff-right": {
+        "sha256": "72ce60b25c970bb1c44f3de94f1afb5901abae000f0fbb0079b9f8ec1f64f708",
+        "wh": [
+          428,
+          657
+        ],
+        "view": "right",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "staff-thumb": {
+        "sha256": "2148d185cb1f1053f6d6038c1630caa1e510a25c2e0d632c01d782dd0e2ac5c4",
+        "wh": [
+          776,
+          657
+        ],
+        "view": "thumb",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 166,
+        "sceneFrame": 1,
+        "poseSource": "unkeyed pose. same transform as keyed phase specified by frame",
+        "cyclesSamples": 7,
+        "level": 2
+      },
+      "wb-back": {
+        "sha256": "9b9bc8924c0c04f6cb930c6dc60a2398a38d1ea94c4e74d5779d2434de8d9931",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "658955a108280b47f4a10393222041ffc83ac9bd993fcd60d2d1f66c23a05e08",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "9f373ca001a82650421650546665f574eb79213845e5ed10e2998286b18792f5",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "936921bbac09d8da63228895418fc5f00b0378cee8ff2482f473dc9d88a5d335",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "a721fb83d32793e846deb1cb2ee7bc62d797af5e207ee6b4ce75c84059e9e99d",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "4901ff068b0c6845567a16fa0a6cdbbe73932c2cb0ba57df408cb37b74641bdb",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

@@ -1,0 +1,718 @@
+{
+  "id": "S/B09w",
+  "source": "1b9c46e0ac6a06d2fccf5e4126cf9704bc1d56025fa2e255c672f5a1ee6afa6b",
+  "edit_package": {
+    "parent": "B08c2",
+    "source": "1b9c46e0ac6a06d2fccf5e4126cf9704bc1d56025fa2e255c672f5a1ee6afa6b",
+    "layers": {
+      "B09w.npz": "B09w/B09w.npz",
+      "cage.npz": "B08a/cage.npz"
+    },
+    "operation": "B09w/operation.json",
+    "owners": {
+      "weights.npz": "B08p",
+      "joints.json": "B08p",
+      "pose.npz": "B08p",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B09w",
+    "branch": "S",
+    "parent": "B08c2",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 11214,
+    "coords_f32": "43d0560c91de99b32489f510494c078b38b4b3b6a2c2c3654f8d9f1d98215166",
+    "faces": 11216,
+    "topology4": "ac9517912f4e70690b6157736339c1904d2816a9c02c8c73d729fa2e85c2f8d3",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "name": "指蹼交叠的局部修复",
+      "domain": "multires.3",
+      "operator": "multires_reshape",
+      "count": 2807,
+      "max_mm": 2.597707226606257,
+      "max_recall_error_mm": 0.00023891283191478197,
+      "max_cage_error_mm": 0.0,
+      "shape": 717698,
+      "left_peak": [
+        243.26,
+        92.99,
+        760.44
+      ],
+      "right_peak": [
+        -242.35,
+        93.96,
+        759.31
+      ],
+      "point_count": 1373,
+      "influence": [
+        0.96,
+        5.15
+      ],
+      "strength": 0.7,
+      "touching": 2431,
+      "basis": "same Q4 stencil without high delta, only at web intersections"
+    }
+  },
+  "review": {
+    "title": "Studio·指蹼",
+    "status": "保留",
+    "comment": "检查过窄的原生指缝和翻腕。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B09a"
+    ],
+    "main": "clay-otherhand",
+    "weak": "f412-uprightpalm",
+    "log": {
+      "section": "B09　两只手",
+      "from_to": [
+        231,
+        284
+      ],
+      "focus": [
+        233,
+        235
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B09w.npz": "2d4277a1308affde840752b9763ee6b1735aedbaf7f521964bba7b23fc80e987",
+    "cage.npz": "d6e9b4111c3e62fb314cbc58056fa71606a0f70084b2c228b411003415cb6b9c",
+    "camera-record.json": "5e7858440529c0e007f39c4fa8482586bb3f2771ce1da87ed930fa253ad55c03",
+    "edit.blend": "1b9c46e0ac6a06d2fccf5e4126cf9704bc1d56025fa2e255c672f5a1ee6afa6b",
+    "study.json": "9423ecd7caa6507582f46116438f8e1201732d45522d70c431d90a456f1a575c"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/S/B09w",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B09w/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B09w/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B09w/camera-record.json",
+    "record": "B09w.json",
+    "process": "../../process.md",
+    "main": "../../views/S/B09w/clay-otherhand.jpg",
+    "weak": "../../views/S/B09w/f412-uprightpalm.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-edits.zip",
+    "directory": "../../views/S/B09w",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 38,
+    "files": {
+      "clay-dip": {
+        "sha256": "da09c230b08c95cf0a0931b886507fb559fa42e63ae29de1c592383627c5447c",
+        "wh": [
+          938,
+          684
+        ],
+        "view": "dip",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "isolated hand",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3,
+        "detail": "isolated hand by local point mask, selected faces from level 3"
+      },
+      "clay-life": {
+        "sha256": "295e15bf1612b93a68b45065161b6ca18e4e5abe31bc3b528db447a1ce4b7e81",
+        "wh": [
+          574,
+          684
+        ],
+        "view": "life",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "isolated hand",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3,
+        "detail": "isolated hand by local point mask, selected faces from level 3"
+      },
+      "clay-lifesize": {
+        "sha256": "792c222920a206c6271e4ab8ae6bcdf4d75bc27533c8194ff02fda7edc9cce9c",
+        "wh": [
+          574,
+          684
+        ],
+        "view": "lifesize",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "isolated hand",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3,
+        "detail": "isolated hand by local point mask, selected faces from level 3"
+      },
+      "clay-metacarpal": {
+        "sha256": "c22269df652ccd4673cfeb21b74e5e654d41ece630e708e6f9e5e845ad3378ff",
+        "wh": [
+          694,
+          716
+        ],
+        "view": "metacarpal",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "clay-nails": {
+        "sha256": "7894f7372e1a710309cb4d5df55801c7b53b6421837527b59bfddf879a320c8c",
+        "wh": [
+          802,
+          723
+        ],
+        "view": "nails",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-otherhand": {
+        "sha256": "9e338132718da5009d36ee0e081f7dc6825c509b8fc51a77ebaa6606060f4aaa",
+        "wh": [
+          672,
+          723
+        ],
+        "view": "otherhand",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-palmlo": {
+        "sha256": "8abe526dcb92483d2895c10f636795d36f25d440ee67d600883f5a5c7786e344",
+        "wh": [
+          672,
+          723
+        ],
+        "view": "palmlo",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-perp": {
+        "sha256": "cca68895dad9c3bb23ee62356ab3ed5081d99e07a63be380f1db218177b20cf8",
+        "wh": [
+          766,
+          684
+        ],
+        "view": "perp",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "isolated hand",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3,
+        "detail": "isolated hand by local point mask, selected faces from level 3"
+      },
+      "clay-pfull": {
+        "sha256": "0be3c10827a595dbf0d02cb6513547c7d2767a1b46133a88ca8267c9a68ec4bf",
+        "wh": [
+          616,
+          700
+        ],
+        "view": "pfull",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "clay-plv": {
+        "sha256": "aae891eb7671645c8390bcd70706f6a999d6f5aa34c1e9e2b2af1b4cacd84b60",
+        "wh": [
+          700,
+          700
+        ],
+        "view": "plv",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "clay-ppad": {
+        "sha256": "f3014cf6190c8fff2177b0e16d4f58fce4d8109725b4d9e14d8ad29e010911de",
+        "wh": [
+          770,
+          700
+        ],
+        "view": "ppad",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "clay-subpad": {
+        "sha256": "56f9699a5c2d85b9fe58216459d42886dd028a954e2df55390f97a5421df1409",
+        "wh": [
+          914,
+          725
+        ],
+        "view": "subpad",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 3,
+        "clip_start_m": 6.929
+      },
+      "clay-tipdown": {
+        "sha256": "180baac9159f7c261d2ed438dea4e03d7756bd133e505fd7e68ff7f894bd37ab",
+        "wh": [
+          766,
+          684
+        ],
+        "view": "tipdown",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "isolated hand",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3,
+        "detail": "isolated hand by local point mask, selected faces from level 3"
+      },
+      "clay-volar": {
+        "sha256": "34ab159041ead3864e3fca61a4340f75e1e05faa88a28f59e9bd0aefd04272cb",
+        "wh": [
+          580,
+          725
+        ],
+        "view": "volar",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 3,
+        "clip_start_m": 6.929
+      },
+      "clay-webbing": {
+        "sha256": "f59dff758e68b6b7bc276f70a3317ce000677456a31e664ce711a79c65e9ad41",
+        "wh": [
+          938,
+          700
+        ],
+        "view": "webbing",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f193-dorsum": {
+        "sha256": "4647145e40a8519e5cc11047ab300fa7acdeb827e929f70d12f7fb34b8c15d1d",
+        "wh": [
+          810,
+          723
+        ],
+        "view": "dorsum",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f193-fingerend": {
+        "sha256": "bc1bbd5c0e8a823ca0b16565bda353a89a776ac60f6b715ceae229618fef77a8",
+        "wh": [
+          752,
+          723
+        ],
+        "view": "fingerend",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f193-grip": {
+        "sha256": "200548f2e39b51d8effeac8970b80e47e6c0eec124a9be08a71c189b7c7a322e",
+        "wh": [
+          798,
+          700
+        ],
+        "view": "grip",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f193-highgrip": {
+        "sha256": "7488e74c49fbee98b40cc94bb2c4841befc41386aa0ff0eeda28c7b52f718b3f",
+        "wh": [
+          736,
+          700
+        ],
+        "view": "highgrip",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f193-lowgrip": {
+        "sha256": "9f2c9cecbc69330f8249ea9b7dd54ab2c49f2b45d118c304353d08cd3fbb44fe",
+        "wh": [
+          770,
+          700
+        ],
+        "view": "lowgrip",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f193-seat": {
+        "sha256": "bc75569661ae40a007a6407da3cd55b23728276a7a61a48ea8c5e816371a2a6e",
+        "wh": [
+          780,
+          723
+        ],
+        "view": "seat",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f193-thumb": {
+        "sha256": "e12deeaf395d5b9891cb8590e076b66c375bba1ac0ed396c6753fdd8dd863237",
+        "wh": [
+          854,
+          723
+        ],
+        "view": "thumb",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f193-topofrod": {
+        "sha256": "9ad737debcfbaa7f3dbbf838656629c543edba308bc6022e64e522f79c81c83f",
+        "wh": [
+          778,
+          700
+        ],
+        "view": "topofrod",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f23-ltip": {
+        "sha256": "635c77032e9ec80eb3f03aa14c18ebd4670659ba60ee878da713f6ab8b35ce31",
+        "wh": [
+          838,
+          723
+        ],
+        "view": "ltip",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 23,
+        "sceneFrame": 23,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f362-openhand": {
+        "sha256": "f3328c56d867c140ad0ec5a77b96f00dd7409c02c7c9b31158a90ad24a410e72",
+        "wh": [
+          882,
+          723
+        ],
+        "view": "openhand",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 362,
+        "sceneFrame": 362,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f412-uprightpalm": {
+        "sha256": "09b6738cb40aaa88fd2990b9274dd41378e0328468d211a0e58d22defea7c8db",
+        "wh": [
+          948,
+          723
+        ],
+        "view": "uprightpalm",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 412,
+        "sceneFrame": 412,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "hair-f193-back": {
+        "sha256": "f55395ac45f47119bddbbea9dccccc3873b1c681bc4cd6db46facaed81b40000",
+        "wh": [
+          682,
+          1050
+        ],
+        "view": "back",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "hair-f193-br": {
+        "sha256": "a562710cbc424ee12241969b3705c613eb6336c0fafa99d9d4e01444e264dc17",
+        "wh": [
+          682,
+          1050
+        ],
+        "view": "br",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "hair-f193-front": {
+        "sha256": "14d4dfb779c5e6be146661f69dc447bd93ed3c9c4ec462085bf501dcb216da6e",
+        "wh": [
+          682,
+          1050
+        ],
+        "view": "front",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "hair-f193-ql": {
+        "sha256": "68431abc739a4f3e03ac4aa9487e3cbf61e2ab313d785dd872a137578ef876a3",
+        "wh": [
+          682,
+          1050
+        ],
+        "view": "ql",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "hair-f193-qr": {
+        "sha256": "2a4b9b11437cb992c4f9e5e078ea54b20fa7889e538ae324fc8affaf29ab83e6",
+        "wh": [
+          682,
+          1050
+        ],
+        "view": "qr",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "hair-f193-right": {
+        "sha256": "3e5271507d619a6cada452fabe6520dd18978ee3aeca151c3bd5d5306de6fc42",
+        "wh": [
+          682,
+          1050
+        ],
+        "view": "right",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "rake-lateral": {
+        "sha256": "c29c5a18dc44160ae0f32c7821e2e168653c65dbcb2853f82093f39d1341b1d1",
+        "wh": [
+          684,
+          684
+        ],
+        "view": "A-lateral",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "isolated hand",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3,
+        "detail": "isolated hand by local point mask, selected faces from level 3"
+      },
+      "rake-plane": {
+        "sha256": "ffa11c76d1e9ffcea4e1e4c1611e10e568b6ad2826d85a710325746b92f363b1",
+        "wh": [
+          548,
+          684
+        ],
+        "view": "plane",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "isolated hand",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3,
+        "detail": "isolated hand by local point mask, selected faces from level 3"
+      },
+      "rake-ptilt": {
+        "sha256": "7759c4cc602aeb2a9ffc20e970be07e24c0347fab391c4adfaf44c1f6404fe28",
+        "wh": [
+          518,
+          700
+        ],
+        "view": "ptilt",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "wb-back": {
+        "sha256": "bfbdba2d99babb9efd297b9af3f51d474417c89cf861dfccdc1931a8c84ea57e",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "a2de5909bae7cf5daba97e42f30c8d1f53eba3c6713d774002bd43d2e7c3e8d5",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "0a28cce56d235c38fee67db150442df9dee6eed0ff5f1377fbc74c08af18df36",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "958087d2499bc7c0f14b2298b44fa744299642401b17853c42a8d72d1ac91ca3",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "d687fa3c6f80ed2a6b0044764221621b92d44a12d49648136e36b011a1fc97a4",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "1be85a8903f2c53558de6d6a64d9936e308b4a798844f59bee5778714d1c3263",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json",
+  "inspection_files": {
+    "inspections/B09w/measurements/SB09w-inspect-hand-1.json": {
+      "sha256": "3b756caa96df514d1416a66bcb7ba35a9a4c71a864125b0fe199c047588dcaf5",
+      "bytes": 259
+    },
+    "inspections/B09w/measurements/SB09w-inspect-hand-2.json": {
+      "sha256": "0c8cdea2e5b31b148a51c4036f723ccd72c4fd1c52ceea60d21eaa74ff5ca68c",
+      "bytes": 258
+    },
+    "inspections/B09w/measurements/SB09w-inspect-hand-3.json": {
+      "sha256": "ce8040b8433b6bc5fcf1e1ebd9d42932c0b5e7ad4fdb7d78f0f3029acd1a9967",
+      "bytes": 258
+    }
+  },
+  "inspection_paths_from": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S"
+}

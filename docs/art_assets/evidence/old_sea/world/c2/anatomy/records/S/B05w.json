@@ -1,0 +1,374 @@
+{
+  "id": "S/B05w",
+  "source": "ac44aa0e518e37873cb9821246e75fe145cc9865aae53e0fa66d80d99bd2374f",
+  "edit_package": {
+    "parent": "B05b2",
+    "source": "ac44aa0e518e37873cb9821246e75fe145cc9865aae53e0fa66d80d99bd2374f",
+    "layers": {
+      "cage.npz": "B05a/cage.npz",
+      "weights.npz": "B05w/weights.npz"
+    },
+    "operation": "B05w/operation.json",
+    "owners": {
+      "weights.npz": "B05w",
+      "joints.json": "A04c",
+      "pose.npz": "A04c",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B05w",
+    "branch": "S",
+    "parent": "B05b2",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 11214,
+    "coords_f32": "6c52a12392365ae15ed0fcd8e9236c233a4ba0071f293e05513de64412655098",
+    "faces": 11216,
+    "topology4": "ac9517912f4e70690b6157736339c1904d2816a9c02c8c73d729fa2e85c2f8d3",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "name": "胸侧、肩胛和上臂临时权重",
+      "peak": 0.10434033834411657,
+      "count": 467,
+      "domain": "weights",
+      "note": "same points, bones, joint transforms, skin weights only",
+      "pose_check": {
+        "height": [
+          1150,
+          1380
+        ],
+        "level": 1,
+        "samples": {
+          "0": {
+            "coord_mm": [
+              0.026,
+              33.272,
+              938.626
+            ],
+            "litres": 49.96788,
+            "contacts": 0
+          },
+          "1": {
+            "coord_mm": [
+              0.618,
+              -24.1,
+              938.262
+            ],
+            "litres": 50.1488,
+            "contacts": 0
+          },
+          "41": {
+            "coord_mm": [
+              30.376,
+              -27.374,
+              937.321
+            ],
+            "litres": 50.25556,
+            "contacts": 0
+          },
+          "54": {
+            "coord_mm": [
+              29.16,
+              -22.477,
+              941.442
+            ],
+            "litres": 50.42889,
+            "contacts": 24,
+            "overlap": [
+              [
+                -221.74,
+                363.03,
+                1204.51
+              ],
+              [
+                -211.28,
+                365.02,
+                1225.12
+              ],
+              [
+                -214.4,
+                363.92,
+                1220.88
+              ]
+            ]
+          },
+          "71": {
+            "coord_mm": [
+              28.452,
+              -17.245,
+              947.786
+            ],
+            "litres": 50.67054,
+            "contacts": 0
+          },
+          "126": {
+            "coord_mm": [
+              31.525,
+              -29.978,
+              935.036
+            ],
+            "litres": 50.15887,
+            "contacts": 0
+          },
+          "193": {
+            "coord_mm": [
+              30.448,
+              -29.076,
+              938.283
+            ],
+            "litres": 50.19401,
+            "contacts": 19,
+            "overlap": [
+              [
+                -273.87,
+                194.84,
+                1157.47
+              ],
+              [
+                -269.69,
+                197.67,
+                1159.59
+              ],
+              [
+                -271.5,
+                196.31,
+                1158.49
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "title": "侧肋受挤时的权重",
+    "status": "退修",
+    "comment": "下侧折痕减轻，抬肩时侧壁上方仍受挤。保留为后续校形的起点。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B05w2",
+      "B05r"
+    ],
+    "main": "f71-pit",
+    "weak": "f71-pitdown",
+    "log": {
+      "section": "B05　胸廓向前腋过渡",
+      "from_to": [
+        115,
+        144
+      ],
+      "focus": [
+        127,
+        129,
+        131,
+        133,
+        135
+      ]
+    },
+    "decision": "沿用这一版的可用部分。具体缺陷与下一版的改法见工序原文。未原样采纳该版。"
+  },
+  "files": {
+    "checksum": "sha256",
+    "cage.npz": "5311e2c0149e6b46a02d13c04a915127de372f1a28490e3eb04ecef742d44cbf",
+    "camera-record.json": "1c91479200712433fd5ad5dd15205f4e4e4f2a720d68acc06282752eabfd6587",
+    "weights.npz": "b768518ecce8ac91037f54897d060a89a3f4107600dc6991a808b0f95d7ca5f0",
+    "edit.blend": "ac44aa0e518e37873cb9821246e75fe145cc9865aae53e0fa66d80d99bd2374f",
+    "study.json": "0eff2b1fb1ad8f175eabef0dbf55a8c58065e7cc65067b313f7553597c769184"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/S/B05w",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B05w/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B05w/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B05w/camera-record.json",
+    "record": "B05w.json",
+    "process": "../../process.md",
+    "main": "../../views/S/B05w/f71-pit.jpg",
+    "weak": "../../views/S/B05w/f71-pitdown.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-edits.zip",
+    "directory": "../../views/S/B05w",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 11,
+    "files": {
+      "diag-c3-f71-pit": {
+        "sha256": "57ebc7423288514568ea94a2fcd8d654aedc3aa4e08e1f0597b4b9418852a725",
+        "wh": [
+          848,
+          679
+        ],
+        "view": "pit",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "trial": "diagnostic c3",
+        "sceneFrame": 71,
+        "cyclesSamples": 11,
+        "level": 3,
+        "diagnostic": "ordinary limit surface substituted before armature"
+      },
+      "diag-rigid-f71-pit": {
+        "sha256": "39257549aeaab22563876cd45df1a1b19296db25976f2cb652b345cc5ad8593d",
+        "wh": [
+          848,
+          679
+        ],
+        "view": "pit",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "trial": "diagnostic rigid",
+        "sceneFrame": 71,
+        "cyclesSamples": 11,
+        "level": 3,
+        "diagnostic": "local weight reassigned to Spine2"
+      },
+      "f126-wing": {
+        "sha256": "dee4da6f1298a82844f9700855853f857c8327dfde781811b28592017b0f7e86",
+        "wh": [
+          774,
+          679
+        ],
+        "view": "wing",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 126,
+        "sceneFrame": 126,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "f41-pit": {
+        "sha256": "7e7f85965dd706434d6225fc332a25516d4c6408993c2613fe3fc15233c057f9",
+        "wh": [
+          848,
+          679
+        ],
+        "view": "pit",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 41,
+        "sceneFrame": 41,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "f54-pit": {
+        "sha256": "ac5af3e09107514a363b6f5ec3f482b12dc96d21c41c23da55f4651f029d7b8c",
+        "wh": [
+          848,
+          679
+        ],
+        "view": "pit",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 54,
+        "sceneFrame": 54,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "f71-pit": {
+        "sha256": "ffe799a3610278ab50e1a8c3a19d10537187dece6899f150e5cbd4085bfb0fd6",
+        "wh": [
+          848,
+          679
+        ],
+        "view": "pit",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "sceneFrame": 71,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "f71-pitdown": {
+        "sha256": "b7d0a836c4290be411fcd486934da3330d5e1b5e501a1bc4d57857bd826e3aca",
+        "wh": [
+          746,
+          679
+        ],
+        "view": "pitdown",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "sceneFrame": 71,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "f71-pitside": {
+        "sha256": "a10d89f330fcb457a0659b1ad71eefb9b1c85e22c6f7cc87c5a6cd976d2c1c5e",
+        "wh": [
+          848,
+          679
+        ],
+        "view": "pitside",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "sceneFrame": 71,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "wb-back": {
+        "sha256": "238bf0b1cb24866ec9b93bf97f2a3428ee75a0c304d3334660c80275ff4c1985",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "03d87af4070eaece6418b43d1064dde9263cfd663a8461adde3995dc711dabb6",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "ac2b5df0431d521eafd39c857576dcd1bfff326fd4263fa44f0c3eaed959e73d",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "8569fa099f665ba6fd091984e7675c1b5734225ab997f2eef8147b6a925d8cca",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "f65bf93b4d810fdbe29107cb1a4fca46bfd5fdee27d03b2cd514c98e9b4bc11a",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "7cbad924d6ab45826b243a7609a50cd7d10aad956c8a8ada2580f5703509bf00",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

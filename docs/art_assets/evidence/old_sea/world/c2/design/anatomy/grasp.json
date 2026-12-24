@@ -1,0 +1,484 @@
+{
+  "unit": "1 grid = 2.1369 mm. Hand landmark proposal in the pose frame of posture.json, not captured anatomy. Offsets from rod.grip. X actor right, Y forward, Z up.",
+  "grip_world": [
+    117.9,
+    88.8,
+    536
+  ],
+  "wrist_offset": [
+    -2.9,
+    -33.8,
+    -7
+  ],
+  "shaft_radius": 5,
+  "notes": "p = four local drawing landmarks from proximal to distal pad. Thumb starts at its CMC region, others at MCP. ray = distances starting at wrist. radius = illustrative soft-tissue allowance along each finger, in grids. rod[] closest XY on each finger segment, dist from axis, gap = dist - 5 - radius. between[] minimum distance of centers of two finite segments less both allowances. Palm, phalange cross-sections and compression untested. Near-zero values are intended contact, not millimetric accuracy.",
+  "digits": [
+    {
+      "id": "thumb",
+      "name": "拇指",
+      "color": "#a75336",
+      "radius": 3.8,
+      "p": [
+        [
+          -8.8,
+          -25.4,
+          2.8
+        ],
+        [
+          -10.8,
+          -12.8,
+          13.9
+        ],
+        [
+          -9.68,
+          -0.6,
+          19.4
+        ],
+        [
+          -6.73,
+          7,
+          20.1
+        ]
+      ],
+      "ray": [
+        14.1919,
+        16.9106,
+        13.4292,
+        8.1825
+      ],
+      "rod": [
+        {
+          "j": 0,
+          "t": 1,
+          "nearest": [
+            -10.8,
+            -12.8
+          ],
+          "dist": 16.7475,
+          "gap": 7.9475
+        },
+        {
+          "j": 1,
+          "t": 1,
+          "nearest": [
+            -9.68,
+            -0.6
+          ],
+          "dist": 9.6986,
+          "gap": 0.8986
+        },
+        {
+          "j": 2,
+          "t": 0.4983,
+          "nearest": [
+            -8.2101,
+            3.1868
+          ],
+          "dist": 8.8069,
+          "gap": 0.0069
+        }
+      ],
+      "min_gap": 0.0069
+    },
+    {
+      "id": "index",
+      "name": "食指",
+      "color": "#49648b",
+      "radius": 3.6,
+      "p": [
+        [
+          9.8,
+          -3.4,
+          12.8
+        ],
+        [
+          8.9,
+          12.5,
+          11.6
+        ],
+        [
+          -2.2,
+          12.7,
+          11.9
+        ],
+        [
+          -9.3,
+          6.2,
+          11.85
+        ]
+      ],
+      "ray": [
+        38.4381,
+        15.9706,
+        11.1059,
+        9.6261
+      ],
+      "rod": [
+        {
+          "j": 0,
+          "t": 0.2479,
+          "nearest": [
+            9.5769,
+            0.5421
+          ],
+          "dist": 9.5922,
+          "gap": 0.9922
+        },
+        {
+          "j": 1,
+          "t": 0.7813,
+          "nearest": [
+            0.228,
+            12.6563
+          ],
+          "dist": 12.6583,
+          "gap": 4.0583
+        },
+        {
+          "j": 2,
+          "t": 0.7223,
+          "nearest": [
+            -7.3285,
+            8.0049
+          ],
+          "dist": 10.8529,
+          "gap": 2.2529
+        }
+      ],
+      "min_gap": 0.9922
+    },
+    {
+      "id": "middle",
+      "name": "中指",
+      "color": "#0d7169",
+      "radius": 3.7,
+      "p": [
+        [
+          10,
+          -4.8,
+          3.8
+        ],
+        [
+          8.9,
+          12.7,
+          3.2
+        ],
+        [
+          -3.55,
+          10.98,
+          3.38
+        ],
+        [
+          -8.29,
+          3.1,
+          3.42
+        ]
+      ],
+      "ray": [
+        33.5269,
+        17.5448,
+        12.5695,
+        9.1958
+      ],
+      "rod": [
+        {
+          "j": 0,
+          "t": 0.309,
+          "nearest": [
+            9.6601,
+            0.6072
+          ],
+          "dist": 9.6792,
+          "gap": 0.9792
+        },
+        {
+          "j": 1,
+          "t": 0.8398,
+          "nearest": [
+            -1.555,
+            11.2556
+          ],
+          "dist": 11.3625,
+          "gap": 2.6625
+        },
+        {
+          "j": 2,
+          "t": 0.8242,
+          "nearest": [
+            -7.4567,
+            4.4854
+          ],
+          "dist": 8.7017,
+          "gap": 0.0017
+        }
+      ],
+      "min_gap": 0.0017
+    },
+    {
+      "id": "ring",
+      "name": "无名指",
+      "color": "#7f6a36",
+      "radius": 3.5,
+      "p": [
+        [
+          9.8,
+          -6.7,
+          -4.72
+        ],
+        [
+          8.7,
+          11.5,
+          -4.99
+        ],
+        [
+          -3,
+          11.3,
+          -4.86
+        ],
+        [
+          -7.95,
+          3.33,
+          -4.85
+        ]
+      ],
+      "ray": [
+        30.015,
+        18.2352,
+        11.7024,
+        9.3821
+      ],
+      "rod": [
+        {
+          "j": 0,
+          "t": 0.3992,
+          "nearest": [
+            9.3609,
+            0.5658
+          ],
+          "dist": 9.3779,
+          "gap": 0.8779
+        },
+        {
+          "j": 1,
+          "t": 0.7602,
+          "nearest": [
+            -0.194,
+            11.348
+          ],
+          "dist": 11.3496,
+          "gap": 2.8496
+        },
+        {
+          "j": 2,
+          "t": 0.8544,
+          "nearest": [
+            -7.2295,
+            4.4901
+          ],
+          "dist": 8.5104,
+          "gap": 0.0104
+        }
+      ],
+      "min_gap": 0.0104
+    },
+    {
+      "id": "little",
+      "name": "小指",
+      "color": "#92627b",
+      "radius": 3.02,
+      "p": [
+        [
+          8.8,
+          -8.35,
+          -12.9
+        ],
+        [
+          8.8,
+          6.45,
+          -12.66
+        ],
+        [
+          1.46,
+          10.35,
+          -12.12
+        ],
+        [
+          -6.3,
+          6.43,
+          -12.8
+        ]
+      ],
+      "ray": [
+        28.6252,
+        14.8019,
+        8.3293,
+        8.7205
+      ],
+      "rod": [
+        {
+          "j": 0,
+          "t": 0.5642,
+          "nearest": [
+            8.8,
+            0
+          ],
+          "dist": 8.8,
+          "gap": 0.78
+        },
+        {
+          "j": 1,
+          "t": 0.5708,
+          "nearest": [
+            4.61,
+            8.6763
+          ],
+          "dist": 9.825,
+          "gap": 1.805
+        },
+        {
+          "j": 2,
+          "t": 0.6867,
+          "nearest": [
+            -3.8686,
+            7.6582
+          ],
+          "dist": 8.5799,
+          "gap": 0.5599
+        }
+      ],
+      "min_gap": 0.5599
+    }
+  ],
+  "between": [
+    {
+      "which": [
+        "thumb",
+        "index"
+      ],
+      "gap": 0.9088,
+      "segments_and_fractions": [
+        2,
+        2,
+        0.9026,
+        0.8165
+      ]
+    },
+    {
+      "which": [
+        "thumb",
+        "middle"
+      ],
+      "gap": 8.6732,
+      "segments_and_fractions": [
+        1,
+        2,
+        0.7716,
+        1
+      ]
+    },
+    {
+      "which": [
+        "thumb",
+        "ring"
+      ],
+      "gap": 16.5296,
+      "segments_and_fractions": [
+        1,
+        2,
+        0.537,
+        1
+      ]
+    },
+    {
+      "which": [
+        "thumb",
+        "little"
+      ],
+      "gap": 22.2807,
+      "segments_and_fractions": [
+        0,
+        0,
+        0.0187,
+        0
+      ]
+    },
+    {
+      "which": [
+        "index",
+        "middle"
+      ],
+      "gap": 1.0883,
+      "segments_and_fractions": [
+        0,
+        0,
+        1,
+        0.9723
+      ]
+    },
+    {
+      "which": [
+        "index",
+        "ring"
+      ],
+      "gap": 9.5213,
+      "segments_and_fractions": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "which": [
+        "index",
+        "little"
+      ],
+      "gap": 17.4,
+      "segments_and_fractions": [
+        1,
+        1,
+        0.6084,
+        1
+      ]
+    },
+    {
+      "which": [
+        "middle",
+        "ring"
+      ],
+      "gap": 1.0217,
+      "segments_and_fractions": [
+        1,
+        1,
+        0.6442,
+        0.6758
+      ]
+    },
+    {
+      "which": [
+        "middle",
+        "little"
+      ],
+      "gap": 8.7641,
+      "segments_and_fractions": [
+        1,
+        1,
+        0.5944,
+        1
+      ]
+    },
+    {
+      "which": [
+        "ring",
+        "little"
+      ],
+      "gap": 0.7628,
+      "segments_and_fractions": [
+        1,
+        1,
+        0.6135,
+        1
+      ]
+    }
+  ]
+}

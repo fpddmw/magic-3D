@@ -1,0 +1,486 @@
+{
+ "revision": "M09",
+ "source": "Studio R08 / 33b / 01b / 05",
+ "rate": 30.0,
+ "clips": 44,
+ "base_m04_sha256": "f7f7087be391bd581385947d45a3fec91a0d6334002bca080c5d2e16c7c1effe",
+ "sha256": "cd73f4f78fff3336ac6afd1187bd10c93b3863f023c5ab0b67ebd632802c39a3",
+ "blender": "4.5.3",
+ "godot": "4.5.1 Forward+ · Metal",
+ "release": "Rebuilt from R08 frame 781 via gaits/assemble.json",
+ "portable": {
+  "unmodified": [
+   "format",
+   "binding",
+   "fps",
+   "clips",
+   "names",
+   "active",
+   "blocks"
+  ],
+  "grip_local_endpoints_deviation_mm": [
+   0.00010639590091919478,
+   0.00010639590077785102
+  ]
+ },
+ "volume": {
+  "frames": 1626,
+  "rank": 14,
+  "blended_vertices": 75406,
+  "temporal_sample_points": 6144,
+  "max_bind_residual_mm": 2.560044,
+  "rms_bind_residual_mm": 0.099347
+ },
+ "sample": "Blender L2 vs GLB re-import L2, per-vertex nearest-neighbor distances in both directions. Six poses, not all frames. Camera values are azimuth, elevation, distance, centre height, vertical FOV, lateral offset.",
+ "selected": [
+  {
+   "clip": "A01 静息 05",
+   "frame": 1,
+   "camera": [
+    -71,
+    4,
+    6.82,
+    0.86,
+    18.5,
+    0
+   ],
+   "vertices": [
+    179426,
+    225661
+   ],
+   "source_to_return_mm": 0.1802,
+   "return_to_source_mm": 0.1802,
+   "floor_mm": [
+    0.0144,
+    0.0119
+   ],
+   "minimum_weight": -0.507127,
+   "godot_max_weight_delta": 4.440892098500626e-16
+  },
+  {
+   "clip": "A04 步行一周期",
+   "frame": 10,
+   "camera": [
+    -142,
+    9,
+    5.9,
+    0.86,
+    21,
+    0
+   ],
+   "vertices": [
+    179426,
+    225661
+   ],
+   "source_to_return_mm": 0.5629,
+   "return_to_source_mm": 0.5629,
+   "floor_mm": [
+    0.0141,
+    0.0182
+   ],
+   "minimum_weight": -0.295411,
+   "godot_max_weight_delta": 5.960464499743523e-08
+  },
+  {
+   "clip": "B01 慢跑",
+   "frame": 10,
+   "camera": [
+    -90,
+    3,
+    7.44,
+    0.86,
+    18.5,
+    0
+   ],
+   "vertices": [
+    179426,
+    225661
+   ],
+   "source_to_return_mm": 0.8524,
+   "return_to_source_mm": 0.8524,
+   "floor_mm": [
+    30.6399,
+    30.6397
+   ],
+   "minimum_weight": -0.931625,
+   "godot_max_weight_delta": 1.3038516044963644e-07
+  },
+  {
+   "clip": "B02 快跑",
+   "frame": 6,
+   "camera": [
+    -90,
+    3,
+    7.44,
+    0.86,
+    18.5,
+    0
+   ],
+   "vertices": [
+    179426,
+    225661
+   ],
+   "source_to_return_mm": 0.9713,
+   "return_to_source_mm": 0.9713,
+   "floor_mm": [
+    -0.1337,
+    0.2969
+   ],
+   "minimum_weight": -0.97666,
+   "godot_max_weight_delta": 8.195638633023972e-08
+  },
+  {
+   "clip": "B25 跑左转弯 右",
+   "frame": 12,
+   "camera": [
+    103,
+    9,
+    6.98,
+    0.86,
+    18.5,
+    0
+   ],
+   "vertices": [
+    179426,
+    225661
+   ],
+   "source_to_return_mm": 0.9105,
+   "return_to_source_mm": 0.9105,
+   "floor_mm": [
+    42.7564,
+    42.7561
+   ],
+   "minimum_weight": -0.528572,
+   "godot_max_weight_delta": 5.960464510845753e-08
+  },
+  {
+   "clip": "B07 右脚收快跑",
+   "frame": 11,
+   "camera": [
+    -56,
+    5,
+    7.28,
+    0.86,
+    18.5,
+    0
+   ],
+   "vertices": [
+    179426,
+    225661
+   ],
+   "source_to_return_mm": 0.4223,
+   "return_to_source_mm": 0.4223,
+   "floor_mm": [
+    43.5663,
+    43.5662
+   ],
+   "minimum_weight": -0.560336,
+   "godot_max_weight_delta": 5.960464474763505e-08
+  }
+ ],
+ "passage": {
+  "fps": 60,
+  "frames": 1003,
+  "angles": [
+   [
+    180,
+    6,
+    7,
+    0.86,
+    18.5
+   ],
+   [
+    -90,
+    3,
+    7.48,
+    0.86,
+    18.5
+   ]
+  ],
+  "day": "2026-12-22",
+  "description": "Driven by the same gait controller as the V key. Index starts at 0.",
+  "cuts": [
+   [
+    0,
+    "05   静息"
+   ],
+   [
+    72,
+    "提杖起步"
+   ],
+   [
+    166,
+    "步行"
+   ],
+   [
+    256,
+    "加速"
+   ],
+   [
+    286,
+    "慢跑"
+   ],
+   [
+    406,
+    "放开步幅"
+   ],
+   [
+    428,
+    "快跑"
+   ],
+   [
+    548,
+    "收步入弯"
+   ],
+   [
+    618,
+    "出弯"
+   ],
+   [
+    714,
+    "慢跑转步行"
+   ],
+   [
+    846,
+    "收步"
+   ],
+   [
+    912,
+    "落杖回到 05"
+   ]
+  ]
+ },
+ "manual": {
+  "fps": 60,
+  "frames": 590,
+  "note": "Simulated key events delivered through the displayed player's input handler. Zero-based frame. Fields are key, down, shift, ctrl, optional alt. Actual transitions give presentation frame, clip number, name and world XZ in metres.",
+  "events": {
+   "12": [
+    [
+     "W",
+     1,
+     1,
+     0
+    ]
+   ],
+   "74": [
+    [
+     "Ctrl",
+     1,
+     1,
+     1
+    ]
+   ],
+   "155": [
+    [
+     "D",
+     1,
+     1,
+     1
+    ]
+   ],
+   "255": [
+    [
+     "W",
+     0,
+     0,
+     0
+    ]
+   ],
+   "353": [
+    [
+     "W",
+     1,
+     0,
+     0,
+     1
+    ]
+   ],
+   "391": [
+    [
+     "Shift",
+     1,
+     1,
+     0
+    ]
+   ],
+   "476": [
+    [
+     "Q",
+     1,
+     1,
+     0
+    ]
+   ],
+   "532": [
+    [
+     "W",
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "transitions": [
+   [
+    0,
+    1,
+    "A01 静息 05",
+    0.0,
+    0.0
+   ],
+   [
+    12,
+    15,
+    "B03 右脚起跑",
+    0.0,
+    0.000264204514678568
+   ],
+   [
+    45,
+    13,
+    "B01 慢跑",
+    0.0,
+    0.246000021696091
+   ],
+   [
+    93,
+    25,
+    "B13 放开快跑 右",
+    0.0,
+    2.10599994659424
+   ],
+   [
+    115,
+    14,
+    "B02 快跑",
+    0.0,
+    3.29899978637695
+   ],
+   [
+    155,
+    28,
+    "B16 快跑降速 左",
+    0.0,
+    6.0989990234375
+   ],
+   [
+    177,
+    39,
+    "B27 跑右转弯 右",
+    0.0,
+    7.21999883651733
+   ],
+   [
+    225,
+    25,
+    "B13 放开快跑 右",
+    -1.02687478065491,
+    8.24687385559082
+   ],
+   [
+    247,
+    14,
+    "B02 快跑",
+    -2.21987462043762,
+    8.24687385559082
+   ],
+   [
+    267,
+    19,
+    "B07 右脚收快跑",
+    -3.61987447738647,
+    8.24687385559082
+   ],
+   [
+    341,
+    12,
+    "A12 落杖",
+    -5.06933498382568,
+    8.19656658172607
+   ],
+   [
+    353,
+    3,
+    "A03 左脚先迈",
+    -5.06937026977539,
+    8.19656658172607
+   ],
+   [
+    422,
+    4,
+    "A04 步行一周期",
+    -5.65283489227295,
+    8.19656658172607
+   ],
+   [
+    440,
+    21,
+    "B09 走入慢跑 右",
+    -5.96533489227295,
+    8.19656658172607
+   ],
+   [
+    470,
+    13,
+    "B01 慢跑",
+    -6.7623348236084,
+    8.19656658172607
+   ],
+   [
+    494,
+    41,
+    "B29 跑左折返 右",
+    -7.69233512878418,
+    8.19656658172607
+   ],
+   [
+    542,
+    17,
+    "B05 右脚收慢跑",
+    -8.94196033477783,
+    9.04032802581787
+   ]
+  ]
+ },
+ "timing": {
+  "device": "Apple M6 (Apple9)",
+  "scope": "Single visible character in isolated study, UI and shadows, 1920x1080 viewport, 1152x648 window, VSync off, no pixel readback, 44 warmup and following 180 callbacks at a 1/60 step. Opening section only. Not separate GPU time or gameplay.",
+  "n": 180,
+  "ms": {
+   "median": 4.312,
+   "p95": 6.06,
+   "max": 12.737
+  },
+  "last_video_memory_bytes": 476692480.0
+ },
+ "reimport": {
+  "procedure": "Blender 4.5.3. Reopen Volume_* slider minimum to -1, prior to playing imported takes and morph tracks. No keys changed.",
+  "before": [
+   {
+    "clip": "A01 静息 05",
+    "peak_mm": 0.1802
+   },
+   {
+    "clip": "A04 步行一周期",
+    "peak_mm": 0.5571
+   },
+   {
+    "clip": "B01 慢跑",
+    "peak_mm": 4.581
+   },
+   {
+    "clip": "B02 快跑",
+    "peak_mm": 6.5228
+   },
+   {
+    "clip": "B25 跑左转弯 右",
+    "peak_mm": 1.0989
+   },
+   {
+    "clip": "B07 右脚收快跑",
+    "peak_mm": 1.4331
+   }
+  ]
+ }
+}

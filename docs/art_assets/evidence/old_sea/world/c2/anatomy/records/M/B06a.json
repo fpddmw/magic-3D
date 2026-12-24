@@ -1,0 +1,477 @@
+{
+  "id": "M/B06a",
+  "source": "f5f1aa0db5304b7b680580243e9c4dcb0bc68767e68e7d1c550ec5ef1f5397af",
+  "edit_package": {
+    "parent": "B06p",
+    "source": "f5f1aa0db5304b7b680580243e9c4dcb0bc68767e68e7d1c550ec5ef1f5397af",
+    "layers": {
+      "B06a.json": "B06a/B06a.json",
+      "cage.npz": "B06a/cage.npz"
+    },
+    "operation": "B06a/operation.json",
+    "owners": {
+      "weights.npz": "B06p",
+      "joints.json": "B06p",
+      "pose.npz": "B06p",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B06a",
+    "branch": "M",
+    "parent": "B06p",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 13380,
+    "coords_f32": "c4c0eba3860b4f7b185c79ff554005e8aa45c34ccaec021a18eafe0107eca8bc",
+    "faces": 13378,
+    "topology4": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "layer": "B06a",
+      "name": "髋下内收与股前后厚度",
+      "max_mm": 11.961857736892291,
+      "count": 792,
+      "topology": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+      "domain": "cage",
+      "left_peak": [
+        19.23,
+        48.35,
+        821.56
+      ],
+      "right_peak": [
+        -19.23,
+        48.35,
+        821.56
+      ],
+      "pose_check": {
+        "height": [
+          665,
+          1030
+        ],
+        "level": 1,
+        "samples": {
+          "0": {
+            "coord_mm": [
+              0.051,
+              33.274,
+              941.337
+            ],
+            "litres": 50.85435,
+            "contacts": 0
+          },
+          "1": {
+            "coord_mm": [
+              0.606,
+              -23.888,
+              940.593
+            ],
+            "litres": 50.98995,
+            "contacts": 0
+          },
+          "23": {
+            "coord_mm": [
+              31.677,
+              -29.684,
+              937.306
+            ],
+            "litres": 51.00477,
+            "contacts": 0
+          },
+          "69": {
+            "coord_mm": [
+              28.529,
+              -17.564,
+              949.598
+            ],
+            "litres": 51.52079,
+            "contacts": 0
+          },
+          "160": {
+            "coord_mm": [
+              -31.179,
+              -17.227,
+              936.257
+            ],
+            "litres": 50.99599,
+            "contacts": 0
+          },
+          "193": {
+            "coord_mm": [
+              30.832,
+              -28.683,
+              940.179
+            ],
+            "litres": 50.98339,
+            "contacts": 0
+          },
+          "226": {
+            "coord_mm": [
+              80.394,
+              -34.103,
+              929.813
+            ],
+            "litres": 50.97822,
+            "contacts": 0
+          },
+          "236": {
+            "coord_mm": [
+              84.104,
+              -31.341,
+              933.453
+            ],
+            "litres": 50.95631,
+            "contacts": 0
+          },
+          "248": {
+            "coord_mm": [
+              86.55,
+              -18.58,
+              946.214
+            ],
+            "litres": 50.93181,
+            "contacts": 0
+          },
+          "254": {
+            "coord_mm": [
+              87.12,
+              -13.014,
+              951.0
+            ],
+            "litres": 50.92779,
+            "contacts": 0
+          },
+          "257": {
+            "coord_mm": [
+              87.142,
+              -10.795,
+              952.476
+            ],
+            "litres": 50.92782,
+            "contacts": 0
+          },
+          "270": {
+            "coord_mm": [
+              85.96,
+              -9.035,
+              949.764
+            ],
+            "litres": 50.9327,
+            "contacts": 0
+          },
+          "291": {
+            "coord_mm": [
+              80.129,
+              -33.914,
+              929.879
+            ],
+            "litres": 50.97803,
+            "contacts": 0
+          },
+          "319": {
+            "coord_mm": [
+              31.677,
+              -29.684,
+              937.306
+            ],
+            "litres": 51.00477,
+            "contacts": 0
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "title": "髋至大腿的轮廓",
+    "status": "保留",
+    "comment": "单腿承重时从背面看臀腿交接。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B06b"
+    ],
+    "main": "clay-femur",
+    "weak": "f257-backload",
+    "log": {
+      "section": "B06　从骨盆到大腿",
+      "from_to": [
+        145,
+        162
+      ],
+      "focus": [
+        151,
+        153
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B06a.json": "c94bf5dad755daab5391d4a5bf191f04f26ef37be1112696b551bebc531c56de",
+    "cage.npz": "3a0944f690ad82b75250bd67057c9a7e6b4f0d44c78b900654616352da7d8422",
+    "camera-record.json": "0f296f80b91eedee39d108554f0100114a2ff54f200880a4dcb88d71c5173e7f",
+    "edit.blend": "f5f1aa0db5304b7b680580243e9c4dcb0bc68767e68e7d1c550ec5ef1f5397af",
+    "study.json": "6a93536ac5a9c0c272e93feaf19d7e0806474b7679c264c857bcefcd827bdfb0"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/M/B06a",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B06a/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B06a/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B06a/camera-record.json",
+    "record": "B06a.json",
+    "process": "../../process.md",
+    "main": "../../views/M/B06a/clay-femur.jpg",
+    "weak": "../../views/M/B06a/f257-backload.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+    "directory": "../../views/M/B06a",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 16,
+    "files": {
+      "clay-femur": {
+        "sha256": "7093111ee18218e77d69b07151eff1559eef7ab61e2070625e103eed07c64c2c",
+        "wh": [
+          664,
+          801
+        ],
+        "view": "femur",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-frontquad": {
+        "sha256": "e8b2c430503f6ea6a4012135a330b7239e6c0a5274c1df96e271ca7b6457529e",
+        "wh": [
+          680,
+          809
+        ],
+        "view": "frontquad",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "clay-glute": {
+        "sha256": "685c734fef5d082a8eda76e6d7986b36bcd08e088d602c57e9e0668c886fe029",
+        "wh": [
+          1020,
+          809
+        ],
+        "view": "glute",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "clay-groove": {
+        "sha256": "038a4930d806730de22eaf3f053239c9c39ab717d0ccfabb683e70483302e4e9",
+        "wh": [
+          664,
+          801
+        ],
+        "view": "groove",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-outerquad": {
+        "sha256": "13da9930b541dd14dbe10905729f3468260e52b1d60ef0112de0ec29491aed94",
+        "wh": [
+          664,
+          809
+        ],
+        "view": "outerquad",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "clay-thigh": {
+        "sha256": "61957bb818d6404fd9ffcd2b9d1fede056b7069d363f469d7bee3788d1e6ff0d",
+        "wh": [
+          568,
+          801
+        ],
+        "view": "thigh",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f236-load": {
+        "sha256": "cd7d0fa7a365ecf3fb500cc323b293334df37b6221d7b26c6ced7553690e6b21",
+        "wh": [
+          728,
+          801
+        ],
+        "view": "load",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 236,
+        "sceneFrame": 236,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f257-backload": {
+        "sha256": "b766eaff4efd40e8847109500f7a3873579eaeac785c558e1c24fe77f930b630",
+        "wh": [
+          736,
+          801
+        ],
+        "view": "backload",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f257-backswing": {
+        "sha256": "2ceb962abbcd636e5d5e7612b8554b38638f36cb92947a7a0595dc64c6763814",
+        "wh": [
+          632,
+          809
+        ],
+        "view": "backswing",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "f257-load": {
+        "sha256": "0cf681fe2bf87e8a316f04b2dda0a92ff6eb2c7b4584a9511cd02476fb9361d5",
+        "wh": [
+          728,
+          801
+        ],
+        "view": "load",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f270-step3": {
+        "sha256": "7d308bfc1e9120dc9ea087a941acf154c2d06e4a9c77c8413e8fec021040f5b5",
+        "wh": [
+          432,
+          801
+        ],
+        "view": "step3",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 270,
+        "sceneFrame": 270,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "rake-groove": {
+        "sha256": "f45a50e8d86e32ec9d8ec0aeb044cc74a50db14b1eaf315f11682c6153fc23e7",
+        "wh": [
+          672,
+          809
+        ],
+        "view": "groove",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "soft-ext": {
+        "sha256": "29763ce5b562cbb82e05e03d3267f593c5582a3c33fd1c10e493def7c2579e27",
+        "wh": [
+          648,
+          809
+        ],
+        "view": "ext",
+        "light": "soft",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "wb-back": {
+        "sha256": "5bb44f8238e341584c52cab922c0d157d26dda7bbc2b4d85862475dee16cb26d",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "a4c2b471fe3ede129758b030be2c0e1defab0a2f719d2820aa920b84b7fdd608",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "d58f4c45a3d2298b5bcd1fe78969886a0016679780c57071191553c71b09a1f4",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "44ce211d904783831a37111fde6877639ff629830d74fb10bc4bb2a0d5d2b78d",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "8374bd7b7852a0dccb8d4980777151f2abd54c4851b566ca140c8149dcfd64cb",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "78453e434efdb92271a7d592a532242ddd992df1e80a12668032bc658fedb7ef",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

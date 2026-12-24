@@ -1,0 +1,243 @@
+{
+  "id": "S/B07d",
+  "source": "62d00832eefd55a379927db667eea8d52514aad419c158273d9d3f93d34d07e4",
+  "edit_package": {
+    "parent": "B07c",
+    "source": "62d00832eefd55a379927db667eea8d52514aad419c158273d9d3f93d34d07e4",
+    "layers": {
+      "B07d.json": "B07d/B07d.json",
+      "cage.npz": "B07d/cage.npz"
+    },
+    "operation": "B07d/operation.json",
+    "owners": {
+      "weights.npz": "B07w",
+      "joints.json": "B06p",
+      "pose.npz": "B06p",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B07d",
+    "branch": "S",
+    "parent": "B07c",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 11214,
+    "coords_f32": "cd56894fb9519f7aa15aaef9d7dda76736efc223577c18b800df286b7d2b9f94",
+    "faces": 11216,
+    "topology4": "ac9517912f4e70690b6157736339c1904d2816a9c02c8c73d729fa2e85c2f8d3",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "layer": "B07d",
+      "name": "分趾根部相向的边环",
+      "max_mm": 3.238254064746156,
+      "count": 872,
+      "topology": "ac9517912f4e70690b6157736339c1904d2816a9c02c8c73d729fa2e85c2f8d3",
+      "domain": "cage",
+      "left_peak": [
+        115.6,
+        155.32,
+        19.03
+      ],
+      "right_peak": [
+        -115.39,
+        155.17,
+        18.92
+      ]
+    }
+  },
+  "review": {
+    "title": "趾缝与前掌",
+    "status": "保留",
+    "comment": "检查原网和雕刻层各自的趾间挤压。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B07d2"
+    ],
+    "main": "clay-small",
+    "weak": "clay-big",
+    "log": {
+      "section": "B07　膝、小腿和脚",
+      "from_to": [
+        163,
+        208
+      ],
+      "focus": [
+        185,
+        187,
+        189,
+        191
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B07d.json": "94db9884e29bc335c75c47ad5eda43949218c70c6d2bc1d1f338a3ecedc0d262",
+    "cage.npz": "6eaf59f2e14b2c2031c28dd98032f421be6abd02a7b427edc294ba89e9a60ef5",
+    "camera-record.json": "159619d622884950f80fbea262789519b9058f696e0778ece3439741d5c1c9ec",
+    "edit.blend": "62d00832eefd55a379927db667eea8d52514aad419c158273d9d3f93d34d07e4",
+    "study.json": "ab08f2a20c9648e7221f7bd3934274066763c63a28fc490e8d603520aada03f4"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/S/B07d",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B07d/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B07d/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B07d/camera-record.json",
+    "record": "B07d.json",
+    "process": "../../process.md",
+    "main": "../../views/S/B07d/clay-small.jpg",
+    "weak": "../../views/S/B07d/clay-big.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-edits.zip",
+    "directory": "../../views/S/B07d",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 9,
+    "files": {
+      "clay-big": {
+        "sha256": "565631c927093c616e229e99b3ef824c3006c7d28f6b4a845c96e63cde583f3a",
+        "wh": [
+          806,
+          790
+        ],
+        "view": "big",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "clay-rollfoot": {
+        "sha256": "cba5fb1c57ee176de5b7f242e2c20b90b7b4dc483ee3d9d610bc8cb48be16fd5",
+        "wh": [
+          1058,
+          790
+        ],
+        "view": "rollfoot",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "clay-small": {
+        "sha256": "381ea68e7160302998c49033fb1b9c4376f0ced5f790e8eb596c3a8e2d6a509f",
+        "wh": [
+          822,
+          790
+        ],
+        "view": "A-small",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "clay-soles": {
+        "sha256": "d226e9bbc6285c0a710c331b375a6370ce48eb32d5c0149728863a52e21f19d8",
+        "wh": [
+          940,
+          790
+        ],
+        "view": "soles",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "f226-plantar": {
+        "sha256": "795b2e06c7e50b9e64df4c92fdf135e66c0dc4ed41ffc0406ba3797314f88694",
+        "wh": [
+          1390,
+          790
+        ],
+        "view": "plantar",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 226,
+        "sceneFrame": 226,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "f257-plantlift": {
+        "sha256": "22b98fd2a2a8175d9779126c2e8c557d8102793ce3fb75fdc13db51a511cdafa",
+        "wh": [
+          838,
+          790
+        ],
+        "view": "plantlift",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "wb-back": {
+        "sha256": "66bae7aeb4cc0619a0819305b71345dde2037de28daad3de022390d0482d1a23",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "9bfb72fca0fa01e63c67ae0a6eedd876edd3e015ac181ccee86860f71654ceea",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "ecdb050a7d9133af65fa1c22bb5acff1f7a00245420181639108511a2459dfec",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "8b665fe77e406c72d99963afb494ace8f460ab478e3f3c1bb5b403cd371555d4",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "3f4ddb8c27271d60f8cadd098f56a408ac149380cbae785abd05c0bac5462211",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "389306df9b7ac8f5f4bac2da1f879c7eedd0c129928e6537a8a07b008e123612",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json",
+  "inspection_files": {
+    "inspections/B07d/measurements/SB07d-soles.json": {
+      "sha256": "8c5e9a8db0b5f89a6996fd07194180f4f71b1c7805f46c4ed43bfbceecee7021",
+      "bytes": 3727
+    }
+  },
+  "inspection_paths_from": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S"
+}

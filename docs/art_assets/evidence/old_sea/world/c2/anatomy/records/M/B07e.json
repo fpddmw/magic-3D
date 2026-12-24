@@ -1,0 +1,319 @@
+{
+  "id": "M/B07e",
+  "source": "d19556b3014f062f232beb297fe7459bac415958487fc7d787faf16d20be82fe",
+  "edit_package": {
+    "parent": "B07d",
+    "source": "d19556b3014f062f232beb297fe7459bac415958487fc7d787faf16d20be82fe",
+    "layers": {
+      "B07e.json": "B07e/B07e.json",
+      "cage.npz": "B07e/cage.npz"
+    },
+    "operation": "B07e/operation.json",
+    "owners": {
+      "weights.npz": "B07w",
+      "joints.json": "B06p",
+      "pose.npz": "B06p",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B07e",
+    "branch": "M",
+    "parent": "B07d",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 13380,
+    "coords_f32": "4e19a71825c694e6b3a7b531a514b169f58588a0065b22dcea77e78ae354e6ca",
+    "faces": 13378,
+    "topology4": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "layer": "B07e",
+      "name": "足弓、第五跖骨与跟垫",
+      "max_mm": 3.978917615958516,
+      "count": 2206,
+      "topology": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+      "domain": "cage",
+      "left_peak": [
+        80.58,
+        97.79,
+        48.38
+      ],
+      "right_peak": [
+        -80.58,
+        97.79,
+        48.38
+      ]
+    }
+  },
+  "review": {
+    "title": "足弓落地",
+    "status": "保留",
+    "comment": "后跟、前掌和足弓分开看。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B07f"
+    ],
+    "main": "clay-higharch",
+    "weak": "f193-flankfeet",
+    "log": {
+      "section": "B07　膝、小腿和脚",
+      "from_to": [
+        163,
+        208
+      ],
+      "focus": [
+        193,
+        195
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B07e.json": "dc168e477a65c6bb29dc7837293a9ce4d500662f9fdc7306ff3ca2500ce4ba6e",
+    "cage.npz": "4cbea78f22a0d7763afaa022f8bb01e6c37ead0f3559e8034eec33aa9c4f199b",
+    "camera-record.json": "6d530c2a9d6d790f41747723e89e7dc9e07ed14e24e2781ad56f7a590e66d532",
+    "edit.blend": "d19556b3014f062f232beb297fe7459bac415958487fc7d787faf16d20be82fe",
+    "study.json": "6672eda698b0fc1b071443a917e7d03a64b3ffd542bfe6f81d823d1d05d8ca64"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/M/B07e",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B07e/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B07e/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B07e/camera-record.json",
+    "record": "B07e.json",
+    "process": "../../process.md",
+    "main": "../../views/M/B07e/clay-higharch.jpg",
+    "weak": "../../views/M/B07e/f193-flankfeet.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+    "directory": "../../views/M/B07e",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 14,
+    "files": {
+      "clay-heelview": {
+        "sha256": "f7cb500115ad3e697a0d2a1fb20c39359989bc0bc567207f65e8eac41fa7da6d",
+        "wh": [
+          1024,
+          737
+        ],
+        "view": "heelview",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-higharch": {
+        "sha256": "adfe213153db3c07e902238b103348b0e33ccb067abea5aa7eb5d230c33b3fae",
+        "wh": [
+          1348,
+          737
+        ],
+        "view": "higharch",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-overtoes": {
+        "sha256": "e31b54901525b390d6511c4972b36dbbca1120d3f8695cf4f4155d8e01891adb",
+        "wh": [
+          1466,
+          737
+        ],
+        "view": "overtoes",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-rollfoot": {
+        "sha256": "8b4bb8b1ac88de0fe1e18113872aec7001a7c4155454c6605dfec3bb6bcbe8ea",
+        "wh": [
+          988,
+          737
+        ],
+        "view": "rollfoot",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-soles": {
+        "sha256": "4445c8bdcd2fdb62abba6754c9e3d766be689875618ea77bdc1aa7d35574e22a",
+        "wh": [
+          878,
+          737
+        ],
+        "view": "soles",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-talus": {
+        "sha256": "caaebfef108f337031795e67ef130a47c7703dfd16568252dc4c1de1271f33c2",
+        "wh": [
+          870,
+          737
+        ],
+        "view": "talus",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f193-flankfeet": {
+        "sha256": "cf6a23ccbb0f9cd1c9239c9b648ee03ab3a1d0186e0ab2dc6ef7e71e944bc76f",
+        "wh": [
+          1798,
+          737
+        ],
+        "view": "flankfeet",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f193-stancefeet": {
+        "sha256": "747f845b2dfb3ef920e24aef93b260ce2e1bea1d5c335d3bd09ab2a72208d5bf",
+        "wh": [
+          1600,
+          737
+        ],
+        "view": "stancefeet",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f226-five": {
+        "sha256": "dee9d6a75fc6a1cfe466007c8b07a414bead6cb08355349e8cbbdb1b550c0da5",
+        "wh": [
+          1548,
+          737
+        ],
+        "view": "five",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 226,
+        "sceneFrame": 226,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f226-plantar": {
+        "sha256": "8ad07c0be32c0e44b7861fd68962937f21fa7ddbc8da3e694efeaed0f667e736",
+        "wh": [
+          1298,
+          737
+        ],
+        "view": "plantar",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 226,
+        "sceneFrame": 226,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f257-uprise": {
+        "sha256": "dff9c9fcbf77435037c832db3092e139c81aac18e8a2776bef5fa2cc79612248",
+        "wh": [
+          914,
+          737
+        ],
+        "view": "uprise",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "wb-back": {
+        "sha256": "94382042ed4593046c4f5dec652cd226c64368d1ba17e2f4514e65897c905442",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "ed7e3097c3c0e1da104967b30a4ebfb0df859a245454094b6bc76a6306e01b94",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "e9bf340982f22246272954a62ec5566d0295b6b6b7822f857c09d3f4c132df2e",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "5891d7f58da40314b951a821b15f7b121cd26f6163e1451d03dcf89097c7d128",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "89e437f02ce17f4689651268c8ea83f38f9b451949794edb3e670436351b9221",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "90b4dd9b85bb7348091f7a40c57396a27cbec97cffcf556c7275184260086084",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json",
+  "inspection_files": {
+    "inspections/B07e/measurements/MB07e-soles.json": {
+      "sha256": "e4740bb7dc6d8d69f0dd5ddeea5bd0bec1ca910c2d11804002a7c03cb30433e0",
+      "bytes": 2700
+    }
+  },
+  "inspection_paths_from": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M"
+}

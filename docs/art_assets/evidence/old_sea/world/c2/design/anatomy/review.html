@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>旧海之下 · 女法师形体与体态</title>
+<style>
+:root{--paper:#f6f3ec;--ink:#223835;--pale:#e1e8e1;--line:#dad8cd;--teal:#156764;--muted:#596c68;--rust:#934f2e;--serif:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}button,a{color:inherit;text-decoration:none;font:inherit;touch-action:manipulation}button{border:none;background:transparent;cursor:pointer;padding:0}button:hover,a:hover{color:var(--teal)}:focus-visible{outline:2px solid var(--rust);outline-offset:3px}[hidden]{display:none!important}
+#book{display:grid;grid-template-columns:222px minmax(0,1fr);height:100vh;height:100dvh;min-height:570px;max-width:2600px;margin:0 auto}
+aside{display:flex;flex-direction:column;padding:28px 16px 17px;border-right:1px solid var(--line);overflow:auto;scrollbar-width:thin}
+.logotype{font:700 25px/1.25 var(--serif);letter-spacing:4px;margin:0 11px 5px}
+.identity{font-size:13px;letter-spacing:1px;color:var(--muted);margin:0 11px 20px}
+.mark{display:flex;gap:10px;align-items:center;padding:15px 10px 9px;font-weight:580;letter-spacing:1.3px;color:var(--rust);font-size:12px;border-top:1px solid var(--line);margin-top:15px}
+.navitem{display:flex;gap:15px;align-items:center;padding:9px 11px;border-radius:5px;font-weight:490;line-height:1.45;white-space:nowrap}
+.navitem span{font:13px/1 var(--mono);color:var(--muted);min-width:21px}.navitem:hover{background:#e6e9df}
+.navitem.current{color:var(--teal);background:#dce8e0;font-weight:680}.navitem.current span{color:var(--teal)}
+.more{margin-top:auto;padding:18px 10px 0;font-size:13px;display:grid;gap:6px}.more a{color:var(--muted);text-decoration:underline;text-decoration-color:#aeb9b1;text-underline-offset:4px}
+main{padding:20px 26px 16px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:42px;margin:0 0 10px}
+h1{font:680 clamp(22px,1.9vw,34px)/1.25 var(--serif);letter-spacing:1.5px;margin:0;display:flex;gap:14px;align-items:baseline}
+#eyebrow{font:600 14px/1 var(--mono);color:var(--rust);letter-spacing:.7px;white-space:nowrap}
+.controls{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap}
+.pill{border:1px solid #c7ccc1;font-size:13px;font-weight:520;color:var(--muted);padding:5px 12px 6px;border-radius:4px;white-space:nowrap}
+.pill.on{border-color:var(--teal);background:var(--teal);color:#faf9f6}.pill:not(.on):hover,.zoom button:hover{background:#e2e8df;color:var(--ink)}
+.zoom{display:flex;align-items:stretch;justify-content:center;border:1px solid #c7ccc1;border-radius:4px;overflow:hidden;line-height:1.1}.zoom button{padding:0 8px;min-width:29px;height:31px;font:16px var(--mono)}#factor{font:13px var(--mono);min-width:60px;padding:0 5px}
+#rows{display:grid;gap:4px;margin-bottom:11px}nav.tabs{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:0}nav.tabs a,nav.tabs button{padding:4px 11px 5px;border-radius:4px;color:var(--muted);display:inline-block;white-space:nowrap;font-weight:530;font-size:14px}nav.tabs a:hover,nav.tabs button:hover{color:var(--teal);background:#e4e7dd}
+nav.tabs .selected{color:#fdfcf9;font-weight:600;background:var(--ink)}
+nav.tabs .selected:hover{background:#304a45;color:white}.submark{font-size:13px;color:var(--rust);padding-right:9px;letter-spacing:1px}
+#viewport{flex:1;display:grid;min-height:0;min-width:0;gap:2px;position:relative;border-radius:4px;isolation:isolate;overflow:hidden;border:1px solid #ddd8cc;background:#dbdbd1}
+#viewport.native{background:#565d60;border-color:#676f70}
+.pane{position:relative;min-width:0;min-height:0;background:#ece8de;overflow:hidden;touch-action:none;cursor:zoom-in;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column}
+.native .pane{background:#30383b}.pane.tagged figcaption{display:flex}
+figcaption{padding:5px 11px;display:none;align-items:center;justify-content:space-between;font-size:13px;color:var(--ink);font-weight:560;background:#e5e3d9;gap:10px;min-height:30px;z-index:3}
+.native figcaption{color:#f7f5ec;background:#273136}
+figcaption a{font-size:12px;font-weight:430;opacity:.78;white-space:nowrap}.native figcaption a:hover{color:white;opacity:1}
+.canvas{position:relative;flex:1;overflow:hidden}.stack{position:absolute;transform-origin:50% 50%;pointer-events:none}
+.stack img{display:block;position:absolute;width:100%;height:100%;inset:0;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.stack img.hair{inset:auto}.stack .layer{position:absolute;inset:0}.canvas.over .stack:not(:first-child){clip-path:inset(0 0 0 100%)}
+.slider{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:5;margin:0}
+.rule{position:absolute;top:0;bottom:0;width:1px;left:var(--cut,50%);background:var(--paper);pointer-events:none;box-shadow:0 0 5px #16242a88}
+.rule:before{content:'↔';display:grid;place-items:center;position:absolute;left:-19px;top:45%;width:39px;height:39px;background:#fcf8ebeb;color:#1d3438;border-radius:50%;box-shadow:0 1px 8px #2b313648;font-size:21px;line-height:1}
+#utility{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;min-height:33px}#tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#tools a{font-size:13px;letter-spacing:.2px;padding:4px 7px;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+#hint{margin-left:auto;color:var(--muted);font-size:12px}
+footer{display:flex;gap:20px;justify-content:space-between;align-items:flex-start;padding:12px 0 0;border-top:1px solid var(--line);margin-top:10px}
+#copy{font-size:14px;line-height:1.68;max-width:86ch;color:#3e514f;margin:0;letter-spacing:.12px}
+#copy strong{color:var(--ink);font-weight:650;margin-right:10px}#copy a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.walk{white-space:nowrap;font-size:14px;display:flex;align-items:center;border:1px solid var(--line);border-radius:4px}
+.walk button{padding:5px 12px;color:var(--teal);font-size:19px;line-height:1.35}.walk button:hover{background:var(--pale)}#count{min-width:55px;text-align:center;color:var(--muted);font:12px var(--mono)}
+#smallNav{display:none}.bad{display:grid;place-items:center;color:#ba5e38;min-height:200px}
+body.inspect #book{grid-template-columns:1fr}body.inspect aside,body.inspect #rows,body.inspect footer,body.inspect #smallNav{display:none}body.inspect main{padding:10px 14px}body.inspect header{margin:0 0 8px;min-height:33px}body.inspect h1{font-size:19px}
+@media(min-width:1860px){body{font-size:16px}#book{grid-template-columns:248px minmax(0,1fr)}main{padding:24px 38px}.navitem{padding:11px 13px}#copy{font-size:16px;max-width:96ch}}
+@media(max-height:830px){aside{padding:16px 12px}.mark{margin-top:6px;padding:10px 10px 5px}.identity{margin-bottom:10px}.navitem{padding:6px 10px}main{padding:12px 18px}footer{padding-top:7px;margin-top:7px}#utility{margin-top:7px}.more{padding-top:10px}#rows{margin-bottom:8px}header{margin-bottom:6px}}
+@media(max-width:1150px){#book{grid-template-columns:188px minmax(0,1fr)}aside{padding:18px 10px}.navitem{font-size:14px;gap:8px}main{padding:16px}nav.tabs a,nav.tabs button{font-size:13px;padding:4px 8px}.controls{gap:5px}.pill{padding:5px 9px}#hint{display:none}}
+@media(max-width:900px),(max-height:625px){#book{grid-template-columns:1fr}#smallNav{display:block;position:relative}#smallNav select{appearance:none;color:var(--teal);border:1px solid #b6c5bd;border-radius:4px;padding:6px 8px;background:none;font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}aside{display:none}main{padding:12px 14px}header{justify-content:flex-start}h1{font-size:20px;letter-spacing:.5px;gap:6px}.controls{margin-left:auto}.walk{margin-left:auto}#eyebrow{display:none}#copy{font-size:13px}#rows{margin-bottom:8px}.submark{font-size:12px}}
+@media(max-width:650px){#book{min-height:620px}header{flex-wrap:wrap;gap:6px 10px}h1{font-size:19px}.controls{gap:4px}main{padding:8px 10px 11px}nav.tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}#rows{min-width:0;grid-template-columns:minmax(0,1fr)}.tabs{min-width:0}.pill{font-size:12px}footer{gap:10px}#copy{line-height:1.58}#utility{gap:6px}#tools{gap:4px}#tools a{font-size:12px}#count{display:none}.walk button{padding:4px 9px}figcaption{padding:5px 7px;font-size:12px}.submark{display:none}#focus{font-size:12px}body.inspect h1{max-width:46%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;display:block}body.inspect main{padding:7px}body.inspect .controls{flex-wrap:nowrap}}
+@media(max-width:530px){.controls{margin:0 0 2px auto}.zoom button{height:29px;min-width:25px;font-size:15px}.zoom #factor{min-width:48px;font-size:12px}.walk{flex-direction:column}.walk button{padding:1px 9px}#tools .pill{padding:4px 8px}.tabs a{font-size:13px!important}}
+</style>
+<div id="book">
+<aside><div class="logotype">旧海之下</div><div class="identity">女法师 ｜ C2.1 重审</div>
+<div id="chapters"></div>
+<div class="more"><a href="README.md">设计记录 ↗</a><a href="../../originals/README.md">原件记录 ↗</a><a href="prompts.md">图稿来源 ↗</a><a href="../../fit/review.html#fit/04g/right">上次退回的试姿 ↗</a></div></aside>
+<main>
+<header>
+<div id="smallNav"><select aria-label="查看分组" id="chapterSelect"></select></div>
+<h1><span id="eyebrow"></span><span id="title"></span></h1>
+<div class="controls"><span class="zoom"><button id="minus" aria-label="缩小">−</button><button id="factor" title="还原至合适大小">100%</button><button id="plus" aria-label="放大">+</button></span><button class="pill" id="focus">大图</button></div>
+</header>
+<div id="rows"></div>
+<section id="viewport" aria-label="图稿与对照"></section>
+<div id="utility"><div id="tools"></div><span id="hint">滚轮缩放 · 拖动平移 · ← → 翻页</span></div>
+<footer><p id="copy" aria-live="polite"></p><div class="walk"><button id="prev" aria-label="上一页">←</button><div id="count"></div><button id="next" aria-label="下一页">→</button></div></footer>
+</main></div>
+<script>
+'use strict';
+const projections =
+{"balance":{"W":1536,"H":1190,"heads":[{"view":"front","x":153.39,"y":204.05,"size":228.74},{"view":"front","x":653.63,"y":201.52,"size":228.74},{"view":"front","x":1153.87,"y":203.67,"size":228.74}]},"free":{"W":1536,"H":1190,"heads":[{"view":"front","x":191.87,"y":203.67,"size":228.74},{"view":"side","x":634.7,"y":203.67,"size":228.74},{"view":"back","x":1115.39,"y":203.67,"size":228.74}]},"idle":{"W":1536,"H":1190,"heads":[{"view":"front","x":191.87,"y":203.67,"size":228.74},{"view":"side","x":634.7,"y":203.67,"size":228.74},{"view":"back","x":1115.39,"y":203.67,"size":228.74}]},"lift":{"W":1536,"H":1190,"heads":[{"view":"side","x":35.52,"y":284.86,"size":206.75},{"view":"side","x":397.52,"y":284.86,"size":206.75},{"view":"side","x":759.52,"y":284.86,"size":206.75},{"view":"side","x":1121.52,"y":284.86,"size":206.75}]}};
+const $=s=>document.getElementById(s),S='../../originals/',V=S+'views/',fit='../../fit/',P='plates/',PNG=id=>P+id+'.png';
+const face=PNG('01b-diagonal'),base=PNG('01a-fours'),soft=PNG('01c-diagonal'),old05='../05-idle.png';
+const img=(src,caption='',layer='',opt={})=>({src,caption,layer,...opt});
+const picture=(key,label='')=>img(PNG(key),label);
+const pose=(id,caption='')=>img(id+'.svg',caption,id+'-axes.svg',{pose:id});
+const chapterList=[];
+function chapter(id,title,name=title){let c={id,title,name,items:[]};chapterList.push(c);return c}
+function entry(c,id,name,lead,text,panels,opts={}){
+ let v={id,name,lead,text,panels:panels.map(q=>typeof q==='string'?img(q):q),...opts,group:c.id};c.items.push(v);return v
+}
+const stanceTip='点「33b 原头」可移去发束，核对肩背。颈部的平截口来自头模原件，尚未接合。'
+let c=chapter('01','全身比例','肌肉与软组织')
+entry(c,'main','01b 四斜向','用户指定的形体依据','原图保留肩胛下的斜面、腋后长弧、腹侧厚度和膝周硬点。开启标记再关掉，沿着一侧肩、肘、腰、膝看亮面怎样转入阴影。', [img(face,'','planes.svg')],{layerLabel:'体表转折'})
+entry(c,'volume','肉感对照','保留 01b 的转面','肩胛下角、腹侧到髋的柔弧、膝下的收束，在 01c 里变弱了。两幅是同向画稿，手臂角度有变化。',['shape.jpg'])
+entry(c,'measure','正侧背共尺','7.8 头身','素顶至颏底约 213.69 mm，记为 100 格。脚底至素顶 780 格，约 166.7 cm。头发和穿靴增高另算。01a 只定投影基准，表面看 01b。',[img(base,'','height.svg')],{draw:true,layerLabel:'共同标高',extra:['neutral.json','尺寸表']})
+entry(c,'comparison','01b 与 01c','01c 只查手腿间距','两图是同向画稿。看后肩到腋下、侧腹和膝窝。01c 手腿间距更大，原有的细小转面也被压平。保留 01b 的肌肉和软组织，01c 只供比较。',[img(face,'01b   形体主参考'),img(soft,'01c   只查手腿间距')],{compare:true})
+entry(c,'head','33b 原头','原生头模的正交图','在保留的 33b 工程中只转正交相机与灯。原有眉眼、发量、视线和颈底平截口都保留。其他图中的收发与脸只用于姿态研究。',[img('33b-front.png','正面'),img('33b-side.png','本人右侧'),img('33b-back.png','背面')],{native:true,extra:['../../../c1/r06/portrait.html','头模记录']})
+entry(c,'skull','素头截线','头高的依据','沿用已保存的 33b 实物截线。素顶与颏底的高差单独计量，发顶多约 18 格。',[img('../body/head.svg')])
+c=chapter('02','骨点与轴线')
+entry(c,'anchors','原纸叠线','表面和轴心分开','橙菱标出体表特征，青圈是关节轴心。侧面看膝心在髌骨后下，正背看髋心在大转子内上。侧视远腿被遮挡，首轮位置仍属提案。',[img(base,'','bones.svg')],{draw:true,layerLabel:'骨点与轴线'})
+entry(c,'bones','骨架示意','只看朝向','侧面髋心偏低，肩胛过正，手部小骨也有简化。实际关节投影以前一页为准，禁止由此描出骨长或直接绑定。',[picture('02a-bones')])
+entry(c,'both','并排核对','同一张底图','左看外形，右看结构。肩峰有短面，肩心在下方。髌骨在前，屈伸轴在后。',[img(base,'01a    外形'),img(base,'02b    轴心与地标','bones.svg')],{draw:true,compare:true,layerLabel:'轴线'})
+c=chapter('03','肩背与躯干','从颈根到骨盆')
+entry(c,'shoulders','松臂三面','肩顶留一小块朝上的面','从锁骨外端看向肩峰，再沿三角肌收进上臂。背面找肩胛下角、后腋和有厚度的腰侧。中图略偏后，不用它定胸廓厚度。',[picture('03a-shoulders')])
+entry(c,'scapula','提臂四格','肩胛跟着手臂转','左臂从体侧到斜上。右下是最危险的一格，肩胛下角偏硬，只取向外移动的方向，弱化刻线。看完回 01b 查软组织。',[picture('03b-scapula')])
+entry(c,'together','原斜向与近景','交叉检查','近景把骨点讲清，最外层的柔弧按 01b。不要把后肩、肩胛与上臂刻成三块分离的球。',[img(face,'01b    肩、肋缘与髂嵴','planes.svg'),picture('03a-shoulders','03a    局部造型')],{draw:true,layerLabel:'原图标线'})
+c=chapter('04','手臂与持杖','上臂、前臂与手')
+entry(c,'limb','肩到腕','外肘硬，内肘软','上臂后面缓收，前臂饱满处靠近肘，再慢慢转向窄腕。屈肘内侧的两道折线偏像布褶，不能照刻。',[picture('04a-arm')])
+entry(c,'twist','翻掌','旋转沿前臂发生','注意前臂亮带也会转。上图拇指根位置有疑问，三格不能连续照描。真正采用的左右和绕转看「接触图」。',[picture('04b-rotate')])
+entry(c,'hold','握与放','本人右手','从手背看，握杆时四指根遮住一截杆。下幅过紧，拇指应绕到远侧。按下一幅的掌侧修正。',[picture('04c-grip')])
+entry(c,'palm','掌侧和左手','手指错开','左半为右手掌侧，虎口空得偏大，取掌弓和外侧指节。右半为放松的左手，指尖落点依次错开。',[picture('04d-palm')])
+entry(c,'contact','接触图','从上往下看右臂和杆','桡侧和拇指同时转动。握持的位置按 10 格杆径推断，拇指与其他指节分属不同高度。尚未验证手指接触。',['grip.svg'])
+entry(c,'projection','三向松握','同一只右手的三个方向','腕心、杖轴和指节共用一组位置。虚线是被杆遮住的段。下方从杖顶看，将五指按高度分开。这里只确定接触意图，掌垫厚度和受力尚待验证。',['fingers.svg'],{extra:['grasp.json','手指定位']})
+c=chapter('05','腿、膝与足','从髋到落脚')
+entry(c,'lower','原图读下肢','沿 01b 原纸看腿','前斜看股外侧长弧与内膝短弧。后斜看膝窝、偏高的外侧峰和稍低的内侧峰。浅实线读曲面，短虚线只提示方向。',[img(face,'','lower.svg')],{draw:true,layerLabel:'下肢标记',crop:[0,320/1024,1,704/1024]})
+entry(c,'knee','屈膝六面','侧看屈伸，背看挤压','拿上排判断膝盖向前、腘窝向内的方向。下排正面髌骨过圆，后面小腿两头太对称，取 01b 的起伏与 06 的断面。',[picture('05b-knee')])
+entry(c,'ankle','踝与足弓','足弓离地，足跟承压','上排从内、外侧看足部，后跟从窄跟腱转到宽跟垫。右下为开始推离地面，普通待机两脚都要放平。',[picture('05c-foot')])
+entry(c,'clean','去线对照','同一张纸，两种读法','右侧按需开关刻线。过手指遮挡处已经断开股外侧引线，不能把它们接成同一条肌肉边。',[img(face,'01b    原纸'),img(face,'05d    形体转面','lower.svg')],{draw:true,layerLabel:'下肢标记',compare:true,crop:[0,325/1024,1,699/1024]})
+c=chapter('06','横断与纵向','二十四个剖位')
+entry(c,'map','原纸回查','三份图共用一套人体尺寸','T 躯干，A 右臂，L 右腿。第一和第三幅核宽，第二幅核躯干和腿的深度。最右幅的手臂深度按对侧推断。图上实线仍属方案。',[img(base,'','stations.svg')],{draw:true,layerLabel:'剖位',extra:['sections.json','截面数据']})
+for(let [key,name,lead,note] of [['trunk','胸腰髋','T1 — T8','两侧肩帽另算，胸廓前面分成宽弧。腹侧和骨盆之间不能突然变薄。髋下的后弧要分到两条腿。'],['arm','上肢','A1 — A8','肩帽、肘、近端肌腹和窄腕，前后厚度的变化比正面宽度更明显。腕的比例随手势而变。'],['leg','下肢','L1 — L8','L4 的髌骨面在 L5 的轴心上方。小腿外侧峰略高，内侧峰靠后下，最厚处在两峰之间。']])entry(c,key,name,lead,note+' 上方为前，单位是格。各图放大比例不同。',['section-'+key+'.svg'],{extra:['sections.json','截面数据']})
+entry(c,'turns','近侧补线','直接延伸会把肘尖拉成一条长棱','在 Z 515、505 和 493 看青线怎样只在中间收出肘尖。橙虚线为 07d，用 07e 查同一处明暗。',['turns.svg'],{extra:['turns.json','27 条近侧弧']})
+const views={knee:'膝前',kneeside:'膝侧',hollow:'膝窝',calf:'小腿',leg:'整腿',blade:'肩背',shoulder:'肩前',elbow:'外肘',inner:'内肘',wrist:'手腕',foot:'足部',front:'正面',oblique:'前斜',side:'侧面',away:'后斜',back:'背面'};
+const lightNames={soft:'柔光',ref:'斜侧光',rake:'侧掠光',top:'近顶光'};
+const shot=(name,cap)=>img(V+name+'.jpg',cap)
+const svgOne=(id)=>img(S+id+'.svg')
+const nopts=(bucket,title,extra={})=>({native:true,compare:true,bucket,bucketName:title,...extra})
+c=chapter('07','白泥四光','肩、肘和膝的明暗')
+entry(c,'values','局部四光','按 06e 推演','从左到右只变光向。斜光下看肘尖与膝下，掠光下膝窝容易变平，顶光下肩顶仍偏圆。这里是纸面明暗，旁边两组是原件实拍。',['values.jpg'],{bucket:'design',bucketName:'角色断面',extra:['#06/turns','对应剖线']})
+entry(c,'revision','转面前后','07d 与 07e','直接续接剖线使肘后成为竖棱，膝后出现横折。对照右图的肩顶、肘尖与膝窝。画框、主光方向和标高相同，构造线不同。',[img('drafts/07d.jpg','07d    未修的续接'),img('values.jpg','07e    补足转面')],{bucket:'design',bucketName:'角色断面',compare:true,extra:['#06/turns','对应剖线']})
+entry(c,'diagram','剖面明暗','先读横向变化','同一截面在四种光下的纸面推演，表面暂按竖直处理。近顶光下如果仍看见亮面，就要找它向上转的部分。旁边两组为实际原件换光。',['shading.svg'],{bucket:'design',bucketName:'角色断面'})
+for(let [v,pref,title] of [['studio','studio-m3','Studio 原雕刻'],['mpfb','mpfb-f2','MPFB 女性输入']]){
+ for(let k of ['knee','blade','elbow','front','oblique']){
+ let desc=({studio:{knee:'柔光削弱髌骨下缘，斜侧最容易读清。顶光下只剩上缘和斜面。',blade:'肩顶的短亮面在顶光最清楚，掠光把肩胛内侧压入大阴影。',elbow:'斜侧可见肘尖两侧的转折。侧掠光的交界恰好盖过关节，最容易误读。',front:'顶光留下肩峰、膝前的小面，也让面孔过黑。头为源件自身，未接 33b。',oblique:'前斜时胸腋和肋弓在侧掠下分开。只看强光会把局部起伏判断得过深。'},mpfb:{knee:'柔光下接近直管，掠光下仍少了髌骨与胫骨之间的停顿。',blade:'斜光能找到后腋，肩胛下角和上臂后缘仍不清楚。',elbow:'换灯能找到外肘轮廓，内侧的受挤面仍显得软。',front:'平光下前臂和膝的内外转折弱。原生姿态的手脚间距不能直接用作待机。',oblique:'原始胸前小凸点在侧掠光下明显。材料只用于区分练功服和端部，几何没动。'}})[v][k]
+ entry(c,v+'-'+k,views[k],title+'   /   同机位',desc+' 四幅只换灯，头和身体均为来源原件。',Object.entries(lightNames).map(([l,n])=>shot(pref+'-'+k+'-'+l,n)),nopts(v,title,{compare:false,extra:[S+'angles.json','机位与灯']}));
+ }
+}
+c=chapter('08','换重与 05','05 普通待机')
+entry(c,'paired','形体和站姿','先看 01b，再看 05','左边看后腋、腰髋和膝周的体积。右边只看脚位、肩胯和握杖位置。蓝灰轮廓省略了很多细小转面，不能用它重新定义形体。',['01b-05.jpg'],{extra:['#01/main','01b 四斜向']})
+entry(c,'idle','持杖','二维放样','左腿支撑，右脚在前。本人右手持杖，正面看在左，背面看在右。握区见 04 三向松握。'+stanceTip,[pose('idle')],{extra:['05-reviewed.jpg','三向合图']})
+entry(c,'free','去杖','同一组落脚','撤去杆，右手回到身体一侧。躯干、头、双腿、左手都没挪动。开启轴线看左髋比右髋稍高，左肩反向。',[pose('free')])
+entry(c,'balance','左右换重','头颈保持平视','三幅共用右脚稍前的脚位，支撑分别转到本人右腿、两腿、本人左腿。棕线是髋心中点的垂线，未计算人体重心。',[pose('balance')])
+entry(c,'support','脚印与膝','原俯视与新提案','脚位不变。左腿屈膝从约 11° 调到 4.5°，右腿从约 26° 调到 17°。两脚均放平，杖尾不参与支撑。图示杆与右靴中心横距约 147 mm。',['support.svg'],{extra:['posture.json','姿态坐标']})
+entry(c,'lift','右臂抬起','分解姿势','从屈肘到前伸，肩向前滑，腕和指尖有先后。背面肩胛的移动另看 03。这四张只表示动作设计，没有制作绑定或动画。',[pose('lift')])
+entry(c,'test','有杖与去杖','共用相同投影','两图使用同一副躯干和腿。切到拉帘，沿着膝、脚、肩来回拖动，右臂是主要变化。头与身体保持独立。',[pose('free','去杖'),pose('idle','右手持杖')],{compare:true})
+entry(c,'intent','对照原 05','同向参考','05 只看平视、放松和持杖，不按裙摆定膝。修订后的前后脚与朝向见脚印页。纸面投影没有接颈，肌肉与软组织看 01b。',[img(old05,'原 05    站姿意图'),pose('idle','08i    去衣摆放样')])
+entry(c,'revision','演进','修正重复轮廓','初稿的腿根和屈肘有两条多余的外线，膝前亮点过硬。右图只修放样，没有改原头。',[img('drafts/viewidle.jpg','初稿'),pose('idle','修订')],{compare:true})
+const sNames={knee:'髌骨下缘的窄面、两侧的凹面在普通细分里一起消失。',kneeside:'前突与下缘折返很细微，不能只查正面。',hollow:'后窝出现凹面，内外侧两道腱仍不算清楚。',calf:'后面内外侧的收放有差别，跟腱下收较明显。',leg:'整条腿的轮廓很接近，膝前明暗和小腿内侧变化更大。',blade:'肩胛下角、后腋与三角肌边缘出现明确的厚薄变化。',shoulder:'肩顶和锁骨出现次级起伏，腋下仍有夹线。',elbow:'肘尖旁的沟与前臂转面分开，背侧最容易辨认。',inner:'肘窝两侧有轻微起伏，当前伸臂姿态不能验证深屈。',wrist:'原生雕刻保留掌骨之间的沟，拇指根和指端更分明。',foot:'踝下、足背和趾节的变化比全身图显眼。',front:'肩、腹和膝的表现有变。只核源件，空眼眶源于只取身体对象。',oblique:'肋缘与髋上方的转折需要看侧斜。',side:'轮廓几乎重合，膝前和掌背仍有差别。',away:'背斜能看出肩胛的宽面和腰后沟。',back:'后背、腰窝与膝窝分开，整体比例没有被重写。'}
+const mNames={knee:'平滑后粗糙折线消失，髌骨前面依旧模糊。',kneeside:'侧影的转折较宽，缺少膝下停顿。',hollow:'后缘只有一条长弧，腘窝两侧的线不清楚。',calf:'有饱满的外轮廓，肌腹的交界较弱。',leg:'第一眼能看到弓形腿线，膝和小腿的局部厚度还要另审。',blade:'原控制网的后腋夹角经平滑后变软，肩胛的面仍然少。',shoulder:'胸前局部尖点源网已有，不能靠继续细分消除。',elbow:'由上臂到前臂的外轮廓偏直，肘尖弱。',inner:'肘窝过渡柔，原网被拉长的区域要单看屈伸。',wrist:'原始手指较直，指缝与掌背在平滑后更整齐。尚未验证持握。',foot:'可读足弓和五趾。踝下窄面与趾节在远处容易消失。',front:'原始足距、手臂张角只代表源件的建模姿。头为原件，未替换。',oblique:'从斜面看肩和前臂转折不突出。',side:'站姿与女法师不同，不据此评价换重。',away:'两臂外展时肩胛和躯干转折较弱。',back:'检查肩线和膝窝，普通细分不能新生肌肉。'}
+for(const [id,title,series,desc] of [['studio','Blender Studio',['studio-c3','studio-m3'],sNames],['mpfb','MPFB',['mpfb-f0','mpfb-f2'],mNames]]){
+ c=chapter(id,title)
+ let stu=id=='studio'
+ for(const [k,v]of Object.entries(views)){
+  entry(c,k,v,stu?'同级对照   /   第三级':'同一成年女性输入',desc[k]+' 机位、尺寸、曝光和灯不变。',series.map((n,i)=>shot(n+'-'+k,(stu?['普通细分   C3','原生雕刻   M3']:['女性控制网   F0','普通细分   F2'])[i])),nopts('pair',stu?'同级对照':'控制网与细分',{extra:[S+id+'.json','实读数据']}))
+ }
+ if(stu){
+  for(let [k,place]of [['knee','膝前'],['shoulder','肩前'],['wrist','手腕']]){
+   for(let [l,a,b,f1,f2] of [['00','old2','m2','旧 00 的细分设置','原生雕刻二级'],['1','c1','m1','普通细分一级','原生雕刻一级'],['2','c2','m2','普通细分二级','原生雕刻二级'],['0','m0','m3','零级控制网','原生雕刻三级']]){
+    entry(c,'level'+l+'-'+k,place+' · '+(l=='00'?'旧 00':l=='0'?'0→3':l+' 级'),place+'   /   原层核对',l=='00'?'旧 00 控制网与原包点面逐项对应。左图在原网复现旧 00 的渲染二级、质量 3。右图回到官方原层二级。':l=='0'?'这是控制网和最高层的总差别。要排除纯平滑，请看同级对照。':'两边顶点与面序相同。差别在第一级已经出现，继续升普通细分不能代替这些表面。',[shot('studio-'+a+'-'+k,f1),shot('studio-'+b+'-'+k,f2)],nopts('tiers','各级与旧稿'))
+   }
+  }
+  for(const k of ['knee','blade','elbow','wrist','foot']){
+   entry(c,'maps-'+k,views[k],'差值图   /   橙向外，蓝向内','同一 M3 表面，按 ±3 mm 截色。第一张比较同级普通细分，后两张比较保留一级或二级再重建到三级。浅色接近零，亮色不代表更好。',['delta','lost1','lost2'].map((x,i)=>shot('studio-'+x+'-'+k,['相对普通三级','仅留一级再重建','仅留二级再重建'][i])),nopts('maps','雕刻去掉多少',{compare:false,extra:[S+'detail.json','逐层数据']}))
+  }
+ }
+ if(stu){
+  entry(c,'inspect','原层','同一控制网，同级别','同机位看膝与后肩。橙向外，蓝向内。差值图沿普通细分的法线取值。',[S+'overview.jpg'],{bucket:'summary',bucketName:'图解',extra:[S+'studio.json','同级数据']})
+  entry(c,'loss','层级损失','能恢复多少','沿原生三级表面的法线，量出只保留一级或二级再重新细分后的差别。原件保持完整。',[S+'retained.jpg'],{bucket:'summary',bucketName:'图解',extra:[S+'detail.json','逐层数据']})
+ }
+ if(!stu){
+  entry(c,'targets','原始目标','膝和肘的不同变化','同一原始女性输入，分别施加一组原始位移。图中满量只为看清楚影响范围，插件实际结果另列。',[S+'targets.jpg'],{bucket:'summary',bucketName:'图解',extra:[S+'mpfb.json','单项数据']})
+  for(const [key,short,desc,viewsToShow]of [
+   ['neutral','原始值','原插件生成的女性权重为 0.9902，左边直接用文件权重 1.0。控制网最大差约 0.89 mm，两幅几乎一样。',['front','knee','blade','leg','elbow']],
+   ['blend','默认混合','同一成年女性参数。右侧沿用插件服务默认的三项混合权重。全身比例有变化，膝前依旧平缓。',['front','knee']],
+   ['max','肌肉','只将 muscle 由 0.5 调到 1。上臂后侧充实了，腿的轮廓也变了，肘尖和髌骨仍然弱。',['front','elbow','leg']],
+   ['ideal','比例','只将 proportions 由 0.5 调到 1。它会影响肢长、膝高和手的位置，这里的脚底基准保持不变。',['front','leg']]
+  ]){
+   for(let k of viewsToShow){
+    const left=key==='neutral'?shot('mpfb-f2-'+k,'文件权重 1.0'):shot('mpfb-api-neutral-'+k,'插件    单一来源')
+    const right=shot('mpfb-api-'+key+'-'+k,'插件    '+({neutral:'权重 0.9902',blend:'混合',ideal:'比例端点',max:'肌肉端点'})[key])
+    entry(c,'api-'+key+'-'+k,short+' · '+views[k],'离线插件实读',desc+' 各自渲染普通二级细分。',[left,right],nopts('api','插件实读',{extra:[S+'mpfb-api.json','实际形态键']}))
+   }
+  }
+ }
+ if(!stu){
+  for(let [preset,note,target,viewnames] of [
+   ['base','hm08 和女性输入','施加指定的成年女性宏形，其他目标未开。两图都以女性输入的脚底为基准，按原比例拍。',['front','back']],
+   ['prop','比例','文件名中的 idealproportions 是上游命名。手臂、躯干、腿的相对长度会一起改变。',['front','side']],
+   ['mus','整体肌肉增加','各区域的变化不同，腰腹与肩部明显，膝截面反而略收。',['front','back','leg','shoulder','elbow','knee']],
+   ['less','整体肌肉减少','这是另一份目标，影响点和增加方向并不对称。小腿的部分切面几乎不动。',['front','back','leg','shoulder','elbow','knee']],
+   ['shoulder','肩部肌肉','肩前、后腋会动。局部体量不会自动生成锁骨和提臂时的肩胛转动。',['shoulder','blade']],
+   ['upper','上臂肌肉','肘上方明显变厚，单开满量会产生突起，不能照用。',['elbow','inner']],
+   ['elbow','前臂肌肉','肘下肌腹向外展开，内侧变化很明显。近腕截面可保持不动。',['elbow','inner']],
+   ['width','前臂横向目标','检查原始 lowerarm-scale-horiz-incr 文件。连手一起移动，不能当成只调粗细的旋钮。',['elbow','inner']],
+   ['thigh','大腿肌肉','膝上和外侧都能改。软组织的缓弧仍需独立判断。',['leg','knee']],
+   ['shin','小腿肌肉','后方体量突出，肌腹与跟腱之间的过渡变陡。',['leg','calf']],
+   ['knee','减小膝围','膝部显瘦，同时波及小腿上段。没有增加清晰的髌骨。',['leg','knee']],
+   ['calf','增加小腿围','同样令小腿变粗，截面更宽，后侧变化与小腿肌肉目标不同。',['leg','calf']]
+  ]){
+   let macro=['base','prop','mus','less'].includes(preset),short=views
+   for(let k of viewnames){
+    let rev=preset=='base'
+    let panels=[shot('mpfb-f2-'+k,'原始女性输入   F2'),shot('mpfb-'+preset+'2-'+k,rev?'hm08   原网二级':note+'   1.0')]
+    entry(c,preset+'-'+k,(rev?'hm08':note)+' · '+short[k],note,target+' 只读原始位移，未运行插件滑杆。',rev?panels.reverse():panels,nopts(macro?'macro':(['elbow','shoulder','upper','width'].includes(preset)?'arms':'legs'),macro?'宏形':(['elbow','shoulder','upper','width'].includes(preset)?'肩和臂':'腿和膝')))
+   }
+  }
+ }
+ entry(c,'sections','实物截面','本地原件实切',stu?'控制和原层在同一个水平面取交线。保留一级再重建，主要轮廓已接近三级，小凹面仍需回看表面。':'同一高度截面。小腿肌肉与小腿围都会增厚，厚度与向后伸出的形状不同。',[svgOne(id+'-section')],{bucket:'sections',bucketName:'实切',extra:[S+'cuts.json','切片读数']})
+}
+const pages=chapterList.flatMap(x=>x.items),presets={};
+let current,chapterNow,zoom=1,dx=0,dy=0,head=true,draw=false,wipe=false,cut=50,solo=-1,focus=false;
+const href=(group,id)=>'#'+group+'/'+id
+const mk=(type,cl,txt)=>{let x=document.createElement(type);if(cl)x.className=cl;if(txt)x.textContent=txt;return x}
+function link(parent,txt,h,cs=''){
+ const a=mk('a',cs,txt);a.href=h;if(!h.startsWith('#')){a.target='_blank';a.rel='noopener'}
+ parent.append(a);return a
+}
+function push(parent,txt,cb,on=false,label=''){
+ let b=mk('button','pill'+(on?' on':''),txt);b.onclick=cb;if(label)b.ariaLabel=label;parent.append(b);return b
+}
+function toggle(parent,txt,cb,on){
+ const b=push(parent,txt,cb,on);b.setAttribute('aria-pressed',String(on));return b
+}
+function nav(){
+ for(const [i,c]of chapterList.entries()){
+  if(i==0||i==8)$('chapters').append(mk('div','mark',i?'独立核查   /   原件':'设计图   /   八组'))
+  let a=link($('chapters'),'',href(c.id,c.items[0].id),'navitem')
+  a.id='chapter-'+c.id;a.append(mk('span','',i>7?['A','B'][i-8]:c.id),document.createTextNode(c.title))
+  let o=mk('option','',i>7?c.title:c.id+' '+c.title);o.value=c.id;$('chapterSelect').append(o)
+ }
+ $('chapterSelect').onchange=e=>location.hash='#'+e.target.value
+}
+function tabs(){
+ const box=$('rows');box.replaceChildren()
+ const row=(list,mode=false)=>{
+  let bar=mk('nav','tabs');bar.setAttribute('aria-label',mode?'比较类别':'图页')
+  for(let p of list){
+   let active=mode?p.bucket===current.bucket:p===current
+   const l=link(bar,mode?p.bucketName:p.name,href(p.group,p.id),active?'selected':'')
+   if(active)l.setAttribute('aria-current','page')
+  }
+  box.append(bar)
+ }
+ const all=chapterNow.items
+ if(current.bucket){
+  row(all.filter((t,i)=>all.findIndex(u=>u.bucket==t.bucket)==i),true)
+  let sub=all.filter(q=>q.bucket==current.bucket)
+  if(sub.length>1)row(sub)
+ }else row(all)
+ for(let a of box.querySelectorAll('.selected')){let b=a.parentElement;if(b.scrollWidth>b.clientWidth)b.scrollLeft=Math.max(0,a.offsetLeft-b.clientWidth*.48)}
+}
+function route(){
+ let [gid,key]=location.hash.slice(1).split('/')
+ chapterNow=chapterList.find(c=>c.id==gid)||chapterList[0]
+ current=chapterNow.items.find(p=>p.id==key)||chapterNow.items[0]
+ head=true;draw=!!current.draw;wipe=false;solo=-1;cut=50;zoom=1;dx=dy=0;
+ for(let c of chapterList){let a=$('chapter-'+c.id);a.classList.toggle('current',c==chapterNow);if(c==chapterNow)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ $('chapterSelect').value=chapterNow.id
+ $('title').textContent=chapterNow.name
+ $('eyebrow').textContent=chapterNow.id=='studio'?'源 A':chapterNow.id=='mpfb'?'源 B':chapterNow.id+' / 08'
+ $('count').textContent=(chapterNow.items.indexOf(current)+1)+' / '+chapterNow.items.length
+ $('copy').replaceChildren(mk('strong','',current.lead),document.createTextNode(current.text))
+ document.title='旧海之下 · '+chapterNow.title+' · '+current.name
+ tabs();paint()
+}
+function media(frame,src,alt='',cs=''){
+ const i=mk('img',cs);i.alt=alt;i.draggable=false
+ i.onerror=()=>{frame.append(mk('span','bad','原件未找到　'+src));console.error('Missing '+src)}
+ if(!cs)i.onload=arrange
+ frame.append(i);i.src=src;return i
+}
+function stack(cell,q){
+ const f=mk('div','stack');cell.append(f)
+ const layer=q.pose&&head?'#datum':''
+ media(f,q.src+layer,q.caption||current.name)
+ if(q.pose&&head){
+  const L=projections[q.pose]
+  for(let p of L.heads){
+   let i=media(f,'33b-'+p.view+'.png','33b','hair')
+   i.style.left=100*p.x/L.W+'%';i.style.top=100*p.y/L.H+'%';i.style.width=100*p.size/L.W+'%';i.style.height='auto'
+  }
+ }
+ if(draw&&q.layer)media(f,q.layer,'标记','tracing')
+}
+function pane(list){
+ let root=mk('div','pane'),cell=mk('div','canvas'+(wipe?' over':'')),cap=mk('figcaption')
+ if(list[0].caption&&(!list[0].pose||wipe||current.panels.length>1)){
+  root.classList.add('tagged')
+  if(wipe){
+   cap.append(mk('span','','左　'+list[0].caption),mk('span','','右　'+list[1].caption))
+  }else{
+   cap.append(mk('span','',list[0].caption))
+   if(!list[0].pose)link(cap,'原图 ↗',list[0].src)
+  }
+ }
+ root.append(cap,cell);$('viewport').append(root)
+ for(let p of list)stack(cell,p)
+ if(wipe){
+  let rule=mk('div','rule'),input=mk('input','slider')
+  input.type='range';input.min=0;input.max=100;input.step=.05;input.value=cut;input.setAttribute('aria-label','分界位置')
+  cell.style.setProperty('--cut',cut+'%')
+  input.oninput=()=>{cut=Number(input.value);cell.style.setProperty('--cut',cut+'%');arrange()}
+  cell.append(rule,input)
+ }
+}
+function paint(){
+ let vp=$('viewport'),tools=$('tools'),p=current.panels,which=solo>=0?[p[solo]]:p
+ tools.replaceChildren();vp.replaceChildren();vp.className=current.native?'native':''
+ if(wipe)pane(p);else for(let q of which)pane([q])
+ if(p.some(q=>q.pose))toggle(tools,'33b 原头',()=>{head=!head;paint()},head)
+ if(p.some(q=>q.layer))toggle(tools,current.layerLabel||'肩胯与骨轴',()=>{draw=!draw;paint()},draw)
+ if(current.compare&&p.length==2){
+  toggle(tools,wipe?'并排看':'拉帘对比',()=>{wipe=!wipe;solo=-1;paint()},wipe)
+ }
+ if(p.length>1){
+  p.forEach((q,i)=>toggle(tools,(i+1)+' 单看',()=>{solo=solo==i?-1:i;wipe=false;paint()},solo===i))
+  if(solo>=0)push(tools,'全部',()=>{solo=-1;paint()})
+ }else if(!p[0].pose)link(tools,'原图 ↗',p[0].src)
+ if(current.extra)link(tools,current.extra[1]+' ↗',current.extra[0])
+ if(current.group=='studio'||current.group=='mpfb'){
+  const key=current.id.split('-').at(-1)
+  const loc=({targets:'elbow',loss:'knee',inspect:'knee',foot:'knee',leg:'knee',hollow:'knee',kneeside:'knee',calf:'knee',inner:'elbow',wrist:'elbow',back:'blade',shoulder:'blade',away:'blade',side:'oblique',sections:'knee'})[key]||key
+  link(tools,views[loc]+'换光',href('07',current.group+'-'+loc))
+ }
+ if(current.group=='08'){if(current.id!='paired')link(tools,'形体依据 ↗','#08/paired');link(tools,'原 05 ↗',old05)}
+ $('hint').textContent=wipe?'拖动竖线，滚轮缩放':'滚轮缩放 · 拖动平移 · ← → 翻页'
+ arrange()
+}
+function arrange(){
+ const root=$('viewport'),n=root.children.length
+ if(!n)return
+ const W=root.clientWidth,H=root.clientHeight
+ let cols=n
+ if(n>1) {
+  const image=root.querySelector('.stack img'), crop=current.crop||[0,0,1,1]
+  const ratio=image.naturalHeight?image.naturalWidth*crop[2]/(image.naturalHeight*crop[3]):1
+  const legend=root.firstElementChild.querySelector('figcaption').offsetHeight
+  const score=k=>Math.min((W+2)/k-2,((H+2)/(n/k)-2-legend)*ratio)
+  for(const k of [1,2])if(n%k===0&&score(k)>score(cols)+.5)cols=k
+ }
+ root.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'
+ root.style.gridTemplateRows='repeat('+Math.ceil(n/cols)+',minmax(0,1fr))'
+ for(const cell of root.querySelectorAll('.canvas')){
+  const w=cell.clientWidth,h=cell.clientHeight
+  for(const f of cell.querySelectorAll('.stack')){
+   const src=f.firstElementChild,iw=src.naturalWidth,ih=src.naturalHeight
+   if(!iw||!ih)continue
+   const [left,top,cw,ch]=current.crop||[0,0,1,1]
+   let k=Math.min(w/(iw*cw),h/(ih*ch))*zoom
+   const mx=Math.max(0,(iw*k-w)*.5)+w*.05,my=Math.max(0,(ih*k-h)*.5)+h*.05
+   const x=dx*w-(left+cw/2-.5)*iw*k,y=dy*h-(top+ch/2-.5)*ih*k
+   Object.assign(f.style,{width:iw*k+'px',height:ih*k+'px',left:((w-iw*k)/2+Math.min(mx,Math.max(-mx,x)))+'px',top:((h-ih*k)/2+Math.min(my,Math.max(-my,y)))+'px'})
+   if(wipe&&f!==cell.firstElementChild){
+    const r=f.getBoundingClientRect(),c=cell.getBoundingClientRect()
+    f.style.clipPath='inset(0px 0px 0px '+Math.min(r.width,Math.max(0,c.left+c.width*cut/100-r.left))+'px)'
+   }
+   cell.style.cursor=zoom==1?'zoom-in':'grab'
+  }
+ }
+ $('factor').textContent=Math.round(zoom*100)+'%'
+}
+function scaleBy(f,px=0,py=0){
+ let z=Math.max(1,Math.min(7,zoom*f))
+ if(z===1)dx=dy=0
+ else{dx=(dx-px)*z/zoom+px;dy=(dy-py)*z/zoom+py}
+ zoom=z;arrange()
+}
+function flip(n){let i=pages.indexOf(current),p=pages[(i+n+pages.length)%pages.length];location.hash=href(p.group,p.id)}
+function fullscreen(){
+ focus=!focus;document.body.classList.toggle('inspect',focus);$('focus').textContent=focus?'返回':'大图';arrange()
+}
+$('plus').onclick=()=>scaleBy(1.32);$('minus').onclick=()=>scaleBy(1/1.32);$('factor').onclick=()=>scaleBy(.1)
+$('focus').onclick=fullscreen;$('prev').onclick=()=>flip(-1);$('next').onclick=()=>flip(1)
+let drag=null
+function local(e){
+ const c=e.target.closest('.canvas')
+ if(!c)return null
+ let b=c.getBoundingClientRect()
+ return [(e.clientX-b.left)/b.width-.5,(e.clientY-b.top)/b.height-.5]
+}
+$('viewport').addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey)return
+ let b=local(e);if(!b)return
+ e.preventDefault();scaleBy(Math.exp(-Math.max(-150,Math.min(150,e.deltaY))*.0027),...b)
+},{passive:false})
+$('viewport').addEventListener('pointerdown',e=>{
+ if(e.target.closest('a,input')||e.button!==0)return
+ let b=local(e);if(!b)return
+ let el=e.target.closest('.canvas')
+ drag={el,dx,dy,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,from:b}
+ el.setPointerCapture(e.pointerId)
+})
+$('viewport').addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return
+ let a=e.clientX-drag.x,b=e.clientY-drag.y
+ if(Math.abs(a)+Math.abs(b)>4)drag.moved=true
+ if(zoom===1||!drag.moved)return
+ const w=drag.el.clientWidth,h=drag.el.clientHeight,f=drag.el.firstElementChild
+ const cx=Math.max(0,(f.offsetWidth/w-1)/2)+.04,cy=Math.max(0,(f.offsetHeight/h-1)/2)+.04
+ dx=Math.max(-cx,Math.min(cx,drag.dx+a/w));dy=Math.max(-cy,Math.min(cy,drag.dy+b/h));arrange()
+})
+$('viewport').addEventListener('pointerup',e=>{
+ if(!drag||e.pointerId!==drag.id)return
+ if(!drag.moved)scaleBy(zoom>1?.1:2.1,...drag.from)
+ drag=null
+})
+$('viewport').addEventListener('pointercancel',()=>drag=null)
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||['INPUT','SELECT'].includes(e.target.tagName))return
+ const key=e.key
+ if(key==='ArrowLeft'||key==='ArrowRight'){e.preventDefault();flip(key==='ArrowRight'?1:-1)}
+ if(key==='Escape'){if(zoom>1)scaleBy(.1);else if(focus)fullscreen()}
+ if(key==='f'||key==='F')fullscreen()
+ if(key==='='||key==='+')scaleBy(1.32)
+ if(key==='-')scaleBy(1/1.32)
+ if(key==='0')scaleBy(.1)
+})
+window.addEventListener('resize',arrange);window.addEventListener('hashchange',route)
+new ResizeObserver(arrange).observe($('viewport'))
+nav();route()
+</script>
+</html>

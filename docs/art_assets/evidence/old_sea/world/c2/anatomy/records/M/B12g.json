@@ -1,0 +1,645 @@
+{
+  "id": "M/B12g",
+  "source": "695e0a8e94fd1ce3d0ddd6c1c06ca89a32a0067d39ef2c178e5b75e06aec84cd",
+  "edit_package": {
+    "parent": "B12b",
+    "source": "695e0a8e94fd1ce3d0ddd6c1c06ca89a32a0067d39ef2c178e5b75e06aec84cd",
+    "layers": {
+      "cage.npz": "B09a/cage.npz",
+      "joints.json": "A04a/joints.json",
+      "weights.npz": "B11p/weights.npz"
+    },
+    "operation": "B12g/operation.json",
+    "pose": {
+      "base": "B12b",
+      "patch": "B12g/animation.npz",
+      "changed": 1,
+      "count": 1174
+    },
+    "owners": {
+      "weights.npz": "B12g",
+      "joints.json": "B12g",
+      "pose.npz": "B12g",
+      "graft.npz": "A03b",
+      "mask.npz": "B10d2"
+    }
+  },
+  "operation": {
+    "version": "B12g",
+    "branch": "M",
+    "parent": "B12b",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 13380,
+    "coords_f32": "9678241cee5c66c497a1dcfc9dd548e4611d6133f2a88a7b4d740ad87d4792c4",
+    "faces": 13378,
+    "topology4": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "name": "握高变体，杆尾不动",
+      "domain": "pose",
+      "frame": 981,
+      "reference": 781,
+      "grip_world": [
+        -251.94051,
+        189.75671999999997,
+        1190.3783999999998
+      ],
+      "angle": -10.44,
+      "base": [
+        -251.94051,
+        189.75671999999997,
+        0.0
+      ],
+      "pose_check": {
+        "height": [
+          650,
+          1443
+        ],
+        "level": 1,
+        "samples": {
+          "781": {
+            "coord_mm": [
+              30.739,
+              -28.454,
+              939.898
+            ],
+            "litres": 51.59946,
+            "contacts": 0
+          },
+          "981": {
+            "coord_mm": [
+              30.781,
+              -28.337,
+              940.592
+            ],
+            "litres": 51.61453,
+            "contacts": 0
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "title": "握点上移45毫米",
+    "status": "对照",
+    "comment": "杆尾不动，右肘跟随。掌根有折角，独立静姿。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B12"
+    ],
+    "main": "f981-crook",
+    "weak": "f981-insidepalm",
+    "log": {
+      "section": "B12　05 的重量和手杖接触",
+      "from_to": [
+        419,
+        527
+      ],
+      "focus": [
+        433,
+        435
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "cage.npz": "d98331ee3a3341062aae495da3fe8865291862debfff95ca1f37eaf341a3cd5a",
+    "camera-record.json": "9d03812ce97683f6a0abe5a0a8c2d59645f01286bdf49b4c1e3dbeed3e30136c",
+    "joints.json": "adf13aeca0a074332d2dcaefb04644847566764a0ae44f0229f8a9ce96cc3962",
+    "pose.npz": "26a51c47dcff8e3f069d8efabf9350039a571a7893ad68db3d62b802385ced00",
+    "weights.npz": "0129704fa86331a04388b61242bedfbf683d572344dfb056bf9a50e8d0b3764c",
+    "edit.blend": "695e0a8e94fd1ce3d0ddd6c1c06ca89a32a0067d39ef2c178e5b75e06aec84cd",
+    "study.json": "1a4ed4711050a0032d6efdf62a3acfa974585ed930cb376bae3bffd987acb2a5"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/M/B12g",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B12g/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B12g/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B12g/camera-record.json",
+    "record": "B12g.json",
+    "process": "../../process.md",
+    "main": "../../views/M/B12g/f981-crook.jpg",
+    "weak": "../../views/M/B12g/f981-insidepalm.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+    "directory": "../../views/M/B12g",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 31,
+    "files": {
+      "f781-crook": {
+        "sha256": "d62ba5d3fa951cb472e05311e0c702bec9add527824c8d55e83e0384f495a4f3",
+        "wh": [
+          832,
+          780
+        ],
+        "view": "crook",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f781-fist": {
+        "sha256": "6e43e2baa292b90f6451f20547a3ec6c3fc26e1e8dbf2f134ab05f8e8669fea1",
+        "wh": [
+          680,
+          780
+        ],
+        "view": "fist",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f781-graspBack": {
+        "sha256": "9c87198fdf97069cb2e40e29f0faaba0d93f386b5a1b873f8dea6f3ade9e5a26",
+        "wh": [
+          694,
+          780
+        ],
+        "view": "graspBack",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f781-graspUp": {
+        "sha256": "70aed7722fb633d0001d2e6084ad3c2a72993395d4cf1c55409dfa10e5846d44",
+        "wh": [
+          696,
+          780
+        ],
+        "view": "graspUp",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f781-insidepalm": {
+        "sha256": "762a70a155df321ded6f89683eca4df7facfc6b764d34aee53ba7a67c83f6779",
+        "wh": [
+          928,
+          780
+        ],
+        "view": "insidepalm",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f781-rightcase": {
+        "sha256": "c4520fe6ad5cb693afb3d9f1a9695f6a83bb93b6f62e12072302f76ccf665ac1",
+        "wh": [
+          842,
+          780
+        ],
+        "view": "rightcase",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f781-sidepalm": {
+        "sha256": "d62c2947f5fac1bb84eb211e8313b1b24b95c5eb54050dafe6e68869ed54597c",
+        "wh": [
+          748,
+          780
+        ],
+        "view": "sidepalm",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f781-staffsole": {
+        "sha256": "39f062aea6f0f9629faaacb40f18b38d63d4299590ee258b2932d64268afdbbb",
+        "wh": [
+          2068,
+          780
+        ],
+        "view": "staffsole",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f981-crook": {
+        "sha256": "4440639fefc6d5b190e98b5de7c0a9a3adbddd37fdce1fd175c3279a0bc4005d",
+        "wh": [
+          832,
+          780
+        ],
+        "view": "crook",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f981-fist": {
+        "sha256": "01f27c6f7e622f2d20ced4755eeaa06a8cbcd19ceeda3cfb0de39693b3b8bbab",
+        "wh": [
+          680,
+          780
+        ],
+        "view": "fist",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f981-graspBack": {
+        "sha256": "175568c7ba44ddc27bb8c32b5b57a7b222c69d602515dbce39b988862a789be0",
+        "wh": [
+          694,
+          780
+        ],
+        "view": "graspBack",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f981-graspUp": {
+        "sha256": "1fa1e35c41e72ae4cff1b16557f4c60f958c0964a4e52334ebf21f858ccaacd8",
+        "wh": [
+          696,
+          780
+        ],
+        "view": "graspUp",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f981-insidepalm": {
+        "sha256": "e3520b3bf10a2082f1626ae23a475b21f1fd028009060ab04eb3fdf81dddb0c3",
+        "wh": [
+          928,
+          780
+        ],
+        "view": "insidepalm",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f981-rightcase": {
+        "sha256": "7197ea5ae3261d007de82dba150f5dec6843ebb38216ae36da917e1a5737c69d",
+        "wh": [
+          842,
+          780
+        ],
+        "view": "rightcase",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f981-sidepalm": {
+        "sha256": "a3f2139f8baf38554e1719ed40e8d5e0598e98a25d6d078469f7fa874c1fa6bf",
+        "wh": [
+          748,
+          780
+        ],
+        "view": "sidepalm",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "f981-staffsole": {
+        "sha256": "7e8e556d70797732078d40ab3327d497e2e31dc54f496f2212b113d2f84387e8",
+        "wh": [
+          2068,
+          780
+        ],
+        "view": "staffsole",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f781-behind": {
+        "sha256": "aaa59e972da724e001443b1328fa6dc5d38214e486c99fc29f01f3a454e2432a",
+        "wh": [
+          352,
+          780
+        ],
+        "view": "behind",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f781-ph": {
+        "sha256": "8c9ebb2e96fecc767195d76e1a0374a3b1ba33bfe95eed0ea009450d3901d1d6",
+        "wh": [
+          348,
+          780
+        ],
+        "view": "ph",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f781-portrait": {
+        "sha256": "c34c6415e49499f9627e2c250e3363a305a59137b00af52c39ea25459d5fe87c",
+        "wh": [
+          686,
+          780
+        ],
+        "view": "portrait",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f781-sidewatch": {
+        "sha256": "2fcd6ef74ee1912a2e0c83b3513d5119d6aa7de69878adfb59a7833e74720540",
+        "wh": [
+          382,
+          780
+        ],
+        "view": "sidewatch",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f781-upright": {
+        "sha256": "526a0c3f3e0d319979d4074456a3060805f9a2986ae0ffadee6a8528a06d8c0a",
+        "wh": [
+          366,
+          780
+        ],
+        "view": "upright",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f781-watcher": {
+        "sha256": "28e2b630d329c207b34254d5324fc2e35acc5f5a7c1599c5d1f702a02fa816d7",
+        "wh": [
+          900,
+          1850
+        ],
+        "view": "watcher",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 26,
+        "level": 3
+      },
+      "hair-f981-behind": {
+        "sha256": "2e2c913988b42c7c8233d04a94cf30a5d6bb2706accc7ecca0a35d718ec8ab22",
+        "wh": [
+          352,
+          780
+        ],
+        "view": "behind",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f981-ph": {
+        "sha256": "f1209c0cc56ace187cfe8dfb163c1340385853d9bb4cdd40ad444bd9b3163683",
+        "wh": [
+          348,
+          780
+        ],
+        "view": "ph",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f981-portrait": {
+        "sha256": "1dc4767f20efbc71fa5572cee8a47213d42ed626694621c84662028a4367103c",
+        "wh": [
+          686,
+          780
+        ],
+        "view": "portrait",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f981-sidewatch": {
+        "sha256": "4cc6a46663fe8a6d3e37e1c14ddb2398b79b30e69b331042736fc738f5fafa5a",
+        "wh": [
+          382,
+          780
+        ],
+        "view": "sidewatch",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-f981-upright": {
+        "sha256": "66edb6935f7559532edf7e94fb8058999a76b52f2c8e9b6c8cd15850e9cace96",
+        "wh": [
+          366,
+          780
+        ],
+        "view": "upright",
+        "light": "ref",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 981,
+        "sceneFrame": 981,
+        "cyclesSamples": 10,
+        "level": 3
+      },
+      "hair-slate-f781-star": {
+        "sha256": "84910403f758f3f036ad52764716350ab46f11ee2ff13b06d8769dbd5a4232af",
+        "wh": [
+          1002,
+          2080
+        ],
+        "view": "star",
+        "light": "slate",
+        "phase": "motion",
+        "hair": true,
+        "surface": "unitard",
+        "frame": 781,
+        "sceneFrame": 781,
+        "cyclesSamples": 30,
+        "level": 3
+      },
+      "wb-back": {
+        "sha256": "6f47725272eceec486f2a3a245c9c73b7638bf3df0d5f8c89b7e2fc806ea86a7",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "94f322350abdea2699770a8bcd1ecf2b78268dfd131d4854512d32c63c52eead",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "1f4b0ea78b13285a000cde99747a55292b7e723f34b9b636d4b02cb5f33cdd7d",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "90a0d7d2ca8b41e8897fbeb6178ab50885aba7074e5f95ed5e6226e73a6b7a01",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "b958f41103c7b93f47b6a80f46d8f09f03e976c15234817213d0531bf5411832",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "ef789e736dbae8cd44d1fde8a491666cccc695c52c22adbee1b39dc341a45c1f",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json",
+  "inspection_files": {
+    "inspections/B12g/measurements/MB12g-hair-3.json": {
+      "sha256": "6564aaea5b19be8df9134eb86fe09a7355f29cc103e586eeb2ccf17b1db4d435",
+      "bytes": 20
+    },
+    "inspections/B12g/measurements/MB12g-inspect-upper-3.json": {
+      "sha256": "cba115c80f7855737932f27d0b64862a3db5f85b1a5972f5db933d79deb6c63e",
+      "bytes": 30
+    },
+    "inspections/B12g/measurements/MB12g-plant-781-981-L3.json": {
+      "sha256": "c7ac07916f287120d0715f41f49805d4c196b9636924e61b60206d580485438b",
+      "bytes": 3831
+    },
+    "inspections/B12g/measurements/MB12g-pressure.json": {
+      "sha256": "37a2837f7b89b0b5886e1fc4cd30f75dccd9800652e3fabe2e5f14990414c387",
+      "bytes": 1981
+    }
+  },
+  "inspection_paths_from": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M"
+}

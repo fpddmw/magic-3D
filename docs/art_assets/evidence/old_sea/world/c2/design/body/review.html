@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旧海之下 · 女法师全身设定 / C2.1 评图册</title>
+<style>*{box-sizing:border-box}
+:root{
+ color-scheme:light;--lake:#214d4a;--deep:#183b3a;--text:#2a3c3a;--soft:#5d6c68;--bronze:#8a5527;--rule:#cfcac0;--paper:#f8f5ec;--stone:#e9eee7;
+ --serif:"Songti SC","Noto Serif CJK SC","STSong","Songti TC",serif;--sans:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+html{scroll-padding-top:78px}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.72 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:var(--lake);text-decoration-color:#8DA8A2;text-underline-offset:4px}
+a:hover{text-decoration-color:var(--bronze);color:var(--bronze)}
+button{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #c38b47;outline-offset:3px}
+img{display:block;width:100%;height:auto}
+figure,p,h1,h2,h3{margin:0}
+header{position:sticky;z-index:30;top:0;background:var(--deep);color:#f9f4e5}
+.mast,.spread,footer{width:min(95%,1540px);margin-inline:auto}
+.mast{display:flex;align-items:center;justify-content:space-between;min-height:58px;gap:15px}
+.mast a{display:flex;align-items:center;gap:8px;text-decoration:none;color:#f3efe3;white-space:nowrap}
+.mast .word{font:600 20px var(--serif);letter-spacing:3px;gap:11px}
+.word svg{width:21px;height:32px;flex-shrink:0}
+.mast a:hover,.mast a[aria-current]{color:#ffcf93}
+.mast nav{display:flex;align-items:center;gap:clamp(14px,2.1vw,41px);font-size:15px}
+.mast i{font:italic 14px Georgia,serif;color:#e2b57d}
+.mast .sop{font-size:13px;color:#ded6be}
+.spread{padding-top:clamp(34px,4vw,72px);margin-bottom:34px;border-top:1px solid var(--rule)}
+#start{border:0;padding-top:26px;margin-bottom:45px}
+.kicker,.eyebrow,.number{color:var(--bronze);font-size:13px;letter-spacing:.14em;font-weight:550}
+.hero{display:grid;grid-template-columns:minmax(295px,1fr) minmax(0,2.7fr);align-items:stretch;gap:clamp(24px,3.2vw,65px)}
+.intro{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:10px 0 20px 8px}
+h1{font:600 clamp(43px,4vw,72px)/1.22 var(--serif);letter-spacing:.05em;color:var(--deep);margin:21px 0 8px}
+.subtitle{color:var(--bronze);letter-spacing:.19em;font:600 clamp(19px,1.64vw,25px)/1.5 var(--serif)}
+.summary{margin:23px 0 21px;max-width:21em;font-size:clamp(15px,1.13vw,18px);color:#364b49;line-height:1.9}
+.switch,.tabset{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.switch{background:#ece8db;border:1px solid #ded9ca;border-radius:6px;padding:3px}
+.switch button,.tabset button{font-size:15px;min-height:38px;padding:5px 18px;border-radius:4px;letter-spacing:.06em;white-space:nowrap}
+.switch button[aria-pressed=true],.tabset button[aria-pressed=true]{background:var(--lake);color:#fff9e9}
+.switch button:not([aria-pressed=true]):hover,.tabset button:hover{background:#dde5d9;color:var(--deep)}
+.view-note{min-height:4.9em;margin:15px 0 12px 0;color:var(--soft);font-size:14px;line-height:1.75;max-width:23em}
+.jump{display:flex;gap:12px 19px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.jump a{font-size:15px;font-weight:500}
+.grid3,.grid2,.pair,.mini,.focusrow,.reference,.herofigs{display:grid;align-items:start;gap:clamp(12px,1.45vw,24px)}
+.grid3,.mini,.herofigs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid2,.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair{margin-top:1.2em;gap:12px}
+.grid3,.grid2{margin-top:24px}
+.herofigs{gap:7px;align-self:start}
+figure{min-width:0}
+figure>a.art, a.detail{display:block;text-decoration:none;position:relative;cursor:zoom-in;overflow:hidden}
+figure>a.art:hover:after,a.detail:hover:after{position:absolute;inset:0;content:"";border:1.5px solid #ac7136;pointer-events:none}
+.window{width:100%;position:relative;overflow:hidden;background:#f4e4cf;display:block}
+.window>img{position:absolute;max-width:none;height:auto;margin:0}
+.herofigs .window{aspect-ratio:480/1024}
+.herofigs figcaption{color:var(--deep);font:600 clamp(16px,1.26vw,23px)/1.7 var(--serif);text-align:center;letter-spacing:.06em;margin-top:9px}
+.herofigs small{font:14px var(--sans);color:var(--bronze);padding-right:.7em}
+figcaption{color:var(--soft);font-size:14px;line-height:1.8;margin-top:8px}
+figcaption b, .sidecopy strong, b, strong{font-weight:600;color:var(--lake)}
+figcaption b{margin-right:.8em}
+h2{font:600 clamp(29px,2.45vw,43px)/1.35 var(--serif);letter-spacing:.03em;color:var(--deep)}
+h3{font:600 clamp(20px,1.6vw,28px)/1.5 var(--serif);color:var(--deep);letter-spacing:.02em;margin:26px 0 10px}
+.titleline{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:19px}
+.number{font:italic clamp(34px,3.3vw,53px) Georgia;line-height:1;padding-right:20px;border-right:1px solid #b08c62;letter-spacing:0}
+.lead{font-size:clamp(16px,1.3vw,20px);max-width:58em;line-height:1.78;margin:16px 0 25px}
+.small{font-size:14px;color:var(--soft);line-height:1.75}
+.notice{display:flex;gap:18px;align-items:baseline;background:var(--stone);padding:17px 24px;color:#304e4c;margin:22px 0;line-height:1.8;border-left:3px solid #628881}
+.notice b{white-space:nowrap;color:var(--deep)}
+details{border-block:1px solid var(--rule);padding:12px 0 13px;margin:24px 0;background:transparent}
+details+details{margin-top:-25px}
+summary{cursor:pointer;list-style:none;color:var(--lake);font-size:16px;line-height:1.75;font-weight:500;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"＋";font-size:17px;font-weight:400;line-height:1;color:var(--bronze)}
+details[open]>summary{margin-bottom:18px}
+details[open]>summary:before{content:"－"}
+summary:hover{color:var(--bronze)}
+.big{max-width:1220px;margin:20px auto}
+.big.wide{max-width:none}
+.roll{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+th,td{padding:12px 16px;border-bottom:1px solid #dad6cc;vertical-align:top}
+th{background:#eeeadd;color:var(--soft);font-weight:500;white-space:nowrap}
+th:first-child,td:first-child{color:var(--deep);white-space:nowrap}
+tr.focus td{background:#e4ece4;color:#204d48}
+td strong{color:var(--bronze)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:13px 0}
+label{cursor:pointer;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+input[type=checkbox]{accent-color:var(--lake);width:19px;height:19px}
+.turnroll{min-width:1120px}
+.eight{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:relative;gap:3px}
+.eight button{position:relative;padding:0;display:block}
+.eight button span:last-child{display:block;line-height:2.3;font-size:15px}
+.eight button[aria-pressed=true] span:last-child{background:var(--lake);color:#fff}
+.eight button:hover span:last-child{color:#ffc890;background:var(--deep)}
+.eight button:focus-visible{outline-offset:-4px;z-index:3}
+.eight .rules{position:absolute;top:0;left:0;right:0;bottom:34.5px;pointer-events:none}
+.rules div{position:absolute;width:100%;height:0;border-top:1px dashed #a45d31b0;line-height:1}
+.rules div em{display:inline-block;font-size:12px;font-weight:500;color:#83491e;background:#fff9eac9;letter-spacing:.02em;font-style:normal;transform:translateY(-62%);padding:2px 4px}
+.rules div em:last-child{float:right}
+.rules[hidden]{display:none}
+.focusrow{grid-template-columns:minmax(220px,1fr) minmax(0,1.9fr);align-items:center;gap:40px;margin-top:22px}
+.focusrow>.pair{aspect-ratio:.7;margin-top:0}
+.sidecopy p{max-width:42em;margin:12px 0}
+.tabset button{letter-spacing:0;min-height:32px;padding-inline:11px;font-size:14px}
+.proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2%;margin:9px 0 20px;font-size:14px;color:var(--soft)}
+.proof b,.small b{display:block;font-size:16px;margin:0 0 3px}
+.proof span{display:block}
+.reference{grid-template-columns:1fr 1.58fr;align-items:start;gap:24px}
+.reference>.pair{margin-top:0}
+.hint{font-size:14px;color:var(--soft);margin:.75em 0}
+.tiny{font-size:13px;color:#6e7975}
+.tag{display:inline-block;font-size:13px;color:var(--bronze);font-weight:500;letter-spacing:.08em;margin-bottom:7px}
+ul,ol{margin:1em 0;padding-inline-start:1.5em}
+li+li{margin-top:.48em}
+.twoview{margin-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.endcap{border-top:1px solid var(--rule);margin:25px 0 0;padding:25px 0}
+footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0 38px;border-top:2px solid #526d67;font-size:14px;color:var(--soft)}
+.dialogbox{width:100%;height:100%;border:0;position:fixed;background:#172422;color:#fff;max-width:none;max-height:none;padding:0}
+.dialogbox[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.dialogbar{display:flex;align-items:center;justify-content:space-between;background:#11201e;padding:.5em 1em;gap:1em}
+.dialogbar strong,.dialogbar a{color:#fff4df}
+.dialogbar div{display:flex;align-items:center;gap:1.2em;font-size:15px}
+.dialogbar button{border:1px solid #94a8a3;border-radius:4px;padding:.25em .65em;white-space:nowrap}
+#canvas{min-height:0;overflow:auto;overscroll-behavior:contain}
+#canvas img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+#canvas.unfold img{width:auto;max-width:none;height:auto;cursor:zoom-out;object-fit:initial;margin:0 auto}
+body:has(dialog[open]){overflow:hidden}
+@media(min-width:1100px) and (max-height:870px){.hero{grid-template-columns:1fr minmax(0,2.45fr)}.herofigs{width:100%;max-width:calc((100vh - 176px)*1.4);justify-self:center}.intro{padding-inline-start:2.5vw}.summary{margin-block:18px 15px}h1{margin-top:13px}}
+@media(max-width:1090px){.mast{flex-wrap:wrap;gap:4px 18px;padding:6px 0}.mast .word{font-size:18px}.mast nav{order:3;width:100%;overflow-x:auto;gap:24px;padding-bottom:3px;scrollbar-width:thin}.mast .sop{margin-left:auto}html{scroll-padding-top:103px}.hero{grid-template-columns:minmax(255px,1fr) 2.3fr;gap:14px}.intro{padding-top:0;padding-left:0}.intro .summary{margin:13px 0}.intro h1{font-size:39px;margin:12px 0 3px}.intro .view-note{margin:10px 0}.herofigs{align-self:center}.herofigs small{font-size:12px}.herofigs figcaption{font-size:14px}.switch button{padding-inline:13px}.turnroll{min-width:1090px}.notice{font-size:15px}.reference{grid-template-columns:1fr}.reference>.pair{max-width:680px;margin:auto}.proof{grid-template-columns:1fr 1fr;gap:14px}}
+@media(max-width:810px){.hero{display:flex;flex-direction:column;gap:0}.intro{display:grid;grid-template-columns:1fr auto;gap:0 15px;padding:0 0 16px;max-width:100%}.intro h1{grid-column:1}.intro .eyebrow,.summary,.view-note{grid-column:1/-1}.intro .summary{max-width:none;font-size:15px;line-height:1.65}.intro .view-note{margin:0;max-width:none;min-height:0}.intro .switch{grid-column:2;grid-row:2/4;align-self:center}.intro .jump{grid-column:1/-1}.herofigs{width:100%;gap:3px}.herofigs figcaption{margin-top:5px}.grid2,.twoview{grid-template-columns:1fr;gap:17px}.spread,#start{padding-top:21px;margin-bottom:26px}.lead{margin:12px 0 17px;font-size:16px}.focusrow{grid-template-columns:minmax(160px,2fr) 3fr;gap:15px}.sidecopy{font-size:14px}.focusrow h3{margin-top:3px}.notice{display:block;padding:14px 16px}.notice b{display:block;margin-bottom:4px}.grid3{grid-template-columns:1fr}.dialogbar div{gap:.5em;font-size:14px}.dialogbar strong{font-size:13px;line-height:1.45}.dialogbar a{white-space:nowrap}h2{font-size:26px}.titleline{gap:13px}.number{font-size:31px;padding-right:13px}.mini{gap:8px}.mini figcaption{font-size:13px;line-height:1.5}.mini figcaption b{display:block}.roll table{min-width:620px}}
+@media(max-width:560px){.spread,.mast,footer{width:92%}.intro{display:flex}.intro h1{font-size:34px}.subtitle{font-size:17px}.intro .summary{font-size:14px}.intro .view-note{margin-top:7px;min-height:3.75em;font-size:13px}.intro .jump{margin-top:4px}.intro .jump a{font-size:13px}.switch button{min-height:32px;padding-inline:15px;font-size:14px}.intro .switch{align-self:flex-start}.herofigs figcaption{font:600 13px/1.6 var(--serif);letter-spacing:0}.herofigs small{display:block;padding-right:0;font-size:11px}.focusrow{display:flex;flex-direction:column;gap:12px}.focusrow>.pair{width:100%;max-width:278px;align-self:center}.proof{font-size:13px;line-height:1.6}.proof b{font-size:14px}h2{font-size:23px}h3{font-size:20px}.eyebrow{font-size:12px}.lead{font-size:15px}.mast .sop{font-size:12px}.dialogbar{gap:8px;padding:.5em .65em}.dialogbar strong{max-width:34vw}footer{display:block}footer a{display:block;margin-top:8px}.mini{grid-template-columns:1fr}figcaption{font-size:13px}.hint{font-size:13px}}
+@media print{header,dialog,.switch,.tabset,.tools,.jump{display:none!important}body{background:white}.spread{break-before:page;width:100%}#start{break-before:auto}.roll{overflow:visible}.turnroll{min-width:0}.rules{display:none}.hero{display:block}.herofigs{width:80%;margin:1em auto}h1{font-size:32px}.intro p{max-width:none}.pair,.grid2,.twoview{display:grid;grid-template-columns:1fr 1fr}figure{break-inside:avoid}.big{max-width:88%}.lead{font-size:14px}.notice{font-size:14px}.art{overflow:visible}a{text-decoration:none}}
+@media(max-width:750px){
+.mast nav{gap:8px;justify-content:space-between;font-size:14px}
+.mast nav i{display:none}
+.mast nav a{padding:3px 1px}
+.dialogbar div{gap:8px}
+.dialogbar strong{font-size:12px;max-width:31vw}
+.dialogbar button,.dialogbar a{font-size:13px;padding:.25em .35em}
+.dialogbar a{padding-inline:0}
+.rules div em{font-size:11px;padding:1px 3px}
+}
+@media(max-width:365px){.mast nav{font-size:13px}.dialogbar strong{font-size:11px;max-width:24vw}.dialogbar{padding:.5em}}
+@media(min-width:750px) and (max-width:1280px){.rules div em{font-size:11px;padding:1px 3px}}
+#turn .lead{max-width:63em}
+.mini{margin-bottom:30px}.roll table{margin-top:14px}
+</style></head>
+<body>
+<header><div class="mast">
+<a class="word" href="#start"><svg viewBox="0 0 24 36" fill="none" stroke="#e5bd89" stroke-width="1.35" aria-hidden="true"><path d="M12 1Q27 18 12 27Q-3 18 12 1ZM12 2L6 16L12 23L18 16ZM1 13Q0 24 12 30Q24 24 23 13M8 31H16M9 34H15"/></svg>旧海之下</a>
+<nav aria-label="图册目录"><a href="#art"><i>01</i>气质</a><a href="#scale"><i>02</i>头身</a><a href="#turn"><i>03</i>八向</a><a href="#sections"><i>04</i>剖面</a><a href="#light"><i>05</i>四光</a><a href="#hands"><i>06</i>手足</a><a href="#pose"><i>07</i>体态</a><a href="#sheet"><i>08</i>总图</a></nav>
+<a class="sop" href="README.md">逐图记录 ↗</a></div></header>
+<main>
+<section class="spread" id="start">
+<div class="hero">
+<div class="intro">
+<div class="eyebrow">人物设定　/　C2.1　·　待评</div>
+<h1>女法师</h1>
+<div class="subtitle">普通待机与衣下结构</div>
+<p class="summary">肩放松，左腿多承一点重量。右脚略向前，杖尾点在靴外。松开手也要站得住。</p>
+<div class="switch" id="compare" role="group" aria-label="查看方向"><button type="button" aria-pressed="true">正面</button><button type="button" aria-pressed="false">右侧</button><button type="button" aria-pressed="false">背面</button></div>
+<p class="view-note" id="readout" aria-live="polite">看持杖肩与空手。露出腰胯后，左髋略高，右膝放松。正面的杖在画面左边。</p>
+<div class="jump"><a href="#scale">比较三种头身</a><a href="#pose">看脚位修订</a><a href="#sheet">读总图</a></div>
+</div>
+<div class="herofigs"><figure><a class="art" href="../05-idle.png" data-name="原 05 · 外衣待机" aria-label="放大查看原 05 · 外衣待机"><span class="window" style="aspect-ratio:480/1024"><img alt="原 05 · 正面" src="../05-idle.png" loading="eager" style="width:320.000000%;left:-12.500000%;top:0.000000%"></span></a><figcaption><small>原 05</small>外衣待机</figcaption></figure><figure><a class="art" href="plates/07b-turn.png" data-name="持杖 · 衣下结构" aria-label="放大查看持杖 · 衣下结构"><span class="window" style="aspect-ratio:480/1024"><img alt="持杖 · 正面" src="plates/07b-turn.png" loading="eager" style="width:320.000000%;left:-12.500000%;top:0.000000%"></span></a><figcaption><small>持杖</small>衣下结构</figcaption></figure><figure><a class="art" href="plates/07-free.png" data-name="去杖 · 放松垂手" aria-label="放大查看去杖 · 放松垂手"><span class="window" style="aspect-ratio:480/1024"><img alt="去杖 · 正面" src="plates/07-free.png" loading="eager" style="width:320.000000%;left:-12.500000%;top:0.000000%"></span></a><figcaption><small>去杖</small>放松垂手</figcaption></figure></div>
+</div>
+<p class="hint">同向画稿并排，点图看完整原件。05 采用普通待机，脚位按俯视修订。盘发和练习衫用于露出颈肩，脸与正式发型仍以留存头模为依据。下文暂用 B 案。</p>
+</section><section class="spread" id="art"><div class="titleline"><span class="number">01</span><h2>从她的脸，看向肩和手</h2></div><p class="lead">平视时，庄重感来自颈根有支撑、肩线自然下降、下垂的左手仍有松紧。肩扣在她的左边，长发一束落向右肩。</p>
+<div class="reference"><div>
+<div class="pair" style="margin-top:0"><figure class=""><a class="art" href="../../../c1/r06/game/open.jpg" data-name="33b 正面" aria-label="放大查看33b 正面"><img loading="lazy" src="../../../c1/r06/game/open.jpg" width="1640" height="1640" alt="33b 正面"></a><figcaption><b>33b 正面</b></figcaption></figure><figure class=""><a class="art" href="../../../c1/r06/game/east.jpg" data-name="33b 侧面" aria-label="放大查看33b 侧面"><img loading="lazy" src="../../../c1/r06/game/east.jpg" width="1640" height="1640" alt="33b 侧面"></a><figcaption><b>33b 侧面</b></figcaption></figure></div>
+<h3>已有头模</h3><p>保留中性的嘴角和眉眼。画稿的鼻唇、颜料颗粒和发髻不回写头模。<a href="../../../c1/r06/portrait.html">打开 C1 头部图册</a></p>
+<p class="hint">素面看 30，眼睛与发量看 33b。原有各版继续并存。</p>
+</div><figure class=""><a class="art" href="plates/01b-level.png" data-name="平视气质稿" aria-label="放大查看平视气质稿"><img loading="lazy" src="plates/01b-level.png" width="1536" height="1024" alt="平视气质稿"></a><figcaption><b>平视气质稿</b>取肩臂关系、手与袖口之间的空隙。肖像的眉眼更锐，只作气质研究。</figcaption></figure></div>
+<details><summary>定调对照 · 初稿为何退修</summary><div class="grid2"><figure class=""><a class="art" href="plates/01-bearing.png" data-name="首稿" aria-label="放大查看首稿"><img loading="lazy" src="plates/01-bearing.png" width="1536" height="1024" alt="首稿"></a><figcaption><b>首稿</b>颊鼻斑点与上抬视线均偏离设定。</figcaption></figure><figure class=""><a class="art" href="plates/01b-level.png" data-name="平视修订" aria-label="放大查看平视修订"><img loading="lazy" src="plates/01b-level.png" width="1536" height="1024" alt="平视修订"></a><figcaption><b>平视修订</b>嘴角收住，平视。仍有少量颜料颗粒，不作皮肤设定。</figcaption></figure></div></details>
+<details><summary>查原始衣装、共用杖和参考依据</summary><div class="reference"><figure class=""><a class="art" href="../../../c0/approved/staff.png" data-name="唯一共用杖" aria-label="放大查看唯一共用杖"><img loading="lazy" src="../../../c0/approved/staff.png" width="1122" height="1402" alt="唯一共用杖"></a><figcaption><b>唯一共用杖</b>杖形见 C0。</figcaption></figure><figure class=""><a class="art" href="../../../c0/approved/dress.png" data-name="C0 正背装束" aria-label="放大查看C0 正背装束"><img loading="lazy" src="../../../c0/approved/dress.png" width="1672" height="941" alt="C0 正背装束"></a><figcaption><b>C0 正背装束</b>看左肩扣、右手持杖、斜披与灰蓝裙。</figcaption></figure></div><p class="hint"><a href="README.md#art">制作参考、两件雕塑与取舍依据</a></p></details>
+</section><section class="spread" id="scale"><div class="titleline"><span class="number">02</span><h2>同一颗头，三种身段</h2></div><p class="lead">三案的素头和足底线相同。每档增加 30 格，其中腿加 21 格，躯干加 9 格。主要比较下巴以下的分配。</p>
+<div class="grid2"><figure class=""><a class="art" href="plates/02b-ratio.png" data-name="练习衣下的三案" aria-label="放大查看练习衣下的三案"><img loading="lazy" src="plates/02b-ratio.png" width="1398" height="1125" alt="练习衣下的三案"></a><figcaption><b>练习衣下的三案</b>从左至右为 A、B、C。发顶不能直接充当颅顶。</figcaption></figure><figure class=""><a class="art" href="scale.svg" data-name="定尺图" aria-label="放大查看定尺图"><img loading="lazy" src="scale.svg" width="1440" height="1160" alt="定尺图"></a><figcaption><b>定尺图</b>颅顶到颏底为一头，一头 100 格。按现有头部工作尺度折算。</figcaption></figure></div>
+<div class="roll"><table><thead><tr><th>方案</th><th>素头比例</th><th>等尺身高</th><th>髋 / 膝高</th><th>我会怎样选</th></tr></thead>
+<tbody><tr><td>A</td><td>7.5</td><td>160.3 cm</td><td>392 / 204</td><td>小腿短些，落地感更强。</td></tr>
+<tr class="focus"><td>B　暂用</td><td>7.8</td><td>166.7 cm</td><td>413 / 216</td><td>腿长能撑起披衣，肩背仍有分量。建议优先比较这一版。</td></tr>
+<tr><td>C</td><td>8.1</td><td>173.1 cm</td><td>434 / 228</td><td>纵向感最强，也最容易偏向时装展示。</td></tr></tbody></table></div>
+<div class="notice"><b>先看尺度，再看画稿</b><span>33b 素顶到颏底实测 213.69 毫米。发顶另高约 38.59 毫米。插画的眼线有数像素漂移，眼位与身高采用独立量尺。三案均待你判断。</span></div>
+<details><summary>把偏小的头与修订稿放在一起</summary><div class="grid2"><figure class=""><a class="art" href="plates/02-lineup.png" data-name="首稿" aria-label="放大查看首稿"><img loading="lazy" src="plates/02-lineup.png" width="1398" height="1125" alt="首稿"></a><figcaption><b>首稿</b>B 的头连头发在内仍只占全高的约 1/8.2。</figcaption></figure><figure class=""><a class="art" href="plates/02b-ratio.png" data-name="修订" aria-label="放大查看修订"><img loading="lazy" src="plates/02b-ratio.png" width="1398" height="1125" alt="修订"></a><figcaption><b>修订</b>三案由下巴到地面反推，每头约 123 像素。</figcaption></figure></div></details>
+</section><section class="spread" id="turn"><div class="titleline"><span class="number">03</span><h2>八个方向，同一把尺</h2></div><p class="lead">保持低 A 和脚底线，从她的右侧开始绕一周。蓝色是原稿标记，赭色是 B 案设计高度。两个颜色不重合时，先看哪一条画在衣服上。</p>
+<div class="tools"><label><input type="checkbox" id="ruler" checked>叠加 11 道设计高度</label><span class="small">点选任一方向看相邻两面，窄屏可以横向滚动。</span></div>
+<div class="roll"><div class="turnroll"><div class="eight"><button aria-pressed="true" aria-label="查看正面与下一方向" type="button"><span class="window" style="aspect-ratio:334/1024"><img alt="正面" src="plates/03-cardinal.png" loading="lazy" style="width:459.880240%;left:-29.341317%;top:0.000000%"></span><span>正面</span></button><button aria-pressed="false" aria-label="查看右前与下一方向" type="button"><span class="window" style="aspect-ratio:334/1024"><img alt="右前" src="plates/03-diagonal.png" loading="lazy" style="width:459.880240%;left:-28.443114%;top:0.000000%"></span><span>右前</span></button><button aria-pressed="false" aria-label="查看右侧与下一方向" type="button"><span class="window" style="aspect-ratio:334/1024"><img alt="右侧" src="plates/03-cardinal.png" loading="lazy" style="width:459.880240%;left:-125.449102%;top:0.000000%"></span><span>右侧</span></button><button aria-pressed="false" aria-label="查看右后与下一方向" type="button"><span class="window" style="aspect-ratio:334/1024"><img alt="右后" src="plates/03-diagonal.png" loading="lazy" style="width:459.880240%;left:-128.443114%;top:0.000000%"></span><span>右后</span></button><button aria-pressed="false" aria-label="查看背面与下一方向" type="button"><span class="window" style="aspect-ratio:334/1024"><img alt="背面" src="plates/03-cardinal.png" loading="lazy" style="width:459.880240%;left:-232.934132%;top:0.000000%"></span><span>背面</span></button><button aria-pressed="false" aria-label="查看左后与下一方向" type="button"><span class="window" style="aspect-ratio:334/1024"><img alt="左后" src="plates/03-diagonal.png" loading="lazy" style="width:459.880240%;left:-232.335329%;top:0.000000%"></span><span>左后</span></button><button aria-pressed="false" aria-label="查看左侧与下一方向" type="button"><span class="window" style="aspect-ratio:334/1024"><img alt="左侧" src="plates/03-cardinal.png" loading="lazy" style="width:459.880240%;left:-333.233533%;top:0.000000%"></span><span>左侧</span></button><button aria-pressed="false" aria-label="查看左前与下一方向" type="button"><span class="window" style="aspect-ratio:334/1024"><img alt="左前" src="plates/03-diagonal.png" loading="lazy" style="width:459.880240%;left:-330.838323%;top:0.000000%"></span><span>左前</span></button><div class="rules" aria-hidden="true"><div style="top:2.86363%"><em>颅顶</em><em>780</em></div><div style="top:14.94141%"><em>颏底</em><em>680</em></div><div style="top:20.49719%"><em>肩峰</em><em>634</em></div><div style="top:27.26074%"><em>胸腋</em><em>578</em></div><div style="top:32.45419%"><em>肋弓</em><em>535</em></div><div style="top:37.28530%"><em>肘</em><em>495</em></div><div style="top:47.18908%"><em>髋</em><em>413</em></div><div style="top:50.45008%"><em>腕</em><em>386</em></div><div style="top:70.98231%"><em>膝</em><em>216</em></div><div style="top:93.20542%"><em>踝</em><em>32</em></div><div style="top:97.07031%"><em>地面</em><em>0</em></div></div></div></div></div>
+<div class="focusrow">
+<div id="stepPair" class="pair"><a class="detail" href="plates/03-cardinal.png" data-name="正面" aria-label="放大查看正面"><span class="window" style="aspect-ratio:334/1024"><img alt="正面" src="plates/03-cardinal.png" loading="lazy" style="width:459.880240%;left:-29.341317%;top:0.000000%"></span></a><a class="detail" href="plates/03-diagonal.png" data-name="右前" aria-label="放大查看右前"><span class="window" style="aspect-ratio:334/1024"><img alt="右前" src="plates/03-diagonal.png" loading="lazy" style="width:459.880240%;left:-28.443114%;top:0.000000%"></span></a></div>
+<div class="sidecopy">
+<div class="tag">相邻方向　/　独立绘图</div>
+<h3 id="angleTitle" aria-live="polite">正面 → 右前</h3>
+<div class="tabset"><button id="prior" type="button">← 上一面</button><button id="following" type="button">下一面 →</button></div>
+<p id="angleText">肩峰的高度与 B 案接近。腕圈被画在袖口上方，膝圈也比赭线偏高。</p>
+<p id="angleNext" class="small">从正面到右前，近肩开始遮住胸侧，远手仍与大腿分离。远脚比近脚略高，画面有轻微俯视。</p>
+<p class="small">两张纸都按原地面 y994 与正面颏底 y153 投尺，横向只取窗口。斜面仍留有透视。这里没有连续旋转的网格。</p>
+<div class="jump"><a href="plates/03-cardinal.png" data-name="四个正交方向">正侧背原纸</a><a href="plates/03-diagonal.png" data-name="四个斜方向">四斜面原纸</a></div>
+</div></div>
+<div class="notice"><b>留意手腕和膝</b><span>原图的腕圈约在 y470，设计腕心在 y517。原膝圈 y696，设计膝心 y727。右后斜面最弱，远手贴近臀线，不能靠一张图定间隙。</span></div>
+</section><section class="spread" id="sections"><div class="titleline"><span class="number">04</span><h2>在腋下和腰侧看厚度</h2></div><p class="lead">先跟着肩头转进背面，再看胸廓怎么进腰。前面是两道宽缓的起伏，外衫跨过中间低处。注意抬臂时哪些线是布料被牵起。</p>
+<div class="grid2"><figure class=""><a class="art" href="plates/04-shoulder.png" data-name="颈肩、胸腋和肩胛" aria-label="放大查看颈肩、胸腋和肩胛"><img loading="lazy" src="plates/04-shoulder.png" width="1536" height="1024" alt="颈肩、胸腋和肩胛"></a><figcaption><b>颈肩、胸腋和肩胛</b>腋下斜褶来自抬臂，肩胛随臂转动。</figcaption></figure><figure class=""><a class="art" href="plates/04-limbs.png" data-name="骨盆、臀腿与腕肘" aria-label="放大查看骨盆、臀腿与腕肘"><img loading="lazy" src="plates/04-limbs.png" width="1536" height="1024" alt="骨盆、臀腿与腕肘"></a><figcaption><b>骨盆、臀腿与腕肘</b>保留臀下外侧宽面，膝后受压折叠，腕从前臂延续。</figcaption></figure></div>
+<figure class="big"><a class="art" href="sections.svg" data-name="四道横剖与正中纵剖" aria-label="放大查看四道横剖与正中纵剖"><img loading="lazy" src="sections.svg" width="1540" height="1180" alt="四道横剖与正中纵剖"></a><figcaption><b>四道横剖与正中纵剖</b>左图前方朝右，右图前方朝上。四个切点对照 08 总图。数值和曲率都是形体提案。</figcaption></figure>
+</section><section class="spread" id="light"><div class="titleline"><span class="number">05</span><h2>最弱的一束光</h2></div><p class="lead">四列分别看正面柔光、左前约 45°、左侧掠光与顶光。第一张先分布料和体块，第二张从右前方放大复核。</p>
+<figure class="big wide"><a class="art" href="plates/05-value.png" data-name="正面全身" aria-label="放大查看正面全身"><img loading="lazy" src="plates/05-value.png" width="1536" height="1024" alt="正面全身"></a><figcaption><b>正面全身</b>朝向和动作近似相同。绘制的四种照明只说明希望保留的明暗关系。</figcaption></figure>
+<div class="proof"><span><b>正面柔光</b>保住肩胯宽度，手指要分得开。</span><span><b>约 45°</b>看胸向腋窝、腹面向侧腰的转折。</span><span><b>侧掠光</b>近膝和肩有体积，远侧手却很容易消失。</span><span><b>顶光</b>看胸前是否出现过分平直的横亮带。</span></div>
+<figure class="big wide"><a class="art" href="plates/05-oblique.png" data-name="右前近图" aria-label="放大查看右前近图"><img loading="lazy" src="plates/05-oblique.png" width="1774" height="887" alt="右前近图"></a><figcaption><b>右前近图</b>侧掠光下，肩到上臂绕过去了。最右一格胸前仍容易连成一整条亮带。</figcaption></figure>
+<div class="notice"><b>留到真实换光时复查</b><span>将来用同一机位撤去练习衣，先看 04 的截面能否成立，再穿回去检查布面的桥形。不能从这一条亮带反推模型已经过关。</span></div>
+
+</section><section class="spread" id="hands"><div class="titleline"><span class="number">06</span><h2>看得见每根手指怎样放松</h2></div><p class="lead">左手自然垂放，右手从半握到轻触，再由前臂带起。中指和无名指先接住杆，食指略松，小指留一点余地。</p>
+<div class="grid2"><figure class=""><a class="art" href="plates/06-motion.png" data-name="四种状态" aria-label="放大查看四种状态"><img loading="lazy" src="plates/06-motion.png" width="1536" height="1024" alt="四种状态"></a><figcaption><b>四种状态</b>上排是空左手与半握的右手。下排是轻握和提起。</figcaption></figure><figure class=""><a class="art" href="plates/06-grip.png" data-name="同一右手的四个方向" aria-label="放大查看同一右手的四个方向"><img loading="lazy" src="plates/06-grip.png" width="1536" height="1024" alt="同一右手的四个方向"></a><figcaption><b>同一右手的四个方向</b>从手背、掌内、正前和斜俯查拇指对掌。正前的四指过齐，不能照搬。</figcaption></figure></div>
+<div class="grid2"><figure class=""><a class="art" href="plates/06-release.png" data-name="分开指尖" aria-label="放大查看分开指尖"><img loading="lazy" src="plates/06-release.png" width="1536" height="1024" alt="分开指尖"></a><figcaption><b>分开指尖</b>左图看自由手的指缝，右图看食指与拇指放开时的空隙。</figcaption></figure><figure class=""><a class="art" href="plates/06-foot.png" data-name="在靴里与靴外" aria-label="放大查看在靴里与靴外"><img loading="lazy" src="plates/06-foot.png" width="1536" height="1024" alt="在靴里与靴外"></a><figcaption><b>在靴里与靴外</b>足底由下看。跟与前掌承重，内侧足弓留高。后图的内外踝高度差尚弱。</figcaption></figure></div>
+<figure class="big"><a class="art" href="contact.svg" data-name="杆径、掌窝与靴底" aria-label="放大查看杆径、掌窝与靴底"><img loading="lazy" src="contact.svg" width="1500" height="1110" alt="杆径、掌窝与靴底"></a><figcaption><b>杆径、掌窝与靴底</b>10 格杆径、114 格足长、120 格外底和 6 格增高，都是纸面试值。掌窝留白，杖径以后按实际接触再定。</figcaption></figure>
+<details><summary>旧袖口只能说明布堆在哪里</summary><div class="grid2"><figure class=""><a class="art" href="../04-sleeve.png" data-name="袖口两案" aria-label="放大查看袖口两案"><img loading="lazy" src="../04-sleeve.png" width="1536" height="1024" alt="袖口两案"></a><figcaption><b>袖口两案</b>袖口不定握法。</figcaption></figure><figure class=""><a class="art" href="plates/06-grip.png" data-name="四向对握" aria-label="放大查看四向对握"><img loading="lazy" src="plates/06-grip.png" width="1536" height="1024" alt="四向对握"></a><figcaption><b>四向对握</b>换到掌侧复核虎口与指腹。</figcaption></figure></div></details>
+</section><section class="spread" id="pose"><div class="titleline"><span class="number">07</span><h2>放下手，重心还在原地吗</h2></div><p class="lead">左边的低 A 用来读关节，中间是自然站立，右边才是普通待机。05 的重心略偏向左脚，手里的杖不替身体承重。</p>
+<figure class="big"><a class="art" href="plates/07c-poses.png" data-name="低 A　／　自然站立　／　普通待机" aria-label="放大查看低 A　／　自然站立　／　普通待机"><img loading="lazy" src="plates/07c-poses.png" width="1536" height="1024" alt="低 A　／　自然站立　／　普通待机"></a><figcaption><b>低 A　／　自然站立　／　普通待机</b>取三者的手臂差异。最右的杆靠近靴边，横距按下面的放样修订。</figcaption></figure>
+<details><summary>回看三姿的两次退修</summary><div class="grid2"><figure class=""><a class="art" href="plates/07-poses.png" data-name="第一张" aria-label="放大查看第一张"><img loading="lazy" src="plates/07-poses.png" width="1536" height="1024" alt="第一张"></a><figcaption><b>第一张</b>低 A 几乎并拢，右侧杖尾距靴中央约 38 像素。</figcaption></figure><figure class=""><a class="art" href="plates/07b-poses.png" data-name="第二张" aria-label="放大查看第二张"><img loading="lazy" src="plates/07b-poses.png" width="1536" height="1024" alt="第二张"></a><figcaption><b>第二张</b>杖尾拉开了，三人脚距偏宽，空手站姿还像低 A。</figcaption></figure></div></details>
+<h3>同向对照　·　持杖与去杖</h3>
+<div class="grid2"><figure class=""><a class="art" href="plates/07b-turn.png" data-name="右手持杖" aria-label="放大查看右手持杖"><img loading="lazy" src="plates/07b-turn.png" width="1536" height="1024" alt="右手持杖"></a><figcaption><b>右手持杖</b>肩膀松着，右腿在前。背面裤腰斜度有些过大。</figcaption></figure><figure class=""><a class="art" href="plates/07-free.png" data-name="双臂垂下" aria-label="放大查看双臂垂下"><img loading="lazy" src="plates/07-free.png" width="1536" height="1024" alt="双臂垂下"></a><figcaption><b>双臂垂下</b>背面仍能看见左髋略高，重心留在双脚之间。</figcaption></figure></div>
+<div class="jump"><a href="#start" id="backCompare">在页首按方向比较原 05 和两张修订稿 ↑</a><a href="../stance.svg" data-name="05 原俯视图">查看原俯视图</a></div>
+<figure class="big"><a class="art" href="support.svg" data-name="同一组点位的三向投影" aria-label="放大查看同一组点位的三向投影"><img loading="lazy" src="support.svg" width="1640" height="1210" alt="同一组点位的三向投影"></a><figcaption><b>同一组点位的三向投影</b>右脚在前，左腿较直，肩髋略微反向倾斜。按原俯视换算，杖尾离右靴中心向外 69 格，向前 68.4 格。</figcaption></figure>
+<h3>只看侧面，先找远脚的后跟</h3>
+<div class="mini"><figure class=""><a class="art" href="plates/07-turn.png" data-name="退回" aria-label="放大查看退回"><span class="window" style="aspect-ratio:366/257"><img alt="退回" src="plates/07-turn.png" loading="lazy" style="width:419.672131%;left:-150.000000%;top:-298.443580%"></span></a><figcaption><b>退回</b>近脚反而落在后面。</figcaption></figure><figure class=""><a class="art" href="plates/07b-turn.png" data-name="修订后持杖" aria-label="放大查看修订后持杖"><span class="window" style="aspect-ratio:366/257"><img alt="修订后持杖" src="plates/07b-turn.png" loading="lazy" style="width:419.672131%;left:-150.000000%;top:-298.443580%"></span></a><figcaption><b>修订后持杖</b>近脚正确，后跟差约 0.22 靴长。</figcaption></figure><figure class=""><a class="art" href="plates/07-free.png" data-name="去杖" aria-label="放大查看去杖"><span class="window" style="aspect-ratio:366/257"><img alt="去杖" src="plates/07-free.png" loading="lazy" style="width:419.672131%;left:-150.000000%;top:-298.443580%"></span></a><figcaption><b>去杖</b>后跟差约 0.30 靴长。</figcaption></figure></div>
+<figure class="big"><a class="art" href="heels.svg" data-name="按确认的脚位校正" aria-label="放大查看按确认的脚位校正"><img loading="lazy" src="heels.svg" width="1510" height="884" alt="按确认的脚位校正"></a><figcaption><b>按确认的脚位校正</b>采用中心错开 40.8 / 120，约三分之一靴长。两幅画稿分别保留偏差，后续共用这一张落脚图。</figcaption></figure>
+<div class="notice"><b>两脚与杖分开看</b><span>投影里杖在侧面离靴尖很近，在正面离靴边较远。如果为了侧面好看继续向前推杖，肘腕就会被迫伸直。这里仍是静态图纸，受力需要以后验证。</span></div>
+</section><section class="spread" id="sheet"><div class="titleline"><span class="number">08</span><h2>从头模到脚底的施工总图</h2></div><p class="lead">现有女法师的头高可以复测。肩、胸廓、四肢、手与足都还是设计值。左侧的正侧面用中性位，右侧换成穿靴后的 05 待机。</p>
+<figure class="big wide"><a class="art" href="construction.svg" data-name="B 案总图" aria-label="放大查看B 案总图"><img loading="lazy" src="construction.svg" width="1650" height="1230" alt="B 案总图"></a><figcaption><b>B 案总图</b>点图放大。中性位脚掌到颅顶 780 格，穿靴待机另按地面定握心 536 格。左侧与右侧的关节高度不能互抄。</figcaption></figure>
+<figure class="big"><a class="art" href="head.svg" data-name="33b 文件的两道实际截线" aria-label="放大查看33b 文件的两道实际截线"><img loading="lazy" src="head.svg" width="1580" height="1150" alt="33b 文件的两道实际截线"></a><figcaption><b>33b 文件的两道实际截线</b>左图为近正中，右图沿眼线横切。发顶取全头最高点。头模中已有的检视截口不作为人体接缝。</figcaption></figure>
+<div class="roll"><table><thead><tr><th>证据种类</th><th>采用范围</th><th>发生冲突时</th></tr></thead>
+<tbody>
+<tr><td>原有设定</td><td>C0 装束、共用杖、05 待机与修订脚位</td><td>左肩扣，右手杖，前后脚以俯视为准。</td></tr>
+<tr><td>留存头模</td><td>30 的素面，33b 的眉眼、发束与真实高度</td><td>脸以已有模型为准。各版继续保留。</td></tr>
+<tr><td>本次设计</td><td>B 案试排、四截面、握点、足长与重心</td><td>读量尺与总图。画中褶皱和淡蓝圈只作辅助。</td></tr>
+<tr><td>尚未证明</td><td>转头与肩胛、手指接触、顶光、关节变形、落地</td><td>日后另行三维验证，不由插画代签。</td></tr>
+</tbody></table></div>
+<div class="endcap"><h3>到这里停下评图</h3>
+<p>先看你更喜欢哪种身段，再看卸掉外衣后，这个人是否仍有 05 的从容。头部保留原件。本轮没有选人体底模、建模、试绑或改工作台。</p>
+<div class="jump"><a href="README.md#sheet">完整读数与逐图判断</a><a href="prompts.md">原图、输入与校验值</a><a href="../../../../../../v2/old_sea_character_production.md#body-prep">人物生产规程</a><a href="../review.html#shape">早期衣装讨论图</a></div>
+</div></section></main>
+<footer><span>旧海之下　 / 　女法师　·　C2.1　 / 　2026.12.21</span><a href="#start">回到三向对照 ↑</a></footer>
+<dialog class="dialogbox" aria-label="放大查看图纸"><div class="dialogbar"><strong id="plateName">查看原图</strong><div><a id="log" target="_blank" rel="noopener">记录</a><a id="original" target="_blank" rel="noopener">原图 ↗</a><button id="fit" type="button">原尺寸</button><button id="close" type="button">关闭</button></div></div><div id="canvas"><img alt="" id="full"></div></dialog>
+<script>
+const d=[["plates/03-cardinal.png",265,"正面","肩峰的高度与 B 案接近。腕圈被画在袖口上方，膝圈也比赭线偏高。"],["plates/03-diagonal.png",262,"右前","从正面到右前，近肩开始遮住胸侧，远手仍与大腿分离。远脚比近脚略高，画面有轻微俯视。"],["plates/03-cardinal.png",586,"右侧","侧面看胸廓的前后深度，再看腰腹的缓弧。近侧手臂挡住胸腋，不能由衣边猜截面。"],["plates/03-diagonal.png",596,"右后","这张最弱。远手指贴住臀外缘。先用前后两张查手腕位置，别把手臂贴到胯上。"],["plates/03-cardinal.png",945,"背面","肩胛下方转入腰，外髋有量。左右腕圈几乎和髋齐高，施工图要求腕更低。"],["plates/03-diagonal.png",943,"左后","后腰到臀腿的面转过去了。远手贴近身体，脚跟向内的转向须再对正背。"],["plates/03-cardinal.png",1280,"左侧","左耳朝我们，近臂遮掉远臂。后脑发髻只用于露颈。颈长和后枕另查 33b。"],["plates/03-diagonal.png",1272,"左前","胸廓进入肩头的曲面可读。近手指过于收齐，空手的先后关系另看 06。"]];
+const pick=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const views=[
+[[60,60,60],"看持杖肩与空手。露出腰胯后，左髋略高，右膝放松。正面的杖在画面左边。"],
+[[514,500,500],"看右靴是否完整挡在左靴前。05 原画的遮挡与确认的脚位有出入。设计采用右脚前置约三分之一靴长。"],
+[[988,960,960],"看左髋怎样托起腰线，右侧肩肘是否放松。背面右手和杖在画面右边，左手在左边。"]];
+const presses=(arr,i)=>arr.forEach((n,k)=>n.setAttribute('aria-pressed',String(k===i)));
+const choices=all('#compare button');
+function changeView(i){
+ presses(choices,i);
+ all('.herofigs img').forEach((n,k)=>{
+  n.style.left=(-views[i][0][k]*100/480)+'%';
+  n.alt=n.closest('a').dataset.name+' · '+choices[i].textContent;
+ });
+ pick('#readout').textContent=views[i][1];
+}
+choices.forEach((n,i)=>n.addEventListener('click',()=>changeView(i)));
+const angles=all('.eight button');
+let now=0;
+function selectFace(i){
+ now=(i+8)%8;
+ presses(angles,now);
+ let ds=[d[now],d[(now+1)%8]];
+ all('#stepPair a').forEach((n,k)=>{
+  let [file,c,name]=ds[k],img=n.querySelector('img');
+  n.setAttribute('href',file);
+  n.setAttribute('aria-label','放大查看'+name);
+  n.dataset.name=name;img.src=file;img.alt=name;img.style.left=((167-c)*100/334)+'%';
+ });
+ pick('#angleTitle').textContent=ds[0][2]+' → '+ds[1][2];
+ pick('#angleText').textContent=ds[0][3];pick('#angleNext').textContent=ds[1][3];
+ const viewport=pick('.turnroll').parentNode,box=angles[now].getBoundingClientRect(),frame=viewport.getBoundingClientRect();
+ if(box.left<frame.left||box.right>frame.right)viewport.scrollLeft+=box.left-frame.left-frame.width*.44;
+}
+angles.forEach((btn,i)=>btn.addEventListener('click',()=>selectFace(i)));
+pick('#ruler').addEventListener('change',e=>pick('.rules').hidden=!e.currentTarget.checked);
+pick('#prior').addEventListener('click',()=>selectFace(now-1));
+pick('#following').addEventListener('click',()=>selectFace(now+1));
+for(let [items,fn] of [[choices,changeView],[angles,selectFace]])items.forEach((btn,i)=>btn.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();let n=(i+items.length+(e.key==='ArrowLeft'?-1:1))%items.length;
+ fn(n);items[n].focus({preventScroll:true});
+}));
+const dlg=pick('dialog'),picture=pick('#full'),canvas=pick('#canvas'),size=pick('#fit');
+function zoom(v){
+ canvas.classList.toggle('unfold',v);size.textContent=v?'适合窗口':'原尺寸';
+ canvas.scrollTop=canvas.scrollLeft=0;
+}
+if(typeof dlg.showModal==='function'){
+ all('a[data-name]').forEach(a=>a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();pick('#original').href=a.href;picture.src=a.href;
+  const file=a.getAttribute('href');
+  let ref=file.startsWith('plates/')||!file.startsWith('../')?'README.md#pic-'+file.split('/').pop().split('.')[0]:file.includes('/c1/')?'../../../c1/r06/README.md':file.includes('/c0/')?'../../../c0/README.md#approved':file.includes('04-sleeve')?'../README.md':'../README.md#idle';
+  pick('#log').setAttribute('href',ref);
+  pick('#plateName').textContent=picture.alt=a.dataset.name;
+  zoom(false);dlg.showModal();pick('#close').focus();
+ }));
+ pick('#close').addEventListener('click',()=>dlg.close());
+ picture.addEventListener('click',()=>zoom(!canvas.classList.contains('unfold')));
+ size.addEventListener('click',()=>zoom(!canvas.classList.contains('unfold')));
+ dlg.addEventListener('close',()=>{picture.removeAttribute('src')});
+}
+function focusNav(){
+ let mark='';all('section').forEach(sec=>{if(sec.getBoundingClientRect().top<133)mark=sec.id});
+ all('.mast nav a').forEach(a=>{
+ if(a.hash==='#'+mark){a.setAttribute('aria-current','location')}else a.removeAttribute('aria-current')
+ });
+}
+focusNav();window.addEventListener('scroll',focusNav,{passive:true});
+
+</script>
+</body></html>

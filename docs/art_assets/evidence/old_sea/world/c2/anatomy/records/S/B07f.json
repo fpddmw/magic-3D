@@ -1,0 +1,336 @@
+{
+  "id": "S/B07f",
+  "source": "4fb6eb89ec0cb8b406d93b302dd981809805d5dd3834502c9376231694046eeb",
+  "edit_package": {
+    "parent": "B07e",
+    "source": "4fb6eb89ec0cb8b406d93b302dd981809805d5dd3834502c9376231694046eeb",
+    "layers": {
+      "B07f.npz": "B07f/B07f.npz",
+      "cage.npz": "B07e/cage.npz"
+    },
+    "operation": "B07f/operation.json",
+    "owners": {
+      "weights.npz": "B07w",
+      "joints.json": "B06p",
+      "pose.npz": "B06p",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B07f",
+    "branch": "S",
+    "parent": "B07e",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 11214,
+    "coords_f32": "ef3dd1677e7b642b6d90482a873e97ae799eb4feda49f1b3d14f0f0f349cc8b3",
+    "faces": 11216,
+    "topology4": "ac9517912f4e70690b6157736339c1904d2816a9c02c8c73d729fa2e85c2f8d3",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "name": "跖垫、趾腹落下与跟骨两侧",
+      "domain": "multires.3",
+      "operator": "multires_reshape",
+      "count": 138453,
+      "max_mm": 4.924883050630015,
+      "max_recall_error_mm": 0.00023888560196770134,
+      "max_cage_error_mm": 0.0,
+      "shape": 717698,
+      "left_peak": [
+        135.28,
+        164.2,
+        9.18
+      ],
+      "right_peak": [
+        -135.29,
+        164.08,
+        9.22
+      ]
+    }
+  },
+  "review": {
+    "title": "跟骨与趾垫",
+    "status": "保留",
+    "comment": "观察前掌从负重到离地的转面。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B07g"
+    ],
+    "main": "clay-heelview",
+    "weak": "clay-overtoes",
+    "log": {
+      "section": "B07　膝、小腿和脚",
+      "from_to": [
+        163,
+        208
+      ],
+      "focus": [
+        197,
+        199
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B07f.npz": "f6e08bda1e47f11c1e6dd1af4c5d4ef3566ef61753a2f63a4fe483af5b838e5c",
+    "cage.npz": "a6346a486792199e17c6098d118720d3f9a6aee67b6251698c05597a6e7db3e1",
+    "camera-record.json": "3796b9a1b7c7dc5e71edf85533884ed821c654860a63c4dd89eb569ce5edc12b",
+    "edit.blend": "4fb6eb89ec0cb8b406d93b302dd981809805d5dd3834502c9376231694046eeb",
+    "study.json": "c966de23af72d634c2a045ce3e11f9f06dfe2bcfce356d40161f1675e836e1a7"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/S/B07f",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B07f/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B07f/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B07f/camera-record.json",
+    "record": "B07f.json",
+    "process": "../../process.md",
+    "main": "../../views/S/B07f/clay-heelview.jpg",
+    "weak": "../../views/S/B07f/clay-overtoes.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-edits.zip",
+    "directory": "../../views/S/B07f",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 15,
+    "files": {
+      "clay-dorsal": {
+        "sha256": "48027d2ca54852637812e2abdd9118d3bae6c735ff507f33a43d98638599b53e",
+        "wh": [
+          818,
+          737
+        ],
+        "view": "dorsal",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-heelview": {
+        "sha256": "2248f5dc298aecabd3380c4105b277b75c208fad1382688200bbe76e44d90c69",
+        "wh": [
+          1024,
+          737
+        ],
+        "view": "heelview",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-higharch": {
+        "sha256": "e5c9f60833e5f32671a56851d024a20cdc7cba698a72a36bdae97cb79d610298",
+        "wh": [
+          1348,
+          737
+        ],
+        "view": "higharch",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-overtoes": {
+        "sha256": "a43256c0c845dce2088763543001263d5dd4f5d961da20c6b062458bc96ed0b7",
+        "wh": [
+          1466,
+          737
+        ],
+        "view": "overtoes",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-rollfoot": {
+        "sha256": "566f0a8861ca1e721486b25539a9fcd9078a88b07d10642a782435ae920b9a73",
+        "wh": [
+          988,
+          737
+        ],
+        "view": "rollfoot",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-soles": {
+        "sha256": "ccb49c64a7427a111afb85f2382b933cd655f3e67bd9e1368d673f0add8e8130",
+        "wh": [
+          878,
+          737
+        ],
+        "view": "soles",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-talus": {
+        "sha256": "b6f4dd8dee4368e1a8ab8afa900876c62a4a75316624f0d47a8a9dbb0c4f2926",
+        "wh": [
+          870,
+          737
+        ],
+        "view": "talus",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f193-flankfeet": {
+        "sha256": "176d4144f89c11b79dbb0b6f4b9288fcafa8056cf16e66006dda24d07e444b33",
+        "wh": [
+          1798,
+          737
+        ],
+        "view": "flankfeet",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f193-stancefeet": {
+        "sha256": "32c1c64f8f96eb35a3b8acf8db8560d3ca21a10cf677f43de674fd07689792a7",
+        "wh": [
+          1600,
+          737
+        ],
+        "view": "stancefeet",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f226-five": {
+        "sha256": "4beff545fc64e96cb937c570f057202676b82e7d26a591c6a5afc7d2d3aefa81",
+        "wh": [
+          1548,
+          737
+        ],
+        "view": "five",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 226,
+        "sceneFrame": 226,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f226-plantar": {
+        "sha256": "4c856d754b2654fdf89417a45c1cba67e08342f940343aada071b26cf849fa1a",
+        "wh": [
+          1298,
+          737
+        ],
+        "view": "plantar",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 226,
+        "sceneFrame": 226,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "f257-uprise": {
+        "sha256": "5099ba7a3e273d4573ac78f9f965972a7a7c5b00abe23fb9e23d99bfe155c0be",
+        "wh": [
+          914,
+          737
+        ],
+        "view": "uprise",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "wb-back": {
+        "sha256": "5d7a2c0780e5d5fbb6412d156483859c79a1965abd981fc8f69200c4e272b651",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "903cb29c6921d67f8306b89aaa86a13e6a47005eb8a44e5226bafc546ecdac2d",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "57304b5cf08903c2511f866843249f3b3e944ae64a9f82ae8f9d1e67df93db9a",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "39db4bb5a851ae9579f605dedb3c0e84a3179f263f27a7eb14d41d92916fc929",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "fcb0e5e806cca97ae2207d1d86e99e35f401e69e7eb58da978375a7c746f3834",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "45749381cbe82b8909bacaee513d23e84dc03bdb8c4625c78ecbbb1779ac9f50",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json",
+  "inspection_files": {
+    "inspections/B07f/measurements/SB07f-soles.json": {
+      "sha256": "9c9f1c521e80101571ddef32ae93b333570200c6c895ae3257c70e15f778caac",
+      "bytes": 2766
+    }
+  },
+  "inspection_paths_from": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S"
+}

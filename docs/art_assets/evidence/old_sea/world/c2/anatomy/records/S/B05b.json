@@ -1,0 +1,356 @@
+{
+  "id": "S/B05b",
+  "source": "359fc1b0d9e948fa942cda151a33e0bca82437dfbc81c96c18d779b67797767b",
+  "edit_package": {
+    "parent": "B05a",
+    "source": "359fc1b0d9e948fa942cda151a33e0bca82437dfbc81c96c18d779b67797767b",
+    "layers": {
+      "B05b.npz": "B05b/B05b.npz",
+      "cage.npz": "B05a/cage.npz"
+    },
+    "operation": "B05b/operation.json",
+    "owners": {
+      "weights.npz": "A04c",
+      "joints.json": "A04c",
+      "pose.npz": "A04c",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B05b",
+    "branch": "S",
+    "parent": "B05a",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 11214,
+    "coords_f32": "6c52a12392365ae15ed0fcd8e9236c233a4ba0071f293e05513de64412655098",
+    "faces": 11216,
+    "topology4": "ac9517912f4e70690b6157736339c1904d2816a9c02c8c73d729fa2e85c2f8d3",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "name": "整合胸骨前、外上缘与下肋相接的曲面",
+      "domain": "multires.3",
+      "operator": "multires_reshape",
+      "count": 17286,
+      "max_mm": 8.065798375469717,
+      "max_recall_error_mm": 0.00023891283191478197,
+      "max_cage_error_mm": 0.0,
+      "shape": 717698,
+      "left_peak": [
+        108.2,
+        133.84,
+        1215.62
+      ],
+      "right_peak": [
+        -109.52,
+        131.44,
+        1217.12
+      ],
+      "pose_check": {
+        "height": [
+          1118,
+          1355
+        ],
+        "level": 1,
+        "samples": {
+          "0": {
+            "coord_mm": [
+              0.023,
+              33.171,
+              938.303
+            ],
+            "litres": 49.91814,
+            "contacts": 0
+          },
+          "1": {
+            "coord_mm": [
+              0.614,
+              -24.21,
+              937.944
+            ],
+            "litres": 50.10034,
+            "contacts": 0
+          },
+          "41": {
+            "coord_mm": [
+              30.372,
+              -27.483,
+              937.02
+            ],
+            "litres": 50.20938,
+            "contacts": 0
+          },
+          "54": {
+            "coord_mm": [
+              29.16,
+              -22.58,
+              941.129
+            ],
+            "litres": 50.3801,
+            "contacts": 24,
+            "overlap": [
+              [
+                -221.74,
+                363.03,
+                1204.51
+              ],
+              [
+                -211.28,
+                365.02,
+                1225.12
+              ],
+              [
+                -214.4,
+                363.92,
+                1220.88
+              ]
+            ]
+          },
+          "71": {
+            "coord_mm": [
+              28.451,
+              -17.35,
+              947.476
+            ],
+            "litres": 50.62141,
+            "contacts": 0
+          },
+          "126": {
+            "coord_mm": [
+              31.526,
+              -30.083,
+              934.721
+            ],
+            "litres": 50.11049,
+            "contacts": 0
+          },
+          "193": {
+            "coord_mm": [
+              30.447,
+              -29.184,
+              937.98
+            ],
+            "litres": 50.14708,
+            "contacts": 19,
+            "overlap": [
+              [
+                -273.87,
+                194.84,
+                1157.47
+              ],
+              [
+                -269.69,
+                197.67,
+                1159.59
+              ],
+              [
+                -271.5,
+                196.31,
+                1158.49
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "title": "曲面过渡试修",
+    "status": "退修",
+    "comment": "局部调整铺得太开，胸前失去起伏。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": false,
+    "children": [],
+    "main": "rake-ribside",
+    "weak": "clay-ant",
+    "log": {
+      "section": "B05　胸廓向前腋过渡",
+      "from_to": [
+        115,
+        144
+      ],
+      "focus": [
+        121,
+        123,
+        125
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B05b.npz": "3eaf09ea81f1e91e1fec6fce53f0b82294c13659856506abb0ee161075a27adf",
+    "cage.npz": "5311e2c0149e6b46a02d13c04a915127de372f1a28490e3eb04ecef742d44cbf",
+    "camera-record.json": "0d23184617f2cbacfb3fe6492fdc5ec7a2a805e70b04f254ce31a71474e62149",
+    "edit.blend": "359fc1b0d9e948fa942cda151a33e0bca82437dfbc81c96c18d779b67797767b",
+    "study.json": "b3d5236c98c48b068af1951e337c516ef107bdc1a881445585a4ba9188a46109"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/S/B05b",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B05b/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B05b/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B05b/camera-record.json",
+    "record": "B05b.json",
+    "process": "../../process.md",
+    "main": "../../views/S/B05b/rake-ribside.jpg",
+    "weak": "../../views/S/B05b/clay-ant.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-edits.zip",
+    "directory": "../../views/S/B05b",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 10,
+    "files": {
+      "clay-ant": {
+        "sha256": "ea52eaeda0ab8a1fcad0a46cfc194feacf94d196604c2d9f5aabae7ff78f2e8e",
+        "wh": [
+          1042,
+          814
+        ],
+        "view": "ant",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "clay-broad": {
+        "sha256": "aa863070d9f19f511a0844aa9eb18a842ce6c898e76e48f00fd938659c126211",
+        "wh": [
+          920,
+          814
+        ],
+        "view": "broad",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "clay-rib": {
+        "sha256": "2d7b613ef755ea4341f66e69606e05073ae42654e3a677b3c99b19d4cbaa5fbd",
+        "wh": [
+          920,
+          814
+        ],
+        "view": "rib",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "clay-trunkS": {
+        "sha256": "4e2fed61095c7d2e47e90cef01ddbc9ed3ccc10ae227ba27df894f8ed0010c44",
+        "wh": [
+          586,
+          814
+        ],
+        "view": "trunkS",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "f41-arc": {
+        "sha256": "007f6adee79bd0b3bdf5dcbaab06de5b8d613a2716cc9133cf6d0b472d136a69",
+        "wh": [
+          740,
+          814
+        ],
+        "view": "arc",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 41,
+        "sceneFrame": 41,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "f71-lifting": {
+        "sha256": "b228119a0f7027a2eab5fbb3e9dc8c7c436294c37ba230d69255ab719ef94ce2",
+        "wh": [
+          920,
+          814
+        ],
+        "view": "lifting",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "sceneFrame": 71,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "rake-ribside": {
+        "sha256": "33ada3e79952dfb12030daebdedd87bb3a157ec9cb9f3fe527acdb92033fd66b",
+        "wh": [
+          838,
+          814
+        ],
+        "view": "ribside",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "wb-back": {
+        "sha256": "665929c388d8f9d69f365931b9629879ba92833610533e1defede4572fa366fc",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "045d30c2a70509f217899c74ba35ea9f938d02a4c30e742ef6b47e8721cae11b",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "6d3dddc94d2c58bc15128292158af352120a431a8af8daff2d2c524a687a9721",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "c0e9dbb0129adc974d0ac48b1fb6824baa8f1dba3110f1c7be981351dfe4203f",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "3e715f17a3a2773951b0381c639dee7f021b7565267169ee749ebb87a86851fc",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "9f7c953ba1cd7f3a0656b4b3ec5b171bd46460d07e9406e1ad0e9750f2735bc3",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

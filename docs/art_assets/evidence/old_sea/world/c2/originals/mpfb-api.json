@@ -1,0 +1,827 @@
+{
+  "pin": "232321450cb8f1090efb30dd70465c6749dc94d6",
+  "version": "2.0.18 in manifest; source registered offline in a temporary extension repository; factory settings",
+  "Blender": "4.5.3 LTS",
+  "settings": "HumanService.create_human: mask_helpers=True, detailed_helpers=False, extra_vertex_groups=False, feet_on_ground=False, scale=0.1. Evaluated local skin + [0,0,818.99] mm same as raw f. Same order of vertices and face loops verified for each snapshot. Surface read before subdivision. Frames render these points with ordinary level 2 and quality 4.",
+  "skin_topology": "8db9cb23c83c13e8f596c85ae5029a352c5aa270552001f5a93948e564033bcd",
+  "files_sha256": {
+    "data/targets/macrodetails/macro.json": "5b6dfabced7b7912df45d3c39f6ef34bca55a72cb6de8ee6c8d66c371de4447c",
+    "services/humanservice.py": "bc5cda89f1dc90e853d115d8feee794fa2386e5e69e124dee8af0a28f9842145",
+    "services/targetservice.py": "73296abbdc3198db06eba5fb7a52f9631b9e4598177d0e37e1bc8c50c8f49c25"
+  },
+  "data_format": "Positions in Blender object space. Euclidean distances for 13380 skin points, equally weighted, incl. unaffected. expected_discrepancy compares evaluated object to hm08 plus exact source files weighted by the API. vs_unit_file uses a fixed single-macro input plus independent, unit-strength data in mpfb.json. Not a rig or a test of user interface sliders.",
+  "stages": {
+    "neutral": {
+      "macro": {
+        "gender": 0,
+        "age": 0.5,
+        "muscle": 0.5,
+        "weight": 0.5,
+        "proportions": 0.5,
+        "height": 0.5,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "asian": 0,
+          "caucasian": 1,
+          "african": 0
+        }
+      },
+      "program_weights": [
+        [
+          "macrodetails/caucasian-female-young",
+          0.9902
+        ],
+        [
+          "macrodetails/universal-female-young-averagemuscle-averageweight",
+          0.9902
+        ]
+      ],
+      "active_keys": {
+        "macrodetail-caucasian-female-young": 0.9901999831199646,
+        "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646
+      },
+      "expected_discrepancy": {
+        "moved_gt_0p001mm": 0,
+        "median_p95_max_mm": [
+          0.00014708022829622322,
+          0.00023923614628632204,
+          0.00031675569989457556
+        ]
+      },
+      "vs_raw_f": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          0.5082938156095849,
+          0.8643199408320474,
+          0.8935239211144295
+        ]
+      },
+      "vs_old00": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          0.5082597585156685,
+          0.8643167306887289,
+          0.8935284053212422
+        ]
+      },
+      "skin_xyz_sha256": "d213974e3bac7a4397e218af0af4de9dd592dd0b280152c607f9fb761d1d8c6f",
+      "modifier_stack": [
+        [
+          "Hide helpers",
+          "MASK"
+        ]
+      ],
+      "gender_components_at_0": [
+        [
+          "female",
+          0.9902
+        ],
+        [
+          "male",
+          0.0098
+        ]
+      ],
+      "subtests": {
+        "upper": {
+          "macro": {
+            "gender": 0,
+            "age": 0.5,
+            "muscle": 0.5,
+            "weight": 0.5,
+            "proportions": 0.5,
+            "height": 0.5,
+            "cupsize": 0.5,
+            "firmness": 0.5,
+            "race": {
+              "asian": 0,
+              "caucasian": 1,
+              "african": 0
+            }
+          },
+          "program_weights": [
+            [
+              "macrodetails/caucasian-female-young",
+              0.9902
+            ],
+            [
+              "macrodetails/universal-female-young-averagemuscle-averageweight",
+              0.9902
+            ]
+          ],
+          "active_keys": {
+            "macrodetail-caucasian-female-young": 0.9901999831199646,
+            "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646,
+            "l-upperarm-muscle-incr": 1,
+            "r-upperarm-muscle-incr": 1
+          },
+          "expected_discrepancy": {
+            "moved_gt_0p001mm": 0,
+            "median_p95_max_mm": [
+              0.00014713073277310251,
+              0.00023923614628632204,
+              0.00031675569989457556
+            ]
+          },
+          "vs_raw_f": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5081646777719124,
+              0.8734181007429779,
+              20.788944033329464
+            ]
+          },
+          "vs_old00": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5081703594348967,
+              0.8733890130856591,
+              20.788919566804736
+            ]
+          },
+          "skin_xyz_sha256": "8d149b18fad80aff67e0a28f0a2039c114f247c1cd280aabd7251f67888fc3b9",
+          "vs_native_neutral": {
+            "moved_gt_0p001mm": 418,
+            "median_p95_max_mm": [
+              0,
+              0,
+              20.374012891946535
+            ]
+          },
+          "plus_x_moving_points": 209,
+          "plus_x_hand_band_delta_median_mm": [
+            0,
+            0,
+            0
+          ],
+          "zeroed_is_identical": true
+        },
+        "elbow": {
+          "macro": {
+            "gender": 0,
+            "age": 0.5,
+            "muscle": 0.5,
+            "weight": 0.5,
+            "proportions": 0.5,
+            "height": 0.5,
+            "cupsize": 0.5,
+            "firmness": 0.5,
+            "race": {
+              "asian": 0,
+              "caucasian": 1,
+              "african": 0
+            }
+          },
+          "program_weights": [
+            [
+              "macrodetails/caucasian-female-young",
+              0.9902
+            ],
+            [
+              "macrodetails/universal-female-young-averagemuscle-averageweight",
+              0.9902
+            ]
+          ],
+          "active_keys": {
+            "macrodetail-caucasian-female-young": 0.9901999831199646,
+            "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646,
+            "l-lowerarm-muscle-incr": 1,
+            "r-lowerarm-muscle-incr": 1
+          },
+          "expected_discrepancy": {
+            "moved_gt_0p001mm": 0,
+            "median_p95_max_mm": [
+              0.00014710500438498705,
+              0.00023923614628632204,
+              0.00031675569989457556
+            ]
+          },
+          "vs_raw_f": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5082407575405072,
+              0.871318772485584,
+              12.044312622060437
+            ]
+          },
+          "vs_old00": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5082367578322589,
+              0.8713251244003851,
+              12.044351984122883
+            ]
+          },
+          "skin_xyz_sha256": "390c0406f68d74b096c3e1fd541c6073118acf814440c071c82db836615d69ab",
+          "vs_native_neutral": {
+            "moved_gt_0p001mm": 310,
+            "median_p95_max_mm": [
+              0,
+              0,
+              12.52558541101286
+            ]
+          },
+          "plus_x_moving_points": 155,
+          "plus_x_hand_band_delta_median_mm": [
+            0,
+            0,
+            0
+          ],
+          "zeroed_is_identical": true
+        },
+        "width": {
+          "macro": {
+            "gender": 0,
+            "age": 0.5,
+            "muscle": 0.5,
+            "weight": 0.5,
+            "proportions": 0.5,
+            "height": 0.5,
+            "cupsize": 0.5,
+            "firmness": 0.5,
+            "race": {
+              "asian": 0,
+              "caucasian": 1,
+              "african": 0
+            }
+          },
+          "program_weights": [
+            [
+              "macrodetails/caucasian-female-young",
+              0.9902
+            ],
+            [
+              "macrodetails/universal-female-young-averagemuscle-averageweight",
+              0.9902
+            ]
+          ],
+          "active_keys": {
+            "macrodetail-caucasian-female-young": 0.9901999831199646,
+            "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646,
+            "l-lowerarm-scale-horiz-incr": 1,
+            "r-lowerarm-scale-horiz-incr": 1
+          },
+          "expected_discrepancy": {
+            "moved_gt_0p001mm": 0,
+            "median_p95_max_mm": [
+              0.00014834211917565056,
+              0.00023923614628632204,
+              0.00031675569989457556
+            ]
+          },
+          "vs_raw_f": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5082938156095849,
+              64.70226389385653,
+              64.72266440978458
+            ]
+          },
+          "vs_old00": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5082597585156685,
+              64.70225538617667,
+              64.72267700833312
+            ]
+          },
+          "skin_xyz_sha256": "4c1780bb7584b3efdedcf92e02acbf2e468be5cb1dfa089fb2bbffd485705ab3",
+          "vs_native_neutral": {
+            "moved_gt_0p001mm": 3588,
+            "median_p95_max_mm": [
+              0,
+              64.89884894010792,
+              64.89888406982706
+            ]
+          },
+          "plus_x_moving_points": 1794,
+          "plus_x_hand_band_delta_median_mm": [
+            28.499990701675415,
+            -48.00000786781311,
+            -33.09999406337738
+          ],
+          "zeroed_is_identical": true
+        },
+        "thigh": {
+          "macro": {
+            "gender": 0,
+            "age": 0.5,
+            "muscle": 0.5,
+            "weight": 0.5,
+            "proportions": 0.5,
+            "height": 0.5,
+            "cupsize": 0.5,
+            "firmness": 0.5,
+            "race": {
+              "asian": 0,
+              "caucasian": 1,
+              "african": 0
+            }
+          },
+          "program_weights": [
+            [
+              "macrodetails/caucasian-female-young",
+              0.9902
+            ],
+            [
+              "macrodetails/universal-female-young-averagemuscle-averageweight",
+              0.9902
+            ]
+          ],
+          "active_keys": {
+            "macrodetail-caucasian-female-young": 0.9901999831199646,
+            "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646,
+            "l-upperleg-muscle-incr": 1,
+            "r-upperleg-muscle-incr": 1
+          },
+          "expected_discrepancy": {
+            "moved_gt_0p001mm": 0,
+            "median_p95_max_mm": [
+              0.00014708022829622322,
+              0.00023923614628632204,
+              0.00031675569989457556
+            ]
+          },
+          "vs_raw_f": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5118804296923781,
+              0.8778169988247081,
+              15.433469997401389
+            ]
+          },
+          "vs_old00": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5118756029852909,
+              0.8777816727217106,
+              15.43348566560952
+            ]
+          },
+          "skin_xyz_sha256": "fc6dd5ace95010ecf5e7ce8ebf596ee11d0bb5fa62a418bb94f4824718bef3b1",
+          "vs_native_neutral": {
+            "moved_gt_0p001mm": 524,
+            "median_p95_max_mm": [
+              0,
+              0,
+              15.814239938781283
+            ]
+          },
+          "plus_x_moving_points": 262,
+          "plus_x_hand_band_delta_median_mm": [
+            0,
+            0,
+            0
+          ],
+          "zeroed_is_identical": true
+        },
+        "shin": {
+          "macro": {
+            "gender": 0,
+            "age": 0.5,
+            "muscle": 0.5,
+            "weight": 0.5,
+            "proportions": 0.5,
+            "height": 0.5,
+            "cupsize": 0.5,
+            "firmness": 0.5,
+            "race": {
+              "asian": 0,
+              "caucasian": 1,
+              "african": 0
+            }
+          },
+          "program_weights": [
+            [
+              "macrodetails/caucasian-female-young",
+              0.9902
+            ],
+            [
+              "macrodetails/universal-female-young-averagemuscle-averageweight",
+              0.9902
+            ]
+          ],
+          "active_keys": {
+            "macrodetail-caucasian-female-young": 0.9901999831199646,
+            "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646,
+            "l-lowerleg-muscle-incr": 1,
+            "r-lowerleg-muscle-incr": 1
+          },
+          "expected_discrepancy": {
+            "moved_gt_0p001mm": 0,
+            "median_p95_max_mm": [
+              0.00014706308449286356,
+              0.00023923614628632204,
+              0.00031675569989457556
+            ]
+          },
+          "vs_raw_f": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5113053916988988,
+              0.8718237959771481,
+              36.95583673190792
+            ]
+          },
+          "vs_old00": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5112727604158488,
+              0.8717804350009057,
+              36.955849749592375
+            ]
+          },
+          "skin_xyz_sha256": "5a7aca7add23d5f90296ce5053c1f20dd2e85952874a8c7711b68a901ab23b93",
+          "vs_native_neutral": {
+            "moved_gt_0p001mm": 335,
+            "median_p95_max_mm": [
+              0,
+              0,
+              36.83407177922132
+            ]
+          },
+          "plus_x_moving_points": 168,
+          "plus_x_hand_band_delta_median_mm": [
+            0,
+            0,
+            0
+          ],
+          "zeroed_is_identical": true
+        },
+        "knee": {
+          "macro": {
+            "gender": 0,
+            "age": 0.5,
+            "muscle": 0.5,
+            "weight": 0.5,
+            "proportions": 0.5,
+            "height": 0.5,
+            "cupsize": 0.5,
+            "firmness": 0.5,
+            "race": {
+              "asian": 0,
+              "caucasian": 1,
+              "african": 0
+            }
+          },
+          "program_weights": [
+            [
+              "macrodetails/caucasian-female-young",
+              0.9902
+            ],
+            [
+              "macrodetails/universal-female-young-averagemuscle-averageweight",
+              0.9902
+            ]
+          ],
+          "active_keys": {
+            "macrodetail-caucasian-female-young": 0.9901999831199646,
+            "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646,
+            "measure-knee-circ-decr": 1
+          },
+          "expected_discrepancy": {
+            "moved_gt_0p001mm": 0,
+            "median_p95_max_mm": [
+              0.00014706762809496145,
+              0.00023923614628632204,
+              0.00031675569989457556
+            ]
+          },
+          "vs_raw_f": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5141473506623665,
+              0.8817097229707418,
+              11.986980439218124
+            ]
+          },
+          "vs_old00": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5141509714349755,
+              0.8816909964748068,
+              11.986986735305083
+            ]
+          },
+          "skin_xyz_sha256": "b6086914330a20aca6e78ddae62f60aaa4023f2ab02ff891cac3088c0d8b0ceb",
+          "vs_native_neutral": {
+            "moved_gt_0p001mm": 528,
+            "median_p95_max_mm": [
+              0,
+              0,
+              12.180715315875258
+            ]
+          },
+          "plus_x_moving_points": 264,
+          "plus_x_hand_band_delta_median_mm": [
+            0,
+            0,
+            0
+          ],
+          "zeroed_is_identical": true
+        },
+        "calf": {
+          "macro": {
+            "gender": 0,
+            "age": 0.5,
+            "muscle": 0.5,
+            "weight": 0.5,
+            "proportions": 0.5,
+            "height": 0.5,
+            "cupsize": 0.5,
+            "firmness": 0.5,
+            "race": {
+              "asian": 0,
+              "caucasian": 1,
+              "african": 0
+            }
+          },
+          "program_weights": [
+            [
+              "macrodetails/caucasian-female-young",
+              0.9902
+            ],
+            [
+              "macrodetails/universal-female-young-averagemuscle-averageweight",
+              0.9902
+            ]
+          ],
+          "active_keys": {
+            "macrodetail-caucasian-female-young": 0.9901999831199646,
+            "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646,
+            "measure-calf-circ-incr": 1
+          },
+          "expected_discrepancy": {
+            "moved_gt_0p001mm": 0,
+            "median_p95_max_mm": [
+              0.00014708022829622322,
+              0.00023923614628632204,
+              0.00031675569989457556
+            ]
+          },
+          "vs_raw_f": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.51248750625426,
+              0.8740514411955402,
+              19.72669848825808
+            ]
+          },
+          "vs_old00": {
+            "moved_gt_0p001mm": 13380,
+            "median_p95_max_mm": [
+              0.5124629732177942,
+              0.8740552300008884,
+              19.72669750464564
+            ]
+          },
+          "skin_xyz_sha256": "22c8a2f2e95ea25fe0d24481d3180d200d0dd3f54f06ec7dd4b411b144617446",
+          "vs_native_neutral": {
+            "moved_gt_0p001mm": 400,
+            "median_p95_max_mm": [
+              0,
+              0,
+              19.52562579240116
+            ]
+          },
+          "plus_x_moving_points": 200,
+          "plus_x_hand_band_delta_median_mm": [
+            0,
+            0,
+            0
+          ],
+          "zeroed_is_identical": true
+        }
+      },
+      "subtests_note": "Independent calls to TargetService.load_target on the actual neutral object, each weight=1.0, paired sides if available. Zero each and remove. Hand band = x > 351 mm and z < 948 mm at native neutral. No UI panel or interactive driver."
+    },
+    "blend": {
+      "macro": {
+        "gender": 0,
+        "age": 0.5,
+        "muscle": 0.5,
+        "weight": 0.5,
+        "proportions": 0.5,
+        "height": 0.5,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "asian": 0.33000001311302185,
+          "caucasian": 0.33000001311302185,
+          "african": 0.33000001311302185
+        }
+      },
+      "program_weights": [
+        [
+          "macrodetails/asian-female-young",
+          0.32676601298451424
+        ],
+        [
+          "macrodetails/caucasian-female-young",
+          0.32676601298451424
+        ],
+        [
+          "macrodetails/african-female-young",
+          0.32676601298451424
+        ],
+        [
+          "macrodetails/universal-female-young-averagemuscle-averageweight",
+          0.9902
+        ]
+      ],
+      "active_keys": {
+        "macrodetail-asian-female-young": 0.3267660140991211,
+        "macrodetail-caucasian-female-young": 0.3267660140991211,
+        "macrodetail-african-female-young": 0.3267660140991211,
+        "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646
+      },
+      "expected_discrepancy": {
+        "moved_gt_0p001mm": 0,
+        "median_p95_max_mm": [
+          0.0001444400304626855,
+          0.00024069009576702178,
+          0.0003461594717204362
+        ]
+      },
+      "vs_raw_f": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          9.012075787766573,
+          13.22591688443221,
+          17.751120193944185
+        ]
+      },
+      "vs_old00": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          9.012080106532487,
+          13.22594370304846,
+          17.75113495160614
+        ]
+      },
+      "skin_xyz_sha256": "24189dfc1065cacbd6de60576268fe2e116f6d72dde54a96fd586a3d14088208",
+      "vs_native_neutral": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          9.768615781508236,
+          13.6503911323384,
+          18.222838570417547
+        ]
+      }
+    },
+    "max": {
+      "macro": {
+        "gender": 0,
+        "age": 0.5,
+        "muscle": 1,
+        "weight": 0.5,
+        "proportions": 0.5,
+        "height": 0.5,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "asian": 0,
+          "caucasian": 1,
+          "african": 0
+        }
+      },
+      "program_weights": [
+        [
+          "macrodetails/caucasian-female-young",
+          0.9902
+        ],
+        [
+          "macrodetails/universal-female-young-averagemuscle-averageweight",
+          0.01940792
+        ],
+        [
+          "macrodetails/universal-female-young-maxmuscle-averageweight",
+          0.9707920800000001
+        ]
+      ],
+      "active_keys": {
+        "macrodetail-caucasian-female-young": 0.9901999831199646,
+        "macrodetail-universal-female-young-averagemuscle-averageweight": 0.01940792053937912,
+        "macrodetail-universal-female-young-maxmuscle-averageweight": 0.9707920551300049
+      },
+      "expected_discrepancy": {
+        "moved_gt_0p001mm": 0,
+        "median_p95_max_mm": [
+          0.00014758721158313022,
+          0.00023913533171341235,
+          0.00031675569989457556
+        ]
+      },
+      "vs_raw_f": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          0.7989936173129211,
+          10.822237843449015,
+          26.589972347349402
+        ]
+      },
+      "vs_old00": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          0.7989868295866422,
+          10.822193802543463,
+          26.58997412631786
+        ]
+      },
+      "skin_xyz_sha256": "5b0f3199dde94f22576570f7478694b1baac6453193ca2c04b18d08662f352fd",
+      "vs_unit_file": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          0.5147096943476266,
+          0.8677496948345712,
+          1.0638391148914041
+        ]
+      },
+      "vs_native_neutral": {
+        "moved_gt_0p001mm": 3778,
+        "median_p95_max_mm": [
+          0,
+          10.757828134633494,
+          26.42570194824268
+        ]
+      }
+    },
+    "ideal": {
+      "macro": {
+        "gender": 0,
+        "age": 0.5,
+        "muscle": 0.5,
+        "weight": 0.5,
+        "proportions": 1,
+        "height": 0.5,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "asian": 0,
+          "caucasian": 1,
+          "african": 0
+        }
+      },
+      "program_weights": [
+        [
+          "macrodetails/caucasian-female-young",
+          0.9902
+        ],
+        [
+          "macrodetails/universal-female-young-averagemuscle-averageweight",
+          0.9902
+        ],
+        [
+          "macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions",
+          0.9707920800000001
+        ]
+      ],
+      "active_keys": {
+        "macrodetail-caucasian-female-young": 0.9901999831199646,
+        "macrodetail-universal-female-young-averagemuscle-averageweight": 0.9901999831199646,
+        "macrodetail-female-young-averagemuscle-averageweight-idealproportions": 0.9707920551300049
+      },
+      "expected_discrepancy": {
+        "moved_gt_0p001mm": 0,
+        "median_p95_max_mm": [
+          0.00014812398263235345,
+          0.00023808509488254555,
+          0.0003366407634228963
+        ]
+      },
+      "vs_raw_f": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          10.04478962738969,
+          33.619118998099566,
+          48.79772196719547
+        ]
+      },
+      "vs_old00": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          10.044772839927479,
+          33.619108093836104,
+          48.797702728150284
+        ]
+      },
+      "skin_xyz_sha256": "7b4f6dd79802d9bf52377e61c61985703eb1f9c5c98a32a4d0498710aba4193e",
+      "vs_unit_file": {
+        "moved_gt_0p001mm": 13380,
+        "median_p95_max_mm": [
+          0.7067883873681413,
+          0.952934734293533,
+          1.3963731900408822
+        ]
+      },
+      "vs_native_neutral": {
+        "moved_gt_0p001mm": 13366,
+        "median_p95_max_mm": [
+          9.61083173751831,
+          33.6360893491363,
+          48.331310191669466
+        ]
+      }
+    }
+  }
+}

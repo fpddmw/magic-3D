@@ -1,0 +1,418 @@
+{
+  "id": "M/B06b",
+  "source": "83f79482b7e906caa585137b9a329f45db135b269b99b0efb3069fe64aa75201",
+  "edit_package": {
+    "parent": "B06a",
+    "source": "83f79482b7e906caa585137b9a329f45db135b269b99b0efb3069fe64aa75201",
+    "layers": {
+      "B06b.npz": "B06b/B06b.npz",
+      "cage.npz": "B06a/cage.npz"
+    },
+    "operation": "B06b/operation.json",
+    "owners": {
+      "weights.npz": "B06p",
+      "joints.json": "B06p",
+      "pose.npz": "B06p",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B06b",
+    "branch": "M",
+    "parent": "B06a",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 13380,
+    "coords_f32": "c4c0eba3860b4f7b185c79ff554005e8aa45c34ccaec021a18eafe0107eca8bc",
+    "faces": 13378,
+    "topology4": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "name": "大转子、臀肌下缘、错开的股肌和内收",
+      "domain": "multires.3",
+      "operator": "multires_reshape",
+      "count": 56633,
+      "max_mm": 6.186737029865629,
+      "max_recall_error_mm": 0.00023891283191478197,
+      "max_cage_error_mm": 0.0,
+      "shape": 856194,
+      "left_peak": [
+        71.81,
+        -61.69,
+        847.67
+      ],
+      "right_peak": [
+        -71.81,
+        -61.69,
+        847.67
+      ],
+      "pose_check": {
+        "height": [
+          653,
+          1040
+        ],
+        "level": 1,
+        "samples": {
+          "0": {
+            "coord_mm": [
+              0.051,
+              33.287,
+              939.331
+            ],
+            "litres": 51.31293,
+            "contacts": 0
+          },
+          "1": {
+            "coord_mm": [
+              0.599,
+              -23.841,
+              938.586
+            ],
+            "litres": 51.45009,
+            "contacts": 0
+          },
+          "23": {
+            "coord_mm": [
+              31.683,
+              -29.59,
+              935.301
+            ],
+            "litres": 51.46692,
+            "contacts": 0
+          },
+          "69": {
+            "coord_mm": [
+              28.563,
+              -17.578,
+              947.504
+            ],
+            "litres": 51.98304,
+            "contacts": 0
+          },
+          "160": {
+            "coord_mm": [
+              -31.195,
+              -17.143,
+              934.245
+            ],
+            "litres": 51.45706,
+            "contacts": 0
+          },
+          "193": {
+            "coord_mm": [
+              30.846,
+              -28.598,
+              938.147
+            ],
+            "litres": 51.44554,
+            "contacts": 0
+          },
+          "226": {
+            "coord_mm": [
+              80.335,
+              -33.967,
+              927.812
+            ],
+            "litres": 51.4422,
+            "contacts": 0
+          },
+          "236": {
+            "coord_mm": [
+              84.039,
+              -31.124,
+              931.451
+            ],
+            "litres": 51.42201,
+            "contacts": 0
+          },
+          "248": {
+            "coord_mm": [
+              86.478,
+              -18.219,
+              944.244
+            ],
+            "litres": 51.40228,
+            "contacts": 0
+          },
+          "254": {
+            "coord_mm": [
+              87.047,
+              -12.62,
+              949.064
+            ],
+            "litres": 51.40028,
+            "contacts": 0
+          },
+          "257": {
+            "coord_mm": [
+              87.068,
+              -10.395,
+              950.555
+            ],
+            "litres": 51.40108,
+            "contacts": 0
+          },
+          "270": {
+            "coord_mm": [
+              85.884,
+              -8.665,
+              947.854
+            ],
+            "litres": 51.40593,
+            "contacts": 0
+          },
+          "291": {
+            "coord_mm": [
+              80.071,
+              -33.777,
+              927.879
+            ],
+            "litres": 51.44204,
+            "contacts": 0
+          },
+          "319": {
+            "coord_mm": [
+              31.683,
+              -29.59,
+              935.301
+            ],
+            "litres": 51.46692,
+            "contacts": 0
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "title": "大腿两侧肌腹",
+    "status": "保留",
+    "comment": "外侧大长弧和内侧下端错开。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B06c"
+    ],
+    "main": "clay-outerquad",
+    "weak": "clay-glute",
+    "log": {
+      "section": "B06　从骨盆到大腿",
+      "from_to": [
+        145,
+        162
+      ],
+      "focus": [
+        155,
+        157
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B06b.npz": "a3beb9e6be24612c66c14b617531696bbc677737ede51753b09e1828ccff52fa",
+    "cage.npz": "3a0944f690ad82b75250bd67057c9a7e6b4f0d44c78b900654616352da7d8422",
+    "camera-record.json": "555a9dc663fac4cf8220a8f871c2c9b00a29f22ba25be55d9fedfa076291f8dc",
+    "edit.blend": "83f79482b7e906caa585137b9a329f45db135b269b99b0efb3069fe64aa75201",
+    "study.json": "1f69d39a688a360cbac2ffa3f3b4b56d4d234ffa17d208a522b63d96526751e6"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/M/B06b",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B06b/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B06b/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B06b/camera-record.json",
+    "record": "B06b.json",
+    "process": "../../process.md",
+    "main": "../../views/M/B06b/clay-outerquad.jpg",
+    "weak": "../../views/M/B06b/clay-glute.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+    "directory": "../../views/M/B06b",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 12,
+    "files": {
+      "clay-frontquad": {
+        "sha256": "2621fbe9c79aac8cad096391391225fca2eb4c56432b7ea24e07c10b9dd1be6e",
+        "wh": [
+          680,
+          809
+        ],
+        "view": "frontquad",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "clay-glute": {
+        "sha256": "9141a8736777b2654321b5989169ac9fb0d25d1a69a5a446c0d2b59925f944f1",
+        "wh": [
+          1020,
+          809
+        ],
+        "view": "glute",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "clay-outerquad": {
+        "sha256": "9c447e617117df715270a5ae31954459e5b5df73a11abe4ee792d7d484f6b8af",
+        "wh": [
+          664,
+          809
+        ],
+        "view": "outerquad",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "f236-load": {
+        "sha256": "1bf87eef49ffb066c2265ac4e1a0c44615bf77ee4b8ed24a1841b98d075f1fb2",
+        "wh": [
+          736,
+          809
+        ],
+        "view": "load",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 236,
+        "sceneFrame": 236,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "f257-backload": {
+        "sha256": "394a945e87b7b8b22043c89e7b701c51e3229cde83a990714e16635545d5826b",
+        "wh": [
+          744,
+          809
+        ],
+        "view": "backload",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "f257-backswing": {
+        "sha256": "215eca1779f84eba70b4d389d513e7fdc70f1869cb94b39fb4ea408fb7a08c16",
+        "wh": [
+          632,
+          809
+        ],
+        "view": "backswing",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "f257-load": {
+        "sha256": "f32483c04d27dac0b7877a438969583d4cc101c9e60d9484f070977d8d87e9db",
+        "wh": [
+          736,
+          809
+        ],
+        "view": "load",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "rake-groove": {
+        "sha256": "0ecf0c413c5dc40183018240d28af3878aa9517a6bef199e5c163b46634165a8",
+        "wh": [
+          672,
+          809
+        ],
+        "view": "groove",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "soft-ext": {
+        "sha256": "960fda99e0f4dbb9ac30008221a9522a520f38086904b7126ce6f11cb4c8df60",
+        "wh": [
+          648,
+          809
+        ],
+        "view": "ext",
+        "light": "soft",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 12,
+        "level": 2
+      },
+      "wb-back": {
+        "sha256": "7fdf70f3fbce6182a7733777e4fd1b29589e857542a0d8fb8957e679f5bf5351",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "060181fc283d77e9c8f37eb7a0bcffa56948dc27d99d3b78115ca789678058ae",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "cdfc65296f12e548fb9d56bd553008b0efe912aa8bbe4fd28d33125dabd53631",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "032403400aec546cfc2afc46a7f532182d4c9b36c4f6359f1354eb72c383cd1c",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "5f446342de0c30a81cf590ac80d20a973c85ef205c0707516a5c7588d16181a2",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "2c374c01621595afd89f78a084a32f18d57272bf2202b578a72a8baa82d907f4",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

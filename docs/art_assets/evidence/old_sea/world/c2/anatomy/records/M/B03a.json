@@ -1,0 +1,335 @@
+{
+  "id": "M/B03a",
+  "source": "bf66f08473bc7568b4aa9bfbf256831d47242319dcb8ff25275a4c8335b32736",
+  "edit_package": {
+    "parent": "B02c",
+    "source": "bf66f08473bc7568b4aa9bfbf256831d47242319dcb8ff25275a4c8335b32736",
+    "layers": {
+      "B03a.json": "B03a/B03a.json",
+      "cage.npz": "B03a/cage.npz"
+    },
+    "operation": "B03a/operation.json",
+    "owners": {
+      "weights.npz": "A04c",
+      "joints.json": "A04c",
+      "pose.npz": "A04c",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B03a",
+    "branch": "M",
+    "parent": "B02c",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 13380,
+    "coords_f32": "b3c2c35e3d628ef82cf06678a2ae43783aff47301f4cd5d3558ff1ae0afe8ed1",
+    "faces": 13378,
+    "topology4": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "layer": "B03a",
+      "name": "腰椎前弧与腹外侧厚度",
+      "max_mm": 8.162621171776932,
+      "count": 1358,
+      "topology": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+      "domain": "cage",
+      "left_peak": [
+        99.81,
+        80.27,
+        1096.25
+      ],
+      "right_peak": [
+        -99.81,
+        80.27,
+        1096.25
+      ],
+      "pose_check": {
+        "height": [
+          842,
+          1250
+        ],
+        "level": 1,
+        "samples": {
+          "0": {
+            "coord_mm": [
+              0.046,
+              33.19,
+              944.903
+            ],
+            "litres": 49.85245,
+            "contacts": 0
+          },
+          "1": {
+            "coord_mm": [
+              0.6,
+              -24.068,
+              944.197
+            ],
+            "litres": 49.97689,
+            "contacts": 0
+          },
+          "41": {
+            "coord_mm": [
+              30.67,
+              -27.282,
+              942.877
+            ],
+            "litres": 50.02225,
+            "contacts": 0
+          },
+          "54": {
+            "coord_mm": [
+              29.32,
+              -22.495,
+              947.193
+            ],
+            "litres": 50.22174,
+            "contacts": 0
+          },
+          "71": {
+            "coord_mm": [
+              28.489,
+              -17.338,
+              953.612
+            ],
+            "litres": 50.4841,
+            "contacts": 0
+          },
+          "126": {
+            "coord_mm": [
+              31.621,
+              -29.912,
+              940.927
+            ],
+            "litres": 49.98607,
+            "contacts": 0
+          },
+          "193": {
+            "coord_mm": [
+              30.767,
+              -28.883,
+              943.846
+            ],
+            "litres": 49.96253,
+            "contacts": 0
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "title": "脊柱与腰线",
+    "status": "保留",
+    "comment": "保留背弓，检查侧面腰腹重量。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B03b"
+    ],
+    "main": "clay-lumbar",
+    "weak": "clay-trunkS",
+    "log": {
+      "section": "B03　胸到腰腹的连续性",
+      "from_to": [
+        89,
+        98
+      ],
+      "focus": [
+        93
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B03a.json": "8e9b64e727e6c73576f60751d8ef552f8221f24d239a5b4279e6eec0b256a1af",
+    "cage.npz": "53cd2b79e709fc9867f8a224e937c29a376ba434d85d8b9ea2de007f252807d0",
+    "camera-record.json": "3bd3b747059c886d3dc6c905642bfe2769da5af15704f472578725c8b20b8bb1",
+    "edit.blend": "bf66f08473bc7568b4aa9bfbf256831d47242319dcb8ff25275a4c8335b32736",
+    "study.json": "dd4682d636974ca7a29868bbf4a1ccfc9b08be79374c7baf43fe6f4c74eee64b"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/M/B03a",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B03a/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B03a/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B03a/camera-record.json",
+    "record": "B03a.json",
+    "process": "../../process.md",
+    "main": "../../views/M/B03a/clay-lumbar.jpg",
+    "weak": "../../views/M/B03a/clay-trunkS.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+    "directory": "../../views/M/B03a",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 11,
+    "files": {
+      "clay-abdomen": {
+        "sha256": "041932ae45c559503881ad2ed39cfdca6b2ea50da1b1709131cebf2e65a26b26",
+        "wh": [
+          804,
+          752
+        ],
+        "view": "abdomen",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "clay-lumbar": {
+        "sha256": "f4554f8359e74852a030e0deee67d31e268f30619733501018d298146e00568a",
+        "wh": [
+          608,
+          707
+        ],
+        "view": "lumbar",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "clay-trunk": {
+        "sha256": "07627e1e05afda29a6f390a610986905ea806831e6983ef7c302ee2766d36080",
+        "wh": [
+          600,
+          707
+        ],
+        "view": "trunk",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "clay-trunkS": {
+        "sha256": "c7bdcc9dcb93c85e01135bcbb0813195bd85936a8b1f0b4f14fa58954b2768ca",
+        "wh": [
+          510,
+          707
+        ],
+        "view": "trunkS",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f126-lumbar": {
+        "sha256": "dc727649a3ce027ece4e01f5de81495c34a2474d58ee2204355e32610bdac379",
+        "wh": [
+          608,
+          707
+        ],
+        "view": "lumbar",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 126,
+        "sceneFrame": 126,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f71-trunkR": {
+        "sha256": "1f3d5a6b574c9be066ac00f65b2189fbf75ce8f3d03b3146a249dc4daaf4dc3c",
+        "wh": [
+          608,
+          707
+        ],
+        "view": "trunkR",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "sceneFrame": 71,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "rake-waistw": {
+        "sha256": "e024cca9fdeb1c6222138a15ce512adf5a22b073ed6935c30ea59b154c184101",
+        "wh": [
+          790,
+          752
+        ],
+        "view": "waistw",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 10,
+        "level": 2
+      },
+      "soft-flank": {
+        "sha256": "1889bc6c74204fed0c7359107975eeff9f631ea50a34f42d5c97399c9e865355",
+        "wh": [
+          594,
+          707
+        ],
+        "view": "flank",
+        "light": "soft",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "wb-back": {
+        "sha256": "2b5bfd32ae033a2956e9c2241209d021845783674d75224f0f7b3a2d0fd0e789",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "070b168b4dc138872eb778429b1ff0d5e42aedaf255a4cb862de30c9868c25ab",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "02766ea8b9e1116adf7420afe9f760df0ac138fe34e8032c0cef8d5cca08fe41",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "dfddc78c25e139563f2e35c37d2d4a8252234f7ea1f5c516de2e69069e82739a",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "2e2b36189e0dcd97ca2fe942f65282d46f22302100195ce2c0433525b14444b2",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "5a0a5e3a42323c9d489e19360ea1e14713c8e2ede61082be55aba7bc6728397c",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

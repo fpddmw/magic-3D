@@ -1,0 +1,354 @@
+{
+  "id": "M/B02b",
+  "source": "c65c14b4131cfb275b62a86a2bacf0b50c013fdcb33583fef24174430796908d",
+  "edit_package": {
+    "parent": "B02a",
+    "source": "c65c14b4131cfb275b62a86a2bacf0b50c013fdcb33583fef24174430796908d",
+    "layers": {
+      "B02b.npz": "B02b/B02b.npz",
+      "cage.npz": "B02a/cage.npz"
+    },
+    "operation": "B02b/operation.json",
+    "owners": {
+      "weights.npz": "A04c",
+      "joints.json": "A04c",
+      "pose.npz": "A04c",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B02b",
+    "branch": "M",
+    "parent": "B02a",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 13380,
+    "coords_f32": "fa5365a3fc71635f358f02f8a5d59a0ca2a43010844be29e65288d4d582f5a2c",
+    "faces": 13378,
+    "topology4": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "name": "下肋过渡 · 髂翼与髂前上棘",
+      "domain": "multires.3",
+      "operator": "multires_reshape",
+      "count": 75847,
+      "max_mm": 3.0792290518149144,
+      "max_recall_error_mm": 0.0002805319648381265,
+      "max_cage_error_mm": 0.0,
+      "shape": 856194,
+      "left_peak": [
+        68.84,
+        127.86,
+        1153.31
+      ],
+      "right_peak": [
+        -68.84,
+        127.86,
+        1153.31
+      ],
+      "pose_check": {
+        "height": [
+          841,
+          1250
+        ],
+        "level": 1,
+        "samples": {
+          "0": {
+            "coord_mm": [
+              0.012,
+              33.332,
+              944.125
+            ],
+            "litres": 49.64684,
+            "contacts": 0
+          },
+          "1": {
+            "coord_mm": [
+              0.575,
+              -23.946,
+              943.43
+            ],
+            "litres": 49.77219,
+            "contacts": 0
+          },
+          "41": {
+            "coord_mm": [
+              30.698,
+              -27.136,
+              942.116
+            ],
+            "litres": 49.81535,
+            "contacts": 0
+          },
+          "54": {
+            "coord_mm": [
+              29.37,
+              -22.342,
+              946.436
+            ],
+            "litres": 50.01195,
+            "contacts": 0
+          },
+          "71": {
+            "coord_mm": [
+              28.574,
+              -17.183,
+              952.85
+            ],
+            "litres": 50.26834,
+            "contacts": 0
+          },
+          "126": {
+            "coord_mm": [
+              31.645,
+              -29.772,
+              940.162
+            ],
+            "litres": 49.77994,
+            "contacts": 0
+          },
+          "193": {
+            "coord_mm": [
+              30.788,
+              -28.739,
+              943.092
+            ],
+            "litres": 49.75625,
+            "contacts": 0
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "title": "肋缘与髂窝",
+    "status": "保留",
+    "comment": "侧前看下肋向腹壁的转面。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B02c"
+    ],
+    "main": "clay-pelvis",
+    "weak": "rake-oblique",
+    "log": {
+      "section": "B02　胸廓和骨盆的朝向",
+      "from_to": [
+        79,
+        88
+      ],
+      "focus": [
+        85
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B02b.npz": "e65ecff74669d69129b4f119db0ef7d607f533f14fbf6f31e115cd6942f02bbe",
+    "cage.npz": "eb61b239c5586c9b1ac9031d0e1315e522af72726f100cd7bbe6ddf3317e865f",
+    "camera-record.json": "15ae86cf6ea03771237a975ed63fda0b64d1b52ac764f8c78a102cd79dca8c45",
+    "edit.blend": "c65c14b4131cfb275b62a86a2bacf0b50c013fdcb33583fef24174430796908d",
+    "study.json": "9b207f5d0eb72203efe78dd10ae9c8cba37fedd3535b943b8f375e598a91e7ca"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/M/B02b",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B02b/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B02b/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B02b/camera-record.json",
+    "record": "B02b.json",
+    "process": "../../process.md",
+    "main": "../../views/M/B02b/clay-pelvis.jpg",
+    "weak": "../../views/M/B02b/rake-oblique.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+    "directory": "../../views/M/B02b",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 12,
+    "files": {
+      "clay-pelvis": {
+        "sha256": "5833f89cacee0c310c47bb0943389ec66cae5ab807e4dd6bca6c26d276bb272c",
+        "wh": [
+          806,
+          707
+        ],
+        "view": "pelvis",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "clay-trunk": {
+        "sha256": "6421f39352ce493914cbe48174f4dfc333e1f818ed1c37d1fb0c32d5ecdcb718",
+        "wh": [
+          600,
+          707
+        ],
+        "view": "trunk",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f126-lumbar": {
+        "sha256": "a0ea7472dfcd0bd3c878704c5050c02abc0ae9ef11332e568c6d6528f38cb6f4",
+        "wh": [
+          668,
+          776
+        ],
+        "view": "lumbar",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 126,
+        "sceneFrame": 126,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "f160-pelvis": {
+        "sha256": "25f64f7aa7095869962026a279a27283e11c1e2857a0604249478e24baa3d07a",
+        "wh": [
+          806,
+          707
+        ],
+        "view": "pelvis",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 160,
+        "sceneFrame": 160,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f54-trunk": {
+        "sha256": "bc892140a554ba6f58b880248f6b7aaae41a8155fce4516b2751d886d8b78f47",
+        "wh": [
+          600,
+          707
+        ],
+        "view": "trunk",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 54,
+        "sceneFrame": 54,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f71-trunkR": {
+        "sha256": "73f4a9b8904658af5e0fa3a728ecfa74be353c6a7a5003a88e22b6563009983a",
+        "wh": [
+          668,
+          776
+        ],
+        "view": "trunkR",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "sceneFrame": 71,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "rake-oblique": {
+        "sha256": "a295abc889f45bc5f6d24dad3e0843ef89d86d2342e77c0272b83cae4d00d7fb",
+        "wh": [
+          798,
+          707
+        ],
+        "view": "oblique",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "soft-flank": {
+        "sha256": "a129e57b5e40cb6aef2886a51ffed7c103a8ec47d2efc66bcd7739ec1fa20b83",
+        "wh": [
+          652,
+          776
+        ],
+        "view": "flank",
+        "light": "soft",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "trunkS": {
+        "sha256": "682dd6b276599e155003cb9a911bc91d581856aab54b18edae64d0a5d944cfc2",
+        "wh": [
+          510,
+          707
+        ],
+        "view": "trunkS",
+        "light": "ref",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "wb-back": {
+        "sha256": "20eb857458c6310351b5a75b40aae8e9a6186f73e4a9af15a223f75793df4970",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "0203ec58fc9751c9d927e5ffaee2776b80026ed6c30171bac3a8a5e83296df18",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "d16e7bbdf053d0e27b3e6e7440d13ec6eb4ffd0693e1f4c3b6aacd2703112b58",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "e2953658a933594f589d3585fb42f60b4c8c90f155faf3e0f2a0339be7dd98b2",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "8c32f21e0a982e78172fac23e0d8dc02137b5038fb57d60d7583570eb4e515ab",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "c9dfac3feb70a7ceccbc4d2cc62ded2b8dfe93aeb5ce0842b34d83b3f5b002f0",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

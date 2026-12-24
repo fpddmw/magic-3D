@@ -1,0 +1,324 @@
+{
+  "id": "M/A04d",
+  "source": "3b75ef9e32ea596ed4eef442557acc2a150ce5c73df683c58b81601a3dabd8f6",
+  "edit_package": {
+    "parent": "A04c",
+    "source": "3b75ef9e32ea596ed4eef442557acc2a150ce5c73df683c58b81601a3dabd8f6",
+    "layers": {
+      "bearing.json": "A04d/bearing.json",
+      "cage.npz": "A04d/cage.npz",
+      "contacts.json": "A04d/contacts.json"
+    },
+    "operation": "A04d/operation.json",
+    "owners": {
+      "weights.npz": "A04c",
+      "joints.json": "A04c",
+      "pose.npz": "A04c",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "A04d",
+    "branch": "M",
+    "parent": "A04c",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 13380,
+    "coords_f32": "6e8abee30d7d259af5b105889fb99d89ba200d8379bba453649951574006bb61",
+    "faces": 13378,
+    "topology4": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "bearing": {
+        "layer": "bearing",
+        "name": "A04d · 脚跟和跖骨",
+        "max_mm": 1.493483,
+        "count": 1910,
+        "topology": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b"
+      },
+      "contact": {
+        "layer": "contacts",
+        "name": "A04d · 低于毫米的承接调整",
+        "max_mm": 0.319126,
+        "count": 2008,
+        "topology": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b"
+      },
+      "heights": {
+        "raw": [
+          [
+            -1.3110569518914872e-05,
+            1.5546423383057117,
+            0.2813351165968925
+          ],
+          [
+            -2.872525994845887e-06,
+            1.55464222189039,
+            0.28132941224612296
+          ]
+        ],
+        "mid": [
+          [
+            -0.06977118755457923,
+            0.3191972791682929,
+            0.25733603979460895
+          ],
+          [
+            -0.06976097211008891,
+            0.31919710454531014,
+            0.2573303645476699
+          ]
+        ],
+        "final": [
+          [
+            -2.9548630209319526e-07,
+            0.03760559411603026,
+            0.24367700098082423
+          ],
+          [
+            -1.0665157645917134e-07,
+            0.03760564868571237,
+            0.24367132573388517
+          ]
+        ]
+      }
+    }
+  },
+  "review": {
+    "title": "承重点着地",
+    "status": "保留",
+    "comment": "脚后跟和前脚掌分别复查。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B01"
+    ],
+    "main": "left-plant",
+    "weak": "left-heel",
+    "log": {
+      "section": "A04　共用试姿，各绑各的身体",
+      "from_to": [
+        55,
+        72
+      ],
+      "focus": [
+        69,
+        71
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "bearing.json": "6284f0759416c93060402872d401a338b32c013ce7b239a6e21f1938af1f470b",
+    "cage.npz": "f0ed26148b40675e9fc754d2ad4aae44c0f77af138dbc53f57d2975798930d53",
+    "camera-record.json": "d3c756fc82b93a47495876cb07be363874d6bb15649a6c44e2e3cfe7c169994e",
+    "contacts.json": "8fe37a588e935a1f022ab6ae01bb0fbcb54db67d766cfe09167363b9e4e6c77b",
+    "edit.blend": "3b75ef9e32ea596ed4eef442557acc2a150ce5c73df683c58b81601a3dabd8f6",
+    "study.json": "554598892849ea9b82145214d7686b47f11e049a56d450aaa17e4ad97330f5df"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/M/A04d",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/A04d/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/A04d/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/A04d/camera-record.json",
+    "record": "A04d.json",
+    "process": "../../process.md",
+    "main": "../../views/M/A04d/left-plant.jpg",
+    "weak": "../../views/M/A04d/left-heel.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+    "directory": "../../views/M/A04d",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 12,
+    "files": {
+      "left-floor": {
+        "sha256": "3e918aa6b45a361c5b9d70ca82571c2fbf84201b86f7484195c0f29a24c13a2e",
+        "wh": [
+          1658,
+          677
+        ],
+        "view": "floor",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 23,
+        "sceneFrame": 23,
+        "cyclesSamples": 12,
+        "level": 3
+      },
+      "left-heel": {
+        "sha256": "8cffb5cf5b59895dfaaf497cd5d7c7d4b2401416289eaafb6fbf56c8184359ca",
+        "wh": [
+          860,
+          677
+        ],
+        "view": "heel",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 23,
+        "sceneFrame": 23,
+        "cyclesSamples": 12,
+        "level": 3
+      },
+      "left-plant": {
+        "sha256": "4483e10c4620f1cf9d4d1fda7d1c35e20b364dd39693bf93fe1521a2e482d525",
+        "wh": [
+          1184,
+          677
+        ],
+        "view": "plant",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 23,
+        "sceneFrame": 23,
+        "cyclesSamples": 12,
+        "level": 3
+      },
+      "left-rearfoot": {
+        "sha256": "c7a5e8330a3886d85aabb87889047940e48249db3c0edda1666fffcf013a8408",
+        "wh": [
+          1096,
+          677
+        ],
+        "view": "rearfoot",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 23,
+        "sceneFrame": 23,
+        "cyclesSamples": 12,
+        "level": 3
+      },
+      "left-toeview": {
+        "sha256": "4962bada5ebb2773242a0275fe0ea47b99170bb114f31f017274364c955a566c",
+        "wh": [
+          798,
+          677
+        ],
+        "view": "toeview",
+        "light": "ref",
+        "phase": "left",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 23,
+        "sceneFrame": 23,
+        "cyclesSamples": 12,
+        "level": 3
+      },
+      "right-floor": {
+        "sha256": "891b2ebc9924c2e465322a21829b4a33cd55058c19de4f263fa19d692b315a6f",
+        "wh": [
+          1658,
+          677
+        ],
+        "view": "floor",
+        "light": "ref",
+        "phase": "right",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 160,
+        "sceneFrame": 160,
+        "cyclesSamples": 12,
+        "level": 3
+      },
+      "right-heel": {
+        "sha256": "ab4f6ada3924c192a85810233e4c07b5581d2ecbcb4297830ad0f15247ffb59d",
+        "wh": [
+          860,
+          677
+        ],
+        "view": "heel",
+        "light": "ref",
+        "phase": "right",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 160,
+        "sceneFrame": 160,
+        "cyclesSamples": 12,
+        "level": 3
+      },
+      "staff-floor": {
+        "sha256": "50633b1f6546d09a2747c1e24c850a208b1dbd9e56aa516e9c0c14368f17d5e8",
+        "wh": [
+          1658,
+          677
+        ],
+        "view": "floor",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 12,
+        "level": 3
+      },
+      "staff-heel": {
+        "sha256": "814e2961a7f2e4a7cb6e79d7ca2282d5492391ef92e9d64af18c6bfc1cf1d443",
+        "wh": [
+          860,
+          677
+        ],
+        "view": "heel",
+        "light": "ref",
+        "phase": "staff",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 193,
+        "sceneFrame": 193,
+        "cyclesSamples": 12,
+        "level": 3
+      },
+      "wb-back": {
+        "sha256": "fb7e161a19778bedf5e697b50852b03a0831a4d495efbabac047e40381e11c8c",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "fc26a24e2572f12a8d5ec09e8a0caab93b7bf77b242abe2e6eed10962716602e",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "aebd02fcbe83efd9a041e171509dd2845bcb27463fa4ebeadc16609c11aa4220",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "d6b5661eea91d6daedce97cd292b0e16b1fc6edb898ba0b4dc8d6e49c7c88acb",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "0e90effc2723e9b7b73aa8061963653870d4105e967236989919f40738359a97",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "bfb8d78582849d04ee7b8d9b75339979551069a2d28631b9b112a1b04ea0bd3b",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

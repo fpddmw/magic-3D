@@ -1,0 +1,2789 @@
+{
+  "checksums": "sha256",
+  "workbench": {
+    "tools/asset_pipeline/old_sea_world/workbench/studio/surface.py": "3eea43a0d3f1ffa8a9a9e5ab0c1059c08356f793d7af4c9cc09d9ccc80708eb8",
+    "tools/asset_pipeline/old_sea_world/workbench/studio/model.py": "c0aef2b7c811177a243c26506c0a242f27d576d1532cfa513103c455f761a710",
+    "tools/asset_pipeline/old_sea_world/workbench/studio/body_shape.py": "119aa7e33d74bd5f698d2c3552a46870f0545d6896d291834a6054f6bf2eb5be",
+    "tools/asset_pipeline/old_sea_world/workbench/studio/measure.py": "391f84c768b64bc127e9a0d4b42c82b1ef3d886a5bdeda2dfe73cf38de0962a5",
+    "tools/asset_pipeline/old_sea_world/workbench/studio/body_motion.py": "9e7c34948ae8773de21e5792d07c4ed03824409443e7c3580097e10c26140506",
+    "tools/asset_pipeline/old_sea_world/workbench/studio/body_inspect.py": "c6d87c5ff814e266effccc3caad291293fe8216ca91ba0f7800753ce6c751b19",
+    "tools/asset_pipeline/old_sea_world/workbench/studio/views.py": "3b548cac213cc14b3d798bbeb507fb14669e95c6f893eb449a4cf4b6e184c300",
+    "tools/asset_pipeline/old_sea_world/workbench/studio/history.py": "616797ca78276ad77c0ba3a982a58421724d1be5cd08354bb96c714aa41c55c6",
+    "tools/asset_pipeline/old_sea_world/workbench/studio.command": "51703dad4d8ba35aad3593f786f4aff44c12898d1f913395bcfec8a7e8ea11d1",
+    "tools/asset_pipeline/old_sea_world/workbench/library/body.json": "9030a7de4e501c74c9a933d9e241a2546d3b0026d28d448f4ff0c54175897acb",
+    "tools/asset_pipeline/old_sea_world/workbench/library/body.npz": "d55fb8c178a1a76b74e514b24ef669b5dd0deee47b9919356605b06591428c10",
+    "tools/asset_pipeline/old_sea_world/workbench/review/mesh.js": "1253d9460fffd145d17f7fc976bd9cfd48926892c4bd11f6da60a02d427ad45c",
+    "tools/asset_pipeline/old_sea_world/workbench/studio/review.py": "eb5d7b322e9fd67d020d6afcabd6d15b20900be57c9ca2de12d96a25a07f498c"
+  },
+  "references": {
+    "form": {
+      "file": "docs/art_assets/evidence/old_sea/world/c2/design/anatomy/plates/01b-diagonal.png",
+      "sha256": "f13bc358ce052ab43328b93f19d0fbe7d2f8f8eb23938b581fd5f42c65b45d0a"
+    },
+    "proportion": {
+      "file": "docs/art_assets/evidence/old_sea/world/c2/design/anatomy/neutral.json",
+      "sha256": "c1849d873b5c105e2b0af01aa15f2b180dcac343f90ceff9b318825cceb8d72c"
+    },
+    "plan": {
+      "file": "docs/art_assets/evidence/old_sea/world/c2/design/anatomy/posture.json",
+      "sha256": "f9479f85edab9761325bcb75efc22eb702d5b8c30a2c50c5c68dd9eb38f86365"
+    },
+    "idle": {
+      "file": "docs/art_assets/evidence/old_sea/world/c2/design/05-idle.png",
+      "sha256": "9c3bbcdb84fc61e0ed78d439c419e67d9d500e11e7de81e435a18f6ffd1acc39"
+    },
+    "support": {
+      "file": "docs/art_assets/evidence/old_sea/world/c2/design/anatomy/05-reviewed.jpg",
+      "sha256": "6183e4809ea2978324161029408495b5132c3ed66bd57da9b16494baa36e0413"
+    },
+    "grasp": {
+      "file": "docs/art_assets/evidence/old_sea/world/c2/design/anatomy/grasp.json",
+      "sha256": "d954320302b1f23faa1af6709285aa3ffeec6b85449e1d2a15233a5c92f27677"
+    },
+    "slices": {
+      "file": "docs/art_assets/evidence/old_sea/world/c2/design/anatomy/sections.json",
+      "sha256": "b89fec45e125e89618fc68b934ec82b17b7e47710445b6a0cfe95f4686588919"
+    },
+    "portrait": {
+      "file": "tools/asset_pipeline/old_sea_world/c1/r06/FemaleHeadR06.blend",
+      "sha256": "0c68716a03484e15d0a3ca06c337c036d21d0664b8c943c315ebe2e9d26ae055"
+    }
+  },
+  "archive": {
+    "M": {
+      "file": "tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+      "sha256": "22686f5ab4deb96bddfe103669af7562245cd6e5302259e8162f3ac363235455"
+    },
+    "S": {
+      "file": "tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-edits.zip",
+      "sha256": "7c05a01aaea58f12ac0d0f260063370ddc830de0d3e55693e34ab575cdb150ab"
+    }
+  },
+  "localInputs": {
+    "M": {
+      "file": ".local/old_sea_characters/c2-anatomy/originals/mpfb-2323214.tar.gz",
+      "sha256": "cfe41d173f9d9f7ae8b7fa84d12b82e71ea15d10068ab848e70b29f442405b81"
+    },
+    "S": {
+      "file": ".local/old_sea_characters/c2-anatomy/originals/human-base-meshes-bundle-v1.4.1.zip",
+      "sha256": "811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515"
+    }
+  },
+  "study": "《旧海之下》 · 女法师 · 01b / 33b / 05",
+  "review": "两路均待用户看图。停在 C2.3。",
+  "paths": "workbench, localInputs, archive and references relative to project root. Links in individual records relative to their JSON directory. Version indices and products relative to records/.",
+  "bodyUnit": "mm. X to left of person, Y forward, Z up. Blender metres = (x,-y,z)/1000.",
+  "phases": {
+    "A00": [
+      7,
+      12
+    ],
+    "A00a": [
+      13,
+      18
+    ],
+    "A01": [
+      19,
+      24
+    ],
+    "A02": [
+      25,
+      38
+    ],
+    "A03": [
+      39,
+      54
+    ],
+    "A04": [
+      55,
+      72
+    ],
+    "B01": [
+      73,
+      78
+    ],
+    "B02": [
+      79,
+      88
+    ],
+    "B03": [
+      89,
+      98
+    ],
+    "B04": [
+      99,
+      114
+    ],
+    "B05": [
+      115,
+      144
+    ],
+    "B06": [
+      145,
+      162
+    ],
+    "B07": [
+      163,
+      208
+    ],
+    "B08": [
+      209,
+      230
+    ],
+    "B09": [
+      231,
+      284
+    ],
+    "B10": [
+      285,
+      322
+    ],
+    "B11": [
+      323,
+      418
+    ],
+    "B12": [
+      419,
+      527
+    ]
+  },
+  "versions": {
+    "M": {
+      "H0": {
+        "parent": null,
+        "children": [
+          "A00"
+        ],
+        "on_path": true,
+        "title": "hm08·未调体型",
+        "status": "原件",
+        "file": "M/H0.json",
+        "sha256": "39a753cad0e822e184784da76524ac0b66a2c75ad8dc0ed86f2bb06e43480749",
+        "views": 8,
+        "source": "c9240bae1d9a4236c5543187a2cd4bdadf83eb922ce04c3e5343449590db0624",
+        "compare": "../review.html#trail/M/H0"
+      },
+      "A00": {
+        "parent": "H0",
+        "children": [
+          "A00a"
+        ],
+        "on_path": true,
+        "title": "MPFB·成年女性宏形",
+        "status": "原件",
+        "file": "M/A00.json",
+        "sha256": "df9e446f6e35895587c2df93a295a3840dd7e8c72933951ceb3a0cbaa93dff9a",
+        "views": 19,
+        "source": "e83d483b1b364ee09b7a210f1b4f4668edee4d4c91c3bde0eb4338995970a58b",
+        "compare": "../review.html#trail/M/A00"
+      },
+      "A00a": {
+        "parent": "A00",
+        "children": [
+          "A00b"
+        ],
+        "on_path": true,
+        "title": "MPFB·整体形态",
+        "status": "保留",
+        "file": "M/A00a.json",
+        "sha256": "d18343b5ccaef728098dd7fddff6020231df9d7ff7bdbb4c90371439e3b3facf",
+        "views": 11,
+        "source": "781b3c5dd7635e0362cb13c14b7a1dc70bcecfa7d68fb35d2b18e641d1bb789e",
+        "compare": "../review.html#trail/M/A00a"
+      },
+      "A00b": {
+        "parent": "A00a",
+        "children": [
+          "A01",
+          "B00"
+        ],
+        "on_path": true,
+        "title": "MPFB·分区形态",
+        "status": "保留",
+        "file": "M/A00b.json",
+        "sha256": "c27cf050885fa1b53d21a2e3d219e886b5b9958fecc9ea6d698cf6e701b41de7",
+        "views": 22,
+        "source": "ac429f8db551ac7d27771f291f60b05209e751c735f2931b9344d7bce2eda410",
+        "compare": "../review.html#trail/M/A00b"
+      },
+      "A01": {
+        "parent": "A00b",
+        "children": [
+          "A02a"
+        ],
+        "on_path": true,
+        "title": "米制校正",
+        "status": "保留",
+        "file": "M/A01.json",
+        "sha256": "a9650ea1542b3c85f7f322f0be55d930769b9406b6d9842cd6456d901292a3ec",
+        "views": 21,
+        "source": "c937326e54502b33b81f6df392ab404eb19be66648eb84697e32683171d43022",
+        "compare": "../review.html#trail/M/A01"
+      },
+      "A02a": {
+        "parent": "A01",
+        "children": [
+          "A02b",
+          "A02c"
+        ],
+        "on_path": true,
+        "title": "胸廓、骨盆和足位",
+        "status": "保留",
+        "file": "M/A02a.json",
+        "sha256": "457bc921b66773cb45e74fa7c0e82a2e1d0ce77bb5ae25e4efe0a2d12bfd9682",
+        "views": 27,
+        "source": "b1992f99e22d096624239b1debb5ffdb8c76bad0d4d9e2455979433eb8edf12c",
+        "compare": "../review.html#trail/M/A02a"
+      },
+      "A02b": {
+        "parent": "A02a",
+        "children": [],
+        "on_path": false,
+        "title": "肩、肘、腕轴",
+        "status": "退修",
+        "file": "M/A02b.json",
+        "sha256": "692d9bde6928f73a120cedf00826e8f32557f0003f7bc0f7e3a88d6db6ca1749",
+        "views": 17,
+        "source": "31b747b3d96f869cacc90783b9098372253568b764753096e7f92f8e1b58614b",
+        "compare": "../review.html#trail/M/A02b"
+      },
+      "A02c": {
+        "parent": "A02a",
+        "children": [
+          "A03a",
+          "A03b"
+        ],
+        "on_path": true,
+        "title": "腋顶与指根",
+        "status": "保留",
+        "file": "M/A02c.json",
+        "sha256": "c5cfb8581aef1156775b5d661c07d4118475d7cf72c025135de8d3bd23898d42",
+        "views": 46,
+        "source": "7bc944a22ca29f0131d358782354e96ca85a2a3cc77ff498792510a660b14dc2",
+        "compare": "../review.html#trail/M/A02c"
+      },
+      "A03a": {
+        "parent": "A02c",
+        "children": [],
+        "on_path": false,
+        "title": "接入原头",
+        "status": "退修",
+        "file": "M/A03a.json",
+        "sha256": "5b4f285304ac1103d3501d764afc36e0cf2e00a5cb4cf8e9b4640d092a22b79e",
+        "views": 14,
+        "source": "2471891c94fdc9a710e513a000df8af28b1498ecc5144a94ef073f8269c4f069",
+        "compare": "../review.html#trail/M/A03a"
+      },
+      "A03b": {
+        "parent": "A02c",
+        "children": [
+          "A03c"
+        ],
+        "on_path": true,
+        "title": "后颈接环",
+        "status": "保留",
+        "file": "M/A03b.json",
+        "sha256": "81f202a916406fa7279f49ce05aa55a96c753817b621a39abf07fc12193e796c",
+        "views": 60,
+        "source": "c4816db78caee24d410e325dd72f02bac0c25f3be8ee03cf5dec4704cdb66662",
+        "compare": "../review.html#trail/M/A03b"
+      },
+      "A03c": {
+        "parent": "A03b",
+        "children": [
+          "A04a"
+        ],
+        "on_path": true,
+        "title": "贴肩发束",
+        "status": "保留",
+        "file": "M/A03c.json",
+        "sha256": "eec45a90bca9128d1237d72a577997c43015c1c2093542f3a5f0e0aa2adc0873",
+        "views": 33,
+        "source": "7e3ac7837403287d2f9dca88b992df1c1d3546007d397f090100aa9395b43bf6",
+        "compare": "../review.html#trail/M/A03c"
+      },
+      "A04a": {
+        "parent": "A03c",
+        "children": [
+          "A04b"
+        ],
+        "on_path": true,
+        "title": "临时骨架与权重",
+        "status": "退修",
+        "file": "M/A04a.json",
+        "sha256": "f7d3d3dac1236a24b910ee559e4eb8025133ab355757730b9276e7d5b5c47927",
+        "views": 34,
+        "source": "2263b05035c028d8873bece934699a09eb3219ad0fca30b1b86de012d1a9115f",
+        "compare": "../review.html#trail/M/A04a"
+      },
+      "A04b": {
+        "parent": "A04a",
+        "children": [
+          "A04c"
+        ],
+        "on_path": true,
+        "title": "空闲手避开髋部",
+        "status": "保留",
+        "file": "M/A04b.json",
+        "sha256": "99fd3f716a8323239a49e72dc0d74b8e6814c482d6f778aad2661b8593af60e8",
+        "views": 28,
+        "source": "f2edf482c7fdc914a17b0fd14eddb2f876557dd10e2c6c553040ba69b3ba865c",
+        "compare": "../review.html#trail/M/A04b"
+      },
+      "A04c": {
+        "parent": "A04b",
+        "children": [
+          "A04d"
+        ],
+        "on_path": true,
+        "title": "试杆对握",
+        "status": "保留",
+        "file": "M/A04c.json",
+        "sha256": "417403a72fb2bf44c5c065bde87e19f7b1444b46773efddd02ba37bc719fc1b8",
+        "views": 127,
+        "source": "d705f3a9f0753c6be20f77d56e3803514473b2a86f213c9e5e88cf696488c933",
+        "compare": "../review.html#trail/M/A04c"
+      },
+      "A04d": {
+        "parent": "A04c",
+        "children": [
+          "B01"
+        ],
+        "on_path": true,
+        "title": "承重点着地",
+        "status": "保留",
+        "file": "M/A04d.json",
+        "sha256": "0b2b156428991b29e8811f87ea493ab7f7dd93531498e01afa552dd9620de69b",
+        "views": 12,
+        "source": "3b75ef9e32ea596ed4eef442557acc2a150ce5c73df683c58b81601a3dabd8f6",
+        "compare": "../review.html#trail/M/A04d"
+      },
+      "B00": {
+        "parent": "A00b",
+        "children": [],
+        "on_path": false,
+        "title": "分路保存原胚",
+        "status": "原件",
+        "file": "M/B00.json",
+        "sha256": "52160257540a50eb9e9c1e9bd411fb1c3c256bae6c4c2f459fdb92634dfad2e1",
+        "views": 3,
+        "source": "b335cfd59e56260f34fccc43bdae0c7595d07c853050d85cb7bb3e9f8a252268",
+        "compare": "../review.html#trail/M/B00"
+      },
+      "B01": {
+        "parent": "A04d",
+        "children": [
+          "B02a"
+        ],
+        "on_path": true,
+        "title": "低A与比例",
+        "status": "保留",
+        "file": "M/B01.json",
+        "sha256": "a07316828fc5c8c4de482189bba86ef957822d18d4098b5b73dd778ec0694251",
+        "views": 60,
+        "source": "a94ea0838bca09ac9866a628dce65b36451ab7b25caf13af92b77f08bf45ec10",
+        "compare": "../review.html#trail/M/B01"
+      },
+      "B02a": {
+        "parent": "B01",
+        "children": [
+          "B02b"
+        ],
+        "on_path": true,
+        "title": "胸腔与髂骨的深度",
+        "status": "保留",
+        "file": "M/B02a.json",
+        "sha256": "5048641a9b63a839dcddad38462589c2783ea5bc047fca42b5e18936ac7e71e7",
+        "views": 14,
+        "source": "f41ae313b23b87ff1f7bfcdfcab5892c7fab0be1765039aee53c162a93981e85",
+        "compare": "../review.html#trail/M/B02a"
+      },
+      "B02b": {
+        "parent": "B02a",
+        "children": [
+          "B02c"
+        ],
+        "on_path": true,
+        "title": "肋缘与髂窝",
+        "status": "保留",
+        "file": "M/B02b.json",
+        "sha256": "96b762c11c4e603af66de1900507a39591fc263cbc38f4055e53ec55bb6bafe6",
+        "views": 12,
+        "source": "c65c14b4131cfb275b62a86a2bacf0b50c013fdcb33583fef24174430796908d",
+        "compare": "../review.html#trail/M/B02b"
+      },
+      "B02c": {
+        "parent": "B02b",
+        "children": [
+          "B03a"
+        ],
+        "on_path": true,
+        "title": "两侧软弧",
+        "status": "保留",
+        "file": "M/B02c.json",
+        "sha256": "1ffe5a8a6d62eef81cb80e455dcfc1b17c35009027249c346dc992ef417f675a",
+        "views": 22,
+        "source": "cbed3fe9dc8c976dbdf8808807f18399d53bece1267ccd533d50d15643bd6ad1",
+        "compare": "../review.html#trail/M/B02c"
+      },
+      "B03a": {
+        "parent": "B02c",
+        "children": [
+          "B03b"
+        ],
+        "on_path": true,
+        "title": "脊柱与腰线",
+        "status": "保留",
+        "file": "M/B03a.json",
+        "sha256": "95f3383b028322e8c5962eb698e0deeb9efa4c64812f01097d7861bd3a44fbec",
+        "views": 11,
+        "source": "bf66f08473bc7568b4aa9bfbf256831d47242319dcb8ff25275a4c8335b32736",
+        "compare": "../review.html#trail/M/B03a"
+      },
+      "B03b": {
+        "parent": "B03a",
+        "children": [
+          "B03c"
+        ],
+        "on_path": true,
+        "title": "脊柱两侧和腹外斜肌",
+        "status": "保留",
+        "file": "M/B03b.json",
+        "sha256": "88dcb19e9bb334b2764383b652454bbb79141a6fdba6aeacd28f106e47f21584",
+        "views": 15,
+        "source": "8b7a589aef31c2b16191be88924b6165316e11e07a784f98665b2d52ad4697ad",
+        "compare": "../review.html#trail/M/B03b"
+      },
+      "B03c": {
+        "parent": "B03b",
+        "children": [
+          "B04a"
+        ],
+        "on_path": true,
+        "title": "腰腹的短转面",
+        "status": "保留",
+        "file": "M/B03c.json",
+        "sha256": "ff99d764b7f40ee411623a6dd592539de12fe71e1a93808407d117edd960880c",
+        "views": 33,
+        "source": "695885ce51045e0a0c946eec7e9d320a912e52a8c1d8d1e4fc8c7985978848a2",
+        "compare": "../review.html#trail/M/B03c"
+      },
+      "B04a": {
+        "parent": "B03c",
+        "children": [
+          "B04b1"
+        ],
+        "on_path": true,
+        "title": "颈根托肩",
+        "status": "保留",
+        "file": "M/B04a.json",
+        "sha256": "71459af82444bea00ed001af41a486a2eee2af53bf3c0e39d1d51cc66589b0e2",
+        "views": 16,
+        "source": "681b0646f03e8595c231eb899c42726f52a9dd69877979cb7823dd2d1f3f21dd",
+        "compare": "../review.html#trail/M/B04a"
+      },
+      "B04b1": {
+        "parent": "B04a",
+        "children": [
+          "B04b2",
+          "B04b3"
+        ],
+        "on_path": true,
+        "title": "锁骨与颈侧",
+        "status": "保留",
+        "file": "M/B04b1.json",
+        "sha256": "c066238c606f2b56664b503f25f505e016f6355a9530dedf13ce9fea3274bf89",
+        "views": 20,
+        "source": "6446daa8d634efd9c9827d7dbb20ec62c1ac75c05d81a8cc2b40bf291d4fb1f9",
+        "compare": "../review.html#trail/M/B04b1"
+      },
+      "B04b2": {
+        "parent": "B04b1",
+        "children": [],
+        "on_path": false,
+        "title": "后肩试修",
+        "status": "退修",
+        "file": "M/B04b2.json",
+        "sha256": "8442d4292ef48a3db77db971ce79c47bdb6f451e4d4ace90f47c57b3de9a3bdf",
+        "views": 15,
+        "source": "ac262675fbbf07d67a19658231de8b0fa28a2aa358fc5ad7cad0948ba9ab60cb",
+        "compare": "../review.html#trail/M/B04b2"
+      },
+      "B04b3": {
+        "parent": "B04b1",
+        "children": [
+          "B04c"
+        ],
+        "on_path": true,
+        "title": "让开腋内两面",
+        "status": "保留",
+        "file": "M/B04b3.json",
+        "sha256": "1bf3361f44e08e3e08ae58cbfffcefe6704dac81b296107e2f6efcfeafdf4dac",
+        "views": 17,
+        "source": "a1142ebef8e7b814f73d947d313ea357f5c99cc94846bd456e5ae9443e33d691",
+        "compare": "../review.html#trail/M/B04b3"
+      },
+      "B04c": {
+        "parent": "B04b3",
+        "children": [
+          "B05a"
+        ],
+        "on_path": true,
+        "title": "肩胛与三角肌",
+        "status": "保留",
+        "file": "M/B04c.json",
+        "sha256": "ba5ff2ae743dda5b46c3450022e6396e76dc70cd1f4cf7833fafe2a79bbc0597",
+        "views": 26,
+        "source": "3d8f6e39cc421a95401d5b2fb968b2f079c30af7e0fc8f1c4919b103f806b6c8",
+        "compare": "../review.html#trail/M/B04c"
+      },
+      "B05a": {
+        "parent": "B04c",
+        "children": [
+          "B05b",
+          "B05b2"
+        ],
+        "on_path": true,
+        "title": "胸腔前弧",
+        "status": "保留",
+        "file": "M/B05a.json",
+        "sha256": "115692e716c5973abc636af1aabe9d257906f9fb4b7cc9c50e38dbd6e84a91ae",
+        "views": 10,
+        "source": "4cd550c23a0abc087b9f0033be377b421f9cbccdcaa7e989c12500290a627d82",
+        "compare": "../review.html#trail/M/B05a"
+      },
+      "B05b": {
+        "parent": "B05a",
+        "children": [],
+        "on_path": false,
+        "title": "曲面过渡试修",
+        "status": "退修",
+        "file": "M/B05b.json",
+        "sha256": "26da42c72cef86cfe2c7389cb621b6632d13b7587c7f8886f7529ecccb2b598c",
+        "views": 10,
+        "source": "4aba4ecdca3cad1bb76f2dffdf4f71a03c179837819c07d9bd499e2a46bce5db",
+        "compare": "../review.html#trail/M/B05b"
+      },
+      "B05b2": {
+        "parent": "B05a",
+        "children": [
+          "B05w"
+        ],
+        "on_path": true,
+        "title": "前胸与腋缘",
+        "status": "保留",
+        "file": "M/B05b2.json",
+        "sha256": "476e0ec07e2dcb706f6977e0efea53f03924375aec7035130996bbb619a7cb5e",
+        "views": 16,
+        "source": "e16b33850a7ecd8c4176caa3925270db0d341f6348e9fc1ca0401b67350317fd",
+        "compare": "../review.html#trail/M/B05b2"
+      },
+      "B05w": {
+        "parent": "B05b2",
+        "children": [
+          "B05c"
+        ],
+        "on_path": true,
+        "title": "侧肋受挤时的权重",
+        "status": "保留",
+        "file": "M/B05w.json",
+        "sha256": "4e68dbfc7fc0e7e783c9cee20253a97bc4f95d7d6c381c0385d276681a690c63",
+        "views": 13,
+        "source": "36a51938f88fa95f959e4f249ab35dd10c5cfefb47e621c1d50e223063db66a4",
+        "compare": "../review.html#trail/M/B05w"
+      },
+      "B05c": {
+        "parent": "B05w",
+        "children": [
+          "B06p"
+        ],
+        "on_path": true,
+        "title": "肋面与胸腋收口",
+        "status": "保留",
+        "file": "M/B05c.json",
+        "sha256": "6678107417fa86857eb96024517fd79c0db233bb554587330b6df689e448dba6",
+        "views": 21,
+        "source": "4307d5c5ca88b360760ec0b2e99e0aea76895c02d74176f76ee6cb8d1d995f9e",
+        "compare": "../review.html#trail/M/B05c"
+      },
+      "B06p": {
+        "parent": "B05c",
+        "children": [
+          "B06a"
+        ],
+        "on_path": true,
+        "title": "单脚承重试探",
+        "status": "试姿",
+        "file": "M/B06p.json",
+        "sha256": "eeae5e08bd7207bc45e2f43ed8850b880dfee582bb790589365bfa745553b860",
+        "views": 25,
+        "source": "e251435457e869521ebb28801b2038dfac79694443c46199c44e1d22449035b8",
+        "compare": "../review.html#trail/M/B06p"
+      },
+      "B06a": {
+        "parent": "B06p",
+        "children": [
+          "B06b"
+        ],
+        "on_path": true,
+        "title": "髋至大腿的轮廓",
+        "status": "保留",
+        "file": "M/B06a.json",
+        "sha256": "150944708126cd7d6f6e99bfdfc7d9b5f3b00bda60bd4feb96e12b7d58c0f51a",
+        "views": 16,
+        "source": "f5f1aa0db5304b7b680580243e9c4dcb0bc68767e68e7d1c550ec5ef1f5397af",
+        "compare": "../review.html#trail/M/B06a"
+      },
+      "B06b": {
+        "parent": "B06a",
+        "children": [
+          "B06c"
+        ],
+        "on_path": true,
+        "title": "大腿两侧肌腹",
+        "status": "保留",
+        "file": "M/B06b.json",
+        "sha256": "51907edcfcdd85522afa47394d76186ac3bbd4d68a341e3b08a07b5a633a09cd",
+        "views": 12,
+        "source": "83f79482b7e906caa585137b9a329f45db135b269b99b0efb3069fe64aa75201",
+        "compare": "../review.html#trail/M/B06b"
+      },
+      "B06c": {
+        "parent": "B06b",
+        "children": [
+          "B07w"
+        ],
+        "on_path": true,
+        "title": "腿根与膝上过渡",
+        "status": "保留",
+        "file": "M/B06c.json",
+        "sha256": "487d6f04500681d93baab50fe9e686418cf2dd153ff4815fdf4e526cd4eeb439",
+        "views": 34,
+        "source": "ad86bd3d41411be841f9e0e69b649a903e2fe6167251cd5c13b81a0070d5330f",
+        "compare": "../review.html#trail/M/B06c"
+      },
+      "B07w": {
+        "parent": "B06c",
+        "children": [
+          "B07a"
+        ],
+        "on_path": true,
+        "title": "腘窝权重",
+        "status": "保留",
+        "file": "M/B07w.json",
+        "sha256": "d92faa7e545e30e8452e3d13dc496771f8c853e407c1c38778955cb08811cfe4",
+        "views": 16,
+        "source": "f93a20263464d4a6a78fccbe522ed3e5aa3377b36dd44a5f3418239596619f25",
+        "compare": "../review.html#trail/M/B07w"
+      },
+      "B07a": {
+        "parent": "B07w",
+        "children": [
+          "B07b"
+        ],
+        "on_path": true,
+        "title": "膝与小腿剪影",
+        "status": "保留",
+        "file": "M/B07a.json",
+        "sha256": "9b7c9416595fa365e819256b02c7307ec074c677c3148392224acdc502ec1bdd",
+        "views": 18,
+        "source": "f158c8e935fb8419d5532894b749b243e2c8ad4750833362e0ce67bcde73498b",
+        "compare": "../review.html#trail/M/B07a"
+      },
+      "B07b": {
+        "parent": "B07a",
+        "children": [
+          "B07c"
+        ],
+        "on_path": true,
+        "title": "髌骨、胫骨与腓肠肌",
+        "status": "保留",
+        "file": "M/B07b.json",
+        "sha256": "f9e0ecdbb73fe4dd9146482aef279be1986e6c00367ef0e7dd86f0d1686d63a6",
+        "views": 17,
+        "source": "f2dad2435227353eadcd3697369afd242f256d30473d16c882cebc2f13cbb4f1",
+        "compare": "../review.html#trail/M/B07b"
+      },
+      "B07c": {
+        "parent": "B07b",
+        "children": [
+          "B07d"
+        ],
+        "on_path": true,
+        "title": "跟腱与内外踝",
+        "status": "保留",
+        "file": "M/B07c.json",
+        "sha256": "695495cf7ee5fc3b4da4e25c07d10ba6684ce252e5cd985a33b0bee4ccbc5ce8",
+        "views": 23,
+        "source": "0cb942320899272007a01b2bff07ef15fe53dc2cb7de7bad75e673a854840d1d",
+        "compare": "../review.html#trail/M/B07c"
+      },
+      "B07d": {
+        "parent": "B07c",
+        "children": [
+          "B07e"
+        ],
+        "on_path": true,
+        "title": "趾缝与前掌",
+        "status": "保留",
+        "file": "M/B07d.json",
+        "sha256": "438850d742c408286d78c1641904f967ee6a9ea3fa9bd626f018b732dbe2fb42",
+        "views": 16,
+        "source": "836eebafc848262813bb17bbefe9fdad938dcac487922ed01b0982b298767461",
+        "compare": "../review.html#trail/M/B07d"
+      },
+      "B07e": {
+        "parent": "B07d",
+        "children": [
+          "B07f"
+        ],
+        "on_path": true,
+        "title": "足弓落地",
+        "status": "保留",
+        "file": "M/B07e.json",
+        "sha256": "cb149fd923f518726be9d5dc509db36a22e62d863205cbd8a8594ef0b2113ebc",
+        "views": 14,
+        "source": "d19556b3014f062f232beb297fe7459bac415958487fc7d787faf16d20be82fe",
+        "compare": "../review.html#trail/M/B07e"
+      },
+      "B07f": {
+        "parent": "B07e",
+        "children": [
+          "B07g"
+        ],
+        "on_path": true,
+        "title": "跟骨与趾垫",
+        "status": "保留",
+        "file": "M/B07f.json",
+        "sha256": "3f8d4b7c9686dd705a702f6de3deaac436ef1dd4062855a96686d1f4a86e9883",
+        "views": 15,
+        "source": "585e64100f98c714430a27029fd33dfbf6fa7efe2b1edb3ec02a9689d093b74d",
+        "compare": "../review.html#trail/M/B07f"
+      },
+      "B07g": {
+        "parent": "B07f",
+        "children": [
+          "B07h"
+        ],
+        "on_path": true,
+        "title": "趾与甲面",
+        "status": "保留",
+        "file": "M/B07g.json",
+        "sha256": "11ad2b6531de533a27208721108fb8305d065cea3fcd3cd3c81577d9b344415a",
+        "views": 22,
+        "source": "e184d7c9638bb907d4a3c2cadc79764f4485de214f0cf490389648e814e17368",
+        "compare": "../review.html#trail/M/B07g"
+      },
+      "B07h": {
+        "parent": "B07g",
+        "children": [
+          "B08a"
+        ],
+        "on_path": true,
+        "title": "MPFB·趾端",
+        "status": "保留",
+        "file": "M/B07h.json",
+        "sha256": "30f1d719b77a39839639e14c4dfb4070e80ef7531de7cdd917d97f54c5457499",
+        "views": 31,
+        "source": "3b25e11b21878ced45f2249a6e955c6bb3fa474316819b91876303414f660713",
+        "compare": "../review.html#trail/M/B07h"
+      },
+      "B08a": {
+        "parent": "B07h",
+        "children": [
+          "B08p"
+        ],
+        "on_path": true,
+        "title": "臂长和上臂体量",
+        "status": "保留",
+        "file": "M/B08a.json",
+        "sha256": "0a02e4fcfc733c560890fc8b7edfe6f1546e09f5cdd8a3d45ab7ca6a281c86a0",
+        "views": 15,
+        "source": "6eca748c0ff26e831d386899dd5b9111f92f9fd7b54023cde40384268fbc61ff",
+        "compare": "../review.html#trail/M/B08a"
+      },
+      "B08p": {
+        "parent": "B08a",
+        "children": [
+          "B08b"
+        ],
+        "on_path": true,
+        "title": "前臂旋转",
+        "status": "试姿",
+        "file": "M/B08p.json",
+        "sha256": "dab8c4d2133a46859a409d1840755b2b7880f025ab7e7036922e0cdfd1a86009",
+        "views": 23,
+        "source": "5348712908b038edf3c86b665d1d83135795cc364c6c59723199e73f90ab0f31",
+        "compare": "../review.html#trail/M/B08p"
+      },
+      "B08b": {
+        "parent": "B08p",
+        "children": [
+          "B08c",
+          "B08c2"
+        ],
+        "on_path": true,
+        "title": "屈伸肌与肘外侧",
+        "status": "保留",
+        "file": "M/B08b.json",
+        "sha256": "1303d84c4ec8a359ee38e6d6e3241cf2c8a7d3c3d5f2f4272f84f7e76db2871e",
+        "views": 18,
+        "source": "f3528c1e145316c12998afa93ccae2a793b6e72b8ad805c94b67b6423c17bacc",
+        "compare": "../review.html#trail/M/B08b"
+      },
+      "B08c": {
+        "parent": "B08b",
+        "children": [],
+        "on_path": false,
+        "title": "肘尖试修",
+        "status": "退修",
+        "file": "M/B08c.json",
+        "sha256": "7c09bab11b3f3b6dfb9a3289ddd2b726b4d816f08b64f72b36e5efd9968c2e16",
+        "views": 26,
+        "source": "12db85ec723d27a74ae06607992c0d89613f2528c3b93c21cc16faf709755906",
+        "compare": "../review.html#trail/M/B08c"
+      },
+      "B08c2": {
+        "parent": "B08b",
+        "children": [
+          "B09a"
+        ],
+        "on_path": true,
+        "title": "腕背与肘尖",
+        "status": "保留",
+        "file": "M/B08c2.json",
+        "sha256": "643756a2c67ce71045e0b0b43c73ce965d70b7c5e5e46e5fd7fadd30b26d894d",
+        "views": 59,
+        "source": "b7ac838f2f4044e0ba93a2acbbe456bba93321943e4e28ae762d8eacec5a8aac",
+        "compare": "../review.html#trail/M/B08c2"
+      },
+      "B09a": {
+        "parent": "B08c2",
+        "children": [
+          "B09b",
+          "B09b2"
+        ],
+        "on_path": true,
+        "title": "掌弓与拇指根",
+        "status": "保留",
+        "file": "M/B09a.json",
+        "sha256": "0a61432150f56e4868946171fee50b89f029a546bfc6dc810767b1780d8db778",
+        "views": 21,
+        "source": "2a459e94d062999b78c27b4c7e3da4022b1e0a0d41392b0403d3700946ab36f7",
+        "compare": "../review.html#trail/M/B09a"
+      },
+      "B09b": {
+        "parent": "B09a",
+        "children": [],
+        "on_path": false,
+        "title": "指节试修",
+        "status": "退修",
+        "file": "M/B09b.json",
+        "sha256": "a1bebdc17e96ea1e990d38a9c4c1a117a0f8313de7600fce8ffd67d609ebea12",
+        "views": 17,
+        "source": "459f6b3057874e64e00d9a32caaef82ebda7fb30c8db723ae54c81dacebf4819",
+        "compare": "../review.html#trail/M/B09b"
+      },
+      "B09b2": {
+        "parent": "B09a",
+        "children": [
+          "B09c"
+        ],
+        "on_path": true,
+        "title": "分指重排指节",
+        "status": "保留",
+        "file": "M/B09b2.json",
+        "sha256": "8ef2250e796a478931590d1d5e87c091cfb94f543a249402d5932deaf14b3982",
+        "views": 19,
+        "source": "b6bfda6f4e846aebeff98bf2c78e448deef47821ebaf4d513416ac1f47763fa3",
+        "compare": "../review.html#trail/M/B09b2"
+      },
+      "B09c": {
+        "parent": "B09b2",
+        "children": [
+          "B09g"
+        ],
+        "on_path": true,
+        "title": "伸肌腱与指甲",
+        "status": "保留",
+        "file": "M/B09c.json",
+        "sha256": "f2aca0a41a93749e3abc6cc869d8f06049c0c0e928aae66a4eae1e716e351436",
+        "views": 35,
+        "source": "643266da8a99cf499c35000b168c8dd9f843d483889ac0928becb24157d9fe96",
+        "compare": "../review.html#trail/M/B09c"
+      },
+      "B09g": {
+        "parent": "B09c",
+        "children": [
+          "B09r"
+        ],
+        "on_path": true,
+        "title": "掌指轻握",
+        "status": "保留",
+        "file": "M/B09g.json",
+        "sha256": "ac46d666ab4458ce8d1645ad9f1efef8c5ec923d707d16cdddc10eeb1275eb8a",
+        "views": 15,
+        "source": "32ed741d824595635537894ded6dab0dff452f23b76431c41beadc0dcc96ee8f",
+        "compare": "../review.html#trail/M/B09g"
+      },
+      "B09r": {
+        "parent": "B09g",
+        "children": [
+          "B09r2"
+        ],
+        "on_path": true,
+        "title": "握放试验",
+        "status": "退修",
+        "file": "M/B09r.json",
+        "sha256": "c268f0ac8b1f776bd266a2e95c2e42002dabc2269d09ffd3f54eccdae2b51542",
+        "views": 31,
+        "source": "880bc8b5950d0bc799cdb79cc7389bf22b1b84215fb23a648a2ea8e080c5b3e5",
+        "compare": "../review.html#trail/M/B09r"
+      },
+      "B09r2": {
+        "parent": "B09r",
+        "children": [
+          "B09l"
+        ],
+        "on_path": true,
+        "title": "肘窝与拇指时序",
+        "status": "保留",
+        "file": "M/B09r2.json",
+        "sha256": "d40daee893af2249c09a3d2125b9d1abf0d7c27df5591b2d924b000d12f83375",
+        "views": 30,
+        "source": "b82fcc074b8818368ce2ff05a75e3da015cecd3c4024244c8e64692fb8201efd",
+        "compare": "../review.html#trail/M/B09r2"
+      },
+      "B09l": {
+        "parent": "B09r2",
+        "children": [
+          "B09l2"
+        ],
+        "on_path": true,
+        "title": "左手自然垂下",
+        "status": "退修",
+        "file": "M/B09l.json",
+        "sha256": "2b9477a2e38b3786982629d5a92f68734c6fe4a892883c763d5dd0bd0a90cfd0",
+        "views": 43,
+        "source": "500a9beebd1c6f59c0ed95aac0bc1322dc487cb2d50f74d2423282d13e6baebd",
+        "compare": "../review.html#trail/M/B09l"
+      },
+      "B09l2": {
+        "parent": "B09l",
+        "children": [
+          "B10a"
+        ],
+        "on_path": true,
+        "title": "MPFB·小指权重",
+        "status": "保留",
+        "file": "M/B09l2.json",
+        "sha256": "0ff66e7d4d512ff935262387fe6d79fa64fb61e6f92386aeee8e082713983180",
+        "views": 33,
+        "source": "21e4ece4ea78515aa9c7e4a6b2aafa2a93600212748837a0be36aef321fe6740",
+        "compare": "../review.html#trail/M/B09l2"
+      },
+      "B10a": {
+        "parent": "B09l2",
+        "children": [
+          "B10k"
+        ],
+        "on_path": true,
+        "title": "大腿收束和小腿外缘",
+        "status": "保留",
+        "file": "M/B10a.json",
+        "sha256": "0624e2206ec494f151c2cdcb9afdfa19794ea91e18f7040dd2a7588662befd52",
+        "views": 24,
+        "source": "9674e0901b605b72133ae7714d77544798c8a9cf63c3b85a3db70926f92a6636",
+        "compare": "../review.html#trail/M/B10a"
+      },
+      "B10k": {
+        "parent": "B10a",
+        "children": [
+          "B10b"
+        ],
+        "on_path": true,
+        "title": "屈膝的前缘",
+        "status": "保留",
+        "file": "M/B10k.json",
+        "sha256": "a546f0c012e2dace937fc84fe7f68449239ab61f0db4e66917377bd42bad5b42",
+        "views": 31,
+        "source": "ab494b3c7863fc1be90afa0939402681d7059b0edd0f2ac84e42891adfc79063",
+        "compare": "../review.html#trail/M/B10k"
+      },
+      "B10b": {
+        "parent": "B10k",
+        "children": [
+          "B10c"
+        ],
+        "on_path": true,
+        "title": "后肩到上臂",
+        "status": "保留",
+        "file": "M/B10b.json",
+        "sha256": "f4ecf0e260e4a2848ef90e490c1872ffc5bf5bc8b2368673ff4deb01e221961f",
+        "views": 28,
+        "source": "e80e17e6bf7f72b793437e5092582f7c5abde7469e690d685218e0855aed072c",
+        "compare": "../review.html#trail/M/B10b"
+      },
+      "B10c": {
+        "parent": "B10b",
+        "children": [
+          "B10d",
+          "B10d2"
+        ],
+        "on_path": true,
+        "title": "肋弓与前胸",
+        "status": "保留",
+        "file": "M/B10c.json",
+        "sha256": "6db130407014fb76b680835e2028a28c7a6a84f934d2e8d499db6d36888d392b",
+        "views": 29,
+        "source": "ecbe09170074864358e0808de251254346d7a4f78b8885461e929ed10d58bdc5",
+        "compare": "../review.html#trail/M/B10c"
+      },
+      "B10d": {
+        "parent": "B10c",
+        "children": [],
+        "on_path": false,
+        "title": "分色边界",
+        "status": "退修",
+        "file": "M/B10d.json",
+        "sha256": "2b647ea99d49cb60f38eaf1f8b3c6601d3e2454055a9cfc2393204d7137df220",
+        "views": 15,
+        "source": "27100911dcbd59ff9e807bf4c2e860003a248f22191bf428736511fa83dffab8",
+        "compare": "../review.html#trail/M/B10d"
+      },
+      "B10d2": {
+        "parent": "B10c",
+        "children": [
+          "B10e"
+        ],
+        "on_path": true,
+        "title": "分区限制",
+        "status": "保留",
+        "file": "M/B10d2.json",
+        "sha256": "65da1878e19ae44e152e7ecc3758abf8a4ee9ddcb8199e6c978ad9db67d56d1d",
+        "views": 29,
+        "source": "010bb88565c2133abbbbcbc51d7b1af4b7d307b1364199b1761bc70b9ec69e07",
+        "compare": "../review.html#trail/M/B10d2"
+      },
+      "B10e": {
+        "parent": "B10d2",
+        "children": [
+          "B10f"
+        ],
+        "on_path": true,
+        "title": "发梢离肩",
+        "status": "保留",
+        "file": "M/B10e.json",
+        "sha256": "b2355dc2982e160ea8dbca36ed3828aeead6190cd8f6c600ea5b0804d9fc0f51",
+        "views": 23,
+        "source": "c5a71eeaad0013c3fb817a2375e25a160d06cb3acde70e57f0b899260178db95",
+        "compare": "../review.html#trail/M/B10e"
+      },
+      "B10f": {
+        "parent": "B10e",
+        "children": [
+          "B11p"
+        ],
+        "on_path": true,
+        "title": "肩上发束回收",
+        "status": "保留",
+        "file": "M/B10f.json",
+        "sha256": "2a4bbd3c1c555e0a859cfb05d286d199544206d8bb200fbaf5f9d0a3b7968fcd",
+        "views": 37,
+        "source": "aff8249ff2c61a2466424974b6dcc814f816b656a2ff67b7aa43f40444be0e73",
+        "compare": "../review.html#trail/M/B10f"
+      },
+      "B11p": {
+        "parent": "B10f",
+        "children": [
+          "B11q"
+        ],
+        "on_path": true,
+        "title": "前脚掌分段",
+        "status": "退修",
+        "file": "M/B11p.json",
+        "sha256": "8d598f9557b464cbaac1dfd07326462284baee312a87ab533dc760536a95f121",
+        "views": 22,
+        "source": "5db4800aaacf8ff79b31fad4eb84c5a9c2636d0379cb3a4e71792641e8b82763",
+        "compare": "../review.html#trail/M/B11p"
+      },
+      "B11q": {
+        "parent": "B11p",
+        "children": [
+          "B11s"
+        ],
+        "on_path": true,
+        "title": "脚趾离地弧线",
+        "status": "保留",
+        "file": "M/B11q.json",
+        "sha256": "844d3a87e85380ccc8e92cc51e2a3b41c37687cf58c5cb084af5dba9d7db85ac",
+        "views": 23,
+        "source": "89ef6516f04521dde88bed1b8e7249ad96e6fa461f8246245881686987a8ceab",
+        "compare": "../review.html#trail/M/B11q"
+      },
+      "B11s": {
+        "parent": "B11q",
+        "children": [
+          "B11n"
+        ],
+        "on_path": true,
+        "title": "左脚接重",
+        "status": "保留",
+        "file": "M/B11s.json",
+        "sha256": "2e31b0db2c10c0553f5fbff962a8c84c6fb38444ba5ea0afe0794a597adab9d4",
+        "views": 35,
+        "source": "a827b01310187bb7cfe00cff10004c9347b8069e51c7e0a163c2bbccc02b384f",
+        "compare": "../review.html#trail/M/B11s"
+      },
+      "B11n": {
+        "parent": "B11s",
+        "children": [
+          "B11a"
+        ],
+        "on_path": true,
+        "title": "无杖换重",
+        "status": "试姿",
+        "file": "M/B11n.json",
+        "sha256": "2c81b7d49672e9e7f0afafd62991c8c36f68e8710d68293b1e8f2897c1554f68",
+        "views": 30,
+        "source": "573e95489005b4ef4ab18e84d3a9d0479abd628c4a711d0cfff1f0a2c1cc6762",
+        "compare": "../review.html#trail/M/B11n"
+      },
+      "B11a": {
+        "parent": "B11n",
+        "children": [
+          "B11b"
+        ],
+        "on_path": true,
+        "title": "髋、肩、腕错开",
+        "status": "保留",
+        "file": "M/B11a.json",
+        "sha256": "6d6871f52c530966c1a9275d750f7a47a9c4cff814a6ee91abc79fefd9593886",
+        "views": 30,
+        "source": "100e84d39e823940cf80a5f788f6207d5e7ffd8ab60a22511a281892d0237b62",
+        "compare": "../review.html#trail/M/B11a"
+      },
+      "B11b": {
+        "parent": "B11a",
+        "children": [
+          "B11t"
+        ],
+        "on_path": true,
+        "title": "手指靠近大腿",
+        "status": "保留",
+        "file": "M/B11b.json",
+        "sha256": "a295d8e36ff8e0198e6c944c7ad330b7131dbe6cd97b8b95b6d0dec90d9258d9",
+        "views": 34,
+        "source": "e69569f90929edcbf99110da72aec5bcac5b6f852322817608452d9b1481d471",
+        "compare": "../review.html#trail/M/B11b"
+      },
+      "B11t": {
+        "parent": "B11b",
+        "children": [
+          "B11u"
+        ],
+        "on_path": true,
+        "title": "两侧转头",
+        "status": "保留",
+        "file": "M/B11t.json",
+        "sha256": "21885140bf527380fd69cb503160b4a96058eb6f4582831d78a700da70906de5",
+        "views": 47,
+        "source": "93293088282547d85ed4216289ba538da46ab9acee4758db2793c1ee359f6b23",
+        "compare": "../review.html#trail/M/B11t"
+      },
+      "B11u": {
+        "parent": "B11t",
+        "children": [
+          "B11k",
+          "B11k2"
+        ],
+        "on_path": true,
+        "title": "迈步时的摆臂",
+        "status": "保留",
+        "file": "M/B11u.json",
+        "sha256": "96576a4cc026f57098775244fee6cbeb62f802f5ea90503be6a257363d2eb25e",
+        "views": 33,
+        "source": "f0ea00d1bdce7b4712c608b25a8fcab90455c91590450b386223dfe8a3d88474",
+        "compare": "../review.html#trail/M/B11u"
+      },
+      "B11k": {
+        "parent": "B11u",
+        "children": [],
+        "on_path": false,
+        "title": "膝前和膝后试修",
+        "status": "退修",
+        "file": "M/B11k.json",
+        "sha256": "20e3c8ac203c89b58548671f9c2576b8f1039b39080cf9a25116eb645564351e",
+        "views": 19,
+        "source": "0ff565104d604612153876a40114ccaea6a51967043f0eb76b5fa7d3ab8a67e6",
+        "compare": "../review.html#trail/M/B11k"
+      },
+      "B11k2": {
+        "parent": "B11u",
+        "children": [
+          "B11d"
+        ],
+        "on_path": true,
+        "title": "膝周过渡",
+        "status": "保留",
+        "file": "M/B11k2.json",
+        "sha256": "028cb1f1a7851e2b1b31cad104bde4fcbd5630eef43d7d658d0551ecbe1d1c0e",
+        "views": 40,
+        "source": "3dc73359b3796286c1e57f365c2bb7f2a4128d5d923d11529824ebfc4e6624a4",
+        "compare": "../review.html#trail/M/B11k2"
+      },
+      "B11d": {
+        "parent": "B11k2",
+        "children": [
+          "B11v"
+        ],
+        "on_path": true,
+        "title": "自然垂臂",
+        "status": "保留",
+        "file": "M/B11d.json",
+        "sha256": "b938fe1fbf32704a4dc15f875995fdad977fd603663358f57e74c16a952c6809",
+        "views": 29,
+        "source": "856540ae69c7985b96f43ea659e56d311f7b5b89c6db587d4deda0ae91c47ee4",
+        "compare": "../review.html#trail/M/B11d"
+      },
+      "B11v": {
+        "parent": "B11d",
+        "children": [
+          "B11h"
+        ],
+        "on_path": true,
+        "title": "小步与反向注视",
+        "status": "保留",
+        "file": "M/B11v.json",
+        "sha256": "adec407ca06813807338a9eb137fc07eee5167af744234fd33e9a678f56e3047",
+        "views": 42,
+        "source": "f513cb814e9351a29020c4aa6b3179aea788bf200d41db0fa88bf8df78ff40dd",
+        "compare": "../review.html#trail/M/B11v"
+      },
+      "B11h": {
+        "parent": "B11v",
+        "children": [
+          "B12a"
+        ],
+        "on_path": true,
+        "title": "视线带起右手",
+        "status": "保留",
+        "file": "M/B11h.json",
+        "sha256": "32c85bff84b015370db26a799121799e575505a73d2fcd49a785dca40cba0667",
+        "views": 52,
+        "source": "71dfc3d7a18a51d78d4ec8ae1418c14e4a168cfc17798cacf77ef7aaf2574b31",
+        "compare": "../review.html#trail/M/B11h"
+      },
+      "B12a": {
+        "parent": "B11h",
+        "children": [
+          "B12b"
+        ],
+        "on_path": true,
+        "title": "05·持杆站立",
+        "status": "保留",
+        "file": "M/B12a.json",
+        "sha256": "c30489b619faee83774bd49c6c88ceb1f222599d430a66b983ac3c3ba2667cdd",
+        "views": 23,
+        "source": "c3f32a6a00b9dae02669b557e5a49ef4a1c75567b73857210dc39d8068055583",
+        "compare": "../review.html#trail/M/B12a"
+      },
+      "B12b": {
+        "parent": "B12a",
+        "children": [
+          "B12g"
+        ],
+        "on_path": true,
+        "title": "两次呼吸",
+        "status": "保留",
+        "file": "M/B12b.json",
+        "sha256": "36a0d0b421d14c6e14a9b911d57e226d68eea5a6e2e9a4bf3e168ade1cd8730d",
+        "views": 32,
+        "source": "0810fbf28c426361b4a6e6b343c909c3d6dbbc8870f3cf7eadd54c51fa2f0597",
+        "compare": "../review.html#trail/M/B12b"
+      },
+      "B12g": {
+        "parent": "B12b",
+        "children": [
+          "B12"
+        ],
+        "on_path": true,
+        "title": "握点上移45毫米",
+        "status": "对照",
+        "file": "M/B12g.json",
+        "sha256": "ae80c5f9650d04eb927b9a197a120a18ac7515880eb618d153e4421e72d064ce",
+        "views": 31,
+        "source": "695e0a8e94fd1ce3d0ddd6c1c06ca89a32a0067d39ef2c178e5b75e06aec84cd",
+        "compare": "../review.html#trail/M/B12g"
+      },
+      "B12": {
+        "parent": "B12g",
+        "children": [],
+        "on_path": true,
+        "title": "05·普通待机",
+        "status": "待评",
+        "file": "M/B12.json",
+        "sha256": "011bab809f88cb508c169cfc2de6eb70b2e051d784b0f0b9a552e698d01187c6",
+        "views": 195,
+        "source": "9590a628248af9d1c1754c0ae4c49af22b87c3491db3c3cd66faf0b936b057cc",
+        "compare": "../review.html#trail/M/B12"
+      }
+    },
+    "S": {
+      "A00": {
+        "parent": null,
+        "children": [
+          "M0",
+          "M1",
+          "M2",
+          "C3",
+          "A01",
+          "B00"
+        ],
+        "on_path": true,
+        "title": "Studio·原生三级",
+        "status": "原件",
+        "file": "S/A00.json",
+        "sha256": "bf77f423825314207b5c2aadeb5ff8991d2a9971575655b04b1466fd18a98ea7",
+        "views": 24,
+        "source": "0967404c9a9471eaec43f54224fea7c00952244a530ba6d48d35f0a9463cec28",
+        "compare": "../review.html#trail/S/A00"
+      },
+      "M0": {
+        "parent": "A00",
+        "children": [],
+        "on_path": false,
+        "title": "Studio·控制网",
+        "status": "原件",
+        "file": "S/M0.json",
+        "sha256": "8a50dd26d91e5d123a28dbbacab2a4284e7913e6edd0905314412bf02542515f",
+        "views": 13,
+        "source": "637f4da50fe3e9a1f893d9681efa84f1044b454ce80643f606d50c6e0afcb69f",
+        "compare": "../review.html#trail/S/M0"
+      },
+      "M1": {
+        "parent": "A00",
+        "children": [],
+        "on_path": false,
+        "title": "Studio·一级",
+        "status": "原件",
+        "file": "S/M1.json",
+        "sha256": "b37ebd18ad2f785f3ca2c3e28250fedf0ec5268b710664501029402654b88853",
+        "views": 13,
+        "source": "68951fdb868a000a363435fa1f8c6fd414ec1daf6bc900ebe53b9cf910943b07",
+        "compare": "../review.html#trail/S/M1"
+      },
+      "M2": {
+        "parent": "A00",
+        "children": [],
+        "on_path": false,
+        "title": "Studio·二级",
+        "status": "原件",
+        "file": "S/M2.json",
+        "sha256": "0882ebc12ab4ccc787c2a2f1231ad762d6be725604bdebe074a180e9e0b2f601",
+        "views": 13,
+        "source": "8930e413a456939bab289c6002c36350a7741160939bb9e7741b787a62f96bcf",
+        "compare": "../review.html#trail/S/M2"
+      },
+      "C3": {
+        "parent": "A00",
+        "children": [],
+        "on_path": false,
+        "title": "Studio·普通三级",
+        "status": "对照",
+        "file": "S/C3.json",
+        "sha256": "2e717ea8a92e175dd0e3dcad5db0f810691e6e537b31a6e9f37a830a5e826254",
+        "views": 16,
+        "source": "cad77428c437a7772b1eaab07646026c68c27ce88f568f4353607b478c1e178c",
+        "compare": "../review.html#trail/S/C3"
+      },
+      "A01": {
+        "parent": "A00",
+        "children": [
+          "A02a"
+        ],
+        "on_path": true,
+        "title": "米制校正",
+        "status": "保留",
+        "file": "S/A01.json",
+        "sha256": "3c421a3d42d7c815e5a8c01d1ad68f19ed020ec2503424fb98aa1a3e6aa1a3e7",
+        "views": 21,
+        "source": "dfa2c181b8da28369ebdc54144b240bf4920ceaad5d074dbe11e892ab5ed1bcc",
+        "compare": "../review.html#trail/S/A01"
+      },
+      "A02a": {
+        "parent": "A01",
+        "children": [
+          "A02b",
+          "A02c"
+        ],
+        "on_path": true,
+        "title": "胸廓、骨盆和足位",
+        "status": "保留",
+        "file": "S/A02a.json",
+        "sha256": "7a58b3c6acaac31a59efebb137fe30f84d7711c34dab7483532ca3f30546cea5",
+        "views": 27,
+        "source": "45c75977ae94fac36f29de510547a83871039b49ce7fa700d1feb07c90066d55",
+        "compare": "../review.html#trail/S/A02a"
+      },
+      "A02b": {
+        "parent": "A02a",
+        "children": [],
+        "on_path": false,
+        "title": "肩、肘、腕轴",
+        "status": "试姿",
+        "file": "S/A02b.json",
+        "sha256": "e696cd3eedc1b1586f637af370a281dbeba3af137b6efe0e52225a13d5cbf167",
+        "views": 17,
+        "source": "d8788884c814954df2c84ec823450b221f8720c648c4658a6842a50d091d79f9",
+        "compare": "../review.html#trail/S/A02b"
+      },
+      "A02c": {
+        "parent": "A02a",
+        "children": [
+          "A03a",
+          "A03b"
+        ],
+        "on_path": true,
+        "title": "腋顶与指根",
+        "status": "保留",
+        "file": "S/A02c.json",
+        "sha256": "62c59d718546c017e1f0e4bdd44c2edf10318d937f5f590a3c6e00cce57df9c7",
+        "views": 46,
+        "source": "39289ba8cc5e8141ee1abfbe256e2349a4947cb52ca1699b1f8e2873f53dbe04",
+        "compare": "../review.html#trail/S/A02c"
+      },
+      "A03a": {
+        "parent": "A02c",
+        "children": [],
+        "on_path": false,
+        "title": "接入原头",
+        "status": "退修",
+        "file": "S/A03a.json",
+        "sha256": "cac25ac89fb683bd08b9c1756b44dfce290813ef229694bc8f0174f7cd38962c",
+        "views": 14,
+        "source": "d78c9ce5ecd653c9e48e484abb98f25dafefb71e8a730dafead78072c4f36c12",
+        "compare": "../review.html#trail/S/A03a"
+      },
+      "A03b": {
+        "parent": "A02c",
+        "children": [
+          "A03c"
+        ],
+        "on_path": true,
+        "title": "后颈接环",
+        "status": "保留",
+        "file": "S/A03b.json",
+        "sha256": "abf9a567fce0855e03f3f4685e887f4b8c2dbb09e5d96ce217c370d194143c9b",
+        "views": 60,
+        "source": "13fcc15e1d4c3960d6b06cdd79557e01fd9254d7a76430152047b9d4c9ea6d42",
+        "compare": "../review.html#trail/S/A03b"
+      },
+      "A03c": {
+        "parent": "A03b",
+        "children": [
+          "A04a"
+        ],
+        "on_path": true,
+        "title": "贴肩发束",
+        "status": "保留",
+        "file": "S/A03c.json",
+        "sha256": "3a6f988d2ef4b8f65f4fa985ac197aa3adee44d499ef0ecd64bd3bbcb67ee0a1",
+        "views": 33,
+        "source": "8871483e3545004da12b73772cae6cb48140b412dda52ffc8d53b7dbdf231029",
+        "compare": "../review.html#trail/S/A03c"
+      },
+      "A04a": {
+        "parent": "A03c",
+        "children": [
+          "A04b"
+        ],
+        "on_path": true,
+        "title": "临时骨架与权重",
+        "status": "退修",
+        "file": "S/A04a.json",
+        "sha256": "1887ca039c5496455345b1deaf8701315ff6a68a75c71cb33366caeeebf13708",
+        "views": 34,
+        "source": "41dac246bbcc4992b462fc5ff2727df7a02e2e9a0a40683c0bb4bbc8675eba0a",
+        "compare": "../review.html#trail/S/A04a"
+      },
+      "A04b": {
+        "parent": "A04a",
+        "children": [
+          "A04c"
+        ],
+        "on_path": true,
+        "title": "空闲手避开髋部",
+        "status": "保留",
+        "file": "S/A04b.json",
+        "sha256": "c2655d16243faf6baccc568e93daadc2917de5afd8113f72eb86168798a83473",
+        "views": 28,
+        "source": "1219c6a6f349c210309d074a1d6de2cda600dc79c080363e623cfaf58ddace15",
+        "compare": "../review.html#trail/S/A04b"
+      },
+      "A04c": {
+        "parent": "A04b",
+        "children": [
+          "A04d"
+        ],
+        "on_path": true,
+        "title": "试杆对握",
+        "status": "保留",
+        "file": "S/A04c.json",
+        "sha256": "d31282b7b384ad310ee1535ffd748820dd4f9d8c8de03325c94bb624d2fea692",
+        "views": 127,
+        "source": "8e56f84cd2086766f17a2c85669e5144bc225a68cc7f2bda477cc58c240dc3a3",
+        "compare": "../review.html#trail/S/A04c"
+      },
+      "A04d": {
+        "parent": "A04c",
+        "children": [
+          "B01"
+        ],
+        "on_path": true,
+        "title": "承重点着地",
+        "status": "保留",
+        "file": "S/A04d.json",
+        "sha256": "5c53184e1d83040d4c3acc6bcc479807f95c2b25c36b79dae8c2a88339041641",
+        "views": 12,
+        "source": "29db3357f77cdbb09a84c3a512c45e2b259b380c8a7c4f772eefa7a0c70a8750",
+        "compare": "../review.html#trail/S/A04d"
+      },
+      "B00": {
+        "parent": "A00",
+        "children": [],
+        "on_path": false,
+        "title": "分路保存原胚",
+        "status": "原件",
+        "file": "S/B00.json",
+        "sha256": "b829a361f190a6a0386a9112d06c9f6f88c275c881e2f43ff1a85bd06f8d3307",
+        "views": 3,
+        "source": "926410c3145e327d6e1a2e5831188d7eb9ad4c65fe24fa2b661fd08c8a4b6547",
+        "compare": "../review.html#trail/S/B00"
+      },
+      "B01": {
+        "parent": "A04d",
+        "children": [
+          "B02a"
+        ],
+        "on_path": true,
+        "title": "低A与比例",
+        "status": "保留",
+        "file": "S/B01.json",
+        "sha256": "408df656d13fbe896f8febe95984302759a3a81aa34b2fc778b4b0042a9dd912",
+        "views": 60,
+        "source": "647fad7296fb71f0f8657099fc2a9e4f5bd2d6862aaa46870c0096f71d42e9c3",
+        "compare": "../review.html#trail/S/B01"
+      },
+      "B02a": {
+        "parent": "B01",
+        "children": [
+          "B02b"
+        ],
+        "on_path": true,
+        "title": "胸腔与髂骨的深度",
+        "status": "保留",
+        "file": "S/B02a.json",
+        "sha256": "c35722d4f8f386236ee2a4e295cd37bc15a57852a004853330554606755214db",
+        "views": 14,
+        "source": "f51eb5a8006b2688c89e03ed05072937d7dd4b2996fcb154943887c82a699349",
+        "compare": "../review.html#trail/S/B02a"
+      },
+      "B02b": {
+        "parent": "B02a",
+        "children": [
+          "B02c"
+        ],
+        "on_path": true,
+        "title": "肋缘与髂窝",
+        "status": "保留",
+        "file": "S/B02b.json",
+        "sha256": "fc6e3ee631c33a41dc8836b81a689b2b10a0b7da4bab61c468cd5ced52429c5d",
+        "views": 12,
+        "source": "0b2ff8881b74380e316378a8edbc317d159ce34451793bdd1e420a7b3b88b956",
+        "compare": "../review.html#trail/S/B02b"
+      },
+      "B02c": {
+        "parent": "B02b",
+        "children": [
+          "B03a"
+        ],
+        "on_path": true,
+        "title": "两侧软弧",
+        "status": "保留",
+        "file": "S/B02c.json",
+        "sha256": "f10291324a3cfdd51c0bc41eb47bd646f450f13fbf9f7a9a0c91615c14789f2a",
+        "views": 22,
+        "source": "e300103baa7316a57d3fc5bd2dfa6e61affdc99571b17ef9d2744073dfc236df",
+        "compare": "../review.html#trail/S/B02c"
+      },
+      "B03a": {
+        "parent": "B02c",
+        "children": [
+          "B03b"
+        ],
+        "on_path": true,
+        "title": "脊柱与腰线",
+        "status": "保留",
+        "file": "S/B03a.json",
+        "sha256": "7f66394dc0d3800739db16dd2b3fe57902b94bc36ae616c45d1f95023600f534",
+        "views": 11,
+        "source": "44f12bdf31c6864b52713885db3dd983daa08f706702ef4a5a20cb1fe20ba893",
+        "compare": "../review.html#trail/S/B03a"
+      },
+      "B03b": {
+        "parent": "B03a",
+        "children": [
+          "B03c"
+        ],
+        "on_path": true,
+        "title": "脊柱两侧和腹外斜肌",
+        "status": "保留",
+        "file": "S/B03b.json",
+        "sha256": "822644958b6d2d77c0bd95f7dca52eb7b163c0b6747ef4f9a717c2f906fe284b",
+        "views": 15,
+        "source": "6cebe9713f9da681ff99bef80750f8f7f7cc9e64db0ba0cf75da06e01595212f",
+        "compare": "../review.html#trail/S/B03b"
+      },
+      "B03c": {
+        "parent": "B03b",
+        "children": [
+          "B04a"
+        ],
+        "on_path": true,
+        "title": "腰腹的短转面",
+        "status": "保留",
+        "file": "S/B03c.json",
+        "sha256": "e73e02fc2003ee97204a145329a9135cebd5a864592154cf84075a4b4517970e",
+        "views": 33,
+        "source": "1fa0f52e36e9788200ddc64a1b7e3ab77b8ca3fad405eace5de5f5531176af6d",
+        "compare": "../review.html#trail/S/B03c"
+      },
+      "B04a": {
+        "parent": "B03c",
+        "children": [
+          "B04b1"
+        ],
+        "on_path": true,
+        "title": "颈根托肩",
+        "status": "保留",
+        "file": "S/B04a.json",
+        "sha256": "d2ad0935d3b7b9536a53d99a7508fb7b91e70be6ea424bc5c8e6aa6ca669c824",
+        "views": 16,
+        "source": "3b46b192931b1639335f467b3abb35157e22053378c175bc61a5ef7acb1ff130",
+        "compare": "../review.html#trail/S/B04a"
+      },
+      "B04b1": {
+        "parent": "B04a",
+        "children": [
+          "B04b2",
+          "B04b3"
+        ],
+        "on_path": true,
+        "title": "锁骨与颈侧",
+        "status": "保留",
+        "file": "S/B04b1.json",
+        "sha256": "02f187dbca190358130a228d2ee02d0d8df58068d0ce57353f6c3f1b2a2dd0ea",
+        "views": 20,
+        "source": "045d4735c4af89e19c3c964c3c74ea927ba15ea51844821f963c37d68e040872",
+        "compare": "../review.html#trail/S/B04b1"
+      },
+      "B04b2": {
+        "parent": "B04b1",
+        "children": [],
+        "on_path": false,
+        "title": "后肩试修",
+        "status": "退修",
+        "file": "S/B04b2.json",
+        "sha256": "468cfcbfef9af1abc275a7ed5ed6300ce607a99814e8a39a40693449ed5d4e86",
+        "views": 15,
+        "source": "3e29203449c32f2d86c2ccdf7b669d079c6617061910ac275c7860cb8843a146",
+        "compare": "../review.html#trail/S/B04b2"
+      },
+      "B04b3": {
+        "parent": "B04b1",
+        "children": [
+          "B04c"
+        ],
+        "on_path": true,
+        "title": "让开腋内两面",
+        "status": "保留",
+        "file": "S/B04b3.json",
+        "sha256": "abd87ebb5d7f252b53c8e28dc9f26c5706a35c63438a36047274ac303101f936",
+        "views": 17,
+        "source": "556d77bfc0f851f44f0ddff8ac8151f1a93f7fe66b900ca615e266e2cbe240ec",
+        "compare": "../review.html#trail/S/B04b3"
+      },
+      "B04c": {
+        "parent": "B04b3",
+        "children": [
+          "B05a"
+        ],
+        "on_path": true,
+        "title": "肩胛与三角肌",
+        "status": "保留",
+        "file": "S/B04c.json",
+        "sha256": "94e5a5cf90bc0fa7aed78bca7352f6b399c50c358667b326d88eb0800cd100ad",
+        "views": 26,
+        "source": "ca07fd890d4ea98d75002128adfc00183a945d1ca2928c6e27e3cf93de603d70",
+        "compare": "../review.html#trail/S/B04c"
+      },
+      "B05a": {
+        "parent": "B04c",
+        "children": [
+          "B05b",
+          "B05b2"
+        ],
+        "on_path": true,
+        "title": "胸腔前弧",
+        "status": "保留",
+        "file": "S/B05a.json",
+        "sha256": "011f163df0c3ea9b090856ba0841d5834efaca5c096c6d349fcbc810d9fa4a58",
+        "views": 10,
+        "source": "b0a3d7043c70cce82466ed867550bcb50cd0aad1933ac307ea24eafb9366af68",
+        "compare": "../review.html#trail/S/B05a"
+      },
+      "B05b": {
+        "parent": "B05a",
+        "children": [],
+        "on_path": false,
+        "title": "曲面过渡试修",
+        "status": "退修",
+        "file": "S/B05b.json",
+        "sha256": "14a1df73c88f6cf2e3fa345c9d82be1b040b017cc3e6df49bbfbd0f8879afdd8",
+        "views": 10,
+        "source": "359fc1b0d9e948fa942cda151a33e0bca82437dfbc81c96c18d779b67797767b",
+        "compare": "../review.html#trail/S/B05b"
+      },
+      "B05b2": {
+        "parent": "B05a",
+        "children": [
+          "B05w"
+        ],
+        "on_path": true,
+        "title": "前胸与腋缘",
+        "status": "保留",
+        "file": "S/B05b2.json",
+        "sha256": "d2ccf5b4324290a6690d517b7f0e7283fab9fb94c0d2c1463265dea17e91e23e",
+        "views": 16,
+        "source": "de8a77d466350d448b53e1165df24b3b5577b237711382cfa954d2aa769c0a4d",
+        "compare": "../review.html#trail/S/B05b2"
+      },
+      "B05w": {
+        "parent": "B05b2",
+        "children": [
+          "B05w2",
+          "B05r"
+        ],
+        "on_path": true,
+        "title": "侧肋受挤时的权重",
+        "status": "退修",
+        "file": "S/B05w.json",
+        "sha256": "ea3ed22bd67e029510e3d4d9f9addf03244a521ba3c5e70ad0c5a65b3d1205bc",
+        "views": 11,
+        "source": "ac44aa0e518e37873cb9821246e75fe145cc9865aae53e0fa66d80d99bd2374f",
+        "compare": "../review.html#trail/S/B05w"
+      },
+      "B05w2": {
+        "parent": "B05w",
+        "children": [],
+        "on_path": false,
+        "title": "Studio·侧肋再分配",
+        "status": "退修",
+        "file": "S/B05w2.json",
+        "sha256": "ee70bf75bfbf72212ff91fa90ed2952b9e13ec42764b7adb21113ec2e971dbb3",
+        "views": 9,
+        "source": "5ee896b07e3059e2f1aa6692a45cf2b8928f3f94ca5804b7669becd0ef5e4f96",
+        "compare": "../review.html#trail/S/B05w2"
+      },
+      "B05r": {
+        "parent": "B05w",
+        "children": [
+          "B05c"
+        ],
+        "on_path": true,
+        "title": "Studio·腋底形状",
+        "status": "保留",
+        "file": "S/B05r.json",
+        "sha256": "d17fd05cf013aaed00655b9acb2802a18a4d2fb1d5d04a9383da967eae51a1e0",
+        "views": 13,
+        "source": "fd10af050c0be98d6abcb9a5d3454a185eef2cc8de9768cafa75c5c35cf0ce3d",
+        "compare": "../review.html#trail/S/B05r"
+      },
+      "B05c": {
+        "parent": "B05r",
+        "children": [
+          "B06p"
+        ],
+        "on_path": true,
+        "title": "肋面与胸腋收口",
+        "status": "保留",
+        "file": "S/B05c.json",
+        "sha256": "75aebb9c81587a622b1a8fa4219ba92c50a2ac6fd2f360f50cc25684f3149893",
+        "views": 21,
+        "source": "abfcdd52021c20fcc7f717a23e788db30b4f0edd1b54ef17d1cfe9238ebf8881",
+        "compare": "../review.html#trail/S/B05c"
+      },
+      "B06p": {
+        "parent": "B05c",
+        "children": [
+          "B06a"
+        ],
+        "on_path": true,
+        "title": "单脚承重试探",
+        "status": "试姿",
+        "file": "S/B06p.json",
+        "sha256": "f00879f25eda43ad812cf65f5b29f8f637adb44b7257925624246e59308ccbf8",
+        "views": 25,
+        "source": "96b269b5fbe204a7bb8586410f244a3353fb491c9d35199ffbe7ba6bd83553d3",
+        "compare": "../review.html#trail/S/B06p"
+      },
+      "B06a": {
+        "parent": "B06p",
+        "children": [
+          "B06b"
+        ],
+        "on_path": true,
+        "title": "髋至大腿的轮廓",
+        "status": "保留",
+        "file": "S/B06a.json",
+        "sha256": "8d772b3eb7a64804a187538fd33db7c048c912013adb919571d554b653935f78",
+        "views": 16,
+        "source": "535624a75d1c133a49a0ce3777692f4a4f8a6e60975b097558f646917d37f3ac",
+        "compare": "../review.html#trail/S/B06a"
+      },
+      "B06b": {
+        "parent": "B06a",
+        "children": [
+          "B06c"
+        ],
+        "on_path": true,
+        "title": "大腿两侧肌腹",
+        "status": "保留",
+        "file": "S/B06b.json",
+        "sha256": "a06963d6ee5f478596cbc2935b2fe4e4148cd7e500be039bf4bfeb0940315e01",
+        "views": 12,
+        "source": "f9d0c4a8ba08a0dacddf978afdbc29744e48cf38cd07c17a68b06acbb6fcac53",
+        "compare": "../review.html#trail/S/B06b"
+      },
+      "B06c": {
+        "parent": "B06b",
+        "children": [
+          "B07w"
+        ],
+        "on_path": true,
+        "title": "腿根与膝上过渡",
+        "status": "保留",
+        "file": "S/B06c.json",
+        "sha256": "e0c0fe4d29fbd4662c68fcdcbe913b43753f6adef5b83947127e1a013a8be8e3",
+        "views": 34,
+        "source": "c1bd278bc95062043e91857c59c78ad62eadfe2ba9537445de7e54f358bc94bf",
+        "compare": "../review.html#trail/S/B06c"
+      },
+      "B07w": {
+        "parent": "B06c",
+        "children": [
+          "B07a"
+        ],
+        "on_path": true,
+        "title": "腘窝权重",
+        "status": "保留",
+        "file": "S/B07w.json",
+        "sha256": "cf0af8776cd10247b1e997a16a3776463f455832653483ac6da8ad664695769f",
+        "views": 16,
+        "source": "2e48a67ee8fcc920ad78ef4f88b6697fea31ee334a462cf48423ec58a01d039b",
+        "compare": "../review.html#trail/S/B07w"
+      },
+      "B07a": {
+        "parent": "B07w",
+        "children": [
+          "B07b"
+        ],
+        "on_path": true,
+        "title": "膝与小腿剪影",
+        "status": "保留",
+        "file": "S/B07a.json",
+        "sha256": "eb1aa1679b3879a309de1388cd3d26bcd5fe0aafd7c591ac3808ce034936f851",
+        "views": 18,
+        "source": "bc870d2f09d94395895e3e2c876563d9290bab1ff0c533be8e01f40ac396726b",
+        "compare": "../review.html#trail/S/B07a"
+      },
+      "B07b": {
+        "parent": "B07a",
+        "children": [
+          "B07c"
+        ],
+        "on_path": true,
+        "title": "髌骨、胫骨与腓肠肌",
+        "status": "保留",
+        "file": "S/B07b.json",
+        "sha256": "cf1d70aac1cf6202e50fba3cc5a69ad789e992f0d43845cdbb1ba75a55cc90a6",
+        "views": 17,
+        "source": "8f59d647bc1d8435da90b53b0f834c230c3a4c68732e9841cc525d3aefea3944",
+        "compare": "../review.html#trail/S/B07b"
+      },
+      "B07c": {
+        "parent": "B07b",
+        "children": [
+          "B07d"
+        ],
+        "on_path": true,
+        "title": "跟腱与内外踝",
+        "status": "保留",
+        "file": "S/B07c.json",
+        "sha256": "fd7106391741cf20b198a132693b341726daf18ab92b25c4885841fa6d45e223",
+        "views": 23,
+        "source": "e6adc015a8961adf7908bb9cc76c3231eaec9043a1b3e4879d90c93aa3019ce7",
+        "compare": "../review.html#trail/S/B07c"
+      },
+      "B07d": {
+        "parent": "B07c",
+        "children": [
+          "B07d2"
+        ],
+        "on_path": true,
+        "title": "趾缝与前掌",
+        "status": "保留",
+        "file": "S/B07d.json",
+        "sha256": "49766e91cca6b5c40884acfba4f2ec0890eb5db0cbe88382da2d05c3ed184d85",
+        "views": 9,
+        "source": "62d00832eefd55a379927db667eea8d52514aad419c158273d9d3f93d34d07e4",
+        "compare": "../review.html#trail/S/B07d"
+      },
+      "B07d2": {
+        "parent": "B07d",
+        "children": [
+          "B07e"
+        ],
+        "on_path": true,
+        "title": "Studio·趾缝高层",
+        "status": "保留",
+        "file": "S/B07d2.json",
+        "sha256": "f9fcda42b42d62a6aa65afa35015ebc37aafd107f38f29ac40df597da8661950",
+        "views": 16,
+        "source": "963d86b5cd00f7a15ed35800afc6cf0e0b115b9eeaac684d25c712dd0eae481c",
+        "compare": "../review.html#trail/S/B07d2"
+      },
+      "B07e": {
+        "parent": "B07d2",
+        "children": [
+          "B07f"
+        ],
+        "on_path": true,
+        "title": "足弓落地",
+        "status": "保留",
+        "file": "S/B07e.json",
+        "sha256": "3609a63340607e597659c8b3b4db3bee5d4f799653b0817d5a274c74fcd62c30",
+        "views": 14,
+        "source": "6808a4eb0abbef3ed387c335d8942a7fe8ccf6cae4bae91d8dc2be1c3a68d717",
+        "compare": "../review.html#trail/S/B07e"
+      },
+      "B07f": {
+        "parent": "B07e",
+        "children": [
+          "B07g"
+        ],
+        "on_path": true,
+        "title": "跟骨与趾垫",
+        "status": "保留",
+        "file": "S/B07f.json",
+        "sha256": "dac694f67305832807bde8386884cec74477e4cb858addb7274e6d5345af3c6c",
+        "views": 15,
+        "source": "4fb6eb89ec0cb8b406d93b302dd981809805d5dd3834502c9376231694046eeb",
+        "compare": "../review.html#trail/S/B07f"
+      },
+      "B07g": {
+        "parent": "B07f",
+        "children": [
+          "B08a"
+        ],
+        "on_path": true,
+        "title": "趾与甲面",
+        "status": "保留",
+        "file": "S/B07g.json",
+        "sha256": "244e8266f01bc6435155b6721f7eccc8fbc3780e11e23cc05ab0d872a3bc14d1",
+        "views": 32,
+        "source": "84ce068ae03ef2b15b102f95aa63cac8db9fc0585ef3e08de4167c72c188e01f",
+        "compare": "../review.html#trail/S/B07g"
+      },
+      "B08a": {
+        "parent": "B07g",
+        "children": [
+          "B08p"
+        ],
+        "on_path": true,
+        "title": "臂长和上臂体量",
+        "status": "保留",
+        "file": "S/B08a.json",
+        "sha256": "bf3333d3d9289eb180450994942b7af5dca1cdecea0eae452c128bcefc0aa4da",
+        "views": 15,
+        "source": "f6f63ed781eb182ba0829ed510be37e84d415510ae1ce42a667c7069b0cf55d9",
+        "compare": "../review.html#trail/S/B08a"
+      },
+      "B08p": {
+        "parent": "B08a",
+        "children": [
+          "B08b"
+        ],
+        "on_path": true,
+        "title": "前臂旋转",
+        "status": "试姿",
+        "file": "S/B08p.json",
+        "sha256": "318a219cd3f5fd7173f91072315e85dca91871ec4dc75a16271bdc5df9b24362",
+        "views": 23,
+        "source": "0973ee6765c46e4a9738ede2cb5a6f883d229b3008a7ecd2f2d7d4a763bb40bf",
+        "compare": "../review.html#trail/S/B08p"
+      },
+      "B08b": {
+        "parent": "B08p",
+        "children": [
+          "B08c",
+          "B08c2"
+        ],
+        "on_path": true,
+        "title": "屈伸肌与肘外侧",
+        "status": "保留",
+        "file": "S/B08b.json",
+        "sha256": "417ff7ef7b9cc5d697a2ab23d2fb869a676905c2ba2090a46f30f68c12ae8a14",
+        "views": 18,
+        "source": "130aa998594731577bfa854327966cab978ff3c41740fa2149d4a430b41e07df",
+        "compare": "../review.html#trail/S/B08b"
+      },
+      "B08c": {
+        "parent": "B08b",
+        "children": [],
+        "on_path": false,
+        "title": "肘尖试修",
+        "status": "退修",
+        "file": "S/B08c.json",
+        "sha256": "f8121d7b4b21358de5318c2d59e2e31ec5e3e1a8a216c646a16686c1b764b4c3",
+        "views": 26,
+        "source": "736b080f0023614728582ae348da8616710771e4721d674c4af5f9e4b5fcff02",
+        "compare": "../review.html#trail/S/B08c"
+      },
+      "B08c2": {
+        "parent": "B08b",
+        "children": [
+          "B09w"
+        ],
+        "on_path": true,
+        "title": "腕背与肘尖",
+        "status": "保留",
+        "file": "S/B08c2.json",
+        "sha256": "5749c004ccfef1ae866ae7d234e5583f16a6ad849f644a670b36eff55a9afb65",
+        "views": 34,
+        "source": "3f8026e586792de8b7f629c133e11e3f388f18f41327a202284fea488b54671f",
+        "compare": "../review.html#trail/S/B08c2"
+      },
+      "B09w": {
+        "parent": "B08c2",
+        "children": [
+          "B09a"
+        ],
+        "on_path": true,
+        "title": "Studio·指蹼",
+        "status": "保留",
+        "file": "S/B09w.json",
+        "sha256": "f72d2a15c75394d71ce9e8097896e7552fdc23802b34c1dece93ac3e1703660a",
+        "views": 38,
+        "source": "1b9c46e0ac6a06d2fccf5e4126cf9704bc1d56025fa2e255c672f5a1ee6afa6b",
+        "compare": "../review.html#trail/S/B09w"
+      },
+      "B09a": {
+        "parent": "B09w",
+        "children": [
+          "B09b",
+          "B09b2"
+        ],
+        "on_path": true,
+        "title": "掌弓与拇指根",
+        "status": "保留",
+        "file": "S/B09a.json",
+        "sha256": "c4627c4bfaeb446bef0db395a8fca898674eee8194531e0bae32fd1f0476adbf",
+        "views": 21,
+        "source": "19654455a45677ab3c349dae785ed16762ee33d0feeaecde8ded273e53bb3acc",
+        "compare": "../review.html#trail/S/B09a"
+      },
+      "B09b": {
+        "parent": "B09a",
+        "children": [],
+        "on_path": false,
+        "title": "指节试修",
+        "status": "退修",
+        "file": "S/B09b.json",
+        "sha256": "9c6a332144ca08ff4347cc8301101ed4a3d53a83b683c5beb5b53c2e6a3155fa",
+        "views": 17,
+        "source": "8465f55d6d6a374879d4848c5431b2ddeba0a1283ab71b6470b77d307f137754",
+        "compare": "../review.html#trail/S/B09b"
+      },
+      "B09b2": {
+        "parent": "B09a",
+        "children": [
+          "B09c"
+        ],
+        "on_path": true,
+        "title": "分指重排指节",
+        "status": "保留",
+        "file": "S/B09b2.json",
+        "sha256": "caeeb46dd402bf45821fed9b09a3affc859a826eb158178a6f45d6c02bafe17e",
+        "views": 19,
+        "source": "a4521c37e4ac05dca856db6e983ac6605c3061a58f6158d39dec4a44071ed66a",
+        "compare": "../review.html#trail/S/B09b2"
+      },
+      "B09c": {
+        "parent": "B09b2",
+        "children": [
+          "B09g"
+        ],
+        "on_path": true,
+        "title": "伸肌腱与指甲",
+        "status": "保留",
+        "file": "S/B09c.json",
+        "sha256": "041953a1c4ad3e22903968e5d409eac73f78e417d70df0fb478c33a78715c26e",
+        "views": 35,
+        "source": "b6392fadc35ba516d71536816a55cbd1758d9d84280a3737cbc06a2c2e16197c",
+        "compare": "../review.html#trail/S/B09c"
+      },
+      "B09g": {
+        "parent": "B09c",
+        "children": [
+          "B09r"
+        ],
+        "on_path": true,
+        "title": "掌指轻握",
+        "status": "保留",
+        "file": "S/B09g.json",
+        "sha256": "aa56c07f023912ad9538947277795f5943dc5942b34a53d40a4e32a20fb546d5",
+        "views": 15,
+        "source": "b106644597d23a40accd23355ffda691490c19a7e0acb3a9e04f46b5af6ff6e1",
+        "compare": "../review.html#trail/S/B09g"
+      },
+      "B09r": {
+        "parent": "B09g",
+        "children": [
+          "B09r2"
+        ],
+        "on_path": true,
+        "title": "握放试验",
+        "status": "退修",
+        "file": "S/B09r.json",
+        "sha256": "89e628ab2be476ba6327b6a93ad773a0dc2d8b1b3428a05311a17ee57b2a203e",
+        "views": 33,
+        "source": "f706acee17ffacbbfb33b0225292a4d59c6136079329f5a6862fa0b88826022c",
+        "compare": "../review.html#trail/S/B09r"
+      },
+      "B09r2": {
+        "parent": "B09r",
+        "children": [
+          "B09l"
+        ],
+        "on_path": true,
+        "title": "肘窝与拇指时序",
+        "status": "保留",
+        "file": "S/B09r2.json",
+        "sha256": "1336bb98bd2854c7ebff6473d122e116a3c63d5511f26666220b5307d2c0f1ee",
+        "views": 26,
+        "source": "b7e0cbd291041badfafd75b278f9d030b4c6a40814f85628de15c82fb4e9c2c6",
+        "compare": "../review.html#trail/S/B09r2"
+      },
+      "B09l": {
+        "parent": "B09r2",
+        "children": [
+          "B10a"
+        ],
+        "on_path": true,
+        "title": "左手自然垂下",
+        "status": "保留",
+        "file": "S/B09l.json",
+        "sha256": "c49da73457aaaad0be1c677aa2ad2b80de0768c442279f17444f031f09114fd0",
+        "views": 63,
+        "source": "a4f2b1455d5eecc8d52ac919e72b34086d29efae565688ec6b3547d867bf8d19",
+        "compare": "../review.html#trail/S/B09l"
+      },
+      "B10a": {
+        "parent": "B09l",
+        "children": [
+          "B10k"
+        ],
+        "on_path": true,
+        "title": "大腿收束和小腿外缘",
+        "status": "保留",
+        "file": "S/B10a.json",
+        "sha256": "f74952b1bacff26abcd8c58c352133fd9974047e4d7e7765b5a8a4b622094eb0",
+        "views": 24,
+        "source": "95f23578c9fcc9561cf84a9c7e48c120fa183955ea70c30edccfc9e968dfdbb3",
+        "compare": "../review.html#trail/S/B10a"
+      },
+      "B10k": {
+        "parent": "B10a",
+        "children": [
+          "B10b"
+        ],
+        "on_path": true,
+        "title": "屈膝的前缘",
+        "status": "保留",
+        "file": "S/B10k.json",
+        "sha256": "b0ff76808f6a46ccd9e0ac3253c49398c48ee3d6e93763eec8c46a1880add567",
+        "views": 31,
+        "source": "baddd66df5933a10d9600706b56236abc772b317c436790218612b851f3d52f0",
+        "compare": "../review.html#trail/S/B10k"
+      },
+      "B10b": {
+        "parent": "B10k",
+        "children": [
+          "B10c"
+        ],
+        "on_path": true,
+        "title": "后肩到上臂",
+        "status": "保留",
+        "file": "S/B10b.json",
+        "sha256": "0805f4a1310d6e579e055c2755802e52265759fe1436870a16d37e5ca7ca52c2",
+        "views": 28,
+        "source": "8fe8a3b7fadbb00c403d965562cae0cb8bef8e4bf450f1ff2cfc0b4df27d1d43",
+        "compare": "../review.html#trail/S/B10b"
+      },
+      "B10c": {
+        "parent": "B10b",
+        "children": [
+          "B10d",
+          "B10d2"
+        ],
+        "on_path": true,
+        "title": "肋弓与前胸",
+        "status": "保留",
+        "file": "S/B10c.json",
+        "sha256": "4f181ab1b06c6c09c7b3e765e9d9865edd15935df4cb7a984978894e4dc0dca8",
+        "views": 29,
+        "source": "9fd2316611eb060e1f7aee527eed758b9f968c4efb5a31798b4d9be909e4f353",
+        "compare": "../review.html#trail/S/B10c"
+      },
+      "B10d": {
+        "parent": "B10c",
+        "children": [],
+        "on_path": false,
+        "title": "分色边界",
+        "status": "退修",
+        "file": "S/B10d.json",
+        "sha256": "e3238eba9f6265405c7eca0f06df645f1181feab49a82d01f5fde55e16f24b2e",
+        "views": 15,
+        "source": "b152c5c02b29f795e8bebfa393522495dc90e4991e6df3963fe78e97a8c480be",
+        "compare": "../review.html#trail/S/B10d"
+      },
+      "B10d2": {
+        "parent": "B10c",
+        "children": [
+          "B10e"
+        ],
+        "on_path": true,
+        "title": "分区限制",
+        "status": "保留",
+        "file": "S/B10d2.json",
+        "sha256": "55baaddeb535fb3f9fcd2c6062af74387c9c4fe63af4d2f45aacdd88622484d5",
+        "views": 29,
+        "source": "80e5387b664a4285b5fcdea15268d224b497bc5c299213bf0a59bda2eff8c40c",
+        "compare": "../review.html#trail/S/B10d2"
+      },
+      "B10e": {
+        "parent": "B10d2",
+        "children": [
+          "B10f"
+        ],
+        "on_path": true,
+        "title": "发梢离肩",
+        "status": "保留",
+        "file": "S/B10e.json",
+        "sha256": "0371bbc4dbbf0414b19ab9448cae1ac84556d3ca8baa6eb494d2feb9aff6f9c7",
+        "views": 23,
+        "source": "a464d2a88819b56551c251473411292901c983f14feaa56cba211dc0fba8beb8",
+        "compare": "../review.html#trail/S/B10e"
+      },
+      "B10f": {
+        "parent": "B10e",
+        "children": [
+          "B11p"
+        ],
+        "on_path": true,
+        "title": "肩上发束回收",
+        "status": "保留",
+        "file": "S/B10f.json",
+        "sha256": "fd8a6e115e20ce852592e7713df0235836410c5e1d6f417d0f0d10262f9b7d9e",
+        "views": 37,
+        "source": "1f9ef1afe2e7be145e5ee584a1fae1263ec54a6d9821d23ff711ecbeae9ae9bb",
+        "compare": "../review.html#trail/S/B10f"
+      },
+      "B11p": {
+        "parent": "B10f",
+        "children": [
+          "B11q"
+        ],
+        "on_path": true,
+        "title": "前脚掌分段",
+        "status": "退修",
+        "file": "S/B11p.json",
+        "sha256": "4841642072bfaef6791d4abb5f657588125467bd5b3e5d72464290ccd03a93cf",
+        "views": 22,
+        "source": "4ff72dd045ac5616033512dc832fd8604a58a70ee435a61ac70efbefe818bd77",
+        "compare": "../review.html#trail/S/B11p"
+      },
+      "B11q": {
+        "parent": "B11p",
+        "children": [
+          "B11s"
+        ],
+        "on_path": true,
+        "title": "脚趾离地弧线",
+        "status": "保留",
+        "file": "S/B11q.json",
+        "sha256": "67481a76b2951167848ad61e4c25c3a93a8721f5f43f39fe1101a78e87e0ad89",
+        "views": 23,
+        "source": "d6f9ee21bf8d06e44c9e3e2d575a606fcc99a044d8a8afd918aafd24595c02ca",
+        "compare": "../review.html#trail/S/B11q"
+      },
+      "B11s": {
+        "parent": "B11q",
+        "children": [
+          "B11n"
+        ],
+        "on_path": true,
+        "title": "左脚接重",
+        "status": "保留",
+        "file": "S/B11s.json",
+        "sha256": "3508be2ba4550bba679786c1581d2d657140781419b92ae4fd1cfbffcab444d9",
+        "views": 35,
+        "source": "fc7983a7dc2472091da37c5b60b22d11b6874c450f0c184664eccfac59dba465",
+        "compare": "../review.html#trail/S/B11s"
+      },
+      "B11n": {
+        "parent": "B11s",
+        "children": [
+          "B11a"
+        ],
+        "on_path": true,
+        "title": "无杖换重",
+        "status": "试姿",
+        "file": "S/B11n.json",
+        "sha256": "a48efb51373b609a60af90f834bdeecd51259fef61a50c82a51d085012dba006",
+        "views": 30,
+        "source": "94ab8e39bd49c00a9f0f3767d06590473a3f86fa264363f4a8d98a6462c8c7e7",
+        "compare": "../review.html#trail/S/B11n"
+      },
+      "B11a": {
+        "parent": "B11n",
+        "children": [
+          "B11b"
+        ],
+        "on_path": true,
+        "title": "髋、肩、腕错开",
+        "status": "保留",
+        "file": "S/B11a.json",
+        "sha256": "d4b84c2331bed14f8fd190d74b0bf95c7a76d2e9c0298f10b0b156b3ea83f125",
+        "views": 30,
+        "source": "0f892c3935c9dfbd6b2effd946df0385a102878f85285a56208b57d62f0b08f8",
+        "compare": "../review.html#trail/S/B11a"
+      },
+      "B11b": {
+        "parent": "B11a",
+        "children": [
+          "B11t"
+        ],
+        "on_path": true,
+        "title": "手指靠近大腿",
+        "status": "保留",
+        "file": "S/B11b.json",
+        "sha256": "535afeee735fd97ac808f425cac09431b68ce7159648dc9c951b585f459f0d00",
+        "views": 34,
+        "source": "b00f33cb5626c476fbba7220ec3aa2a2e6b2941a01f6c3344ec37fdcfdc93a59",
+        "compare": "../review.html#trail/S/B11b"
+      },
+      "B11t": {
+        "parent": "B11b",
+        "children": [
+          "B11u"
+        ],
+        "on_path": true,
+        "title": "两侧转头",
+        "status": "保留",
+        "file": "S/B11t.json",
+        "sha256": "bb12408772756e06428346932238b3fce39a90227d958440635361c238f67367",
+        "views": 47,
+        "source": "22912d8dc64549631cd1bebf232fe1203ff5062d2f131814f7f28de97973bb77",
+        "compare": "../review.html#trail/S/B11t"
+      },
+      "B11u": {
+        "parent": "B11t",
+        "children": [
+          "B11k",
+          "B11k2"
+        ],
+        "on_path": true,
+        "title": "迈步时的摆臂",
+        "status": "保留",
+        "file": "S/B11u.json",
+        "sha256": "5d8d06db09813c7b175f5148da922fe7810ee5bd4b58337c243c7c185b1c8410",
+        "views": 33,
+        "source": "5b5eef420ca9134fb731eb2dde02a95a7886e9fe5f15f008fb265c6a2471065b",
+        "compare": "../review.html#trail/S/B11u"
+      },
+      "B11k": {
+        "parent": "B11u",
+        "children": [],
+        "on_path": false,
+        "title": "膝前和膝后试修",
+        "status": "退修",
+        "file": "S/B11k.json",
+        "sha256": "aafe8a7e9e738aa0874a6482c813c22d1c160538813862dc80e4ef4fc103b964",
+        "views": 19,
+        "source": "c1f3f69b1adeeabe1bf3939f787c02fcf44830c764d628fad5d7e08f5893cc14",
+        "compare": "../review.html#trail/S/B11k"
+      },
+      "B11k2": {
+        "parent": "B11u",
+        "children": [
+          "B11d"
+        ],
+        "on_path": true,
+        "title": "膝周过渡",
+        "status": "保留",
+        "file": "S/B11k2.json",
+        "sha256": "a4022485c83f5014933bef1aae23aefd27e2fd9d55494512efca1fa4da716591",
+        "views": 40,
+        "source": "3de4c744c981b99ad1a1df7dc6dda5d8be4e497340f9bd00963fc5cc98a7e244",
+        "compare": "../review.html#trail/S/B11k2"
+      },
+      "B11d": {
+        "parent": "B11k2",
+        "children": [
+          "B11v"
+        ],
+        "on_path": true,
+        "title": "自然垂臂",
+        "status": "保留",
+        "file": "S/B11d.json",
+        "sha256": "a956cb4f5bad9aca5e337b39b596ffe71b1d661c59ffab0ad2831bc1f97ec043",
+        "views": 29,
+        "source": "b79df2cc6421070d843af1dff0f444b53dcc52a05f2272e42eb1becaeb797101",
+        "compare": "../review.html#trail/S/B11d"
+      },
+      "B11v": {
+        "parent": "B11d",
+        "children": [
+          "B11h"
+        ],
+        "on_path": true,
+        "title": "小步与反向注视",
+        "status": "保留",
+        "file": "S/B11v.json",
+        "sha256": "21d2bba34aeb057e31cf0ec480151cb1fd75315331fa6daf2138542c7e2135c4",
+        "views": 42,
+        "source": "ec0c469e0fb4fe128448bac529983c41ec5a1d32bd796261499bc95988a1a8cf",
+        "compare": "../review.html#trail/S/B11v"
+      },
+      "B11h": {
+        "parent": "B11v",
+        "children": [
+          "B12a"
+        ],
+        "on_path": true,
+        "title": "视线带起右手",
+        "status": "保留",
+        "file": "S/B11h.json",
+        "sha256": "38cea3cdfe04f49712f700e2e70186c36b0da83316ecb110c559c1232519c8f0",
+        "views": 52,
+        "source": "7525debb4ed944ecf0c66e0c997d5404e27587adf2e81a5e93fc0a1b4bec97ad",
+        "compare": "../review.html#trail/S/B11h"
+      },
+      "B12a": {
+        "parent": "B11h",
+        "children": [
+          "B12b"
+        ],
+        "on_path": true,
+        "title": "05·持杆站立",
+        "status": "保留",
+        "file": "S/B12a.json",
+        "sha256": "8394ceb6c40ae68d51047f0d213f8d4090d0b7a24c6eeab7962ceefb3c6d1fb5",
+        "views": 23,
+        "source": "dc7aa2b5ceeb604147e471d9494b9e1dfe56a5761c56fc5bca977b47aaf2747a",
+        "compare": "../review.html#trail/S/B12a"
+      },
+      "B12b": {
+        "parent": "B12a",
+        "children": [
+          "B12g"
+        ],
+        "on_path": true,
+        "title": "两次呼吸",
+        "status": "保留",
+        "file": "S/B12b.json",
+        "sha256": "9b828c6f1598c43974e31a52551a3f3aac66d414b240bfef55a1118e043d7ca2",
+        "views": 32,
+        "source": "2089becf972fb224038ad620e1370b8355f1281740f16886412f7884b9aba5f1",
+        "compare": "../review.html#trail/S/B12b"
+      },
+      "B12g": {
+        "parent": "B12b",
+        "children": [
+          "B12"
+        ],
+        "on_path": true,
+        "title": "握点上移45毫米",
+        "status": "对照",
+        "file": "S/B12g.json",
+        "sha256": "2be57498a8a751330bbcc7f13956e0451d0416fb4e00d3899fce6871dd55c8c4",
+        "views": 31,
+        "source": "2c7a13bfff07b8a1021d1d2278a070d09c347c5861f8ccb2ca28686c5fd21a56",
+        "compare": "../review.html#trail/S/B12g"
+      },
+      "B12": {
+        "parent": "B12g",
+        "children": [],
+        "on_path": true,
+        "title": "05·普通待机",
+        "status": "待评",
+        "file": "S/B12.json",
+        "sha256": "baed8bd00ab902ba386f1151e3a144bdc81ebd7da56f32b7942fbdd203e4ef05",
+        "views": 195,
+        "source": "f92f66ada4ad5f0300d589681f7d0827953fcdbaa4df2c2c8f48246d7b5abc64",
+        "compare": "../review.html#trail/S/B12"
+      }
+    }
+  },
+  "delivery": {
+    "../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/33b-parts.npz": {
+      "bytes": 22158635,
+      "sha256": "3191b24d07895aebafafb5b1a061df140bbbffa4fc50231ad3fa01281b49ead0"
+    },
+    "../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-01b.blend": {
+      "bytes": 65439197,
+      "sha256": "9590a628248af9d1c1754c0ae4c49af22b87c3491db3c3cd66faf0b936b057cc"
+    },
+    "../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-01b.npz": {
+      "bytes": 21442698,
+      "sha256": "3e2153e03f1217e5f4d249ff9295872eded3eb32f868874cfc36ca2a305266bf"
+    },
+    "../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip": {
+      "bytes": 46806462,
+      "sha256": "22686f5ab4deb96bddfe103669af7562245cd6e5302259e8162f3ac363235455"
+    },
+    "../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/README.md": {
+      "bytes": 11809,
+      "sha256": "ee86db6a94d6e5005a8116adda0143483592e7b2ee416f82995aff4f263f3df2"
+    },
+    "../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-01b.blend": {
+      "bytes": 63016804,
+      "sha256": "f92f66ada4ad5f0300d589681f7d0827953fcdbaa4df2c2c8f48246d7b5abc64"
+    },
+    "../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-01b.npz": {
+      "bytes": 19416833,
+      "sha256": "507ec5bf2b7e78a52657e592ff17708d4b134b8000e2c7610e79e2e16602c1fa"
+    },
+    "../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-edits.zip": {
+      "bytes": 51813466,
+      "sha256": "7c05a01aaea58f12ac0d0f260063370ddc830de0d3e55693e34ab575cdb150ab"
+    },
+    "../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/mpfb-input.json": {
+      "bytes": 8681,
+      "sha256": "f0e162ba294de7a3828064d7313938ff4107549924b9961a2a09c82a11166778"
+    }
+  },
+  "measure": "Percentiles 0, 25, 50, 90, 95, 99, 100, distances in mm. Compare M3 against C3 of that specific underlying cage, never across topologies. Face set check sorts corner IDs because triangulation diagonals can be different. Regions are spatial masks, not anatomical segmentations.",
+  "layers": {
+    "MA03b": "M/A03b-depth.json",
+    "MB10f": "M/B10f-depth.json",
+    "MB12": "M/B12-depth.json",
+    "SA00": "S/A00-depth.json",
+    "SA02c": "S/A02c-depth.json",
+    "SA03b": "S/A03b-depth.json",
+    "SB10f": "S/B10f-depth.json",
+    "SB12": "S/B12-depth.json"
+  },
+  "final": {
+    "M": {
+      "handoff": "M/B12-handoff.json",
+      "identity": "M/B12-identity.json",
+      "recovery": "M/B12-recovery.json",
+      "retrace": "M/B12-retrace.json",
+      "stand-compare": "M/B12-stand-compare.json"
+    },
+    "S": {
+      "handoff": "S/B12-handoff.json",
+      "identity": "S/B12-identity.json",
+      "recovery": "S/B12-recovery.json",
+      "retrace": "S/B12-retrace.json",
+      "stand-compare": "S/B12-stand-compare.json"
+    }
+  },
+  "sections": "sections.json",
+  "stance": "stance.json",
+  "motion": {
+    "structure": "motion/structure.json",
+    "idle": "motion/idle.json",
+    "breathe": "motion/breathe.json",
+    "shift": "motion/shift.json",
+    "step": "motion/step.json",
+    "short": "motion/short.json",
+    "lift": "motion/lift.json",
+    "turn": "motion/turn.json",
+    "release": "motion/release.json"
+  },
+  "tracks": "motion/tracks.json",
+  "viewers": {
+    "orbit.html": {
+      "file": "../orbit.html",
+      "sha256": "2b5d00f10c2a929308161b17c99491e98fbf5af26a5cce87fb69e23c19be94fd"
+    },
+    "review.html": {
+      "file": "../review.html",
+      "sha256": "88bcbc0bc06cd341acedc7b15f094f42ae79787c04b4edf4efb8419f222cadcd"
+    }
+  },
+  "plates": {
+    "../plates/chalk.jpg": {
+      "size": [
+        2330,
+        1518
+      ],
+      "sha256": "b18300227bc80e26bb8f7f2045a74f3e14f8bc07d9818b896424afdc1cdd739f"
+    },
+    "../plates/diagonal.jpg": {
+      "size": [
+        1422,
+        2052
+      ],
+      "sha256": "8d00ea00dbc36c8ed0e4d2bc8859eddbbc933b745d0b99df867b7aca3957c9bb"
+    },
+    "../plates/eight.jpg": {
+      "size": [
+        2330,
+        1518
+      ],
+      "sha256": "6bcb82164b5e924cd71846b7e928129f5a41c56ca1f706e7890c9b526cc04bb4"
+    },
+    "../plates/face.jpg": {
+      "size": [
+        1770,
+        1301
+      ],
+      "sha256": "435eb234fd7de6c62103790df022f7e0142cb40e21d595a54ff6779f2871d631"
+    },
+    "../plates/fit.jpg": {
+      "size": [
+        1738,
+        1464
+      ],
+      "sha256": "df69f8e3eb60335f652c5da222c9c8fcbccfea53227ac8336a417a790c79daf9"
+    },
+    "../plates/graft.jpg": {
+      "size": [
+        1686,
+        1708
+      ],
+      "sha256": "ff904d717e37b3e2e6d0dd43cedbff097f5cd74177944dd9a35202bd475c63a5"
+    },
+    "../plates/grasp.jpg": {
+      "size": [
+        1790,
+        1736
+      ],
+      "sha256": "88921de1634ffbc41194631c9b1d92396a3dfc8cd6796baead885c67a3135a1a"
+    },
+    "../plates/guide.jpg": {
+      "size": [
+        2390,
+        1318
+      ],
+      "sha256": "8288c7037b56ddb7bc19cd9037ea1fce7a889914906ec62d075f494673804800"
+    },
+    "../plates/joints.jpg": {
+      "size": [
+        2560,
+        1162
+      ],
+      "sha256": "4bf9254f27ab23e9ea61ba6006c1d8a0bcae3b4d5a016994bc95d098948308e6"
+    },
+    "../plates/levels.jpg": {
+      "size": [
+        2020,
+        1084
+      ],
+      "sha256": "45cea6e71e5e7a57ab98aef344bff558aff1d83c9198f6ecdcf6a0b82a47ab23"
+    },
+    "../plates/lineage.jpg": {
+      "size": [
+        2724,
+        1254
+      ],
+      "sha256": "36f6ab92d8cb6394bb731e1a270f9e71f2fdffe8e979ce3527111ce891ab88a3"
+    },
+    "../plates/model.jpg": {
+      "size": [
+        1330,
+        2876
+      ],
+      "sha256": "9b810a89e0c29c4c92beb9e205fd07254be1dde328e92fd74bd5f31cd3c99116"
+    },
+    "../plates/natural.jpg": {
+      "size": [
+        2330,
+        1518
+      ],
+      "sha256": "fb0341cc139e84e80e618437ad8d5c223e22e339c814eade29ce388115312e59"
+    },
+    "../plates/overview.jpg": {
+      "size": [
+        2008,
+        1306
+      ],
+      "sha256": "cf6554faa0218ef47760069fc125d9787065788bcc9c72bffaab406c896eaef1"
+    },
+    "../plates/phase.jpg": {
+      "size": [
+        2032,
+        1502
+      ],
+      "sha256": "166d8ad9c8ecd8a936b876dadc44b3293de05b4314eb086c10976b5dd5468d70"
+    },
+    "../plates/plan05.jpg": {
+      "size": [
+        1330,
+        2876
+      ],
+      "sha256": "8f64a682f4385081c4facbcd4a07d9e5f3e79287b676957c385dac8ae1889ff5"
+    },
+    "../plates/raking.jpg": {
+      "size": [
+        2306,
+        1108
+      ],
+      "sha256": "dea1a992eb808dbbe3a54ba6241fc1b824bf39e61c350a8170fc3a8a36391ba3"
+    },
+    "../plates/reference.jpg": {
+      "size": [
+        1330,
+        2876
+      ],
+      "sha256": "0a1ea3891ffb4ec6b4a7733af8f06b6ec383bef70b7f66bfc7268777f6a73636"
+    },
+    "../plates/repair.jpg": {
+      "size": [
+        1840,
+        1759
+      ],
+      "sha256": "f1ece9a1f26bd7c2e4c976c6712e57021e079f46cfd751e1e32a1befcd81493a"
+    },
+    "../plates/shape.jpg": {
+      "size": [
+        1422,
+        2052
+      ],
+      "sha256": "481f097aae853447def08ef22f6cf62447bd392fd32c088c0b5c821dc642fb38"
+    },
+    "../plates/shoulder.jpg": {
+      "size": [
+        2644,
+        1228
+      ],
+      "sha256": "356ddb55d7f59c19b9beb2603bc5b11b495a03e32b28586d140874cc787ea365"
+    }
+  }
+}

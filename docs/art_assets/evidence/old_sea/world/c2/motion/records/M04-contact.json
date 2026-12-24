@@ -1,0 +1,2254 @@
+{
+ "binding": "deec8f10bffa4aab5c98ff23be9dbf8e84f98ae30844adb161579a7d6a3b1a88",
+ "glb_sha256": "f7f7087be391bd581385947d45a3fec91a0d6334002bca080c5d2e16c7c1effe",
+ "units": "mm，帧从 1 开始，最值的顺序是测量值、帧和部位。足底取标记支撑期间对应脚的最低点，按全脚分区测量。起落滚动不要求所有脚趾同时平贴。",
+ "native_method": "Blender 4.5.3 真实网格求值，按共享点剔除相邻三角形。BVH 查人体自交和人体与杆，不含发束。脚部标点漂移按骨相对锚点另算，所有层使用相同标点。",
+ "exchange_method": "从 Godot 所读网格与骨架在局部复算，合并 glTF 接缝分点，逐帧检测相同两组。实时转接与原片分表。",
+ "source": {
+  "L1": {
+   "points": 44858,
+   "total": 569,
+   "clips": {
+    "A01 静息 05": {
+     "frames": 181,
+     "support_mm": [
+      [
+       0.0142,
+       11,
+       "Right"
+      ],
+      [
+       0.016,
+       77,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      -0.0013,
+      159
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 181,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.0004,
+       "worst": 71,
+       "gap_mm": [
+        0.252,
+        0.2525
+       ]
+      },
+      {
+       "end": 181,
+       "part": "Left.ball",
+       "start": 1,
+       "drift_mm": 0.0004,
+       "worst": 71,
+       "gap_mm": [
+        -0.4143,
+        -0.4139
+       ]
+      },
+      {
+       "end": 181,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0004,
+       "worst": 71,
+       "gap_mm": [
+        1.3727,
+        1.3732
+       ]
+      },
+      {
+       "end": 181,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.0006,
+       "worst": 138,
+       "gap_mm": [
+        0.2455,
+        0.2461
+       ]
+      },
+      {
+       "end": 181,
+       "part": "Right.ball",
+       "start": 1,
+       "drift_mm": 0.0006,
+       "worst": 138,
+       "gap_mm": [
+        -0.4725,
+        -0.4719
+       ]
+      },
+      {
+       "end": 181,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0006,
+       "worst": 138,
+       "gap_mm": [
+        1.5436,
+        1.5442
+       ]
+      },
+      {
+       "end": 181,
+       "part": "rod",
+       "start": 1,
+       "drift_mm": 0.0013,
+       "worst": 127,
+       "gap_mm": [
+        -0.001,
+        0.0008
+       ]
+      }
+     ]
+    },
+    "A02 右脚先迈": {
+     "frames": 32,
+     "support_mm": [
+      [
+       -0.1687,
+       24,
+       "Left"
+      ],
+      [
+       0.1606,
+       25,
+       "Right"
+      ]
+     ],
+     "rod_lowest_mm": [
+      54.7329,
+      24
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 5,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 4,
+       "gap_mm": [
+        0.2458,
+        0.246
+       ]
+      },
+      {
+       "end": 5,
+       "part": "Right.ball",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 4,
+       "gap_mm": [
+        -0.4722,
+        -0.4721
+       ]
+      },
+      {
+       "end": 9,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 6,
+       "gap_mm": [
+        1.5438,
+        1.7216
+       ]
+      },
+      {
+       "end": 17,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 16,
+       "gap_mm": [
+        0.2522,
+        0.2524
+       ]
+      },
+      {
+       "end": 17,
+       "part": "Left.ball",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 16,
+       "gap_mm": [
+        -0.4142,
+        -0.414
+       ]
+      },
+      {
+       "end": 26,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 26,
+       "gap_mm": [
+        1.3729,
+        2.3476
+       ]
+      },
+      {
+       "end": 32,
+       "part": "Right.heel",
+       "start": 23,
+       "drift_mm": 0.2661,
+       "worst": 30,
+       "gap_mm": [
+        0.2458,
+        3.6512
+       ]
+      },
+      {
+       "end": 32,
+       "part": "Right.ball",
+       "start": 27,
+       "drift_mm": 0.0004,
+       "worst": 30,
+       "gap_mm": [
+        -0.4722,
+        -0.472
+       ]
+      },
+      {
+       "end": 32,
+       "part": "Right.toe",
+       "start": 27,
+       "drift_mm": 0.0004,
+       "worst": 30,
+       "gap_mm": [
+        1.5439,
+        1.544
+       ]
+      }
+     ]
+    },
+    "A03 左脚先迈": {
+     "frames": 36,
+     "support_mm": [
+      [
+       -0.1391,
+       28,
+       "Right"
+      ],
+      [
+       0.164,
+       29,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      53.969,
+      9
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 9,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 4,
+       "gap_mm": [
+        0.2522,
+        0.2523
+       ]
+      },
+      {
+       "end": 9,
+       "part": "Left.ball",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 4,
+       "gap_mm": [
+        -0.4142,
+        -0.4141
+       ]
+      },
+      {
+       "end": 13,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 4,
+       "gap_mm": [
+        1.3729,
+        1.5508
+       ]
+      },
+      {
+       "end": 21,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.0005,
+       "worst": 20,
+       "gap_mm": [
+        0.2457,
+        0.246
+       ]
+      },
+      {
+       "end": 21,
+       "part": "Right.ball",
+       "start": 1,
+       "drift_mm": 0.0004,
+       "worst": 20,
+       "gap_mm": [
+        -0.4723,
+        -0.4721
+       ]
+      },
+      {
+       "end": 30,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0005,
+       "worst": 20,
+       "gap_mm": [
+        1.5438,
+        2.5185
+       ]
+      },
+      {
+       "end": 36,
+       "part": "Left.heel",
+       "start": 27,
+       "drift_mm": 0.2721,
+       "worst": 33,
+       "gap_mm": [
+        0.2522,
+        3.8177
+       ]
+      },
+      {
+       "end": 36,
+       "part": "Left.ball",
+       "start": 31,
+       "drift_mm": 0.0002,
+       "worst": 35,
+       "gap_mm": [
+        -0.4141,
+        -0.414
+       ]
+      },
+      {
+       "end": 36,
+       "part": "Left.toe",
+       "start": 31,
+       "drift_mm": 0.0001,
+       "worst": 32,
+       "gap_mm": [
+        1.3729,
+        1.3731
+       ]
+      }
+     ]
+    },
+    "A04 步行一周期": {
+     "frames": 37,
+     "support_mm": [
+      [
+       -0.1672,
+       1,
+       "Left"
+      ],
+      [
+       0.164,
+       21,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      54.7326,
+      2
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 4,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0001,
+       "worst": 2,
+       "gap_mm": [
+        1.7987,
+        2.573
+       ]
+      },
+      {
+       "end": 13,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.2665,
+       "worst": 12,
+       "gap_mm": [
+        0.2458,
+        3.6512
+       ]
+      },
+      {
+       "end": 13,
+       "part": "Right.ball",
+       "start": 5,
+       "drift_mm": 0.0004,
+       "worst": 12,
+       "gap_mm": [
+        -0.4722,
+        -0.472
+       ]
+      },
+      {
+       "end": 22,
+       "part": "Right.toe",
+       "start": 5,
+       "drift_mm": 0.0004,
+       "worst": 20,
+       "gap_mm": [
+        1.5439,
+        2.7439
+       ]
+      },
+      {
+       "end": 31,
+       "part": "Left.heel",
+       "start": 19,
+       "drift_mm": 0.2719,
+       "worst": 28,
+       "gap_mm": [
+        0.2522,
+        3.8178
+       ]
+      },
+      {
+       "end": 31,
+       "part": "Left.ball",
+       "start": 23,
+       "drift_mm": 0.0002,
+       "worst": 28,
+       "gap_mm": [
+        -0.4142,
+        -0.4139
+       ]
+      },
+      {
+       "end": 37,
+       "part": "Left.toe",
+       "start": 23,
+       "drift_mm": 0.0003,
+       "worst": 36,
+       "gap_mm": [
+        1.3729,
+        1.7987
+       ]
+      },
+      {
+       "end": 37,
+       "part": "Right.heel",
+       "start": 37,
+       "drift_mm": 0.0,
+       "worst": 37,
+       "gap_mm": [
+        3.6512,
+        3.6512
+       ]
+      }
+     ]
+    },
+    "A05 左脚接重停步": {
+     "frames": 34,
+     "support_mm": [
+      [
+       -0.139,
+       1,
+       "Right"
+      ],
+      [
+       0.164,
+       3,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      55.7842,
+      24
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 4,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 2,
+       "gap_mm": [
+        1.9697,
+        2.744
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.2722,
+       "worst": 10,
+       "gap_mm": [
+        0.2522,
+        3.8178
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Left.ball",
+       "start": 5,
+       "drift_mm": 0.0004,
+       "worst": 10,
+       "gap_mm": [
+        -0.4142,
+        -0.414
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Left.toe",
+       "start": 5,
+       "drift_mm": 0.0004,
+       "worst": 10,
+       "gap_mm": [
+        1.3729,
+        1.3731
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Right.heel",
+       "start": 19,
+       "drift_mm": 0.0003,
+       "worst": 24,
+       "gap_mm": [
+        0.2458,
+        0.246
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Right.ball",
+       "start": 19,
+       "drift_mm": 0.0003,
+       "worst": 24,
+       "gap_mm": [
+        -0.4722,
+        -0.4721
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Right.toe",
+       "start": 19,
+       "drift_mm": 0.0003,
+       "worst": 24,
+       "gap_mm": [
+        1.5438,
+        1.544
+       ]
+      }
+     ]
+    },
+    "A06 右脚接重停步": {
+     "frames": 34,
+     "support_mm": [
+      [
+       -0.1672,
+       1,
+       "Left"
+      ],
+      [
+       0.1605,
+       3,
+       "Right"
+      ]
+     ],
+     "rod_lowest_mm": [
+      54.7394,
+      2
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 4,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0001,
+       "worst": 3,
+       "gap_mm": [
+        1.7987,
+        2.5731
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.2665,
+       "worst": 33,
+       "gap_mm": [
+        0.2458,
+        3.6512
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Right.ball",
+       "start": 5,
+       "drift_mm": 0.0004,
+       "worst": 14,
+       "gap_mm": [
+        -0.4723,
+        -0.472
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Right.toe",
+       "start": 5,
+       "drift_mm": 0.0004,
+       "worst": 14,
+       "gap_mm": [
+        1.5438,
+        1.5441
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Left.heel",
+       "start": 19,
+       "drift_mm": 0.0002,
+       "worst": 31,
+       "gap_mm": [
+        0.2522,
+        0.2524
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Left.ball",
+       "start": 19,
+       "drift_mm": 0.0003,
+       "worst": 21,
+       "gap_mm": [
+        -0.4142,
+        -0.414
+       ]
+      },
+      {
+       "end": 34,
+       "part": "Left.toe",
+       "start": 19,
+       "drift_mm": 0.0003,
+       "worst": 21,
+       "gap_mm": [
+        1.3729,
+        1.3731
+       ]
+      }
+     ]
+    },
+    "A07 左转 90度": {
+     "frames": 33,
+     "support_mm": [
+      [
+       -0.1287,
+       17,
+       "Right"
+      ],
+      [
+       0.1245,
+       15,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      58.0221,
+      1
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 5,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 2,
+       "gap_mm": [
+        0.2522,
+        0.2524
+       ]
+      },
+      {
+       "end": 5,
+       "part": "Left.ball",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 2,
+       "gap_mm": [
+        -0.4142,
+        -0.414
+       ]
+      },
+      {
+       "end": 7,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 2,
+       "gap_mm": [
+        1.3729,
+        1.514
+       ]
+      },
+      {
+       "end": 15,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 7,
+       "gap_mm": [
+        0.2457,
+        0.246
+       ]
+      },
+      {
+       "end": 15,
+       "part": "Right.ball",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 7,
+       "gap_mm": [
+        -0.4724,
+        -0.472
+       ]
+      },
+      {
+       "end": 17,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 17,
+       "gap_mm": [
+        1.5436,
+        1.838
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Left.heel",
+       "start": 15,
+       "drift_mm": 0.018,
+       "worst": 22,
+       "gap_mm": [
+        0.252,
+        0.6511
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Left.ball",
+       "start": 16,
+       "drift_mm": 0.0006,
+       "worst": 24,
+       "gap_mm": [
+        -0.4144,
+        -0.414
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Left.toe",
+       "start": 16,
+       "drift_mm": 0.0006,
+       "worst": 24,
+       "gap_mm": [
+        1.3727,
+        1.373
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Right.heel",
+       "start": 25,
+       "drift_mm": 0.0177,
+       "worst": 33,
+       "gap_mm": [
+        0.2456,
+        0.6324
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Right.ball",
+       "start": 26,
+       "drift_mm": 0.0004,
+       "worst": 30,
+       "gap_mm": [
+        -0.4725,
+        -0.4722
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Right.toe",
+       "start": 26,
+       "drift_mm": 0.0004,
+       "worst": 30,
+       "gap_mm": [
+        1.5436,
+        1.5438
+       ]
+      }
+     ]
+    },
+    "A08 右转 90度": {
+     "frames": 33,
+     "support_mm": [
+      [
+       -0.1491,
+       15,
+       "Left"
+      ],
+      [
+       0.1246,
+       23,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      58.0221,
+      1
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 3,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 3,
+       "gap_mm": [
+        0.2458,
+        0.2459
+       ]
+      },
+      {
+       "end": 3,
+       "part": "Right.ball",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 3,
+       "gap_mm": [
+        -0.4722,
+        -0.4722
+       ]
+      },
+      {
+       "end": 5,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 4,
+       "gap_mm": [
+        1.5438,
+        1.6847
+       ]
+      },
+      {
+       "end": 13,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.0005,
+       "worst": 10,
+       "gap_mm": [
+        0.2521,
+        0.2524
+       ]
+      },
+      {
+       "end": 13,
+       "part": "Left.ball",
+       "start": 1,
+       "drift_mm": 0.0005,
+       "worst": 10,
+       "gap_mm": [
+        -0.4144,
+        -0.414
+       ]
+      },
+      {
+       "end": 15,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0005,
+       "worst": 10,
+       "gap_mm": [
+        1.3727,
+        1.6669
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Right.heel",
+       "start": 13,
+       "drift_mm": 0.0176,
+       "worst": 31,
+       "gap_mm": [
+        0.2456,
+        0.6326
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Right.ball",
+       "start": 14,
+       "drift_mm": 0.0005,
+       "worst": 21,
+       "gap_mm": [
+        -0.4724,
+        -0.472
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Right.toe",
+       "start": 14,
+       "drift_mm": 0.0005,
+       "worst": 21,
+       "gap_mm": [
+        1.5436,
+        1.544
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Left.heel",
+       "start": 23,
+       "drift_mm": 0.018,
+       "worst": 33,
+       "gap_mm": [
+        0.2521,
+        0.651
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Left.ball",
+       "start": 24,
+       "drift_mm": 0.0005,
+       "worst": 26,
+       "gap_mm": [
+        -0.4143,
+        -0.4141
+       ]
+      },
+      {
+       "end": 33,
+       "part": "Left.toe",
+       "start": 24,
+       "drift_mm": 0.0005,
+       "worst": 26,
+       "gap_mm": [
+        1.3728,
+        1.373
+       ]
+      }
+     ]
+    },
+    "A09 左回身 180度": {
+     "frames": 55,
+     "support_mm": [
+      [
+       -0.1288,
+       39,
+       "Right"
+      ],
+      [
+       0.1246,
+       37,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      58.0221,
+      1
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 5,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.0001,
+       "worst": 2,
+       "gap_mm": [
+        0.2521,
+        0.2524
+       ]
+      },
+      {
+       "end": 5,
+       "part": "Left.ball",
+       "start": 1,
+       "drift_mm": 0.0001,
+       "worst": 2,
+       "gap_mm": [
+        -0.4143,
+        -0.414
+       ]
+      },
+      {
+       "end": 7,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 6,
+       "gap_mm": [
+        1.3728,
+        1.5139
+       ]
+      },
+      {
+       "end": 15,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.0005,
+       "worst": 5,
+       "gap_mm": [
+        0.2457,
+        0.246
+       ]
+      },
+      {
+       "end": 15,
+       "part": "Right.ball",
+       "start": 1,
+       "drift_mm": 0.0005,
+       "worst": 5,
+       "gap_mm": [
+        -0.4724,
+        -0.4721
+       ]
+      },
+      {
+       "end": 17,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0005,
+       "worst": 5,
+       "gap_mm": [
+        1.5436,
+        1.838
+       ]
+      },
+      {
+       "end": 27,
+       "part": "Left.heel",
+       "start": 15,
+       "drift_mm": 0.018,
+       "worst": 19,
+       "gap_mm": [
+        0.2519,
+        0.6513
+       ]
+      },
+      {
+       "end": 27,
+       "part": "Left.ball",
+       "start": 16,
+       "drift_mm": 0.0005,
+       "worst": 27,
+       "gap_mm": [
+        -0.4144,
+        -0.414
+       ]
+      },
+      {
+       "end": 29,
+       "part": "Left.toe",
+       "start": 16,
+       "drift_mm": 0.0005,
+       "worst": 27,
+       "gap_mm": [
+        1.3727,
+        1.5138
+       ]
+      },
+      {
+       "end": 37,
+       "part": "Right.heel",
+       "start": 25,
+       "drift_mm": 0.0177,
+       "worst": 31,
+       "gap_mm": [
+        0.2457,
+        0.6325
+       ]
+      },
+      {
+       "end": 37,
+       "part": "Right.ball",
+       "start": 26,
+       "drift_mm": 0.0004,
+       "worst": 32,
+       "gap_mm": [
+        -0.4724,
+        -0.4721
+       ]
+      },
+      {
+       "end": 39,
+       "part": "Right.toe",
+       "start": 26,
+       "drift_mm": 0.0004,
+       "worst": 32,
+       "gap_mm": [
+        1.5437,
+        1.8379
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Left.heel",
+       "start": 37,
+       "drift_mm": 0.0184,
+       "worst": 48,
+       "gap_mm": [
+        0.2521,
+        0.6511
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Left.ball",
+       "start": 38,
+       "drift_mm": 0.0006,
+       "worst": 48,
+       "gap_mm": [
+        -0.4143,
+        -0.414
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Left.toe",
+       "start": 38,
+       "drift_mm": 0.0006,
+       "worst": 48,
+       "gap_mm": [
+        1.3727,
+        1.3731
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Right.heel",
+       "start": 47,
+       "drift_mm": 0.0178,
+       "worst": 49,
+       "gap_mm": [
+        0.2458,
+        0.6323
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Right.ball",
+       "start": 48,
+       "drift_mm": 0.0004,
+       "worst": 51,
+       "gap_mm": [
+        -0.4723,
+        -0.472
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Right.toe",
+       "start": 48,
+       "drift_mm": 0.0004,
+       "worst": 49,
+       "gap_mm": [
+        1.5438,
+        1.5441
+       ]
+      }
+     ]
+    },
+    "A10 右回身 180度": {
+     "frames": 55,
+     "support_mm": [
+      [
+       -0.1489,
+       37,
+       "Left"
+      ],
+      [
+       0.1246,
+       45,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      58.0221,
+      1
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 3,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 3,
+       "gap_mm": [
+        0.2458,
+        0.2459
+       ]
+      },
+      {
+       "end": 3,
+       "part": "Right.ball",
+       "start": 1,
+       "drift_mm": 0.0002,
+       "worst": 3,
+       "gap_mm": [
+        -0.4723,
+        -0.4722
+       ]
+      },
+      {
+       "end": 5,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0004,
+       "worst": 4,
+       "gap_mm": [
+        1.5438,
+        1.685
+       ]
+      },
+      {
+       "end": 13,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 5,
+       "gap_mm": [
+        0.2521,
+        0.2524
+       ]
+      },
+      {
+       "end": 13,
+       "part": "Left.ball",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 5,
+       "gap_mm": [
+        -0.4143,
+        -0.414
+       ]
+      },
+      {
+       "end": 15,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0003,
+       "worst": 5,
+       "gap_mm": [
+        1.3728,
+        1.6671
+       ]
+      },
+      {
+       "end": 25,
+       "part": "Right.heel",
+       "start": 13,
+       "drift_mm": 0.0175,
+       "worst": 24,
+       "gap_mm": [
+        0.2456,
+        0.6324
+       ]
+      },
+      {
+       "end": 25,
+       "part": "Right.ball",
+       "start": 14,
+       "drift_mm": 0.0005,
+       "worst": 17,
+       "gap_mm": [
+        -0.4725,
+        -0.472
+       ]
+      },
+      {
+       "end": 27,
+       "part": "Right.toe",
+       "start": 14,
+       "drift_mm": 0.0005,
+       "worst": 17,
+       "gap_mm": [
+        1.5436,
+        1.6847
+       ]
+      },
+      {
+       "end": 35,
+       "part": "Left.heel",
+       "start": 23,
+       "drift_mm": 0.018,
+       "worst": 25,
+       "gap_mm": [
+        0.2521,
+        0.6512
+       ]
+      },
+      {
+       "end": 35,
+       "part": "Left.ball",
+       "start": 24,
+       "drift_mm": 0.0005,
+       "worst": 34,
+       "gap_mm": [
+        -0.4142,
+        -0.4139
+       ]
+      },
+      {
+       "end": 37,
+       "part": "Left.toe",
+       "start": 24,
+       "drift_mm": 0.0005,
+       "worst": 34,
+       "gap_mm": [
+        1.3729,
+        1.667
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Right.heel",
+       "start": 35,
+       "drift_mm": 0.0177,
+       "worst": 45,
+       "gap_mm": [
+        0.2457,
+        0.6322
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Right.ball",
+       "start": 36,
+       "drift_mm": 0.0008,
+       "worst": 42,
+       "gap_mm": [
+        -0.4724,
+        -0.4721
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Right.toe",
+       "start": 36,
+       "drift_mm": 0.0008,
+       "worst": 42,
+       "gap_mm": [
+        1.5436,
+        1.5439
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Left.heel",
+       "start": 45,
+       "drift_mm": 0.0184,
+       "worst": 49,
+       "gap_mm": [
+        0.2521,
+        0.6512
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Left.ball",
+       "start": 46,
+       "drift_mm": 0.0004,
+       "worst": 49,
+       "gap_mm": [
+        -0.4142,
+        -0.4139
+       ]
+      },
+      {
+       "end": 55,
+       "part": "Left.toe",
+       "start": 46,
+       "drift_mm": 0.0004,
+       "worst": 49,
+       "gap_mm": [
+        1.3728,
+        1.3732
+       ]
+      }
+     ]
+    },
+    "A11 提杖": {
+     "frames": 17,
+     "support_mm": [
+      [
+       0.0146,
+       1,
+       "Right"
+      ],
+      [
+       0.0158,
+       17,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      0.0002,
+      1
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 17,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        0.2522,
+        0.2522
+       ]
+      },
+      {
+       "end": 17,
+       "part": "Left.ball",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        -0.4142,
+        -0.4142
+       ]
+      },
+      {
+       "end": 17,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        1.3729,
+        1.3729
+       ]
+      },
+      {
+       "end": 17,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        0.2458,
+        0.2458
+       ]
+      },
+      {
+       "end": 17,
+       "part": "Right.ball",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        -0.4722,
+        -0.4722
+       ]
+      },
+      {
+       "end": 17,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        1.5438,
+        1.5438
+       ]
+      },
+      {
+       "end": 1,
+       "part": "rod",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        0.0004,
+        0.0004
+       ]
+      }
+     ]
+    },
+    "A12 落杖": {
+     "frames": 22,
+     "support_mm": [
+      [
+       0.0146,
+       1,
+       "Right"
+      ],
+      [
+       0.0158,
+       22,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      0.0,
+      18
+     ],
+     "hits": [],
+     "probes": [
+      {
+       "end": 22,
+       "part": "Left.heel",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        0.2522,
+        0.2522
+       ]
+      },
+      {
+       "end": 22,
+       "part": "Left.ball",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        -0.4142,
+        -0.4142
+       ]
+      },
+      {
+       "end": 22,
+       "part": "Left.toe",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        1.3729,
+        1.3729
+       ]
+      },
+      {
+       "end": 22,
+       "part": "Right.heel",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        0.2458,
+        0.2458
+       ]
+      },
+      {
+       "end": 22,
+       "part": "Right.ball",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        -0.4722,
+        -0.4722
+       ]
+      },
+      {
+       "end": 22,
+       "part": "Right.toe",
+       "start": 1,
+       "drift_mm": 0.0,
+       "worst": 1,
+       "gap_mm": [
+        1.5438,
+        1.5438
+       ]
+      },
+      {
+       "end": 22,
+       "part": "rod",
+       "start": 16,
+       "drift_mm": 0.0005,
+       "worst": 19,
+       "gap_mm": [
+        0.0,
+        0.0007
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "L2": {
+   "points": 179426,
+   "total": 569,
+   "clips": {
+    "A01 静息 05": {
+     "frames": 181,
+     "support_mm": [
+      [
+       0.014,
+       11,
+       "Right"
+      ],
+      [
+       0.0158,
+       77,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      -0.0013,
+      159
+     ],
+     "hits": []
+    },
+    "A02 右脚先迈": {
+     "frames": 32,
+     "support_mm": [
+      [
+       -0.1687,
+       24,
+       "Left"
+      ],
+      [
+       0.1606,
+       25,
+       "Right"
+      ]
+     ],
+     "rod_lowest_mm": [
+      54.7329,
+      24
+     ],
+     "hits": []
+    },
+    "A03 左脚先迈": {
+     "frames": 36,
+     "support_mm": [
+      [
+       -0.1391,
+       28,
+       "Right"
+      ],
+      [
+       0.1639,
+       28,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      53.969,
+      9
+     ],
+     "hits": []
+    },
+    "A04 步行一周期": {
+     "frames": 37,
+     "support_mm": [
+      [
+       -0.1672,
+       1,
+       "Left"
+      ],
+      [
+       0.1637,
+       20,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      54.7326,
+      2
+     ],
+     "hits": []
+    },
+    "A05 左脚接重停步": {
+     "frames": 34,
+     "support_mm": [
+      [
+       -0.139,
+       1,
+       "Right"
+      ],
+      [
+       0.1637,
+       2,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      55.7842,
+      24
+     ],
+     "hits": []
+    },
+    "A06 右脚接重停步": {
+     "frames": 34,
+     "support_mm": [
+      [
+       -0.1672,
+       1,
+       "Left"
+      ],
+      [
+       0.1605,
+       3,
+       "Right"
+      ]
+     ],
+     "rod_lowest_mm": [
+      54.7394,
+      2
+     ],
+     "hits": []
+    },
+    "A07 左转 90度": {
+     "frames": 33,
+     "support_mm": [
+      [
+       -0.1328,
+       17,
+       "Right"
+      ],
+      [
+       0.1136,
+       15,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      58.0221,
+      1
+     ],
+     "hits": []
+    },
+    "A08 右转 90度": {
+     "frames": 33,
+     "support_mm": [
+      [
+       -0.1576,
+       15,
+       "Left"
+      ],
+      [
+       0.1137,
+       23,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      58.0221,
+      1
+     ],
+     "hits": []
+    },
+    "A09 左回身 180度": {
+     "frames": 55,
+     "support_mm": [
+      [
+       -0.133,
+       39,
+       "Right"
+      ],
+      [
+       0.1136,
+       37,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      58.0221,
+      1
+     ],
+     "hits": []
+    },
+    "A10 右回身 180度": {
+     "frames": 55,
+     "support_mm": [
+      [
+       -0.1574,
+       37,
+       "Left"
+      ],
+      [
+       0.1136,
+       45,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      58.0221,
+      1
+     ],
+     "hits": []
+    },
+    "A11 提杖": {
+     "frames": 17,
+     "support_mm": [
+      [
+       0.0143,
+       1,
+       "Right"
+      ],
+      [
+       0.0156,
+       17,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      0.0002,
+      1
+     ],
+     "hits": []
+    },
+    "A12 落杖": {
+     "frames": 22,
+     "support_mm": [
+      [
+       0.0143,
+       1,
+       "Right"
+      ],
+      [
+       0.0156,
+       22,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      0.0,
+      18
+     ],
+     "hits": []
+    }
+   }
+  },
+  "L3": {
+   "points": 717698,
+   "total": 30,
+   "clips": {
+    "A01 静息 05": {
+     "frames": 2,
+     "support_mm": [
+      [
+       0.0142,
+       55,
+       "Right"
+      ],
+      [
+       0.0155,
+       1,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      0.0001,
+      55
+     ],
+     "hits": [],
+     "which": [
+      1,
+      55
+     ]
+    },
+    "A02 右脚先迈": {
+     "frames": 2,
+     "support_mm": [
+      [
+       -0.1669,
+       23,
+       "Left"
+      ],
+      [
+       0.0179,
+       23,
+       "Right"
+      ]
+     ],
+     "rod_lowest_mm": [
+      55.0349,
+      23
+     ],
+     "hits": [],
+     "which": [
+      13,
+      23
+     ]
+    },
+    "A03 左脚先迈": {
+     "frames": 3,
+     "support_mm": [
+      [
+       -0.0514,
+       11,
+       "Left"
+      ],
+      [
+       0.0155,
+       9,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      53.969,
+      9
+     ],
+     "hits": [],
+     "which": [
+      9,
+      10,
+      11
+     ]
+    },
+    "A04 步行一周期": {
+     "frames": 7,
+     "support_mm": [
+      [
+       -0.1816,
+       1,
+       "Left"
+      ],
+      [
+       0.0924,
+       22,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      55.0349,
+      1
+     ],
+     "hits": [],
+     "which": [
+      1,
+      4,
+      10,
+      16,
+      19,
+      22,
+      28
+     ]
+    },
+    "A05 左脚接重停步": {
+     "frames": 1,
+     "support_mm": [
+      [
+       0.0141,
+       19,
+       "Right"
+      ],
+      [
+       0.0157,
+       19,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      61.6957,
+      19
+     ],
+     "hits": [],
+     "which": [
+      19
+     ]
+    },
+    "A06 右脚接重停步": {
+     "frames": 3,
+     "support_mm": [
+      [
+       0.0142,
+       15,
+       "Right"
+      ],
+      [
+       0.0156,
+       22,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      60.7217,
+      22
+     ],
+     "hits": [],
+     "which": [
+      15,
+      19,
+      22
+     ]
+    },
+    "A07 左转 90度": {
+     "frames": 2,
+     "support_mm": [
+      [
+       0.014,
+       10,
+       "Right"
+      ],
+      [
+       0.0156,
+       23,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      62.2503,
+      23
+     ],
+     "hits": [],
+     "which": [
+      10,
+      23
+     ]
+    },
+    "A08 右转 90度": {
+     "frames": 2,
+     "support_mm": [
+      [
+       0.0142,
+       21,
+       "Right"
+      ],
+      [
+       0.0155,
+       10,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      67.9601,
+      21
+     ],
+     "hits": [],
+     "which": [
+      10,
+      21
+     ]
+    },
+    "A09 左回身 180度": {
+     "frames": 2,
+     "support_mm": [
+      [
+       0.0141,
+       32,
+       "Right"
+      ],
+      [
+       0.0156,
+       23,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      70.0852,
+      32
+     ],
+     "hits": [],
+     "which": [
+      23,
+      32
+     ]
+    },
+    "A10 右回身 180度": {
+     "frames": 2,
+     "support_mm": [
+      [
+       -0.1686,
+       37,
+       "Left"
+      ],
+      [
+       0.0143,
+       22,
+       "Right"
+      ]
+     ],
+     "rod_lowest_mm": [
+      70.4058,
+      37
+     ],
+     "hits": [],
+     "which": [
+      22,
+      37
+     ]
+    },
+    "A11 提杖": {
+     "frames": 2,
+     "support_mm": [
+      [
+       0.0143,
+       5,
+       "Right"
+      ],
+      [
+       0.0156,
+       11,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      17.8725,
+      5
+     ],
+     "hits": [],
+     "which": [
+      5,
+      11
+     ]
+    },
+    "A12 落杖": {
+     "frames": 2,
+     "support_mm": [
+      [
+       0.0143,
+       12,
+       "Right"
+      ],
+      [
+       0.0156,
+       16,
+       "Left"
+      ]
+     ],
+     "rod_lowest_mm": [
+      0.0008,
+      16
+     ],
+     "hits": [],
+     "which": [
+      12,
+      16
+     ]
+    }
+   }
+  }
+ },
+ "godot": {
+  "A01": {
+   "count": 181,
+   "hits": [],
+   "rod_lowest_mm": [
+    -0.000834,
+    18
+   ]
+  },
+  "A02": {
+   "count": 32,
+   "hits": [],
+   "rod_lowest_mm": [
+    54.7328,
+    24
+   ]
+  },
+  "A03": {
+   "count": 36,
+   "hits": [],
+   "rod_lowest_mm": [
+    53.968787,
+    9
+   ]
+  },
+  "A04": {
+   "count": 37,
+   "hits": [],
+   "rod_lowest_mm": [
+    54.73268,
+    2
+   ]
+  },
+  "A05": {
+   "count": 34,
+   "hits": [],
+   "rod_lowest_mm": [
+    55.785179,
+    24
+   ]
+  },
+  "A06": {
+   "count": 34,
+   "hits": [],
+   "rod_lowest_mm": [
+    54.739416,
+    2
+   ]
+  },
+  "A07": {
+   "count": 33,
+   "hits": [],
+   "rod_lowest_mm": [
+    58.022261,
+    1
+   ]
+  },
+  "A08": {
+   "count": 33,
+   "hits": [],
+   "rod_lowest_mm": [
+    58.022261,
+    1
+   ]
+  },
+  "A09": {
+   "count": 55,
+   "hits": [],
+   "rod_lowest_mm": [
+    58.022261,
+    1
+   ]
+  },
+  "A10": {
+   "count": 55,
+   "hits": [],
+   "rod_lowest_mm": [
+    58.02238,
+    1
+   ]
+  },
+  "A11": {
+   "count": 17,
+   "hits": [],
+   "rod_lowest_mm": [
+    0.000477,
+    1
+   ]
+  },
+  "A12": {
+   "count": 22,
+   "hits": [],
+   "rod_lowest_mm": [
+    -0.000119,
+    18
+   ]
+  }
+ }
+}

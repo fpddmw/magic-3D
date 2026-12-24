@@ -1,0 +1,561 @@
+{
+  "id": "M/B11p",
+  "source": "5db4800aaacf8ff79b31fad4eb84c5a9c2636d0379cb3a4e71792641e8b82763",
+  "edit_package": {
+    "parent": "B10f",
+    "source": "5db4800aaacf8ff79b31fad4eb84c5a9c2636d0379cb3a4e71792641e8b82763",
+    "layers": {
+      "cage.npz": "B09a/cage.npz",
+      "joints.json": "A04a/joints.json",
+      "weights.npz": "B11p/weights.npz"
+    },
+    "operation": "B11p/operation.json",
+    "pose": {
+      "base": "B09l",
+      "patch": "B11p/animation.npz",
+      "changed": 28,
+      "count": 531
+    },
+    "owners": {
+      "weights.npz": "B11p",
+      "joints.json": "B11p",
+      "pose.npz": "B11p",
+      "graft.npz": "A03b",
+      "mask.npz": "B10d2"
+    }
+  },
+  "operation": {
+    "version": "B11p",
+    "branch": "M",
+    "parent": "B10f",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 13380,
+    "coords_f32": "9678241cee5c66c497a1dcfc9dd548e4611d6133f2a88a7b4d740ad87d4792c4",
+    "faces": 13378,
+    "topology4": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "name": "右脚卷起、趾垫留地",
+      "domain": "pose",
+      "span": [
+        220,
+        247
+      ],
+      "pivot_mm": [
+        130.35,
+        26
+      ],
+      "toes": "separate pitch until frame 248",
+      "pose_check": {
+        "height": [
+          0,
+          1022
+        ],
+        "level": 1,
+        "samples": {
+          "223": {
+            "coord_mm": [
+              75.105,
+              -33.513,
+              930.795
+            ],
+            "litres": 51.58795,
+            "contacts": 0
+          },
+          "227": {
+            "coord_mm": [
+              81.578,
+              -32.797,
+              930.517
+            ],
+            "litres": 51.57684,
+            "contacts": 0
+          },
+          "230": {
+            "coord_mm": [
+              83.344,
+              -31.518,
+              931.161
+            ],
+            "litres": 51.56859,
+            "contacts": 0
+          },
+          "232": {
+            "coord_mm": [
+              83.586,
+              -30.609,
+              931.841
+            ],
+            "litres": 51.56608,
+            "contacts": 0
+          },
+          "235": {
+            "coord_mm": [
+              83.802,
+              -29.68,
+              932.903
+            ],
+            "litres": 51.56766,
+            "contacts": 0
+          },
+          "237": {
+            "coord_mm": [
+              84.029,
+              -29.395,
+              933.76
+            ],
+            "litres": 51.56873,
+            "contacts": 0
+          },
+          "241": {
+            "coord_mm": [
+              84.896,
+              -27.357,
+              937.29
+            ],
+            "litres": 51.55243,
+            "contacts": 0
+          },
+          "245": {
+            "coord_mm": [
+              86.037,
+              -22.71,
+              942.999
+            ],
+            "litres": 51.52529,
+            "contacts": 0
+          },
+          "248": {
+            "coord_mm": [
+              86.653,
+              -19.394,
+              946.537
+            ],
+            "litres": 51.5168,
+            "contacts": 0
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "title": "前脚掌分段",
+    "status": "退修",
+    "comment": "离地时趾垫弯曲，后两帧还擦到地面。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": true,
+    "children": [
+      "B11q"
+    ],
+    "main": "f232-floor2",
+    "weak": "f235-pad",
+    "log": {
+      "section": "B11　无杖，脚底落稳与自然换重",
+      "from_to": [
+        323,
+        418
+      ],
+      "focus": [
+        325,
+        327
+      ]
+    },
+    "decision": "沿用这一版的可用部分。具体缺陷与下一版的改法见工序原文。未原样采纳该版。"
+  },
+  "files": {
+    "checksum": "sha256",
+    "cage.npz": "d98331ee3a3341062aae495da3fe8865291862debfff95ca1f37eaf341a3cd5a",
+    "camera-record.json": "addcac609e36b3b7ce26114cf8532588a01211b62b718067b51aca2ee2bfee6a",
+    "joints.json": "adf13aeca0a074332d2dcaefb04644847566764a0ae44f0229f8a9ce96cc3962",
+    "pose.npz": "486093bb324814a78aac13ad46131a22d59a62d7de9837d3ca14c9969d4c0045",
+    "weights.npz": "0129704fa86331a04388b61242bedfbf683d572344dfb056bf9a50e8d0b3764c",
+    "edit.blend": "5db4800aaacf8ff79b31fad4eb84c5a9c2636d0379cb3a4e71792641e8b82763",
+    "study.json": "0b56611f268741b051ac7162260dc8eaf2cff3609fa8fe0e55d76e9eaa7e4d15"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/M/B11p",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B11p/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B11p/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B11p/camera-record.json",
+    "record": "B11p.json",
+    "process": "../../process.md",
+    "main": "../../views/M/B11p/f232-floor2.jpg",
+    "weak": "../../views/M/B11p/f235-pad.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+    "directory": "../../views/M/B11p",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 22,
+    "files": {
+      "f224-floor2": {
+        "sha256": "9a3bd1a2f52f782f6815dd9b246d05e77717a970dd09c445b5762147dd91bc4c",
+        "wh": [
+          870,
+          551
+        ],
+        "view": "floor2",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 224,
+        "sceneFrame": 224,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f227-floor2": {
+        "sha256": "7752c69b6447a30ee7937f7e1e410cd7867aefde6546c27ee3d88341ce067a44",
+        "wh": [
+          870,
+          551
+        ],
+        "view": "floor2",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 227,
+        "sceneFrame": 227,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f230-floor2": {
+        "sha256": "d9769c5ab2ab1da6d25c10a1917456770d3704da787e777790b66575e58f9dad",
+        "wh": [
+          870,
+          551
+        ],
+        "view": "floor2",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 230,
+        "sceneFrame": 230,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f232-floor2": {
+        "sha256": "77baae664bf45c707f4c79449027c8b5e659cb5414bdb8f66f8a25e0aa48efe0",
+        "wh": [
+          870,
+          551
+        ],
+        "view": "floor2",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 232,
+        "sceneFrame": 232,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f232-step": {
+        "sha256": "df3acb79491df48e1bd10566060c867d0c462d785096d2f421d50a325c348cba",
+        "wh": [
+          298,
+          551
+        ],
+        "view": "step",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 232,
+        "sceneFrame": 232,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f232-tender": {
+        "sha256": "02f9f62c87805c98faee6d3e13be0d611d15d4b1e0308bc9057d6b414249849a",
+        "wh": [
+          728,
+          551
+        ],
+        "view": "tender",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 232,
+        "sceneFrame": 232,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f233-pad": {
+        "sha256": "dca5005a61923f278fef1e58029733072f61c865b0e6a163adbe26c9dc1fc460",
+        "wh": [
+          1072,
+          579
+        ],
+        "view": "pad",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 233,
+        "sceneFrame": 233,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f234-pad": {
+        "sha256": "b33498d0cd12739cfe2169b1141b216230f744a9ac31e0f064913bbe2df817e0",
+        "wh": [
+          1072,
+          579
+        ],
+        "view": "pad",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 234,
+        "sceneFrame": 234,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f235-floor2": {
+        "sha256": "6f932fe7884905057cda2eaae2dd9f0688110c97a82c971edbced256c752ad09",
+        "wh": [
+          870,
+          551
+        ],
+        "view": "floor2",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 235,
+        "sceneFrame": 235,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f235-pad": {
+        "sha256": "5fe5ddf6770d038f300a0235da54c5df611ce3f28687b7d8a3f8c354a317518e",
+        "wh": [
+          1072,
+          579
+        ],
+        "view": "pad",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 235,
+        "sceneFrame": 235,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f237-floor2": {
+        "sha256": "200d63c3944db774124e955d6bc0c84ce9ef9eae3dc90b860d7cdca923afa51b",
+        "wh": [
+          870,
+          551
+        ],
+        "view": "floor2",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 237,
+        "sceneFrame": 237,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f237-step": {
+        "sha256": "9ec9d3ee67448329275d20559a1152068247096ec12198823611c956193e2a4e",
+        "wh": [
+          298,
+          551
+        ],
+        "view": "step",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 237,
+        "sceneFrame": 237,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f237-tender": {
+        "sha256": "b214d24890993e0f30aaacb7c0bbd20e725e8278f6dd35eef916bc59202a4635",
+        "wh": [
+          728,
+          551
+        ],
+        "view": "tender",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 237,
+        "sceneFrame": 237,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f240-floor2": {
+        "sha256": "f98e63093bfb10d51c300366e72ed2b8f2aee89fbda01b540467e59e3119882f",
+        "wh": [
+          870,
+          551
+        ],
+        "view": "floor2",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 240,
+        "sceneFrame": 240,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f245-floor2": {
+        "sha256": "533ed11001dc810157026aded2c5552adbac22cf7f2569f9ae3b50a7fa57d278",
+        "wh": [
+          870,
+          551
+        ],
+        "view": "floor2",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 245,
+        "sceneFrame": 245,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f245-step": {
+        "sha256": "2cb59c286273406ada046a5596f8498cda0ca9c67d53d26c1900e6bcc91724c5",
+        "wh": [
+          298,
+          551
+        ],
+        "view": "step",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 245,
+        "sceneFrame": 245,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f245-tender": {
+        "sha256": "ed3c691d29c8134185ea1b452957a6466ad599e265da936a5405543aac7436c6",
+        "wh": [
+          728,
+          551
+        ],
+        "view": "tender",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 245,
+        "sceneFrame": 245,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f257-step": {
+        "sha256": "91f06e1d02bd2fe69d7c37d5f95489e811427ebef43e71807b0ffdd61ff323fc",
+        "wh": [
+          298,
+          551
+        ],
+        "view": "step",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 257,
+        "sceneFrame": 257,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "f291-floor2": {
+        "sha256": "4d5f96a7aff3510d1c3f692cd10f14a04b4cb77ee34cf264c0ccf59f44be6db1",
+        "wh": [
+          870,
+          551
+        ],
+        "view": "floor2",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 291,
+        "sceneFrame": 291,
+        "cyclesSamples": 9,
+        "level": 2
+      },
+      "wb-back": {
+        "sha256": "d4adfc5c995ff55f4dedd0a62b2a933aa7da5463b008bb8b4424d0814445c800",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "7787ca9223bd8dadafa8830dc1e8f620f34cc0d5a4ae8c9454c74e4db2c52b0c",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "2b46672604e421fc15a8a94bc3e2d7304e60c617c87ac3318072843058298689",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "61309d2f0b40e0508b018d4fe264dcc754e36027c77a4062e98ee3eee31b6e60",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "1b4a1a719b3480ff8353d51f32a955051a4548037715ab3b92d858f6b72f25a8",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "14620b7371d5858ad8f22ef75a80b877a627d3d8972a785da1c508fc0b2ed278",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json",
+  "inspection_files": {
+    "inspections/B11p/measurements/MB11p-inspect-feet-3.json": {
+      "sha256": "1db75abd7595a3baba5550c742e82368beee7f28451a533c705256eefef1ac57",
+      "bytes": 142
+    },
+    "inspections/B11p/measurements/MB11p-plant-218-245-L1.json": {
+      "sha256": "2d077eab9a9260e8d71d7d69f20355f8a3f34c3385d36c752f90bee1dda2ec72",
+      "bytes": 33101
+    },
+    "inspections/B11p/measurements/MB11p-plant-218-245-L2.json": {
+      "sha256": "1010e61bf0401ae5b61dd0cc02fb894a869085077b1f9975434f7977b33d2673",
+      "bytes": 20081
+    },
+    "inspections/B11p/measurements/MB11p-plant-218-245-L3.json": {
+      "sha256": "f05f4f33a717f355a6f9bf5f563d3efbe5a13c8b25334b9cf96a65c0f7924256",
+      "bytes": 20082
+    }
+  },
+  "inspection_paths_from": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M"
+}

@@ -1,0 +1,115 @@
+{
+  "id": "S/B00",
+  "source": "926410c3145e327d6e1a2e5831188d7eb9ad4c65fe24fa2b661fd08c8a4b6547",
+  "edit_package": {
+    "parent": "A00",
+    "source": "926410c3145e327d6e1a2e5831188d7eb9ad4c65fe24fa2b661fd08c8a4b6547",
+    "layers": {
+      "cage.npz": "A00/cage.npz"
+    },
+    "operation": "B00/operation.json"
+  },
+  "operation": {
+    "version": "B00",
+    "branch": "S",
+    "parent": "A00",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 10582,
+    "coords_f32": "049b07058a640a271bb4d592542cad310888e21646bc54992de772cf795c6aa7",
+    "faces": 10590,
+    "topology4": "f123547b8d859e05d95f6ee6e9bd89074e610927861bbc5d0f4539685b4d0b1d",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "copy": "author source, original posture, identity and scale via A00",
+      "photos": "A00"
+    }
+  },
+  "review": {
+    "title": "分路保存原胚",
+    "status": "原件",
+    "comment": "沿各自的 A00b 和 A00 重开，原站姿未配准。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": false,
+    "children": [],
+    "main": "wb-front",
+    "weak": "wb-side",
+    "log": {
+      "section": "B00–B01　原身与同一把尺",
+      "from_to": [
+        73,
+        78
+      ],
+      "focus": []
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "cage.npz": "1b28a68f3ad6879d5c2e9fcdd3e42e129808e19c994fa94e3a99dd236e664d6b",
+    "camera-record.json": "f1c3de0c535a2472c1651a31a022b0d64db0c526cb64805f7d0640c7aeb8f4cd",
+    "edit.blend": "926410c3145e327d6e1a2e5831188d7eb9ad4c65fe24fa2b661fd08c8a4b6547",
+    "study.json": "be6a51403e29b5416bea0b90df277761934fe1ef0a651e8a72071dbdb7584d59"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/S/B00",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B00/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B00/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/versions/B00/camera-record.json",
+    "record": "B00.json",
+    "process": "../../process.md",
+    "main": "../../views/S/B00/wb-front.jpg",
+    "weak": "../../views/S/B00/wb-side.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/Studio-edits.zip",
+    "directory": "../../views/S/B00",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/S/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 3,
+    "files": {
+      "wb-back": {
+        "sha256": "b7bf89f8f9296eac06f4ef31ff01d406cf19de13ad383a2da2b5010449be8d31",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "35feac14c26a53fd835fd28fa0977608a2f8e5379e46f702bd2d5b71172fd4e7",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "0f9559c02dd8a3f2287c5633c0c22a05537b16efac2bcce18427bf2378776875",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "d9b34933a48db6f4fbe93ce9c1303825d84f20c0ce3908ef7f1a165e9695d29e",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "65a308d395e16f7bacdc261f03db1622d59578b225aac09dbc635fcf5e646d8d",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "90f51b985f4ba861e63470fede9d7f1394ea5a05bdb75fcec3c6c4de96a8076c",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

@@ -1,0 +1,415 @@
+{
+  "id": "M/B04b2",
+  "source": "ac262675fbbf07d67a19658231de8b0fa28a2aa358fc5ad7cad0948ba9ab60cb",
+  "edit_package": {
+    "parent": "B04b1",
+    "source": "ac262675fbbf07d67a19658231de8b0fa28a2aa358fc5ad7cad0948ba9ab60cb",
+    "layers": {
+      "B04b2.npz": "B04b2/B04b2.npz",
+      "cage.npz": "B04a/cage.npz"
+    },
+    "operation": "B04b2/operation.json",
+    "owners": {
+      "weights.npz": "A04c",
+      "joints.json": "A04c",
+      "pose.npz": "A04c",
+      "graft.npz": "A03b"
+    }
+  },
+  "operation": {
+    "version": "B04b2",
+    "branch": "M",
+    "parent": "B04b1",
+    "coords": "mm X actor Left, Y anterior, Z up. Object local unless noted.",
+    "control": 13380,
+    "coords_f32": "1360ae6103e787b359bb4d4b7ebefa90876ccf473530b3cac40dc8ac7ac1305d",
+    "faces": 13378,
+    "topology4": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "modifier": "MULTIRES",
+    "levels": 3,
+    "maxLevel": 3,
+    "subQuality": 4,
+    "changes": {
+      "name": "斜方肌、肩胛下角、三角肌后束",
+      "domain": "multires.3",
+      "operator": "multires_reshape",
+      "count": 54078,
+      "max_mm": 5.75720638245922,
+      "max_recall_error_mm": 0.00029205391975134867,
+      "max_cage_error_mm": 0.0,
+      "shape": 856194,
+      "left_peak": [
+        70.26,
+        -59.85,
+        1251.24
+      ],
+      "right_peak": [
+        -69.72,
+        -59.87,
+        1248.85
+      ],
+      "pose_check": {
+        "height": [
+          1170,
+          1445
+        ],
+        "level": 1,
+        "samples": {
+          "0": {
+            "coord_mm": [
+              0.02,
+              32.979,
+              943.209
+            ],
+            "litres": 49.77245,
+            "contacts": 5,
+            "overlap": [
+              [
+                -126.0,
+                -25.74,
+                1271.06
+              ],
+              [
+                -125.13,
+                -14.37,
+                1272.95
+              ],
+              [
+                -125.64,
+                -20.31,
+                1271.89
+              ]
+            ]
+          },
+          "1": {
+            "coord_mm": [
+              0.587,
+              -24.25,
+              942.502
+            ],
+            "litres": 49.89817,
+            "contacts": 0
+          },
+          "41": {
+            "coord_mm": [
+              30.623,
+              -27.486,
+              941.231
+            ],
+            "litres": 49.95227,
+            "contacts": 0
+          },
+          "54": {
+            "coord_mm": [
+              29.245,
+              -22.718,
+              945.569
+            ],
+            "litres": 50.16015,
+            "contacts": 0
+          },
+          "71": {
+            "coord_mm": [
+              28.336,
+              -17.565,
+              952.065
+            ],
+            "litres": 50.44091,
+            "contacts": 0
+          },
+          "126": {
+            "coord_mm": [
+              31.605,
+              -30.085,
+              939.236
+            ],
+            "litres": 49.90825,
+            "contacts": 0
+          },
+          "193": {
+            "coord_mm": [
+              30.737,
+              -29.063,
+              942.183
+            ],
+            "litres": 49.88863,
+            "contacts": 0
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "title": "后肩试修",
+    "status": "退修",
+    "comment": "腋窝内层相交，外部剪影没有明显警告。",
+    "human_approved": false,
+    "stop": "C2.3",
+    "on_path_to_B12": false,
+    "children": [],
+    "main": "clay-rake-straps",
+    "weak": "axil",
+    "log": {
+      "section": "B04　颈根、肩峰与肩胛",
+      "from_to": [
+        99,
+        114
+      ],
+      "focus": [
+        107
+      ]
+    }
+  },
+  "files": {
+    "checksum": "sha256",
+    "B04b2.npz": "58e7673e9f7f8451b2501932b1e4579233f281b20c94979c1f33d22f079f2360",
+    "cage.npz": "ac199fa7525710c3743b759ad04e49f19ce8956d379ec7e5c42311579e65f863",
+    "camera-record.json": "001e04c449df39baa6a2fb766b4d3e46f8f900e264019eca791b3b9315079e7c",
+    "edit.blend": "ac262675fbbf07d67a19658231de8b0fa28a2aa358fc5ad7cad0948ba9ab60cb",
+    "study.json": "85bf5fe12d46da5c0cc436a6fdfd1ae26d5b078a97cca5eb58ec42f985fc5dc9"
+  },
+  "links": {
+    "viewer": "../../review.html#trail/M/B04b2",
+    "original": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B04b2/edit.blend",
+    "study": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B04b2/study.json",
+    "cameras": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/versions/B04b2/camera-record.json",
+    "record": "B04b2.json",
+    "process": "../../process.md",
+    "main": "../../views/M/B04b2/clay-rake-straps.jpg",
+    "weak": "../../views/M/B04b2/axil.jpg",
+    "archive": "../../../../../../../../../tools/asset_pipeline/old_sea_world/c2/anatomy/MPFB-edits.zip",
+    "directory": "../../views/M/B04b2",
+    "measurements": "../../../../../../../../../.local/old_sea_characters/c2-anatomy/M/inspections/index.json",
+    "basis": "../../README.md"
+  },
+  "images": {
+    "count": 15,
+    "files": {
+      "axil": {
+        "sha256": "f96a8d5688369eebffd1a2eb21bcd7bf1166f302f4c33c4d974a0673b12ba481",
+        "wh": [
+          750,
+          715
+        ],
+        "view": "axil",
+        "light": "ref",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "clay-blade": {
+        "sha256": "c49d8f469a89b586c80b912a4f74804d149f3cb89c0d84bddd9ad125b13f308b",
+        "wh": [
+          994,
+          771
+        ],
+        "view": "blade",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "clay-nuchal": {
+        "sha256": "ec8699893f87ca140228fcc271882b8866f68eece79350d60fbfcd47bca2c5d6",
+        "wh": [
+          1196,
+          771
+        ],
+        "view": "nuchal",
+        "light": "sculpt",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "clay-rake-backob": {
+        "sha256": "6949d9ee8c1547e126cf61840f85ff85420417376fb1b4e78c371ca193119dfc",
+        "wh": [
+          1054,
+          792
+        ],
+        "view": "backob",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 18,
+        "level": 3
+      },
+      "clay-rake-straps": {
+        "sha256": "3ebc331b78498e30bf09b08b495ba0ded584ecd5c9d92e883025c277905b6de4",
+        "wh": [
+          1116,
+          792
+        ],
+        "view": "straps",
+        "light": "rake",
+        "phase": "rest",
+        "hair": false,
+        "surface": "white",
+        "sceneFrame": 1,
+        "cyclesSamples": 18,
+        "level": 3
+      },
+      "f1-wing": {
+        "sha256": "55722a4156c384345568d22408ae293e461535d54fdb62a06dd450e7c9867f15",
+        "wh": [
+          878,
+          771
+        ],
+        "view": "wing",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 1,
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "f126-wing": {
+        "sha256": "7d18a159e7a4dee31f987833c559ce4f527d74f8f58493e2d9f8e1b1208e26e3",
+        "wh": [
+          878,
+          771
+        ],
+        "view": "wing",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 126,
+        "sceneFrame": 126,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "f54-wing": {
+        "sha256": "0f99dedc97cadf4c43ee96640086122108a256dbe9cab7fdb1344b3f489b1af0",
+        "wh": [
+          878,
+          771
+        ],
+        "view": "wing",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 54,
+        "sceneFrame": 54,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "f71-lifting": {
+        "sha256": "89412d9b9dac30792e25f2069e6e5d160d2fd51c90cc1b49ead5b4f13c9f6f40",
+        "wh": [
+          872,
+          771
+        ],
+        "view": "lifting",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "sceneFrame": 71,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "f71-wing": {
+        "sha256": "b27c765c066ad43d378e80751bceb262947d15ccb290768cd010a5d3280a7cf0",
+        "wh": [
+          878,
+          771
+        ],
+        "view": "wing",
+        "light": "ref",
+        "phase": "motion",
+        "hair": false,
+        "surface": "unitard",
+        "frame": 71,
+        "sceneFrame": 71,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "soft-nape": {
+        "sha256": "a8fd4fdbdea8aeb9ef49e35676607548eff0e2a3b0e9089e345e88ff2b00e628",
+        "wh": [
+          872,
+          771
+        ],
+        "view": "nape",
+        "light": "soft",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 2
+      },
+      "under": {
+        "sha256": "911a8790d285a9c24fcb907f840e64a9113011863298bd4569af1891007083e8",
+        "wh": [
+          758,
+          715
+        ],
+        "view": "under",
+        "light": "ref",
+        "phase": "rest",
+        "hair": false,
+        "surface": "unitard",
+        "sceneFrame": 1,
+        "cyclesSamples": 11,
+        "level": 3
+      },
+      "wb-back": {
+        "sha256": "67dc2cf98b8210e5b391bb45bac177fb71823e709075f6b90500e02b004d3b1a",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-back",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "3a607f5a7acf069190709f6ebd102f2b55031d1ee8af7139a969fa2f2107f30b",
+        "level": 3
+      },
+      "wb-front": {
+        "sha256": "614e8d769d44fa66e90a29916d2b8fb632b229361660895145941b4bd5802f42",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-front",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "dd559fa1d67286ab932547a8f3b44d369412759f49c009389d3d7ef9bec858a4",
+        "level": 3
+      },
+      "wb-side": {
+        "sha256": "54ee32d0b9b82422d2b2bf6509e6b306066657b3c338ea0630feb80ee757c34a",
+        "wh": [
+          724,
+          724
+        ],
+        "view": "wb-side",
+        "light": "workbench",
+        "phase": "rest",
+        "hair": false,
+        "source_png": "01c11da09f9920997d6eca92c99b18c0bdfd552eef0dcd2d953e7d79a3622e80",
+        "level": 3
+      }
+    }
+  },
+  "camera_reference": "../cameras.json"
+}

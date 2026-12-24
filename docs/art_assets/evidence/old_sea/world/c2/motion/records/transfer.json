@@ -1,0 +1,1253 @@
+{
+ "release_sha256": "f7f7087be391bd581385947d45a3fec91a0d6334002bca080c5d2e16c7c1effe",
+ "motion_library_sha256": "01fa36b01f32996acadd535a8a2d53f784c205c7a68a039ddd02edf8b913173a",
+ "bones": 62,
+ "shapes": 20,
+ "body": "Studio R08, M04, resolution 2",
+ "volume": {
+  "frames": 569,
+  "rank": 16,
+  "blended_vertices": 75406,
+  "temporal_sample_points": 6144,
+  "max_bind_residual_mm": 0.667844,
+  "rms_bind_residual_mm": 0.034149
+ },
+ "clock": "每片从第 1 帧起，30 fps，首尾都计。检查源件、GLB 和 Godot，未从画面反推骨骼。",
+ "distance": "点位与根为 mm，世界朝向差为度，末列为骨名。先比原四个修形，再核对完整 20 个权重，均为绝对差。",
+ "surface": "Blender 实际求值点对比 glTF 解码及 Godot 4.5.1 回读。后两者按各自的三角面顶点、绑定矩阵、权重、骨姿态与混合形态在 CPU 重构，不是 GPU 逐像素测量。表面 xyz 以 mm 表示。足底取已标记接触的脚在该帧所有足部点中的最低点。",
+ "sample_count": 569,
+ "rig": {
+  "A01 静息 05": {
+   "frames": 181,
+   "src_glb": {
+    "mm": [
+     0.000764774,
+     94,
+     "RightHandPinky1"
+    ],
+    "deg": [
+     5.9754e-05,
+     52,
+     "RightHandThumb3"
+    ],
+    "root": 0.0,
+    "corrective": [
+     6.2e-08,
+     180,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.000841355,
+     94,
+     "RightHandPinky2"
+    ],
+    "deg": [
+     7.8237e-05,
+     35,
+     "RightHandThumb2"
+    ],
+    "root": 0.0,
+    "corrective": [
+     6.2e-08,
+     180,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000438463,
+     19,
+     "LeftHandMiddle3"
+    ],
+    "deg": [
+     4.7306e-05,
+     92,
+     "RightHandIndex3"
+    ],
+    "root": 0.0,
+    "corrective": [
+     3e-08,
+     158,
+     "保持体积 12"
+    ]
+   }
+  },
+  "A02 右脚先迈": {
+   "frames": 32,
+   "src_glb": {
+    "mm": [
+     0.000686639,
+     17,
+     "RightHandPinky1"
+    ],
+    "deg": [
+     4.9931e-05,
+     3,
+     "RightHandThumb3"
+    ],
+    "root": 0.00011921,
+    "corrective": [
+     2.5e-07,
+     15,
+     "右膝 · 屈曲后侧转面"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.000730613,
+     26,
+     "RightHandPinky3"
+    ],
+    "deg": [
+     6.5768e-05,
+     6,
+     "RightHandRing3"
+    ],
+    "root": 0.00011921,
+    "corrective": [
+     2.5e-07,
+     15,
+     "右膝 · 屈曲后侧转面"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000411806,
+     24,
+     "LeftHandRing2"
+    ],
+    "deg": [
+     5.2081e-05,
+     23,
+     "RightHandMiddle2"
+    ],
+    "root": 0.0,
+    "corrective": [
+     2.38e-07,
+     30,
+     "保持体积 12"
+    ]
+   }
+  },
+  "A03 左脚先迈": {
+   "frames": 36,
+   "src_glb": {
+    "mm": [
+     0.000737617,
+     26,
+     "RightHandMiddle3"
+    ],
+    "deg": [
+     4.7341e-05,
+     32,
+     "RightHandThumb3"
+    ],
+    "root": 0.00011921,
+    "corrective": [
+     2.71e-07,
+     33,
+     "右膝 · 屈曲后侧转面"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.000747438,
+     26,
+     "RightHandMiddle1"
+    ],
+    "deg": [
+     6.6824e-05,
+     14,
+     "RightHandThumb2"
+    ],
+    "root": 0.00011921,
+    "corrective": [
+     3.22e-07,
+     32,
+     "右膝 · 屈曲后侧转面"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000400656,
+     15,
+     "LeftHandMiddle3"
+    ],
+    "deg": [
+     4.5314e-05,
+     16,
+     "RightHandMiddle2"
+    ],
+    "root": 0.0,
+    "corrective": [
+     3.87e-07,
+     33,
+     "保持体积 13"
+    ]
+   }
+  },
+  "A04 步行一周期": {
+   "frames": 37,
+   "src_glb": {
+    "mm": [
+     0.000794337,
+     25,
+     "RightHandRing3"
+    ],
+    "deg": [
+     4.8208e-05,
+     21,
+     "RightHandThumb3"
+    ],
+    "root": 0.00023842,
+    "corrective": [
+     2.03e-07,
+     24,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.00098483,
+     25,
+     "RightHandRing3"
+    ],
+    "deg": [
+     5.9419e-05,
+     21,
+     "RightHandThumb1"
+    ],
+    "root": 0.00023842,
+    "corrective": [
+     2.85e-07,
+     30,
+     "右膝 · 屈曲后侧转面"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.00051241,
+     28,
+     "LeftHandThumb3"
+    ],
+    "deg": [
+     4.0009e-05,
+     19,
+     "RightHandPinky2"
+    ],
+    "root": 0.0,
+    "corrective": [
+     4.17e-07,
+     28,
+     "保持体积 07"
+    ]
+   }
+  },
+  "A05 左脚接重停步": {
+   "frames": 34,
+   "src_glb": {
+    "mm": [
+     0.000674162,
+     8,
+     "RightHandPinky1"
+    ],
+    "deg": [
+     4.5296e-05,
+     23,
+     "RightHandThumb3"
+    ],
+    "root": 6.007e-05,
+    "corrective": [
+     2.06e-07,
+     3,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.000746844,
+     6,
+     "RightHandRing3"
+    ],
+    "deg": [
+     5.8874e-05,
+     31,
+     "LeftHandIndex3"
+    ],
+    "root": 6.007e-05,
+    "corrective": [
+     2.06e-07,
+     3,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000377511,
+     6,
+     "LeftHandMiddle3"
+    ],
+    "deg": [
+     4.6657e-05,
+     1,
+     "RightHandPinky2"
+    ],
+    "root": 0.0,
+    "corrective": [
+     7.5e-08,
+     9,
+     "保持体积 12"
+    ]
+   }
+  },
+  "A06 右脚接重停步": {
+   "frames": 34,
+   "src_glb": {
+    "mm": [
+     0.00072274,
+     24,
+     "RightHandRing3"
+    ],
+    "deg": [
+     4.8065e-05,
+     27,
+     "RightHandThumb3"
+    ],
+    "root": 6.007e-05,
+    "corrective": [
+     8.4e-08,
+     7,
+     "左膝 · 屈曲后侧转面"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.000852498,
+     24,
+     "RightHandRing3"
+    ],
+    "deg": [
+     5.4801e-05,
+     32,
+     "RightHandThumb3"
+    ],
+    "root": 6.007e-05,
+    "corrective": [
+     7.7e-08,
+     7,
+     "左膝 · 屈曲后侧转面"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000420368,
+     7,
+     "LeftHandPinky3"
+    ],
+    "deg": [
+     3.836e-05,
+     1,
+     "RightHandPinky2"
+    ],
+    "root": 0.0,
+    "corrective": [
+     8.9e-08,
+     21,
+     "保持体积 16"
+    ]
+   }
+  },
+  "A07 左转 90度": {
+   "frames": 33,
+   "src_glb": {
+    "mm": [
+     0.000565067,
+     18,
+     "RightHandPinky2"
+    ],
+    "deg": [
+     5.0311e-05,
+     19,
+     "LeftHandThumb2"
+    ],
+    "root": 3.072e-05,
+    "corrective": [
+     2.55e-07,
+     13,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.000725122,
+     23,
+     "RightUpperRoll"
+    ],
+    "deg": [
+     7.0126e-05,
+     16,
+     "RightHandThumb3"
+    ],
+    "root": 3.072e-05,
+    "corrective": [
+     2.55e-07,
+     13,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000371213,
+     13,
+     "LeftHandIndex3"
+    ],
+    "deg": [
+     3.8466e-05,
+     8,
+     "RightHandPinky2"
+    ],
+    "root": 0.0,
+    "corrective": [
+     2.68e-07,
+     17,
+     "保持体积 16"
+    ]
+   }
+  },
+  "A08 右转 90度": {
+   "frames": 33,
+   "src_glb": {
+    "mm": [
+     0.000584509,
+     12,
+     "RightUpperRoll"
+    ],
+    "deg": [
+     5.2092e-05,
+     27,
+     "RightHandThumb2"
+    ],
+    "root": 3.072e-05,
+    "corrective": [
+     6.7e-08,
+     10,
+     "右膝 · 屈曲后侧转面"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.000711521,
+     20,
+     "RightHandPinky3"
+    ],
+    "deg": [
+     6.7092e-05,
+     27,
+     "RightHandThumb2"
+    ],
+    "root": 3.072e-05,
+    "corrective": [
+     9.1e-08,
+     21,
+     "左膝 · 屈曲后侧转面"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.00044416,
+     11,
+     "LeftHandIndex3"
+    ],
+    "deg": [
+     3.601e-05,
+     11,
+     "RightHandPinky1"
+    ],
+    "root": 0.0,
+    "corrective": [
+     4.77e-07,
+     17,
+     "保持体积 13"
+    ]
+   }
+  },
+  "A09 左回身 180度": {
+   "frames": 55,
+   "src_glb": {
+    "mm": [
+     0.000631666,
+     3,
+     "RightHandThumb2"
+    ],
+    "deg": [
+     6.2545e-05,
+     34,
+     "RightHandPinky3"
+    ],
+    "root": 4.215e-05,
+    "corrective": [
+     2.54e-07,
+     27,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.00073122,
+     23,
+     "LeftHandIndex2"
+    ],
+    "deg": [
+     7.3963e-05,
+     44,
+     "RightHandIndex3"
+    ],
+    "root": 4.215e-05,
+    "corrective": [
+     2.59e-07,
+     44,
+     "右膝 · 屈曲后侧转面"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000487822,
+     23,
+     "LeftHandRing3"
+    ],
+    "deg": [
+     4.1031e-05,
+     44,
+     "RightHandIndex3"
+    ],
+    "root": 0.0,
+    "corrective": [
+     6.26e-07,
+     40,
+     "保持体积 16"
+    ]
+   }
+  },
+  "A10 右回身 180度": {
+   "frames": 55,
+   "src_glb": {
+    "mm": [
+     0.000716745,
+     14,
+     "RightHandPinky3"
+    ],
+    "deg": [
+     5.662e-05,
+     17,
+     "RightHandThumb3"
+    ],
+    "root": 4.215e-05,
+    "corrective": [
+     1.92e-07,
+     6,
+     "右膝 · 屈曲后侧转面"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.00078638,
+     47,
+     "RightHandRing3"
+    ],
+    "deg": [
+     8.5633e-05,
+     17,
+     "RightHandThumb2"
+    ],
+    "root": 4.215e-05,
+    "corrective": [
+     2.07e-07,
+     33,
+     "右膝 · 屈曲后侧转面"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000432701,
+     25,
+     "LeftHandIndex3"
+    ],
+    "deg": [
+     4.3083e-05,
+     17,
+     "RightHandPinky1"
+    ],
+    "root": 0.0,
+    "corrective": [
+     7e-07,
+     36,
+     "保持体积 15"
+    ]
+   }
+  },
+  "A11 提杖": {
+   "frames": 17,
+   "src_glb": {
+    "mm": [
+     0.000508756,
+     14,
+     "RightHandRing2"
+    ],
+    "deg": [
+     4.4993e-05,
+     15,
+     "RightHandThumb3"
+    ],
+    "root": 0.0,
+    "corrective": [
+     4.3e-08,
+     7,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.000554355,
+     15,
+     "RightHandThumb3"
+    ],
+    "deg": [
+     6.1284e-05,
+     1,
+     "RightHandRing1"
+    ],
+    "root": 0.0,
+    "corrective": [
+     4.3e-08,
+     7,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000290951,
+     1,
+     "LeftHandThumb3"
+    ],
+    "deg": [
+     4.1503e-05,
+     5,
+     "RightHandPinky2"
+    ],
+    "root": 0.0,
+    "corrective": [
+     4.5e-08,
+     9,
+     "保持体积 16"
+    ]
+   }
+  },
+  "A12 落杖": {
+   "frames": 22,
+   "src_glb": {
+    "mm": [
+     0.000541759,
+     3,
+     "RightHandPinky2"
+    ],
+    "deg": [
+     4.0867e-05,
+     14,
+     "RightHandThumb3"
+    ],
+    "root": 0.0,
+    "corrective": [
+     3.4e-08,
+     19,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "src_godot": {
+    "mm": [
+     0.000615113,
+     3,
+     "RightHandPinky2"
+    ],
+    "deg": [
+     6.928e-05,
+     22,
+     "RightHandPinky1"
+    ],
+    "root": 0.0,
+    "corrective": [
+     3.4e-08,
+     19,
+     "右臂 · 肘弯内侧渐入"
+    ]
+   },
+   "glb_godot": {
+    "mm": [
+     0.000290951,
+     1,
+     "LeftHandThumb3"
+    ],
+    "deg": [
+     4.5761e-05,
+     22,
+     "RightHandIndex1"
+    ],
+    "root": 0.0,
+    "corrective": [
+     3e-08,
+     9,
+     "保持体积 12"
+    ]
+   }
+  }
+ },
+ "surface_comparison": {
+  "GLB": {
+   "triangle_split_vertices": 225661,
+   "unique_source_vertices": 179426,
+   "native": 179426,
+   "max_rest_mm": 0.0,
+   "weights_max_roundoff": 1.79e-07,
+   "clips": {
+    "A01 静息 05": {
+     "peak_mm": 0.149285,
+     "at": 77,
+     "point": 63340,
+     "dominant": "Spine2",
+     "xyz": [
+      -101.522,
+      1239.116,
+      -73.686
+     ],
+     "peak_frame_rms_mm": 0.013367,
+     "min_foot": [
+      -0.02833,
+      132,
+      "Left"
+     ],
+     "max_foot": [
+      0.02118,
+      77,
+      "Left"
+     ]
+    },
+    "A02 右脚先迈": {
+     "peak_mm": 0.391521,
+     "at": 15,
+     "point": 40226,
+     "dominant": "LeftUpperRoll",
+     "xyz": [
+      160.021,
+      1247.291,
+      -27.301
+     ],
+     "peak_frame_rms_mm": 0.037723,
+     "min_foot": [
+      -0.30943,
+      24,
+      "Left"
+     ],
+     "max_foot": [
+      0.16039,
+      25,
+      "Right"
+     ]
+    },
+    "A03 左脚先迈": {
+     "peak_mm": 0.386093,
+     "at": 17,
+     "point": 127060,
+     "dominant": "LeftLeg",
+     "xyz": [
+      102.105,
+      511.275,
+      137.68
+     ],
+     "peak_frame_rms_mm": 0.038885,
+     "min_foot": [
+      -0.28002,
+      27,
+      "Right"
+     ],
+     "max_foot": [
+      0.16371,
+      28,
+      "Left"
+     ]
+    },
+    "A04 步行一周期": {
+     "peak_mm": 0.468532,
+     "at": 5,
+     "point": 115659,
+     "dominant": "LeftToeBase",
+     "xyz": [
+      91.097,
+      9.403,
+      -251.785
+     ],
+     "peak_frame_rms_mm": 0.044278,
+     "min_foot": [
+      -0.30176,
+      36,
+      "Left"
+     ],
+     "max_foot": [
+      0.1636,
+      20,
+      "Left"
+     ]
+    },
+    "A05 左脚接重停步": {
+     "peak_mm": 0.367761,
+     "at": 14,
+     "point": 37383,
+     "dominant": "RightUpLeg",
+     "xyz": [
+      -6.468,
+      816.546,
+      181.019
+     ],
+     "peak_frame_rms_mm": 0.039774,
+     "min_foot": [
+      -0.27881,
+      1,
+      "Right"
+     ],
+     "max_foot": [
+      0.16357,
+      2,
+      "Left"
+     ]
+    },
+    "A06 右脚接重停步": {
+     "peak_mm": 0.461746,
+     "at": 12,
+     "point": 126283,
+     "dominant": "LeftUpLeg",
+     "xyz": [
+      -22.293,
+      760.93,
+      207.087
+     ],
+     "peak_frame_rms_mm": 0.043812,
+     "min_foot": [
+      -0.29457,
+      1,
+      "Left"
+     ],
+     "max_foot": [
+      0.16214,
+      4,
+      "Left"
+     ]
+    },
+    "A07 左转 90度": {
+     "peak_mm": 0.523092,
+     "at": 18,
+     "point": 79013,
+     "dominant": "RightLeg",
+     "xyz": [
+      -104.71,
+      153.851,
+      -17.227
+     ],
+     "peak_frame_rms_mm": 0.044738,
+     "min_foot": [
+      -0.16503,
+      16,
+      "Right"
+     ],
+     "max_foot": [
+      0.11358,
+      15,
+      "Left"
+     ]
+    },
+    "A08 右转 90度": {
+     "peak_mm": 0.415754,
+     "at": 17,
+     "point": 129518,
+     "dominant": "LeftUpLeg",
+     "xyz": [
+      -85.754,
+      494.808,
+      39.652
+     ],
+     "peak_frame_rms_mm": 0.039916,
+     "min_foot": [
+      -0.25517,
+      15,
+      "Left"
+     ],
+     "max_foot": [
+      0.11363,
+      23,
+      "Left"
+     ]
+    },
+    "A09 左回身 180度": {
+     "peak_mm": 0.654478,
+     "at": 33,
+     "point": 127060,
+     "dominant": "LeftLeg",
+     "xyz": [
+      130.561,
+      492.524,
+      -264.792
+     ],
+     "peak_frame_rms_mm": 0.057248,
+     "min_foot": [
+      -0.16856,
+      16,
+      "Right"
+     ],
+     "max_foot": [
+      0.11355,
+      37,
+      "Left"
+     ]
+    },
+    "A10 右回身 180度": {
+     "peak_mm": 0.560243,
+     "at": 12,
+     "point": 72,
+     "dominant": "RightLeg",
+     "xyz": [
+      -129.892,
+      104.542,
+      -169.15
+     ],
+     "peak_frame_rms_mm": 0.049471,
+     "min_foot": [
+      -0.23698,
+      37,
+      "Left"
+     ],
+     "max_foot": [
+      0.11358,
+      45,
+      "Left"
+     ]
+    },
+    "A11 提杖": {
+     "peak_mm": 0.257358,
+     "at": 6,
+     "point": 94401,
+     "dominant": "RightUpperRoll",
+     "xyz": [
+      -91.775,
+      1258.984,
+      -120.825
+     ],
+     "peak_frame_rms_mm": 0.019422,
+     "min_foot": [
+      -0.00597,
+      17,
+      "Left"
+     ],
+     "max_foot": [
+      0.02106,
+      9,
+      "Left"
+     ]
+    },
+    "A12 落杖": {
+     "peak_mm": 0.126614,
+     "at": 13,
+     "point": 29326,
+     "dominant": "RightShoulder",
+     "xyz": [
+      -73.27,
+      1338.231,
+      -132.26
+     ],
+     "peak_frame_rms_mm": 0.012586,
+     "min_foot": [
+      -0.0419,
+      6,
+      "Left"
+     ],
+     "max_foot": [
+      0.0116,
+      7,
+      "Right"
+     ]
+    }
+   }
+  },
+  "Godot": {
+   "triangle_split_vertices": 225661,
+   "unique_source_vertices": 179426,
+   "native": 179426,
+   "max_rest_mm": 0.0,
+   "weights_max_roundoff": 7.6354e-05,
+   "clips": {
+    "A01 静息 05": {
+     "peak_mm": 0.216113,
+     "at": 78,
+     "point": 100270,
+     "dominant": "RightUpperRoll",
+     "xyz": [
+      -102.12,
+      1234.31,
+      -79.679
+     ],
+     "peak_frame_rms_mm": 0.023281,
+     "min_foot": [
+      -0.02827,
+      133,
+      "Left"
+     ],
+     "max_foot": [
+      0.02131,
+      78,
+      "Left"
+     ]
+    },
+    "A02 右脚先迈": {
+     "peak_mm": 0.45053,
+     "at": 15,
+     "point": 56883,
+     "dominant": "LeftUpperRoll",
+     "xyz": [
+      156.037,
+      1258.894,
+      -32.648
+     ],
+     "peak_frame_rms_mm": 0.042477,
+     "min_foot": [
+      -0.30937,
+      24,
+      "Left"
+     ],
+     "max_foot": [
+      0.16038,
+      25,
+      "Right"
+     ]
+    },
+    "A03 左脚先迈": {
+     "peak_mm": 0.386841,
+     "at": 17,
+     "point": 127060,
+     "dominant": "LeftLeg",
+     "xyz": [
+      102.105,
+      511.275,
+      137.68
+     ],
+     "peak_frame_rms_mm": 0.04244,
+     "min_foot": [
+      -0.27977,
+      27,
+      "Right"
+     ],
+     "max_foot": [
+      0.16372,
+      28,
+      "Left"
+     ]
+    },
+    "A04 步行一周期": {
+     "peak_mm": 0.469914,
+     "at": 5,
+     "point": 115659,
+     "dominant": "LeftToeBase",
+     "xyz": [
+      91.097,
+      9.403,
+      -251.785
+     ],
+     "peak_frame_rms_mm": 0.048025,
+     "min_foot": [
+      -0.30176,
+      36,
+      "Left"
+     ],
+     "max_foot": [
+      0.16376,
+      20,
+      "Left"
+     ]
+    },
+    "A05 左脚接重停步": {
+     "peak_mm": 0.379133,
+     "at": 14,
+     "point": 12749,
+     "dominant": "RightUpLeg",
+     "xyz": [
+      -12.422,
+      827.775,
+      172.338
+     ],
+     "peak_frame_rms_mm": 0.043222,
+     "min_foot": [
+      -0.27855,
+      1,
+      "Right"
+     ],
+     "max_foot": [
+      0.16367,
+      2,
+      "Left"
+     ]
+    },
+    "A06 右脚接重停步": {
+     "peak_mm": 0.456748,
+     "at": 12,
+     "point": 126283,
+     "dominant": "LeftUpLeg",
+     "xyz": [
+      -22.293,
+      760.93,
+      207.087
+     ],
+     "peak_frame_rms_mm": 0.048141,
+     "min_foot": [
+      -0.29443,
+      1,
+      "Left"
+     ],
+     "max_foot": [
+      0.16229,
+      4,
+      "Left"
+     ]
+    },
+    "A07 左转 90度": {
+     "peak_mm": 0.520348,
+     "at": 18,
+     "point": 79013,
+     "dominant": "RightLeg",
+     "xyz": [
+      -104.71,
+      153.851,
+      -17.227
+     ],
+     "peak_frame_rms_mm": 0.047661,
+     "min_foot": [
+      -0.165,
+      16,
+      "Right"
+     ],
+     "max_foot": [
+      0.11366,
+      15,
+      "Left"
+     ]
+    },
+    "A08 右转 90度": {
+     "peak_mm": 0.41587,
+     "at": 17,
+     "point": 129518,
+     "dominant": "LeftUpLeg",
+     "xyz": [
+      -85.754,
+      494.808,
+      39.652
+     ],
+     "peak_frame_rms_mm": 0.04391,
+     "min_foot": [
+      -0.25494,
+      15,
+      "Left"
+     ],
+     "max_foot": [
+      0.11366,
+      23,
+      "Left"
+     ]
+    },
+    "A09 左回身 180度": {
+     "peak_mm": 0.654869,
+     "at": 33,
+     "point": 127060,
+     "dominant": "LeftLeg",
+     "xyz": [
+      130.561,
+      492.524,
+      -264.792
+     ],
+     "peak_frame_rms_mm": 0.060083,
+     "min_foot": [
+      -0.16842,
+      16,
+      "Right"
+     ],
+     "max_foot": [
+      0.11363,
+      37,
+      "Left"
+     ]
+    },
+    "A10 右回身 180度": {
+     "peak_mm": 0.560563,
+     "at": 12,
+     "point": 72,
+     "dominant": "RightLeg",
+     "xyz": [
+      -129.892,
+      104.542,
+      -169.15
+     ],
+     "peak_frame_rms_mm": 0.052815,
+     "min_foot": [
+      -0.23684,
+      37,
+      "Left"
+     ],
+     "max_foot": [
+      0.11372,
+      45,
+      "Left"
+     ]
+    },
+    "A11 提杖": {
+     "peak_mm": 0.316802,
+     "at": 6,
+     "point": 71241,
+     "dominant": "Spine2",
+     "xyz": [
+      -94.024,
+      1255.71,
+      -115.919
+     ],
+     "peak_frame_rms_mm": 0.026769,
+     "min_foot": [
+      -0.00591,
+      17,
+      "Left"
+     ],
+     "max_foot": [
+      0.02111,
+      9,
+      "Left"
+     ]
+    },
+    "A12 落杖": {
+     "peak_mm": 0.156678,
+     "at": 14,
+     "point": 108895,
+     "dominant": "RightShoulder",
+     "xyz": [
+      -79.52,
+      1377.279,
+      -95.029
+     ],
+     "peak_frame_rms_mm": 0.022201,
+     "min_foot": [
+      -0.04185,
+      6,
+      "Left"
+     ],
+     "max_foot": [
+      0.0118,
+      7,
+      "Right"
+     ]
+    }
+   }
+  }
+ }
+}
