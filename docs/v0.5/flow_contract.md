@@ -26,7 +26,7 @@
 
 #### 持续供给的开度
 
-在现有 `selection = mixture` 上，`supply_flame`、`energize_region` 与 `disperse_fuel` 可选用操作顶层的 `rise_s`、`fade_s`。两者省略时均为零。每项为 0 到 5 秒的有限数，合计不得超过有效时窗。不与 `holding` 或运动项混写。瞬时全开仍然合法。运动自身的 `motion.rise_s` 仍只管起力。
+在现有 `selection = mixture` 上，`supply_flame`、`energize_region` 与 `disperse_fuel` 可选用操作顶层的 `rise_s`、`fade_s`。两者省略时均为零。每项为 0 到 5 秒的有限数，合计不得超过有效时窗。不与 `holding` 或运动项混写。瞬时全开仍然合法。运动的起势和退力只认 `motion` 内的字段，见[路径引导](#spatial-guide)。
 
 [执行器](../../game/world_law/runner_ops/mixture_operations.gd)以时窗两端为基准，在步内实际重叠区间积分三次平滑开度。再受端口输入、累计上限和账户约束。关掉端口不会把剩余供给挪到别处或延长动作。例如第 428 组在 1–4.5 秒允许 3 MW，首尾各过渡 0.5 秒。全程开足共投 9 MJ，第 175 步后关停则只投 4.95 MJ。已在场的火、木料自己出的火和运动开关互相独立。
 
@@ -34,13 +34,16 @@
 
 #### 区域运动的可调输入
 
-[编排](../../game/data/magic_v0_5/flow/assemblies.json)沿用原六份持续区域运动条款 `air_push`、`air_lift`、`air_turn`、`air_brake`、`regional_pull`、`regional_limit`。同一条款可以对空气或获准的活火施力。一次冲量不继承持续起势。供给、作用范围、作用时窗和参照仍可分别调整。
+[编排](../../game/data/magic_v0_5/flow/assemblies.json)沿用原六份持续区域运动条款 `air_push`、`air_lift`、`air_turn`、`air_brake`、`regional_pull`、`regional_limit`，另有路径引导 `regional_guide`。同一条款可以对空气或获准的活火施力。一次冲量不继承持续起势。供给、作用范围、作用时窗和参照仍可分别调整。
 
 | 组合输入 | 准入后的含义 |
 |---|---|
 | `radius_m` | 空间选择和付费覆盖的范围。更大的范围允许触到更多新火 |
-| `target_radius_m` | 仅限已声明半径的运动律，写入动作本身的 `radius_m`，从零到覆盖半径。边界允许内部自由流动，拉拢会主动缩小距离 |
+| `target_radius_m` | 从零到覆盖半径，写入已声明此槽的动作 `radius_m`。边界允许内部自由流动，径向牵引主动改变距离。沿路引导把它用作等速内区的半径，覆盖仍由几何决定 |
+| `direction` | 仅对已声明此槽且原动作已有方向的切向引导开放运动轴。本次为 `air_turn`。用参照内的三维单位向量，省略沿用局部 `[0,1,0]`。[运动求值](../../game/world_law/capabilities/motion_influence.gd#L99)随参照变换它。单改轴不转动出口、收束范围或投送路径。离线和引擎均拒绝零轴及非单位向量 |
 | `rise_s` | 写入 `motion.rise_s`。[执行](../../game/world_law/runner_ops/motion_operations.gd)从该动作自己的 `window_s[0]` 开始计算起势。重复开启输入不重置已流逝的时窗 |
+| `fade_s` | 仅沿路径引导，可选 `motion.fade_s`，须有 `window_s`。大于 0 且不超过 5 秒，与起势合计不得超过有效时窗。指定时按步内实际开放区间中点求两端平滑开度的乘积，再乘操纵开度。省略时沿用旧版区间末端起势计算 |
+| `converge_s` | 仅沿路径引导，可选 `motion.converge_s`，范围 0.04–5 秒。改变法平面内收束速度的响应时间。省略时保留横向漂移 |
 | `response_s`、`speed_m_s` | 只可修改原动作已声明的量。分别改变速度趋近的快慢和目标速度，不能突破共用的加速度、力和功上限 |
 
 <a id="spatial-guide"></a>
@@ -51,17 +54,21 @@
 | 条款或可选输入 | 准入与执行 |
 |---|---|
 | 原有供给与分布式施力 | 使用弧长积分。可给 `line_weights`。各点共用一笔额度，积分点无独立所有权。没有局部方向，沿用原轴或中心 |
-| `regional_guide` | `Drive / guide_velocity / along`。用 `path` 的有向切线，反转顶点顺序可反向。中心快、边缘慢，沿法向自由漂移。按当前位置、实际前向速度和局部曲率请求转弯，出末端后不再牵引 |
+| `regional_guide` | `Drive / guide_velocity / along`。用 `path` 的有向切线，反转顶点顺序可反向。内区使用同一目标速度，外侧逐渐放慢。默认横向自由漂移，选填 `converge_s` 可收束。按当前位置、实际前向速度和局部曲率请求转弯，出末端后不再牵引 |
 | `regional_pull`、`regional_limit`、`regional_exclude` 声明 `guide_frame="path"` | 仅径向、保持在内、保持在外三种动作可用。相对于最近路径的法向计算与 `target_radius_m` 的距离。前者双向收拢，后两者单向阻止越界。省略该输入时仍按原参照中心计算 |
 | 局部方向下的 `round_m` | 可选圆角，按相邻段可用长度裁短。使用[已有的空间投影](../../game/world_law/capabilities/quadrature/space.hpp)，不生成物质，不移动对象到线上。折返、自交或曲率太大时会有竞争和脱手 |
 
 局部方向只在一个获准的分布域内使用。空气和直接选中的活火共用力学请求。圆角不能单独加在源或旧积分上。取局部方向时不混入 `line_weights`、`holding`、`follow`、单体或局部贴片。运动参照按步内有效时段采样，共享该动作的冲量和功上限。一次取用只标记首次受力范围内已有的火，后来补生的火没有这项资格。原有液体输运的 `along` 使用同一几何定义，权限与结算入口各自保留。普通刚体和固体不在这次区域接入范围内。
 
+**前推、横向响应和转弯使用同一笔力。** [运动律](../../game/world_law/capabilities/quadrature/mechanics.hpp)把局部切向速度从内区边缘到覆盖边缘按平方衰减，最外侧目标是轴心的 32%。`target_radius_m` 省略或为零时从轴心就开始衰减，等于覆盖半径时全截面同速。它不保证实体直径，也不改变选取、计价范围或沿路生火。指定 `converge_s` 时，横向目标向内，大小为超出内区的距离除以响应时间。内区只消除横向滑移，不再往中心挤。合成目标先受速度上限约束，轴向按 `response_s` 趋近，横向以 `2 / converge_s` 的速率趋近。出弯、改向、前推共同受加速度、力、功和时窗限制。空气和活火已做[独立对照](../art_assets/evidence/rolling_bloom/README.md#controls)。该输入没有接到液体或整批刚体。
+
+**单次松手。** 在[原 G1](material_processes.md#organize-boundary)里，活火的一个 `along` 后继可用已准入的 2–8 点路径和圆角。准备仍限球或两点线段，释放资格、宿主权利、重新选取、时限和全图定价沿旧规则。[工坊](../art_assets/evidence/rolling_bloom/README.md#guide)记录域内投送和余量运动。只有球或两点线段能提供旧式直轴重音，弯路不沿首尾弦显示受力，更不会给各段补一份实得。
+
 例如第 338 组将 `regional_limit` 和 `air_turn` 共用同一个随动副锚，两者都对实际进入范围的火生效。覆盖半径 1.25 m，内侧边界 0.36 m。移动参照、切换成固定参照、撤掉边界和在途中加板，各自只改一处。第 344 组独立增加有限线供给，345 再接一段制动。[原速对照](../art_assets/evidence/flame_motion/README.md)中的卷、空腔、分叉和熄灭没有对应指令。这些早期装配仍为可替换的检视输入。
 
 [第 372–399 组](../art_assets/evidence/flame_handoff/README.md#desks)还检验了多次取用。`guided_pulls` 里两次 `regional_pull:receiver=present` 共用一个参照，各自在生效时选择。第二次不继承第一次的名单，也不要求某个目标已被点燃。两者之间有无新的可选火由材料决定。后续 `regional_guide:receiver=incoming@pivot` 只改变通过引导区的火的运动，`supply_flame` 用独立的时窗与额度投入新火。`take`、`lift`、`sweep`、`feed` 只是这份[装配](../../game/data/magic_v0_5/flow/assemblies.json)的四个本地端口。手势只在工坊给出，图本身不知道炉具、路径的目的地或哪一处该燃烧。
 
-以下命令只重组已有条款。新建的研究输入停在临时目录。用[第 322 组](../../game/README.md#live-flame)作初态，外部图需要手动移动副锚。换 `present` 为 `incoming` 看补生，拿掉 `:receiver=present` 改为影响空气。
+以下命令只重组已有条款。新建的研究输入停在临时目录。用[第 322 组](../../game/README.md#live-flame)作初态，此命令下外部图需要手动移动副锚。换 `present` 为 `incoming` 看补生，拿掉 `:receiver=present` 改为影响空气。
 
 ```sh
 cat >/tmp/active-region.json <<'JSON'
@@ -72,12 +79,18 @@ python3 -m tools.magic_dsl_v0_5.exporter --flow --study draw=regional_pull:recei
 ```
 
 <a id="phenomenon"></a>
+**外部图与同一套输入。** 相界台 `--flow-study` 默认由人控制。显式追加 [`--replay-inputs`](../art_assets/evidence/gather_release/README.md#replay) 时，沿用该组已录的参照、开度、释放或取消。轨迹指名而图内没有的开度口在试放前报错。录制端不能指定实际受体、施力、后继资格或触面时刻。独立操纵入口仍由玩家按键驱动。此开关只属于工坊，不进入 DSL。
+
 <a id="free-hand"></a>
 ### 多份独立准入与现场参照
 
 [操纵工坊](../../game/README.md#free-hand)在[装备清单](../../game/art_lab/atomic_studio/hydric/hand/stations.json)中把输入映到已声明端口。五份既有条款组合分别提供供给、持续取用与反向引导、当下取用、空气平推与回旋、物质托引与回旋。场地仅给初态。运动图不携带时码或镜头。[SpatialHand](../../game/runtime/spatial_hand.gd)只解算参照，附着复核账本代次。指物获得深度，不授予控制权。
 
-[LiveCast](../../game/runtime/live_cast.gd)每份图独立准入和计量，未按的端口归零，释放与重按同帧时先释放。所有执行器在同一物质步提交。仅同一装备范围内，分布式空气域的相同账本、代次、现场控制票、施术者和付款方能共用一张在途控制票。首份正常取得，最后一份释放。动作仍各查授权并扣费，普通刚体和物质所有权不放宽。计量反馈只读。检视层空域跳过和积分采样不改变物质步与准入。详见[工坊实测](../art_assets/evidence/free_hand_play/README.md)。
+[LiveCast](../../game/runtime/live_cast.gd)每份图独立准入和计量。持续按下时漏给的口归零。由按住转为全部关闭时，请求一次正常释放。对于已有单次接续的图，只把已解码的 `follow_release` 后继口在本次按住期间最后明确提交的开度留给该后继。同一步内先调低或关口再松手，按较低值执行。调高须先经世界步提交。没有提交过就保持零。释放与重按同帧时先结清原图，重按仍有效才另起一次。打断、失焦、失去操作参照或无效输入清除待发开度，不能借此触发后继。
+
+举例见[聚放同拍对照](../art_assets/evidence/rolling_bloom/README.md#play)。同一口在工坊可绑定多个键，任一按住即使用当前开度，重叠不叠加。显示的「本拍已出力」只读触发项最近区间的正实得。后继启动仍由[执行器](../../game/world_law/dag_process_runner.gd#L440)复查，开度、实际覆盖、余额与剩余时窗共同限制新增作用。该路径不开放分批松手、独立局部事件或重新取得指定旧份。
+
+所有执行器在同一物质步提交。仅同一装备范围内，分布式空气域的相同账本、代次、现场控制票、施术者和付款方能共用一张在途控制票。首份正常取得，最后一份释放。动作仍各查授权并扣费，普通刚体和物质所有权不放宽。计量反馈只读。检视层空域跳过和积分采样不改变物质步与准入。详见[工坊实测](../art_assets/evidence/free_hand_play/README.md)。
 
 ## 从局部现象取得有限供给
 
@@ -187,14 +200,14 @@ python3 -m tools.magic_dsl_v0_5.exporter --motion --study breeze=air_push swirl=
 "$GODOT" --path game res://art_lab/atomic_studio/hydric/PhaseFrontStudio.tscn -- --desk 184 --air --flow-study /tmp/air-study.json
 ```
 
-`--air` 在缺少空气的兼容旧台面上加入一个局部域。独立的 `--flow-study` 替换录好的操作，可拖动参照、分别调节两个端口并撤力。轨迹、颗粒、折光、着色与声部不属于 DSL。
+`--air` 在缺少空气的兼容旧台面上加入一个局部域。单用 `--flow-study` 时停用录好的操作，可拖动参照、分别调节两个端口并撤力。轨迹、颗粒、折光、着色与声部不属于 DSL。
 
 <a id="motion"></a>
 ## 主线Ⅱ · 作用于现有对象的机械输入
 
 [交付与边界](../art_assets/v2/motion.md) · [组合检视](../art_assets/evidence/motion/README.md#fresh) · [机械约束表](../../game/data/magic_v0_5/flow/motion_contract.json) · [已学条款样本](../../game/data/magic_v0_5/motion/clauses.json) · [可复拼输入](../../game/data/magic_v0_5/motion/assemblies.json)
 
-`0.5.flow.1` 在原六面合同中增加有界的机械贡献，沿用 `ClauseLinker → AdmittedRecipe → DAGProcessRunner`。仅在本版内以 `motion` 明示新的受力约定。原有材料引导、旧版冲量与旧世界的重力操作按各自原义解释。没有给表现层增加决定去向的权限。受力不蕴含取料、换相、创生、拆连接或穿越障碍的能力。
+`0.5.flow.1` 在原六面合同中增加有界的机械贡献，沿用 `ClauseLinker → AdmittedRecipe → DAGProcessRunner`。本节描述用 `motion` 明示受力的基础路径。后续 [G1 单次后继](material_processes.md#organize-boundary)只在 `.3` 的受限条件下复用它。原有材料引导、旧版冲量与旧世界的重力操作按各自原义解释。没有给表现层增加决定去向的权限。受力不蕴含取料、换相、创生、拆连接或穿越障碍的能力。
 
 | 层次 | 填什么 | 上限与失效 |
 |---|---|---|
@@ -205,6 +218,8 @@ python3 -m tools.magic_dsl_v0_5.exporter --motion --study breeze=air_push swirl=
 | 分摊与强度 | `allocation` 取 `mass`、`equal`、`radial`，按质量、件数或随距离线性衰减的权重归一。`rise_s` 设起力时间，`gain` 只能缩小投入。持续项限制 `max_force_n`、`max_accel_m_s2`、`power_w`，瞬时项限制 `max_impulse_ns`、`energy_j` | 每项共用一份额度，受限或落空留下的份额不会变成另一个对象的额外推力。瞬时项只在固定选集首次有效打开时提交一次。保持、再按和增加子步都不重发。按件计算的支出不随三角面、碰撞凸包或物质采样数增殖 |
 
 **计价与并行。** [离线准入](../../tools/magic_dsl_v0_5/flow.py)与[运行期复核](../../game/world_law/runner_ops/flow_admission.gd)读同一份约束表及[既有费率](../../game/data/magic_v0_5/flow/tariff.json)。按占据范围、成员上限、控制精度、速度、力、加速度、功率及授权质量定价。冲量与能量上限在启动时购买。持续费随有效输入与授权时间累计。相反方向的两项都要计入，净功不抵扣支出。现行单图合计可控制至多 16 个不同世界地址，至多 3 条单件精控，单项功率上限 180 kW，持续功率总上限 360 kW，瞬时合计不超过 6,500 N·s 与 45 kJ。数值是原型档位，[16 件混合对象的检视](../art_assets/evidence/motion_continuity/README.md#cost)只覆盖给出的输入规模。
+
+**对形式编排的限制。** 以上数值是旧口径，不能从精控条数推出阵位数。新结构需同时限制实际受体、同时可独立改变的持续目标、一次性事件与窗口、整轮累计和瞬间峰值。位置参照和上层分组不授予控制。受体可独立操纵、现有余权和动作先后分别判断。改变真实目标、作用、控制权或时窗时，先导出带单位的有限合同，按[六面准入](magic_language_and_compilation_spec.md#organize)双端核验；合同上限与实际开销分开校验，不因增加一个站位就重复计件。作用范围、真实受力支撑与期望目标分开取，详见[机械专题](../art_assets/v2/motion.md#organized-motion)。
 
 同图的并行机械项可共同作用，由同一张票据持有对象。每一项用同一步的现场状态算请求。刚体在提交前、材料在子步内核对叠加后的能量。普通刚体以真实惯量交给 Jolt，材料把局部载荷送进原本的求解，已委派的固体先读回，再决议当前步的运动归属。`ChannelReceipt` 记录请求、上限、实际线角冲量、净功和液相所得。角冲量以步初质心为参考，已施加冲量与后续接触分开。`SpellReadoutBus` 只通知观测者。详细交接见[驻留与兼容](../art_assets/v2/matter_foundation.md#handoff)。
 
@@ -229,7 +244,7 @@ GODOT=.local/godot/Godot.app/Contents/MacOS/Godot
 | `component` | 仅 `solid` 与 `once`。必填 `frame=aim / body`、三维 `offset_m`、正数 `seek_m` | 首次在有限半径内找真实占据点，仅标记当时与它相连的材料。之后取原料标记与该点当前连通部分的交集。坐标失去实体就结束，不搜索近邻。 |
 | `current` | `any / solid / liquid`，可配 `once / entering` | 每步复查同一有权世界地址内的现有存量。新料也要受质量上限、来源与权限检查。没有跨地址借料的权利。 |
 
-`component` 的偏移长度与首次搜索距离之和不得超出作用域半径。`body` 需要入场时存在可靠的随体坐标。`aim` 按实际命中点到探针的距离择近，同距按世界键决定。点选决定哪块材料合格，`bulk` 仍作用于该部分整体，`patch` 才以同一点为中心并另填 `patch_m`。其它带 `follow` 的局部载荷采用 `aim` 坐标。
+`component` 的偏移长度与首次搜索距离之和不得超出作用域半径。`body` 需要入场时存在可靠的随体坐标。`aim` 按实际命中点到探针的距离择近，旧实现同距时按世界键决定。这个平局处理只记录旧行为。新增编排不能拿键值、内部次序或采样顺序决定名额、侧别和动作先后。应有可感知的合法次序，等价且不可拆时同组处理，无法满足则明确失败。点选决定哪块材料合格，`bulk` 仍作用于该部分整体，`patch` 才以同一点为中心并另填 `patch_m`。其它带 `follow` 的局部载荷采用 `aim` 坐标。
 
 成员数、按质量分摊及授权上限依据保留的份额。相态过滤只减少能收到载荷的部分。持续输入占用的能力仍计费，实际冲量可以为零。`retained_mg`、`eligible_mg`、`chart`、作用点、液相所得与总冲量分开读。整个选集失去材料点时报告 `motion_material_lost`，失权报告 `motion_authority_lost`。其它独立过程仍须各自通过准入。每件的范围和材料点费用在[机械参数表](../../game/data/magic_v0_5/flow/motion_contract.json)中给出，模型与检视台都无权改价。
 
@@ -323,7 +338,7 @@ python3 -B -m tools.magic_dsl_v0_5.exporter --flow --outlet fixed --aim eddy=piv
   --desk 83 --flow-study "$work/bend.json"
 ```
 
-2026-12-13 · `magic_dag_v0_5` / `0.5.flow.1` / `flow-1` · [规范 §4.3](magic_language_and_compilation_spec.md#43-运行期动态托管与多阶段对象边界) · [工程基座](engineering_foundation.md) · [两批交付单](../art_assets/v2/flow_constraints.md) · [空间涌泉](../art_assets/evidence/flow_supply/outlet.mp4) · [借池水](../art_assets/evidence/flow_resolution/cistern.mp4)
+2026-12-13 · `magic_dag_v0_5` / `0.5.flow.1` / `flow-1` · [规范 §4.3](magic_language_and_compilation_spec.md#43-运行期动态托管与多阶段对象边界) · [工程基座](engineering_foundation.md) · [两批交付单](../art_assets/v2/flow_constraints.md) · [空间涌泉图文](../art_assets/evidence/flow_supply/README.md) · [借池水图文](../art_assets/evidence/flow_resolution/README.md)。原片 `outlet.mp4` 和 `cistern.mp4` 为当时检视资料，按[涌泉清单](../art_assets/v2/supply_delivery.csv#L14)和[石池清单](../art_assets/v2/resolution_delivery.csv#L9)核对。2026-12-24 核对时，工作区未见这两份录像。
 
 ## Ⅴ　入口、定向和换材料
 
@@ -422,7 +437,7 @@ GODOT=.local/godot/Godot.app/Contents/MacOS/Godot
     -- --desk 15 --flow-study "$WORK/simple.json" --pause
 ```
 
-**兼容边界。** 原Ⅲ的 [输入和源码](../../archive/vfx_source/river_prototypes/F10_habit_R28.zip) 与 [实机](../art_assets/evidence/accretion/README.md) 保留作对照。早期 `front` 的根数、锥度、弯转继续由旧的粗域研究图解释。精细域拒绝静默忽略这些要求。反过来，旧粗域不执行新截面、材料跟随、圆柱、扫掠或方向偏好。稀疏雨滴与气化仍在原通路。没有新增跨批次归并权限。运行时无权限、超预算或缺少所需解析能力时不以外观代偿。
+**兼容边界。** 原Ⅲ的[实机记录](../art_assets/evidence/accretion/README.md)保留作对照。原输入与源码归档 `archive/vfx_source/river_prototypes/F10_habit_R28.zip` 见[当时文件记录](../art_assets/v2/foundation_delivery.csv#L15)，2026-12-24 核对时，工作区未见归档本体。早期 `front` 的根数、锥度、弯转继续由旧的粗域研究图解释。精细域拒绝静默忽略这些要求。反过来，旧粗域不执行新截面、材料跟随、圆柱、扫掠或方向偏好。稀疏雨滴与气化仍在原通路。没有新增跨批次归并权限。运行时无权限、超预算或缺少所需解析能力时不以外观代偿。
 
 ## 连续出口与固液相界
 
@@ -703,7 +718,7 @@ STUDY_DIR="$(mktemp -d)"
 
 ### 重现允许侧与回流对照
 
-[四格录像](../art_assets/evidence/flow_constraints/boundary.mp4) · [同一时刻](../art_assets/evidence/flow_constraints/boundary.jpg) · [白模](../art_assets/evidence/flow_constraints/allowed_side.jpg)
+[四格录像原记录](../art_assets/v2/flow_delivery.csv#L7)（`boundary.mp4` 在 2026-12-24 核对时未随工作区提供） · [同一时刻](../art_assets/evidence/flow_constraints/boundary.jpg) · [白模](../art_assets/evidence/flow_constraints/allowed_side.jpg)
 
 用上文的 `STUDY_DIR`，每次把启动命令末尾的文件名换成下列文件之一。A 和 B 的导出结果只有 `allowed_side` 的值不同。先试 A 和 B，再看 C 和 D。若直接在台面按 6，会额外引入向下驱动。
 

@@ -1,10 +1,10 @@
 # Ⅵ　物质如何接力，规律如何生效
 
-> 2026-12-16 UTC · [Ⅵ-A 回补 H1–H5　界面换热、薄层与连续接触](thermal_interfaces.md) 已接入单域检视台。[第 61–80 组白模与参考光](../art_assets/evidence/thermal_interfaces/README.md) · [34 秒同机位实机](../art_assets/evidence/thermal_interfaces/thermal_interfaces.mp4)。审美待评，Ⅵ-B 未开工。
+> 2026-12-16 UTC · [Ⅵ-A 回补 H1–H5　界面换热、薄层与连续接触](thermal_interfaces.md) 已接入单域检视台。[第 61–80 组白模与参考光](../art_assets/evidence/thermal_interfaces/README.md) · [34 秒同机位录像记录](../art_assets/v2/thermal_interfaces_delivery.csv#L23)（`thermal_interfaces.mp4` 在 2026-12-24 核对时未随工作区提供）。审美待评，Ⅵ-B 未开工。
 
 2026-12-16 UTC · [语言与编译规范](magic_language_and_compilation_spec.md) · [工程基座](engineering_foundation.md) · [原有供给和相变](flow_contract.md) · [Ⅰ–Ⅴ 最后一批](../art_assets/v2/material_response.md)
 
-**Ⅵ-A 单域实施已交付，审美待评。** [44.5 秒同机位实机，本机影片](../art_assets/evidence/material_processes/material_processes.mp4) · [分段索引、白模和读数](../art_assets/evidence/material_processes/README.md) · [输入和按键](../../game/README.md#固液相界检视台) · [交付文件与摘要](../art_assets/v2/material_processes_delivery.csv)
+**Ⅵ-A 单域实施已交付，审美待评。** [44.5 秒同机位本机影片记录](../art_assets/v2/material_processes_delivery.csv#L20)（`material_processes.mp4` 在 2026-12-24 核对时未随工作区提供） · [分段索引、白模和读数](../art_assets/evidence/material_processes/README.md) · [输入和按键](../../game/README.md#固液相界检视台) · [交付文件与摘要](../art_assets/v2/material_processes_delivery.csv)
 
 ## 设计边界
 
@@ -64,18 +64,24 @@
 <a id="organize-boundary"></a>
 ## 物质过程与演出组织的边界
 
-[G0 装配扩展](magic_language_and_compilation_spec.md#organize)沿用下文的条款实例、过程条件与选择记录。下文描述已经实现的物质子集。`0.5.flow.2` 尚不能直接装配机械与活火时序。保留 [离线介质检查](../../tools/magic_dsl_v0_5/flow.py#L618) 和 [运行时检查](../../game/world_law/runner_ops/flow_admission.gd#L267)，旧图不会因演出资源更新而获得新权限。
+[形式与结构编排](magic_language_and_compilation_spec.md#organize)沿用下文的条款实例、过程条件与选择记录。下文按版本描述物质子集与扩展边界。`0.5.flow.2` 尚不能直接装配机械与活火时序。保留 [离线介质检查](../../tools/magic_dsl_v0_5/flow.py#L618) 和 [运行时检查](../../game/world_law/runner_ops/flow_admission.gd#L267)，旧图不会因演出资源更新而获得新权限。
 
-**G1 的 `0.5.flow.3`。** [ClauseLinker](../../tools/magic_dsl_v0_5/linker.py)重命名后，[组织检查](../../tools/magic_dsl_v0_5/flow.py#L25)解析同锚用途，把后继移出入口，仅挂到触发用途的释放边。沿用全图定价、最多四个入口和既有节点上限。准备只接径向或切向引导，实体可并行托重和定平面，活火可并行供给和球域收拢。检查同种作用和支撑形状的重复驱动。后继分别限整批一次冲量或沿线引导。无混合通道。导出图保留 `cadence` 的准备、触发、后继节点引用，`expression` 只携带与之逐项相符的 `coil_snap.1` 绑定。[Godot 再准入](../../game/world_law/runner_ops/flow_admission.gd#L524)核对边、权限、版本、角色和费用。已有 `.1/.2` 图无此权限。
+**G1 的 `0.5.flow.3`。** [ClauseLinker](../../tools/magic_dsl_v0_5/linker.py)重命名后，[组织检查](../../tools/magic_dsl_v0_5/flow.py#L25)解析同锚用途，把后继移出入口，仅挂到触发用途的释放边。沿用全图定价、最多四个入口和既有节点上限。准备只接径向或切向引导，实体可并行托重和定平面，活火可并行供给和球域收拢。检查同种作用和支撑形状的重复驱动。后继分别限整批一次冲量或一次[沿路径引导](flow_contract.md#spatial-guide)。仅后者可沿多点弯路，准备和后继资格未放宽。无混合通道。导出图保留 `cadence` 的准备、触发、后继节点引用，`expression` 只携带与之逐项相符的 `coil_snap.1` 绑定。[Godot 再准入](../../game/world_law/runner_ops/flow_admission.gd#L524)核对边、权限、版本、角色和费用。已有 `.1/.2` 图无此权限。
 
-[Runner 交接](../../game/world_law/dag_process_runner.gd#L430)须有正常释放、触发作用上一步有效投入和有效权利。超时、取消、从未出力或失权不能补发。后继只保留原宿主身份和世代，重新核对选择、现场范围、余额与原时限。实体逐成员筛选，活火继承的是域，域内作用仍按后继自己的受体规则。后继从本地零时起算，最长不越过原施放上限。首笔非零回执才允许对应成员出现成功重音。详见[工坊反查](../art_assets/evidence/coil_snap/README.md)。
+**仅限上述旧图。** [Runner 交接](../../game/world_law/dag_process_runner.gd#L430)须有正常释放、触发作用上一步有效投入和有效权利。超时、取消、从未出力或失权不能补发。后继只保留原宿主身份和世代，重新核对选择、现场范围、余额与原时限。实体逐成员筛选，活火继承的是域，域内作用仍按后继自己的受体规则。后继从本地零时起算，最长不越过原施放上限。首笔非零后继回执才允许对应成员出现投送重音。详见[工坊反查](../art_assets/evidence/coil_snap/README.md)。
 
-扩展时先由已有过程读取上一步事实，按已准入的调度规则准备本步请求，一起核价和提交。世界步完成后才把实际结果交给表现。分布动作只能在原选集和合法后继内分配。`selected_by` 传材料选择，`frame_from` 传参照，二者不能相互替代。真实相界和接触推进仍由材料决定，视觉错峰不改变到达时刻。分批额度与失权处理见[机械组织交接](../art_assets/v2/motion.md#organized-motion)。
+**编排扩展的目标边界。** 先由已有过程读取上一步事实，按已准入的调度规则准备本步请求，一起核价和提交。世界步完成后才把实际结果交给表现。分组只在获准的选集和合法后继中分配，不能从一个宿主句柄推得每个亮峰都有身份。`selected_by` 传材料选择，`frame_from` 传参照，二者不能相互替代。真实相界和接触推进仍由材料决定，视觉错峰不改变到达时刻。新组织分开认有效持有与纠偏，零纠偏不自动失权，零实得不产生成功重音。局部请求可排队，到各自窗口才核权提交。连续域按可追认的区域或份额核验。分批额度与失权处理见[机械组织交接](../art_assets/v2/motion.md#organized-motion)与[架构总纲](../art_assets/v2/generative_presentation.md#work)。
+
+1. **位置、范围与实物分开。** 先排目标只需参照，可以留下空位。真正汇入另需可引导的来源、实际作用与迁移证据。先形成再组织须有前置作用、成立的事实与可追认区域。对同一输入，`received_kg` 只说明入口累计交付，`inside_kg` 只说明当前有效范围的存量，两者都不能证明独立分离。换火等其他量必须改用其自身可验证的事实。
+2. **同一张过程图。** 新版本才可按支持矩阵合并 `processes` 与组织树。先统一解析名称、阶段依赖、唯一启动边、条件与终止，显式校验视图何时可读。未完成、打断、耗尽或超时不能伪作 `ready`。并发兄弟不能在本步预读对方结果。分区、等待和重复均受整图上限。
+3. **同域接续先行。** 区域只读视图与原作用许可相交，不能声明新域。连续供给可分流，重叠贡献只计一次。真正的新材料或独立产物必须另有形成、登记、类型化输出和下游再准入。跨施放重新从现场取得。
+4. **分区、时窗与交权。** 父层或宿主先给可用分区与次序。分发整段和只分后继要保留不同的起手与资格，后继何时可交另核窗口。局部请求只冻结获准者，已提交、待发和仍可改向的部分分开。中止不重发。自外部读取的自然前沿不按分发时窗重排。
+5. **跨域只换相应的事实。** 同一去向分配先在一种合格来源与只读宿主上核对，再以输运性质不同的来源检验。实际交来什么、损失多少、能否离源按原域核算。不能借宿主编号、材料名、标量峰或装饰子形直接铸造新成员。
 
 ## 从条款到物质步
 
 1. 研究期可用模型提出候选编排。这里用[已有条款](../../game/data/magic_v0_5/flow/clauses)手工复拼并离线运行。[装配源](../../game/data/magic_v0_5/flow/sequences.json) 的 `uses` 给每次使用起一个局部名。`processes` 必须恰好覆盖这些名字。`outlet` 只选择实验的世界绑定。局部名字不会进入物质运算分支。
-2. [ClauseLinker](../../tools/magic_dsl_v0_5/linker.py) 的 `compose(..., processes=...)` 经[编排编译](../../tools/magic_dsl_v0_5/material_process.py)解析局部名，把先后关系写回原有节点及边，把限制写入 `Contracts[].process`。`duration_s` 和 `mass_kg` 只能缩小已学上限。没有提供编排时仍输出 `0.5.flow.1`。两版共用 `magic_dag_v0_5`、权利和世界端口。
+2. [ClauseLinker](../../tools/magic_dsl_v0_5/linker.py) 的 `compose(..., processes=...)` 经[编排编译](../../tools/magic_dsl_v0_5/material_process.py)解析局部名，把先后关系写回原有节点及边，把限制写入 `Contracts[].process`。`duration_s` 和 `mass_kg` 只能缩小已学上限。本节物质子集不带 `processes` 和组织树时仍输出 `0.5.flow.1`。`.1` 与 `.2` 共用 `magic_dag_v0_5`、权利和世界端口。
 3. [离线准入](../../tools/magic_dsl_v0_5/flow.py)与 [Godot 再准入](../../game/world_law/runner_ops/process_admission.gd)读取[同一份过程词表与限制](../../game/data/magic_v0_5/flow/process_contract.json)，分别检查输入、依赖和账目。外部图不能自行声明“已付费”或注入 `ready`。`0.5.flow.2` 用 `flow-2` 计价。旧 73 张物质图和 29 张常规图仍按各自原版检查。
 4. [DAGProcessRunner](../../game/world_law/dag_process_runner.gd) 先检查世界端口及控制权。每步在尚未提交新作用时处理必要的采样交接，统一读取上一步事实。[过程状态](../../game/world_law/runner_ops/material_process.gd) 保留短轨迹、触发记录和选择。随后[原作用入口](../../game/world_law/runner_ops/flow_operations.gd) 计算本步强度、实际供给与费用。各节点共同向同一物质域提交，物质域只推进一次。
 5. [物质域](../../game/world_law/capabilities/liquid_parcels.gd)和[固体结构](../../game/world_law/capabilities/solid_sections.gd)继续负责相态、传热、运动和支撑。事件不直接产生冰，也不通过动画标记伪造破裂。实机调试可读 `process_status` 的状态、结束原因、触发次数、累计接收、选中量和本步费用。正常表现沿用原有回执和只读材料表面。

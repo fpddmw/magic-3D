@@ -15,8 +15,8 @@
 
 | 需要查什么 | 技术与批内清单 | 白模、实机或原始记录 |
 |---|---|---|
-| 怎样看蓄势、实际投放和打断 | [共用节奏能力卡](generative_presentation.md#coil-card) · [工坊 507–509](../../../game/README.md#coil-snap) | [四格与白模](../evidence/coil_snap/README.md) · [原速看片](../evidence/coil_snap/review.html) |
-| 预封装组织能力怎样组合、接管与验收 | [G0 组织合同](atomic_presentation_blueprint.md#organization) · [装配语法](../../v0.5/magic_language_and_compilation_spec.md#organize) · [制作与实机验收](generative_presentation.md#work) | [基线与复用范围](generative_presentation.md#reuse-map) · [主线停点](execution_roadmap.md#subject-work) |
+| 魔法形式、结构与通用演出架构 | [原则与架构总纲](generative_presentation.md#work) · [六轴讨论稿](generative_presentation.md#axes) · [主线停点](execution_roadmap.md#subject-work) | [实装断层与复用清点](generative_presentation.md#reuse-map) · [演出蓝图](atomic_presentation_blueprint.md#generative) |
+| 既有单案原型与旧节奏证据（仅作对照） | [旧 G1 局限与火球原型定位](generative_presentation.md#coil-card) · [工坊入口](../../../game/README.md#gather-release) | [空地火球第三版](../evidence/rolling_bloom/review.html) · [首版聚放](../evidence/gather_release/README.md) · [旧 G1 四格](../evidence/coil_snap/review.html) · [概念分镜](../../art_research/studies/fireball/README.md) |
 | 只撤一道限界后，哪几块先离开原来的弧 | [冰石回旋与释放](generative_presentation.md#trial) · [手动接管](../../../game/README.md#ice-orbit) | [白模、实色与换输入](../evidence/ice_orbit/README.md) · [原速逐步看](../evidence/ice_orbit/review.html) · [火流反查](../evidence/ice_orbit/README.md#fire) |
 | 真实运动怎样长成画面，哪些计算已共用 | [从画面查实现](generative_presentation.md#reuse-map) · [复用如何举证](atomic_presentation_blueprint.md#reuse-evidence) | [冰石群体](../evidence/motion/composition.jpg) · [火焰四层](../evidence/flame_waves/layers.jpg) · [水浪撤项](../evidence/water_body/unwind.jpg) · [浪脊转冰](../evidence/solid_morphology/wave.jpg) |
 | 只有给定路径时，能检验什么 | [首批实物与输入边界](generative_presentation.md#batch-1) · [调研留下的反例](generative_presentation.md#study) | [光面、明示分枝与矿脉](../evidence/optical_form/README.md) |

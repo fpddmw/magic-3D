@@ -63,6 +63,20 @@
 - **读数与造型**　既有气域的第 31 号观察保留按格汇总和余量分布，增加当步释放的只读明细。每格索引指向释放位置、功率密度贡献、速度与移动标志。合并或耗尽后的余量不能反推这些读数。随原有 `gas_release` 一次发布。只在同一代且步号连续时沿用光学历史。[输运](../../../game/art_kit/B_media/thermal/luminous_transport.glsl)对每份释放按自身速度展宽，先隔断封闭面再聚合。上一步亮度只在当前分布允许的区间内留存。两组三维位移交替更新，[细褶](../../../game/art_kit/B_media/thermal/luminous_folds.glsl)沿位移展开，每步计算一次。[体积积分](../../../game/art_kit/B_media/thermal/luminous.gdshader)分开薄亮锋面、厚处吸收与烟汽。[伴光](../../../game/art_kit/D_events/thermal/radiance.gd)独立读取世界。显示精度不改变施力、计费或灼烧。
 - **取舍**　[退回记录 R112–R114](rejected_assets_tech_specs.md#r112)留存硬管、分束与逐射线细化的尝试。当前能自由接管和改道，喷流仍偏直，回引大卷内部的细碎撕裂与环境受光距离离线目标还有差距。十米只指特定时刻分布的横向跨度，可能包含断开的火团。完整世界交互与多路并发留给后两批。
 
+<a id="obstructed-release"></a>
+### 快速活火受阻 · 2026-12-25 工坊候选
+
+**玩家能改变来向、聚拢程度和到达次序。** 飞行要留住厚度，命中时地面先亮，大团向外摊开再上翻，断开的火焰逐处熄灭。斜挡只截住一侧时，另一侧能继续到达更远的地方。[当前空地与半挡](../evidence/rolling_bloom/review.html) · [热账和边界](../evidence/rolling_bloom/README.md#contact) · [早期空扇的退回记录](rejected_assets_tech_specs.md#flat-flight)。下列尺度是近程工坊调校值。热和运动使用原有载火模型，未增加机械压强波。
+
+1. **到达哪一面。** [扫碰](../../../game/world_law/capabilities/quadrature/air.hpp)取第一个实面命中、入射侧法线和当地表面速度。明确开启的地面是静止的封闭底面。开放边界只有离域。独立石材另走[原有接触受热](../../../game/world_law/capabilities/quadrature/combustion.hpp)。不向格心修正接触点。
+2. **飞行厚度。** [火流邻域](../../../game/world_law/capabilities/quadrature/flame_flow.hpp)用已有局部余量、相对空气的共同速度与空间二阶矩，估计火褶最容易撑开的方向。速度乘局部权重在 7.3–10.1 m/s 平滑起效。用正则化协方差的归一化余因子矩阵二次作用于相对中心的偏移。各向对称时没有预选方向。在逐点限幅前，邻域的这项内部加速度按余量加权相消。共同前推另看[有界引导](../../v0.5/flow_contract.md#spatial-guide)。
+3. **撞上和扑开。** [活火](../../../game/world_law/capabilities/quadrature/live_flame.hpp)在首次实面扫碰处取自身向面速度与相对闭合速度的较小值、总速、局部填充，分别在 1.75–3.75 m/s、5.65–8.25 m/s、0.045–0.51 平滑决定转向份额。低速仍可滑移。转向份额的 25.5% 在实到点急放。余下部分按来流截面、入射角和局部法向分配给向两侧铺开的流和往回翻的流。三份角向积分权重合计为一，出速分别不超过入速，每份重新扫碰。它近似的是流的方向分布，不能据此给地面或旁人结算反冲。
+4. **同一团里的后续来火。** 上一步实到急放的功率按间距和来向影响同侧、视线可达且仍在快速靠近的余量。当前核支持距离 1.24 m，影响随距离平方的余量再平方衰减，按实到功率、来速和填充决定参与量。上游被卷入的部分只花自身余量，从所在位置改向，不凭此再急放或接力点燃。快速前沿按 4.2/s 消耗，与空气有滑差时一部分跟随当地气流，以 2.28/s 继续消耗。它们与普通余量分记，分出时继承选择资格。仅合并权利和反应阶段相同、位置接近、同向且无遮挡的积分量。接触时花掉的、剩下继续烧的、散失和离域的共用一笔账。`prompt_j` 与 `rapid_j` 均已计入 `released_j`，互不重复。
+5. **原始读数。** [第 31 号观察](../../../game/world_law/capabilities/reactive_mixture.gd)子项 2 的放热明细沿用两个四元组，速度后的标志 0、1、2 分别表示静止、普通移动、快速反应。子项 3 的 `release_paths` 每段 10 个 float32，依次为起点 xyz、该点急放 J、终点 xyz、段内加速 J、普通 J、经过秒数。触点与转折处拆段。子项 4 的 `source_conditions` 与光源观察同序，每条两个 float32，分别为该处急放与加速燃烧的合计 W、烟炱 mg/m³。无快速反应时允许为空。[发布端](../../../game/art_kit/stage/spell_readout_bus.gd)核对长度，表现不能写回热或补施力。
+6. **显色。** [体积重建](../../../game/art_kit/B_media/thermal/luminous_transport.glsl)给正在快速反应的部分更宽的核和更高的可见光权重。直方图保留实际功率。[伴光](../../../game/art_kit/D_events/thermal/radiance.gd)按局部反应占比放宽照明、软化地面反光。[瞬光](../../../game/art_kit/D_events/thermal/Incandescence.tscn)只对实点急放用[短曝光](../../../game/art_kit/C_dynamics/curves/C_thermal_exposure.tres)，仅对普通快流已走过的段留[余痕](../../../game/art_kit/C_dynamics/curves/C_radiant_wake.tres)。当前上限各 77、172 ms。加速反应只交体积，免得每个采样都发亮射线。换代或跳步清历史，暂停不续画。见[分层](../evidence/rolling_bloom/layers.jpg)与[俯视](../evidence/rolling_bloom/plan.jpg)，待用户评议。
+
+[投送响应与末段退力](../../v0.5/flow_contract.md#spatial-guide)由路径引导负责。受阻急放留给活火。更换受体先查可用的运动通道，不能将活火的接触反应推广成一切材料的通用演出。
+
 <a id="flame-waves"></a>
 ### 固定火源的展开与回收 · W1–W5
 
@@ -71,6 +85,21 @@
 沿用[既有选取、供给与分布式干预](../../v0.5/flow_contract.md#live-flame)。固定供给位置、朝向、尺寸和预算，运动和供给各用自己的参照与开关。短直线与局部施力可以改变速度，禁止用曲线描出浪头、在高处补火、强制聚合、凭空加寿命或按机位修正。检视输入只列初态、干预及撤销，不携带理想轮廓。见[上一轮交叉回放的病因](rejected_assets_tech_specs.md#r130)。
 
 **共用节奏接入。** [508 / 509](../evidence/coil_snap/take.mp4)复用同一供火、引导、换向与松手，只有收束阶段的 `present / incoming` 不同。松手后由合法后继重新检查直线范围，接触到的活火按当前情况加速。[体积载体](../../../game/art_kit/A_carriers/thermal/luminous_volume.gd)和[折叠](../../../game/art_kit/B_media/thermal/luminous_folds.glsl)只在实际放热附近，按作用范围、相对运动与[共用节奏](generative_presentation.md#coil-card)调整主次。工坊用一个活火域，读数是该域合冲量与球或两点线段覆盖的近似，不能认定其中每一缕火都收到了力。主芯亮部仍会吞掉局部暗纹。
+
+**介质维护。** 主芯过白、暗腔、翻卷及可读方向归本域独立维护。固定火流事实和曝光，不能靠改变供给、热量或冲量过关。只签本域，不能用来证明阶段转折或分区能力。
+
+**供编排使用的现场性质。** 有可追溯来处、可引导的量和实际去向，才能接有限来源的分区引导。共用中心、权重和局部次序，按本域来流、消耗、放热和运动计算实到。区分原有内容和真实新入，单有发光体积或域合冲量不能证明各处迁移。供给中断后能否继续，按载流、燃料与热核实。可引导、分离、离源自持和独立投放分别取证。无需把火全局改作另一种材料。
+
+<a id="front-contrast"></a>
+#### 主锋过白怎样定位
+
+在厚火重叠时，多个亮面沿视线累积会吞掉内侧暗纹。[候选对照](../evidence/gather_release/README.md#medium)已定位叠光的部分影响，细场限幅与分带仍需分别判断。[原版](rejected_assets_tech_specs.md#dense-front)保留。复核时，固定同一已完成世界步、供给与取火方式、机位、采样、曝光和照明，逐次只换一项，原速复看最亮一拍前后。
+
+1. 先对[原体积与折叠后的标量](../../../game/art_kit/B_media/thermal/luminous_folds.glsl#L68)。局部增益与写入前的限幅可能抹掉层次，先比较有无局部强调时的高值分布与腔口。单通道写满不能直接断定最终画面变白。[扰动](../../../game/art_kit/B_media/thermal/luminous_folds.glsl#L46)的正负也没有提供背火方向。
+2. 若标量仍有层次，沿[颜色分带、光路累积与消光](../../../game/art_kit/B_media/thermal/luminous.gdshader#L85)检查哪里开始并成亮片，再看已有的[高光压缩](../../../game/art_kit/B_media/thermal/luminous.gdshader#L105)与最终显示。分别指出哪层丢了形、哪层只丢了明暗，允许多个环节共同造成。
+3. 根据差异选择改动。收窄亮带、调整折叠主次或调整现有高值响应都只作候选。暗腔要跟体积的翻卷走，锋面应显出实际去向，弱火与边缘仍有层次。不得全场压暗、另补照明或改变供给来换对比。交同机位三态对照，未分清原因的部分留待核。
+
+停供独立维持与同一分布的集中/展幅构型接续分别核验。后者只需相应供给和可引导区域，不要求独立分离。受体是否被照亮看真实放热与照明路径。多处发亮、工坊分组与画出的独立球形均不赋予世界身份。
 
 [441–464 操作](../../../game/README.md#flame-waves) · [同机位原速、采样与成本](../evidence/flame_waves/README.md) · [可复拼的输入](../../../game/data/magic_v0_5/flow/assemblies.json)。勾选表示在工坊交付，审美由用户评议。受力与火焰运动的本节说明取代下方 D-R 的旧版近似。
 
@@ -210,6 +239,8 @@
 **玩家能边走边决定在哪儿供给，带起现场的一部分，临时改变施力方向，单独松开其中一手，再利用留下的东西。** 允许错过、被挡、耗尽和中断。先在 AtomicStudio 交付独立试场。正式相机、World Session 的场地与人物生产沿用[原分工](old_sea.md#owners)。工坊交付、输入事件复查、独立玩家实测、用户审美签收分别记录。
 
 **工坊交付**　[试玩入口与控制](../../../game/README.md#free-hand) · [并发合同](../../v0.5/flow_contract.md#free-hand) · [原速、换材料、机位回归和帧时](../evidence/free_hand_play/README.md)。下列勾选表示交付实现与工坊证据。10 ms 小规模目标、换场长帧、独立玩家和审美签收仍留有边界。
+
+**密集火焰接触分块材料。** 原先带墙的 F8 复现过出手后的长停顿。[空气遮挡](../../../game/world_law/capabilities/quadrature/air.hpp#L237)先排除沿同一朝向投影后不可能相交的块。[表面探点](../../../game/world_law/capabilities/quadrature/combustion.hpp#L114)按面查邻块，仍逐点判定是否密封。原有精确求交和受热规则保持。见[按键、成本与同输入复核](../evidence/gather_release/README.md#cost)，[空地版成本](../evidence/ground_burst/README.md#boundary)另列，正式场景成本仍需另测。
 
 #### F-E1 · 人物、相机与空间参照
 

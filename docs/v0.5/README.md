@@ -11,6 +11,8 @@
 | 谁持有数据和权限，哪些链路已接入 | [工程基座](engineering_foundation.md)区分离线、运行时、场景和仍待验证的工程合同 |
 | 怎样复拼物质操作 | [供给、受力与换热](flow_contract.md)记录入口、作用和已有条款。按章节区分早期近似与后续精细域 |
 | 作用于哪一份、何时接续 | [物质编排](material_processes.md)记录过程子集、依赖、现场事实与选集。[热界面](thermal_interfaces.md)补充换热途径与连续接触 |
+| 如何组织多个用途，以及现有实装范围 | [语言规范 §4.1.1](magic_language_and_compilation_spec.md#organize)与[现行物质版本](material_processes.md#organize-boundary)记录已实装的 `0.5.flow.2/.3` 边界；新一代扩展待架构定版后另行设计 |
+| 魔法形式、结构与通用演出的架构原则 | [架构总纲](../art_assets/v2/generative_presentation.md#work)维护正式原则、六轴讨论稿与现状实证；排期只看[主线停点](../art_assets/v2/execution_roadmap.md#subject-work) |
 | 谁决定外形、运动和留下的结构 | [物质与世界响应](../art_assets/v2/matter_foundation.md)管物质演化和托管交接。[演出蓝图](../art_assets/v2/atomic_presentation_blueprint.md)管可见结果 |
 
 ## 研究、基线与历史

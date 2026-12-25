@@ -4,38 +4,33 @@
 
 ## 当前停点
 
-**2026-12-24 · 主线Ⅴ停在 G1.1–G1.4 工坊评议。** [原速看片](../evidence/coil_snap/review.html) · [四格、白模、光面和新输入](../evidence/coil_snap/README.md) · [共用能力与缺口](generative_presentation.md#coil-card)。请先评议主动投放与撤力的区别、短按是否应保留整笔冲量、火锋和冰石的重音是否过强。审美、正式性能和玩家体验未签收，G2 未开工。
+**2026-12-25 · 已清理旧 68 包编排计划与火球单线规划稿，主线Ⅴ收束至统一架构思路定版阶段。** 正式原则与面向全魔法的六轴正交讨论稿统一收口于[魔法形式、结构与生成式演出架构](generative_presentation.md#work)。本轮不动代码、暂不展开 DSL 语法，待整体架构思路对齐后，再单开精简 DSL 扩展方案与跨介质竖切实施计划。既有[空地火球第三版](../evidence/rolling_bloom/review.html)与[旧 G1 蓄放](../evidence/coil_snap/review.html)仅留作工坊现状对照，不再在旧 `coil_snap` 模板或单案例特调上继续堆补丁。
 
-[Ⅴ 的交付顺序](#subject-work) · [一次完整施法](#first-cast) · [已有能力与范围](#available) · [历次交付](#delivery-log) · [World Session](#playable-world) · [旧工作单与门禁](#contracts)
+[Ⅴ 的当前方向](#subject-work) · [一次完整施法](#first-cast) · [已有能力与范围](#available) · [历次交付](#delivery-log) · [World Session](#playable-world) · [旧工作单与门禁](#contracts)
 
 <a id="next-main"></a>
 ## 从当前停点往后
 
 <a id="subject-work"></a>
-### Ⅴ · 魔法主体与有限试玩
+### Ⅴ · 魔法形式、结构与通用演出编排，回到有限试玩
 
-**先看魔法主体本身。** 玩家中途改向或松手，原有的蓄势、突然的转折和余势是否还动人？能否看出哪一股已脱手、还有什么能再利用？先从[已有运动、造型和实机对照](generative_presentation.md#reuse-map)判断缺口。固液气已收束到[局部积水、汽雾和雪霜 R5](material_response.md#water-heat)，按具体缺口复开。
+**本节是主线唯一排期入口。** 所有原则、讨论中的六轴正交构造模型、四类横向探针与仓库现状断层均唯一维护于[架构总纲](generative_presentation.md#work)。原有按 68 个工作包（G0–G4 / A–J）和火球单案例（FB01–12）拆分的两套旧规划已彻底删除清理，不再沿用。
 
-**G0 定合同，随后四批。** 前三批在 AtomicStudio 做组织能力与跨介质复用，第四批回到完整操纵。下表是唯一排期。每批交付后停评，未签收的差异和缺口留在该批，后续条目不自动开工。这里的 G0–G4 与历史门禁 G01–G16 分开。
+**当前阶段顺序（未获授权不开工）：**
 
-| 批次 | 交付范围 | 停评时判断 |
+| 阶段 | 当前目标 | 退出标准 |
 |---|---|---|
-| G0 · 已定稿 | [装配语法与准入](../../v0.5/magic_language_and_compilation_spec.md#organize) · [能力与交接合同](atomic_presentation_blueprint.md#organization) · [验收方法](generative_presentation.md#proof) | 只确认设计边界，保留旧图与原子 |
-| G1 · 已交工坊评议 | [蓄势、骤放与最小过渡](generative_presentation.md#g1) | 冰石白模能否读出发力，火流能否共用同一节奏，光面能否单独兑现视觉部分 |
-| G2 · 待制作 | [构型、错峰与成员交接](generative_presentation.md#g2) | 构型换到一半能否接管，错峰套在不同位置是否产生不同动作，缺损后是否漏发或重发 |
-| G3 · 待制作 | [动态路径、形态转换与换料](generative_presentation.md#g3) | 同一轮廓能否呈现不同运动，换成未参与调校的水流还能带走哪些计算 |
-| G4 · 待制作 | [临场复拼与操纵](generative_presentation.md#g4) · [一次完整施法](#first-cast) | 移动、改向、落空、打断后，观察者能否认出谁仍受控、何处真正受力、余物能否再取用 |
+| **Ⅴ-0 · 思路与架构定版（当前停点）** | 对齐面向全游戏所有魔法的通用正交构造架构（不局限于投射物/火球），校准各轴职责与跨介质/跨形态探针边界 | 用户确认架构总纲，消除概念混层与遗漏 |
+| **Ⅴ-1 · DSL 与执行骨架设计** | 基于定版架构，统一打通目前分裂的 `0.5.flow.2`（时序/事实）与 `0.5.flow.3`（硬编码 `coil_snap`），设计极简正交的新一代过程与结构编排契约 | 明确最小可落地原语、双端准入规则与旧债拆除清单 |
+| **Ⅴ-2 · 通用骨架竖切实现与跨介质验真** | 按最关键缺失支柱分批落代码（通用阶段图、可计量储备、脱手/锚定/附着载体、机械爆压与通道耦合、嵌套构型与错峰交权），每批用跨本构族探针横向验真 | 同一骨架不改代码直接换介质/换形态跑通，白模与原速主镜由用户签收 |
+| **Ⅴ-3 · 接回完整施法与有限试玩** | 将验证通过的通用编排能力接回正式操纵、正式斜俯视 2.5D 镜头与 60 FPS 性能预算 | 详见下方[回到一次完整施法](#first-cast) |
 
-[光面与分枝](generative_presentation.md#batch-1)只验过局部画法，[冰石 501–506](generative_presentation.md#trial)只换过输入。两者均为基线。[五批原案](generative_presentation.md#original-plan)留作检视题，不再排期。G4 直接使用下方试玩题，不等能力目录做完。
-
-雷电、光学玩法与[岩石风化成砂](matter_foundation.md#sand-example)均未立项。主线可在 AtomicStudio 独立推进，[试玩支线](#playable-world)不构成前置条件。
+固液气原有能力保留至局部积水、汽雾与雪霜 R5，按实际缺口复开；介质自身渲染问题（如厚火高值层次）按本域独立维护，不与编排骨架混账。雷电、真实光学玩法与[风化成砂](matter_foundation.md#sand-example)未立项。[试玩支线](#playable-world)不构成主线前置。
 
 <a id="first-cast"></a>
 ### Ⅴ · 回到一次完整施法
 
-**第一道玩家检验题。** 在已有场地让人指一份水和一个可动受体，按住准备，转向，松手出力，也能提前中断。观察者应能从角色和水势辨出何时还能改向、何时已经脱手、力量有没有传到受体。换目标或故意打空，水要继续运动，余水还能被下一次作用接手。用相同世界输入对照过肩和透视斜俯视，先记录取用、遮挡、失手和余留的可读性，保留正式镜头。
-
-先查[已准入图与现场端口](../../../game/runtime/live_cast.gd)、动作节拍、[过程执行](../../../game/world_law/dag_process_runner.gd)和实际接触回执。按住与松手目前只开闭已声明的端口，松手后的爆发需要已准入的接续。准备期有多少水、何时集中释放、能否维持和怎样衰减由过程与现场承担。动作和表现读取实际结果。若受体没有获得冲量，登记交接缺口，禁止演出补击飞。四种水势只作[分界示例](liquid_motion.md#water-inputs)，不排成四个技能。
+交付已学构筑从正常装备、现场指认、准备、维持和连续改向，到合法后继或中断、实际传递与余留再次取得的全过程。以[已准入图和现场端口](../../../game/runtime/live_cast.gd)、动作标记、[原过程执行器](../../../game/world_law/dag_process_runner.gd)和真实回执为准。过程不能由录像时窗触发，表现不能代替接触或取得。
 
 光、电、磁、生命、身体与契约按试玩需求再定。既有Ⅵ-A 属已检视的物质过程，Ⅵ-B 语义装配与Ⅵ-C 正式视角仍另议。旧专题里的Ⅰ、Ⅱ、Ⅲ、Ⅳ、Ⅴ、A–E 和组号仅在原专题内有效。主线Ⅱ标识运动支配。试场 W0–W5 与燃烧专题的火流 W1–W5 分开，引用时注明专题。
 
@@ -184,6 +179,10 @@
 | 第五批 · W4–W5 | 待派。沿用公共接口在同一入口反复实测。有限水域可另行前置，人物确认后再恢复人物视角与试玩 |
 
 <a id="character-plan"></a>
+**2026-12-25 · 女法师 4.5、4.6 制作完成，待看样。** [Harbour 运行包与实机交付](old_sea_character_production.md#field-review)已按正式斜俯和近景复开。[实机原片与同机位对照](../evidence/old_sea/world/c2/wardrobe/harbour/index.html)供看样。限单人中庭，C6 实景与双人预算另计。下方保留历次人物停点。
+
+**2026-12-24 · 女法师返修。** 按[人物返修顺序](old_sea_character_production.md#portrait-rework)登记七批。P05.08–09 保留 [r03、33b 与 R07 多视角复看](../evidence/old_sea/world/c1/r07/index.html#angles)，[33b 光影与试妆](../evidence/old_sea/world/c1/r07/index.html#paint)仅作研究。按[头部细修](old_sea_character_production.md#bare-face)交付 [R08 素面候选与多向对照](../evidence/old_sea/world/c1/r08/index.html)（01–03，P05.10–12）。头部 04–07（P05.13–16）已交 [R09 素肤、眼表、头发、妆色与整装对照](../evidence/old_sea/world/c1/r09/index.html)，[工作件与成本](../evidence/old_sea/world/c1/r09/README.md)待用户评图，整装高模未过正式显存目标。保留 S89 默认入口。保留 R09 整头与 L12 款式。[穿衣返修 01–04](old_sea_character_production.md#robe-motion) 已交 [Drape02 多视角、原速片与试穿包](../evidence/old_sea/world/c2/wardrobe/drape/index.html)，[高模复开与局限](../evidence/old_sea/world/c2/wardrobe/drape/README.md)留作对照。2026-12-25 [双手与上肢 01–05](old_sea_character_production.md#hand-acting) 已交 [Gesture04 原速、多向与设定对照](../evidence/old_sea/world/c2/wardrobe/gesture/index.html)和[整装、编辑源与局限](../evidence/old_sea/world/c2/wardrobe/gesture/README.md)。保留 Drape02 整头、服装设计、下肢步态与衣料垂坠，待用户评图。正式衣料着色与 4.2 未派。
+
 **2026-12-24 · 旧海女法师整装高模。** 用户选定[色稿 05](../evidence/old_sea/world/c2/wardrobe/colour/README.md)、[A 细双金线、日轮扣和单珠耳坠](../evidence/old_sea/world/c2/wardrobe/colour/design.md)。已按[4.1.3–4.1.8](old_sea_character_production.md#whole-sculpt)收在 [S89 整装看样](../evidence/old_sea/world/c2/wardrobe/sculpt/index.html)。原机位靴底、腰侧问题已修，保留[残留接触与帧时](../evidence/old_sea/world/c2/wardrobe/sculpt/README.md#limits)，等用户评议。未进入 4.2。
 
 **2026-12-24 · 旧海全身工艺和配色。** 已按[工作分解表](old_sea_character_wbs.csv)、[工具路线](old_sea_workbench.md#finishing)和[第四次看样规程](old_sea_character_production.md#whole-colour)交 F6–F10 与[三个独立试件](../evidence/old_sea/world/workbench/tailoring/finishing/index.html)。[4.1.1 配色、织样和饰件](../evidence/old_sea/world/c2/wardrobe/colour/design.md)与 [4.1.2 实机色块](../evidence/old_sea/world/c2/wardrobe/colour/README.md)已确认 05 与 A 细双金线，原始[靴底问题](rejected_assets_tech_specs.md#os-colour-sole)留档。

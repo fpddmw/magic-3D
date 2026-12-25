@@ -11,6 +11,12 @@
 
 | 编号 | 资产名 / 节点 | 所属本构族 & 空间域 | 所在路径 | 当前状态 | 对应路线图归口 |
 |---|---|---|---|---|---|
+| [OS-AT](#os-atelier) | 游戏面、内裙接触、编辑本与远档虹膜 | World 人物 | Gaze03 派生样 Proof 至 Cloth05、Edit01 | 研究件留存，交 Atelier 看样 | [4.2–4.4](old_sea_character_production.md#game-dress) |
+| [OS-CL](#os-clasp) | Gaze02 斗篷扣处跳褶 | World 人物 | 左肩扣与胸肩支撑 | 保留 Gaze02 和试件，用户保留 Gaze03 | [肩扣返修](old_sea_character_production.md#clasp) |
+| [OS-E](#os-gaze) | Gesture04 注视与合睑 | World 人物 | R09 眼部在整装中的驱动 | 前版与试件保留，Gaze02 待看样 | [高模收尾](old_sea_character_production.md#gaze) |
+| [OS-H](#os-gesture) | Drape02 掌指与持杖 | World 人物 | 肩肘腕、掌弓、杆身接触 | 保留 Drape02，另存上肢版本 | [双手与上肢](old_sea_character_production.md#hand-acting) |
+| [OS-RM](#os-robe-motion) | R09 沿用 S89 穿戴与动作 | World 人物 | 服装高模与 M10 | 留存两版，另存穿衣修订 | [长袍与动作](old_sea_character_production.md#robe-motion) |
+| [OS-F89](#os-face-89) | S89 女法师头面 | World 人物 | 整装 05 和 33b | 保留原版，另做头模 | [人物返修](old_sea_character_production.md#portrait-rework) |
 | [OS-C1](#os-c1) | 女法师头部 r01 | World 人物近景 | `game/art_lab/old_sea/c1/FemaleHead.glb` | 旧稿只读，新稿另交评图 | [头部重制](old_sea.md#head-study) |
 | [OS-C1-A 至 D](#os-c1-faces) | 同底网四人试作 | World 人物造型 | `tools/asset_pipeline/old_sea_world/workbench/recipes/faces/` | 造型退回，原方案留作工具试件 | [人物生产](old_sea_character_production.md) |
 | [OS-C2-B](#os-c2-body) | 女法师衣下结构推算与两路全身适配 | World 人物造型 | `world/c2/design/body/`、`world/c2/fit/` | 衣下结构与 03c、04g 退回，对照保留，撤回选底建议 | [八组重审](old_sea_character_production.md#body-prep) |
@@ -18,6 +24,7 @@
 | [OS-A08](#os-run-track) | M09 收腿向外绕 | World 人物动作 | [B01、B02](../../../tools/asset_pipeline/old_sea_world/c2/motion/gaits/M09.motion.json) | 保留原版，另存修正 | [跑姿](old_sea.md#movement) |
 | [OS-A02](#os-motion-linear) | 动作交接中体积收缩 | World 工作台 | [首版表面差](../evidence/old_sea/world/c2/motion/records/linear.json) | 线性近似留作对照 | [动作交接](old_sea_workbench.md#animation) |
 | [OS-A01](#os-motion-block) | 女法师持杖分姿 M01 | World 人物动作 | [失败帧](../evidence/old_sea/world/c2/motion/records/M01-contact.json) | 仅分姿对照，右肘挤压退修 | [人物动作](old_sea_character_production.md#motion) |
+| [G1 笔触](#g1-travel) | 检视台整组运动叠画 | 时间编排与宿主绘制 | [同一步 C/D](../evidence/coil_snap/ice.mp4) | 建议仅留诊断，待用户评议 | [A01 取舍](generative_presentation.md#a01-review) |
 | **`R01`** | **`F08_open_veil`（原开放幕墙载体 `A06`）** | 族 ③ 无形场与大气薄层（`D_SURFACE_CURTAIN`） | `game/art_kit/A_carriers/F08_open_veil/` | **已退回 · 隔离保留原件（未删除）** | `P1_curtain_load` / `GS2` |
 | **`R02`** | **`ComminutionGravelStream`（碎石漩涡）** | 族 ① 刚性碎裂固体（`D_SOLID_CHUNKS`） | `game/art_kit/C_dynamics/atoms_v0_4/comminution_gravel_stream/` | **已退回 · 隔离保留原件（未删除）** | `GS3 / atom.C* + D*` |
 | **`R03`** | **`CourtyardSlice / ColdWaterWisps`（水渠浮雾纸片）** | 族 ④ 浮力雾汽（`D_VOLUME_CORE / B09`） | `game/art_lab/courtyard_slice/courtyard_slice_stage.gd` | **已退回 · 隔离保留原状（未删除）** | `CourtyardSlice / D03` |
@@ -2023,6 +2030,51 @@ R69–R82 记录旧版及回补中间状态。修正后的[共同技术入口](s
 | [暗底复看](../evidence/optical_form/construction/edge_sampling.png)、[有背景](../evidence/optical_form/construction/first_color.png)的 [第二版原件](../evidence/optical_form/construction/edge_sampling_sources.tar.gz) `stroke.gdshaderinc:14–39` | 两端宽度趋零时，缩小过滤把片形平均值带到纹理外，在空中留下几块横条。横条与原画无关，且几道弧线和背后的圆形铭牌争主体 | 对截面和小片都按局部坐标限定取样支撑。收尖时整笔按像素覆盖连续降权，边界以外严格为零。白模、暗底与石壁同时核查，撤掉抢形的背景铭牌再看左右主次 | 此版保留为过滤失误记录，纹理本体与旧场景资产未删除。不得用加雾、泛光遮掩 |
 | [偏锋内角原尺寸](../evidence/optical_form/construction/corner.png) · [取样原件](../evidence/optical_form/construction/corner.gdshader.txt) 中 `trace_line` 的 `u = mix` | 内弯两侧到像素的最短距离相同，垂足沿程却不同。越过分界线，峰位与宽度会跳一次，出现台阶 | 仍取真实折段的横距。内弯沿程在相邻有向段的角平分处汇到同一个顶点，外弯保留端点覆盖。按原图、挤窄、侧视和无支输入复看，不移动接点 | 保留原片与原计算，不用另贴一片遮缝 |
 
+<a id="g1-travel"></a>
+## Ⅴ · G1 检视笔触在投送时盖过主体
+
+**2026-12-25 · 制作者对旧版组合用法的退修建议。** [原速 C/D 下排](../evidence/coil_snap/ice.mp4)约 2.75 秒，[长短按同刻](../evidence/coil_snap/duration.jpg)见[A01 取舍单](generative_presentation.md#a01-review)。
+
+1. **位置**　[检视台建笔与叠画](../../../game/art_lab/atomic_studio/hydric/structure_rig.gd#L259) 259–265、289–301 行，[准备张力与重音](../../../game/art_kit/C_dynamics/coil_snap.gd#L33) 33–53 行，[行迹画法](../../../game/art_kit/A_carriers/optical/branch.gd#L96) 96–107 行。
+2. **病因**　逐件取的是真实轨迹。检视台统一配色，多条投影在前后物件之间交叠。延后的一拍同时增加笔宽与亮度，准备张力又参与重音强度，容易把独立运动看成连接，把准备充分看成多给了力。C/D 同时换了笔触与材质，贡献大小仍须分开测。
+3. **复核办法**　先核同一步原绘制者只画一次，分别关检视笔触和材质节奏。先评白模真实运动，标准光下再逐项恢复。若单独保留行迹供诊断，另看独立笔触从无到有的连续响应。只改副拍时，核对姿态、费用与接触不变，主势与内空仍能读清。仅换颜色或统一调暗无法检验时机。
+4. **留存**　原片、旧图与检视工具原位保留。只限制这套叠画作为通用成品的用途。未判退独立线条资产、原网格或材料本构，未授权改造、替换或删除。
+
+<a id="dense-front"></a>
+## Ⅴ · 厚火多层重叠时内卷读不清
+
+**2026-12-25 · 近墙火球试形，制作者退回这一用法的高值表现。** 归热羽本域独立维护，与聚放是否成立分开。仅试验并排候选，保留原资产与原值。
+
+1. **位置**　[体积折叠](../../../game/art_kit/B_media/thermal/luminous_folds.glsl#L68) 68–83 行把已有内容写入细场。[原光学积分](../../../game/art_kit/B_media/thermal/luminous.gdshader#L19) 19–29、85–111 行分带、累积、消光和压肩。[普通操纵](../../../game/art_lab/atomic_studio/hydric/free_hand.gd#L123)另有高光压缩。
+2. **病因**　早样在第 85、121 步沿世界深度取同一薄层。关细折时只见宽腹，开细折后仍有卷纹，开关 G1 强调均可见。实色沿视线叠加时，多个穿过亮带的面共同抬高背火一侧。仅开现有压肩仍偏平，单独提高消光可局部显出前后，但也伤及薄缘。此证据只定位了深层叠光的贡献，没有排除细场高值限幅。
+3. **重构试验**　保留原载体、三维细场、`unshaded / blend_mix`、深度遮挡和实际照明。先看运动分布与独立白模，固定采样、原曝光、炉火与冲量，再逐项对照亮带宽度、穿层衰减与显色。根据局部场值和路径厚度决定透光，不规定暗缝位置。用普通炉火和持续出流复核薄缘，交原画法、候选、候选关局部强调与伴随层的同机位对照，核热、冲量及退火。
+4. **隔离留存**　保留 `Luminous.tres` 与旧积分可复查，候选仅作可退回的介质观察选项。不得按装配、机位、案例编号换画法，不删旧样，不据此宣布介质通过。
+
+**复验。** [首版材料对照](../evidence/gather_release/README.md#medium)在第 79、128 步重新取薄层，另验炉火、长流和同一发的原速三态。候选 [FoldedEmission](../../../game/art_kit/B_media/thermal/FoldedEmission.tres) 仅按工坊选项启用。运动与热记录相同。高值限幅、分带和薄缘仍需复核，未签收。
+
+<a id="flat-flight"></a>
+## Ⅴ · 空地第二版压扁与烟花状展开
+
+**位置与证据。** [旧投送输入](../../../game/data/magic_v0_5/flow/assemblies.json#L1207)、[轴向引导](../../../game/world_law/capabilities/quadrature/mechanics.hpp#L47)、[斜撞转向](../../../game/world_law/capabilities/quadrature/live_flame.hpp#L164)、[亮痕取样](../../../game/art_kit/D_events/thermal/incandescence.gd#L89)与[端点](../../../game/art_kit/D_events/thermal/incandescence.gdshader#L72)。行号指返修前状态。[收束对照](../evidence/ground_burst/cause.jpg) · [去亮痕](../evidence/ground_burst/layers.jpg)。
+
+**病因。** 第 125–133 步横向九成余量半径从约 0.60 m 缩至 0.12 m，中心与边缘还在轴向拉开。撤收束又会展开成竖轮。撞击时将单份速度改向并额外偏重两翼，腹部过早离开。加速燃烧逐段画线和最新端亮头又把这个空扇读成了烟花。只减亮度不能修正大形。
+
+**重构与隔离。** 用户已要求返修。保留[原片与数据](../evidence/ground_burst/README.md)及窄锋适用的旧路径输入。先试有限厚度、相对运动与实际受阻的层次。急放花已有余量，不按法术、组号或落点切换资产。保留真实显色与光照分工，去色和关闭瞬光亮痕后复查厚度、受阻、翻卷与散失。保留旧证据，打空、弱输入和持续来流分别复核。
+
+**第三版已交工坊，待评。** [同空域新旧对照](../evidence/rolling_bloom/comparison.jpg)第 135 步的九成余量半径以各自当前平均速度为轴，约 0.17 → 0.45 m。落地后校验[原始分布、去色、瞬光和实色](../evidence/rolling_bloom/layers.jpg)。[半侧遮挡](../evidence/rolling_bloom/fork.jpg)由实到处分两次急放。[受阻本构](combustion.md#obstructed-release)与[沿路运动](../../v0.5/flow_contract.md#spatial-guide)分层。未删旧记录。
+
+<a id="travel-flash"></a>
+## Ⅴ · 飞行中先铺开，撞墙缺少爆点
+
+**2026-12-25　用户退回[首版](../evidence/gather_release/README.md#path)的后半段。** 聚集沿用。此处限制的是把沿面展开当作爆炸的用法。
+
+1. **位置**　[510 初态](../../../game/art_lab/atomic_studio/hydric/phase_desks.json#L7909)、[首版投送参数](../evidence/gather_release/README.md#inputs)、[原有切向引导](../../../game/world_law/capabilities/quadrature/mechanics.hpp#L41)第 41–52 行与[首版扫碰](../../../game/world_law/capabilities/quadrature/live_flame.hpp#L178)原第 178–213 行。体积在[光源重建](../../../game/art_kit/B_media/thermal/luminous_transport.glsl#L198)中先压缩动态范围，[积分](../../../game/art_kit/B_media/thermal/luminous.gdshader#L85)按层累积。
+2. **病因**　首版有前向推送，未处理离手留下的横向速度。第 130 到 136 步火腹已在展宽。接触仅去法向速度并小幅提高耗散，每份都朝上散。第 140 步石面受热很高，却没有显著的放热峰。现有光学高端还会合并强弱差。只把尾部画白不能修复动力差异。
+3. **返修路线**　先在相同总力与功率上限下试独立的横向响应。按入射面、速度和现有余量试局部急放，检查接触前后的运动、退火与热账。再审三维去色体积。必要时在原有 `unshaded / blend_mix` 积分和独立投光中恢复局部强弱与明暗先后。移墙、撤墙、轻擦、换来源。另验持续出流和弱火，不以屏幕闪白代证。
+4. **隔离**　首版输入、实况、原速与材质继续保留。聚火不借本项重做。原有单向引导、慢火和沿壁展开仍有独立用途。用户审美签收前不删除、覆盖原证据或宣布替代版通过。
+
+**返修交接。** [同机位前后对照](../evidence/ground_burst/review.html#wall)和[空地版](../evidence/ground_burst/review.html)已交工坊。实作采用[可撤的路径收束](../../v0.5/flow_contract.md#spatial-guide)、[局部受阻反应与独立短曝光](combustion.md#obstructed-release)。沿用原有体积画法，另对实际发光位置和路径作加法曝光。白心与细亮痕的力度待用户评议。
+
 <a id="os-finish-t0"></a>
 ### OS-FINISH-T0 · 三件独立工艺样的首轮，2026-12-24
 
@@ -2177,3 +2229,217 @@ R69–R82 记录旧版及回补中间状态。修正后的[共同技术入口](s
 **S02 · 腰侧仍有窄而长的尖角。** `masters/S02/sculpt/inlay.py` 的 `make`、`stills/S02/Walk/front-id/00540.png` 和旧 [bind.py](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/stride/bind.py#L59) 59–95 行。外襟上口初穿恢复，内衫 A1 却沿用了靠全身欧氏距离选六个点的修形转移。例如腰部点 4448 约 38% 来自左前臂和旋转骨，摆手时拖拽腰片。腰下固定区绕 Spine1 转动，与实际腰椎带动的里衫相对滑移。须按衣面连通区隔离贴里权重和修形，腰口按实际腰骨重配。足够接近髋前、上臂和胸口的区域另查运动边界。保留原件、S02 包及位置轨迹。
 
 **S01 · 压窄支撑面使内裙与襟互穿。** `masters/S01/sculpt/inlay.py` 第 22–53、67–78 行，`panels/S01/{shirt,turns}.npz` 与 `stills/S01/Walk/front-id/00540.png`。整圈受力点向窄缝压拢，粗三角长弦已在初始化时切穿相邻的内衫边界和外襟。运动后腰侧露出成片的蓝。保留原 21 的受力间距与夹层来向，窄缝改在真实束带端缝合，腰上和腰下分开做边界。静止先核三角交叉，再看整段。留原包与同一段 1004 帧支撑。
+
+<a id="os-clasp"></a>
+### OS-CL · Gaze02 斗篷扣处跳褶
+
+**2026-12-25 · 用户指出扣边衣料连续抖动。** [静息原片](../evidence/old_sea/world/c2/wardrobe/gaze/films/wait.mp4)约 3 秒看人物左肩日轮扣朝领口的双线。制作机 `.local/old_sea_characters/dress/sculpt/actors/Gaze02/dynamics.f32` 的 4411 数据，前斜披 E1 的 37 号点连着扣座，39、42 为邻近活动点，背披 F1 的 0、1、55 为固定点，56 在其间活动。以上为各片从零起的制版位置。参见[原肩扣缝合](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/mantle.py)第 135–169 行、[胸前支撑](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/drape/cloth.py)第 96–99 行和[衣内接触](../../../tools/asset_pipeline/old_sea_world/workbench/dynamics/native/contact.cpp)第 914–988、1077–1104 行。
+
+**病因。** 旧整装的左胸上端和锁骨外侧支撑占入左肩固定缝口。贴身点按[原挂点](../../../tools/asset_pipeline/old_sea_world/workbench/dynamics/native/solver.cpp)第 330–338 行跟随肩部，贴身面受到支撑顶压时，只能由邻近的活动端反复让位、回弹。当前披投影落在紧靠针脚的边上，极小的活动端权重也会承受很大的分离位移。背披还受到开袖的反向压迫。在单一骨姿、无风和关闭层间接触的分别复放中仍能复现前披跳动。单撤左胸上端阻挡，前披恢复平稳，后肩仍抖。原片的金线与白布同跳，扣饰本身随肩稳定。
+
+**重配和留存。** 保留原姿态、针脚、自由片、金线、材质和接触，按里衫与扣下的实际空间重新配胸肩承托，复核背披与袖山叠放。逐步查看固定姿态、静息、走转、提落、换风与收步，核对两侧和背面。去掉支撑仅用于定位，不作交付。Gaze02 原件、解压包、原片与试件保留，修订另存，不进入 4.2。
+
+**肩后余量和试件 05。** [肩弧](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/mantle.py)第 144–164 行给背披外侧留有绕过上臂的量。[垂线](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/drape/silhouette.py)第 101–105 行沿用减弱次褶的做法，将这段肩弧也减至 28%。快跑回身时，贴身衫 A1 在背披 F1 的肩峰外侧露头，切断双线。试件 05 另把[上臂承托](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/drape/cloth.py)第 123–133 行的高端移到肩骨并减小半径 7 毫米，连看 Review 第 547 步在开袖 G1 外侧新露里衫。留存于制作机 `dress/sculpt/studies/Clasp`。保留上臂本身的随动和支撑，在原版型上按肩弧、肩峰和扣下折返分别放量。翻口随原片，双线和去金线面共享同一段形变与法线，复查原速与侧后视角。版型回改另存，保留原 Drape02、Gesture04 与 Gaze02。
+
+**Gaze03 · 另存待看样。** [肩弧与承托](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/gaze/shoulder.py)将前胸支撑的高端、锁骨两端与针脚配到同一左肩空间。原上臂承托沿轴下移，保留上臂随动，扣旁折边加回双层布的重量与抗弯。E1、F1、G1 的修改以 `R2_肩弧与扣下翻口` 随 781 制版另存。保留前肩固定缝口和后披自由段，未改通用解算。复查 [静息同机位](../evidence/old_sea/world/c2/wardrobe/clasp/pairs/sequence.jpg)、[回身侧后](../evidence/old_sea/world/c2/wardrobe/clasp/pairs/back.jpg)与[换风再起](../evidence/old_sea/world/c2/wardrobe/clasp/films/turn.mp4)，未再观察到原连续跳褶与肩后露里。[记录](../evidence/old_sea/world/c2/wardrobe/clasp/README.md)区分同输入复看与新增风序。
+
+<a id="os-gaze"></a>
+### OS-E · Gesture04 注视与合睑
+
+1. **位置**　[整头装配](../../../tools/asset_pipeline/old_sea_world/c1/r09/fitting.py) 第 139–176 行。[Gesture04](../evidence/old_sea/world/c2/wardrobe/gesture/README.md) 的 body.glb 第 0、2–7 号网格与 motion.json 的 Head。R09 的 head.gd 第 12–15、51–53 行是眼妆浓度。
+2. **成因**　角膜与虹膜随头骨，朝向变化完全由颈头带动。原 18 个修形只覆盖肢体，睑缘没有闭合行程。要保持脸型和眼裂，不能直接缩窄眼白或把高光贴在虹膜上。
+3. **修订路径**　只在另存件上按原球心转动虹膜与角膜，保留泪阜位置。按 33b 两侧真实睑缘的开量分别处理上睑下覆、下睑上托和睫根随动。注视取自人物意图和原有头部姿态，合睑有独立时间过程。正斜侧和仰角查半闭、全闭、回开，再看转向和反向输入。
+4. **保留**　Gesture04、R09 及 33b 原件和默认入口不动。新增层能撤下对比。只按[高模收尾](old_sea_character_production.md#gaze)交样，不替用户签收。
+
+**闭眼试件与背光。** 另存试件 Eye02 的 `pipeline/lids.py` 第 66–80 行在睁眼褶线上均匀补厚，闭眼后折线和开眼时的暗色仍很重。Eye03 同文件第 71–84 行以同一球面深度展开褶皱，外眼角处把皮肤压入角膜，斜看闭眼时露出一点亮白。以 Eye02／Eye03 的正斜、侧仰和白模为反例，沿原眼框实测不同截面的外轮廓，限制后缩，随上睑展开释放褶内原有的遮蔽。检查两端、半程与闭合，保留睫毛、泪缘及两片真实角膜。Eye05 在折返背向海窗时，原 [water.gdshader](../../../game/art_lab/old_sea/c1/r09/water.gdshader) 第 2、9–20 行只收直射光，主光离开角膜后两眼发涩。收尾件的角膜单独对检视台已有环境色和能量响应，按真实曲面反射方向取天光明暗。保留直射、阴影和原虹膜。关眼动可回原材质。旧整装与各试件、局部近景保留在制作机，不改 R09 入口。
+
+**反向风下的杖与衣。** [Gesture04 的手部接触层](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/gesture/contact.py) 第 10–23 行读取并沿用 4411 原表，制作机 `dress/sculpt/actors/Gesture04/dynamics.f32` 从零计第 36 条为 StaffSocket 同骨段。两端原半径 11 毫米，杆身表面含细节局部略超出；受力布片和双金线之间还有雕刻起伏。复现输入 Landing 的第 307 步、Gust 650 一带右袖，Breakers 657、Round 778–792 一带斜襟，原速中布沿有时切进木杆。Return 第 329、333 步指尖只是一瞬，Breakers 437 的衬裙贴膝从外层未见露肤。另存试穿时先仅补杆身接触余量，对比同输入正反面、背向风、无风停驻与换序急停，排除隔空或把布面架起的做法。保留原动作、表面、手部接触、风场、阻尼、全套原件及试件，不能按风向和段名修位置。
+
+**杖身余量试穿。** P24、P46 都仅扩大第 36 条的两端，分别到 13.4、15.6 毫米。实际杆身外圈约 10–12 毫米。整件衣料会继承早先每次接触的差异。P24 在 Breakers 810–816 的内裙与膝部出现连续交叠，P46 在 1308–1320 的左掌与袖边出现连续交叠。因此保留 Gesture04 的接触表和原受力过程。只在还原高模细褶时，依同一时刻的真实杖轴、半径和布面位置，给过深的细节留局部厚度，金线与布面同移，向外及向轴心平滑收敛。原解和修后形态都需看袖缘、斜襟与落地，换反向输入再查。不能把这层厚度当作新的物理响应，不能在停走、改灯或转动镜头时改结果。保留试件、原输入和最弱的 Reversal 363。
+
+**高模细褶试件 Relief01。** `scene/relief.gdshaderinc` 第 19–37 行在轴心 6 毫米内过早收限，Reversal 363 的衣角与第二组新风向 Undertow 447–448 仍可短暂切入。以雕刻层的压缩曲线处理，保留正的径向斜率和近轴上限，检查金线与底边是否分离，不能扩大整件衣服的碰撞壳。原片和试件随案保留。
+
+**慢看闭眼。** Gaze01 的 `pipeline/lids.py` 第 83–98 行保住了外眼角，但上睑覆盖后，睫根上方至眉下的过渡在睑褶处局部仍过陡。正视、低角与白泥都能观察到一道硬影。保留首轮成片和可编辑母本，只在睑板下落时分段展开外层软组织，内层厚度、睫根、原眼型与瞳色不动。复看多向、逆光、半合和回开，避免靠减全脸光影掩盖折线。
+
+**换向时的指背。** Fine01 的 `scene/finishing.gd` 第 39–51 行只还原了杖边布厚。原整装与本轮第一次极端输入中，左手指侧擦过 G1 开袖，右手握杖的两处指节会从 G2 垂袖冒出小点。Reeds 第 992–994 步在正斜面可见，Undertow 第 580、581 步及 Round 752 也需核对。由手部表面、关节姿态与衣料解出的实际位置辨别穿出和遮挡。仅在袖面还原末端软组织所占的厚度，双金线、正反面和底布共用同一连续变形。不能挪手、扩大整手阻挡或挑帧藏袖。保留原解、近照和初件，按左右手、换向、静止和新输入复查。若出现布面鼓起或僵直，回到原解。
+
+**指节间的布面。** Fine02 的 `scene/relief.gdshaderinc` 第 46–50 行将并拢的两根手指分开处理。Reeds 第 993 步换角后原先的两个露肤点变成布面两个小尖包。保留两侧同帧和这一版，把握杖时中指、无名指的支撑连成共用圆脊。材料顺着指节过渡，空手张开时各指独立。仍由实际关节驱动，逐步查是否出现无故的脊线或遮挡。
+
+**换序再查掌侧。** 新加的三段中，Narrows 第 625–627 步换脚回身，Fine03 的 `scene/finishing.gd` 第 10–23 行只照顾到空手的指尖和小指侧，拇指根部的掌垫还会蹭入袖面。按原掌缘截面补齐另一侧的软组织支撑，让金线和底布仍然一起贴合。保留原解、这次输入和对照，不挪动手腕。复查久站、反向起步以及其余原始输入。
+
+**试穿窗口的回开残影。** 原 [R09 检视台](../../../game/art_lab/old_sea/c1/r09/portrait.gd) 第 34–35 行开启时间抗锯齿。将首个整装包解压从静息开始，固定 1440 × 900 的窗体逐步看第 176–197 步。上眼皮升起时保留了合眼的暗边，眼神光也会短暂变暗。白泥和不混前帧的实拍里没有同样的拖影。保留原包和同帧样本，只在 Gaze02 入口比较原有四倍多重采样与适量提高内部采样的细节。以睫毛、发际与面颊连续清晰为准，复查手动眨眼、原速回开和全身。原 R09 入口、眼皮形态与时序不改。
+
+**收尾样件 Gaze02。** [眼睑与注视](../evidence/old_sea/world/c2/wardrobe/gaze/pairs/looks.jpg)和[原速近景](../evidence/old_sea/world/c2/wardrobe/gaze/films/arc.mp4)可与 33b 原眼位互查。[试穿窗口](../evidence/old_sea/world/c2/wardrobe/gaze/pairs/clarity.jpg)保留四倍多重采样，关闭跨帧混合，按窗体高度补细节。[布面](../evidence/old_sea/world/c2/wardrobe/gaze/pairs/contact.jpg)按现时的杖轴、指节和掌缘还原。28 组同输入未见原手指和杖身持续勾入。保留初态和两次小腿与内衬短暂相交的记录，不改步态。详见[复看条件](../evidence/old_sea/world/c2/wardrobe/gaze/README.md#return)。制作机 `dress/sculpt/studies/Gaze02` 保留试件、同帧近景和首个窗口包，Gaze01 工作件与 Gesture04 原入口保留。待用户看样。
+
+<a id="os-gesture"></a>
+### OS-H · Drape02 的手势与杖重
+
+1. **位置**　[原动作层](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/drape/movement.py) 20–54、57–83、125–178、181–237 行。制作机 dress/sculpt/actors/Drape02/body.glb 的 A11、A12、B02 等段，见[提杖](../evidence/old_sea/world/c2/wardrobe/drape/pairs/staff-up.jpg)与[空手](../evidence/old_sea/world/c2/wardrobe/drape/pairs/hand-run.jpg)。
+2. **成因**　握型主要随步速档之间的过渡改变，提杖或落杖时腕在转，十五个右手指关节各自保持局部角。左腕和各指主要服从同一条前后弧，快跑时左肘、腕、指末节在同一拍换向。改上臂姿态后肩胛与前臂辅助旋转仍沿用旧曲线。站立与奔跑都容易看成端着手。
+3. **重作**　按[五项任务](old_sea_character_production.md#hand-acting)另存原骨架通道。先从掌指、虎口、肩肘腕和旋转分配入手，对照杖杆半径及承重变化，再穿回原袖。既看同输入同机位，也换转向、起步脚和风向检验。收势后重新提杖，不重置布。
+4. **留存**　保留 Drape02 整装、44 段动作、源件、图册、可操作包与试穿档案。只修改派工内的上肢动作及配套检视，不替换原版。保留退修试件与问题帧，独立交用户评议。
+
+**合装中的手与袖。** 手势试件 Hand04 在 B02 携杖时右杖线太靠近外襟，Hand06 在 B12 接 A04 时开袖追到小指。Hand09 的 Crossing 连续输入在第 382、831 步仍能从侧面看到袖边或斜襟压入收拢的手指。原 [试衣数据读法](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/drape/cloth.py#L15) 第 15–48 行，Drape02 的 `dynamics.f32` 第 37–42 号接触段为指尾、指中横桥和拇指。原横桥之间的指节屈伸后，布面仍可从中间进入。先修回摆弧和持杖的横向间距。只在另存的整装上对照沿近节至末节补接触的效果，沿用原手指摩擦、袖口和衣料。对照不改手部接触的试件，查正反风、收步和再提，保留试件、局部近景及原包。
+
+**掌缘复查。** Hand10 只让开摆弧。左食指退出斜襟，AfterRest 第 1793 步右袖仍会越过握杖的中指。Hand11 沿手指补足接触，Reversal 第 205 步左袖仍能吃进小指根。原接触 72–74 号支撑了掌心、指中和拇指侧，小指根在第 72 号支撑的外侧。沿左手掌外缘补至小指第二节，保留旧支撑。复看快跑贴袖和静息掌侧余量，并与 Hand10、11 分开留存。
+
+**转身遮挡。** Hand15 的连看在第 588 步，左开袖挡住掌面。近表面抽查指向拇指根部与袖约 1.7 mm 的局部交叠，持续约一个求解步。该处在原 74 号掌侧支撑的腕端以外。Hand16 只动提杖离地前的原接触和起止姿势，之后同一转弯里的袖形已不同。不能靠一组顺利回摆推断另一组也成立。对照补在鱼际处的短支撑，换急转、换风向、停后再起，普通掠镜与真穿插分开看。
+
+**取舍。** 对 Hand15 只加鱼际短支撑（Hand15Pad），原位置的擦入未复现，但同样的额外支撑用在 Hand16 的起落节奏上，Hand17 在连续变向的停步后搭住前臂，缩短支撑的 Hand18 仍使袖尖在手前滞留。Slew 第 1261 步可从正、侧、后看到差别。先用 Hand16 的十段补足另存 Gesture01，保留原 74 号掌侧支撑。保留各试件、同输入回看及原 Drape02。
+
+**掌根复核。** Gesture01 的 Slew 强风换向接 B31 折返，在第 499 步从袖口内侧能看到一小块掌根从金边内探出。对照[手部接触](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/gesture/contact.py)第 41–49 行、原 72 和 74 号。逐指近查漏掉了腕与拇指间归属手掌的面。将复查扩到整手三角面，另试只随掌骨的短支撑，收在腕到掌根的厚度过渡处，避免沿拇指伸出、托住袖口。不得按帧或按风向修袖。原 Gesture01、Hand16–18 和反向近景留档，重跑折返与长停回垂后再选。
+
+**手掌另一侧。** [折返内侧](../evidence/old_sea/world/c2/wardrobe/gesture/plates/palm-heel.jpg)左为 Gesture01，右为短支撑 Hand19。Hand19 与 Hand20 在 Slew 都能分开腕侧与袖边，Hand19 的左开袖在收步后更早滑回臂后。Hand19 另存 Gesture02。复查 Round 第 745、748 步及 Reversal 第 840–841 步，掌缘靠小指侧仍与翻边的薄面短时相交。第 43–44 行掌缘支撑的近端离掌根过远。另试向手腕移近并让支撑跟随小鱼际的外形，比较其对手指、双袖展开和长停后回垂的影响。保留原件和各次试穿。
+
+**连续收步再提。** Gesture02 在 Crossing 第 831 步的斜襟已分开，左开袖却从掌前经过，在第 1079 步前侧仍遮住手背，换到持杖侧可见手掌。将整侧支撑一次向外扩大（Hand21）使部分折返的落袖变慢。Hand22 的掌缘合身，但换向风中食指仍有擦入。优先让近腕处承托小鱼际，收窄靠小指根的一端，复看第 43–44 行前后接缝、整套连看、横风折返和停步再提。保留各原件，既不缩袖也不加定时复位。
+
+**两侧一起看。** Hand23 的左侧通过了 Crossing 收步，但 Slew 第 434 步右袖在握杖手无名指处擦入。Hand24 在 Reversal 第 689 步掌缘仍与袖有交叠。回到 Hand22 沿小鱼际的接触，保持掌指原形，只比较 [contact.py](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/gesture/contact.py#L32) 第 32–44 行食指中段及指尾的覆盖。Hand25 在 Lift 再次收步时左袖端偏高，Hand26 保留这一段的回垂。以 Hand26 另存 Gesture03，继续按相同输入复看。
+
+**原地起转。** Gesture03 的 A07–A10 单片从提杖待行开始。实际在倚杖时直接要求转向，[原控制器](../../../game/art_lab/old_sea/motion/whitebody_walk.gd#L245)还要从手腕较低的姿势过渡。此时 [seams.py](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/gesture/seams.py#L12) 按各关节分别接姿，丢掉了杖底离地的弧线。Round 第 65–70 步、Relift 第 413–418 步和 AfterRest 第 1901–1904 步可复现，最深的杖底标记低于地面约 3.7 mm。保留 Gesture03 与原轨迹。接姿后在原地转身段按握杆的进出姿势修回抬腕弧线，复求臂弯并保留掌向、握点及杖轴。复看直接回身、提到一半打断、已提杖再转和停步换向。禁改地面、下肢和控制器，禁按镜头或帧号抬杆。
+
+**Gesture04 交看样。** Hand27 在 [seams.py 的 lift_arc](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/gesture/seams.py#L76) 按两端共同提杖姿势接回杖底的垂直弧线，仅调整四段原地转向的右上臂、前臂、腕和对应的肘部修形。保持掌向和杖在掌中的相对位置。保留 Hand26 的手袖接触，未改其它片段。试穿台复看原地两向起转、提到一半换向、落杖后转向以及二次起步。旧稿中被地面截去的金属包边重新完整，见[侧面](../evidence/old_sea/world/c2/wardrobe/gesture/plates/lift-arc.jpg)、[斜前](../evidence/old_sea/world/c2/wardrobe/gesture/plates/lift-side.jpg)。[掌根](../evidence/old_sea/world/c2/wardrobe/gesture/plates/final-heel.jpg)、[掌缘](../evidence/old_sea/world/c2/wardrobe/gesture/plates/end-edge.jpg)及[换风后垂袖](../evidence/old_sea/world/c2/wardrobe/gesture/plates/after-heel.jpg)分别保留旧试穿与返修。强风下仍会从前方短暂遮手，不能据此保证任意接触均无擦入。各试件留在人物制作区的 `studies/Gesture04/`，Drape02、Gesture01–03 原整装和可编辑工作件保留。
+
+<a id="os-robe-motion"></a>
+### OS-RM · 长袍受力与持杖动作
+
+1. **范围**　工具根 tools/asset_pipeline/old_sea_world/c2 下 wardrobe/sculpt/mantle.py 39–87、89 起与 press.py 178–228，motion/gaits/M10.motion.json 6、646 起。试穿包 .local/old_sea_characters/dress/sculpt/actors/R09/motion.json 172、217、289 行对应蓝裙、短反襟与空手袖。见[层叠](../evidence/old_sea/world/c2/wardrobe/sculpt/plates/06-layers.jpg)、[慢跑](../evidence/old_sea/world/c2/wardrobe/sculpt/frames/after/Checks/front/00297.jpg)、[快跑](../evidence/old_sea/world/c2/wardrobe/sculpt/frames/after/Turn32/08/00528.jpg)与[收步](../evidence/old_sea/world/c2/wardrobe/sculpt/motion/13-recovery.mp4)。
+2. **成因**　开袖覆盖肩肘，白襟次褶延伸进自由面。原运动在掌髋之间留下的间隙装不下全部衣层。回腿和手臂上摆同时牵动内裙与袖，低握向前倒杖。走跑与折返后短襟最低点仍比静止高约 10–12 cm，横风停下能落回。衣片翻卷有记录，复放相同输入，只撤 R09 杖杆接触，连看结束短襟会降回原位，换到折返反会卷得更高。杖与衣层的牵制会改变结果，单独撤杖不能消除翻卷。
+3. **重作**　从受力片、开口和次褶分布改起，保留同一搭接与装饰。原骨架编辑支承、肘腕、提踵、杖轴和换向。按材料空间处理垂落与层间滑移，交[四项复核](old_sea_character_production.md#robe-motion)。用换侧、撤袖、收步与反向风分辨遮挡、接触及滞后。
+4. **留存**　S89、R09、M10、旧录像与独立入口均保留。只另存获派的 01–04。不得拿单次截图替换旧版或默认签收。
+
+**01–04 整装复查 · 2026-12-24。** 试穿 11 的背襟内折还会翻进腰侧。试穿 13 即 Drape01 把内侧承力处放到折口上方一层，保留两层间的活动量。[同一收步](../evidence/old_sea/world/c2/wardrobe/drape/pairs/recovery-study.jpg)留两次试穿。另在 Drape01 连续转向的第 362、610 步看见膝侧浅点。对应本机 `actors/Drape01/body.glb` 的 skin 第 2 面组与 fabric.B1、`dynamics.f32` 的大腿末端及小腿接触体（从零起 1–3、7–9）。高屈膝时贴身练功服的修形超过旧接触外廓。保留 Drape01，单独改 [cloth.py](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/drape/cloth.py) 的膝前和小腿承托。按关节与材料取位，复查两侧高抬膝、白泥、分色、换风折返和停步。禁按画面隐藏里层或把外露染蓝。
+
+**Drape02 · 2026-12-24。** [膝前分色](../evidence/old_sea/world/c2/wardrobe/drape/pairs/knee-mask-study.jpg)与[右膝试色](../evidence/old_sea/world/c2/wardrobe/drape/pairs/knee-right-study.jpg)复看，原来两次露里的浅点已消失。试穿 16 的 G1 在肩后与 F1 搭接不足。连转遇逆向横风时，第 363 步开袖越过上臂，露出整片内袖。保留[斜前](../evidence/old_sea/world/c2/wardrobe/drape/pairs/shoulder-study-front.jpg)和[斜后](../evidence/old_sea/world/c2/wardrobe/drape/pairs/shoulder-study.jpg)对照。试穿 17 即 Drape02。见 [cloth.py](../../../tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/drape/cloth.py) 51–99、155–161、201–203 行。按膝和小腿承托贴身裤，肩后两道布与布之间的线襻分别留 23、36 mm 余量，借开袖实际拉伸承力。已复查换侧与停风，[抬袖仍有活动范围](../evidence/old_sea/world/c2/wardrobe/drape/phases/sleeve.jpg)。保留试穿件于本机 `dress/sculpt/studies/Drape02/actors/`，不替换 S89、R09 或 Drape01。[局部挤叠、复放与整装限制](../evidence/old_sea/world/c2/wardrobe/drape/README.md#settle)随候选交看。
+
+<a id="os-face-89"></a>
+### OS-F89 · 整装近景头面与眼神
+
+1. **位置**　[正面](../evidence/old_sea/world/c2/wardrobe/sculpt/frames/after/Heads/000-lit.jpg)与[斜侧白泥](../evidence/old_sea/world/c2/wardrobe/sculpt/frames/after/Heads/035-clay.jpg)。S89/body.glb 的 MotionPart_000、006–007，来源见同包 motion.json 第 9–12、108–124 行。game/art_lab/old_sea/sculpt/finish.gd 第 31–34 行调用 motion/finishing/colours.gd 第 86–121 行，blocks.gdshader 第 9–24 行统一反射。
+2. **原因**　颧下斜面在白泥仍可见，口角收束生硬，额角主束起厚。试色覆盖直接替换眼球原低粗糙度，虹膜色阶又被归并。白泥与试色共用遮蔽，不能单凭这两张图判断脸长、暗纹来源或贴合误差。
+3. **重构**　先在同一试穿包隔离覆盖，再用保留拓扑的可撤层改眼眶、颊、口鼻、颌和额角。眼表读取原顶点色及真实照明，绕看与换灯检查。白泥撤发、侧掠光和回装后均复核。按[清单](old_sea_character_production.md#portrait-rework)送审。
+4. **保留**　原头、原整装、原配色与衣发运动均不覆盖，不以返修候选替换默认审片或签收正式材质。
+
+**R07 第二遍整装回查。** 试件 r2b 的 `MotionPart_000` 颈部在 1.438 m 高度以下回到原灰分区，`008–009` 眉头部分埋入（`tools/asset_pipeline/old_sea_world/c1/r07/assemble.py` 初稿 28–37 行和 `portrait.py` 初稿 54–62 行）。检视材质读取整个表面时仅写了头区，眉毛上移时没有随额面前出。另存下一遍，先在原全表面给回 05 肤色，只在头面叠色，按眉头实际表面补偿深度。正面换光查眉尾与颈界，留存初稿和试装片供查错。
+
+**第三遍退回。** 用户反馈不协调、缺少柔和感、与参考人相差远。第三遍保留在 `.local/old_sea_characters/r07/pass3/`。该版 portrait.py 第 31–64 行以局部抬睑、独立颊峰和小范围口角改形为主。整装正面瞳孔露得太全，面中与下脸仍各自突出，鼻下和唇角出现硬折。退回 33b，按 C0 和 r03 先定眶、颊、口鼻至颏的连续剖面，再调局部和发际。保留旧形旧光，原画方向与平视、斜侧、反向光同时评议。
+
+**另存候选。** [R07 第八遍](../evidence/old_sea/world/c1/r07/README.md)保留原有眼位和骨权。前三遍及后续中间件留在本机，S89 仍可独立复开。冷光颧下阴影、仰角鼻底和眼神仍需评议，未替换母版。
+
+**R07 多视角复看。** [左右侧与双斜](../evidence/old_sea/world/c1/r07/angles.jpg)显示原先仰角低估了唇部前突。见 `tools/asset_pipeline/old_sea_world/c1/r07/portrait.py` 第 60–75、77–97 行。颊面推进与口角上提相叠，鼻尖与下巴同时后移，侧面嘴唇更抢眼。若再返修，以 33b 中性脸逐层查单独的颊面和睑缘，先守住侧面鼻唇颏的前后关系，再看双斜口角是否自然收住。保留两版和原看样记录，未替换任何源件。
+
+**R08 素面试雕。** 本机留存 `.local/old_sea_characters/r08/r1.blend` 至 `r4.blend` 及同名造型源。r1.py 第 64–85 行以正中线保护侧貌，人中柱和唇垫仍抬高侧面轮廓。r2.py 第 43–49 行下睑外半止得太齐，r3.py 第 32–39 行连眼窝内壁一起后推，闭合眼球与内壁相交。r4.py 第 92–94 行口角旁的颊面位移收得太急，出现短折。保留 33b，扩大侧貌保护，随原眼球间隙衰减、沿眶缘消散下睑体积、口周宽缓过渡。以同光双斜、仰视、侧面轮廓、眼球与眼窝相交检查再评。旧眉睫仅用在父版，不能在新额面沿用原深度。
+
+**R08 眼部试件。** 下列位置均相对本机 `.local/old_sea_characters/r08/`。每版原工程和造型源各自留存，只用于回查。保留 33b 的原眼球、眉和睫，不将试件带回整装。
+
+| 试件和位置 | 原因 | 另版修法与复查 |
+|---|---|---|
+| `e2.blend`，`e2.py` 第 124–136 行 | 泪阜用独立椭球，亮边与内眦断开 | 下缘收进睑缘，外侧沿眼表回折。正面、斜侧分开开关泪阜和泪线这一组，检查眼球交叠 |
+| `f1.blend`，`f1/fibres.py` 第 22–24、47 行 | 以眼部的前后范围采眉尾，外侧额面超出范围时返回零，眉梢折进头内 | 沿额颞面重投，漏采中止并标出问题。复核双侧每束从根到梢的内外关系 |
+| `f3.blend`，`f3/eyes.py` 第 87–96 行 | 复制原眼球做透明壳，隆起回到球面的地方曲率突变，斜侧亮点拉长 | 用三次衰减让隆起在边缘斜率、曲率回到球面，保留视轴。近看反向光和转面 |
+| `f5.blend`，`f5/fibres.py` 第 70–92 行 | 上睫中段沿原束下折，正面在瞳孔上方露出一排短钩 | 减浅中段根部弧度，让外侧呈扇形。查眼睑正面、外眦斜侧和收梢 |
+| `f7.blend`，`f7/fibres.py` 第 145–152 行 | 眉睫驱动只读形态键数值。面部单层静音时数值仍在，眉根留在旧位置 | 同时读取数值和静音标志。逐层比较归零与静音的结果，复开再查中间强度和恢复候选 |
+
+**R09 · 33b 材质与阴影。** 以下本机试件相对 `.local/old_sea_characters/r09/`，保留原图与当时源码。各轮使用新的输出名，均不覆盖 R08、S89 和正式角色入口。构建或视觉复核不过的版本不装入交付件。
+
+| 试件和位置 | 原因 | 另版修法与复查 |
+|---|---|---|
+| `v1/attribute.png`，`v1/source/host.py` 第 19、28 行与 `enamel.py` 第 44 行 | 发束出现彩色方格。UV 与顶点色同名，Blender 自动给后者加后缀，Cycles 的颜色节点读到错误属性 | 发束坐标、染色分名并验证属性域。正、侧、背面在 Cycles 检查发流，Godot 分别使用 UV 和 COLOR |
+| `v1b/b_front.png`、`b_east.png`，`v1b/source/enamel.py` 第 116–118、131–138 行与 `sittings.py` 第 36、53 行 | 发色叠加时用偏亮的增益，受光面趋橙，肤色笔纹被过强的散射抹平，瞳孔内的反射缩小后不易读 | 下调发束固有色和增益，缩短散射距离、分开嘴唇和眼下的光泽，调整窗面立体角。正面看眼神，侧面查发束层次，逆光看皮肤 |
+| `v2/c_west34.png`、`c_front.png`，`v2/source/complexion.py` 第 41–47 行与 `host.py` 第 42–50 行 | 侧颊二维噪声投影拉长为横纹，原有发束表面有发流，额头和编发外缘仍是硬切面 | 用沿颊弧的坐标和相交笔向。沿实际额面生短发，按每绺自己的截面和弧长添破边细丝。在双斜、逆光与整装运动中核验 |
+| `stage1/g_0.png`、`stage1/ge.png`，`stage1/source/windows.gd` 第 6–13、46 行，`skin.gdshader` 第 32–33 行 | 鼻内与上睑漏光。M6 正交检视下大光源角度使毫米级小投影消失，局部斜率又无法说明内壁能接到多少环境光。白泥与无散射复查均可见。Z 也和原台随转键冲突 | 留小尺度阴影，以中性面半球可达率调低凹处间接光及直射溢出。正面、反向、鼻底复查。换键保留原控件 |
+| `v3/high_portrait..day-sun.png`，`v3/source/enamel.py` 第 120–121、148–149 行和 `stage1/source/fibre.gdshader` 第 19–23 行 | 斜侧皮肤连续亮带，发束边缘出现亮针。固定亮膜跨过颊鼻，细丝的法线起伏放大了薄边反射 | 收窄皮肤亮膜覆盖，发束分开细丝、主体的高光和粗糙度，换光、转头与缩小复查。保留近摄的真实窗面反光 |
+| `stage2/h_day.png`、`stage2/h_west.png` 与 `v4/f_west34-cloud.png`，`stage2/source/fibre.gdshader` 第 11–24 行、`v4/source/palette.py` 第 20–28 行 | 试穿角膜已随灯反光，眼白受睑缘遮挡仍不够。发丝亮点断续刺眼，受光侧呈整条反光。侧颊部分笔触过长 | 按睑缘表面与眼球的距离保留接触暗部。按切向分开放宽反射与透亮的细丝，减轻颊侧同向排线。逆转光位并缩小复核 |
+| `stage4/j_front.png` 和 `stage4/j_low.png`，`stage4/source/skin.gdshader` 第 65–75 行、`fibre.gdshader` 第 35–52 行 | 薄散射过宽，正面颌缘过平，鼻腔深处过暗。反向光穿过每一束厚发造成橙色雾面 | 减小漫反射的绕射近似，用实际内凹程度连续调节遮蔽。对厚束和细发分开处理透光，换边、逆光与运动同查 |
+| `v6/n_portrait..day.png` 和 `v6/n_back.png`，`v6/source/enamel.py` 第 156–169 行 | Cycles 两种散射直接相加，暗侧也有橙色铜丝。上身检视不使用这套节点 | 用混合的反射和透射代替能量相加，降低透色饱和度。逆光与暗侧各检查一次 |
+| `stage6/warm3_angle.png`、`stage6/sky3_low.png` 和 `stage6/world3.png`，`stage6/source/lighting.json` 第 2–35、70–147 行 | 斜后方强暖光越过耳前弧线，在颊侧投出一大片亮斑。移远到后方后，过强的能量仍会吃掉白袍背面的褶纹 | 同时收窄入射角与能量，保留天空补光。复查正斜、仰视、后脑和整背。旧灯参数和整图只在本机留档 |
+| `stage6/maa018.png` 与 `stage6/taa018.png`，`stage6/source/portrait.gd` 第 35 行开关对照 | 步行中单帧多采样仍会让亚像素眉睫、细发断成亮点。过多平滑又让转头时睫毛变软 | 只在头面试穿台保留时域抗锯齿，复查同一动作帧和连续转头。保留旧帧和默认 S89，记录清晰度与开销取舍 |
+| `stage7/reloaded.png` 与 `stage7/freshshader.png`，`stage7/exact.gdshader` 第 59–80 行 | 开发进程强制替换缓存脚本与材质后有一次皮肤只受环境光。调法线、散射与重建同资源材质均无效，同一份着色器另载即恢复。未定位引擎内部原因 | 保留失败样本，交付入口不做资源热替换。用全新进程复开，连续切灯、单色皮肤、白泥、分区、妆色与撤回，看首尾的明暗及姿势 |
+| `stage7/surface.glb`、`stage7/export.py` 第 51–54 行 | 通用包带有遮蔽数据，材质只声明了粗糙度与金属度。独立导入器读不到红通道的环境遮蔽 | 同一张图的红通道接入 glTF 的 Occlusion。复开包校对通道和外部资源依赖。通用材质仍只作静态交换 |
+| `stage8/vanilla_front.png`、`stage8/optic0.png`，`stage8/source.py` 第 71–73 行，原包 `builds/portable/FemaleHeadR09.glb` | 通用交换材质在虹膜内碗上产生一圈反光。近白的透明外层又把瞳孔提灰。只提亮整层会失去清晰的深瞳孔 | 降低虹膜镜面反射，将窄反光移到凸角膜。用较暗的薄层近似透明反射，保留不支持折射扩展的查看器中的可见性。重导入正斜、换光和近景复核，保留旧包 |
+| `builds/eyes/FemaleHeadR09.glb`、`stage9/without.py` 第 149–151 行、`stage9/hair.glb` 和 `stage9/all.log` | 法线贴图缺少显式切线时，接收端会自行补算。全头统一计算又遇到发束封口多边形，普通 GLB 中发束没有法线贴图 | 另取同一张脸的 Blender 切线和配对顶点流，仅对皮肤合回。保留封口和原始眼发数据，检查实际三角面与 UV、法线、交换约定及原生渲染 |
+| `stage10/lit.blend` 中的 `03 · 眼表`，`stage10/eyegraph.log` 第 1–3 行与 `stage10/eevee.png` | Cycles 玻璃直接交给 EEVEE 默认预览时没有穿透角膜，反出整块蓝灰色，把虹膜挡住。只调灯会让问题在其他光位重现 | 另存试件。为 EEVEE 加独立的透明与镜面输出，保留 Cycles 原有折射和透过阴影。重开检查预览、正斜眼睛和原生渲染，通用包与 Godot 仍各用自己的材质 |
+| `stage10/wet.blend` 与 `stage10/eeveewet.png`，`stage10/layersread.log` 第 4、6、8 行 | 眼表已通透，原检视用 EEVEE 场景关闭阴影，窗格反光的灯还会照亮鼻内与远侧发束 | 原试件留存。预览恢复投影和面光尺寸，镜面窗格关闭漫反射，检查 Cycles 光路、双斜和近景 |
+| `builds/final/FemaleHeadR09.blend`，`stage11/prev_detail.png`，`stage11/enamel.py` 第 150–156 行和 `stage11/host.py` 第 88–95 行 | EEVEE 在 1128 像素宽的局部眼睑出现白点，低分辨率和同视角 Cycles 未见。集中于带有表下散射的皮肤，需拆开实时光照、取样与散射核检查 | 保留试件，对比采样、光照上限、散射开关与同尺寸正反光。只修实时预览，核对眼部和鼻唇放大、正常大小与 Cycles |
+
+<a id="os-atelier"></a>
+### OS-AT · 4.2 首样的鼻翼、碎发、腕口和肩褶
+
+1. **位置。** 制作机 `.local/old_sea_characters/dress/sculpt/studies/Atelier/` 内 Proof、Cloth01、相应的 -Master 和 Cloth01-Source。后者留本轮 `tools/asset_pipeline/old_sea_world/c2/wardrobe/sculpt/atelier/` 返工前的源，`anatomy.py:69–91,106–146`、`contour.py:138–167`、`cloth.py:41–92`。Auditions 内 01high、02sample、03game 的 Still 116（eyes、closed、hand）与 176（clasp）并排。
+2. **成因。** 鼻孔内外壁在正向轮廓里相近，缩减时仅靠法线与位置保不住暗部转向。额前绒发和大束同算，先损失了小截面。衣片铺回纸样后，仅在 781 大形和材料边取样，长三角跨过局部挤褶，袖口和入扣处沿褶脊的转光被截断。
+3. **返修。** 分开鼻翼、眼口、发根与大束的选点，按形变和折口补游戏点。用同片的制版坐标核高低面偏差并补样，最后用切线法线还原未改外轮廓的凹凸。原着色、撤去烘焙和正式材料逐层看。同机位复看合眼、斜侧鼻底、手腕和双金线，补提杖、转身和逆光。
+4. **隔离。** 两个试件仅在上列研究目录，保留源与复看条件。授权范围在 4.2–4.4，重建另存，不覆盖高模和退回原件，禁止从试件发布。
+
+#### OS-AT.2 · 强制远档的鼻唇折面与内衫笔触
+
+- 制作机同目录 `Cloth03/Field/body.glb` 的 Portrait33b、`Auditions/06cut/cut2/00116.jpg` 和 `05oil/hand/00116.jpg`。对应 `Cloth03-Source/anatomy.py:68–96` 与 `Cloth03-Source/atelier/weave.gdshader:42–60`。
+- 眼睑和颈圈的必留点与整头缩减目标挤占同一批三角面，余下面跨过了鼻翼、唇角和额头转面。内袖和蓝裙也照用了白披的破色密度，近看压住了细褶。
+- 远档单独保留颊鼻与口周的支撑，给眨眼与稀疏的鼻底环留余量。分衣料控制厚涂强度，用强制远档近看、合眼、背光和正常游玩距离一起复核，再看自动进退。不得靠禁止放大掩盖。
+- 保留 Cloth03、制版、脚本与图样，只从新版本继续，禁止从该版发布。
+
+#### OS-AT.3 · 三档内裙接触
+
+- 同一研究目录 `Cloth04/{,Figure/,Field/}body.glb`，Fit_B1 的槽 0、1 与 MotionPart_000 贴身层。源码副本 `Cloth04-Source/cloth.py:22–34,74–89` 和该版 `atelier/weave.gdshader:3`。留存 `Cloth04-Source/overlap` 的动作、步号和世界坐标。
+- 代理相同，显示层跨过小腿弧度的长边却因三档的三角面跨度而不同。首姿与大幅折膝时，原有腿部受力面没有覆盖细褶还原后的余量。单独加大全局碰撞半径会改变其他布面和发束。
+- 只对紧邻腿部的内裙统一布点与翻边，在原有最后一层服装厚度处理中补上随膝、小腿与踝转动的渐变厚度。动态与外裙保持原解。复核同一套脚步及变风和三档连续切换，重查内侧实际三角面。
+- 保留 Cloth04、源件和目测近景。4.4 另出一版，不从此处发布。
+
+#### OS-AT.4 · 编辑本的衣片明暗碎斑
+
+- 同目录 `Edit01/Atelier.blend` 与 `Edit01/studio.py:145`、`Edit01/preview.png`。三档的布和织边均涉及。实机同角度正常。
+- 工作台把游戏绑定姿态的分裂法线直接当作 Blender 编辑面自定义法线。大幅相对转动后局部着色朝向变化，白披出现深灰碎斑。仅显示底色及相同网格改用变形后重算法线时均消失。
+- 衣片和相邻缀线在编辑本按形变后的几何做平滑，头脸、眼、头发与硬件保留原法线。重开三档查姿态、视窗和眼周，正式着色仍以 Godot 的同片转印为准。
+- 留首个编辑本和返修前脚本，另制编辑本。不得将编辑视窗颜色反写为实机的贴图。
+
+#### OS-AT.5 · 强制放大的远档虹膜
+
+- 同研究目录 `Cloth05/Field/body.glb` 的 Globe.R.001、Globe.L.001 槽 0 与 Portrait33b，`Cloth05-Source/anatomy.py:85–89,101–107`。看 `Auditions/29lit/lid/2-0/00116.jpg` 对同角度 0-0 与 1-0。
+- 虹膜分色存在顶点上。最远档只顾瞳孔、外缘高反差，保下的中间点多在偏暖的内圈。插值把暖色放大，蓝灰部分过窄。强制贴近时鼻翼内壁也显折面。17 米处不易分辨，三档对读仍要保持同一人。
+- 全身和远景共享虹膜分色密度，鼻翼内壁多留支撑。沿用原颜色、光学层、闭眼修形和视线。强制放大看睁眼至闭眼，再回 17 米复看。
+- 隔离留存 Cloth05 和原制版、编辑本、首轮解压试装与原图。另存游戏版后核对近、中档与所有动作、布发、配色源件。
+
+<a id="os-harbour"></a>
+### OS-HB · 运行版首次采样和中庭布光试样
+
+首版留在本机 `.local/old_sea_characters/dress/sculpt/studies/Harbour/Rooms/Optics/`。以下行号指该处 R1，原始整装 Atelier 和原中庭未改。
+
+#### OS-HB.1 · 细丝闪点与睑缘
+
+- `R1/harbour.gd:52–55,147–159`。同次自然合眼见 `blink1-184.jpg` 到 `blink1-190.jpg`。同帧 `blink2`、`blink3` 是 4× MSAA 加 FXAA 的原生及 1.25 倍采样。另留 `aa0-2.jpg`、`aa2-2.jpg` 与 `shade1.jpg` 的远景筛查。
+- 睫毛、眉弓、额发为实体细束。单采样在亚像素轮廓会漏拍。时间抗锯齿能稳定远处轮廓，快速开睑时新露出的区域缺少可靠的前帧信息，离眼很近仍有短促的黑点。仅看静态睁眼不能发现。
+- 正式视角保持 1080p 原生、现场光和完整发饰。近观单独复核多重采样与原有边缘过滤，进出近景保留同一副骨架与模拟。复看自然眨眼、转身横杖、连续推拉与停走。单列高开销的近景与切换。
+- 这些是本次选型试样，隔离留图与原脚本。禁止以减少睫毛、改眨眼时序或放大远景人物代偿。
+
+#### OS-HB.2 · 光雾与眼部反光
+
+- `R1/court.gd:57–63,123–124,172–177`，`x3.jpg`、`x5.jpg`。此前试光 `q1.jpg` 为 2.6 米高度、0.81 高度密度，`q6.jpg` 回到贴地薄雾。灯位对照 `L1.jpg` 至 `L6.jpg`。
+- 灰雾在低处过厚会盖住深色杖杆和鞋跟。原随行光过高，角膜能反射的亮部多落在上睑后，远处窗格锐度和前景相近，抢了眉眼的明暗关系。
+- 保留薄地雾和真实投影，随行光在世界中固定相对方位，仅随人物平移。复核同一角膜在转头和换光时反光位置的连续性。长焦可用光圈和实距景深分开前后层，不给眼球补固定亮点，不对指定机位移动照明。
+- 留首轮曝光与灯位。修改仅作用于独立看样室，角色本体与关卡灯光不带这些设定。
+
+#### OS-HB.3 · 断栏与折返
+
+- 本机同目录 `R3/court.gd:16,24–26`。试走 Quay 的 `walk/00640.jpg` 与 `old/00640.jpg`。原件坐标见 `game/art_lab/courtyard_slice/CourtyardMasonry.tscn:508–516`。
+- 独立动作台的脚下是连续平面。原起点在石室的左半边，快跑向左折返时，根落在断栏内，鞋跟和裙底与石块重叠。两版同样穿越，起因在走区选址。
+- 让同一套输入从有足够净空的地砖起步。所有机位和两版共用同一世界位置，重看左折、刹步和起点周围的障碍。手动长程与独立展室分开说明，场景走区不代替 C6 碰撞。不改速度、足锁、转弯半径，不隐藏断栏。
+- 留存 R3 的输入及前后原帧。既有中庭、动作与路径全部保留。
+
+#### OS-HB.4 · 原速拖影与切换瞬时占用
+
+- `R3/harbour.gd:55–59,169–185`。比较 `walk` 与 `old` 同名的 00520、00640、00720。四种采样和连续切换记录见 `opt*.jpg` 及 `allocation.txt`。
+- 远景的时间积累在静息时能稳住发丝，跑动时手、杖尾、裙边移得快，前一帧的颜色留在错位像素。进出近景切换时，多重采样与时间抗锯齿会重建视口附件，新旧缓冲短时并存。
+- 在相同成像尺寸下比较固定的帧内采样、细丝覆盖、阴影与资源驻留。验收要看移动中张开的袖角和杖端、近景睑缘和取景推拉的分配尖峰。按角色所需整理内存，无权靠减分辨率或改动作过线。
+- R3 和首次成本原样隔离保留。沿用原画稿、动作、相机和原资产，采样选项限独立展室。
+
+#### OS-HB.5 · 独立窗口推拉余量
+
+- 同处 `R4/traveller.gd:19–24,89–102`、`R4/surfaces.gd:18–28`、`R4/cuts.gd:29–61` 与 `R4/View.command`。首次从独立解压窗口连续操作见 `equipped` 和 `repeat`。Sail 主窗口推拉峰值 600.34375 MiB，只测子视口时未计入这部分开销。首次 Quay 在 12.24 秒有一次 274.73 毫秒间隔，复开同处未复现，不能据此认定是动作片段问题。
+- 主窗口的呈现和切换也占驻留。素颜所有妆色权重都为零，仍加载试妆图。三个文件中同名衣片有相同的顶点、索引与权重，装载时却各建一份。无帧率上限时，显示帧数显著多于每秒 60 次的完整姿态，有持续重复绘制。
+- 素颜延迟加载试妆，原试妆入口不变。仅在逐面数据相同且没有独立修形时复用显示网格。独立试走按 60 Hz 呈现，同步复测不限速、交叉推拉、换光、连续手动操作和重复启动，区分初次着色准备与持续开销。仍用原级别、原生 1080p 和完整动作。
+- 原窗口样本、代码与帧记录已隔离。不得用原地改源、高速段减算、丢步或取较好一轮替代弱段记录。
+
+#### OS-HB.6 · 独立窗口的操作提示与初次运行
+
+- 同处 `R5/project.godot:5–27`、`R5/harbour.gd:78–118`。见 `timed/scene.log` 的第一次 L、首轮 Quay 与下轮 Quay1，及 `compact`。三档推拉已降至 591.81 MiB。保持操作提示后，从双眼切斜阳时还会抵达 600.22 MiB。
+- 视口内部的测量遗漏了独立窗口和文字层的常驻资源。大批量二维绘制的默认缓冲超过这个检视窗的需求。冷启动后的首次走动也仍见一次约 0.29 秒的呈现间隔。停顿前后衣发单步正常，第二圈同段未复现。需分开测启动准备、绘制与姿态结算。
+- 单独试小型二维批次和传输缓冲，确认图层、中文提示内容与三维绘制不变。启动期检查中庭材质变体的准备，动作开始后不按机位或片段预判走向。实机重测开关提示、换光、未缓存新实例和连续两圈。
+- R5 的窗口样例与全部时序保留。只允许变更独立版配置，正式工程的渲染预算和共用设置保持原值。

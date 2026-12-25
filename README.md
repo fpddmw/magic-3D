@@ -16,6 +16,7 @@
 | 意图如何到达 DSL，什么能准入 | [语言与编译规范](docs/v0.5/magic_language_and_compilation_spec.md) · [契约索引](docs/v0.5/README.md) |
 | 准入后谁来执行，如何查代码和接力 | [工程基座](docs/v0.5/engineering_foundation.md) · [物质与世界响应](docs/art_assets/v2/matter_foundation.md) |
 | 怎样生成、制作、拆分、验收 | [演出总蓝图](docs/art_assets/v2/atomic_presentation_blueprint.md) · [技术专题与证据索引](docs/art_assets/v2/README.md) · [退回台账](docs/art_assets/v2/rejected_assets_tech_specs.md) |
+| 魔法的形式、结构与通用演出架构 | [架构总纲与原则](docs/art_assets/v2/generative_presentation.md#work) · [六轴讨论稿](docs/art_assets/v2/generative_presentation.md#axes)。实际排期与停点只看[主线停点](docs/art_assets/v2/execution_roadmap.md#subject-work) |
 | 从画面查现有实现、分清已复用与待验证 | [魔法主体清点](docs/art_assets/v2/generative_presentation.md#reuse-map) · [新介质如何接入](docs/art_assets/v2/matter_foundation.md#reuse-by-behavior) |
 | 正式镜头、光照、场景与性能 | [视觉与切片规范](docs/v0.4/visual_style_spec_v0.md) |
 | World Session 的《旧海之下》试玩支线怎样交接与验收 | [两会话技术约定和清单](docs/art_assets/v2/old_sea.md#owners) · [六张定调图](docs/art_research/studies/old_sea/README.md) · [World Session 分段派工](docs/art_assets/v2/old_sea_world_session.md) |
